@@ -178,7 +178,7 @@ void WorldInstance::enqueue_fixture(std::string name) {
   if (name != "default" && name != "empty" && name != "arena" && name != "target" &&
       name != "orbit" && name != "death" && name != "drop" && name != "wall" &&
       name != "flower-mobs" && name != "recorded-native" && name != "recorded-dandelion" &&
-      name != "recorded-ocean-jungle" &&
+      name != "recorded-ocean-jungle" && name != "recorded-sewers-battery" &&
       name != "recorded-dandelion-death" && name != "recorded-poison-contact" &&
       name != "recorded-worm" && name != "disabled-petals") {
     throw std::invalid_argument("Unknown world fixture");
@@ -523,7 +523,8 @@ void WorldInstance::remove_owned_entities(core::LifeId life) {
     erase_entity(entity);
   }
   std::erase_if(petal_slots_, [life](const PetalSlot& slot) { return slot.owner_life == life; });
-  stats_.erase(life);
+  const auto* player = players_.find_life(life);
+  if (!player || player->phase != sim::PlayerPhase::dead) stats_.erase(life);
 }
 void WorldInstance::remove_orphans() {
   std::vector<core::LifeId> removed_lives;
@@ -553,6 +554,7 @@ void WorldInstance::apply_leave(const LeaveQueueEntry& entry) {
          static_cast<double>(static_cast<std::uint8_t>(entry.kind)));
 }
 void WorldInstance::apply_death(core::LifeId life) {
+  const auto retained_appearance = flower_appearance(life);
   // Sacrifice: consumed on death to summon a mob from the local spawn pool.
   for (auto& slot : petal_slots_) {
     if (slot.owner_life != life || slot.kind != Petal::sacrifice) {
@@ -642,8 +644,10 @@ void WorldInstance::apply_death(core::LifeId life) {
     input_queue_.erase(player->controller);
   }
   if (auto* value = profile(result.body)) {
+    value->death_appearance_flags = retained_appearance;
     if (value->health > 0) {
       value->killer_mob.reset();
+      value->poison_death = false;
     }
     value->health = 0;
   }
@@ -737,6 +741,7 @@ bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target
   next_profile.status = {};
   next_profile.status.invulnerable_until = elapsed_ + protection;
   next_profile.killer_mob.reset();
+  next_profile.poison_death = false;
   next_profile.knockback = {};
   profiles_[revived.body] = std::move(next_profile);
   equip_initial_petals(revived.life);
@@ -747,7 +752,7 @@ bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target
          rescuer->account, rescuer_life);
   return true;
 }
-void WorldInstance::apply_input(const InputQueueEntry& entry, double dt) {
+bool WorldInstance::apply_input(const InputQueueEntry& entry, double dt, bool continuing) {
   const auto* current = players_.find_life(entry.life);
   const auto* current_profile = current ? profile(current->body) : nullptr;
   double speed_scale = player_stats(entry.life).speed_multiplier;
@@ -756,13 +761,14 @@ void WorldInstance::apply_input(const InputQueueEntry& entry, double dt) {
     // The wiki establishes slower underground movement but not its exact rate.
     if (current_profile->status.burrow_until > elapsed_) speed_scale *= 0.5;
   }
-  const auto status =
-      players_.apply_input(entry.connection, entry.life, entry.input, dt,
-                            312.5 * std::max(0.01, speed_scale), 100.0, 1e-3);
+  const double speed = 312.5 * std::max(0.01, speed_scale);
+  const auto status = continuing
+      ? players_.continue_input(entry.connection, entry.life, dt, speed, 100.0, 1e-3)
+      : players_.apply_input(entry.connection, entry.life, entry.input, dt, speed, 100.0, 1e-3);
   if (status == sim::InputApplyStatus::rejected) {
     record("input-rejected", {}, entry.life, map_->spawn_point(),
            static_cast<double>(entry.input.sequence));
-    return;
+    return false;
   }
   const auto* player = players_.find_connection(entry.connection);
   const auto* body = player ? store_.find(player->body) : nullptr;
@@ -770,6 +776,7 @@ void WorldInstance::apply_input(const InputQueueEntry& entry, double dt) {
     record(status == sim::InputApplyStatus::applied ? "move" : "stop", body->id, entry.life,
            body->position, entry.input.distance);
   }
+  return true;
 }
 
 const Loadout* WorldInstance::loadout(core::AccountId account) const {
@@ -1013,6 +1020,9 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     const auto found = rules->attributes.find(std::string(key));
     return found == rules->attributes.end() ? fallback : found->second;
   };
+  if (slot.kind == Petal::nazar || slot.kind == Petal::battery) {
+    slot.charges = static_cast<int>(attribute("charges", 3));
+  }
   switch (behavior_value.ability) {
     case PetalAbility::poison:
       value.poison_on_hit = attribute("poison_per_second", attribute("poison", 0)) *
@@ -1128,15 +1138,16 @@ void WorldInstance::break_petal(core::EntityId entity, std::string cause,
   erase_entity(entity);
 }
 void WorldInstance::update_knockback(double dt) {
-  // Legacy stores velocity per millisecond and integrates 0.992^dt damping.
-  // Profiles use units/second, so convert the integrated travel back to seconds.
+  // Sewers Bubble bursts and isolated collision tails fit 0.992/ms damping.
+  // Profiles use units/second; the recording's integral scale is 125 ms.
   constexpr double drag_scale = 124.99999999999989;
   constexpr double velocity_epsilon_seconds = 2.220446049250313e-13;
   const double retention = std::pow(0.992, dt * 1000);
   for (auto& [entity, value] : profiles_) {
     value.knockback_displacement = {};
     if (value.knockback == core::Vec2{} ||
-        (value.kind != EntityKind::player && value.kind != EntityKind::mob)) {
+        (value.kind != EntityKind::player && value.kind != EntityKind::mob &&
+         value.petal != Petal::moon)) {
       continue;
     }
     auto* body = store_.find(entity);
@@ -1155,7 +1166,8 @@ void WorldInstance::update_knockback(double dt) {
     }
     const auto travel = value.knockback * ((drag_scale - retention * drag_scale) / 1000);
     const auto before = body->position;
-    body->position = value.kind == EntityKind::mob
+    body->position = value.petal == Petal::moon ? before + travel
+                         : value.kind == EntityKind::mob
                          ? map_->resolve_mob_move(before, travel, value.radius)
                          : map_->resolve_move(before, travel, value.radius);
     value.knockback_displacement = body->position - before;
@@ -1552,11 +1564,19 @@ void WorldInstance::step(double dt) {
   // Continuous Web contact is recomputed before either flowers or mobs move;
   // expired/removed webs leave no artificial residual slowing duration.
   refresh_web_slow();
+  std::set<core::ConnectionId> advanced_inputs;
   for (const auto& [connection, entry] : input_queue_) {
-    (void)connection;
-    apply_input(entry, dt);
+    if (apply_input(entry, dt)) advanced_inputs.insert(connection);
   }
   input_queue_.clear();
+  for (const auto& [account, player] : players_.records()) {
+    (void)account;
+    if (player.phase != sim::PlayerPhase::alive || !player.controller.valid() ||
+        !player.lastInputSequence || player.aimDistance <= 1e-3 ||
+        advanced_inputs.contains(player.controller)) continue;
+    const sim::PlayerInput held{player.lastInputSequence, 0, player.aimAngle, player.aimDistance};
+    (void)apply_input({player.controller, player.life, held}, dt, true);
+  }
   update_knockback(dt);
   update_statuses(dt);
   update_mana(dt);
@@ -1606,6 +1626,11 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
     mob_state = static_cast<std::uint8_t>((brain->second.aggro ? 1 : 0) |
         (brain->second.lay_pause_until > elapsed_ || brain->second.defensive ? 2 : 0));
   }
+  const auto talent = value->kind == EntityKind::player ? talent_stats(value->owner) : TalentEffects{};
+  const auto ready = second_chance_ready_.find(value->owner);
+  const double second_chance_cooldown = value->kind == EntityKind::player &&
+          ready != second_chance_ready_.end() && talent.second_chance_seconds > 0
+      ? std::max(0.0, ready->second - elapsed_) : 0;
   return WorldEntityView{body->id,
                          body->life,
                          value->kind,
@@ -1628,20 +1653,27 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
                          player && player->defend,
                          value->map_object,
                          elapsed_ < value->status.second_chance_until,
-                         player ? flower_appearance(body->life) : 0,
+                         player ? flower_appearance(body->life) | (value->portal_charging ? 32u : 0u) : 0,
                          value->native_projectile_type,
                          value->projectile_source,
                          value->status.shield,
                          value->native_web,
                          static_cast<std::uint16_t>((value->status.poisoned(elapsed_) ? 1 : 0) |
-                                                   (underground ? 8 : 0)),
+                                                   (underground ? 8 : 0) |
+                                                   (elapsed_ < value->status.second_chance_until
+                                                        ? 32 : 0)),
                          attached,
                          value->projectile_offset,
                          mob_state,
                          segment_leader,
                          value->kind == EntityKind::mob &&
                              (value->segment || (catalog_ &&
-                              catalog_->mob_behavior(value->mob).segment_body != Mob::none))};
+                              catalog_->mob_behavior(value->mob).segment_body != Mob::none)),
+                         talent.second_chance_seconds > 0
+                             ? std::max(0.0, value->status.second_chance_until - elapsed_) : 0,
+                         talent.second_chance_seconds,
+                         second_chance_cooldown,
+                         talent.second_chance_cooldown};
 }
 std::vector<PetalStateView> WorldInstance::petal_states() const {
   std::vector<PetalStateView> result;
@@ -1666,8 +1698,23 @@ WorldInstance::petal_slot_status(core::LifeId life) const {
     }
     if (const auto* petal = profile(slot.entity)) {
       current.health_fraction = petal->health / petal->max_health;
+      if (slot.kind == Petal::battery || slot.kind == Petal::nazar) {
+        const auto* rules = definition_for_rarity(slot.kind, slot.rarity);
+        const auto maximum = rules && rules->attributes.contains("charges")
+            ? rules->attributes.at("charges") : 3;
+        current.health_fraction = std::clamp(slot.charges / std::max(1.0, maximum), 0.0, 1.0);
+      }
+      if ((slot.kind == Petal::totem || slot.kind == Petal::sponge) &&
+          petal_enabled(slot) && !suppressed) {
+        current.counter = static_cast<std::uint32_t>(std::clamp(
+            std::round(petal->petal_counter), 0.0,
+            static_cast<double>(std::numeric_limits<std::uint32_t>::max() - 1)));
+      }
     } else if (slot.reload_duration > 0) {
       current.recharge_progress = 1 - slot.reload_remaining / slot.reload_duration;
+      if (slot.kind == Petal::battery || slot.kind == Petal::nazar) {
+        current.health_fraction = 0;
+      }
     }
     // Both redundant Unstackable copies and ordinary suppression stay fully
     // dark. The native cross is reserved for Super+ mob special attacks.
@@ -2019,8 +2066,22 @@ core::EntityId WorldInstance::spawn_drop(Petal kind, Rarity rarity, core::Vec2 p
   return entity;
 }
 bool WorldInstance::erase_entity(core::EntityId entity) {
+  release_petal_effects(entity);
   if (!store_.erase(entity)) {
     return false;
+  }
+  // A Silverfish can die during this tick's contact pass. Release its Garbage
+  // before projecting the snapshot so field44 never names a deleted carrier.
+  for (auto& [child, value] : profiles_) {
+    if (value.kind == EntityKind::mob && value.mob == Mob::garbage &&
+        value.projectile_attached && value.projectile_source == entity) {
+      value.projectile_attached = false;
+      value.projectile_source = {};
+      value.projectile_offset = {};
+      if (const auto brain = mob_brains_.find(child); brain != mob_brains_.end()) {
+        brain->second.carrier = {};
+      }
+    }
   }
   mob_brains_.erase(entity);
   interest_index_state_ = InterestIndex::unavailable;
@@ -2133,6 +2194,22 @@ void WorldInstance::apply_fixture(std::string_view name) {
       const auto target = spawn_mob(kinds[index], spawn + offset, 30, 10000);
       profiles_.at(target).damage = 0;
       profiles_.at(target).speed = 0;
+    }
+  } else if (name == "recorded-sewers-battery") {
+    // Keep the equipped loadout and exercise real body-contact discharges in
+    // the original client. Guaranteed physical evasion must not absorb lightning.
+    const auto fly = spawn_mob_from_catalog(Mob::fly, Rarity::common,
+                                            spawn + core::Vec2{150, 0});
+    auto& source = profiles_.at(fly);
+    source.health = source.max_health = 100000;
+    source.damage = 1;
+    source.evasion = 1;
+    source.status.shock_until = elapsed_ + 3600;
+    for (const auto& [account, player] : players_.records()) {
+      (void)account;
+      if (player.phase != sim::PlayerPhase::alive) continue;
+      auto& flower = profiles_.at(player.body);
+      flower.health = flower.max_health = 10000;
     }
   } else if (name == "recorded-dandelion" || name == "recorded-dandelion-death") {
     const auto plant = spawn_mob_from_catalog(Mob::dandelion, Rarity::rare,

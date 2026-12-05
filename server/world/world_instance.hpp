@@ -59,14 +59,13 @@ enum class EntityKind : std::uint8_t {
   return kind == EntityKind::mob ? client_mob(mob) : client_petal(petal);
 }
 
-// All combat values below are LOCAL-CHOICE. Tooltip numbers in the frozen
-// catalog are display evidence, not recovered official server algorithms.
-// The rules can be replaced without changing the collision/event pipeline.
+// Orbit speed and the neutral/defend target radii are measured from Sewers
+// trajectories. Other defaults remain local until separately calibrated.
 struct CombatRules {
   double orbit_speed{2.5};
   double neutral_radius{65};
   double attack_radius{110};
-  double defend_radius{35};
+  double defend_radius{40};
   double pickup_radius{65};
   double mob_speed{65};
   double mob_aggro_radius{550};
@@ -76,6 +75,12 @@ struct CombatRules {
   double rose_activation{1.5};
   double rose_heal{7.5};
   double respawn_protection{2};
+};
+
+struct SpongeDamage {
+  double remaining{};
+  double per_second{};
+  bool lightning{};
 };
 
 struct EntityProfile {
@@ -98,8 +103,9 @@ struct EntityProfile {
   double speed{};
   double aggro_radius{};
   core::Vec2 velocity;
-  // Orbit spring velocity uses legacy's units/millisecond.
+  // Orbit spring velocity uses units/millisecond in the recorded motion fit.
   core::Vec2 orbit_velocity;
+  core::EntityId attraction_target;
   core::Vec2 knockback;
   // Travel already integrated from knockback this tick, excluded from control
   // velocity when calculating the next contact impulse.
@@ -108,6 +114,7 @@ struct EntityProfile {
   double lifetime{};
   double next_action_time{};
   std::optional<std::pair<Mob, Rarity>> killer_mob;
+  bool poison_death{};
   std::optional<std::size_t> spawn_area;  // Set for mobs counted in a spawn area's population.
   // Combat and status state shared by every body kind. Armor is catalogue
   // Armor for mobs, and equipped-petal armor for flowers. Evasion is 0..1.
@@ -157,6 +164,13 @@ struct EntityProfile {
   // the existing constant-velocity path for other projectile families.
   double projectile_cruise_speed{};
   double projectile_speed_response{};
+  std::vector<SpongeDamage> sponge_damage;
+  std::vector<double> healing_stack_expiry;
+  double petal_counter{};
+  std::uint32_t death_appearance_flags{};
+  // Source portal charge keeps this flower authoritative and movable until
+  // the cancelable one-second entrance completes. The native renderer owns spin.
+  bool portal_charging{};
 };
 
 // Per-mob decision state. Kept outside EntityProfile so projection code never
@@ -282,6 +296,10 @@ struct WorldEntityView {
   std::uint8_t mob_state{};
   core::EntityId segment_leader;
   bool segmented{};
+  double second_chance_active_remaining{};
+  double second_chance_active_duration{};
+  double second_chance_cooldown_remaining{};
+  double second_chance_cooldown_duration{};
 };
 
 struct PetalStateView {
@@ -311,6 +329,7 @@ struct WorldEvent {
   core::Vec2 source_position;
   // Native feedback retains overkill; value remains the actual health delta.
   double hit_damage{};
+  DamageKind damage_kind{DamageKind::physical};
 };
 
 struct DroppedItem {
@@ -583,7 +602,7 @@ class WorldInstance {
   void apply_leave(const LeaveQueueEntry& entry);
   void apply_death(core::LifeId life);
   void apply_respawn(const RespawnQueueEntry& entry);
-  void apply_input(const InputQueueEntry& entry, double dt);
+  bool apply_input(const InputQueueEntry& entry, double dt, bool continuing = false);
   void equip_initial_petals(core::LifeId life);
   void equip_slot(core::LifeId life, std::size_t index, const LoadoutPetal& item,
                   core::Vec2 position, bool swapped);
@@ -593,6 +612,7 @@ class WorldInstance {
   core::EntityId materialize_petal(PetalSlot& slot);
   void break_petal(core::EntityId entity, std::string cause, core::QuadTree* placement = nullptr);
   void remove_owned_entities(core::LifeId life);
+  void release_petal_effects(core::EntityId entity);
   void remove_orphans();
   void update_petals(double dt);
   void update_mobs(double dt);
@@ -610,7 +630,7 @@ class WorldInstance {
   core::EntityId spawn_mob_projectile(core::EntityId source, EntityProfile& mob,
                                       const MobAbility& ability, core::Vec2 direction,
                                       core::EntityId reuse = {});
-  void spawn_lightning(core::EntityId source, core::AccountId owner, core::LifeId life,
+  bool spawn_lightning(core::EntityId source, core::AccountId owner, core::LifeId life,
                        core::Vec2 position, double damage, int bounces, double radius,
                        double shock_seconds, core::EntityId first_target = {});
   void apply_damage(const DamageEvent& event);

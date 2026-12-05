@@ -114,7 +114,7 @@ void WorldInstance::resolve_body_collisions(double dt) {
   // Repair external attachment/teleport writes independently of contact response.
   std::vector<core::EntityId> misplaced;
   for (const auto& [id, value] : profiles_) {
-    if (!solid(value)) {
+    if (!solid(value) || value.projectile_attached) {
       continue;
     }
     const auto* body = store_.find(id);
@@ -185,13 +185,13 @@ void WorldInstance::resolve_body_collisions(double dt) {
         (underground && value.mob != Mob::worm) ||
         (value.kind == EntityKind::player && map_->shortcut(body->position))) continue;
     // Fixed bodies participate in contact response without receiving impulses.
-    const bool fixed =
-        body_solid && (value.map_object != MapObjectKind::none || value.mob == Mob::ant_hole ||
+    const bool fixed = value.projectile_attached ||
+        (body_solid && (value.map_object != MapObjectKind::none || value.mob == Mob::ant_hole ||
                        value.mob == Mob::rock ||
                        value.mob == Mob::cactus || value.mob == Mob::sponge ||
                        (value.kind == EntityKind::mob && catalog_ &&
                         behavior(value.mob).mechanic("immovable", 0) != 0) ||
-                       (value.mob == Mob::worm && !underground));
+                       (value.mob == Mob::worm && !underground)));
     const auto velocity = body_solid
         ? (body->position - value.previous_position - value.knockback_displacement) / dt +
               value.knockback
@@ -225,6 +225,13 @@ void WorldInstance::resolve_body_collisions(double dt) {
     }
     const auto brain = mob_brains_.find(egg.body->id);
     return brain != mob_brains_.end() && brain->second.summoner == queen.body->id;
+  };
+  const auto maternal_fly = [&](const ContactBody& fly, const ContactBody& garbage) {
+    if (fly.profile->mob != Mob::fly || garbage.profile->mob != Mob::garbage) {
+      return false;
+    }
+    const auto brain = mob_brains_.find(fly.body->id);
+    return brain != mob_brains_.end() && brain->second.summoner == garbage.body->id;
   };
   const auto push = [&](ContactBody& entry, core::Vec2 displacement) {
     if (!entry.dynamic) return;
@@ -297,6 +304,9 @@ void WorldInstance::resolve_body_collisions(double dt) {
       if ((a.mob == Mob::sandstorm && b.kind == EntityKind::petal) ||
           (b.mob == Mob::sandstorm && a.kind == EntityKind::petal)) continue;
       if (maternal_egg(left, right) || maternal_egg(right, left)) continue;
+      // Recorded Flies cross their own living Garbage, while siblings and
+      // unrelated Garbage still meet at the sum of their collision radii.
+      if (maternal_fly(left, right) || maternal_fly(right, left)) continue;
 
       // Legacy admits contacts with binary32 arithmetic, then responds in f64.
       const float admission_x = static_cast<float>(right.body->position.x) -
@@ -374,6 +384,11 @@ void WorldInstance::resolve_body_collisions(double dt) {
 }
 
 std::uint32_t WorldInstance::flower_appearance(core::LifeId life) const {
+  if (const auto* player = players_.find_life(life);
+      player && player->phase == sim::PlayerPhase::dead) {
+    const auto* flower = profile(player->body);
+    return flower ? flower->death_appearance_flags : 0;
+  }
   // Frozen f874 -> f633 uses component 1 +12, independently of the loadout
   // descriptors. f633's factories identify these masks (e.g. 4 -> type 17,
   // 16 -> type 43, 16384 -> type 100). See combat-projection.md.

@@ -1,0 +1,3429 @@
+{
+  "schema": "recording.sewers-bubble-impulse/1",
+  "clientBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "source": "data/local/recording/Sewers",
+  "eventsSha256": "b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b",
+  "owner": 51941168,
+  "bubbleType": 13,
+  "rarity": 5,
+  "model": "P(t)=P0+U*t+V*0.125*(1-0.992^(1000*t)); t in seconds, V in units/second.",
+  "timing": "Velocity is added after endpoint tick-1 and integrated/damped within the pop tick.",
+  "velocityBeforePop": "Subtract prior interval residual velocity using fitted constant input U.",
+  "calibratedSpeedPerBubble": 1400,
+  "dampingPerMillisecond": 0.992,
+  "fittedSpeedPerBubbleRange": [
+    1399.1401444615378,
+    1402.8631074990926
+  ],
+  "fittedSpeedPerBubbleMedian": 1400.7708861753129,
+  "independentDecayScan": {
+    "tick": 3679660,
+    "lower": 0.988,
+    "upper": 0.996,
+    "step": 2e-05,
+    "bestRetention": 0.99198,
+    "positionRmse": 0.02012593814889525
+  },
+  "cases": [
+    {
+      "tick": 3679619,
+      "bubbles": [
+        {
+          "handle": 47711368,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679618,
+            "sequence": 7834,
+            "connection": "page:28257.39",
+            "relativeMs": 144355,
+            "offset": 27,
+            "endOffset": 43,
+            "position": [
+              12532.3193359375,
+              43266.12109375
+            ],
+            "serverTimeMs": 119922875.1260007
+          },
+          "popped": {
+            "tick": 3679619,
+            "sequence": 7788,
+            "connection": "page:28257.40",
+            "relativeMs": 144192,
+            "offset": 27,
+            "endOffset": 47,
+            "position": [
+              12528.96484375,
+              43251.82421875
+            ],
+            "serverTimeMs": 119922901.25400071
+          },
+          "oppositeUnitDirection": [
+            -0.9987465164990477,
+            0.05005392872710074
+          ]
+        },
+        {
+          "handle": 51352024,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679618,
+            "sequence": 7834,
+            "connection": "page:28257.39",
+            "relativeMs": 144355,
+            "offset": 153,
+            "endOffset": 169,
+            "position": [
+              12471.23828125,
+              43320.8984375
+            ],
+            "serverTimeMs": 119922875.1260007
+          },
+          "popped": {
+            "tick": 3679619,
+            "sequence": 7788,
+            "connection": "page:28257.40",
+            "relativeMs": 144192,
+            "offset": 254,
+            "endOffset": 274,
+            "position": [
+              12470.0419921875,
+              43284.3828125
+            ],
+            "serverTimeMs": 119922901.25400071
+          },
+          "oppositeUnitDirection": [
+            0.631676701596224,
+            -0.7752319295930186
+          ]
+        },
+        {
+          "handle": 48114355,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679618,
+            "sequence": 7834,
+            "connection": "page:28257.39",
+            "relativeMs": 144355,
+            "offset": 404,
+            "endOffset": 420,
+            "position": [
+              12586.0576171875,
+              43318.64453125
+            ],
+            "serverTimeMs": 119922875.1260007
+          },
+          "popped": {
+            "tick": 3679619,
+            "sequence": 7788,
+            "connection": "page:28257.40",
+            "relativeMs": 144192,
+            "offset": 516,
+            "endOffset": 536,
+            "position": [
+              12578.51171875,
+              43303.41015625
+            ],
+            "serverTimeMs": 119922901.25400071
+          },
+          "oppositeUnitDirection": [
+            -0.8081348237409046,
+            -0.5889975438465402
+          ]
+        },
+        {
+          "handle": 46217264,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679618,
+            "sequence": 7834,
+            "connection": "page:28257.39",
+            "relativeMs": 144355,
+            "offset": 564,
+            "endOffset": 580,
+            "position": [
+              12512.0625,
+              43376.609375
+            ],
+            "serverTimeMs": 119922875.1260007
+          },
+          "popped": {
+            "tick": 3679619,
+            "sequence": 7788,
+            "connection": "page:28257.40",
+            "relativeMs": 144192,
+            "offset": 680,
+            "endOffset": 700,
+            "position": [
+              12498.90625,
+              43345.7265625
+            ],
+            "serverTimeMs": 119922901.25400071
+          },
+          "oppositeUnitDirection": [
+            0.028351328136856202,
+            -0.9995980203025996
+          ]
+        }
+      ],
+      "ownerEndpoints": [
+        {
+          "tick": 3679617,
+          "sequence": 7807,
+          "connection": "page:28257.38",
+          "relativeMs": 144269,
+          "offset": 120,
+          "endOffset": 136,
+          "position": [
+            12519.08203125,
+            43286.265625
+          ],
+          "serverTimeMs": 119922849.8440007
+        },
+        {
+          "tick": 3679618,
+          "sequence": 7834,
+          "connection": "page:28257.39",
+          "relativeMs": 144355,
+          "offset": 118,
+          "endOffset": 137,
+          "position": [
+            12515.171875,
+            43266.98046875
+          ],
+          "serverTimeMs": 119922875.1260007
+        },
+        {
+          "tick": 3679619,
+          "sequence": 7788,
+          "connection": "page:28257.40",
+          "relativeMs": 144192,
+          "offset": 173,
+          "endOffset": 194,
+          "position": [
+            12473.203125,
+            43170.3125
+          ],
+          "serverTimeMs": 119922901.25400071
+        },
+        {
+          "tick": 3679620,
+          "sequence": 7810,
+          "connection": "page:28257.38",
+          "relativeMs": 144269,
+          "offset": 210,
+          "endOffset": 229,
+          "position": [
+            12438.5234375,
+            43088.21875
+          ],
+          "serverTimeMs": 119922927.3560007
+        },
+        {
+          "tick": 3679621,
+          "sequence": 7837,
+          "connection": "page:28257.39",
+          "relativeMs": 144355,
+          "offset": 212,
+          "endOffset": 228,
+          "position": [
+            12409.8291015625,
+            43018.140625
+          ],
+          "serverTimeMs": 119922953.3470007
+        },
+        {
+          "tick": 3679622,
+          "sequence": 7872,
+          "connection": "page:28257.40",
+          "relativeMs": 144598,
+          "offset": 180,
+          "endOffset": 196,
+          "position": [
+            12386.609375,
+            42959.4609375
+          ],
+          "serverTimeMs": 119922978.4650007
+        },
+        {
+          "tick": 3679623,
+          "sequence": 7820,
+          "connection": "page:28257.38",
+          "relativeMs": 144326,
+          "offset": 153,
+          "endOffset": 171,
+          "position": [
+            12366.18359375,
+            42905.7265625
+          ],
+          "serverTimeMs": 119923004.7140007
+        },
+        {
+          "tick": 3679624,
+          "sequence": 7840,
+          "connection": "page:28257.39",
+          "relativeMs": 144356,
+          "offset": 124,
+          "endOffset": 142,
+          "position": [
+            12348.583984375,
+            42857.28515625
+          ],
+          "serverTimeMs": 119923031.5750007
+        },
+        {
+          "tick": 3679625,
+          "sequence": 7875,
+          "connection": "page:28257.40",
+          "relativeMs": 144599,
+          "offset": 124,
+          "endOffset": 142,
+          "position": [
+            12334.28125,
+            42816.02734375
+          ],
+          "serverTimeMs": 119923057.30600071
+        },
+        {
+          "tick": 3679626,
+          "sequence": 7846,
+          "connection": "page:28257.38",
+          "relativeMs": 144386,
+          "offset": 126,
+          "endOffset": 142,
+          "position": [
+            12321.8134765625,
+            42778.203125
+          ],
+          "serverTimeMs": 119923083.43400072
+        },
+        {
+          "tick": 3679627,
+          "sequence": 7849,
+          "connection": "page:28257.39",
+          "relativeMs": 144390,
+          "offset": 126,
+          "endOffset": 142,
+          "position": [
+            12311.6103515625,
+            42745.671875
+          ],
+          "serverTimeMs": 119923108.10600072
+        },
+        {
+          "tick": 3679628,
+          "sequence": 7912,
+          "connection": "page:28257.40",
+          "relativeMs": 144790,
+          "offset": 114,
+          "endOffset": 130,
+          "position": [
+            12302.3095703125,
+            42714.37890625
+          ],
+          "serverTimeMs": 119923133.74000072
+        }
+      ],
+      "decayFit": {
+        "driftVelocity": [
+          -136.98955144449235,
+          -768.5143274480062
+        ],
+        "inertialVelocity": [
+          -1623.0054734941536,
+          -3236.4745989977
+        ],
+        "positionRmse": 0.025656662948144452
+      },
+      "instantaneousJumpFit": {
+        "driftVelocity": [
+          -712.3160627115839,
+          -1915.6751941317038
+        ],
+        "inertialVelocity": [
+          -44.155779107512714,
+          -88.07238489041008
+        ],
+        "positionRmse": 17.351593985544017
+      },
+      "retainedVelocityBeforePop": [
+        -15.874630422558829,
+        5.131448476314499
+      ],
+      "fittedAddedVelocity": [
+        -1607.1308430715949,
+        -3241.6060474740143
+      ],
+      "oppositeUnitDirectionSum": [
+        -1.1468533105068721,
+        -2.3137735650150577
+      ],
+      "fittedSpeedPerBubble": 1401.070179070132,
+      "directionCosine": 0.9999999954610035,
+      "firstTick": {
+        "dtSeconds": 0.026128000006079673,
+        "retention": 0.8106940209745843,
+        "integralSeconds": 0.02366324737817696,
+        "addedVelocity1400": [
+          -1605.594634709621,
+          -3239.2829910210808
+        ],
+        "addedDisplacement1400": [
+          -37.99358303020743,
+          -76.65195474445281
+        ],
+        "retainedAddedVelocity1400": [
+          -1301.6459704679614,
+          -2626.067353065458
+        ],
+        "actualDisplacement": [
+          -41.96875,
+          -96.66796875
+        ],
+        "predictedDisplacement": [
+          -41.94849133790812,
+          -96.61027036198324
+        ],
+        "predictionError": 0.061151593351976244
+      }
+    },
+    {
+      "tick": 3679639,
+      "bubbles": [
+        {
+          "handle": 44830691,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679638,
+            "sequence": 7906,
+            "connection": "page:28257.38",
+            "relativeMs": 144783,
+            "offset": 132,
+            "endOffset": 148,
+            "position": [
+              12247.9638671875,
+              42610.8203125
+            ],
+            "serverTimeMs": 119923391.30500071
+          },
+          "popped": {
+            "tick": 3679639,
+            "sequence": 7887,
+            "connection": "page:28257.39",
+            "relativeMs": 144703,
+            "offset": 126,
+            "endOffset": 146,
+            "position": [
+              12235.1005859375,
+              42581.72265625
+            ],
+            "serverTimeMs": 119923417.65100071
+          },
+          "oppositeUnitDirection": [
+            0.04285838228563728,
+            -0.9990811573980655
+          ]
+        },
+        {
+          "handle": 48635118,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679638,
+            "sequence": 7906,
+            "connection": "page:28257.38",
+            "relativeMs": 144783,
+            "offset": 228,
+            "endOffset": 244,
+            "position": [
+              12285.484375,
+              42466.046875
+            ],
+            "serverTimeMs": 119923391.30500071
+          },
+          "popped": {
+            "tick": 3679639,
+            "sequence": 7887,
+            "connection": "page:28257.39",
+            "relativeMs": 144703,
+            "offset": 226,
+            "endOffset": 246,
+            "position": [
+              12286.298828125,
+              42436.1796875
+            ],
+            "serverTimeMs": 119923417.65100071
+          },
+          "oppositeUnitDirection": [
+            -0.9887406557918681,
+            0.1496392848962686
+          ]
+        },
+        {
+          "handle": 43659074,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679638,
+            "sequence": 7906,
+            "connection": "page:28257.38",
+            "relativeMs": 144783,
+            "offset": 468,
+            "endOffset": 484,
+            "position": [
+              12188.7138671875,
+              42502.640625
+            ],
+            "serverTimeMs": 119923391.30500071
+          },
+          "popped": {
+            "tick": 3679639,
+            "sequence": 7887,
+            "connection": "page:28257.39",
+            "relativeMs": 144703,
+            "offset": 470,
+            "endOffset": 490,
+            "position": [
+              12179.501953125,
+              42469.38671875
+            ],
+            "serverTimeMs": 119923417.65100071
+          },
+          "oppositeUnitDirection": [
+            0.8988113598914865,
+            -0.4383356468849146
+          ]
+        },
+        {
+          "handle": 31216156,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679638,
+            "sequence": 7906,
+            "connection": "page:28257.38",
+            "relativeMs": 144783,
+            "offset": 708,
+            "endOffset": 724,
+            "position": [
+              12325.3505859375,
+              42577.36328125
+            ],
+            "serverTimeMs": 119923391.30500071
+          },
+          "popped": {
+            "tick": 3679639,
+            "sequence": 7887,
+            "connection": "page:28257.39",
+            "relativeMs": 144703,
+            "offset": 714,
+            "endOffset": 734,
+            "position": [
+              12324.923828125,
+              42551.34765625
+            ],
+            "serverTimeMs": 119923417.65100071
+          },
+          "oppositeUnitDirection": [
+            -0.5565860337702546,
+            -0.8307899776790142
+          ]
+        }
+      ],
+      "ownerEndpoints": [
+        {
+          "tick": 3679637,
+          "sequence": 7959,
+          "connection": "page:28257.40",
+          "relativeMs": 145160,
+          "offset": 98,
+          "endOffset": 116,
+          "position": [
+            12256.345703125,
+            42491.71875
+          ],
+          "serverTimeMs": 119923366.2020007
+        },
+        {
+          "tick": 3679638,
+          "sequence": 7906,
+          "connection": "page:28257.38",
+          "relativeMs": 144783,
+          "offset": 98,
+          "endOffset": 116,
+          "position": [
+            12253.9697265625,
+            42470.81640625
+          ],
+          "serverTimeMs": 119923391.30500071
+        },
+        {
+          "tick": 3679639,
+          "sequence": 7887,
+          "connection": "page:28257.39",
+          "relativeMs": 144703,
+          "offset": 94,
+          "endOffset": 110,
+          "position": [
+            12231.6328125,
+            42378.3359375
+          ],
+          "serverTimeMs": 119923417.65100071
+        },
+        {
+          "tick": 3679640,
+          "sequence": 7962,
+          "connection": "page:28257.40",
+          "relativeMs": 145160,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12213.572265625,
+            42300.3671875
+          ],
+          "serverTimeMs": 119923443.71700071
+        },
+        {
+          "tick": 3679641,
+          "sequence": 7909,
+          "connection": "page:28257.38",
+          "relativeMs": 144783,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12198.5556640625,
+            42232.27734375
+          ],
+          "serverTimeMs": 119923470.19100071
+        },
+        {
+          "tick": 3679642,
+          "sequence": 7894,
+          "connection": "page:28257.39",
+          "relativeMs": 144778,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12187.083984375,
+            42177.47265625
+          ],
+          "serverTimeMs": 119923494.71700071
+        },
+        {
+          "tick": 3679643,
+          "sequence": 7989,
+          "connection": "page:28257.40",
+          "relativeMs": 145314,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12177.31640625,
+            42127.92578125
+          ],
+          "serverTimeMs": 119923519.82300071
+        },
+        {
+          "tick": 3679644,
+          "sequence": 7925,
+          "connection": "page:28257.38",
+          "relativeMs": 144843,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12168.86328125,
+            42081.96875
+          ],
+          "serverTimeMs": 119923546.0180007
+        },
+        {
+          "tick": 3679645,
+          "sequence": 7928,
+          "connection": "page:28257.39",
+          "relativeMs": 144858,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12161.953125,
+            42041.46875
+          ],
+          "serverTimeMs": 119923571.8180007
+        },
+        {
+          "tick": 3679646,
+          "sequence": 7992,
+          "connection": "page:28257.40",
+          "relativeMs": 145314,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12156.2685546875,
+            42005.375
+          ],
+          "serverTimeMs": 119923597.2010007
+        },
+        {
+          "tick": 3679647,
+          "sequence": 7935,
+          "connection": "page:28257.38",
+          "relativeMs": 144917,
+          "offset": 152,
+          "endOffset": 168,
+          "position": [
+            12151.4921875,
+            41972.34765625
+          ],
+          "serverTimeMs": 119923622.53500071
+        },
+        {
+          "tick": 3679648,
+          "sequence": 7974,
+          "connection": "page:28257.39",
+          "relativeMs": 145304,
+          "offset": 154,
+          "endOffset": 170,
+          "position": [
+            12147.4599609375,
+            41941.87109375
+          ],
+          "serverTimeMs": 119923647.78000072
+        }
+      ],
+      "decayFit": {
+        "driftVelocity": [
+          -31.80665626254377,
+          -779.3321305010085
+        ],
+        "inertialVelocity": [
+          -901.7392768346612,
+          -3017.0070737265655
+        ],
+        "positionRmse": 0.022553553799017613
+      },
+      "instantaneousJumpFit": {
+        "driftVelocity": [
+          -353.02182369856064,
+          -1853.9706847573743
+        ],
+        "inertialVelocity": [
+          -24.477251567355804,
+          -81.90800329770242
+        ],
+        "positionRmse": 14.906638771596148
+      },
+      "retainedVelocityBeforePop": [
+        -56.49251958772414,
+        -47.94219730626838
+      ],
+      "fittedAddedVelocity": [
+        -845.246757246937,
+        -2969.064876420297
+      ],
+      "oppositeUnitDirectionSum": [
+        -0.6036569473849989,
+        -2.118567497065726
+      ],
+      "fittedSpeedPerBubble": 1401.3562451546038,
+      "directionCosine": 0.9999999728610176,
+      "firstTick": {
+        "dtSeconds": 0.026346000000834466,
+        "retention": 0.8092757269786562,
+        "integralSeconds": 0.02384053412766797,
+        "addedVelocity1400": [
+          -845.1197263389984,
+          -2965.9944958920164
+        ],
+        "addedDisplacement1400": [
+          -20.148105677750305,
+          -70.71089300178897
+        ],
+        "retainedAddedVelocity1400": [
+          -683.9348809169959,
+          -2400.3073518777046
+        ],
+        "actualDisplacement": [
+          -22.3369140625,
+          -92.48046875
+        ],
+        "predictedDisplacement": [
+          -22.332895684858915,
+          -92.38614490365435
+        ],
+        "predictionError": 0.09440940285958423
+      }
+    },
+    {
+      "tick": 3679660,
+      "bubbles": [
+        {
+          "handle": 46442619,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679659,
+            "sequence": 7967,
+            "connection": "page:28257.38",
+            "relativeMs": 145210,
+            "offset": 411,
+            "endOffset": 427,
+            "position": [
+              12061.2890625,
+              41765.1875
+            ],
+            "serverTimeMs": 119923928.33000073
+          },
+          "popped": {
+            "tick": 3679660,
+            "sequence": 7986,
+            "connection": "page:28257.39",
+            "relativeMs": 145305,
+            "offset": 421,
+            "endOffset": 441,
+            "position": [
+              12055.1044921875,
+              41736.36328125
+            ],
+            "serverTimeMs": 119923953.75500073
+          },
+          "oppositeUnitDirection": [
+            0.6376244444486739,
+            -0.7703473682966145
+          ]
+        },
+        {
+          "handle": 48246368,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679659,
+            "sequence": 7967,
+            "connection": "page:28257.38",
+            "relativeMs": 145210,
+            "offset": 523,
+            "endOffset": 539,
+            "position": [
+              12120.341796875,
+              41670.76953125
+            ],
+            "serverTimeMs": 119923928.33000073
+          },
+          "popped": {
+            "tick": 3679660,
+            "sequence": 7986,
+            "connection": "page:28257.39",
+            "relativeMs": 145305,
+            "offset": 537,
+            "endOffset": 557,
+            "position": [
+              12118.720703125,
+              41642.203125
+            ],
+            "serverTimeMs": 119923953.75500073
+          },
+          "oppositeUnitDirection": [
+            0.7802468102761871,
+            0.6254717540015982
+          ]
+        },
+        {
+          "handle": 6184343,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679659,
+            "sequence": 7967,
+            "connection": "page:28257.38",
+            "relativeMs": 145210,
+            "offset": 971,
+            "endOffset": 987,
+            "position": [
+              12141.1640625,
+              41832.921875
+            ],
+            "serverTimeMs": 119923928.33000073
+          },
+          "popped": {
+            "tick": 3679660,
+            "sequence": 7986,
+            "connection": "page:28257.39",
+            "relativeMs": 145305,
+            "offset": 893,
+            "endOffset": 913,
+            "position": [
+              12140.8916015625,
+              41806.328125
+            ],
+            "serverTimeMs": 119923953.75500073
+          },
+          "oppositeUnitDirection": [
+            -0.06096416049091093,
+            -0.9981399556853932
+          ]
+        },
+        {
+          "handle": 5692974,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679659,
+            "sequence": 7967,
+            "connection": "page:28257.38",
+            "relativeMs": 145210,
+            "offset": 987,
+            "endOffset": 1003,
+            "position": [
+              12203.2890625,
+              41744.05078125
+            ],
+            "serverTimeMs": 119923928.33000073
+          },
+          "popped": {
+            "tick": 3679660,
+            "sequence": 7986,
+            "connection": "page:28257.39",
+            "relativeMs": 145305,
+            "offset": 913,
+            "endOffset": 933,
+            "position": [
+              12207.1826171875,
+              41714.55078125
+            ],
+            "serverTimeMs": 119923953.75500073
+          },
+          "oppositeUnitDirection": [
+            -0.7445464231780216,
+            -0.6675706881917557
+          ]
+        }
+      ],
+      "ownerEndpoints": [
+        {
+          "tick": 3679658,
+          "sequence": 8088,
+          "connection": "page:28257.40",
+          "relativeMs": 145909,
+          "offset": 96,
+          "endOffset": 114,
+          "position": [
+            12131.501953125,
+            41700.62109375
+          ],
+          "serverTimeMs": 119923903.26900072
+        },
+        {
+          "tick": 3679659,
+          "sequence": 7967,
+          "connection": "page:28257.38",
+          "relativeMs": 145210,
+          "offset": 110,
+          "endOffset": 128,
+          "position": [
+            12131.822265625,
+            41679.97265625
+          ],
+          "serverTimeMs": 119923928.33000073
+        },
+        {
+          "tick": 3679660,
+          "sequence": 7986,
+          "connection": "page:28257.39",
+          "relativeMs": 145305,
+          "offset": 163,
+          "endOffset": 181,
+          "position": [
+            12152.1318359375,
+            41600.6796875
+          ],
+          "serverTimeMs": 119923953.75500073
+        },
+        {
+          "tick": 3679661,
+          "sequence": 8091,
+          "connection": "page:28257.40",
+          "relativeMs": 145909,
+          "offset": 171,
+          "endOffset": 187,
+          "position": [
+            12169.3095703125,
+            41530.8046875
+          ],
+          "serverTimeMs": 119923979.79200073
+        },
+        {
+          "tick": 3679662,
+          "sequence": 8040,
+          "connection": "page:28257.38",
+          "relativeMs": 145670,
+          "offset": 169,
+          "endOffset": 185,
+          "position": [
+            12183.638671875,
+            41469.69921875
+          ],
+          "serverTimeMs": 119924006.09100072
+        },
+        {
+          "tick": 3679663,
+          "sequence": 8004,
+          "connection": "page:28257.39",
+          "relativeMs": 145331,
+          "offset": 128,
+          "endOffset": 144,
+          "position": [
+            12194.794921875,
+            41419.6875
+          ],
+          "serverTimeMs": 119924030.68800072
+        },
+        {
+          "tick": 3679664,
+          "sequence": 8094,
+          "connection": "page:28257.40",
+          "relativeMs": 145911,
+          "offset": 100,
+          "endOffset": 116,
+          "position": [
+            12204.8916015625,
+            41371.65625
+          ],
+          "serverTimeMs": 119924057.28600073
+        },
+        {
+          "tick": 3679665,
+          "sequence": 8043,
+          "connection": "page:28257.38",
+          "relativeMs": 145670,
+          "offset": 72,
+          "endOffset": 88,
+          "position": [
+            12212.744140625,
+            41331.96875
+          ],
+          "serverTimeMs": 119924081.94400074
+        },
+        {
+          "tick": 3679666,
+          "sequence": 8012,
+          "connection": "page:28257.39",
+          "relativeMs": 145413,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12219.6953125,
+            41294.3828125
+          ],
+          "serverTimeMs": 119924107.68100074
+        },
+        {
+          "tick": 3679667,
+          "sequence": 8097,
+          "connection": "page:28257.40",
+          "relativeMs": 145911,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12225.732421875,
+            41259.26953125
+          ],
+          "serverTimeMs": 119924134.01400074
+        },
+        {
+          "tick": 3679668,
+          "sequence": 8046,
+          "connection": "page:28257.38",
+          "relativeMs": 145671,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12230.7587890625,
+            41227.79296875
+          ],
+          "serverTimeMs": 119924159.66400075
+        },
+        {
+          "tick": 3679669,
+          "sequence": 8020,
+          "connection": "page:28257.39",
+          "relativeMs": 145488,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12235.2666015625,
+            41197.26953125
+          ],
+          "serverTimeMs": 119924186.32000075
+        }
+      ],
+      "decayFit": {
+        "driftVelocity": [
+          53.23824649067326,
+          -779.9556894197467
+        ],
+        "inertialVelocity": [
+          821.0281475840907,
+          -2575.8780749099556
+        ],
+        "positionRmse": 0.0229291687981842
+      },
+      "instantaneousJumpFit": {
+        "driftVelocity": [
+          346.26530923276954,
+          -1699.2655262361695
+        ],
+        "inertialVelocity": [
+          22.114457090599895,
+          -69.3864623055924
+        ],
+        "positionRmse": 13.07215690487871
+      },
+      "retainedVelocityBeforePop": [
+        -36.37529226566326,
+        -39.53521535125306
+      ],
+      "fittedAddedVelocity": [
+        857.4034398497539,
+        -2536.3428595587025
+      ],
+      "oppositeUnitDirectionSum": [
+        0.6123606710559285,
+        -1.8105862581721652
+      ],
+      "fittedSpeedPerBubble": 1400.7708861753129,
+      "directionCosine": 0.9999999891527891,
+      "firstTick": {
+        "dtSeconds": 0.02542499999701977,
+        "retention": 0.815284647991947,
+        "integralSeconds": 0.023089419001006625,
+        "addedVelocity1400": [
+          857.3049394783,
+          -2534.820761441031
+        ],
+        "addedDisplacement1400": [
+          19.794672959247094,
+          -58.527538653362626
+        ],
+        "retainedAddedVelocity1400": [
+          698.9475558043232,
+          -2066.60045221413
+        ],
+        "actualDisplacement": [
+          20.3095703125,
+          -79.29296875
+        ],
+        "predictedDisplacement": [
+          20.308371011707823,
+          -79.27075720707535
+        ],
+        "predictionError": 0.02224389717391602
+      }
+    },
+    {
+      "tick": 3679680,
+      "bubbles": [
+        {
+          "handle": 51249583,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679679,
+            "sequence": 8196,
+            "connection": "page:28257.40",
+            "relativeMs": 146633,
+            "offset": 28,
+            "endOffset": 44,
+            "position": [
+              12313.7783203125,
+              40982.75
+            ],
+            "serverTimeMs": 119924440.10400078
+          },
+          "popped": {
+            "tick": 3679680,
+            "sequence": 8065,
+            "connection": "page:28257.38",
+            "relativeMs": 145749,
+            "offset": 44,
+            "endOffset": 64,
+            "position": [
+              12320.3515625,
+              40957.5546875
+            ],
+            "serverTimeMs": 119924466.14700077
+          },
+          "oppositeUnitDirection": [
+            -0.9461204983728828,
+            -0.32381476581318497
+          ]
+        },
+        {
+          "handle": 45944388,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679679,
+            "sequence": 8196,
+            "connection": "page:28257.40",
+            "relativeMs": 146633,
+            "offset": 76,
+            "endOffset": 92,
+            "position": [
+              12292.724609375,
+              41098.23046875
+            ],
+            "serverTimeMs": 119924440.10400078
+          },
+          "popped": {
+            "tick": 3679680,
+            "sequence": 8065,
+            "connection": "page:28257.38",
+            "relativeMs": 145749,
+            "offset": 96,
+            "endOffset": 116,
+            "position": [
+              12294.2470703125,
+              41070.53515625
+            ],
+            "serverTimeMs": 119924466.14700077
+          },
+          "oppositeUnitDirection": [
+            -0.2374374901086467,
+            -0.9714028197873971
+          ]
+        },
+        {
+          "handle": 48710767,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679679,
+            "sequence": 8196,
+            "connection": "page:28257.40",
+            "relativeMs": 146633,
+            "offset": 471,
+            "endOffset": 487,
+            "position": [
+              12203.8583984375,
+              40974.9375
+            ],
+            "serverTimeMs": 119924440.10400078
+          },
+          "popped": {
+            "tick": 3679680,
+            "sequence": 8065,
+            "connection": "page:28257.38",
+            "relativeMs": 145749,
+            "offset": 499,
+            "endOffset": 519,
+            "position": [
+              12211.1904296875,
+              40940.7890625
+            ],
+            "serverTimeMs": 119924466.14700077
+          },
+          "oppositeUnitDirection": [
+            0.9826578929094656,
+            -0.18542779053510094
+          ]
+        },
+        {
+          "handle": 5036635,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679679,
+            "sequence": 8196,
+            "connection": "page:28257.40",
+            "relativeMs": 146633,
+            "offset": 578,
+            "endOffset": 594,
+            "position": [
+              12205.3251953125,
+              41091.69140625
+            ],
+            "serverTimeMs": 119924440.10400078
+          },
+          "popped": {
+            "tick": 3679680,
+            "sequence": 8065,
+            "connection": "page:28257.38",
+            "relativeMs": 145749,
+            "offset": 599,
+            "endOffset": 619,
+            "position": [
+              12202.06640625,
+              41049.9140625
+            ],
+            "serverTimeMs": 119924466.14700077
+          },
+          "oppositeUnitDirection": [
+            0.3945060226653949,
+            -0.9188933551183895
+          ]
+        }
+      ],
+      "ownerEndpoints": [
+        {
+          "tick": 3679678,
+          "sequence": 8060,
+          "connection": "page:28257.39",
+          "relativeMs": 145699,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12258.3291015625,
+            40984.57421875
+          ],
+          "serverTimeMs": 119924415.53400078
+        },
+        {
+          "tick": 3679679,
+          "sequence": 8196,
+          "connection": "page:28257.40",
+          "relativeMs": 146633,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12259.9990234375,
+            40964.34375
+          ],
+          "serverTimeMs": 119924440.10400078
+        },
+        {
+          "tick": 3679680,
+          "sequence": 8065,
+          "connection": "page:28257.38",
+          "relativeMs": 145749,
+          "offset": 116,
+          "endOffset": 132,
+          "position": [
+            12268.099609375,
+            40863.75
+          ],
+          "serverTimeMs": 119924466.14700077
+        },
+        {
+          "tick": 3679681,
+          "sequence": 8070,
+          "connection": "page:28257.39",
+          "relativeMs": 145776,
+          "offset": 118,
+          "endOffset": 134,
+          "position": [
+            12274.732421875,
+            40780.83203125
+          ],
+          "serverTimeMs": 119924491.37700078
+        },
+        {
+          "tick": 3679682,
+          "sequence": 8199,
+          "connection": "page:28257.40",
+          "relativeMs": 146633,
+          "offset": 118,
+          "endOffset": 134,
+          "position": [
+            12280.400390625,
+            40709.44921875
+          ],
+          "serverTimeMs": 119924516.63300078
+        },
+        {
+          "tick": 3679683,
+          "sequence": 8077,
+          "connection": "page:28257.38",
+          "relativeMs": 145828,
+          "offset": 94,
+          "endOffset": 110,
+          "position": [
+            12285.4970703125,
+            40644.70703125
+          ],
+          "serverTimeMs": 119924543.10300077
+        },
+        {
+          "tick": 3679684,
+          "sequence": 8080,
+          "connection": "page:28257.39",
+          "relativeMs": 145860,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12289.7373046875,
+            40590.359375
+          ],
+          "serverTimeMs": 119924568.62800078
+        },
+        {
+          "tick": 3679685,
+          "sequence": 8202,
+          "connection": "page:28257.40",
+          "relativeMs": 146633,
+          "offset": 88,
+          "endOffset": 104,
+          "position": [
+            12293.412109375,
+            40542.80078125
+          ],
+          "serverTimeMs": 119924593.93400078
+        },
+        {
+          "tick": 3679686,
+          "sequence": 8085,
+          "connection": "page:28257.38",
+          "relativeMs": 145905,
+          "offset": 96,
+          "endOffset": 112,
+          "position": [
+            12296.7900390625,
+            40498.62109375
+          ],
+          "serverTimeMs": 119924620.29100077
+        },
+        {
+          "tick": 3679687,
+          "sequence": 8105,
+          "connection": "page:28257.39",
+          "relativeMs": 145937,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12299.7646484375,
+            40459.30859375
+          ],
+          "serverTimeMs": 119924646.41000077
+        },
+        {
+          "tick": 3679688,
+          "sequence": 8205,
+          "connection": "page:28257.40",
+          "relativeMs": 146633,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12302.5576171875,
+            40421.9921875
+          ],
+          "serverTimeMs": 119924673.68600076
+        },
+        {
+          "tick": 3679689,
+          "sequence": 8125,
+          "connection": "page:28257.38",
+          "relativeMs": 146353,
+          "offset": 84,
+          "endOffset": 100,
+          "position": [
+            12305.373046875,
+            40383.91796875
+          ],
+          "serverTimeMs": 119924704.03400077
+        }
+      ],
+      "decayFit": {
+        "driftVelocity": [
+          53.46707979875836,
+          -783.200871369943
+        ],
+        "inertialVelocity": [
+          284.1165419487524,
+          -3396.075775432076
+        ],
+        "positionRmse": 0.05626018719056758
+      },
+      "instantaneousJumpFit": {
+        "driftVelocity": [
+          153.31135797748644,
+          -1976.598823409189
+        ],
+        "inertialVelocity": [
+          7.818083883533191,
+          -93.45978435480279
+        ],
+        "positionRmse": 16.835227052972026
+      },
+      "retainedVelocityBeforePop": [
+        13.06263118906749,
+        -36.20000346813594
+      ],
+      "fittedAddedVelocity": [
+        271.0539107596849,
+        -3359.87577196394
+      ],
+      "oppositeUnitDirectionSum": [
+        0.19360592709333102,
+        -2.3995387312540726
+      ],
+      "fittedSpeedPerBubble": 1400.216135216708,
+      "directionCosine": 0.9999999999418548,
+      "firstTick": {
+        "dtSeconds": 0.026042999997735024,
+        "retention": 0.8112476988684445,
+        "integralSeconds": 0.023594037641444437,
+        "addedVelocity1400": [
+          271.0482979306634,
+          -3359.3542237557017
+        ],
+        "addedDisplacement1400": [
+          6.395123744025519,
+          -79.26073000623738
+        ],
+        "retainedAddedVelocity1400": [
+          219.88730797845926,
+          -2725.2683837058025
+        ],
+        "actualDisplacement": [
+          8.1005859375,
+          -100.59375
+        ],
+        "predictedDisplacement": [
+          8.095767115074645,
+          -100.51173454199849
+        ],
+        "predictionError": 0.08215690111466034
+      }
+    },
+    {
+      "tick": 3679700,
+      "bubbles": [
+        {
+          "handle": 43531753,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679699,
+            "sequence": 8154,
+            "connection": "page:28257.39",
+            "relativeMs": 146427,
+            "offset": 296,
+            "endOffset": 312,
+            "position": [
+              12287.7451171875,
+              40114.9453125
+            ],
+            "serverTimeMs": 119924970.48400076
+          },
+          "popped": {
+            "tick": 3679700,
+            "sequence": 8248,
+            "connection": "page:28257.40",
+            "relativeMs": 146936,
+            "offset": 280,
+            "endOffset": 300,
+            "position": [
+              12292.4599609375,
+              40080.25
+            ],
+            "serverTimeMs": 119924996.77300076
+          },
+          "oppositeUnitDirection": [
+            0.9078644963881574,
+            0.4192637072271786
+          ]
+        },
+        {
+          "handle": 42484662,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679699,
+            "sequence": 8154,
+            "connection": "page:28257.39",
+            "relativeMs": 146427,
+            "offset": 348,
+            "endOffset": 364,
+            "position": [
+              12374.47265625,
+              40169.5546875
+            ],
+            "serverTimeMs": 119924970.48400076
+          },
+          "popped": {
+            "tick": 3679700,
+            "sequence": 8248,
+            "connection": "page:28257.40",
+            "relativeMs": 146936,
+            "offset": 336,
+            "endOffset": 356,
+            "position": [
+              12383.6943359375,
+              40147.07421875
+            ],
+            "serverTimeMs": 119924996.77300076
+          },
+          "oppositeUnitDirection": [
+            -0.8014147295990944,
+            -0.5981090462295402
+          ]
+        },
+        {
+          "handle": 5462010,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679699,
+            "sequence": 8154,
+            "connection": "page:28257.39",
+            "relativeMs": 146427,
+            "offset": 412,
+            "endOffset": 428,
+            "position": [
+              12256.3115234375,
+              40221.515625
+            ],
+            "serverTimeMs": 119924970.48400076
+          },
+          "popped": {
+            "tick": 3679700,
+            "sequence": 8248,
+            "connection": "page:28257.40",
+            "relativeMs": 146936,
+            "offset": 404,
+            "endOffset": 424,
+            "position": [
+              12249.6220703125,
+              40186.15234375
+            ],
+            "serverTimeMs": 119924996.77300076
+          },
+          "oppositeUnitDirection": [
+            0.5964717478940927,
+            -0.8026340722671608
+          ]
+        },
+        {
+          "handle": 7756007,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679699,
+            "sequence": 8154,
+            "connection": "page:28257.39",
+            "relativeMs": 146427,
+            "offset": 428,
+            "endOffset": 444,
+            "position": [
+              12352.3984375,
+              40275.234375
+            ],
+            "serverTimeMs": 119924970.48400076
+          },
+          "popped": {
+            "tick": 3679700,
+            "sequence": 8248,
+            "connection": "page:28257.40",
+            "relativeMs": 146936,
+            "offset": 424,
+            "endOffset": 444,
+            "position": [
+              12351.3447265625,
+              40250.1796875
+            ],
+            "serverTimeMs": 119924996.77300076
+          },
+          "oppositeUnitDirection": [
+            -0.1982140230327503,
+            -0.9801587631976629
+          ]
+        }
+      ],
+      "ownerEndpoints": [
+        {
+          "tick": 3679698,
+          "sequence": 8134,
+          "connection": "page:28257.38",
+          "relativeMs": 146354,
+          "offset": 69,
+          "endOffset": 85,
+          "position": [
+            12321.828125,
+            40152.6875
+          ],
+          "serverTimeMs": 119924944.80100076
+        },
+        {
+          "tick": 3679699,
+          "sequence": 8154,
+          "connection": "page:28257.39",
+          "relativeMs": 146427,
+          "offset": 69,
+          "endOffset": 85,
+          "position": [
+            12323.3046875,
+            40131.3671875
+          ],
+          "serverTimeMs": 119924970.48400076
+        },
+        {
+          "tick": 3679700,
+          "sequence": 8248,
+          "connection": "page:28257.40",
+          "relativeMs": 146936,
+          "offset": 85,
+          "endOffset": 101,
+          "position": [
+            12341.6103515625,
+            40044.40625
+          ],
+          "serverTimeMs": 119924996.77300076
+        },
+        {
+          "tick": 3679701,
+          "sequence": 8137,
+          "connection": "page:28257.38",
+          "relativeMs": 146354,
+          "offset": 76,
+          "endOffset": 92,
+          "position": [
+            12357.9228515625,
+            39963.8125
+          ],
+          "serverTimeMs": 119925025.41100076
+        },
+        {
+          "tick": 3679702,
+          "sequence": 8157,
+          "connection": "page:28257.39",
+          "relativeMs": 146427,
+          "offset": 76,
+          "endOffset": 92,
+          "position": [
+            12370.9921875,
+            39896.296875
+          ],
+          "serverTimeMs": 119925053.56800076
+        },
+        {
+          "tick": 3679703,
+          "sequence": 8251,
+          "connection": "page:28257.40",
+          "relativeMs": 146936,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12380.7177734375,
+            39843.70703125
+          ],
+          "serverTimeMs": 119925078.88700077
+        },
+        {
+          "tick": 3679704,
+          "sequence": 8142,
+          "connection": "page:28257.38",
+          "relativeMs": 146393,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12389.41015625,
+            39794.109375
+          ],
+          "serverTimeMs": 119925105.90500078
+        },
+        {
+          "tick": 3679705,
+          "sequence": 8160,
+          "connection": "page:28257.39",
+          "relativeMs": 146428,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12396.283203125,
+            39752.6640625
+          ],
+          "serverTimeMs": 119925131.32000078
+        },
+        {
+          "tick": 3679706,
+          "sequence": 8254,
+          "connection": "page:28257.40",
+          "relativeMs": 146936,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12402.1181640625,
+            39715.33984375
+          ],
+          "serverTimeMs": 119925156.64900078
+        },
+        {
+          "tick": 3679707,
+          "sequence": 8166,
+          "connection": "page:28257.38",
+          "relativeMs": 146481,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12407.421875,
+            39679.11328125
+          ],
+          "serverTimeMs": 119925183.55300078
+        },
+        {
+          "tick": 3679708,
+          "sequence": 8171,
+          "connection": "page:28257.39",
+          "relativeMs": 146500,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12411.880859375,
+            39646.5703125
+          ],
+          "serverTimeMs": 119925209.88600078
+        },
+        {
+          "tick": 3679709,
+          "sequence": 8257,
+          "connection": "page:28257.40",
+          "relativeMs": 146936,
+          "offset": 60,
+          "endOffset": 76,
+          "position": [
+            12415.68359375,
+            39616.9296875
+          ],
+          "serverTimeMs": 119925235.70300078
+        }
+      ],
+      "decayFit": {
+        "driftVelocity": [
+          53.01683784141663,
+          -776.5339765240004
+        ],
+        "inertialVelocity": [
+          710.9881383817616,
+          -2800.25010479375
+        ],
+        "positionRmse": 0.042394320262581546
+      },
+      "instantaneousJumpFit": {
+        "driftVelocity": [
+          299.028521154955,
+          -1745.4803962527697
+        ],
+        "inertialVelocity": [
+          20.058044919186347,
+          -78.99529461610308
+        ],
+        "positionRmse": 14.370873028030562
+      },
+      "retainedVelocityBeforePop": [
+        4.013132333249356,
+        -48.067421202162286
+      ],
+      "fittedAddedVelocity": [
+        706.9750060485122,
+        -2752.1826835915876
+      ],
+      "oppositeUnitDirectionSum": [
+        0.5047074916504054,
+        -1.9616381744671854
+      ],
+      "fittedSpeedPerBubble": 1402.8631074990926,
+      "directionCosine": 0.9999999257435087,
+      "firstTick": {
+        "dtSeconds": 0.026289000004529953,
+        "retention": 0.8096463255550332,
+        "integralSeconds": 0.023794209305620845,
+        "addedVelocity1400": [
+          706.5904883105676,
+          -2746.2934442540595
+        ],
+        "addedDisplacement1400": [
+          16.812761972222486,
+          -65.34588102723546
+        ],
+        "retainedAddedVelocity1400": [
+          572.0883925327877,
+          -2223.526396036176
+        ],
+        "actualDisplacement": [
+          18.3056640625,
+          -86.9609375
+        ],
+        "predictedDisplacement": [
+          18.30201093318414,
+          -86.90390902045826
+        ],
+        "predictionError": 0.05714536580197303
+      }
+    },
+    {
+      "tick": 3679720,
+      "bubbles": [
+        {
+          "handle": 48859546,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679719,
+            "sequence": 8307,
+            "connection": "page:28257.38",
+            "relativeMs": 147181,
+            "offset": 44,
+            "endOffset": 60,
+            "position": [
+              12480.228515625,
+              39509.140625
+            ],
+            "serverTimeMs": 119925489.4570008
+          },
+          "popped": {
+            "tick": 3679720,
+            "sequence": 8231,
+            "connection": "page:28257.39",
+            "relativeMs": 146799,
+            "offset": 91,
+            "endOffset": 111,
+            "position": [
+              12487.9560546875,
+              39480.53515625
+            ],
+            "serverTimeMs": 119925515.0720008
+          },
+          "oppositeUnitDirection": [
+            -0.3158433375805184,
+            -0.9488113543302475
+          ]
+        },
+        {
+          "handle": 49549099,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679719,
+            "sequence": 8307,
+            "connection": "page:28257.38",
+            "relativeMs": 147181,
+            "offset": 123,
+            "endOffset": 139,
+            "position": [
+              12374.9658203125,
+              39402.30078125
+            ],
+            "serverTimeMs": 119925489.4570008
+          },
+          "popped": {
+            "tick": 3679720,
+            "sequence": 8231,
+            "connection": "page:28257.39",
+            "relativeMs": 146799,
+            "offset": 158,
+            "endOffset": 178,
+            "position": [
+              12374.119140625,
+              39372.6796875
+            ],
+            "serverTimeMs": 119925515.0720008
+          },
+          "oppositeUnitDirection": [
+            0.9579468583630396,
+            -0.2869456682934635
+          ]
+        },
+        {
+          "handle": 45755730,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679719,
+            "sequence": 8307,
+            "connection": "page:28257.38",
+            "relativeMs": 147181,
+            "offset": 349,
+            "endOffset": 365,
+            "position": [
+              12485.0966796875,
+              39393.48828125
+            ],
+            "serverTimeMs": 119925489.4570008
+          },
+          "popped": {
+            "tick": 3679720,
+            "sequence": 8231,
+            "connection": "page:28257.39",
+            "relativeMs": 146799,
+            "offset": 435,
+            "endOffset": 455,
+            "position": [
+              12490.3349609375,
+              39364.78125
+            ],
+            "serverTimeMs": 119925515.0720008
+          },
+          "oppositeUnitDirection": [
+            -0.9771407980846522,
+            -0.21259318126056892
+          ]
+        },
+        {
+          "handle": 47760428,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679719,
+            "sequence": 8307,
+            "connection": "page:28257.38",
+            "relativeMs": 147181,
+            "offset": 502,
+            "endOffset": 518,
+            "position": [
+              12391.0390625,
+              39518.4296875
+            ],
+            "serverTimeMs": 119925489.4570008
+          },
+          "popped": {
+            "tick": 3679720,
+            "sequence": 8231,
+            "connection": "page:28257.39",
+            "relativeMs": 146799,
+            "offset": 592,
+            "endOffset": 612,
+            "position": [
+              12389.3427734375,
+              39489.65625
+            ],
+            "serverTimeMs": 119925515.0720008
+          },
+          "oppositeUnitDirection": [
+            0.33044401281897146,
+            -0.9438255953257971
+          ]
+        }
+      ],
+      "ownerEndpoints": [
+        {
+          "tick": 3679718,
+          "sequence": 8266,
+          "connection": "page:28257.40",
+          "relativeMs": 146937,
+          "offset": 92,
+          "endOffset": 108,
+          "position": [
+            12436.6396484375,
+            39404.86328125
+          ],
+          "serverTimeMs": 119925463.46800081
+        },
+        {
+          "tick": 3679719,
+          "sequence": 8307,
+          "connection": "page:28257.38",
+          "relativeMs": 147181,
+          "offset": 139,
+          "endOffset": 155,
+          "position": [
+            12438.34375,
+            39383.31640625
+          ],
+          "serverTimeMs": 119925489.4570008
+        },
+        {
+          "tick": 3679720,
+          "sequence": 8231,
+          "connection": "page:28257.39",
+          "relativeMs": 146799,
+          "offset": 178,
+          "endOffset": 194,
+          "position": [
+            12439.8125,
+            39284.49609375
+          ],
+          "serverTimeMs": 119925515.0720008
+        },
+        {
+          "tick": 3679721,
+          "sequence": 8269,
+          "connection": "page:28257.40",
+          "relativeMs": 146937,
+          "offset": 225,
+          "endOffset": 241,
+          "position": [
+            12441.3046875,
+            39198.140625
+          ],
+          "serverTimeMs": 119925541.3960008
+        },
+        {
+          "tick": 3679722,
+          "sequence": 8412,
+          "connection": "page:28257.38",
+          "relativeMs": 147926,
+          "offset": 244,
+          "endOffset": 260,
+          "position": [
+            12442.7109375,
+            39127.37109375
+          ],
+          "serverTimeMs": 119925566.58300081
+        },
+        {
+          "tick": 3679723,
+          "sequence": 8240,
+          "connection": "page:28257.39",
+          "relativeMs": 146881,
+          "offset": 189,
+          "endOffset": 205,
+          "position": [
+            12444.203125,
+            39062.15234375
+          ],
+          "serverTimeMs": 119925593.4040008
+        },
+        {
+          "tick": 3679724,
+          "sequence": 8272,
+          "connection": "page:28257.40",
+          "relativeMs": 146937,
+          "offset": 158,
+          "endOffset": 174,
+          "position": [
+            12445.7705078125,
+            39002.51953125
+          ],
+          "serverTimeMs": 119925621.6970008
+        },
+        {
+          "tick": 3679725,
+          "sequence": 8415,
+          "connection": "page:28257.38",
+          "relativeMs": 147926,
+          "offset": 130,
+          "endOffset": 146,
+          "position": [
+            12447.373046875,
+            38949.1015625
+          ],
+          "serverTimeMs": 119925650.7840008
+        },
+        {
+          "tick": 3679726,
+          "sequence": 8277,
+          "connection": "page:28257.39",
+          "relativeMs": 146968,
+          "offset": 130,
+          "endOffset": 146,
+          "position": [
+            12448.8056640625,
+            38906.359375
+          ],
+          "serverTimeMs": 119925677.2020008
+        },
+        {
+          "tick": 3679727,
+          "sequence": 8282,
+          "connection": "page:28257.40",
+          "relativeMs": 146999,
+          "offset": 130,
+          "endOffset": 146,
+          "position": [
+            12450.3935546875,
+            38863.9140625
+          ],
+          "serverTimeMs": 119925706.3220008
+        },
+        {
+          "tick": 3679728,
+          "sequence": 8418,
+          "connection": "page:28257.38",
+          "relativeMs": 147927,
+          "offset": 130,
+          "endOffset": 146,
+          "position": [
+            12451.81640625,
+            38829.12890625
+          ],
+          "serverTimeMs": 119925732.7790008
+        },
+        {
+          "tick": 3679729,
+          "sequence": 8289,
+          "connection": "page:28257.39",
+          "relativeMs": 147045,
+          "offset": 130,
+          "endOffset": 146,
+          "position": [
+            12453.2236328125,
+            38797.3203125
+          ],
+          "serverTimeMs": 119925759.0220008
+        }
+      ],
+      "decayFit": {
+        "driftVelocity": [
+          53.42708342577432,
+          -782.6341811137587
+        ],
+        "inertialVelocity": [
+          4.4073232724691085,
+          -3390.321567396679
+        ],
+        "positionRmse": 0.06502807329161517
+      },
+      "instantaneousJumpFit": {
+        "driftVelocity": [
+          54.95595165839148,
+          -1948.0501265514306
+        ],
+        "inertialVelocity": [
+          0.12082949537033742,
+          -94.96284177962843
+        ],
+        "positionRmse": 17.30164087919151
+      },
+      "retainedVelocityBeforePop": [
+        10.875934753150506,
+        -41.59639405670673
+      ],
+      "fittedAddedVelocity": [
+        -6.468611480681398,
+        -3348.725173339972
+      ],
+      "oppositeUnitDirectionSum": [
+        -0.004593264483159498,
+        -2.392175799210077
+      ],
+      "fittedSpeedPerBubble": 1399.865866326564,
+      "directionCosine": 0.9999999999333693,
+      "firstTick": {
+        "dtSeconds": 0.02561499999463558,
+        "retention": 0.814041380739556,
+        "integralSeconds": 0.0232448274075555,
+        "addedVelocity1400": [
+          -6.430570276423298,
+          -3349.046118894108
+        ],
+        "addedDisplacement1400": [
+          -0.14947749620761602,
+          -77.84799901363714
+        ],
+        "retainedAddedVelocity1400": [
+          -5.23475030676237,
+          -2726.262126785011
+        ],
+        "actualDisplacement": [
+          1.46875,
+          -98.8203125
+        ],
+        "predictedDisplacement": [
+          1.4718664716898062,
+          -98.8620745592925
+        ],
+        "predictionError": 0.041878180382428416
+      }
+    },
+    {
+      "tick": 3679739,
+      "bubbles": [
+        {
+          "handle": 47158528,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679738,
+            "sequence": 8322,
+            "connection": "page:28257.39",
+            "relativeMs": 147282,
+            "offset": 231,
+            "endOffset": 247,
+            "position": [
+              12534.5302734375,
+              38651.98046875
+            ],
+            "serverTimeMs": 119925998.04800081
+          },
+          "popped": {
+            "tick": 3679739,
+            "sequence": 8327,
+            "connection": "page:28257.40",
+            "relativeMs": 147317,
+            "offset": 285,
+            "endOffset": 305,
+            "position": [
+              12540.708984375,
+              38620.375
+            ],
+            "serverTimeMs": 119926024.30700082
+          },
+          "oppositeUnitDirection": [
+            -0.6430067480786548,
+            -0.765860510749388
+          ]
+        },
+        {
+          "handle": 47291670,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679738,
+            "sequence": 8322,
+            "connection": "page:28257.39",
+            "relativeMs": 147282,
+            "offset": 384,
+            "endOffset": 400,
+            "position": [
+              12451.74609375,
+              38721.01171875
+            ],
+            "serverTimeMs": 119925998.04800081
+          },
+          "popped": {
+            "tick": 3679739,
+            "sequence": 8327,
+            "connection": "page:28257.40",
+            "relativeMs": 147317,
+            "offset": 442,
+            "endOffset": 462,
+            "position": [
+              12452.630859375,
+              38689.5
+            ],
+            "serverTimeMs": 119926024.30700082
+          },
+          "oppositeUnitDirection": [
+            0.08980519608199672,
+            -0.9959593499519316
+          ]
+        },
+        {
+          "handle": 44643481,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679738,
+            "sequence": 8322,
+            "connection": "page:28257.39",
+            "relativeMs": 147282,
+            "offset": 559,
+            "endOffset": 575,
+            "position": [
+              12387.134765625,
+              38628.42578125
+            ],
+            "serverTimeMs": 119925998.04800081
+          },
+          "popped": {
+            "tick": 3679739,
+            "sequence": 8327,
+            "connection": "page:28257.40",
+            "relativeMs": 147317,
+            "offset": 621,
+            "endOffset": 641,
+            "position": [
+              12384.7255859375,
+              38596.609375
+            ],
+            "serverTimeMs": 119926024.30700082
+          },
+          "oppositeUnitDirection": [
+            0.7995412266572663,
+            -0.6006112110803409
+          ]
+        },
+        {
+          "handle": 42419053,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679738,
+            "sequence": 8322,
+            "connection": "page:28257.39",
+            "relativeMs": 147282,
+            "offset": 696,
+            "endOffset": 712,
+            "position": [
+              12473.744140625,
+              38555.39453125
+            ],
+            "serverTimeMs": 119925998.04800081
+          },
+          "popped": {
+            "tick": 3679739,
+            "sequence": 8327,
+            "connection": "page:28257.40",
+            "relativeMs": 147317,
+            "offset": 746,
+            "endOffset": 766,
+            "position": [
+              12475.6875,
+              38525.9921875
+            ],
+            "serverTimeMs": 119926024.30700082
+          },
+          "oppositeUnitDirection": [
+            -0.505708872865639,
+            0.8627041995405871
+          ]
+        }
+      ],
+      "ownerEndpoints": [
+        {
+          "tick": 3679737,
+          "sequence": 8427,
+          "connection": "page:28257.38",
+          "relativeMs": 147928,
+          "offset": 158,
+          "endOffset": 176,
+          "position": [
+            12464.2802734375,
+            38592.12890625
+          ],
+          "serverTimeMs": 119925971.40900081
+        },
+        {
+          "tick": 3679738,
+          "sequence": 8322,
+          "connection": "page:28257.39",
+          "relativeMs": 147282,
+          "offset": 162,
+          "endOffset": 180,
+          "position": [
+            12465.3955078125,
+            38569.63671875
+          ],
+          "serverTimeMs": 119925998.04800081
+        },
+        {
+          "tick": 3679739,
+          "sequence": 8327,
+          "connection": "page:28257.40",
+          "relativeMs": 147317,
+          "offset": 216,
+          "endOffset": 234,
+          "position": [
+            12457.7626953125,
+            38497.90234375
+          ],
+          "serverTimeMs": 119926024.30700082
+        },
+        {
+          "tick": 3679740,
+          "sequence": 8430,
+          "connection": "page:28257.38",
+          "relativeMs": 147928,
+          "offset": 216,
+          "endOffset": 234,
+          "position": [
+            12451.7314453125,
+            38436.953125
+          ],
+          "serverTimeMs": 119926050.10500081
+        },
+        {
+          "tick": 3679741,
+          "sequence": 8334,
+          "connection": "page:28257.39",
+          "relativeMs": 147361,
+          "offset": 212,
+          "endOffset": 230,
+          "position": [
+            12446.853515625,
+            38383.29296875
+          ],
+          "serverTimeMs": 119926076.07700081
+        },
+        {
+          "tick": 3679742,
+          "sequence": 8337,
+          "connection": "page:28257.40",
+          "relativeMs": 147398,
+          "offset": 168,
+          "endOffset": 186,
+          "position": [
+            12442.8486328125,
+            38334.5859375
+          ],
+          "serverTimeMs": 119926102.7940008
+        },
+        {
+          "tick": 3679743,
+          "sequence": 8433,
+          "connection": "page:28257.38",
+          "relativeMs": 147928,
+          "offset": 168,
+          "endOffset": 184,
+          "position": [
+            12439.556640625,
+            38289.44140625
+          ],
+          "serverTimeMs": 119926130.6400008
+        },
+        {
+          "tick": 3679744,
+          "sequence": 8345,
+          "connection": "page:28257.39",
+          "relativeMs": 147450,
+          "offset": 168,
+          "endOffset": 184,
+          "position": [
+            12436.8818359375,
+            38248.53125
+          ],
+          "serverTimeMs": 119926158.7990008
+        },
+        {
+          "tick": 3679745,
+          "sequence": 8350,
+          "connection": "page:28257.40",
+          "relativeMs": 147478,
+          "offset": 168,
+          "endOffset": 186,
+          "position": [
+            12434.8779296875,
+            38214.515625
+          ],
+          "serverTimeMs": 119926184.6540008
+        },
+        {
+          "tick": 3679746,
+          "sequence": 8436,
+          "connection": "page:28257.38",
+          "relativeMs": 147928,
+          "offset": 168,
+          "endOffset": 186,
+          "position": [
+            12433.26953125,
+            38184.0859375
+          ],
+          "serverTimeMs": 119926209.7050008
+        },
+        {
+          "tick": 3679747,
+          "sequence": 8355,
+          "connection": "page:28257.39",
+          "relativeMs": 147519,
+          "offset": 168,
+          "endOffset": 186,
+          "position": [
+            12431.8837890625,
+            38154.90625
+          ],
+          "serverTimeMs": 119926235.3830008
+        },
+        {
+          "tick": 3679748,
+          "sequence": 8360,
+          "connection": "page:28257.40",
+          "relativeMs": 147553,
+          "offset": 168,
+          "endOffset": 184,
+          "position": [
+            12430.6962890625,
+            38126.95703125
+          ],
+          "serverTimeMs": 119926261.4830008
+        }
+      ],
+      "decayFit": {
+        "driftVelocity": [
+          2.368370510511758,
+          -780.7056740402901
+        ],
+        "inertialVelocity": [
+          -320.0323391720276,
+          -2156.473553093861
+        ],
+        "positionRmse": 0.0861477365827428
+      },
+      "instantaneousJumpFit": {
+        "driftVelocity": [
+          -109.22751500842043,
+          -1535.390700644483
+        ],
+        "inertialVelocity": [
+          -8.88341848880609,
+          -59.35555971090451
+        ],
+        "positionRmse": 10.677432439790156
+      },
+      "retainedVelocityBeforePop": [
+        35.27955254601378,
+        -56.834222738696134
+      ],
+      "fittedAddedVelocity": [
+        -355.3118917180414,
+        -2099.639330355165
+      ],
+      "oppositeUnitDirectionSum": [
+        -0.2593691982050307,
+        -1.4997268722410735
+      ],
+      "fittedSpeedPerBubble": 1399.1401444615378,
+      "directionCosine": 0.9999934719630528,
+      "firstTick": {
+        "dtSeconds": 0.02625900000333786,
+        "retention": 0.8098414456194378,
+        "integralSeconds": 0.02376981929757027,
+        "addedVelocity1400": [
+          -363.1168774870429,
+          -2099.6176211375027
+        ],
+        "addedDisplacement1400": [
+          -8.631222561764973,
+          -49.9075314484328
+        ],
+        "retainedAddedVelocity1400": [
+          -294.06709699292315,
+          -1700.3573695500404
+        ],
+        "actualDisplacement": [
+          -7.6328125,
+          -71.734375
+        ],
+        "predictedDisplacement": [
+          -7.730442931603656,
+          -71.75902095007933
+        ],
+        "predictionError": 0.10069321740032446
+      }
+    },
+    {
+      "tick": 3679759,
+      "bubbles": [
+        {
+          "handle": 44089312,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679758,
+            "sequence": 8448,
+            "connection": "page:28257.38",
+            "relativeMs": 147928,
+            "offset": 548,
+            "endOffset": 564,
+            "position": [
+              12421.9677734375,
+              37882.80859375
+            ],
+            "serverTimeMs": 119926526.7250008
+          },
+          "popped": {
+            "tick": 3679759,
+            "sequence": 8399,
+            "connection": "page:28257.39",
+            "relativeMs": 147839,
+            "offset": 521,
+            "endOffset": 541,
+            "position": [
+              12431.8095703125,
+              37853.39453125
+            ],
+            "serverTimeMs": 119926553.7540008
+          },
+          "oppositeUnitDirection": [
+            0.29922531096401295,
+            0.9541824842651901
+          ]
+        },
+        {
+          "handle": 41568711,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679758,
+            "sequence": 8448,
+            "connection": "page:28257.38",
+            "relativeMs": 147928,
+            "offset": 631,
+            "endOffset": 647,
+            "position": [
+              12418.9013671875,
+              38027.08984375
+            ],
+            "serverTimeMs": 119926526.7250008
+          },
+          "popped": {
+            "tick": 3679759,
+            "sequence": 8399,
+            "connection": "page:28257.39",
+            "relativeMs": 147839,
+            "offset": 592,
+            "endOffset": 612,
+            "position": [
+              12406.6064453125,
+              37994.546875
+            ],
+            "serverTimeMs": 119926553.7540008
+          },
+          "oppositeUnitDirection": [
+            0.04155535470688265,
+            -0.9991362031751153
+          ]
+        },
+        {
+          "handle": 29905999,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679758,
+            "sequence": 8448,
+            "connection": "page:28257.38",
+            "relativeMs": 147928,
+            "offset": 733,
+            "endOffset": 749,
+            "position": [
+              12363.2490234375,
+              37936.86328125
+            ],
+            "serverTimeMs": 119926526.7250008
+          },
+          "popped": {
+            "tick": 3679759,
+            "sequence": 8399,
+            "connection": "page:28257.39",
+            "relativeMs": 147839,
+            "offset": 698,
+            "endOffset": 718,
+            "position": [
+              12358.8125,
+              37887.04296875
+            ],
+            "serverTimeMs": 119926553.7540008
+          },
+          "oppositeUnitDirection": [
+            0.8011852626253079,
+            -0.598416389274238
+          ]
+        },
+        {
+          "handle": 6053330,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679758,
+            "sequence": 8448,
+            "connection": "page:28257.38",
+            "relativeMs": 147928,
+            "offset": 765,
+            "endOffset": 781,
+            "position": [
+              12495.0576171875,
+              37964.27734375
+            ],
+            "serverTimeMs": 119926526.7250008
+          },
+          "popped": {
+            "tick": 3679759,
+            "sequence": 8399,
+            "connection": "page:28257.39",
+            "relativeMs": 147839,
+            "offset": 734,
+            "endOffset": 754,
+            "position": [
+              12498.0810546875,
+              37949.38671875
+            ],
+            "serverTimeMs": 119926553.7540008
+          },
+          "oppositeUnitDirection": [
+            -0.6936588593585965,
+            -0.7203036768150853
+          ]
+        }
+      ],
+      "ownerEndpoints": [
+        {
+          "tick": 3679757,
+          "sequence": 8394,
+          "connection": "page:28257.40",
+          "relativeMs": 147798,
+          "offset": 172,
+          "endOffset": 188,
+          "position": [
+            12425.017578125,
+            37912.515625
+          ],
+          "serverTimeMs": 119926500.4150008
+        },
+        {
+          "tick": 3679758,
+          "sequence": 8448,
+          "connection": "page:28257.38",
+          "relativeMs": 147928,
+          "offset": 163,
+          "endOffset": 179,
+          "position": [
+            12424.55859375,
+            37891.0703125
+          ],
+          "serverTimeMs": 119926526.7250008
+        },
+        {
+          "tick": 3679759,
+          "sequence": 8399,
+          "connection": "page:28257.39",
+          "relativeMs": 147839,
+          "offset": 152,
+          "endOffset": 168,
+          "position": [
+            12439.3642578125,
+            37822.59375
+          ],
+          "serverTimeMs": 119926553.7540008
+        },
+        {
+          "tick": 3679760,
+          "sequence": 8404,
+          "connection": "page:28257.40",
+          "relativeMs": 147884,
+          "offset": 152,
+          "endOffset": 170,
+          "position": [
+            12451.3544921875,
+            37762.18359375
+          ],
+          "serverTimeMs": 119926581.3400008
+        },
+        {
+          "tick": 3679761,
+          "sequence": 8451,
+          "connection": "page:28257.38",
+          "relativeMs": 147928,
+          "offset": 156,
+          "endOffset": 174,
+          "position": [
+            12460.5986328125,
+            37710.84765625
+          ],
+          "serverTimeMs": 119926608.2030008
+        },
+        {
+          "tick": 3679762,
+          "sequence": 8409,
+          "connection": "page:28257.39",
+          "relativeMs": 147923,
+          "offset": 140,
+          "endOffset": 158,
+          "position": [
+            12468.0947265625,
+            37664.109375
+          ],
+          "serverTimeMs": 119926635.8430008
+        },
+        {
+          "tick": 3679763,
+          "sequence": 8456,
+          "connection": "page:28257.40",
+          "relativeMs": 147957,
+          "offset": 140,
+          "endOffset": 156,
+          "position": [
+            12473.775390625,
+            37623.69140625
+          ],
+          "serverTimeMs": 119926662.6110008
+        },
+        {
+          "tick": 3679764,
+          "sequence": 8461,
+          "connection": "page:28257.38",
+          "relativeMs": 147982,
+          "offset": 140,
+          "endOffset": 156,
+          "position": [
+            12478.5166015625,
+            37583.81640625
+          ],
+          "serverTimeMs": 119926691.72400081
+        },
+        {
+          "tick": 3679765,
+          "sequence": 8508,
+          "connection": "page:28257.39",
+          "relativeMs": 148337,
+          "offset": 140,
+          "endOffset": 156,
+          "position": [
+            12482.3017578125,
+            37544.59765625
+          ],
+          "serverTimeMs": 119926723.13600081
+        },
+        {
+          "tick": 3679766,
+          "sequence": 8468,
+          "connection": "page:28257.40",
+          "relativeMs": 148050,
+          "offset": 140,
+          "endOffset": 156,
+          "position": [
+            12484.9580078125,
+            37509.6328125
+          ],
+          "serverTimeMs": 119926753.7210008
+        },
+        {
+          "tick": 3679767,
+          "sequence": 8471,
+          "connection": "page:28257.38",
+          "relativeMs": 148065,
+          "offset": 136,
+          "endOffset": 152,
+          "position": [
+            12486.609375,
+            37481.8515625
+          ],
+          "serverTimeMs": 119926779.9860008
+        },
+        {
+          "tick": 3679768,
+          "sequence": 8511,
+          "connection": "page:28257.39",
+          "relativeMs": 148337,
+          "offset": 142,
+          "endOffset": 158,
+          "position": [
+            12487.794921875,
+            37455.1171875
+          ],
+          "serverTimeMs": 119926806.5720008
+        }
+      ],
+      "decayFit": {
+        "driftVelocity": [
+          -30.498477754559985,
+          -784.260629990664
+        ],
+        "inertialVelocity": [
+          642.2632715663898,
+          -1938.2660257680022
+        ],
+        "positionRmse": 0.09360302459204915
+      },
+      "instantaneousJumpFit": {
+        "driftVelocity": [
+          181.14174590766575,
+          -1422.6607883306601
+        ],
+        "inertialVelocity": [
+          19.070056634409234,
+          -57.61028704234407
+        ],
+        "positionRmse": 10.788220853489142
+      },
+      "retainedVelocityBeforePop": [
+        11.675576420492638,
+        -27.585609170005274
+      ],
+      "fittedAddedVelocity": [
+        630.5876951458971,
+        -1910.680416597997
+      ],
+      "oppositeUnitDirectionSum": [
+        0.44830706893760686,
+        -1.3636737849992486
+      ],
+      "fittedSpeedPerBubble": 1401.6607557138495,
+      "directionCosine": 0.9999993296037246,
+      "firstTick": {
+        "dtSeconds": 0.027028999999165536,
+        "retention": 0.8048482176867963,
+        "integralSeconds": 0.024393972789150467,
+        "addedVelocity1400": [
+          627.6298965126496,
+          -1909.143298998948
+        ],
+        "addedDisplacement1400": [
+          15.310386617186897,
+          -46.57158968636929
+        ],
+        "retainedAddedVelocity1400": [
+          505.14680357515437,
+          -1536.5705815079937
+        ],
+        "actualDisplacement": [
+          14.8056640625,
+          -68.4765625
+        ],
+        "predictedDisplacement": [
+          14.77085695548349,
+          -68.44229285319776
+        ],
+        "predictionError": 0.0488461195061525
+      }
+    },
+    {
+      "tick": 3679779,
+      "bubbles": [
+        {
+          "handle": 51773612,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679778,
+            "sequence": 8525,
+            "connection": "page:28257.40",
+            "relativeMs": 148362,
+            "offset": 44,
+            "endOffset": 60,
+            "position": [
+              12488.2841796875,
+              37381.3125
+            ],
+            "serverTimeMs": 119927068.0850008
+          },
+          "popped": {
+            "tick": 3679779,
+            "sequence": 8528,
+            "connection": "page:28257.38",
+            "relativeMs": 148374,
+            "offset": 44,
+            "endOffset": 64,
+            "position": [
+              12487.69140625,
+              37355.90625
+            ],
+            "serverTimeMs": 119927093.5720008
+          },
+          "oppositeUnitDirection": [
+            -0.00935396554405953,
+            -0.9999562507073
+          ]
+        },
+        {
+          "handle": 46605777,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679778,
+            "sequence": 8525,
+            "connection": "page:28257.40",
+            "relativeMs": 148362,
+            "offset": 311,
+            "endOffset": 327,
+            "position": [
+              12489.3916015625,
+              37219.859375
+            ],
+            "serverTimeMs": 119927068.0850008
+          },
+          "popped": {
+            "tick": 3679779,
+            "sequence": 8528,
+            "connection": "page:28257.38",
+            "relativeMs": 148374,
+            "offset": 315,
+            "endOffset": 335,
+            "position": [
+              12489.1396484375,
+              37192.421875
+            ],
+            "serverTimeMs": 119927093.5720008
+          },
+          "oppositeUnitDirection": [
+            -0.26128237609866106,
+            0.9652624098866784
+          ]
+        },
+        {
+          "handle": 49262019,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679778,
+            "sequence": 8525,
+            "connection": "page:28257.40",
+            "relativeMs": 148362,
+            "offset": 381,
+            "endOffset": 397,
+            "position": [
+              12560.51171875,
+              37303.85546875
+            ],
+            "serverTimeMs": 119927068.0850008
+          },
+          "popped": {
+            "tick": 3679779,
+            "sequence": 8528,
+            "connection": "page:28257.38",
+            "relativeMs": 148374,
+            "offset": 389,
+            "endOffset": 409,
+            "position": [
+              12564.962890625,
+              37275.765625
+            ],
+            "serverTimeMs": 119927093.5720008
+          },
+          "oppositeUnitDirection": [
+            -0.702332067744923,
+            -0.7118494690713345
+          ]
+        },
+        {
+          "handle": 4711405,
+          "petal": {
+            "type": 13,
+            "rarity": 5,
+            "flags": 0
+          },
+          "before": {
+            "tick": 3679778,
+            "sequence": 8525,
+            "connection": "page:28257.40",
+            "relativeMs": 148362,
+            "offset": 722,
+            "endOffset": 738,
+            "position": [
+              12417.41796875,
+              37302.6953125
+            ],
+            "serverTimeMs": 119927068.0850008
+          },
+          "popped": {
+            "tick": 3679779,
+            "sequence": 8528,
+            "connection": "page:28257.38",
+            "relativeMs": 148374,
+            "offset": 734,
+            "endOffset": 754,
+            "position": [
+              12412.2216796875,
+              37274.60546875
+            ],
+            "serverTimeMs": 119927093.5720008
+          },
+          "oppositeUnitDirection": [
+            0.6868209017217964,
+            -0.7268266980223403
+          ]
+        }
+      ],
+      "ownerEndpoints": [
+        {
+          "tick": 3679777,
+          "sequence": 8520,
+          "connection": "page:28257.39",
+          "relativeMs": 148338,
+          "offset": 152,
+          "endOffset": 168,
+          "position": [
+            12487.4501953125,
+            37249.78125
+          ],
+          "serverTimeMs": 119927042.5900008
+        },
+        {
+          "tick": 3679778,
+          "sequence": 8525,
+          "connection": "page:28257.40",
+          "relativeMs": 148362,
+          "offset": 168,
+          "endOffset": 184,
+          "position": [
+            12486.861328125,
+            37229.20703125
+          ],
+          "serverTimeMs": 119927068.0850008
+        },
+        {
+          "tick": 3679779,
+          "sequence": 8528,
+          "connection": "page:28257.38",
+          "relativeMs": 148374,
+          "offset": 172,
+          "endOffset": 188,
+          "position": [
+            12476.9580078125,
+            37161.03515625
+          ],
+          "serverTimeMs": 119927093.5720008
+        },
+        {
+          "tick": 3679780,
+          "sequence": 8586,
+          "connection": "page:28257.39",
+          "relativeMs": 148761,
+          "offset": 172,
+          "endOffset": 188,
+          "position": [
+            12468.56640625,
+            37100.52734375
+          ],
+          "serverTimeMs": 119927119.62700081
+        },
+        {
+          "tick": 3679781,
+          "sequence": 8535,
+          "connection": "page:28257.40",
+          "relativeMs": 148438,
+          "offset": 156,
+          "endOffset": 172,
+          "position": [
+            12461.7783203125,
+            37049.03515625
+          ],
+          "serverTimeMs": 119927144.95800081
+        },
+        {
+          "tick": 3679782,
+          "sequence": 8540,
+          "connection": "page:28257.38",
+          "relativeMs": 148451,
+          "offset": 152,
+          "endOffset": 168,
+          "position": [
+            12455.8779296875,
+            37001.59375
+          ],
+          "serverTimeMs": 119927171.3010008
+        },
+        {
+          "tick": 3679783,
+          "sequence": 8589,
+          "connection": "page:28257.39",
+          "relativeMs": 148761,
+          "offset": 152,
+          "endOffset": 168,
+          "position": [
+            12451.0546875,
+            36960.328125
+          ],
+          "serverTimeMs": 119927196.9850008
+        },
+        {
+          "tick": 3679784,
+          "sequence": 8549,
+          "connection": "page:28257.40",
+          "relativeMs": 148530,
+          "offset": 152,
+          "endOffset": 168,
+          "position": [
+            12446.8681640625,
+            36921.9765625
+          ],
+          "serverTimeMs": 119927223.38400081
+        },
+        {
+          "tick": 3679785,
+          "sequence": 8552,
+          "connection": "page:28257.38",
+          "relativeMs": 148530,
+          "offset": 152,
+          "endOffset": 168,
+          "position": [
+            12443.41015625,
+            36887.9921875
+          ],
+          "serverTimeMs": 119927249.05500081
+        },
+        {
+          "tick": 3679786,
+          "sequence": 8592,
+          "connection": "page:28257.39",
+          "relativeMs": 148761,
+          "offset": 156,
+          "endOffset": 172,
+          "position": [
+            12440.3984375,
+            36856.12109375
+          ],
+          "serverTimeMs": 119927275.11300081
+        },
+        {
+          "tick": 3679787,
+          "sequence": 8557,
+          "connection": "page:28257.40",
+          "relativeMs": 148596,
+          "offset": 156,
+          "endOffset": 172,
+          "position": [
+            12437.8525390625,
+            36827.12890625
+          ],
+          "serverTimeMs": 119927300.5730008
+        },
+        {
+          "tick": 3679788,
+          "sequence": 8562,
+          "connection": "page:28257.38",
+          "relativeMs": 148604,
+          "offset": 156,
+          "endOffset": 172,
+          "position": [
+            12435.666015625,
+            36800.37109375
+          ],
+          "serverTimeMs": 119927325.5410008
+        }
+      ],
+      "decayFit": {
+        "driftVelocity": [
+          -32.51582758286125,
+          -780.4201819819966
+        ],
+        "inertialVelocity": [
+          -392.1973064108722,
+          -2087.6635817674614
+        ],
+        "positionRmse": 0.019703984818915263
+      },
+      "instantaneousJumpFit": {
+        "driftVelocity": [
+          -172.44812050652413,
+          -1525.355017831112
+        ],
+        "inertialVelocity": [
+          -10.54340701121072,
+          -56.10871001292962
+        ],
+        "positionRmse": 10.228052083813907
+      },
+      "retainedVelocityBeforePop": [
+        8.453007010415197,
+        -23.846526392757852
+      ],
+      "fittedAddedVelocity": [
+        -400.6503134212874,
+        -2063.8170553747036
+      ],
+      "oppositeUnitDirectionSum": [
+        -0.2861475076658472,
+        -1.4733700079142964
+      ],
+      "fittedSpeedPerBubble": 1400.7243899491082,
+      "directionCosine": 0.9999999968626095,
+      "firstTick": {
+        "dtSeconds": 0.02548700000345707,
+        "retention": 0.8148787416387481,
+        "integralSeconds": 0.02314015729515649,
+        "addedVelocity1400": [
+          -400.60651073218605,
+          -2062.718011080015
+        ],
+        "addedDisplacement1400": [
+          -9.270097671806582,
+          -47.731619231943895
+        ],
+        "retainedAddedVelocity1400": [
+          -326.4457293577334,
+          -1680.8650572244637
+        ],
+        "actualDisplacement": [
+          -9.9033203125,
+          -68.171875
+        ],
+        "predictedDisplacement": [
+          -9.903224657685307,
+          -68.17400078448853
+        ],
+        "predictionError": 0.0021279355101214417
+      }
+    }
+  ],
+  "limitations": [
+    "Bounded nine-burst window of one player using Mythic Bubble; other rarities and Magic Bubble are not measured.",
+    "Input is fitted as constant over the first ten post-pop endpoints. Small steering changes are residual error.",
+    "Known-layout native full/sparse states are merged by server tick across observer sockets, not video arrival time.",
+    "1400 units/second and 0.992/millisecond are traffic fits; they are not server constants recovered from client code.",
+    "The first pop has slight input steering; subsequent clean bursts agree on direction to cosine above 0.999993."
+  ]
+}

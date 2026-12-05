@@ -1,0 +1,1507 @@
+{
+  "schema": "recording.sewers-petal-radii/1",
+  "clientBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "source": "data/local/recording/Sewers",
+  "eventsSha256": "b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b",
+  "observations": [
+    {
+      "type": 40,
+      "sid": "sponge",
+      "rarity": 4,
+      "radii": {
+        "12.0": 3
+      },
+      "witness": {
+        "sequence": 393556,
+        "connection": "page:28257.38",
+        "relativeMs": 2802688,
+        "epoch": 1,
+        "tick": 3762985,
+        "offset": 1197,
+        "handle": 45725938,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 40,
+          "rarity": 4,
+          "flags": 0
+        },
+        "healthBytes": [
+          0,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          1
+        ],
+        "radiusOffset": 1207,
+        "radius": 12.0,
+        "radiusHex": "00004041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 12348.5009765625,
+        "y": 36131.1015625,
+        "angle": 0,
+        "petalOwner": 32920578,
+        "attachedSource": 0,
+        "prefixEndOffset": 1241,
+        "endOffset": 1241,
+        "following": {
+          "offset": 1241,
+          "handle": 47692062,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "f2b8b902056e04000000000040412804000000000f0101f240460b8000001a230d4700000254f60100000000"
+      }
+    },
+    {
+      "type": 40,
+      "sid": "sponge",
+      "rarity": 5,
+      "radii": {
+        "12.0": 15
+      },
+      "witness": {
+        "sequence": 1639,
+        "connection": "page:28257.32",
+        "relativeMs": 103020,
+        "epoch": 1,
+        "tick": 3754191,
+        "offset": 622,
+        "handle": 55249608,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 40,
+          "rarity": 5,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 632,
+        "radius": 12.0,
+        "radiusHex": "00004041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 20134.76171875,
+        "y": 24727.75,
+        "angle": 0,
+        "petalOwner": 54298090,
+        "attachedSource": 0,
+        "prefixEndOffset": 666,
+        "endOffset": 666,
+        "following": {
+          "offset": 666,
+          "handle": 57379885,
+          "header": 5,
+          "flags": 65,
+          "componentMask": 1134
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "c80a4b03056e0400000000004041280500ff00000f00864d9d460b800000802fc1460000ea853c0300000000"
+      }
+    },
+    {
+      "type": 40,
+      "sid": "sponge",
+      "rarity": 6,
+      "radii": {
+        "12.0": 60
+      },
+      "witness": {
+        "sequence": 7030,
+        "connection": "page:28257.38",
+        "relativeMs": 139537,
+        "epoch": 1,
+        "tick": 3679447,
+        "offset": 526,
+        "handle": 46571230,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 40,
+          "rarity": 6,
+          "flags": 0
+        },
+        "healthBytes": [
+          0,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          1
+        ],
+        "radiusOffset": 536,
+        "radius": 12.0,
+        "radiusHex": "00004041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 12399.94921875,
+        "y": 43293.796875,
+        "angle": 0,
+        "petalOwner": 43497857,
+        "attachedSource": 0,
+        "prefixEndOffset": 570,
+        "endOffset": 570,
+        "following": {
+          "offset": 570,
+          "handle": 45752222,
+          "header": 5,
+          "flags": 65,
+          "componentMask": 1134
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "de9ec602056e04000000000040412806000000000f01ccbf41460b800000cc1d2947000081b9970200000000"
+      }
+    },
+    {
+      "type": 55,
+      "sid": "bulb",
+      "rarity": 4,
+      "radii": {
+        "5.0": 1
+      },
+      "witness": {
+        "sequence": 285167,
+        "connection": "page:28257.41",
+        "relativeMs": 2001908,
+        "epoch": 1,
+        "tick": 3738203,
+        "offset": 1984,
+        "handle": 41798182,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 55,
+          "rarity": 4,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 1994,
+        "radius": 5.0,
+        "radiusHex": "0000a040",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 12699.7861328125,
+        "y": 33728.46484375,
+        "angle": 0,
+        "petalOwner": 50922058,
+        "attachedSource": 0,
+        "prefixEndOffset": 2028,
+        "endOffset": 2028,
+        "following": {
+          "offset": 2028,
+          "handle": 39832448,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "26ca7d02056e040000000000a040370400ff00000f00256f46460b80000077c0034700004a02090300000000"
+      }
+    },
+    {
+      "type": 55,
+      "sid": "bulb",
+      "rarity": 6,
+      "radii": {
+        "5.0": 429
+      },
+      "witness": {
+        "sequence": 14938,
+        "connection": "page:28257.38",
+        "relativeMs": 188733,
+        "epoch": 1,
+        "tick": 3681170,
+        "offset": 507,
+        "handle": 5399383,
+        "header": 135,
+        "flags": 195,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 55,
+          "rarity": 6,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 517,
+        "radius": 5.0,
+        "radiusHex": "0000a040",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 26037.74609375,
+        "y": 34054.7890625,
+        "angle": 0,
+        "petalOwner": 51941168,
+        "attachedSource": 0,
+        "prefixEndOffset": 551,
+        "endOffset": 551,
+        "following": {
+          "offset": 551,
+          "handle": 0
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "57635200876e040000000000a040370600ff00000f007e6bcb460b800000ca0605470000308f180300000000"
+      }
+    },
+    {
+      "type": 62,
+      "sid": "rubber",
+      "rarity": 4,
+      "radii": {
+        "12.0": 460
+      },
+      "witness": {
+        "sequence": 15033,
+        "connection": "page:28257.40",
+        "relativeMs": 189374,
+        "epoch": 1,
+        "tick": 3681192,
+        "offset": 302,
+        "handle": 46837037,
+        "header": 135,
+        "flags": 195,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 62,
+          "rarity": 4,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 312,
+        "radius": 12.0,
+        "radiusHex": "00004041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 26278.65234375,
+        "y": 34015.640625,
+        "angle": 0,
+        "petalOwner": 51941168,
+        "attachedSource": 0,
+        "prefixEndOffset": 346,
+        "endOffset": 346,
+        "following": {
+          "offset": 346,
+          "handle": 48344378,
+          "header": 204,
+          "flags": 136
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "2dadca02876e04000000000040413e0400ff00000f004e4dcd460b800000a4df04470000308f180300000000"
+      }
+    },
+    {
+      "type": 62,
+      "sid": "rubber",
+      "rarity": 5,
+      "radii": {
+        "12.0": 1
+      },
+      "witness": {
+        "sequence": 85439,
+        "connection": "page:28257.40",
+        "relativeMs": 671436,
+        "epoch": 1,
+        "tick": 3695497,
+        "offset": 2004,
+        "handle": 6249907,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 62,
+          "rarity": 5,
+          "flags": 0
+        },
+        "healthBytes": [
+          0,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          1
+        ],
+        "radiusOffset": 2014,
+        "radius": 12.0,
+        "radiusHex": "00004041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 12621.9619140625,
+        "y": 43078.3515625,
+        "angle": 0,
+        "petalOwner": 50734709,
+        "attachedSource": 0,
+        "prefixEndOffset": 2048,
+        "endOffset": 2048,
+        "following": {
+          "offset": 2048,
+          "handle": 6643400,
+          "header": 5,
+          "flags": 65,
+          "componentMask": 1134
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "b35d5f00056e04000000000040413e05000000000f01d93745460b8000005a46284700007526060300000000"
+      }
+    },
+    {
+      "type": 62,
+      "sid": "rubber",
+      "rarity": 6,
+      "radii": {
+        "12.0": 1
+      },
+      "witness": {
+        "sequence": 2438,
+        "connection": "page:28257.35",
+        "relativeMs": 107884,
+        "epoch": 1,
+        "tick": 3754365,
+        "offset": 2204,
+        "handle": 50859228,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 62,
+          "rarity": 6,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 2214,
+        "radius": 12.0,
+        "radiusHex": "00004041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 21057.103515625,
+        "y": 23203.02734375,
+        "angle": 0,
+        "petalOwner": 57087072,
+        "attachedSource": 0,
+        "prefixEndOffset": 2248,
+        "endOffset": 2248,
+        "following": {
+          "offset": 2248,
+          "handle": 56462585,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "dc0c0803056e04000000000040413e0600ff00000f003582a4460b8000000e46b54600006014670300000000"
+      }
+    },
+    {
+      "type": 64,
+      "sid": "bur",
+      "rarity": 5,
+      "radii": {
+        "9.0": 77
+      },
+      "witness": {
+        "sequence": 64686,
+        "connection": "page:28257.38",
+        "relativeMs": 517751,
+        "epoch": 1,
+        "tick": 3691495,
+        "offset": 1163,
+        "handle": 42976393,
+        "header": 7,
+        "flags": 67,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 64,
+          "rarity": 5,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 1173,
+        "radius": 9.0,
+        "radiusHex": "00001041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 23352.490234375,
+        "y": 22919.83203125,
+        "angle": 0,
+        "petalOwner": 5268054,
+        "attachedSource": 0,
+        "prefixEndOffset": 1207,
+        "endOffset": 1207,
+        "following": {
+          "offset": 1207,
+          "handle": 40649918,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "89c48f02076e0400000000001041400500ff00000f00fb70b6460b800000aa0fb34600005662500000000000"
+      }
+    },
+    {
+      "type": 64,
+      "sid": "bur",
+      "rarity": 6,
+      "radii": {
+        "9.0": 1
+      },
+      "witness": {
+        "sequence": 108145,
+        "connection": "page:28257.38",
+        "relativeMs": 818973,
+        "epoch": 1,
+        "tick": 3700285,
+        "offset": 1367,
+        "handle": 44545971,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 64,
+          "rarity": 6,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 1377,
+        "radius": 9.0,
+        "radiusHex": "00001041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 6701.96728515625,
+        "y": 24918.349609375,
+        "angle": 0,
+        "petalOwner": 42664354,
+        "attachedSource": 0,
+        "prefixEndOffset": 1411,
+        "endOffset": 1411,
+        "following": {
+          "offset": 1411,
+          "handle": 46938398,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "b3b7a702056e0400000000001041400600ff00000f00bd6fd1450b800000b3acc2460000a2018b0200000000"
+      }
+    },
+    {
+      "type": 64,
+      "sid": "bur",
+      "rarity": 7,
+      "radii": {
+        "9.0": 6
+      },
+      "witness": {
+        "sequence": 2438,
+        "connection": "page:28257.35",
+        "relativeMs": 107884,
+        "epoch": 1,
+        "tick": 3754365,
+        "offset": 10477,
+        "handle": 12928405,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 64,
+          "rarity": 7,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 10487,
+        "radius": 9.0,
+        "radiusHex": "00001041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 23651.5625,
+        "y": 24748.9921875,
+        "angle": 0,
+        "petalOwner": 53455198,
+        "attachedSource": 0,
+        "prefixEndOffset": 10521,
+        "endOffset": 10521,
+        "following": {
+          "offset": 10521,
+          "handle": 14501308,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "9545c500056e0400000000001041400700ff00000f0020c7b8460b800000fc59c14600005ea92f0300000000"
+      }
+    },
+    {
+      "type": 69,
+      "sid": "battery",
+      "rarity": 3,
+      "radii": {
+        "10.0": 7
+      },
+      "witness": {
+        "sequence": 7030,
+        "connection": "page:28257.38",
+        "relativeMs": 139537,
+        "epoch": 1,
+        "tick": 3679447,
+        "offset": 80,
+        "handle": 50169647,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 69,
+          "rarity": 3,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 90,
+        "radius": 10.0,
+        "radiusHex": "00002041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 12808.162109375,
+        "y": 42621.63671875,
+        "angle": 0,
+        "petalOwner": 51218074,
+        "attachedSource": 0,
+        "prefixEndOffset": 124,
+        "endOffset": 124,
+        "following": {
+          "offset": 124,
+          "handle": 50302563,
+          "header": 5,
+          "flags": 65,
+          "componentMask": 1134
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "2f87fd02056e0400000000002041450300ff00000f00a62048460b800000a37d264700009a860d0300000000"
+      }
+    },
+    {
+      "type": 69,
+      "sid": "battery",
+      "rarity": 4,
+      "radii": {
+        "10.0": 32
+      },
+      "witness": {
+        "sequence": 364198,
+        "connection": "page:28257.39",
+        "relativeMs": 2574845,
+        "epoch": 1,
+        "tick": 3756016,
+        "offset": 157,
+        "handle": 49686288,
+        "header": 7,
+        "flags": 67,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 69,
+          "rarity": 4,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 167,
+        "radius": 10.0,
+        "radiusHex": "00002041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 12071.8759765625,
+        "y": 43592.0078125,
+        "angle": 0,
+        "petalOwner": 42093635,
+        "attachedSource": 0,
+        "prefixEndOffset": 201,
+        "endOffset": 201,
+        "following": {
+          "offset": 201,
+          "handle": 46639021,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "1027f602076e0400000000002041450400ff00000f00819f3c460b80000002482a470000434c820200000000"
+      }
+    },
+    {
+      "type": 69,
+      "sid": "battery",
+      "rarity": 5,
+      "radii": {
+        "10.0": 175
+      },
+      "witness": {
+        "sequence": 13097,
+        "connection": "page:28257.39",
+        "relativeMs": 176881,
+        "epoch": 1,
+        "tick": 3680791,
+        "offset": 98,
+        "handle": 43550537,
+        "header": 135,
+        "flags": 195,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 69,
+          "rarity": 5,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 108,
+        "radius": 10.0,
+        "radiusHex": "00002041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 24766.291015625,
+        "y": 33865.95703125,
+        "angle": 0,
+        "petalOwner": 51941168,
+        "attachedSource": 0,
+        "prefixEndOffset": 142,
+        "endOffset": 142,
+        "following": {
+          "offset": 142,
+          "handle": 51808156,
+          "header": 135,
+          "flags": 195,
+          "componentMask": 1134
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "49879802876e0400000000002041450500ff00000f00957cc1460b800000f54904470000308f180300000000"
+      }
+    },
+    {
+      "type": 69,
+      "sid": "battery",
+      "rarity": 6,
+      "radii": {
+        "10.0": 126
+      },
+      "witness": {
+        "sequence": 1639,
+        "connection": "page:28257.32",
+        "relativeMs": 103020,
+        "epoch": 1,
+        "tick": 3754191,
+        "offset": 71,
+        "handle": 58884627,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 69,
+          "rarity": 6,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 81,
+        "radius": 10.0,
+        "radiusHex": "00002041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 20100.4765625,
+        "y": 24655.201171875,
+        "angle": 0,
+        "petalOwner": 54298090,
+        "attachedSource": 0,
+        "prefixEndOffset": 115,
+        "endOffset": 115,
+        "following": {
+          "offset": 115,
+          "handle": 54624882,
+          "header": 5,
+          "flags": 65,
+          "componentMask": 1134
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "13828203056e0400000000002041450600ff00000f00f4089d460b800000679ec0460000ea853c0300000000"
+      }
+    },
+    {
+      "type": 69,
+      "sid": "battery",
+      "rarity": 7,
+      "radii": {
+        "10.0": 7
+      },
+      "witness": {
+        "sequence": 324544,
+        "connection": "page:28257.38",
+        "relativeMs": 2293611,
+        "epoch": 1,
+        "tick": 3746065,
+        "offset": 173,
+        "handle": 34034514,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 69,
+          "rarity": 7,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 183,
+        "radius": 10.0,
+        "radiusHex": "00002041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 11792.0361328125,
+        "y": 44712.8046875,
+        "angle": 0,
+        "petalOwner": 6643011,
+        "attachedSource": 0,
+        "prefixEndOffset": 217,
+        "endOffset": 217,
+        "following": {
+          "offset": 217,
+          "handle": 6969885,
+          "header": 204,
+          "flags": 136
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "52530702056e0400000000002041450700ff00000f00254038460b800000cea82e470000435d650000000000"
+      }
+    },
+    {
+      "type": 92,
+      "sid": "nazar",
+      "rarity": 3,
+      "radii": {
+        "10.0": 2
+      },
+      "witness": {
+        "sequence": 393617,
+        "connection": "page:28257.40",
+        "relativeMs": 2803056,
+        "epoch": 1,
+        "tick": 3762992,
+        "offset": 1318,
+        "handle": 46773696,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 92,
+          "rarity": 3,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 1328,
+        "radius": 10.0,
+        "radiusHex": "00002041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 12653.0556640625,
+        "y": 35774.6328125,
+        "angle": 0,
+        "petalOwner": 8017510,
+        "attachedSource": 0,
+        "prefixEndOffset": 1362,
+        "endOffset": 1362,
+        "following": {
+          "offset": 1362,
+          "handle": 43267836,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "c0b5c902056e04000000000020415c0300ff00000f0039b445460b800000a2be0b47000066567a0000000000"
+      }
+    },
+    {
+      "type": 92,
+      "sid": "nazar",
+      "rarity": 4,
+      "radii": {
+        "10.0": 17
+      },
+      "witness": {
+        "sequence": 7925,
+        "connection": "page:28257.38",
+        "relativeMs": 144843,
+        "epoch": 1,
+        "tick": 3679644,
+        "offset": 172,
+        "handle": 47290517,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 92,
+          "rarity": 4,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 182,
+        "radius": 10.0,
+        "radiusHex": "00002041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 12775.5986328125,
+        "y": 40304.12109375,
+        "angle": 0,
+        "petalOwner": 6446042,
+        "attachedSource": 0,
+        "prefixEndOffset": 216,
+        "endOffset": 216,
+        "following": {
+          "offset": 216,
+          "handle": 47847907,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "9598d102056e04000000000020415c0400ff00000f00659e47460b8000001f701d470000da5b620000000000"
+      }
+    },
+    {
+      "type": 92,
+      "sid": "nazar",
+      "rarity": 5,
+      "radii": {
+        "10.0": 1
+      },
+      "witness": {
+        "sequence": 1720,
+        "connection": "page:28257.34",
+        "relativeMs": 103475,
+        "epoch": 1,
+        "tick": 3754211,
+        "offset": 117,
+        "handle": 57640847,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 92,
+          "rarity": 5,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 127,
+        "radius": 10.0,
+        "radiusHex": "00002041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 22199.4609375,
+        "y": 23985.92578125,
+        "angle": 0,
+        "petalOwner": 13909590,
+        "attachedSource": 0,
+        "prefixEndOffset": 161,
+        "endOffset": 161,
+        "following": {
+          "offset": 161,
+          "handle": 56854629,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "8f876f03056e04000000000020415c0500ff00000f00ec6ead460b800000da63bb460000563ed40000000000"
+      }
+    },
+    {
+      "type": 92,
+      "sid": "nazar",
+      "rarity": 6,
+      "radii": {
+        "10.0": 4
+      },
+      "witness": {
+        "sequence": 3978,
+        "connection": "page:28257.34",
+        "relativeMs": 117455,
+        "epoch": 1,
+        "tick": 3754695,
+        "offset": 1071,
+        "handle": 54994254,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 92,
+          "rarity": 6,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 1081,
+        "radius": 10.0,
+        "radiusHex": "00002041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 30581.796875,
+        "y": 32401.103515625,
+        "angle": 0,
+        "petalOwner": 55413227,
+        "attachedSource": 0,
+        "prefixEndOffset": 1115,
+        "endOffset": 1115,
+        "following": {
+          "offset": 1115,
+          "handle": 55354753,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "4e254703056e04000000000020415c0600ff00000f0098ebee460b8000003522fd460000eb894d0300000000"
+      }
+    },
+    {
+      "type": 105,
+      "sid": "totem",
+      "rarity": 4,
+      "radii": {
+        "13.0": 2
+      },
+      "witness": {
+        "sequence": 229818,
+        "connection": "page:28257.41",
+        "relativeMs": 1649321,
+        "epoch": 1,
+        "tick": 3726183,
+        "offset": 154,
+        "handle": 45421298,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 105,
+          "rarity": 4,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 164,
+        "radius": 13.0,
+        "radiusHex": "00005041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 11386.744140625,
+        "y": 37155.3984375,
+        "angle": 0,
+        "petalOwner": 4842236,
+        "attachedSource": 0,
+        "prefixEndOffset": 198,
+        "endOffset": 198,
+        "following": {
+          "offset": 198,
+          "handle": 50533883,
+          "header": 204,
+          "flags": 136
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "f212b502056e0400000000005041690400ff00000f00faea31460b800000662311470000fce2490000000000"
+      }
+    },
+    {
+      "type": 105,
+      "sid": "totem",
+      "rarity": 5,
+      "radii": {
+        "13.0": 102
+      },
+      "witness": {
+        "sequence": 1639,
+        "connection": "page:28257.32",
+        "relativeMs": 103020,
+        "epoch": 1,
+        "tick": 3754191,
+        "offset": 401,
+        "handle": 56854629,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 105,
+          "rarity": 5,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 411,
+        "radius": 13.0,
+        "radiusHex": "00005041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 20155.392578125,
+        "y": 24705.00390625,
+        "angle": 0,
+        "petalOwner": 54298090,
+        "attachedSource": 0,
+        "prefixEndOffset": 445,
+        "endOffset": 445,
+        "following": {
+          "offset": 445,
+          "handle": 59672783,
+          "header": 5,
+          "flags": 65,
+          "componentMask": 1134
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "65886303056e0400000000005041690500ff00000f00c9769d460b8000000202c1460000ea853c0300000000"
+      }
+    },
+    {
+      "type": 105,
+      "sid": "totem",
+      "rarity": 6,
+      "radii": {
+        "13.0": 14
+      },
+      "witness": {
+        "sequence": 7030,
+        "connection": "page:28257.38",
+        "relativeMs": 139537,
+        "epoch": 1,
+        "tick": 3679447,
+        "offset": 1772,
+        "handle": 41532530,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 105,
+          "rarity": 6,
+          "flags": 0
+        },
+        "healthBytes": [
+          0,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          1
+        ],
+        "radiusOffset": 1782,
+        "radius": 13.0,
+        "radiusHex": "00005041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 12330.7431640625,
+        "y": 43342.26171875,
+        "angle": 0,
+        "petalOwner": 43497857,
+        "attachedSource": 0,
+        "prefixEndOffset": 1816,
+        "endOffset": 1816,
+        "following": {
+          "offset": 1816,
+          "handle": 42452309,
+          "header": 5,
+          "flags": 65,
+          "componentMask": 1134
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "72bc7902056e04000000000050416906000000000f01f9aa40460b800000434e2947000081b9970200000000"
+      }
+    },
+    {
+      "type": 105,
+      "sid": "totem",
+      "rarity": 7,
+      "radii": {
+        "13.0": 3
+      },
+      "witness": {
+        "sequence": 324519,
+        "connection": "page:28257.38",
+        "relativeMs": 2293420,
+        "epoch": 1,
+        "tick": 3746060,
+        "offset": 61,
+        "handle": 49094954,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 105,
+          "rarity": 7,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 71,
+        "radius": 13.0,
+        "radiusHex": "00005041",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 11806.404296875,
+        "y": 44712.06640625,
+        "angle": 0,
+        "petalOwner": 6643011,
+        "attachedSource": 0,
+        "prefixEndOffset": 105,
+        "endOffset": 105,
+        "following": {
+          "offset": 105,
+          "handle": 43950618,
+          "header": 204,
+          "flags": 136
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "2a21ed02056e0400000000005041690700ff00000f009e7938460b80000011a82e470000435d650000000000"
+      }
+    },
+    {
+      "type": 111,
+      "sid": "dust",
+      "rarity": 4,
+      "radii": {
+        "7.0": 3
+      },
+      "witness": {
+        "sequence": 398645,
+        "connection": "page:28257.41",
+        "relativeMs": 2839840,
+        "epoch": 1,
+        "tick": 3763993,
+        "offset": 478,
+        "handle": 51907650,
+        "header": 5,
+        "flags": 65,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 111,
+          "rarity": 4,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 488,
+        "radius": 7.0,
+        "radiusHex": "0000e040",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 12072.6240234375,
+        "y": 42935.37109375,
+        "angle": 0,
+        "petalOwner": 49025950,
+        "attachedSource": 0,
+        "prefixEndOffset": 522,
+        "endOffset": 522,
+        "following": {
+          "offset": 522,
+          "handle": 50433773,
+          "header": 5,
+          "flags": 65,
+          "componentMask": 1134
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "420c1803056e040000000000e0406f0400ff00000f007fa23c460b8000005fb7274700009e13ec0200000000"
+      }
+    },
+    {
+      "type": 111,
+      "sid": "dust",
+      "rarity": 5,
+      "radii": {
+        "7.0": 6
+      },
+      "witness": {
+        "sequence": 64629,
+        "connection": "page:28257.40",
+        "relativeMs": 517247,
+        "epoch": 1,
+        "tick": 3691482,
+        "offset": 217,
+        "handle": 50957133,
+        "header": 7,
+        "flags": 67,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 111,
+          "rarity": 5,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 227,
+        "radius": 7.0,
+        "radiusHex": "0000e040",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 23398.787109375,
+        "y": 23039.7890625,
+        "angle": 0,
+        "petalOwner": 5268054,
+        "attachedSource": 0,
+        "prefixEndOffset": 261,
+        "endOffset": 261,
+        "following": {
+          "offset": 261,
+          "handle": 45583206,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "4d8b0903076e040000000000e0406f0500ff00000f0093cdb6460b80000094ffb34600005662500000000000"
+      }
+    },
+    {
+      "type": 111,
+      "sid": "dust",
+      "rarity": 6,
+      "radii": {
+        "7.0": 366
+      },
+      "witness": {
+        "sequence": 12735,
+        "connection": "page:28257.38",
+        "relativeMs": 174547,
+        "epoch": 1,
+        "tick": 3680715,
+        "offset": 126,
+        "handle": 52103883,
+        "header": 135,
+        "flags": 195,
+        "componentMask": 1134,
+        "boundary": "scan-candidate",
+        "petal": {
+          "type": 111,
+          "rarity": 6,
+          "flags": 0
+        },
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "styleBytes": [
+          15,
+          0
+        ],
+        "radiusOffset": 136,
+        "radius": 7.0,
+        "radiusHex": "0000e040",
+        "radiusByte": 0,
+        "parent": 32779,
+        "x": 24774.240234375,
+        "y": 33111.90234375,
+        "angle": 0,
+        "petalOwner": 51941168,
+        "attachedSource": 0,
+        "prefixEndOffset": 170,
+        "endOffset": 170,
+        "following": {
+          "offset": 170,
+          "handle": 48336013,
+          "header": 76,
+          "flags": 8
+        },
+        "followingBoundaryChecked": true,
+        "recordHex": "cb0a1b03876e040000000000e0406f0600ff00000f007b8cc1460b800000e75701470000308f180300000000"
+      }
+    }
+  ],
+  "limitations": [
+    "Known-layout full candidates, deduplicated by epoch and physical handle across observer sockets.",
+    "These observations include other visible players, not only the followed flower.",
+    "Counts are candidate identities, not spawn counts: handle reuse and the same epoch on different shards are not disambiguated.",
+    "All observed tiers of each listed kind have the same radius. Unobserved tiers are an explicit extrapolation.",
+    "The native radius is the transmitted physical/display radius, not the Bulb effect radius or sprite pixel size."
+  ]
+}

@@ -6,15 +6,17 @@
     "move": "Moderately Fast.",
     "attack": "Body Damage",
     "summary": "Garbage-spawned Sewers swarmer that chases in a sine-like path and evades 90% of physical damage.",
-    "notes": "The Fly never spawns naturally: a Common-Ultra Garbage releases 3-6 Flies over time and may release one more when destroyed, while a Super+ Garbage releases 100 Ultra Flies, one per 1% of its Health lost. In its passive state it wanders along random curves for a few tiles at a moderate pace; when a flower or friendly unit enters its aggression radius, or it is damaged with Uranium or provoked with a Light Bulb, it chases along a sinusoidal path at a fast speed. It leashes back to the Garbage that spawned it and turns passive if it strays past a set radius, but a Fly spawned by a destroyed Garbage has no home and chases indefinitely. Its 90% Evasion applies to physical damage only; Poison and Lightning ignore it.",
+    "notes": "The Fly never spawns naturally: a Common-Ultra Garbage releases 3-6 Flies over time and may release one more when destroyed, while a Super+ Garbage releases 100 Ultra Flies, one per 1% of its Health lost. In its passive state it wanders along random curves for a few tiles at a moderate pace; when a flower or friendly unit enters its aggression radius, or it is damaged with Uranium or provoked with a Light Bulb, it chases along a sinusoidal path at a fast speed. It leashes back to the Garbage that spawned it and turns passive if it strays past a set radius, but a Fly spawned by a destroyed Garbage has no home and chases indefinitely. Its 90% Evasion applies to physical damage only; Poison and Lightning ignore it. 2026-12-05 Sewers calibration: observed positions use the merged five-socket server clock; see docs/protocol/sewers-mobs.md for measurements and parameter provenance. Inertia, waveform and unresolved thresholds remain explicit reconstruction fits.",
     "rarityGates": [],
     "unknowns": [
-      "leash radius around the home Garbage",
-      "interval between the 3-6 Fly spawns from one Garbage",
-      "whether Evasion also reduces damage dealt by other mobs"
+      "Home leash distance and return hysteresis (local centre-distance defaults 1200/600)",
+      "Exact movement drive and inertia (565 units/s and 8/s local fits to observed 526..556 units/s steady segments)",
+      "Exact sine amplitude/frequency (local 1 rad / 3.2 rad/s)",
+      "whether Evasion applies to hostile mob damage"
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Fly.md"
+      "reference/wiki/en/mobs/Fly.md",
+      "docs/protocol/sewers-mobs.md"
     ],
     "aggro": "aggressive",
     "aggroMinRarity": null,
@@ -41,7 +43,16 @@
       "spawnCountPerGarbage": {
         "min": 3,
         "max": 6
-      }
+      },
+      "chaseSpeed": 565,
+      "idleSpeed": 300,
+      "movementResponse": 8,
+      "faceMovementDrive": 1,
+      "sineAmplitude": 1,
+      "sineFrequency": 3.2,
+      "homeLeashDistance": 1200,
+      "homeStopDistance": 600,
+      "retainTargetUntilDeath": 1
     },
     "segments": null,
     "family": "fly"
@@ -529,15 +540,15 @@
     "move": "Extremely fast (at high health) Slow (at low health)",
     "attack": "Body Damage",
     "summary": "Neutral Sewers mob whose movement speed is directly proportional to its remaining Health.",
-    "notes": "It is the fastest mob in the game when provoked at full Health, but its movement speed is directly proportional to its Health, decaying to a moderate pace and finally a crawl as it is damaged. Once damaged or provoked with Light Bulb, Honey or Uranium it chases directly and keeps chasing until it or its provoker dies, then returns to passive. It only deals body damage.",
+    "notes": "It is the fastest mob in the game when provoked at full Health, but its movement speed is directly proportional to its Health, decaying to a moderate pace and finally a crawl as it is damaged. Once damaged or provoked with Light Bulb, Honey or Uranium it chases directly and keeps chasing until it or its provoker dies, then returns to passive. It only deals body damage. 2026-12-05 Sewers calibration: observed positions use the merged five-socket server clock; see docs/protocol/sewers-mobs.md for measurements and parameter provenance. Inertia, waveform and unresolved thresholds remain explicit reconstruction fits.",
     "rarityGates": [],
     "unknowns": [
-      "the exact Health-to-speed curve",
-      "the Health fraction at which its speed class drops to moderate",
-      "any speed modifier cap when slowed by Web or Pincer"
+      "Exact unquantized Health-to-speed function (250+500*sqrt(fraction) is a recording fit)",
+      "movement response under simultaneous collision and slow effects"
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Roach.md"
+      "reference/wiki/en/mobs/Roach.md",
+      "docs/protocol/sewers-mobs.md"
     ],
     "aggro": "neutral",
     "aggroMinRarity": null,
@@ -555,7 +566,14 @@
       "speedProportionalToHealth": true,
       "speedClassAtFullHealth": "extreme",
       "speedClassAtLowHealth": "slow",
-      "fastestMobInGame": true
+      "fastestMobInGame": true,
+      "chaseSpeed": 750,
+      "minimumChaseSpeed": 250,
+      "healthSpeedExponent": 0.5,
+      "idleSpeed": 120,
+      "movementResponse": 8,
+      "faceMovementDrive": 1,
+      "retainTargetUntilDeath": 1
     },
     "segments": null,
     "family": "roach"
@@ -567,15 +585,16 @@
     "move": "Yes, curvy movement.",
     "attack": "Went away from flowers when they dealt damages.",
     "summary": "Passive Sewers mob that never retaliates and instead flees along a sine-like path the first time it takes damage.",
-    "notes": "It drifts in slow curved lines, pausing before changing direction, and is provoked into approaching by Honey or a Light Bulb rather than by being attacked. The first time a player damages it, the Moth instead runs away along a sinusoidal path at a moderately fast speed, which is why it cannot be a neutral mob: it never turns on its aggressor. It stops fleeing and returns to passive once the provoker dies or leaves its line of sight.",
+    "notes": "It drifts in slow curved lines, pausing before changing direction, and is provoked into approaching by Honey or a Light Bulb rather than by being attacked. The first time a player damages it, the Moth instead runs away along a sinusoidal path at a moderately fast speed, which is why it cannot be a neutral mob: it never turns on its aggressor. It stops fleeing and returns to passive once the provoker dies or leaves its line of sight. 2026-12-05 Sewers calibration: observed positions use the merged five-socket server clock; see docs/protocol/sewers-mobs.md for measurements and parameter provenance. Inertia, waveform and unresolved thresholds remain explicit reconstruction fits.",
     "rarityGates": [],
     "unknowns": [
-      "line-of-sight distance",
-      "whether it can be provoked into fleeing repeatedly",
-      "its flee speed class versus its approach speed class (both described as moderately fast)"
+      "Line-of-sight distance and grace duration",
+      "Exact movement drive/inertia and sine parameters (500 units/s, response8/s, amplitude1rad, frequency3.2rad/s local fits)",
+      "Whether a second independent aggressor can replace the first damage source"
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Moth.md"
+      "reference/wiki/en/mobs/Moth.md",
+      "docs/protocol/sewers-mobs.md"
     ],
     "aggro": "passive",
     "aggroMinRarity": null,
@@ -594,7 +613,13 @@
         "honey",
         "light_bulb"
       ],
-      "neverRetaliates": true
+      "neverRetaliates": true,
+      "chaseSpeed": 500,
+      "idleSpeed": 120,
+      "movementResponse": 8,
+      "faceMovementDrive": 1,
+      "sineAmplitude": 1,
+      "sineFrequency": 3.2
     },
     "segments": null,
     "family": "moth"

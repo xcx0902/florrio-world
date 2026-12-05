@@ -82,6 +82,11 @@ class PlayerRegistry {
                                              const PlayerInput& input, double dt,
                                              double max_speed, double full_scale,
                                              double stop_threshold);
+  // Input is a held relative movement vector. The native writer sends changes,
+  // so ticks without a new reliable record must continue the accepted input.
+  [[nodiscard]] InputApplyStatus continue_input(core::ConnectionId connection, core::LifeId life,
+                                                double dt, double max_speed, double full_scale,
+                                                double stop_threshold);
   [[nodiscard]] DeathResult kill(core::LifeId life);
   [[nodiscard]] RespawnResult respawn(core::ConnectionId connection, core::LifeId life,
                                       core::Vec2 spawn);

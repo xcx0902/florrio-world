@@ -82,6 +82,8 @@ struct LogicalSession {
   bool transfer_pending{};
   std::vector<std::uint32_t> portal_handles;
   std::uint32_t transfer_source_handle{};
+  std::uint32_t transfer_source_flags{};
+  bool transfer_source_spin_completed{};
   core::Vec2 transfer_source_position;
   std::optional<core::Vec2> transfer_source_portal;
   double transfer_source_radius{25};
@@ -93,7 +95,7 @@ struct LogicalSession {
     std::uint16_t angle{};
   };
   std::vector<TransferPetal> transfer_source_petals;
-  enum class TransferAnimation { none, queued, spinning, departing };
+  enum class TransferAnimation { none, queued, spinning, retiring, departing };
   TransferAnimation transfer_animation{};
   std::chrono::steady_clock::time_point transfer_animation_started;
   bool world_progress_pending{};

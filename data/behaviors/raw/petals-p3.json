@@ -816,11 +816,11 @@
     "attack": "",
     "ability": "lightning",
     "activation": "on_hit",
-    "summary": "Releases three lightning discharges at the nearest enemy whenever the flower takes body contact damage from a mob or flower.",
-    "notes": "When the flower makes body contact with a mob or another flower, Battery fires three lightning discharges at once at the closest enemy, each bouncing to a rarity-scaled number of extra entities like Lightning's chain. Only ram/body damage triggers it: projectile hits, petal hits, lightning, poison, Salt reflection, Blood Stinger self-damage, Uranium self-poison and Sponge-relayed damage do not, though damage that was diverted to Cotton or Sponge still counts if it started as body contact. Battery has no health or damage and phases through enemies.",
+    "summary": "Consumes one of three charges to discharge chain lightning whenever body damage finds an enemy in range.",
+    "notes": "Sewers-Battery slot field4 is 255/170/85 for three/two/one charges. Each successful body-hit discharge consumes one charge; the third starts the exported 2.5-second reload. With no initial target, no charge is spent. Initial selection measures flower-center to target-edge (600-unit fit); subsequent jumps choose nearest edge-to-edge distance (300-unit fit). Multiple Batteries resolve in loadout order, excluding enemies killed by earlier chains. Only mob/flower ram damage triggers it, including before Sponge/Cotton absorption. Projectiles, petals, lightning, poison, reflection and Sponge repayment do not. The English wiki prose saying three discharges at once is contradicted by the recording.",
     "rarityGates": [],
     "params": {
-      "chargesPerTrigger": 3,
+      "chargesPerTrigger": 1,
       "lightningDamageByRarity": {
         "common": 12,
         "unusual": 36,
@@ -863,11 +863,12 @@
     "reloadSeconds": 2.5,
     "activationSeconds": 0,
     "unknowns": [
-      "The infobox lists no Stackability for Battery.",
-      "The wiki does not state the lightning chain radius or the delay between discharges."
+      "600 and 300 are recording-calibrated constants, not recovered original server source; measured bounds are documented in docs/recording/sewers-battery.md.",
+      "Exact paralysis duration remains unisolated."
     ],
     "evidence": [
-      "reference/wiki/en/petals/Battery.md#Function"
+      "reference/wiki/en/petals/Battery.md#Function",
+      "docs/recording/sewers-battery.md"
     ]
   },
   {

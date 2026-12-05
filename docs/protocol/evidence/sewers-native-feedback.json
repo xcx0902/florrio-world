@@ -1,0 +1,2968 @@
+{
+  "schema": "world.sewers-native-feedback/1",
+  "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "recordings": {
+    "Sewers": {
+      "eventsSha256": "b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b",
+      "sockets": [
+        "page:28257.38",
+        "page:28257.39",
+        "page:28257.40",
+        "page:28257.41",
+        "page:28257.42"
+      ],
+      "worldSnapshots": 96290,
+      "unknownCommandTailStops": {
+        "4": 235,
+        "64": 2,
+        "67": 310,
+        "70": 1,
+        "79": 11282,
+        "91": 90
+      },
+      "mainLives": [
+        {
+          "firstTick": 3679447,
+          "lastExclusiveTick": 3691610,
+          "handle": 51941168,
+          "parsedFeedbackCounts": {
+            "58": 696,
+            "99-kind5": 725
+          }
+        },
+        {
+          "firstTick": 3691636,
+          "lastExclusiveTick": 3695467,
+          "handle": 50300113,
+          "parsedFeedbackCounts": {
+            "58": 80
+          }
+        },
+        {
+          "firstTick": 3699156,
+          "lastExclusiveTick": 3701661,
+          "handle": 41587497,
+          "parsedFeedbackCounts": {
+            "58": 223,
+            "99-kind5": 503
+          }
+        },
+        {
+          "firstTick": 3701699,
+          "lastExclusiveTick": 3705545,
+          "handle": 46634142,
+          "parsedFeedbackCounts": {
+            "58": 525,
+            "99-kind5": 925
+          }
+        },
+        {
+          "firstTick": 3720807,
+          "lastExclusiveTick": 3725892,
+          "handle": 48404891,
+          "parsedFeedbackCounts": {
+            "99-kind5": 603,
+            "58": 385
+          }
+        },
+        {
+          "firstTick": 3737307,
+          "lastExclusiveTick": 3740306,
+          "handle": 49358402,
+          "parsedFeedbackCounts": {
+            "58": 425,
+            "99-kind5": 872
+          }
+        },
+        {
+          "firstTick": 3740546,
+          "lastExclusiveTick": 3741086,
+          "handle": 47362475,
+          "parsedFeedbackCounts": {
+            "58": 5,
+            "99-kind5": 10
+          }
+        },
+        {
+          "firstTick": 3741128,
+          "lastExclusiveTick": 3741211,
+          "handle": 42059073,
+          "parsedFeedbackCounts": {}
+        },
+        {
+          "firstTick": 3762237,
+          "lastExclusiveTick": 3763966,
+          "handle": 43103309,
+          "parsedFeedbackCounts": {
+            "58": 4
+          }
+        }
+      ],
+      "selectedCommands": [],
+      "secondChanceRecords": [
+        {
+          "sequence": 13523,
+          "connection": "page:28257.41",
+          "relativeMs": 179664,
+          "epoch": 1,
+          "tick": 3680878,
+          "offset": 66,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "29": 24457.8671875,
+            "31": 34274.95703125,
+            "50": 32,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 124,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 95,
+          "recordHex": "308f1803cc0a0113bc13bf4603f5e2054712200005000102447c000101"
+        },
+        {
+          "sequence": 13544,
+          "connection": "page:28257.42",
+          "relativeMs": 179760,
+          "epoch": 1,
+          "tick": 3680879,
+          "offset": 66,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "29": 24443.44140625,
+            "31": 34275.74609375,
+            "50": 32,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 121,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 95,
+          "recordHex": "308f1803cc0a0113e2f6be4603bfe30547122000050001024479000101"
+        },
+        {
+          "sequence": 13595,
+          "connection": "page:28257.38",
+          "relativeMs": 180187,
+          "epoch": 1,
+          "tick": 3680880,
+          "offset": 66,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "14": 61,
+            "29": 24429.33203125,
+            "31": 34275.69921875,
+            "50": 32,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 119,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 97,
+          "recordHex": "308f1803cc0a01023d0eaadabe4603b3e30547122000050001024477000101"
+        },
+        {
+          "sequence": 13610,
+          "connection": "page:28257.39",
+          "relativeMs": 180188,
+          "epoch": 1,
+          "tick": 3680881,
+          "offset": 66,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "14": 60,
+            "29": 24416.736328125,
+            "31": 34275.8671875,
+            "50": 32,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 116,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 97,
+          "recordHex": "308f1803cc0a01023c0e79c1be4603dee30547122000050001024474000101"
+        },
+        {
+          "sequence": 13655,
+          "connection": "page:28257.40",
+          "relativeMs": 180712,
+          "epoch": 1,
+          "tick": 3680882,
+          "offset": 68,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "14": 59,
+            "29": 24404.044921875,
+            "31": 34274.9765625,
+            "50": 32,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 113,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 99,
+          "recordHex": "308f1803cc0a01023b0e17a8be4603fae20547122000050001024471000101"
+        },
+        {
+          "sequence": 13549,
+          "connection": "page:28257.41",
+          "relativeMs": 179811,
+          "epoch": 1,
+          "tick": 3680883,
+          "offset": 68,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "14": 60,
+            "29": 24391.134765625,
+            "31": 34274.3203125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 111,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 96,
+          "recordHex": "308f1803cc0a01023c0e458ebe460352e2054716000102446f000101"
+        },
+        {
+          "sequence": 13560,
+          "connection": "page:28257.42",
+          "relativeMs": 179925,
+          "epoch": 1,
+          "tick": 3680884,
+          "offset": 68,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "14": 60,
+            "29": 24381.384765625,
+            "31": 34275.4140625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 108,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 96,
+          "recordHex": "308f1803cc0a01023c0ec57abe46036ae3054716000102446c000101"
+        },
+        {
+          "sequence": 13598,
+          "connection": "page:28257.38",
+          "relativeMs": 180187,
+          "epoch": 1,
+          "tick": 3680885,
+          "offset": 68,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "14": 60,
+            "29": 24374.904296875,
+            "31": 34275.70703125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 105,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 96,
+          "recordHex": "308f1803cc0a01023c0ecf6dbe4603b5e30547160001024469000101"
+        },
+        {
+          "sequence": 13613,
+          "connection": "page:28257.39",
+          "relativeMs": 180188,
+          "epoch": 1,
+          "tick": 3680886,
+          "offset": 103,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "14": 60,
+            "20": 2677.0,
+            "29": 24370.005859375,
+            "31": 34276.6875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 103,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 136,
+          "recordHex": "308f1803cc0a01023c0700502745080364be4603b0e40547160001024467000101"
+        },
+        {
+          "sequence": 13661,
+          "connection": "page:28257.40",
+          "relativeMs": 180713,
+          "epoch": 1,
+          "tick": 3680887,
+          "offset": 233,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "14": 60,
+            "20": 2677.0,
+            "29": 24361.287109375,
+            "31": 34274.2265625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 99,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 266,
+          "recordHex": "308f1803cc0a01023c0700502745089352be46033ae20547160001024463000101"
+        },
+        {
+          "sequence": 13567,
+          "connection": "page:28257.41",
+          "relativeMs": 180000,
+          "epoch": 1,
+          "tick": 3680888,
+          "offset": 233,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "20": 2677.0,
+            "29": 24349.6015625,
+            "31": 34271.98828125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 96,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 264,
+          "recordHex": "308f1803cc0a01080050274508343bbe4603fddf0547160001024460000101"
+        },
+        {
+          "sequence": 13570,
+          "connection": "page:28257.42",
+          "relativeMs": 180005,
+          "epoch": 1,
+          "tick": 3680889,
+          "offset": 233,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "20": 2677.0,
+            "29": 24337.103515625,
+            "31": 34271.66015625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 93,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 264,
+          "recordHex": "308f1803cc0a010800502745083522be4603a9df054716000102445d000101"
+        },
+        {
+          "sequence": 13601,
+          "connection": "page:28257.38",
+          "relativeMs": 180188,
+          "epoch": 1,
+          "tick": 3680890,
+          "offset": 233,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "20": 2677.0,
+            "29": 24321.85546875,
+            "31": 34272.3984375,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 91,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 264,
+          "recordHex": "308f1803cc0a01080050274508b603be460366e0054716000102445b000101"
+        },
+        {
+          "sequence": 13693,
+          "connection": "page:28257.39",
+          "relativeMs": 180956,
+          "epoch": 1,
+          "tick": 3680891,
+          "offset": 214,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "29": 24310.482421875,
+            "31": 34275.1796875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 88,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 240,
+          "recordHex": "308f1803cc0a0113f7ecbd46032ee30547160001024458000101"
+        },
+        {
+          "sequence": 13664,
+          "connection": "page:28257.40",
+          "relativeMs": 180713,
+          "epoch": 1,
+          "tick": 3680892,
+          "offset": 130,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "29": 24301.888671875,
+            "31": 34278.73828125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 85,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 156,
+          "recordHex": "308f1803cc0a0113c7dbbd4603bde60547160001024455000101"
+        },
+        {
+          "sequence": 13583,
+          "connection": "page:28257.41",
+          "relativeMs": 180187,
+          "epoch": 1,
+          "tick": 3680893,
+          "offset": 130,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "29": 24291.24609375,
+            "31": 34278.421875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 82,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 156,
+          "recordHex": "308f1803cc0a01137ec6bd46036ce60547160001024452000101"
+        },
+        {
+          "sequence": 13589,
+          "connection": "page:28257.42",
+          "relativeMs": 180187,
+          "epoch": 1,
+          "tick": 3680894,
+          "offset": 165,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "15": 258,
+            "20": 2682.0,
+            "29": 24279.9765625,
+            "31": 34276.55859375,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 80,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 199,
+          "recordHex": "308f1803cc0a010582020400a0274508f4afbd46038fe40547160001024450000101"
+        },
+        {
+          "sequence": 13652,
+          "connection": "page:28257.38",
+          "relativeMs": 180712,
+          "epoch": 1,
+          "tick": 3680895,
+          "offset": 165,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "15": 258,
+            "20": 2682.0,
+            "29": 24274.375,
+            "31": 34274.3046875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 77,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 199,
+          "recordHex": "308f1803cc0a010582020400a0274508c0a4bd46034ee2054716000102444d000101"
+        },
+        {
+          "sequence": 13696,
+          "connection": "page:28257.39",
+          "relativeMs": 180956,
+          "epoch": 1,
+          "tick": 3680896,
+          "offset": 174,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "15": 258,
+            "20": 2682.0,
+            "29": 24267.794921875,
+            "31": 34272.984375,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 74,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 208,
+          "recordHex": "308f1803cc0a010582020400a02745089797bd4603fce0054716000102444a000101"
+        },
+        {
+          "sequence": 13667,
+          "connection": "page:28257.40",
+          "relativeMs": 180718,
+          "epoch": 1,
+          "tick": 3680897,
+          "offset": 174,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "15": 258,
+            "20": 2682.0,
+            "29": 24253.7578125,
+            "31": 34274.93359375,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 72,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 208,
+          "recordHex": "308f1803cc0a010582020400a0274508847bbd4603efe20547160001024448000101"
+        },
+        {
+          "sequence": 13624,
+          "connection": "page:28257.41",
+          "relativeMs": 180314,
+          "epoch": 1,
+          "tick": 3680898,
+          "offset": 174,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "15": 258,
+            "20": 2682.0,
+            "29": 24242.927734375,
+            "31": 34277.53515625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 69,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 208,
+          "recordHex": "308f1803cc0a010582020400a0274508db65bd460389e50547160001024445000101"
+        },
+        {
+          "sequence": 13730,
+          "connection": "page:28257.42",
+          "relativeMs": 181022,
+          "epoch": 1,
+          "tick": 3680899,
+          "offset": 155,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "29": 24236.3984375,
+            "31": 34275.578125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 66,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 181,
+          "recordHex": "308f1803cc0a0113cc58bd460394e30547160001024442000101"
+        },
+        {
+          "sequence": 13658,
+          "connection": "page:28257.38",
+          "relativeMs": 180713,
+          "epoch": 1,
+          "tick": 3680900,
+          "offset": 155,
+          "handle": 51941168,
+          "fields": {
+            "11": 2,
+            "29": 24230.11328125,
+            "31": 34277.64453125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 64,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 181,
+          "recordHex": "308f1803cc0a02133a4cbd4603a5e50547160001024440000101"
+        },
+        {
+          "sequence": 13699,
+          "connection": "page:28257.39",
+          "relativeMs": 180956,
+          "epoch": 1,
+          "tick": 3680901,
+          "offset": 146,
+          "handle": 51941168,
+          "fields": {
+            "11": 2,
+            "29": 24219.41015625,
+            "31": 34278.4609375,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 61,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 172,
+          "recordHex": "308f1803cc0a0213d236bd460376e6054716000102443d000101"
+        },
+        {
+          "sequence": 13670,
+          "connection": "page:28257.40",
+          "relativeMs": 180718,
+          "epoch": 1,
+          "tick": 3680902,
+          "offset": 148,
+          "handle": 51941168,
+          "fields": {
+            "11": 3,
+            "29": 24207.69921875,
+            "31": 34274.94140625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 58,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 174,
+          "recordHex": "308f1803cc0a0313661fbd4603f1e2054716000102443a000101"
+        },
+        {
+          "sequence": 13713,
+          "connection": "page:28257.41",
+          "relativeMs": 180966,
+          "epoch": 1,
+          "tick": 3680903,
+          "offset": 148,
+          "handle": 51941168,
+          "fields": {
+            "11": 3,
+            "29": 24194.376953125,
+            "31": 34277.5390625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 55,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 174,
+          "recordHex": "308f1803cc0a0313c104bd46038ae50547160001024437000101"
+        },
+        {
+          "sequence": 13733,
+          "connection": "page:28257.42",
+          "relativeMs": 181022,
+          "epoch": 1,
+          "tick": 3680904,
+          "offset": 148,
+          "handle": 51941168,
+          "fields": {
+            "11": 4,
+            "20": 2689.0,
+            "29": 24187.541015625,
+            "31": 34277.2265625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 52,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 179,
+          "recordHex": "308f1803cc0a0408001028450815f7bc46033ae50547160001024434000101"
+        },
+        {
+          "sequence": 13705,
+          "connection": "page:28257.38",
+          "relativeMs": 180956,
+          "epoch": 1,
+          "tick": 3680905,
+          "offset": 148,
+          "handle": 51941168,
+          "fields": {
+            "11": 4,
+            "20": 2689.0,
+            "29": 24178.3828125,
+            "31": 34278.28515625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 50,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 179,
+          "recordHex": "308f1803cc0a04080010284508c4e4bc460349e60547160001024432000101"
+        },
+        {
+          "sequence": 13702,
+          "connection": "page:28257.39",
+          "relativeMs": 180956,
+          "epoch": 1,
+          "tick": 3680906,
+          "offset": 148,
+          "handle": 51941168,
+          "fields": {
+            "11": 5,
+            "20": 2689.0,
+            "29": 24174.650390625,
+            "31": 34278.796875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 47,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 179,
+          "recordHex": "308f1803cc0a050800102845084dddbc4603cce6054716000102442f000101"
+        },
+        {
+          "sequence": 13687,
+          "connection": "page:28257.40",
+          "relativeMs": 180931,
+          "epoch": 1,
+          "tick": 3680907,
+          "offset": 146,
+          "handle": 51941168,
+          "fields": {
+            "11": 6,
+            "20": 2689.0,
+            "29": 24173.392578125,
+            "31": 34276.6171875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 44,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 177,
+          "recordHex": "308f1803cc0a06080010284508c9dabc46039ee4054716000102442c000101"
+        },
+        {
+          "sequence": 13716,
+          "connection": "page:28257.41",
+          "relativeMs": 180967,
+          "epoch": 1,
+          "tick": 3680908,
+          "offset": 146,
+          "handle": 51941168,
+          "fields": {
+            "11": 7,
+            "20": 2689.0,
+            "29": 24173.3046875,
+            "31": 34277.1640625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 41,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 177,
+          "recordHex": "308f1803cc0a070800102845089cdabc46032ae50547160001024429000101"
+        },
+        {
+          "sequence": 13736,
+          "connection": "page:28257.42",
+          "relativeMs": 181022,
+          "epoch": 1,
+          "tick": 3680909,
+          "offset": 146,
+          "handle": 51941168,
+          "fields": {
+            "11": 8,
+            "29": 24173.40625,
+            "31": 34276.81640625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 39,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 172,
+          "recordHex": "308f1803cc0a0813d0dabc4603d1e40547160001024427000101"
+        },
+        {
+          "sequence": 13708,
+          "connection": "page:28257.38",
+          "relativeMs": 180956,
+          "epoch": 1,
+          "tick": 3680910,
+          "offset": 148,
+          "handle": 51941168,
+          "fields": {
+            "11": 8,
+            "29": 24173.6328125,
+            "31": 34278.484375,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 36,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 174,
+          "recordHex": "308f1803cc0a081344dbbc46037ce60547160001024424000101"
+        },
+        {
+          "sequence": 13727,
+          "connection": "page:28257.39",
+          "relativeMs": 181021,
+          "epoch": 1,
+          "tick": 3680911,
+          "offset": 148,
+          "handle": 51941168,
+          "fields": {
+            "11": 9,
+            "29": 24173.830078125,
+            "31": 34277.5234375,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 33,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 174,
+          "recordHex": "308f1803cc0a0913a9dbbc460386e50547160001024421000101"
+        },
+        {
+          "sequence": 13690,
+          "connection": "page:28257.40",
+          "relativeMs": 180931,
+          "epoch": 1,
+          "tick": 3680912,
+          "offset": 148,
+          "handle": 51941168,
+          "fields": {
+            "11": 10,
+            "29": 24174.109375,
+            "31": 34278.17578125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 31,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 174,
+          "recordHex": "308f1803cc0a0a1338dcbc46032de6054716000102441f000101"
+        },
+        {
+          "sequence": 13719,
+          "connection": "page:28257.41",
+          "relativeMs": 180967,
+          "epoch": 1,
+          "tick": 3680913,
+          "offset": 148,
+          "handle": 51941168,
+          "fields": {
+            "11": 11,
+            "29": 24174.357421875,
+            "31": 34278.125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 28,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 174,
+          "recordHex": "308f1803cc0a0b13b7dcbc460320e6054716000102441c000101"
+        },
+        {
+          "sequence": 13777,
+          "connection": "page:28257.42",
+          "relativeMs": 181263,
+          "epoch": 1,
+          "tick": 3680914,
+          "offset": 148,
+          "handle": 51941168,
+          "fields": {
+            "11": 11,
+            "29": 24165.92578125,
+            "31": 34276.28125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 26,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 174,
+          "recordHex": "308f1803cc0a0b13dacbbc460348e4054716000102441a000101"
+        },
+        {
+          "sequence": 13724,
+          "connection": "page:28257.38",
+          "relativeMs": 181002,
+          "epoch": 1,
+          "tick": 3680915,
+          "offset": 146,
+          "handle": 51941168,
+          "fields": {
+            "11": 12,
+            "29": 24155.01171875,
+            "31": 34277.35546875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 23,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 172,
+          "recordHex": "308f1803cc0a0c1306b6bc46035be50547160001024417000101"
+        },
+        {
+          "sequence": 13748,
+          "connection": "page:28257.39",
+          "relativeMs": 181109,
+          "epoch": 1,
+          "tick": 3680916,
+          "offset": 146,
+          "handle": 51941168,
+          "fields": {
+            "11": 13,
+            "29": 24148.31640625,
+            "31": 34278.46875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 21,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 172,
+          "recordHex": "308f1803cc0a0d13a2a8bc460378e60547160001024415000101"
+        },
+        {
+          "sequence": 13741,
+          "connection": "page:28257.40",
+          "relativeMs": 181039,
+          "epoch": 1,
+          "tick": 3680917,
+          "offset": 146,
+          "handle": 51941168,
+          "fields": {
+            "11": 14,
+            "29": 24145.95703125,
+            "31": 34278.60546875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 18,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 172,
+          "recordHex": "308f1803cc0a0e13eaa3bc46039be60547160001024412000101"
+        },
+        {
+          "sequence": 13763,
+          "connection": "page:28257.41",
+          "relativeMs": 181237,
+          "epoch": 1,
+          "tick": 3680918,
+          "offset": 146,
+          "handle": 51941168,
+          "fields": {
+            "11": 15,
+            "20": 2744.0,
+            "29": 24144.35546875,
+            "31": 34271.8359375,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 15,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 177,
+          "recordHex": "308f1803cc0a0f0800802b4508b6a0bc4603d6df054716000102440f000101"
+        },
+        {
+          "sequence": 13780,
+          "connection": "page:28257.42",
+          "relativeMs": 181263,
+          "epoch": 1,
+          "tick": 3680919,
+          "offset": 150,
+          "handle": 51941168,
+          "fields": {
+            "11": 16,
+            "20": 2744.0,
+            "29": 24119.091796875,
+            "31": 34278.4140625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 13,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 181,
+          "recordHex": "308f1803cc0a100800802b45082f6ebc46036ae6054716000102440d000101"
+        },
+        {
+          "sequence": 13751,
+          "connection": "page:28257.38",
+          "relativeMs": 181113,
+          "epoch": 1,
+          "tick": 3680920,
+          "offset": 150,
+          "handle": 51941168,
+          "fields": {
+            "11": 18,
+            "14": 114,
+            "20": 2744.0,
+            "29": 24107.73828125,
+            "31": 34276.578125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 10,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 183,
+          "recordHex": "308f1803cc0a1202720700802b45087a57bc460394e4054716000102440a000101"
+        },
+        {
+          "sequence": 13766,
+          "connection": "page:28257.39",
+          "relativeMs": 181238,
+          "epoch": 1,
+          "tick": 3680921,
+          "offset": 150,
+          "handle": 51941168,
+          "fields": {
+            "11": 19,
+            "14": 141,
+            "20": 2744.0,
+            "29": 24098.494140625,
+            "31": 34274.0390625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 7,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 183,
+          "recordHex": "308f1803cc0a13028d0700802b4508fd44bc46030ae20547160001024407000101"
+        },
+        {
+          "sequence": 13818,
+          "connection": "page:28257.40",
+          "relativeMs": 181554,
+          "epoch": 1,
+          "tick": 3680922,
+          "offset": 150,
+          "handle": 51941168,
+          "fields": {
+            "11": 21,
+            "14": 151,
+            "20": 2744.0,
+            "29": 24090.8203125,
+            "31": 34271.55078125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 5,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 183,
+          "recordHex": "308f1803cc0a1502970700802b4508a435bc46038ddf0547160001024405000101"
+        },
+        {
+          "sequence": 13769,
+          "connection": "page:28257.41",
+          "relativeMs": 181238,
+          "epoch": 1,
+          "tick": 3680923,
+          "offset": 150,
+          "handle": 51941168,
+          "fields": {
+            "11": 22,
+            "14": 155,
+            "29": 24083.54296875,
+            "31": 34268.67578125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 68,
+                "flags": 2,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 178,
+          "recordHex": "308f1803cc0a16029b0e1627bc4603addc0547160001024402000101"
+        },
+        {
+          "sequence": 13803,
+          "connection": "page:28257.42",
+          "relativeMs": 181507,
+          "epoch": 1,
+          "tick": 3680924,
+          "offset": 146,
+          "handle": 51941168,
+          "fields": {
+            "11": 24,
+            "14": 155,
+            "29": 24076.982421875,
+            "31": 34265.6640625,
+            "50": 0,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 249,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 177,
+          "recordHex": "308f1803cc0a18029b0ef719bc4603aad905471200000500010254f9000101"
+        }
+      ],
+      "poisonWindow": [
+        {
+          "sequence": 64847,
+          "connection": "page:28257.41",
+          "relativeMs": 518833,
+          "epoch": 1,
+          "tick": 3691518,
+          "offset": 257,
+          "handle": 51941168,
+          "fields": {
+            "11": 43,
+            "21": 247,
+            "29": 21513.51953125,
+            "31": 22208.62109375,
+            "50": 5,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 248,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 220,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 294,
+          "recordHex": "308f1803cc0a2b0bf7090a13a846033e81ad461205000500010254f80000010300dc000101",
+          "commandTailHex": "0035db00",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64857,
+          "connection": "page:28257.42",
+          "relativeMs": 518887,
+          "epoch": 1,
+          "tick": 3691519,
+          "offset": 257,
+          "handle": 51941168,
+          "fields": {
+            "11": 40,
+            "21": 255,
+            "29": 21510.248046875,
+            "31": 22197.552734375,
+            "50": 5,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 248,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 218,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 294,
+          "recordHex": "308f1803cc0a280bff097f0ca846031b6bad461205000500010254f80000010300da000101",
+          "commandTailHex": "001f8500",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64837,
+          "connection": "page:28257.38",
+          "relativeMs": 518775,
+          "epoch": 1,
+          "tick": 3691520,
+          "offset": 257,
+          "handle": 51941168,
+          "fields": {
+            "11": 38,
+            "21": 255,
+            "29": 21506.982421875,
+            "31": 22186.712890625,
+            "50": 5,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 248,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 216,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 294,
+          "recordHex": "308f1803cc0a260bff09f705a846036d55ad461205000500010254f80000010300d8000101",
+          "commandTailHex": "000ed900",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64877,
+          "connection": "page:28257.39",
+          "relativeMs": 519070,
+          "epoch": 1,
+          "tick": 3691521,
+          "offset": 261,
+          "handle": 51941168,
+          "fields": {
+            "11": 36,
+            "21": 255,
+            "29": 21503.611328125,
+            "31": 22175.681640625,
+            "50": 5,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 248,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 215,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 298,
+          "recordHex": "308f1803cc0a240bff0939ffa746035d3fad461205000500010254f80000010300d7000101",
+          "commandTailHex": "00b4c300",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64942,
+          "connection": "page:28257.40",
+          "relativeMs": 519583,
+          "epoch": 1,
+          "tick": 3691522,
+          "offset": 261,
+          "handle": 51941168,
+          "fields": {
+            "11": 33,
+            "21": 255,
+            "29": 21500.01953125,
+            "31": 22164.0546875,
+            "50": 5,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 248,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 213,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 298,
+          "recordHex": "308f1803cc0a210bff090af8a746031c28ad461205000500010254f80000010300d5000101",
+          "commandTailHex": "0017e600",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64850,
+          "connection": "page:28257.41",
+          "relativeMs": 518833,
+          "epoch": 1,
+          "tick": 3691523,
+          "offset": 305,
+          "handle": 51941168,
+          "fields": {
+            "11": 31,
+            "21": 255,
+            "29": 21496.482421875,
+            "31": 22152.697265625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 248,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 211,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 339,
+          "recordHex": "308f1803cc0a1f0bff09f7f0a746036511ad461600010254f80000010300d3000101",
+          "commandTailHex": "009fc900",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64916,
+          "connection": "page:28257.42",
+          "relativeMs": 519335,
+          "epoch": 1,
+          "tick": 3691524,
+          "offset": 309,
+          "handle": 51941168,
+          "fields": {
+            "11": 29,
+            "14": 177,
+            "29": 21492.951171875,
+            "31": 22141.79296875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 248,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 209,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 343,
+          "recordHex": "308f1803cc0a1d02b10ee7e9a7460396fbac461600010254f80000010300d1000101",
+          "commandTailHex": "00cd5400",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64842,
+          "connection": "page:28257.38",
+          "relativeMs": 518807,
+          "epoch": 1,
+          "tick": 3691525,
+          "offset": 309,
+          "handle": 51941168,
+          "fields": {
+            "11": 26,
+            "14": 175,
+            "29": 21489.029296875,
+            "31": 22130.546875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 247,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 207,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 343,
+          "recordHex": "308f1803cc0a1a02af0e0fe2a7460318e5ac461600010254f70000010300cf000101",
+          "commandTailHex": "008ade00",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64885,
+          "connection": "page:28257.39",
+          "relativeMs": 519096,
+          "epoch": 1,
+          "tick": 3691526,
+          "offset": 305,
+          "handle": 51941168,
+          "fields": {
+            "11": 24,
+            "14": 175,
+            "29": 21485.294921875,
+            "31": 22120.349609375,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 247,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 206,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 339,
+          "recordHex": "308f1803cc0a1802af0e97daa74603b3d0ac461600010254f70000010300ce000101",
+          "commandTailHex": "013a308f180301000fb800",
+          "commandTailComplete": true,
+          "mainHitFlashes": [
+            {
+              "sequence": 64885,
+              "connection": "page:28257.39",
+              "relativeMs": 519096,
+              "epoch": 1,
+              "tick": 3691526,
+              "offset": 1527,
+              "command": 58,
+              "commandSequence": 1,
+              "handle": 51941168,
+              "amount": 1,
+              "endOffset": 1533
+            }
+          ],
+          "nativeCommands": [
+            {
+              "sequence": 64885,
+              "connection": "page:28257.39",
+              "relativeMs": 519096,
+              "epoch": 1,
+              "tick": 3691526,
+              "offset": 1527,
+              "command": 58,
+              "commandSequence": 1,
+              "handle": 51941168,
+              "amount": 1,
+              "endOffset": 1533
+            }
+          ]
+        },
+        {
+          "sequence": 64945,
+          "connection": "page:28257.40",
+          "relativeMs": 519583,
+          "epoch": 1,
+          "tick": 3691527,
+          "offset": 305,
+          "handle": 51941168,
+          "fields": {
+            "11": 22,
+            "14": 159,
+            "29": 21481.033203125,
+            "31": 22111.1171875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 247,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 204,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 339,
+          "recordHex": "308f1803cc0a16029f0e11d2a746033cbeac461600010254f70000010300cc000101",
+          "commandTailHex": "008cb900",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64862,
+          "connection": "page:28257.41",
+          "relativeMs": 518923,
+          "epoch": 1,
+          "tick": 3691528,
+          "offset": 277,
+          "handle": 51941168,
+          "fields": {
+            "11": 19,
+            "14": 154,
+            "29": 21476.09765625,
+            "31": 22102.603515625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 247,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 202,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 311,
+          "recordHex": "308f1803cc0a13029a0e32c8a7460335adac461600010254f70000010300ca000101",
+          "commandTailHex": "00bacf00",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64923,
+          "connection": "page:28257.42",
+          "relativeMs": 519427,
+          "epoch": 1,
+          "tick": 3691529,
+          "offset": 273,
+          "handle": 51941168,
+          "fields": {
+            "11": 17,
+            "14": 138,
+            "29": 21470.681640625,
+            "31": 22095.765625,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 247,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 200,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 307,
+          "recordHex": "308f1803cc0a11028a0e5dbda74603889fac461600010254f70000010300c8000101",
+          "commandTailHex": "00ef7800",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64867,
+          "connection": "page:28257.38",
+          "relativeMs": 518952,
+          "epoch": 1,
+          "tick": 3691530,
+          "offset": 273,
+          "handle": 51941168,
+          "fields": {
+            "11": 14,
+            "14": 138,
+            "29": 21465.052734375,
+            "31": 22090.345703125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 247,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 198,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 307,
+          "recordHex": "308f1803cc0a0e028a0e1bb2a74603b194ac461600010254f70000010300c6000101",
+          "commandTailHex": "007e3900",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": []
+        },
+        {
+          "sequence": 64888,
+          "connection": "page:28257.39",
+          "relativeMs": 519096,
+          "epoch": 1,
+          "tick": 3691531,
+          "offset": 275,
+          "handle": 51941168,
+          "fields": {
+            "11": 12,
+            "14": 138,
+            "29": 21459.359375,
+            "31": 22086.0,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 246,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 197,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 309,
+          "recordHex": "308f1803cc0a0c028a0eb8a6a74603008cac461600010254f60000010300c5000101",
+          "commandTailHex": "8ca8e10163c30ec602005b9dde45013ac30ec60209013a6355d701818ca8e10163c30ec60200397c554500a64a00",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": [
+            {
+              "sequence": 64888,
+              "connection": "page:28257.39",
+              "relativeMs": 519096,
+              "epoch": 1,
+              "tick": 3691531,
+              "offset": 1478,
+              "command": 99,
+              "commandSequence": 3691532,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 7123.66943359375,
+              "endOffset": 1488
+            },
+            {
+              "sequence": 64888,
+              "connection": "page:28257.39",
+              "relativeMs": 519096,
+              "epoch": 1,
+              "tick": 3691531,
+              "offset": 1489,
+              "command": 58,
+              "commandSequence": 1,
+              "handle": 46534339,
+              "amount": 9,
+              "endOffset": 1495
+            },
+            {
+              "sequence": 64888,
+              "connection": "page:28257.39",
+              "relativeMs": 519096,
+              "epoch": 1,
+              "tick": 3691531,
+              "offset": 1496,
+              "command": 58,
+              "commandSequence": 1,
+              "handle": 30889315,
+              "amount": 129,
+              "endOffset": 1502
+            },
+            {
+              "sequence": 64888,
+              "connection": "page:28257.39",
+              "relativeMs": 519096,
+              "epoch": 1,
+              "tick": 3691531,
+              "offset": 1506,
+              "command": 99,
+              "commandSequence": 3691532,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 3415.763916015625,
+              "endOffset": 1516
+            }
+          ]
+        },
+        {
+          "sequence": 64948,
+          "connection": "page:28257.40",
+          "relativeMs": 519584,
+          "epoch": 1,
+          "tick": 3691532,
+          "offset": 275,
+          "handle": 51941168,
+          "fields": {
+            "11": 9,
+            "14": 83,
+            "29": 21453.8125,
+            "31": 22085.576171875,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 246,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 195,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 309,
+          "recordHex": "308f1803cc0a0902530ea09ba74603278bac461600010254f60000010300c3000101",
+          "commandTailHex": "8ca8e10163c30ec602005b9dde458ca8e10163c30ec60200397c554500d6a900",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": [
+            {
+              "sequence": 64948,
+              "connection": "page:28257.40",
+              "relativeMs": 519584,
+              "epoch": 1,
+              "tick": 3691532,
+              "offset": 1496,
+              "command": 99,
+              "commandSequence": 3691532,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 7123.66943359375,
+              "endOffset": 1506
+            },
+            {
+              "sequence": 64948,
+              "connection": "page:28257.40",
+              "relativeMs": 519584,
+              "epoch": 1,
+              "tick": 3691532,
+              "offset": 1510,
+              "command": 99,
+              "commandSequence": 3691532,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 3415.763916015625,
+              "endOffset": 1520
+            }
+          ]
+        },
+        {
+          "sequence": 64882,
+          "connection": "page:28257.41",
+          "relativeMs": 519091,
+          "epoch": 1,
+          "tick": 3691533,
+          "offset": 275,
+          "handle": 51941168,
+          "fields": {
+            "11": 6,
+            "14": 77,
+            "29": 21448.81640625,
+            "31": 22087.73828125,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 246,
+                "number": 0
+              },
+              "2": {
+                "variant": 3,
+                "value": 0,
+                "flags": 193,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 309,
+          "recordHex": "308f1803cc0a06024d0ea291a746037a8fac461600010254f60000010300c1000101",
+          "commandTailHex": "8ca8e10163c30ec602005b9dde458ca8e10163c30ec60200397c55458ea8e10163c30ec602000095a544013ac30ec602018ea8e10163c30ec6020200403645013a308f180300014bc391a746fb8fac46acc7a746b164ad46005c4200",
+          "commandTailComplete": true,
+          "mainHitFlashes": [
+            {
+              "sequence": 64882,
+              "connection": "page:28257.41",
+              "relativeMs": 519091,
+              "epoch": 1,
+              "tick": 3691533,
+              "offset": 1509,
+              "command": 58,
+              "commandSequence": 1,
+              "handle": 51941168,
+              "amount": 0,
+              "endOffset": 1515
+            }
+          ],
+          "nativeCommands": [
+            {
+              "sequence": 64882,
+              "connection": "page:28257.41",
+              "relativeMs": 519091,
+              "epoch": 1,
+              "tick": 3691533,
+              "offset": 1449,
+              "command": 99,
+              "commandSequence": 3691532,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 7123.66943359375,
+              "endOffset": 1459
+            },
+            {
+              "sequence": 64882,
+              "connection": "page:28257.41",
+              "relativeMs": 519091,
+              "epoch": 1,
+              "tick": 3691533,
+              "offset": 1463,
+              "command": 99,
+              "commandSequence": 3691532,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 3415.763916015625,
+              "endOffset": 1473
+            },
+            {
+              "sequence": 64882,
+              "connection": "page:28257.41",
+              "relativeMs": 519091,
+              "epoch": 1,
+              "tick": 3691533,
+              "offset": 1477,
+              "command": 99,
+              "commandSequence": 3691534,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 1324.65625,
+              "endOffset": 1487
+            },
+            {
+              "sequence": 64882,
+              "connection": "page:28257.41",
+              "relativeMs": 519091,
+              "epoch": 1,
+              "tick": 3691533,
+              "offset": 1488,
+              "command": 58,
+              "commandSequence": 1,
+              "handle": 46534339,
+              "amount": 1,
+              "endOffset": 1494
+            },
+            {
+              "sequence": 64882,
+              "connection": "page:28257.41",
+              "relativeMs": 519091,
+              "epoch": 1,
+              "tick": 3691533,
+              "offset": 1498,
+              "command": 99,
+              "commandSequence": 3691534,
+              "handle": 46534339,
+              "kind": 2,
+              "amount": 2916.0,
+              "endOffset": 1508
+            },
+            {
+              "sequence": 64882,
+              "connection": "page:28257.41",
+              "relativeMs": 519091,
+              "epoch": 1,
+              "tick": 3691533,
+              "offset": 1509,
+              "command": 58,
+              "commandSequence": 1,
+              "handle": 51941168,
+              "amount": 0,
+              "endOffset": 1515
+            },
+            {
+              "sequence": 64882,
+              "connection": "page:28257.41",
+              "relativeMs": 519091,
+              "epoch": 1,
+              "tick": 3691533,
+              "offset": 1516,
+              "command": 75,
+              "commandSequence": 1,
+              "source": [
+                21448.880859375,
+                22087.990234375
+              ],
+              "target": [
+                21475.8359375,
+                22194.345703125
+              ],
+              "endOffset": 1533
+            }
+          ]
+        },
+        {
+          "sequence": 64926,
+          "connection": "page:28257.42",
+          "relativeMs": 519427,
+          "epoch": 1,
+          "tick": 3691534,
+          "offset": 364,
+          "handle": 51941168,
+          "fields": {
+            "11": 4,
+            "14": 74,
+            "29": 21425.763671875,
+            "31": 22020.1328125,
+            "54": {
+              "1": {
+                "variant": 3,
+                "value": 0,
+                "flags": 253,
+                "number": 0
+              },
+              "2": {
+                "variant": 2,
+                "value": 84,
+                "flags": 246,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 398,
+          "recordHex": "308f1803cc0a04024a0e8763a746034408ac461600010300fd0000010254f6000101",
+          "commandTailHex": "8ca8e10163c30ec602005b9dde458ca8e10163c30ec60200397c55458ea8e10163c30ec602000095a5448ea8e10163c30ec602020040364500cc7800",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": [
+            {
+              "sequence": 64926,
+              "connection": "page:28257.42",
+              "relativeMs": 519427,
+              "epoch": 1,
+              "tick": 3691534,
+              "offset": 1637,
+              "command": 99,
+              "commandSequence": 3691532,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 7123.66943359375,
+              "endOffset": 1647
+            },
+            {
+              "sequence": 64926,
+              "connection": "page:28257.42",
+              "relativeMs": 519427,
+              "epoch": 1,
+              "tick": 3691534,
+              "offset": 1651,
+              "command": 99,
+              "commandSequence": 3691532,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 3415.763916015625,
+              "endOffset": 1661
+            },
+            {
+              "sequence": 64926,
+              "connection": "page:28257.42",
+              "relativeMs": 519427,
+              "epoch": 1,
+              "tick": 3691534,
+              "offset": 1665,
+              "command": 99,
+              "commandSequence": 3691534,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 1324.65625,
+              "endOffset": 1675
+            },
+            {
+              "sequence": 64926,
+              "connection": "page:28257.42",
+              "relativeMs": 519427,
+              "epoch": 1,
+              "tick": 3691534,
+              "offset": 1679,
+              "command": 99,
+              "commandSequence": 3691534,
+              "handle": 46534339,
+              "kind": 2,
+              "amount": 2916.0,
+              "endOffset": 1689
+            }
+          ]
+        },
+        {
+          "sequence": 64894,
+          "connection": "page:28257.38",
+          "relativeMs": 519158,
+          "epoch": 1,
+          "tick": 3691535,
+          "offset": 364,
+          "handle": 51941168,
+          "fields": {
+            "11": 1,
+            "14": 73,
+            "29": 21407.142578125,
+            "31": 21971.39453125,
+            "54": {
+              "1": {
+                "variant": 3,
+                "value": 0,
+                "flags": 251,
+                "number": 0
+              },
+              "2": {
+                "variant": 2,
+                "value": 84,
+                "flags": 246,
+                "number": 0
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 398,
+          "recordHex": "308f1803cc0a0102490e493ea74603caa6ab461600010300fb0000010254f6000101",
+          "commandTailHex": "8ca8e10163c30ec602005b9dde458ca8e10163c30ec60200397c55458ea8e10163c30ec602000095a5448ea8e10163c30ec602020040364500f6e300",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": [
+            {
+              "sequence": 64894,
+              "connection": "page:28257.38",
+              "relativeMs": 519158,
+              "epoch": 1,
+              "tick": 3691535,
+              "offset": 1631,
+              "command": 99,
+              "commandSequence": 3691532,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 7123.66943359375,
+              "endOffset": 1641
+            },
+            {
+              "sequence": 64894,
+              "connection": "page:28257.38",
+              "relativeMs": 519158,
+              "epoch": 1,
+              "tick": 3691535,
+              "offset": 1645,
+              "command": 99,
+              "commandSequence": 3691532,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 3415.763916015625,
+              "endOffset": 1655
+            },
+            {
+              "sequence": 64894,
+              "connection": "page:28257.38",
+              "relativeMs": 519158,
+              "epoch": 1,
+              "tick": 3691535,
+              "offset": 1659,
+              "command": 99,
+              "commandSequence": 3691534,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 1324.65625,
+              "endOffset": 1669
+            },
+            {
+              "sequence": 64894,
+              "connection": "page:28257.38",
+              "relativeMs": 519158,
+              "epoch": 1,
+              "tick": 3691535,
+              "offset": 1673,
+              "command": 99,
+              "commandSequence": 3691534,
+              "handle": 46534339,
+              "kind": 2,
+              "amount": 2916.0,
+              "endOffset": 1683
+            }
+          ]
+        },
+        {
+          "sequence": 64911,
+          "connection": "page:28257.39",
+          "relativeMs": 519305,
+          "epoch": 1,
+          "tick": 3691536,
+          "offset": 409,
+          "handle": 51941168,
+          "fields": {
+            "11": 0,
+            "14": 73,
+            "27": 6,
+            "29": 21393.974609375,
+            "31": 21936.9296875,
+            "50": 1,
+            "54": {
+              "1": {
+                "variant": 2,
+                "value": 84,
+                "flags": 246,
+                "number": 0
+              },
+              "2": null
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 444,
+          "recordHex": "308f1803cc0a0002490c0603f323a74603dc61ab461201000500010254f60000000101",
+          "commandTailHex": "8ea8e10163c30ec602000095a5448ea8e10163c30ec60202004036450000e000",
+          "commandTailComplete": true,
+          "mainHitFlashes": [],
+          "nativeCommands": [
+            {
+              "sequence": 64911,
+              "connection": "page:28257.39",
+              "relativeMs": 519305,
+              "epoch": 1,
+              "tick": 3691536,
+              "offset": 683,
+              "command": 99,
+              "commandSequence": 3691534,
+              "handle": 46534339,
+              "kind": 0,
+              "amount": 1324.65625,
+              "endOffset": 693
+            },
+            {
+              "sequence": 64911,
+              "connection": "page:28257.39",
+              "relativeMs": 519305,
+              "epoch": 1,
+              "tick": 3691536,
+              "offset": 697,
+              "command": 99,
+              "commandSequence": 3691534,
+              "handle": 46534339,
+              "kind": 2,
+              "amount": 2916.0,
+              "endOffset": 707
+            }
+          ]
+        }
+      ],
+      "nativeClocksMs": {
+        "3680878": 119958348.9800009,
+        "3680877": 119958317.8500009,
+        "3680879": 119958383.87400089,
+        "3680883": 119958510.59400089,
+        "3680884": 119958542.45800088,
+        "3680888": 119958679.4560009,
+        "3680889": 119958712.0240009,
+        "3680893": 119958843.0520009,
+        "3680894": 119958875.54900089,
+        "3680880": 119958415.48400089,
+        "3680885": 119958573.51800089,
+        "3680890": 119958745.1280009,
+        "3680881": 119958447.43200089,
+        "3680886": 119958605.67300089,
+        "3680898": 119959000.4750009,
+        "3680895": 119958905.64500089,
+        "3680882": 119958479.28500089,
+        "3680900": 119959062.8680009,
+        "3680887": 119958644.32100089,
+        "3680892": 119958810.6950009,
+        "3680897": 119958968.9900009,
+        "3680902": 119959129.8920009,
+        "3680907": 119959295.0720009,
+        "3680912": 119959448.9780009,
+        "3680891": 119958777.8080009,
+        "3680896": 119958936.2660009,
+        "3680901": 119959096.2650009,
+        "3680906": 119959261.7410009,
+        "3680905": 119959227.8260009,
+        "3680910": 119959387.0910009,
+        "3680903": 119959162.9060009,
+        "3680908": 119959326.0650009,
+        "3680913": 119959479.91800089,
+        "3680915": 119959539.61500089,
+        "3680911": 119959418.5730009,
+        "3680899": 119959031.2890009,
+        "3680904": 119959195.1860009,
+        "3680909": 119959356.6900009,
+        "3680917": 119959600.97100088,
+        "3680916": 119959569.06900088,
+        "3680920": 119959695.29000087,
+        "3680918": 119959633.16700087,
+        "3680921": 119959727.42000087,
+        "3680923": 119959788.32900088,
+        "3680914": 119959509.54900089,
+        "3680919": 119959664.16500087,
+        "3680924": 119959818.55200088,
+        "3680922": 119959757.34800087,
+        "3691520": 120297250.7880003,
+        "3691525": 120297439.57100031,
+        "3691518": 120297177.3430003,
+        "3691523": 120297364.5610003,
+        "3691519": 120297214.3980003,
+        "3691528": 120297549.5260003,
+        "3691530": 120297628.15400031,
+        "3691521": 120297287.7600003,
+        "3691533": 120297740.6370003,
+        "3691526": 120297474.84300031,
+        "3691531": 120297666.63900031,
+        "3691535": 120297819.1950003,
+        "3691536": 120297858.50600031,
+        "3691524": 120297401.36500031,
+        "3691529": 120297588.96100031,
+        "3691534": 120297778.83600031,
+        "3691522": 120297326.5300003,
+        "3691527": 120297510.9670003,
+        "3691532": 120297704.27000031
+      }
+    },
+    "Sewers-Battery": {
+      "eventsSha256": "01a6c5f760b4b1a6fe07fbee7c6587971eab30d166fe5d5816914452c620b2ad",
+      "sockets": [
+        "page:68090.58",
+        "page:68090.59",
+        "page:68090.61",
+        "page:68090.62",
+        "page:68090.63"
+      ],
+      "worldSnapshots": 7956,
+      "unknownCommandTailStops": {
+        "4": 4,
+        "67": 13,
+        "70": 1,
+        "79": 233
+      },
+      "mainLives": [
+        {
+          "handle": 50503564,
+          "firstTick": 3954182,
+          "lastExclusiveTick": 3961998,
+          "parsedFeedbackCounts": {
+            "58": 82
+          }
+        }
+      ],
+      "selectedCommands": [
+        {
+          "sequence": 15164,
+          "connection": "page:68090.61",
+          "relativeMs": 381168,
+          "epoch": 1,
+          "tick": 3955651,
+          "offset": 775,
+          "command": 99,
+          "commandSequence": 3955650,
+          "handle": 8904033,
+          "kind": 2,
+          "amount": 2916.0,
+          "endOffset": 785,
+          "commandHex": "6361dd87000200403645"
+        }
+      ],
+      "secondChanceRecords": [],
+      "poisonWindow": [],
+      "nativeClocksMs": {}
+    }
+  },
+  "secondChanceProgress": {
+    "activationClockMs": 119958317.8500009,
+    "formula": "min(127, floor(clamp(remaining/duration,0,1)*255)//2) | (cooldown?128:0)",
+    "observations": [
+      {
+        "tick": 3680878,
+        "sequence": 13523,
+        "talent": 68,
+        "recordedPackedByte": 124,
+        "reconstructedPackedByte": 124
+      },
+      {
+        "tick": 3680879,
+        "sequence": 13544,
+        "talent": 68,
+        "recordedPackedByte": 121,
+        "reconstructedPackedByte": 121
+      },
+      {
+        "tick": 3680880,
+        "sequence": 13595,
+        "talent": 68,
+        "recordedPackedByte": 119,
+        "reconstructedPackedByte": 119
+      },
+      {
+        "tick": 3680881,
+        "sequence": 13610,
+        "talent": 68,
+        "recordedPackedByte": 116,
+        "reconstructedPackedByte": 116
+      },
+      {
+        "tick": 3680882,
+        "sequence": 13655,
+        "talent": 68,
+        "recordedPackedByte": 113,
+        "reconstructedPackedByte": 113
+      },
+      {
+        "tick": 3680883,
+        "sequence": 13549,
+        "talent": 68,
+        "recordedPackedByte": 111,
+        "reconstructedPackedByte": 111
+      },
+      {
+        "tick": 3680884,
+        "sequence": 13560,
+        "talent": 68,
+        "recordedPackedByte": 108,
+        "reconstructedPackedByte": 108
+      },
+      {
+        "tick": 3680885,
+        "sequence": 13598,
+        "talent": 68,
+        "recordedPackedByte": 105,
+        "reconstructedPackedByte": 105
+      },
+      {
+        "tick": 3680886,
+        "sequence": 13613,
+        "talent": 68,
+        "recordedPackedByte": 103,
+        "reconstructedPackedByte": 103
+      },
+      {
+        "tick": 3680887,
+        "sequence": 13661,
+        "talent": 68,
+        "recordedPackedByte": 99,
+        "reconstructedPackedByte": 99
+      },
+      {
+        "tick": 3680888,
+        "sequence": 13567,
+        "talent": 68,
+        "recordedPackedByte": 96,
+        "reconstructedPackedByte": 96
+      },
+      {
+        "tick": 3680889,
+        "sequence": 13570,
+        "talent": 68,
+        "recordedPackedByte": 93,
+        "reconstructedPackedByte": 93
+      },
+      {
+        "tick": 3680890,
+        "sequence": 13601,
+        "talent": 68,
+        "recordedPackedByte": 91,
+        "reconstructedPackedByte": 91
+      },
+      {
+        "tick": 3680891,
+        "sequence": 13693,
+        "talent": 68,
+        "recordedPackedByte": 88,
+        "reconstructedPackedByte": 88
+      },
+      {
+        "tick": 3680892,
+        "sequence": 13664,
+        "talent": 68,
+        "recordedPackedByte": 85,
+        "reconstructedPackedByte": 85
+      },
+      {
+        "tick": 3680893,
+        "sequence": 13583,
+        "talent": 68,
+        "recordedPackedByte": 82,
+        "reconstructedPackedByte": 82
+      },
+      {
+        "tick": 3680894,
+        "sequence": 13589,
+        "talent": 68,
+        "recordedPackedByte": 80,
+        "reconstructedPackedByte": 80
+      },
+      {
+        "tick": 3680895,
+        "sequence": 13652,
+        "talent": 68,
+        "recordedPackedByte": 77,
+        "reconstructedPackedByte": 77
+      },
+      {
+        "tick": 3680896,
+        "sequence": 13696,
+        "talent": 68,
+        "recordedPackedByte": 74,
+        "reconstructedPackedByte": 74
+      },
+      {
+        "tick": 3680897,
+        "sequence": 13667,
+        "talent": 68,
+        "recordedPackedByte": 72,
+        "reconstructedPackedByte": 72
+      },
+      {
+        "tick": 3680898,
+        "sequence": 13624,
+        "talent": 68,
+        "recordedPackedByte": 69,
+        "reconstructedPackedByte": 69
+      },
+      {
+        "tick": 3680899,
+        "sequence": 13730,
+        "talent": 68,
+        "recordedPackedByte": 66,
+        "reconstructedPackedByte": 66
+      },
+      {
+        "tick": 3680900,
+        "sequence": 13658,
+        "talent": 68,
+        "recordedPackedByte": 64,
+        "reconstructedPackedByte": 64
+      },
+      {
+        "tick": 3680901,
+        "sequence": 13699,
+        "talent": 68,
+        "recordedPackedByte": 61,
+        "reconstructedPackedByte": 61
+      },
+      {
+        "tick": 3680902,
+        "sequence": 13670,
+        "talent": 68,
+        "recordedPackedByte": 58,
+        "reconstructedPackedByte": 58
+      },
+      {
+        "tick": 3680903,
+        "sequence": 13713,
+        "talent": 68,
+        "recordedPackedByte": 55,
+        "reconstructedPackedByte": 55
+      },
+      {
+        "tick": 3680904,
+        "sequence": 13733,
+        "talent": 68,
+        "recordedPackedByte": 52,
+        "reconstructedPackedByte": 52
+      },
+      {
+        "tick": 3680905,
+        "sequence": 13705,
+        "talent": 68,
+        "recordedPackedByte": 50,
+        "reconstructedPackedByte": 50
+      },
+      {
+        "tick": 3680906,
+        "sequence": 13702,
+        "talent": 68,
+        "recordedPackedByte": 47,
+        "reconstructedPackedByte": 47
+      },
+      {
+        "tick": 3680907,
+        "sequence": 13687,
+        "talent": 68,
+        "recordedPackedByte": 44,
+        "reconstructedPackedByte": 44
+      },
+      {
+        "tick": 3680908,
+        "sequence": 13716,
+        "talent": 68,
+        "recordedPackedByte": 41,
+        "reconstructedPackedByte": 41
+      },
+      {
+        "tick": 3680909,
+        "sequence": 13736,
+        "talent": 68,
+        "recordedPackedByte": 39,
+        "reconstructedPackedByte": 39
+      },
+      {
+        "tick": 3680910,
+        "sequence": 13708,
+        "talent": 68,
+        "recordedPackedByte": 36,
+        "reconstructedPackedByte": 36
+      },
+      {
+        "tick": 3680911,
+        "sequence": 13727,
+        "talent": 68,
+        "recordedPackedByte": 33,
+        "reconstructedPackedByte": 33
+      },
+      {
+        "tick": 3680912,
+        "sequence": 13690,
+        "talent": 68,
+        "recordedPackedByte": 31,
+        "reconstructedPackedByte": 31
+      },
+      {
+        "tick": 3680913,
+        "sequence": 13719,
+        "talent": 68,
+        "recordedPackedByte": 28,
+        "reconstructedPackedByte": 28
+      },
+      {
+        "tick": 3680914,
+        "sequence": 13777,
+        "talent": 68,
+        "recordedPackedByte": 26,
+        "reconstructedPackedByte": 26
+      },
+      {
+        "tick": 3680915,
+        "sequence": 13724,
+        "talent": 68,
+        "recordedPackedByte": 23,
+        "reconstructedPackedByte": 23
+      },
+      {
+        "tick": 3680916,
+        "sequence": 13748,
+        "talent": 68,
+        "recordedPackedByte": 21,
+        "reconstructedPackedByte": 21
+      },
+      {
+        "tick": 3680917,
+        "sequence": 13741,
+        "talent": 68,
+        "recordedPackedByte": 18,
+        "reconstructedPackedByte": 18
+      },
+      {
+        "tick": 3680918,
+        "sequence": 13763,
+        "talent": 68,
+        "recordedPackedByte": 15,
+        "reconstructedPackedByte": 15
+      },
+      {
+        "tick": 3680919,
+        "sequence": 13780,
+        "talent": 68,
+        "recordedPackedByte": 13,
+        "reconstructedPackedByte": 13
+      },
+      {
+        "tick": 3680920,
+        "sequence": 13751,
+        "talent": 68,
+        "recordedPackedByte": 10,
+        "reconstructedPackedByte": 10
+      },
+      {
+        "tick": 3680921,
+        "sequence": 13766,
+        "talent": 68,
+        "recordedPackedByte": 7,
+        "reconstructedPackedByte": 7
+      },
+      {
+        "tick": 3680922,
+        "sequence": 13818,
+        "talent": 68,
+        "recordedPackedByte": 5,
+        "reconstructedPackedByte": 5
+      },
+      {
+        "tick": 3680923,
+        "sequence": 13769,
+        "talent": 68,
+        "recordedPackedByte": 2,
+        "reconstructedPackedByte": 2
+      },
+      {
+        "tick": 3680924,
+        "sequence": 13803,
+        "talent": 84,
+        "recordedPackedByte": 249,
+        "reconstructedPackedByte": 249
+      }
+    ]
+  },
+  "originalConsumers": {
+    "numberColor": {
+      "function": 1969,
+      "functionLocalLines": [
+        37117,
+        37167
+      ],
+      "rgbByKind": {
+        "0": [
+          255,
+          85,
+          85
+        ],
+        "1": [
+          206,
+          118,
+          219
+        ],
+        "2": [
+          54,
+          255,
+          231
+        ],
+        "3": [
+          255,
+          148,
+          201
+        ]
+      }
+    },
+    "hitFlashAndFollowedFlowerShake": {
+      "function": 1969,
+      "functionLocalLines": [
+        19956,
+        20154
+      ]
+    },
+    "statusLabelPackedByte": {
+      "function": 1967,
+      "functionLocalLines": [
+        846,
+        867
+      ]
+    },
+    "statusLabelArray": {
+      "function": 1434,
+      "functionLocalLines": [
+        39083,
+        39590
+      ]
+    },
+    "nativeHudProgress": {
+      "function": 2389,
+      "functionLocalLines": [
+        5357,
+        5423
+      ]
+    }
+  },
+  "limitations": [
+    "Counts include cumulative reliable/socket repetition; they are not event rates.",
+    "Unknown command lengths stop a tail; global numeric-flower absence is bounded by parsed tails.",
+    "View-follow handles identify flowers; generic petalOwner handles also include hostile sources.",
+    "The poison window proves health-change is not an impact event; its two hit flashes can include concurrent contacts.",
+    "Only Mythic Second Chance was observed; the active68/cooldown84 native display is preserved.",
+    "This audit does not establish radiation damage color or its camera feedback."
+  ]
+}

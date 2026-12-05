@@ -1,0 +1,4045 @@
+{
+  "schema": "recording.sewers-petal-counters/1",
+  "clientBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "source": "data/local/recording/Sewers",
+  "eventsSha256": "b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b",
+  "nativeCounter": "Loadout slot field1 varuint: 0 hidden, n>0 displays n-1.",
+  "serverClock": "Singleton handle32776 field85, milliseconds; not browser arrival time.",
+  "cases": [
+    {
+      "case": {
+        "name": "root-stacks-before-slot-swap",
+        "slot": 7199320,
+        "low": 3679510,
+        "high": 3679700,
+        "physical": 5529695
+      },
+      "counters": [
+        {
+          "sequence": 7359,
+          "connection": "page:28257.38",
+          "relativeMs": 141509,
+          "epoch": 1,
+          "tick": 3679521,
+          "offset": 1249,
+          "handle": 7199320,
+          "fields": {
+            "1": 1,
+            "4": 255
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 1259,
+          "recordHex": "58da6d004c000102ff01",
+          "display": 0,
+          "serverTimeMs": 119920217.67300072
+        },
+        {
+          "sequence": 7700,
+          "connection": "page:28257.38",
+          "relativeMs": 143517,
+          "epoch": 1,
+          "tick": 3679593,
+          "offset": 835,
+          "handle": 7199320,
+          "fields": {
+            "1": 2
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 843,
+          "recordHex": "58da6d004c000201",
+          "display": 1,
+          "serverTimeMs": 119922234.3330007
+        },
+        {
+          "sequence": 8049,
+          "connection": "page:28257.38",
+          "relativeMs": 145671,
+          "epoch": 1,
+          "tick": 3679671,
+          "offset": 572,
+          "handle": 7199320,
+          "fields": {
+            "1": 3
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 580,
+          "recordHex": "58da6d004c000301",
+          "display": 2,
+          "serverTimeMs": 119924237.08000076
+        }
+      ],
+      "links": [
+        {
+          "sequence": 7356,
+          "connection": "page:28257.38",
+          "relativeMs": 141509,
+          "epoch": 1,
+          "tick": 3679519,
+          "offset": 1291,
+          "handle": 7199320,
+          "fields": {
+            "3": 65535,
+            "6": {
+              "1": 5529695
+            }
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 1308,
+          "recordHex": "58da6d004c02ffff0302005f6054000101"
+        }
+      ],
+      "physical": [
+        {
+          "sequence": 7356,
+          "connection": "page:28257.38",
+          "relativeMs": 141509,
+          "epoch": 1,
+          "tick": 3679519,
+          "offset": 1388,
+          "handle": 5529695,
+          "header": 135,
+          "flags": 195,
+          "componentMask": 1134,
+          "boundary": "scan-candidate",
+          "petal": {
+            "type": 65,
+            "rarity": 5,
+            "flags": 0
+          },
+          "healthBytes": [
+            255,
+            0,
+            0
+          ],
+          "styleBytes": [
+            15,
+            0
+          ],
+          "radiusOffset": 1398,
+          "radius": 10.0,
+          "radiusHex": "00002041",
+          "radiusByte": 0,
+          "parent": 32779,
+          "x": 12482.1123046875,
+          "y": 43999.0,
+          "angle": 0,
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "prefixEndOffset": 1432,
+          "endOffset": 1432,
+          "following": {
+            "offset": 1432,
+            "handle": 5563199,
+            "header": 76,
+            "flags": 8
+          },
+          "followingBoundaryChecked": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "name": "totem-stacks-after-slot-swap",
+        "slot": 7199320,
+        "low": 3680890,
+        "high": 3681740,
+        "physical": 49481956
+      },
+      "counters": [
+        {
+          "sequence": 13601,
+          "connection": "page:28257.38",
+          "relativeMs": 180188,
+          "epoch": 1,
+          "tick": 3680890,
+          "offset": 1029,
+          "handle": 7199320,
+          "fields": {
+            "1": 1,
+            "3": 65535,
+            "4": 255,
+            "6": {
+              "1": 49481956
+            }
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 1050,
+          "recordHex": "58da6d004c000103ffff0300ff0300e408f3020101",
+          "display": 0,
+          "serverTimeMs": 119958745.1280009
+        },
+        {
+          "sequence": 13652,
+          "connection": "page:28257.38",
+          "relativeMs": 180712,
+          "epoch": 1,
+          "tick": 3680895,
+          "offset": 682,
+          "handle": 7199320,
+          "fields": {
+            "1": 2
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 690,
+          "recordHex": "58da6d004c000201",
+          "display": 1,
+          "serverTimeMs": 119958905.64500089
+        },
+        {
+          "sequence": 13705,
+          "connection": "page:28257.38",
+          "relativeMs": 180956,
+          "epoch": 1,
+          "tick": 3680905,
+          "offset": 749,
+          "handle": 7199320,
+          "fields": {
+            "1": 3
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 757,
+          "recordHex": "58da6d004c000301",
+          "display": 2,
+          "serverTimeMs": 119959227.8260009
+        },
+        {
+          "sequence": 13751,
+          "connection": "page:28257.38",
+          "relativeMs": 181113,
+          "epoch": 1,
+          "tick": 3680920,
+          "offset": 865,
+          "handle": 7199320,
+          "fields": {
+            "1": 5
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 873,
+          "recordHex": "58da6d004c000501",
+          "display": 4,
+          "serverTimeMs": 119959695.29000087
+        },
+        {
+          "sequence": 13857,
+          "connection": "page:28257.38",
+          "relativeMs": 181820,
+          "epoch": 1,
+          "tick": 3680935,
+          "offset": 967,
+          "handle": 7199320,
+          "fields": {
+            "1": 14
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 975,
+          "recordHex": "58da6d004c000e01",
+          "display": 13,
+          "serverTimeMs": 119960160.15200086
+        },
+        {
+          "sequence": 14309,
+          "connection": "page:28257.38",
+          "relativeMs": 184619,
+          "epoch": 1,
+          "tick": 3681035,
+          "offset": 844,
+          "handle": 7199320,
+          "fields": {
+            "1": 19
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 852,
+          "recordHex": "58da6d004c001301",
+          "display": 18,
+          "serverTimeMs": 119963263.98100083
+        },
+        {
+          "sequence": 14673,
+          "connection": "page:28257.38",
+          "relativeMs": 187095,
+          "epoch": 1,
+          "tick": 3681105,
+          "offset": 690,
+          "handle": 7199320,
+          "fields": {
+            "1": 20
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 698,
+          "recordHex": "58da6d004c001401",
+          "display": 19,
+          "serverTimeMs": 119965526.84800082
+        },
+        {
+          "sequence": 15088,
+          "connection": "page:28257.38",
+          "relativeMs": 189689,
+          "epoch": 1,
+          "tick": 3681200,
+          "offset": 422,
+          "handle": 7199320,
+          "fields": {
+            "1": 21
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 430,
+          "recordHex": "58da6d004c001501",
+          "display": 20,
+          "serverTimeMs": 119968313.74600078
+        },
+        {
+          "sequence": 15104,
+          "connection": "page:28257.38",
+          "relativeMs": 189876,
+          "epoch": 1,
+          "tick": 3681205,
+          "offset": 684,
+          "handle": 7199320,
+          "fields": {
+            "1": 23
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 692,
+          "recordHex": "58da6d004c001701",
+          "display": 22,
+          "serverTimeMs": 119968450.79900077
+        },
+        {
+          "sequence": 15124,
+          "connection": "page:28257.38",
+          "relativeMs": 189960,
+          "epoch": 1,
+          "tick": 3681210,
+          "offset": 582,
+          "handle": 7199320,
+          "fields": {
+            "1": 24
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 590,
+          "recordHex": "58da6d004c001801",
+          "display": 23,
+          "serverTimeMs": 119968593.81600077
+        },
+        {
+          "sequence": 15136,
+          "connection": "page:28257.38",
+          "relativeMs": 190052,
+          "epoch": 1,
+          "tick": 3681215,
+          "offset": 702,
+          "handle": 7199320,
+          "fields": {
+            "1": 25
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 710,
+          "recordHex": "58da6d004c001901",
+          "display": 24,
+          "serverTimeMs": 119968734.66200076
+        },
+        {
+          "sequence": 15167,
+          "connection": "page:28257.38",
+          "relativeMs": 190318,
+          "epoch": 1,
+          "tick": 3681225,
+          "offset": 653,
+          "handle": 7199320,
+          "fields": {
+            "1": 24
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 661,
+          "recordHex": "58da6d004c001801",
+          "display": 23,
+          "serverTimeMs": 119969025.87200074
+        },
+        {
+          "sequence": 15242,
+          "connection": "page:28257.38",
+          "relativeMs": 190766,
+          "epoch": 1,
+          "tick": 3681235,
+          "offset": 726,
+          "handle": 7199320,
+          "fields": {
+            "1": 24
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 734,
+          "recordHex": "58da6d004c001801",
+          "display": 23,
+          "serverTimeMs": 119969317.81800076
+        },
+        {
+          "sequence": 15393,
+          "connection": "page:28257.38",
+          "relativeMs": 191761,
+          "epoch": 1,
+          "tick": 3681250,
+          "offset": 845,
+          "handle": 7199320,
+          "fields": {
+            "1": 23
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 853,
+          "recordHex": "58da6d004c001701",
+          "display": 22,
+          "serverTimeMs": 119969757.74600072
+        },
+        {
+          "sequence": 15399,
+          "connection": "page:28257.38",
+          "relativeMs": 191762,
+          "epoch": 1,
+          "tick": 3681260,
+          "offset": 819,
+          "handle": 7199320,
+          "fields": {
+            "1": 15
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 827,
+          "recordHex": "58da6d004c000f01",
+          "display": 14,
+          "serverTimeMs": 119970084.24400073
+        },
+        {
+          "sequence": 15415,
+          "connection": "page:28257.38",
+          "relativeMs": 191835,
+          "epoch": 1,
+          "tick": 3681275,
+          "offset": 904,
+          "handle": 7199320,
+          "fields": {
+            "1": 16
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 912,
+          "recordHex": "58da6d004c001001",
+          "display": 15,
+          "serverTimeMs": 119970521.78100072
+        },
+        {
+          "sequence": 15452,
+          "connection": "page:28257.38",
+          "relativeMs": 191993,
+          "epoch": 1,
+          "tick": 3681280,
+          "offset": 953,
+          "handle": 7199320,
+          "fields": {
+            "1": 17
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 961,
+          "recordHex": "58da6d004c001101",
+          "display": 16,
+          "serverTimeMs": 119970666.58500071
+        },
+        {
+          "sequence": 15679,
+          "connection": "page:28257.38",
+          "relativeMs": 193425,
+          "epoch": 1,
+          "tick": 3681325,
+          "offset": 805,
+          "handle": 7199320,
+          "fields": {
+            "1": 18
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 813,
+          "recordHex": "58da6d004c001201",
+          "display": 17,
+          "serverTimeMs": 119971965.15000069
+        },
+        {
+          "sequence": 15687,
+          "connection": "page:28257.38",
+          "relativeMs": 193449,
+          "epoch": 1,
+          "tick": 3681330,
+          "offset": 788,
+          "handle": 7199320,
+          "fields": {
+            "1": 19
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 796,
+          "recordHex": "58da6d004c001301",
+          "display": 18,
+          "serverTimeMs": 119972106.57500069
+        },
+        {
+          "sequence": 15774,
+          "connection": "page:28257.38",
+          "relativeMs": 193985,
+          "epoch": 1,
+          "tick": 3681335,
+          "offset": 820,
+          "handle": 7199320,
+          "fields": {
+            "1": 20
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 828,
+          "recordHex": "58da6d004c001401",
+          "display": 19,
+          "serverTimeMs": 119972245.27300067
+        },
+        {
+          "sequence": 15896,
+          "connection": "page:28257.38",
+          "relativeMs": 194870,
+          "epoch": 1,
+          "tick": 3681365,
+          "offset": 754,
+          "handle": 7199320,
+          "fields": {
+            "1": 21
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 762,
+          "recordHex": "58da6d004c001501",
+          "display": 20,
+          "serverTimeMs": 119973085.77400066
+        },
+        {
+          "sequence": 15899,
+          "connection": "page:28257.38",
+          "relativeMs": 194870,
+          "epoch": 1,
+          "tick": 3681370,
+          "offset": 623,
+          "handle": 7199320,
+          "fields": {
+            "1": 16
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 631,
+          "recordHex": "58da6d004c001001",
+          "display": 15,
+          "serverTimeMs": 119973236.97300066
+        },
+        {
+          "sequence": 16022,
+          "connection": "page:28257.38",
+          "relativeMs": 195687,
+          "epoch": 1,
+          "tick": 3681395,
+          "offset": 759,
+          "handle": 7199320,
+          "fields": {
+            "1": 17
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 767,
+          "recordHex": "58da6d004c001101",
+          "display": 16,
+          "serverTimeMs": 119973956.93000065
+        },
+        {
+          "sequence": 16028,
+          "connection": "page:28257.38",
+          "relativeMs": 195688,
+          "epoch": 1,
+          "tick": 3681405,
+          "offset": 729,
+          "handle": 7199320,
+          "fields": {
+            "1": 18
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 737,
+          "recordHex": "58da6d004c001201",
+          "display": 17,
+          "serverTimeMs": 119974244.61500064
+        },
+        {
+          "sequence": 16101,
+          "connection": "page:28257.38",
+          "relativeMs": 196102,
+          "epoch": 1,
+          "tick": 3681415,
+          "offset": 696,
+          "handle": 7199320,
+          "fields": {
+            "1": 19
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 704,
+          "recordHex": "58da6d004c001301",
+          "display": 18,
+          "serverTimeMs": 119974526.75100064
+        },
+        {
+          "sequence": 16276,
+          "connection": "page:28257.38",
+          "relativeMs": 197105,
+          "epoch": 1,
+          "tick": 3681450,
+          "offset": 516,
+          "handle": 7199320,
+          "fields": {
+            "1": 18
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 524,
+          "recordHex": "58da6d004c001201",
+          "display": 17,
+          "serverTimeMs": 119975570.41100065
+        },
+        {
+          "sequence": 16311,
+          "connection": "page:28257.38",
+          "relativeMs": 197345,
+          "epoch": 1,
+          "tick": 3681465,
+          "offset": 641,
+          "handle": 7199320,
+          "fields": {
+            "1": 19
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 649,
+          "recordHex": "58da6d004c001301",
+          "display": 18,
+          "serverTimeMs": 119975999.03100067
+        },
+        {
+          "sequence": 16403,
+          "connection": "page:28257.38",
+          "relativeMs": 197913,
+          "epoch": 1,
+          "tick": 3681485,
+          "offset": 619,
+          "handle": 7199320,
+          "fields": {
+            "1": 20
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 627,
+          "recordHex": "58da6d004c001401",
+          "display": 19,
+          "serverTimeMs": 119976590.86200066
+        },
+        {
+          "sequence": 16655,
+          "connection": "page:28257.38",
+          "relativeMs": 199452,
+          "epoch": 1,
+          "tick": 3681535,
+          "offset": 700,
+          "handle": 7199320,
+          "fields": {
+            "1": 21
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 708,
+          "recordHex": "58da6d004c001501",
+          "display": 20,
+          "serverTimeMs": 119978142.02200067
+        },
+        {
+          "sequence": 16669,
+          "connection": "page:28257.38",
+          "relativeMs": 199586,
+          "epoch": 1,
+          "tick": 3681540,
+          "offset": 650,
+          "handle": 7199320,
+          "fields": {
+            "1": 20
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 658,
+          "recordHex": "58da6d004c001401",
+          "display": 19,
+          "serverTimeMs": 119978286.02800067
+        },
+        {
+          "sequence": 16697,
+          "connection": "page:28257.38",
+          "relativeMs": 199758,
+          "epoch": 1,
+          "tick": 3681545,
+          "offset": 619,
+          "handle": 7199320,
+          "fields": {
+            "1": 18
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 627,
+          "recordHex": "58da6d004c001201",
+          "display": 17,
+          "serverTimeMs": 119978462.86900066
+        },
+        {
+          "sequence": 16717,
+          "connection": "page:28257.38",
+          "relativeMs": 199899,
+          "epoch": 1,
+          "tick": 3681550,
+          "offset": 603,
+          "handle": 7199320,
+          "fields": {
+            "1": 17
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 611,
+          "recordHex": "58da6d004c001101",
+          "display": 16,
+          "serverTimeMs": 119978610.56200065
+        },
+        {
+          "sequence": 16750,
+          "connection": "page:28257.38",
+          "relativeMs": 200116,
+          "epoch": 1,
+          "tick": 3681555,
+          "offset": 585,
+          "handle": 7199320,
+          "fields": {
+            "1": 16
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 593,
+          "recordHex": "58da6d004c001001",
+          "display": 15,
+          "serverTimeMs": 119978762.99700065
+        },
+        {
+          "sequence": 16846,
+          "connection": "page:28257.38",
+          "relativeMs": 200790,
+          "epoch": 1,
+          "tick": 3681570,
+          "offset": 564,
+          "handle": 7199320,
+          "fields": {
+            "1": 15
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 572,
+          "recordHex": "58da6d004c000f01",
+          "display": 14,
+          "serverTimeMs": 119979211.72200063
+        },
+        {
+          "sequence": 16856,
+          "connection": "page:28257.38",
+          "relativeMs": 200850,
+          "epoch": 1,
+          "tick": 3681580,
+          "offset": 653,
+          "handle": 7199320,
+          "fields": {
+            "1": 17
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 661,
+          "recordHex": "58da6d004c001101",
+          "display": 16,
+          "serverTimeMs": 119979504.93400061
+        },
+        {
+          "sequence": 16906,
+          "connection": "page:28257.38",
+          "relativeMs": 201165,
+          "epoch": 1,
+          "tick": 3681590,
+          "offset": 612,
+          "handle": 7199320,
+          "fields": {
+            "1": 16
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 620,
+          "recordHex": "58da6d004c001001",
+          "display": 15,
+          "serverTimeMs": 119979815.47500062
+        },
+        {
+          "sequence": 16944,
+          "connection": "page:28257.38",
+          "relativeMs": 201423,
+          "epoch": 1,
+          "tick": 3681600,
+          "offset": 614,
+          "handle": 7199320,
+          "fields": {
+            "1": 15
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 622,
+          "recordHex": "58da6d004c000f01",
+          "display": 14,
+          "serverTimeMs": 119980135.86300062
+        },
+        {
+          "sequence": 17112,
+          "connection": "page:28257.38",
+          "relativeMs": 202489,
+          "epoch": 1,
+          "tick": 3681615,
+          "offset": 752,
+          "handle": 7199320,
+          "fields": {
+            "1": 17
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 760,
+          "recordHex": "58da6d004c001101",
+          "display": 16,
+          "serverTimeMs": 119980586.64600061
+        },
+        {
+          "sequence": 17119,
+          "connection": "page:28257.38",
+          "relativeMs": 202556,
+          "epoch": 1,
+          "tick": 3681620,
+          "offset": 954,
+          "handle": 7199320,
+          "fields": {
+            "1": 18
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 962,
+          "recordHex": "58da6d004c001201",
+          "display": 17,
+          "serverTimeMs": 119980748.70500061
+        },
+        {
+          "sequence": 17238,
+          "connection": "page:28257.38",
+          "relativeMs": 203259,
+          "epoch": 1,
+          "tick": 3681650,
+          "offset": 785,
+          "handle": 7199320,
+          "fields": {
+            "1": 19
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 793,
+          "recordHex": "58da6d004c001301",
+          "display": 18,
+          "serverTimeMs": 119981666.35400061
+        },
+        {
+          "sequence": 17246,
+          "connection": "page:28257.38",
+          "relativeMs": 203289,
+          "epoch": 1,
+          "tick": 3681660,
+          "offset": 704,
+          "handle": 7199320,
+          "fields": {
+            "1": 18
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 712,
+          "recordHex": "58da6d004c001201",
+          "display": 17,
+          "serverTimeMs": 119981997.4600006
+        },
+        {
+          "sequence": 17272,
+          "connection": "page:28257.38",
+          "relativeMs": 203440,
+          "epoch": 1,
+          "tick": 3681665,
+          "offset": 693,
+          "handle": 7199320,
+          "fields": {
+            "1": 17
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 701,
+          "recordHex": "58da6d004c001101",
+          "display": 16,
+          "serverTimeMs": 119982150.7230006
+        },
+        {
+          "sequence": 17295,
+          "connection": "page:28257.38",
+          "relativeMs": 203592,
+          "epoch": 1,
+          "tick": 3681670,
+          "offset": 663,
+          "handle": 7199320,
+          "fields": {
+            "1": 16
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 671,
+          "recordHex": "58da6d004c001001",
+          "display": 15,
+          "serverTimeMs": 119982303.9740006
+        },
+        {
+          "sequence": 17406,
+          "connection": "page:28257.38",
+          "relativeMs": 204307,
+          "epoch": 1,
+          "tick": 3681690,
+          "offset": 720,
+          "handle": 7199320,
+          "fields": {
+            "1": 17
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 728,
+          "recordHex": "58da6d004c001101",
+          "display": 16,
+          "serverTimeMs": 119982925.16100056
+        },
+        {
+          "sequence": 17417,
+          "connection": "page:28257.38",
+          "relativeMs": 204366,
+          "epoch": 1,
+          "tick": 3681695,
+          "offset": 619,
+          "handle": 7199320,
+          "fields": {
+            "1": 16
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 627,
+          "recordHex": "58da6d004c001001",
+          "display": 15,
+          "serverTimeMs": 119983075.90700057
+        },
+        {
+          "sequence": 17530,
+          "connection": "page:28257.38",
+          "relativeMs": 205137,
+          "epoch": 1,
+          "tick": 3681710,
+          "offset": 610,
+          "handle": 7199320,
+          "fields": {
+            "1": 17
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 618,
+          "recordHex": "58da6d004c001101",
+          "display": 16,
+          "serverTimeMs": 119983532.74500059
+        },
+        {
+          "sequence": 17562,
+          "connection": "page:28257.38",
+          "relativeMs": 205355,
+          "epoch": 1,
+          "tick": 3681725,
+          "offset": 557,
+          "handle": 7199320,
+          "fields": {
+            "1": 16
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 565,
+          "recordHex": "58da6d004c001001",
+          "display": 15,
+          "serverTimeMs": 119984000.95500058
+        },
+        {
+          "sequence": 17607,
+          "connection": "page:28257.38",
+          "relativeMs": 205584,
+          "epoch": 1,
+          "tick": 3681735,
+          "offset": 512,
+          "handle": 7199320,
+          "fields": {
+            "1": 15
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 520,
+          "recordHex": "58da6d004c000f01",
+          "display": 14,
+          "serverTimeMs": 119984295.87700059
+        },
+        {
+          "sequence": 17626,
+          "connection": "page:28257.38",
+          "relativeMs": 205744,
+          "epoch": 1,
+          "tick": 3681740,
+          "offset": 500,
+          "handle": 7199320,
+          "fields": {
+            "1": 14
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 508,
+          "recordHex": "58da6d004c000e01",
+          "display": 13,
+          "serverTimeMs": 119984455.15400058
+        }
+      ],
+      "links": [
+        {
+          "sequence": 13601,
+          "connection": "page:28257.38",
+          "relativeMs": 180188,
+          "epoch": 1,
+          "tick": 3680890,
+          "offset": 1029,
+          "handle": 7199320,
+          "fields": {
+            "1": 1,
+            "3": 65535,
+            "4": 255,
+            "6": {
+              "1": 49481956
+            }
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 1050,
+          "recordHex": "58da6d004c000103ffff0300ff0300e408f3020101",
+          "display": 0,
+          "serverTimeMs": 119958745.1280009
+        }
+      ],
+      "physical": [
+        {
+          "sequence": 13601,
+          "connection": "page:28257.38",
+          "relativeMs": 180188,
+          "epoch": 1,
+          "tick": 3680890,
+          "offset": 145,
+          "handle": 49481956,
+          "header": 135,
+          "flags": 195,
+          "componentMask": 1134,
+          "boundary": "scan-candidate",
+          "petal": {
+            "type": 105,
+            "rarity": 5,
+            "flags": 0
+          },
+          "healthBytes": [
+            255,
+            0,
+            0
+          ],
+          "styleBytes": [
+            15,
+            0
+          ],
+          "radiusOffset": 155,
+          "radius": 13.0,
+          "radiusHex": "00005041",
+          "radiusByte": 0,
+          "parent": 32779,
+          "x": 24255.64453125,
+          "y": 34320.70703125,
+          "angle": 0,
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "prefixEndOffset": 189,
+          "endOffset": 189,
+          "following": {
+            "offset": 189,
+            "handle": 45091326,
+            "header": 135,
+            "flags": 195,
+            "componentMask": 1134
+          },
+          "followingBoundaryChecked": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "name": "sponge-linear-repayment",
+        "slot": 51944010,
+        "low": 3745800,
+        "high": 3748200,
+        "fitLow": 3747530,
+        "fitHigh": 3748150,
+        "physical": 43950618
+      },
+      "counters": [
+        {
+          "sequence": 328114,
+          "connection": "page:28257.38",
+          "relativeMs": 2315713,
+          "epoch": 1,
+          "tick": 3746855,
+          "offset": 71,
+          "handle": 51944010,
+          "fields": {
+            "1": 6
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 79,
+          "recordHex": "4a9a18034c000601",
+          "display": 5,
+          "serverTimeMs": 122094067.90500033
+        },
+        {
+          "sequence": 328388,
+          "connection": "page:28257.38",
+          "relativeMs": 2317542,
+          "epoch": 1,
+          "tick": 3746910,
+          "offset": 138,
+          "handle": 51944010,
+          "fields": {
+            "1": 12
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 146,
+          "recordHex": "4a9a18034c000c01",
+          "display": 11,
+          "serverTimeMs": 122095716.56600028
+        },
+        {
+          "sequence": 328391,
+          "connection": "page:28257.38",
+          "relativeMs": 2317542,
+          "epoch": 1,
+          "tick": 3746915,
+          "offset": 104,
+          "handle": 51944010,
+          "fields": {
+            "1": 11
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 112,
+          "recordHex": "4a9a18034c000b01",
+          "display": 10,
+          "serverTimeMs": 122095866.2780003
+        },
+        {
+          "sequence": 328581,
+          "connection": "page:28257.38",
+          "relativeMs": 2318624,
+          "epoch": 1,
+          "tick": 3746950,
+          "offset": 115,
+          "handle": 51944010,
+          "fields": {
+            "1": 16
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 123,
+          "recordHex": "4a9a18034c001001",
+          "display": 15,
+          "serverTimeMs": 122096872.8970003
+        },
+        {
+          "sequence": 328723,
+          "connection": "page:28257.38",
+          "relativeMs": 2319523,
+          "epoch": 1,
+          "tick": 3746990,
+          "offset": 275,
+          "handle": 51944010,
+          "fields": {
+            "1": 15
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 283,
+          "recordHex": "4a9a18034c000f01",
+          "display": 14,
+          "serverTimeMs": 122098057.8660003
+        },
+        {
+          "sequence": 329005,
+          "connection": "page:28257.38",
+          "relativeMs": 2321454,
+          "epoch": 1,
+          "tick": 3747035,
+          "offset": 87,
+          "handle": 51944010,
+          "fields": {
+            "1": 14
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 95,
+          "recordHex": "4a9a18034c000e01",
+          "display": 13,
+          "serverTimeMs": 122099368.18400028
+        },
+        {
+          "sequence": 329162,
+          "connection": "page:28257.38",
+          "relativeMs": 2322449,
+          "epoch": 1,
+          "tick": 3747075,
+          "offset": 51,
+          "handle": 51944010,
+          "fields": {
+            "1": 13
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 59,
+          "recordHex": "4a9a18034c000d01",
+          "display": 12,
+          "serverTimeMs": 122100545.75200029
+        },
+        {
+          "sequence": 329305,
+          "connection": "page:28257.38",
+          "relativeMs": 2323306,
+          "epoch": 1,
+          "tick": 3747120,
+          "offset": 60,
+          "handle": 51944010,
+          "fields": {
+            "1": 12
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 68,
+          "recordHex": "4a9a18034c000c01",
+          "display": 11,
+          "serverTimeMs": 122101832.84700027
+        },
+        {
+          "sequence": 329461,
+          "connection": "page:28257.38",
+          "relativeMs": 2324418,
+          "epoch": 1,
+          "tick": 3747160,
+          "offset": 171,
+          "handle": 51944010,
+          "fields": {
+            "1": 11
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 179,
+          "recordHex": "4a9a18034c000b01",
+          "display": 10,
+          "serverTimeMs": 122102952.51300025
+        },
+        {
+          "sequence": 329706,
+          "connection": "page:28257.38",
+          "relativeMs": 2325928,
+          "epoch": 1,
+          "tick": 3747205,
+          "offset": 130,
+          "handle": 51944010,
+          "fields": {
+            "1": 16
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 138,
+          "recordHex": "4a9a18034c001001",
+          "display": 15,
+          "serverTimeMs": 122104176.29600024
+        },
+        {
+          "sequence": 329749,
+          "connection": "page:28257.38",
+          "relativeMs": 2326189,
+          "epoch": 1,
+          "tick": 3747225,
+          "offset": 79,
+          "handle": 51944010,
+          "fields": {
+            "1": 15
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 87,
+          "recordHex": "4a9a18034c000f01",
+          "display": 14,
+          "serverTimeMs": 122104722.96300024
+        },
+        {
+          "sequence": 329968,
+          "connection": "page:28257.38",
+          "relativeMs": 2327511,
+          "epoch": 1,
+          "tick": 3747260,
+          "offset": 79,
+          "handle": 51944010,
+          "fields": {
+            "1": 14
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 87,
+          "recordHex": "4a9a18034c000e01",
+          "display": 13,
+          "serverTimeMs": 122105644.7400002
+        },
+        {
+          "sequence": 330097,
+          "connection": "page:28257.38",
+          "relativeMs": 2328369,
+          "epoch": 1,
+          "tick": 3747295,
+          "offset": 127,
+          "handle": 51944010,
+          "fields": {
+            "1": 19
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 135,
+          "recordHex": "4a9a18034c001301",
+          "display": 18,
+          "serverTimeMs": 122106547.0690002
+        },
+        {
+          "sequence": 330202,
+          "connection": "page:28257.38",
+          "relativeMs": 2329073,
+          "epoch": 1,
+          "tick": 3747315,
+          "offset": 65,
+          "handle": 51944010,
+          "fields": {
+            "1": 18
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 73,
+          "recordHex": "4a9a18034c001201",
+          "display": 17,
+          "serverTimeMs": 122107058.7320002
+        },
+        {
+          "sequence": 330296,
+          "connection": "page:28257.38",
+          "relativeMs": 2329343,
+          "epoch": 1,
+          "tick": 3747345,
+          "offset": 72,
+          "handle": 51944010,
+          "fields": {
+            "1": 17
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 80,
+          "recordHex": "4a9a18034c001101",
+          "display": 16,
+          "serverTimeMs": 122107875.83100025
+        },
+        {
+          "sequence": 330419,
+          "connection": "page:28257.38",
+          "relativeMs": 2330314,
+          "epoch": 1,
+          "tick": 3747370,
+          "offset": 63,
+          "handle": 51944010,
+          "fields": {
+            "1": 16
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 71,
+          "recordHex": "4a9a18034c001001",
+          "display": 15,
+          "serverTimeMs": 122108564.50400026
+        },
+        {
+          "sequence": 330476,
+          "connection": "page:28257.38",
+          "relativeMs": 2330839,
+          "epoch": 1,
+          "tick": 3747395,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 15
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c000f01",
+          "display": 14,
+          "serverTimeMs": 122109290.44300026
+        },
+        {
+          "sequence": 330492,
+          "connection": "page:28257.38",
+          "relativeMs": 2330886,
+          "epoch": 1,
+          "tick": 3747400,
+          "offset": 105,
+          "handle": 51944010,
+          "fields": {
+            "1": 33
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 113,
+          "recordHex": "4a9a18034c002101",
+          "display": 32,
+          "serverTimeMs": 122109421.87200025
+        },
+        {
+          "sequence": 330563,
+          "connection": "page:28257.38",
+          "relativeMs": 2331025,
+          "epoch": 1,
+          "tick": 3747405,
+          "offset": 72,
+          "handle": 51944010,
+          "fields": {
+            "1": 32
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 80,
+          "recordHex": "4a9a18034c002001",
+          "display": 31,
+          "serverTimeMs": 122109559.61800024
+        },
+        {
+          "sequence": 330675,
+          "connection": "page:28257.38",
+          "relativeMs": 2331710,
+          "epoch": 1,
+          "tick": 3747425,
+          "offset": 73,
+          "handle": 51944010,
+          "fields": {
+            "1": 31
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 81,
+          "recordHex": "4a9a18034c001f01",
+          "display": 30,
+          "serverTimeMs": 122110111.53900023
+        },
+        {
+          "sequence": 330724,
+          "connection": "page:28257.38",
+          "relativeMs": 2331996,
+          "epoch": 1,
+          "tick": 3747440,
+          "offset": 81,
+          "handle": 51944010,
+          "fields": {
+            "1": 30
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 89,
+          "recordHex": "4a9a18034c001e01",
+          "display": 29,
+          "serverTimeMs": 122110530.74300024
+        },
+        {
+          "sequence": 330877,
+          "connection": "page:28257.38",
+          "relativeMs": 2332935,
+          "epoch": 1,
+          "tick": 3747455,
+          "offset": 73,
+          "handle": 51944010,
+          "fields": {
+            "1": 29
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 81,
+          "recordHex": "4a9a18034c001d01",
+          "display": 28,
+          "serverTimeMs": 122110944.49100022
+        },
+        {
+          "sequence": 330889,
+          "connection": "page:28257.38",
+          "relativeMs": 2332936,
+          "epoch": 1,
+          "tick": 3747470,
+          "offset": 73,
+          "handle": 51944010,
+          "fields": {
+            "1": 28
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 81,
+          "recordHex": "4a9a18034c001c01",
+          "display": 27,
+          "serverTimeMs": 122111359.12800021
+        },
+        {
+          "sequence": 330978,
+          "connection": "page:28257.38",
+          "relativeMs": 2333515,
+          "epoch": 1,
+          "tick": 3747490,
+          "offset": 74,
+          "handle": 51944010,
+          "fields": {
+            "1": 27
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 82,
+          "recordHex": "4a9a18034c001b01",
+          "display": 26,
+          "serverTimeMs": 122111899.7090002
+        },
+        {
+          "sequence": 331121,
+          "connection": "page:28257.38",
+          "relativeMs": 2334557,
+          "epoch": 1,
+          "tick": 3747505,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 26
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 57,
+          "recordHex": "4a9a18034c001a01",
+          "display": 25,
+          "serverTimeMs": 122112306.8030002
+        },
+        {
+          "sequence": 331130,
+          "connection": "page:28257.38",
+          "relativeMs": 2334558,
+          "epoch": 1,
+          "tick": 3747520,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 25
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c001901",
+          "display": 24,
+          "serverTimeMs": 122112750.61600019
+        },
+        {
+          "sequence": 331270,
+          "connection": "page:28257.38",
+          "relativeMs": 2335567,
+          "epoch": 1,
+          "tick": 3747530,
+          "offset": 62,
+          "handle": 51944010,
+          "fields": {
+            "1": 170
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 71,
+          "recordHex": "4a9a18034c00aa0101",
+          "display": 169,
+          "serverTimeMs": 122113043.90200019
+        },
+        {
+          "sequence": 331273,
+          "connection": "page:28257.38",
+          "relativeMs": 2335567,
+          "epoch": 1,
+          "tick": 3747535,
+          "offset": 111,
+          "handle": 51944010,
+          "fields": {
+            "1": 168
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 120,
+          "recordHex": "4a9a18034c00a80101",
+          "display": 167,
+          "serverTimeMs": 122113180.99800019
+        },
+        {
+          "sequence": 331276,
+          "connection": "page:28257.38",
+          "relativeMs": 2335567,
+          "epoch": 1,
+          "tick": 3747540,
+          "offset": 245,
+          "handle": 51944010,
+          "fields": {
+            "1": 167
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 254,
+          "recordHex": "4a9a18034c00a70101",
+          "display": 166,
+          "serverTimeMs": 122113315.32900017
+        },
+        {
+          "sequence": 331279,
+          "connection": "page:28257.38",
+          "relativeMs": 2335568,
+          "epoch": 1,
+          "tick": 3747545,
+          "offset": 255,
+          "handle": 51944010,
+          "fields": {
+            "1": 166
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 264,
+          "recordHex": "4a9a18034c00a60101",
+          "display": 165,
+          "serverTimeMs": 122113456.16600019
+        },
+        {
+          "sequence": 331282,
+          "connection": "page:28257.38",
+          "relativeMs": 2335568,
+          "epoch": 1,
+          "tick": 3747550,
+          "offset": 219,
+          "handle": 51944010,
+          "fields": {
+            "1": 165
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 228,
+          "recordHex": "4a9a18034c00a50101",
+          "display": 164,
+          "serverTimeMs": 122113598.87600018
+        },
+        {
+          "sequence": 331285,
+          "connection": "page:28257.38",
+          "relativeMs": 2335568,
+          "epoch": 1,
+          "tick": 3747555,
+          "offset": 141,
+          "handle": 51944010,
+          "fields": {
+            "1": 163
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 150,
+          "recordHex": "4a9a18034c00a30101",
+          "display": 162,
+          "serverTimeMs": 122113751.1330002
+        },
+        {
+          "sequence": 331288,
+          "connection": "page:28257.38",
+          "relativeMs": 2335568,
+          "epoch": 1,
+          "tick": 3747560,
+          "offset": 260,
+          "handle": 51944010,
+          "fields": {
+            "1": 162
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 269,
+          "recordHex": "4a9a18034c00a20101",
+          "display": 161,
+          "serverTimeMs": 122113891.9950002
+        },
+        {
+          "sequence": 331291,
+          "connection": "page:28257.38",
+          "relativeMs": 2335568,
+          "epoch": 1,
+          "tick": 3747565,
+          "offset": 137,
+          "handle": 51944010,
+          "fields": {
+            "1": 161
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 146,
+          "recordHex": "4a9a18034c00a10101",
+          "display": 160,
+          "serverTimeMs": 122114037.6640002
+        },
+        {
+          "sequence": 331298,
+          "connection": "page:28257.38",
+          "relativeMs": 2335642,
+          "epoch": 1,
+          "tick": 3747570,
+          "offset": 199,
+          "handle": 51944010,
+          "fields": {
+            "1": 159
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 208,
+          "recordHex": "4a9a18034c009f0101",
+          "display": 158,
+          "serverTimeMs": 122114176.23600018
+        },
+        {
+          "sequence": 331348,
+          "connection": "page:28257.38",
+          "relativeMs": 2335776,
+          "epoch": 1,
+          "tick": 3747575,
+          "offset": 149,
+          "handle": 51944010,
+          "fields": {
+            "1": 158
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 158,
+          "recordHex": "4a9a18034c009e0101",
+          "display": 157,
+          "serverTimeMs": 122114311.00300017
+        },
+        {
+          "sequence": 331435,
+          "connection": "page:28257.38",
+          "relativeMs": 2336452,
+          "epoch": 1,
+          "tick": 3747580,
+          "offset": 137,
+          "handle": 51944010,
+          "fields": {
+            "1": 157
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 146,
+          "recordHex": "4a9a18034c009d0101",
+          "display": 156,
+          "serverTimeMs": 122114441.89100018
+        },
+        {
+          "sequence": 331438,
+          "connection": "page:28257.38",
+          "relativeMs": 2336452,
+          "epoch": 1,
+          "tick": 3747585,
+          "offset": 121,
+          "handle": 51944010,
+          "fields": {
+            "1": 156
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 130,
+          "recordHex": "4a9a18034c009c0101",
+          "display": 155,
+          "serverTimeMs": 122114571.6380002
+        },
+        {
+          "sequence": 331539,
+          "connection": "page:28257.38",
+          "relativeMs": 2337237,
+          "epoch": 1,
+          "tick": 3747590,
+          "offset": 85,
+          "handle": 51944010,
+          "fields": {
+            "1": 155
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 94,
+          "recordHex": "4a9a18034c009b0101",
+          "display": 154,
+          "serverTimeMs": 122114712.72200021
+        },
+        {
+          "sequence": 331542,
+          "connection": "page:28257.38",
+          "relativeMs": 2337237,
+          "epoch": 1,
+          "tick": 3747595,
+          "offset": 76,
+          "handle": 51944010,
+          "fields": {
+            "1": 153
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 85,
+          "recordHex": "4a9a18034c00990101",
+          "display": 152,
+          "serverTimeMs": 122114861.01100022
+        },
+        {
+          "sequence": 331545,
+          "connection": "page:28257.38",
+          "relativeMs": 2337237,
+          "epoch": 1,
+          "tick": 3747600,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 152
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 56,
+          "recordHex": "4a9a18034c00980101",
+          "display": 151,
+          "serverTimeMs": 122115003.03300022
+        },
+        {
+          "sequence": 331548,
+          "connection": "page:28257.38",
+          "relativeMs": 2337237,
+          "epoch": 1,
+          "tick": 3747605,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 151
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 56,
+          "recordHex": "4a9a18034c00970101",
+          "display": 150,
+          "serverTimeMs": 122115143.65100022
+        },
+        {
+          "sequence": 331551,
+          "connection": "page:28257.38",
+          "relativeMs": 2337237,
+          "epoch": 1,
+          "tick": 3747610,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 149
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 56,
+          "recordHex": "4a9a18034c00950101",
+          "display": 148,
+          "serverTimeMs": 122115292.98100023
+        },
+        {
+          "sequence": 331554,
+          "connection": "page:28257.38",
+          "relativeMs": 2337237,
+          "epoch": 1,
+          "tick": 3747615,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 148
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 56,
+          "recordHex": "4a9a18034c00940101",
+          "display": 147,
+          "serverTimeMs": 122115436.68200023
+        },
+        {
+          "sequence": 331557,
+          "connection": "page:28257.38",
+          "relativeMs": 2337237,
+          "epoch": 1,
+          "tick": 3747620,
+          "offset": 61,
+          "handle": 51944010,
+          "fields": {
+            "1": 147
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 70,
+          "recordHex": "4a9a18034c00930101",
+          "display": 146,
+          "serverTimeMs": 122115581.40500022
+        },
+        {
+          "sequence": 331560,
+          "connection": "page:28257.38",
+          "relativeMs": 2337237,
+          "epoch": 1,
+          "tick": 3747625,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 146
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 56,
+          "recordHex": "4a9a18034c00920101",
+          "display": 145,
+          "serverTimeMs": 122115733.93700023
+        },
+        {
+          "sequence": 331612,
+          "connection": "page:28257.38",
+          "relativeMs": 2337351,
+          "epoch": 1,
+          "tick": 3747630,
+          "offset": 58,
+          "handle": 51944010,
+          "fields": {
+            "1": 144
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 67,
+          "recordHex": "4a9a18034c00900101",
+          "display": 143,
+          "serverTimeMs": 122115872.63300022
+        },
+        {
+          "sequence": 331628,
+          "connection": "page:28257.38",
+          "relativeMs": 2337480,
+          "epoch": 1,
+          "tick": 3747635,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 143
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 58,
+          "recordHex": "4a9a18034c008f0101",
+          "display": 142,
+          "serverTimeMs": 122116005.54700023
+        },
+        {
+          "sequence": 331645,
+          "connection": "page:28257.38",
+          "relativeMs": 2337652,
+          "epoch": 1,
+          "tick": 3747640,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 142
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 58,
+          "recordHex": "4a9a18034c008e0101",
+          "display": 141,
+          "serverTimeMs": 122116145.64400022
+        },
+        {
+          "sequence": 331660,
+          "connection": "page:28257.38",
+          "relativeMs": 2337749,
+          "epoch": 1,
+          "tick": 3747645,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 141
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 58,
+          "recordHex": "4a9a18034c008d0101",
+          "display": 140,
+          "serverTimeMs": 122116284.30600023
+        },
+        {
+          "sequence": 331770,
+          "connection": "page:28257.38",
+          "relativeMs": 2338390,
+          "epoch": 1,
+          "tick": 3747650,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 139
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 58,
+          "recordHex": "4a9a18034c008b0101",
+          "display": 138,
+          "serverTimeMs": 122116420.73900023
+        },
+        {
+          "sequence": 331773,
+          "connection": "page:28257.38",
+          "relativeMs": 2338391,
+          "epoch": 1,
+          "tick": 3747655,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 138
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 58,
+          "recordHex": "4a9a18034c008a0101",
+          "display": 137,
+          "serverTimeMs": 122116559.90200023
+        },
+        {
+          "sequence": 331776,
+          "connection": "page:28257.38",
+          "relativeMs": 2338391,
+          "epoch": 1,
+          "tick": 3747660,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 137
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 58,
+          "recordHex": "4a9a18034c00890101",
+          "display": 136,
+          "serverTimeMs": 122116697.34200023
+        },
+        {
+          "sequence": 331779,
+          "connection": "page:28257.38",
+          "relativeMs": 2338391,
+          "epoch": 1,
+          "tick": 3747665,
+          "offset": 58,
+          "handle": 51944010,
+          "fields": {
+            "1": 136
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 67,
+          "recordHex": "4a9a18034c00880101",
+          "display": 135,
+          "serverTimeMs": 122116837.16100022
+        },
+        {
+          "sequence": 331797,
+          "connection": "page:28257.38",
+          "relativeMs": 2338515,
+          "epoch": 1,
+          "tick": 3747670,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 135
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 56,
+          "recordHex": "4a9a18034c00870101",
+          "display": 134,
+          "serverTimeMs": 122116977.52300023
+        },
+        {
+          "sequence": 331822,
+          "connection": "page:28257.38",
+          "relativeMs": 2338592,
+          "epoch": 1,
+          "tick": 3747675,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 133
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 56,
+          "recordHex": "4a9a18034c00850101",
+          "display": 132,
+          "serverTimeMs": 122117126.51700023
+        },
+        {
+          "sequence": 331843,
+          "connection": "page:28257.38",
+          "relativeMs": 2338736,
+          "epoch": 1,
+          "tick": 3747680,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 132
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 56,
+          "recordHex": "4a9a18034c00840101",
+          "display": 131,
+          "serverTimeMs": 122117266.48000021
+        },
+        {
+          "sequence": 331878,
+          "connection": "page:28257.38",
+          "relativeMs": 2338872,
+          "epoch": 1,
+          "tick": 3747685,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 131
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 56,
+          "recordHex": "4a9a18034c00830101",
+          "display": 130,
+          "serverTimeMs": 122117405.3420002
+        },
+        {
+          "sequence": 331897,
+          "connection": "page:28257.38",
+          "relativeMs": 2339043,
+          "epoch": 1,
+          "tick": 3747690,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 130
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 58,
+          "recordHex": "4a9a18034c00820101",
+          "display": 129,
+          "serverTimeMs": 122117545.1650002
+        },
+        {
+          "sequence": 331928,
+          "connection": "page:28257.38",
+          "relativeMs": 2339226,
+          "epoch": 1,
+          "tick": 3747695,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 129
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 58,
+          "recordHex": "4a9a18034c00810101",
+          "display": 128,
+          "serverTimeMs": 122117684.6640002
+        },
+        {
+          "sequence": 331942,
+          "connection": "page:28257.38",
+          "relativeMs": 2339293,
+          "epoch": 1,
+          "tick": 3747700,
+          "offset": 56,
+          "handle": 51944010,
+          "fields": {
+            "1": 127
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 64,
+          "recordHex": "4a9a18034c007f01",
+          "display": 126,
+          "serverTimeMs": 122117828.38200018
+        },
+        {
+          "sequence": 332023,
+          "connection": "page:28257.38",
+          "relativeMs": 2339954,
+          "epoch": 1,
+          "tick": 3747705,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 126
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 57,
+          "recordHex": "4a9a18034c007e01",
+          "display": 125,
+          "serverTimeMs": 122117974.87900019
+        },
+        {
+          "sequence": 332026,
+          "connection": "page:28257.38",
+          "relativeMs": 2339954,
+          "epoch": 1,
+          "tick": 3747710,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 125
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c007d01",
+          "display": 124,
+          "serverTimeMs": 122118123.56000018
+        },
+        {
+          "sequence": 332029,
+          "connection": "page:28257.38",
+          "relativeMs": 2339954,
+          "epoch": 1,
+          "tick": 3747715,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 124
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c007c01",
+          "display": 123,
+          "serverTimeMs": 122118260.08000018
+        },
+        {
+          "sequence": 332032,
+          "connection": "page:28257.38",
+          "relativeMs": 2339954,
+          "epoch": 1,
+          "tick": 3747720,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 123
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c007b01",
+          "display": 122,
+          "serverTimeMs": 122118394.25000018
+        },
+        {
+          "sequence": 332047,
+          "connection": "page:28257.38",
+          "relativeMs": 2340085,
+          "epoch": 1,
+          "tick": 3747725,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 122
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c007a01",
+          "display": 121,
+          "serverTimeMs": 122118528.28600019
+        },
+        {
+          "sequence": 332149,
+          "connection": "page:28257.38",
+          "relativeMs": 2340645,
+          "epoch": 1,
+          "tick": 3747730,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 120
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 57,
+          "recordHex": "4a9a18034c007801",
+          "display": 119,
+          "serverTimeMs": 122118663.56200017
+        },
+        {
+          "sequence": 332155,
+          "connection": "page:28257.38",
+          "relativeMs": 2340645,
+          "epoch": 1,
+          "tick": 3747735,
+          "offset": 56,
+          "handle": 51944010,
+          "fields": {
+            "1": 119
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 64,
+          "recordHex": "4a9a18034c007701",
+          "display": 118,
+          "serverTimeMs": 122118804.97000015
+        },
+        {
+          "sequence": 332158,
+          "connection": "page:28257.38",
+          "relativeMs": 2340645,
+          "epoch": 1,
+          "tick": 3747740,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 118
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 57,
+          "recordHex": "4a9a18034c007601",
+          "display": 117,
+          "serverTimeMs": 122118944.24400015
+        },
+        {
+          "sequence": 332161,
+          "connection": "page:28257.38",
+          "relativeMs": 2340645,
+          "epoch": 1,
+          "tick": 3747745,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 117
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 57,
+          "recordHex": "4a9a18034c007501",
+          "display": 116,
+          "serverTimeMs": 122119080.35400015
+        },
+        {
+          "sequence": 332166,
+          "connection": "page:28257.38",
+          "relativeMs": 2340681,
+          "epoch": 1,
+          "tick": 3747750,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 116
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 57,
+          "recordHex": "4a9a18034c007401",
+          "display": 115,
+          "serverTimeMs": 122119216.81600015
+        },
+        {
+          "sequence": 332186,
+          "connection": "page:28257.38",
+          "relativeMs": 2340850,
+          "epoch": 1,
+          "tick": 3747755,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 115
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c007301",
+          "display": 114,
+          "serverTimeMs": 122119357.86000013
+        },
+        {
+          "sequence": 332213,
+          "connection": "page:28257.38",
+          "relativeMs": 2340981,
+          "epoch": 1,
+          "tick": 3747760,
+          "offset": 49,
+          "handle": 51944010,
+          "fields": {
+            "1": 113
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 57,
+          "recordHex": "4a9a18034c007101",
+          "display": 112,
+          "serverTimeMs": 122119512.16800013
+        },
+        {
+          "sequence": 332295,
+          "connection": "page:28257.38",
+          "relativeMs": 2341666,
+          "epoch": 1,
+          "tick": 3747765,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 112
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c007001",
+          "display": 111,
+          "serverTimeMs": 122119660.40500014
+        },
+        {
+          "sequence": 332298,
+          "connection": "page:28257.38",
+          "relativeMs": 2341666,
+          "epoch": 1,
+          "tick": 3747770,
+          "offset": 58,
+          "handle": 51944010,
+          "fields": {
+            "1": 111
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 66,
+          "recordHex": "4a9a18034c006f01",
+          "display": 110,
+          "serverTimeMs": 122119810.60300012
+        },
+        {
+          "sequence": 332301,
+          "connection": "page:28257.38",
+          "relativeMs": 2341666,
+          "epoch": 1,
+          "tick": 3747775,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 110
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c006e01",
+          "display": 109,
+          "serverTimeMs": 122119957.12300013
+        },
+        {
+          "sequence": 332304,
+          "connection": "page:28257.38",
+          "relativeMs": 2341666,
+          "epoch": 1,
+          "tick": 3747780,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 109
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c006d01",
+          "display": 108,
+          "serverTimeMs": 122120105.18900013
+        },
+        {
+          "sequence": 332431,
+          "connection": "page:28257.38",
+          "relativeMs": 2342414,
+          "epoch": 1,
+          "tick": 3747785,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 107
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c006b01",
+          "display": 106,
+          "serverTimeMs": 122120244.01800011
+        },
+        {
+          "sequence": 332434,
+          "connection": "page:28257.38",
+          "relativeMs": 2342414,
+          "epoch": 1,
+          "tick": 3747790,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 106
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c006a01",
+          "display": 105,
+          "serverTimeMs": 122120384.9550001
+        },
+        {
+          "sequence": 332437,
+          "connection": "page:28257.38",
+          "relativeMs": 2342414,
+          "epoch": 1,
+          "tick": 3747795,
+          "offset": 94,
+          "handle": 51944010,
+          "fields": {
+            "1": 105
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 102,
+          "recordHex": "4a9a18034c006901",
+          "display": 104,
+          "serverTimeMs": 122120519.4820001
+        },
+        {
+          "sequence": 332440,
+          "connection": "page:28257.38",
+          "relativeMs": 2342415,
+          "epoch": 1,
+          "tick": 3747800,
+          "offset": 63,
+          "handle": 51944010,
+          "fields": {
+            "1": 104
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 71,
+          "recordHex": "4a9a18034c006801",
+          "display": 103,
+          "serverTimeMs": 122120657.40300009
+        },
+        {
+          "sequence": 332443,
+          "connection": "page:28257.38",
+          "relativeMs": 2342415,
+          "epoch": 1,
+          "tick": 3747805,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 103
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c006701",
+          "display": 102,
+          "serverTimeMs": 122120790.83100007
+        },
+        {
+          "sequence": 332510,
+          "connection": "page:28257.38",
+          "relativeMs": 2342898,
+          "epoch": 1,
+          "tick": 3747810,
+          "offset": 75,
+          "handle": 51944010,
+          "fields": {
+            "1": 102
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 83,
+          "recordHex": "4a9a18034c006601",
+          "display": 101,
+          "serverTimeMs": 122120926.46500008
+        },
+        {
+          "sequence": 332513,
+          "connection": "page:28257.38",
+          "relativeMs": 2342899,
+          "epoch": 1,
+          "tick": 3747815,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 101
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c006501",
+          "display": 100,
+          "serverTimeMs": 122121062.89700007
+        },
+        {
+          "sequence": 332516,
+          "connection": "page:28257.38",
+          "relativeMs": 2342899,
+          "epoch": 1,
+          "tick": 3747820,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 99
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c006301",
+          "display": 98,
+          "serverTimeMs": 122121195.50800008
+        },
+        {
+          "sequence": 332519,
+          "connection": "page:28257.38",
+          "relativeMs": 2342899,
+          "epoch": 1,
+          "tick": 3747825,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 98
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c006201",
+          "display": 97,
+          "serverTimeMs": 122121328.88100007
+        },
+        {
+          "sequence": 332524,
+          "connection": "page:28257.38",
+          "relativeMs": 2342934,
+          "epoch": 1,
+          "tick": 3747830,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 97
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c006101",
+          "display": 96,
+          "serverTimeMs": 122121469.39000008
+        },
+        {
+          "sequence": 332547,
+          "connection": "page:28257.38",
+          "relativeMs": 2343072,
+          "epoch": 1,
+          "tick": 3747835,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 96
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c006001",
+          "display": 95,
+          "serverTimeMs": 122121606.07000007
+        },
+        {
+          "sequence": 332569,
+          "connection": "page:28257.38",
+          "relativeMs": 2343230,
+          "epoch": 1,
+          "tick": 3747840,
+          "offset": 73,
+          "handle": 51944010,
+          "fields": {
+            "1": 95
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 81,
+          "recordHex": "4a9a18034c005f01",
+          "display": 94,
+          "serverTimeMs": 122121742.20900008
+        },
+        {
+          "sequence": 332609,
+          "connection": "page:28257.38",
+          "relativeMs": 2343421,
+          "epoch": 1,
+          "tick": 3747845,
+          "offset": 77,
+          "handle": 51944010,
+          "fields": {
+            "1": 94
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 85,
+          "recordHex": "4a9a18034c005e01",
+          "display": 93,
+          "serverTimeMs": 122121883.51500009
+        },
+        {
+          "sequence": 332617,
+          "connection": "page:28257.38",
+          "relativeMs": 2343500,
+          "epoch": 1,
+          "tick": 3747850,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 93
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c005d01",
+          "display": 92,
+          "serverTimeMs": 122122022.1740001
+        },
+        {
+          "sequence": 332709,
+          "connection": "page:28257.38",
+          "relativeMs": 2344276,
+          "epoch": 1,
+          "tick": 3747855,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 91
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c005b01",
+          "display": 90,
+          "serverTimeMs": 122122161.56000009
+        },
+        {
+          "sequence": 332715,
+          "connection": "page:28257.38",
+          "relativeMs": 2344276,
+          "epoch": 1,
+          "tick": 3747860,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 90
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c005a01",
+          "display": 89,
+          "serverTimeMs": 122122295.14300008
+        },
+        {
+          "sequence": 332718,
+          "connection": "page:28257.38",
+          "relativeMs": 2344276,
+          "epoch": 1,
+          "tick": 3747865,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 89
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c005901",
+          "display": 88,
+          "serverTimeMs": 122122435.36100009
+        },
+        {
+          "sequence": 332721,
+          "connection": "page:28257.38",
+          "relativeMs": 2344276,
+          "epoch": 1,
+          "tick": 3747870,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 88
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c005801",
+          "display": 87,
+          "serverTimeMs": 122122577.10200009
+        },
+        {
+          "sequence": 332724,
+          "connection": "page:28257.38",
+          "relativeMs": 2344276,
+          "epoch": 1,
+          "tick": 3747875,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 87
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c005701",
+          "display": 86,
+          "serverTimeMs": 122122720.22400008
+        },
+        {
+          "sequence": 332845,
+          "connection": "page:28257.38",
+          "relativeMs": 2344994,
+          "epoch": 1,
+          "tick": 3747880,
+          "offset": 81,
+          "handle": 51944010,
+          "fields": {
+            "1": 86
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 89,
+          "recordHex": "4a9a18034c005601",
+          "display": 85,
+          "serverTimeMs": 122122855.84900008
+        },
+        {
+          "sequence": 332860,
+          "connection": "page:28257.38",
+          "relativeMs": 2344995,
+          "epoch": 1,
+          "tick": 3747885,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 85
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c005501",
+          "display": 84,
+          "serverTimeMs": 122122990.28000008
+        },
+        {
+          "sequence": 332863,
+          "connection": "page:28257.38",
+          "relativeMs": 2344995,
+          "epoch": 1,
+          "tick": 3747890,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 84
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c005401",
+          "display": 83,
+          "serverTimeMs": 122123122.18900006
+        },
+        {
+          "sequence": 332866,
+          "connection": "page:28257.38",
+          "relativeMs": 2344995,
+          "epoch": 1,
+          "tick": 3747895,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 82
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c005201",
+          "display": 81,
+          "serverTimeMs": 122123259.77500005
+        },
+        {
+          "sequence": 332869,
+          "connection": "page:28257.38",
+          "relativeMs": 2344995,
+          "epoch": 1,
+          "tick": 3747900,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 81
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c005101",
+          "display": 80,
+          "serverTimeMs": 122123395.06100005
+        },
+        {
+          "sequence": 332872,
+          "connection": "page:28257.38",
+          "relativeMs": 2344995,
+          "epoch": 1,
+          "tick": 3747905,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 80
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c005001",
+          "display": 79,
+          "serverTimeMs": 122123527.71800005
+        },
+        {
+          "sequence": 332886,
+          "connection": "page:28257.38",
+          "relativeMs": 2345127,
+          "epoch": 1,
+          "tick": 3747910,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 79
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c004f01",
+          "display": 78,
+          "serverTimeMs": 122123661.50300004
+        },
+        {
+          "sequence": 332916,
+          "connection": "page:28257.38",
+          "relativeMs": 2345327,
+          "epoch": 1,
+          "tick": 3747915,
+          "offset": 75,
+          "handle": 51944010,
+          "fields": {
+            "1": 78
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 83,
+          "recordHex": "4a9a18034c004e01",
+          "display": 77,
+          "serverTimeMs": 122123809.90100004
+        },
+        {
+          "sequence": 332935,
+          "connection": "page:28257.38",
+          "relativeMs": 2345421,
+          "epoch": 1,
+          "tick": 3747920,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 77
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c004d01",
+          "display": 76,
+          "serverTimeMs": 122123954.08600006
+        },
+        {
+          "sequence": 332950,
+          "connection": "page:28257.38",
+          "relativeMs": 2345551,
+          "epoch": 1,
+          "tick": 3747925,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 76
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c004c01",
+          "display": 75,
+          "serverTimeMs": 122124087.67700006
+        },
+        {
+          "sequence": 332965,
+          "connection": "page:28257.38",
+          "relativeMs": 2345678,
+          "epoch": 1,
+          "tick": 3747930,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 74
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c004a01",
+          "display": 73,
+          "serverTimeMs": 122124214.74800007
+        },
+        {
+          "sequence": 332995,
+          "connection": "page:28257.38",
+          "relativeMs": 2345849,
+          "epoch": 1,
+          "tick": 3747935,
+          "offset": 72,
+          "handle": 51944010,
+          "fields": {
+            "1": 73
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 80,
+          "recordHex": "4a9a18034c004901",
+          "display": 72,
+          "serverTimeMs": 122124340.92600007
+        },
+        {
+          "sequence": 333019,
+          "connection": "page:28257.38",
+          "relativeMs": 2345932,
+          "epoch": 1,
+          "tick": 3747940,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 72
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c004801",
+          "display": 71,
+          "serverTimeMs": 122124467.90100007
+        },
+        {
+          "sequence": 333031,
+          "connection": "page:28257.38",
+          "relativeMs": 2346060,
+          "epoch": 1,
+          "tick": 3747945,
+          "offset": 73,
+          "handle": 51944010,
+          "fields": {
+            "1": 71
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 81,
+          "recordHex": "4a9a18034c004701",
+          "display": 70,
+          "serverTimeMs": 122124596.12500006
+        },
+        {
+          "sequence": 333157,
+          "connection": "page:28257.38",
+          "relativeMs": 2346697,
+          "epoch": 1,
+          "tick": 3747950,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 70
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c004601",
+          "display": 69,
+          "serverTimeMs": 122124726.89000006
+        },
+        {
+          "sequence": 333160,
+          "connection": "page:28257.38",
+          "relativeMs": 2346698,
+          "epoch": 1,
+          "tick": 3747955,
+          "offset": 75,
+          "handle": 51944010,
+          "fields": {
+            "1": 69
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 83,
+          "recordHex": "4a9a18034c004501",
+          "display": 68,
+          "serverTimeMs": 122124856.02300005
+        },
+        {
+          "sequence": 333163,
+          "connection": "page:28257.38",
+          "relativeMs": 2346698,
+          "epoch": 1,
+          "tick": 3747960,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 68
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c004401",
+          "display": 67,
+          "serverTimeMs": 122124983.03500006
+        },
+        {
+          "sequence": 333166,
+          "connection": "page:28257.38",
+          "relativeMs": 2346698,
+          "epoch": 1,
+          "tick": 3747965,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 67
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c004301",
+          "display": 66,
+          "serverTimeMs": 122125109.66600005
+        },
+        {
+          "sequence": 333169,
+          "connection": "page:28257.38",
+          "relativeMs": 2346722,
+          "epoch": 1,
+          "tick": 3747970,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 66
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c004201",
+          "display": 65,
+          "serverTimeMs": 122125238.69900006
+        },
+        {
+          "sequence": 333185,
+          "connection": "page:28257.38",
+          "relativeMs": 2346901,
+          "epoch": 1,
+          "tick": 3747975,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 65
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c004101",
+          "display": 64,
+          "serverTimeMs": 122125368.67700008
+        },
+        {
+          "sequence": 333204,
+          "connection": "page:28257.38",
+          "relativeMs": 2346963,
+          "epoch": 1,
+          "tick": 3747980,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 64
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c004001",
+          "display": 63,
+          "serverTimeMs": 122125495.8570001
+        },
+        {
+          "sequence": 333221,
+          "connection": "page:28257.38",
+          "relativeMs": 2347093,
+          "epoch": 1,
+          "tick": 3747985,
+          "offset": 72,
+          "handle": 51944010,
+          "fields": {
+            "1": 63
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 80,
+          "recordHex": "4a9a18034c003f01",
+          "display": 62,
+          "serverTimeMs": 122125625.7900001
+        },
+        {
+          "sequence": 333265,
+          "connection": "page:28257.38",
+          "relativeMs": 2347226,
+          "epoch": 1,
+          "tick": 3747990,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 62
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c003e01",
+          "display": 61,
+          "serverTimeMs": 122125762.5240001
+        },
+        {
+          "sequence": 333292,
+          "connection": "page:28257.38",
+          "relativeMs": 2347424,
+          "epoch": 1,
+          "tick": 3747995,
+          "offset": 77,
+          "handle": 51944010,
+          "fields": {
+            "1": 61
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 85,
+          "recordHex": "4a9a18034c003d01",
+          "display": 60,
+          "serverTimeMs": 122125889.35000008
+        },
+        {
+          "sequence": 333299,
+          "connection": "page:28257.38",
+          "relativeMs": 2347493,
+          "epoch": 1,
+          "tick": 3748000,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 60
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c003c01",
+          "display": 59,
+          "serverTimeMs": 122126023.3980001
+        },
+        {
+          "sequence": 333315,
+          "connection": "page:28257.38",
+          "relativeMs": 2347618,
+          "epoch": 1,
+          "tick": 3748005,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 59
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c003b01",
+          "display": 58,
+          "serverTimeMs": 122126152.9220001
+        },
+        {
+          "sequence": 333352,
+          "connection": "page:28257.38",
+          "relativeMs": 2347745,
+          "epoch": 1,
+          "tick": 3748010,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 58
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c003a01",
+          "display": 57,
+          "serverTimeMs": 122126279.65900011
+        },
+        {
+          "sequence": 333370,
+          "connection": "page:28257.38",
+          "relativeMs": 2347946,
+          "epoch": 1,
+          "tick": 3748015,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 57
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c003901",
+          "display": 56,
+          "serverTimeMs": 122126405.70300011
+        },
+        {
+          "sequence": 333392,
+          "connection": "page:28257.38",
+          "relativeMs": 2348002,
+          "epoch": 1,
+          "tick": 3748020,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 56
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c003801",
+          "display": 55,
+          "serverTimeMs": 122126534.66500011
+        },
+        {
+          "sequence": 333404,
+          "connection": "page:28257.38",
+          "relativeMs": 2348140,
+          "epoch": 1,
+          "tick": 3748025,
+          "offset": 68,
+          "handle": 51944010,
+          "fields": {
+            "1": 55
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 76,
+          "recordHex": "4a9a18034c003701",
+          "display": 54,
+          "serverTimeMs": 122126668.34200011
+        },
+        {
+          "sequence": 333439,
+          "connection": "page:28257.38",
+          "relativeMs": 2348273,
+          "epoch": 1,
+          "tick": 3748030,
+          "offset": 86,
+          "handle": 51944010,
+          "fields": {
+            "1": 53
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 94,
+          "recordHex": "4a9a18034c003501",
+          "display": 52,
+          "serverTimeMs": 122126808.41400012
+        },
+        {
+          "sequence": 333460,
+          "connection": "page:28257.38",
+          "relativeMs": 2348474,
+          "epoch": 1,
+          "tick": 3748035,
+          "offset": 65,
+          "handle": 51944010,
+          "fields": {
+            "1": 52
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 73,
+          "recordHex": "4a9a18034c003401",
+          "display": 51,
+          "serverTimeMs": 122126944.44600013
+        },
+        {
+          "sequence": 333482,
+          "connection": "page:28257.38",
+          "relativeMs": 2348541,
+          "epoch": 1,
+          "tick": 3748040,
+          "offset": 65,
+          "handle": 51944010,
+          "fields": {
+            "1": 51
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 73,
+          "recordHex": "4a9a18034c003301",
+          "display": 50,
+          "serverTimeMs": 122127075.02100013
+        },
+        {
+          "sequence": 333501,
+          "connection": "page:28257.38",
+          "relativeMs": 2348674,
+          "epoch": 1,
+          "tick": 3748045,
+          "offset": 73,
+          "handle": 51944010,
+          "fields": {
+            "1": 50
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 81,
+          "recordHex": "4a9a18034c003201",
+          "display": 49,
+          "serverTimeMs": 122127206.59800012
+        },
+        {
+          "sequence": 333516,
+          "connection": "page:28257.38",
+          "relativeMs": 2348811,
+          "epoch": 1,
+          "tick": 3748050,
+          "offset": 65,
+          "handle": 51944010,
+          "fields": {
+            "1": 49
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 73,
+          "recordHex": "4a9a18034c003101",
+          "display": 48,
+          "serverTimeMs": 122127345.18600012
+        },
+        {
+          "sequence": 333552,
+          "connection": "page:28257.38",
+          "relativeMs": 2348996,
+          "epoch": 1,
+          "tick": 3748055,
+          "offset": 65,
+          "handle": 51944010,
+          "fields": {
+            "1": 48
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 73,
+          "recordHex": "4a9a18034c003001",
+          "display": 47,
+          "serverTimeMs": 122127484.90800013
+        },
+        {
+          "sequence": 333562,
+          "connection": "page:28257.38",
+          "relativeMs": 2349085,
+          "epoch": 1,
+          "tick": 3748060,
+          "offset": 58,
+          "handle": 51944010,
+          "fields": {
+            "1": 47
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 66,
+          "recordHex": "4a9a18034c002f01",
+          "display": 46,
+          "serverTimeMs": 122127618.31700012
+        },
+        {
+          "sequence": 333583,
+          "connection": "page:28257.38",
+          "relativeMs": 2349218,
+          "epoch": 1,
+          "tick": 3748065,
+          "offset": 51,
+          "handle": 51944010,
+          "fields": {
+            "1": 46
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 59,
+          "recordHex": "4a9a18034c002e01",
+          "display": 45,
+          "serverTimeMs": 122127751.28000014
+        },
+        {
+          "sequence": 333724,
+          "connection": "page:28257.38",
+          "relativeMs": 2349890,
+          "epoch": 1,
+          "tick": 3748070,
+          "offset": 56,
+          "handle": 51944010,
+          "fields": {
+            "1": 45
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 64,
+          "recordHex": "4a9a18034c002d01",
+          "display": 44,
+          "serverTimeMs": 122127895.58300014
+        },
+        {
+          "sequence": 333727,
+          "connection": "page:28257.38",
+          "relativeMs": 2349890,
+          "epoch": 1,
+          "tick": 3748075,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 44
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c002c01",
+          "display": 43,
+          "serverTimeMs": 122128033.37000014
+        },
+        {
+          "sequence": 333730,
+          "connection": "page:28257.38",
+          "relativeMs": 2349890,
+          "epoch": 1,
+          "tick": 3748080,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 43
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c002b01",
+          "display": 42,
+          "serverTimeMs": 122128164.06800015
+        },
+        {
+          "sequence": 333782,
+          "connection": "page:28257.38",
+          "relativeMs": 2350282,
+          "epoch": 1,
+          "tick": 3748085,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 42
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c002a01",
+          "display": 41,
+          "serverTimeMs": 122128304.88100016
+        },
+        {
+          "sequence": 333785,
+          "connection": "page:28257.38",
+          "relativeMs": 2350282,
+          "epoch": 1,
+          "tick": 3748090,
+          "offset": 47,
+          "handle": 51944010,
+          "fields": {
+            "1": 41
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 55,
+          "recordHex": "4a9a18034c002901",
+          "display": 40,
+          "serverTimeMs": 122128436.70600016
+        },
+        {
+          "sequence": 333788,
+          "connection": "page:28257.38",
+          "relativeMs": 2350282,
+          "epoch": 1,
+          "tick": 3748095,
+          "offset": 94,
+          "handle": 51944010,
+          "fields": {
+            "1": 40
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 102,
+          "recordHex": "4a9a18034c002801",
+          "display": 39,
+          "serverTimeMs": 122128573.39600016
+        },
+        {
+          "sequence": 333791,
+          "connection": "page:28257.38",
+          "relativeMs": 2350282,
+          "epoch": 1,
+          "tick": 3748100,
+          "offset": 70,
+          "handle": 51944010,
+          "fields": {
+            "1": 39
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 78,
+          "recordHex": "4a9a18034c002701",
+          "display": 38,
+          "serverTimeMs": 122128710.97000018
+        },
+        {
+          "sequence": 333796,
+          "connection": "page:28257.38",
+          "relativeMs": 2350323,
+          "epoch": 1,
+          "tick": 3748105,
+          "offset": 75,
+          "handle": 51944010,
+          "fields": {
+            "1": 38
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 83,
+          "recordHex": "4a9a18034c002601",
+          "display": 37,
+          "serverTimeMs": 122128841.77200018
+        },
+        {
+          "sequence": 333893,
+          "connection": "page:28257.38",
+          "relativeMs": 2350946,
+          "epoch": 1,
+          "tick": 3748110,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 37
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c002501",
+          "display": 36,
+          "serverTimeMs": 122128974.70600018
+        },
+        {
+          "sequence": 333896,
+          "connection": "page:28257.38",
+          "relativeMs": 2350946,
+          "epoch": 1,
+          "tick": 3748115,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 35
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c002301",
+          "display": 34,
+          "serverTimeMs": 122129110.23700017
+        },
+        {
+          "sequence": 333930,
+          "connection": "page:28257.38",
+          "relativeMs": 2351288,
+          "epoch": 1,
+          "tick": 3748120,
+          "offset": 70,
+          "handle": 51944010,
+          "fields": {
+            "1": 34
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 78,
+          "recordHex": "4a9a18034c002201",
+          "display": 33,
+          "serverTimeMs": 122129246.56700017
+        },
+        {
+          "sequence": 333933,
+          "connection": "page:28257.38",
+          "relativeMs": 2351288,
+          "epoch": 1,
+          "tick": 3748125,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 33
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c002101",
+          "display": 32,
+          "serverTimeMs": 122129383.69000015
+        },
+        {
+          "sequence": 333970,
+          "connection": "page:28257.38",
+          "relativeMs": 2351500,
+          "epoch": 1,
+          "tick": 3748130,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 32
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c002001",
+          "display": 31,
+          "serverTimeMs": 122129522.16600013
+        },
+        {
+          "sequence": 333973,
+          "connection": "page:28257.38",
+          "relativeMs": 2351500,
+          "epoch": 1,
+          "tick": 3748135,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 31
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c001f01",
+          "display": 30,
+          "serverTimeMs": 122129657.23700014
+        },
+        {
+          "sequence": 333976,
+          "connection": "page:28257.38",
+          "relativeMs": 2351501,
+          "epoch": 1,
+          "tick": 3748140,
+          "offset": 75,
+          "handle": 51944010,
+          "fields": {
+            "1": 30
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 83,
+          "recordHex": "4a9a18034c001e01",
+          "display": 29,
+          "serverTimeMs": 122129795.89200014
+        },
+        {
+          "sequence": 333979,
+          "connection": "page:28257.38",
+          "relativeMs": 2351501,
+          "epoch": 1,
+          "tick": 3748145,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 29
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c001d01",
+          "display": 28,
+          "serverTimeMs": 122129933.06600015
+        },
+        {
+          "sequence": 333990,
+          "connection": "page:28257.38",
+          "relativeMs": 2351619,
+          "epoch": 1,
+          "tick": 3748150,
+          "offset": 66,
+          "handle": 51944010,
+          "fields": {
+            "1": 28
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 74,
+          "recordHex": "4a9a18034c001c01",
+          "display": 27,
+          "serverTimeMs": 122130066.04700015
+        },
+        {
+          "sequence": 334013,
+          "connection": "page:28257.38",
+          "relativeMs": 2351696,
+          "epoch": 1,
+          "tick": 3748155,
+          "offset": 733,
+          "handle": 51944010,
+          "fields": {
+            "1": 0,
+            "2": 1,
+            "3": 65535,
+            "4": 0,
+            "6": {
+              "1": 0
+            }
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 756,
+          "recordHex": "4a9a18034c0000000100ffff0300000300000000000101",
+          "display": null,
+          "serverTimeMs": 122130200.68500015
+        }
+      ],
+      "links": [
+        {
+          "sequence": 323855,
+          "connection": "page:28257.38",
+          "relativeMs": 2289226,
+          "epoch": 1,
+          "tick": 3745900,
+          "offset": 295,
+          "handle": 51944010,
+          "fields": {
+            "3": 65535,
+            "6": {
+              "1": 43950618
+            }
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 312,
+          "recordHex": "4a9a18034c02ffff0302001aa29e020101"
+        },
+        {
+          "sequence": 334013,
+          "connection": "page:28257.38",
+          "relativeMs": 2351696,
+          "epoch": 1,
+          "tick": 3748155,
+          "offset": 733,
+          "handle": 51944010,
+          "fields": {
+            "1": 0,
+            "2": 1,
+            "3": 65535,
+            "4": 0,
+            "6": {
+              "1": 0
+            }
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 756,
+          "recordHex": "4a9a18034c0000000100ffff0300000300000000000101",
+          "display": null,
+          "serverTimeMs": 122130200.68500015
+        }
+      ],
+      "physical": [
+        {
+          "sequence": 323855,
+          "connection": "page:28257.38",
+          "relativeMs": 2289226,
+          "epoch": 1,
+          "tick": 3745900,
+          "offset": 312,
+          "handle": 43950618,
+          "header": 135,
+          "flags": 195,
+          "componentMask": 1134,
+          "boundary": "scan-candidate",
+          "petal": {
+            "type": 40,
+            "rarity": 6,
+            "flags": 0
+          },
+          "healthBytes": [
+            255,
+            0,
+            0
+          ],
+          "styleBytes": [
+            15,
+            0
+          ],
+          "radiusOffset": 322,
+          "radius": 12.0,
+          "radiusHex": "00004041",
+          "radiusByte": 0,
+          "parent": 32779,
+          "x": 12603.4697265625,
+          "y": 43060.22265625,
+          "angle": 0,
+          "petalOwner": 50530603,
+          "attachedSource": 0,
+          "prefixEndOffset": 356,
+          "endOffset": 356,
+          "following": {
+            "offset": 356,
+            "handle": 47883688,
+            "header": 76,
+            "flags": 8
+          },
+          "followingBoundaryChecked": true
+        }
+      ],
+      "fit": {
+        "samples": 125,
+        "durationSeconds": 17.022144999966024,
+        "firstDisplay": 169,
+        "lastDisplay": 27,
+        "linear": {
+          "intercept": 166.69920730646334,
+          "perSecond": -8.29825760981496,
+          "rmse": 0.7854753302691058
+        },
+        "exponential": {
+          "intercept": 198.59081120836882,
+          "perSecond": -0.09821472971847837,
+          "rmse": 9.701143327223962
+        },
+        "witnesses": [
+          {
+            "sequence": 331270,
+            "connection": "page:28257.38",
+            "relativeMs": 2335567,
+            "epoch": 1,
+            "tick": 3747530,
+            "offset": 62,
+            "handle": 51944010,
+            "fields": {
+              "1": 170
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 71,
+            "recordHex": "4a9a18034c00aa0101",
+            "display": 169,
+            "serverTimeMs": 122113043.90200019
+          },
+          {
+            "sequence": 332569,
+            "connection": "page:28257.38",
+            "relativeMs": 2343230,
+            "epoch": 1,
+            "tick": 3747840,
+            "offset": 73,
+            "handle": 51944010,
+            "fields": {
+              "1": 95
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 81,
+            "recordHex": "4a9a18034c005f01",
+            "display": 94,
+            "serverTimeMs": 122121742.20900008
+          },
+          {
+            "sequence": 333990,
+            "connection": "page:28257.38",
+            "relativeMs": 2351619,
+            "epoch": 1,
+            "tick": 3748150,
+            "offset": 66,
+            "handle": 51944010,
+            "fields": {
+              "1": 28
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 74,
+            "recordHex": "4a9a18034c001c01",
+            "display": 27,
+            "serverTimeMs": 122130066.04700015
+          }
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "Bounded established-handle scan with following-boundary checks; not a full world replay.",
+    "A counter only exposes integer remaining debt, not the original hit identity or exact rounding.",
+    "No increasing counter in the fit window is consistent with no new hit; fully masked tiny hits cannot be excluded.",
+    "Piecewise linear repayment and hit expiry can change slope. The regression does not measure a fresh hit period by itself.",
+    "Slot7199320 initially links Root65M, then Totem105M: a slot identity alone cannot establish a petal type.",
+    "The Totem witness records stacks; kill attribution and independent ten-second expiry use the current English wiki."
+  ]
+}

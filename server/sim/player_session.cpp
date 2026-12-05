@@ -32,6 +32,12 @@ core::EntityId PlayerRegistry::spawn_body(PlayerRecord& record, core::Vec2 spawn
 }
 
 void PlayerRegistry::bind_controller(PlayerRecord& record, core::ConnectionId connection) {
+  if (record.controller != connection) {
+    record.lastInputSequence = 0;
+    record.aimDistance = 0;
+    record.attack = false;
+    record.defend = false;
+  }
   if (record.controller.valid() && !(record.controller == connection)) {
     authority_.release(record.controller);
     connections_.erase(record.controller);
@@ -97,22 +103,31 @@ InputApplyStatus PlayerRegistry::apply_input(core::ConnectionId connection, core
   record->defend = input.defend();
   record->aimAngle = input.angle;
   record->aimDistance = input.distance;
-  const auto direction = input.direction();
-  if (!direction) {
+  return continue_input(connection, life, dt, max_speed, full_scale, stop_threshold);
+}
+
+InputApplyStatus PlayerRegistry::continue_input(core::ConnectionId connection, core::LifeId life,
+                                                 double dt, double max_speed, double full_scale,
+                                                 double stop_threshold) {
+  const auto* record = find_connection(connection);
+  if (!record || record->life != life || record->phase != PlayerPhase::alive ||
+      !record->lastInputSequence || !(dt > 0) || dt > maximum_tick_seconds ||
+      !(max_speed > 0) || !(full_scale > 0) || !(stop_threshold >= 0)) {
     return InputApplyStatus::rejected;
   }
-  if (input.distance <= stop_threshold) {
+  if (record->aimDistance <= stop_threshold) {
     return InputApplyStatus::stopped;
   }
   // Frozen f1937 scales movement by clamp(pointerDistance / 100, 0, 1).
   // The target distance is a speed control, so a near pointer must slow down
   // across the whole final 100 units rather than move at full speed until one tick away.
-  const double strength = std::clamp(input.distance / full_scale, 0.0, 1.0);
-  const double distance = std::min(max_speed * dt * strength, input.distance);
+  const double strength = std::clamp(record->aimDistance / full_scale, 0.0, 1.0);
+  const double distance = std::min(max_speed * dt * strength, record->aimDistance);
   if (!(distance > 0)) {
     return InputApplyStatus::stopped;
   }
-  const auto result = authority_.move(connection, life, *direction, distance);
+  const auto direction = core::Vec2{std::cos(record->aimAngle), std::sin(record->aimAngle)};
+  const auto result = authority_.move(connection, life, direction, distance);
   switch (result.status) {
     case InputStatus::applied:
       return InputApplyStatus::applied;

@@ -1,0 +1,1458 @@
+{
+  "schema": "world.sewers-attraction-audit/1",
+  "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "recording": "data/local/recording/Sewers",
+  "eventsSha256": "b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b",
+  "owner": 51941168,
+  "tickRange": [
+    3679411,
+    3691610
+  ],
+  "decoderCounts": {
+    "incompleteSparseCandidates": 1,
+    "fullRecords": 14509,
+    "sparseRecords": 468123
+  },
+  "classifiedTriplets": 73684,
+  "modes": {
+    "free": 72296,
+    "unknown": 1221,
+    "mob": 167
+  },
+  "forceToleranceUnitsPerMillisecondSquared": 1.5e-05,
+  "boundaryMaximumPhaseAnchorDistanceTicks": 4,
+  "contactMinimumEndpointGapUnits": 0.05,
+  "acquisitionBoundaries": [
+    {
+      "orbitRadius": 40,
+      "formalAcquisitions": 13,
+      "formalFreeCandidateObservations": 8301,
+      "contactScreenedAcquisitions": 13,
+      "contactScreenedFreeCandidateObservations": 8290,
+      "maxAcquiredOrbitEdge": 26.55226513688207,
+      "minFreeOrbitEdge": 27.467003610699223,
+      "supportedConvenientConstant": 27,
+      "acquiredWitness": {
+        "handle": 44960981,
+        "tick": 3681932,
+        "mode": "mob",
+        "orbitRadius": 40,
+        "phaseDistanceTicks": 2,
+        "phaseAnchorTick": 3681930,
+        "freeForceResidual": 0.019021425195234077,
+        "target": {
+          "handle": 48733010,
+          "type": 42,
+          "radius": 26.600000381469727,
+          "ownerEdge": 66.44779640368938,
+          "orbitEdge": 26.55226513688207,
+          "petalEdge": 70.91699595863149,
+          "residual": 2.603495727073125e-06,
+          "point": [
+            29308.60546875,
+            32873.6171875
+          ]
+        },
+        "minimumLiveMobGap": 7.53638963419084,
+        "samples": [
+          {
+            "tick": 3681931,
+            "sequence": 18578,
+            "connection": "page:28257.39",
+            "relativeMs": 211985,
+            "offset": 134,
+            "endOffset": 150,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29269.36328125,
+              32959.27734375
+            ],
+            "position": [
+              29280.521484375,
+              32991.91015625
+            ],
+            "serverTimeMs": 119990330.76500058,
+            "target": {
+              "tick": 3681931,
+              "sequence": 18578,
+              "connection": "page:28257.39",
+              "relativeMs": 211985,
+              "offset": 234,
+              "endOffset": 253,
+              "health": 255,
+              "renderFlags": 0,
+              "ownerPoint": [
+                29269.36328125,
+                32959.27734375
+              ],
+              "position": [
+                29302.37890625,
+                32859.34765625
+              ],
+              "serverTimeMs": 119990330.76500058
+            }
+          },
+          {
+            "tick": 3681932,
+            "sequence": 18552,
+            "connection": "page:28257.40",
+            "relativeMs": 211685,
+            "offset": 134,
+            "endOffset": 150,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29261.2265625,
+              32953.69921875
+            ],
+            "position": [
+              29271.45703125,
+              32963.78125
+            ],
+            "serverTimeMs": 119990362.93300058,
+            "target": {
+              "tick": 3681932,
+              "sequence": 18552,
+              "connection": "page:28257.40",
+              "relativeMs": 211685,
+              "offset": 234,
+              "endOffset": 253,
+              "health": 255,
+              "renderFlags": 0,
+              "ownerPoint": [
+                29261.2265625,
+                32953.69921875
+              ],
+              "position": [
+                29308.60546875,
+                32873.6171875
+              ],
+              "serverTimeMs": 119990362.93300058
+            }
+          },
+          {
+            "tick": 3681933,
+            "sequence": 18703,
+            "connection": "page:28257.41",
+            "relativeMs": 212870,
+            "offset": 126,
+            "endOffset": 142,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29253.291015625,
+              32948.05078125
+            ],
+            "position": [
+              29276.416015625,
+              32913.53515625
+            ],
+            "serverTimeMs": 119990394.62300058,
+            "target": {
+              "tick": 3681933,
+              "sequence": 18703,
+              "connection": "page:28257.41",
+              "relativeMs": 212870,
+              "offset": 226,
+              "endOffset": 245,
+              "health": 255,
+              "renderFlags": 0,
+              "ownerPoint": [
+                29253.291015625,
+                32948.05078125
+              ],
+              "position": [
+                29312.94140625,
+                32888.7578125
+              ],
+              "serverTimeMs": 119990394.62300058
+            }
+          }
+        ]
+      },
+      "freeWitness": {
+        "handle": 51029128,
+        "tick": 3681402,
+        "mode": "free",
+        "orbitRadius": 40,
+        "phaseDistanceTicks": 1,
+        "phaseAnchorTick": 3681401,
+        "freeForceResidual": 1.8033944110110224e-06,
+        "target": {
+          "handle": 49418021,
+          "type": 42,
+          "radius": 26.600000381469727,
+          "ownerEdge": 28.92324065832139,
+          "orbitEdge": 27.467003610699223,
+          "petalEdge": 21.882607772970886,
+          "residual": 0.018527062149201533,
+          "point": [
+            26560.4921875,
+            32665.94140625
+          ]
+        },
+        "minimumLiveMobGap": 4.70913783893733,
+        "samples": [
+          {
+            "tick": 3681401,
+            "sequence": 15988,
+            "connection": "page:28257.39",
+            "relativeMs": 195421,
+            "offset": 268,
+            "endOffset": 284,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              26603.6796875,
+              32689.41796875
+            ],
+            "position": [
+              26568.1796875,
+              32708.728515625
+            ],
+            "serverTimeMs": 119974132.35100064,
+            "target": {
+              "tick": 3681401,
+              "sequence": 15988,
+              "connection": "page:28257.39",
+              "relativeMs": 195421,
+              "offset": 64,
+              "endOffset": 83,
+              "health": 255,
+              "renderFlags": 0,
+              "ownerPoint": [
+                26603.6796875,
+                32689.41796875
+              ],
+              "position": [
+                26553.015625,
+                32654.740234375
+              ],
+              "serverTimeMs": 119974132.35100064
+            }
+          },
+          {
+            "tick": 3681402,
+            "sequence": 16049,
+            "connection": "page:28257.40",
+            "relativeMs": 195715,
+            "offset": 264,
+            "endOffset": 280,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              26611.6484375,
+              32687.525390625
+            ],
+            "position": [
+              26579.84375,
+              32710.39453125
+            ],
+            "serverTimeMs": 119974160.06100063,
+            "target": {
+              "tick": 3681402,
+              "sequence": 16049,
+              "connection": "page:28257.40",
+              "relativeMs": 195715,
+              "offset": 60,
+              "endOffset": 79,
+              "health": 255,
+              "renderFlags": 0,
+              "ownerPoint": [
+                26611.6484375,
+                32687.525390625
+              ],
+              "position": [
+                26560.4921875,
+                32665.94140625
+              ],
+              "serverTimeMs": 119974160.06100063
+            }
+          },
+          {
+            "tick": 3681403,
+            "sequence": 15995,
+            "connection": "page:28257.41",
+            "relativeMs": 195488,
+            "offset": 264,
+            "endOffset": 280,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              26620.46484375,
+              32685.326171875
+            ],
+            "position": [
+              26589.6875,
+              32711.947265625
+            ],
+            "serverTimeMs": 119974189.14500064,
+            "target": {
+              "tick": 3681403,
+              "sequence": 15995,
+              "connection": "page:28257.41",
+              "relativeMs": 195488,
+              "offset": 60,
+              "endOffset": 79,
+              "health": 255,
+              "renderFlags": 0,
+              "ownerPoint": [
+                26620.46484375,
+                32685.326171875
+              ],
+              "position": [
+                26569.7578125,
+                32675.763671875
+              ],
+              "serverTimeMs": 119974189.14500064
+            }
+          }
+        ]
+      }
+    },
+    {
+      "orbitRadius": 65,
+      "formalAcquisitions": 39,
+      "formalFreeCandidateObservations": 9317,
+      "contactScreenedAcquisitions": 39,
+      "contactScreenedFreeCandidateObservations": 9314,
+      "maxAcquiredOrbitEdge": 34.350734191497544,
+      "minFreeOrbitEdge": 34.738118433729554,
+      "supportedConvenientConstant": 34.5,
+      "acquiredWitness": {
+        "handle": 46994522,
+        "tick": 3684274,
+        "mode": "mob",
+        "orbitRadius": 65,
+        "phaseDistanceTicks": 2,
+        "phaseAnchorTick": 3684272,
+        "freeForceResidual": 0.02314461512095911,
+        "target": {
+          "handle": 43893497,
+          "type": 42,
+          "radius": 26.600000381469727,
+          "ownerEdge": 91.5941794226005,
+          "orbitEdge": 34.350734191497544,
+          "petalEdge": 69.46235270913976,
+          "residual": 2.2619397808326514e-06,
+          "point": [
+            30429.3515625,
+            29170.083984375
+          ]
+        },
+        "minimumLiveMobGap": 15.244869835163477,
+        "samples": [
+          {
+            "tick": 3684273,
+            "sequence": 29692,
+            "connection": "page:28257.41",
+            "relativeMs": 283260,
+            "offset": 464,
+            "endOffset": 480,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              30306.33203125,
+              29143.322265625
+            ],
+            "position": [
+              30337.341796875,
+              29082.345703125
+            ],
+            "serverTimeMs": 120061275.27800062,
+            "target": {
+              "tick": 3684273,
+              "sequence": 29692,
+              "connection": "page:28257.41",
+              "relativeMs": 283260,
+              "offset": 1211,
+              "endOffset": 1230,
+              "health": 255,
+              "renderFlags": 0,
+              "ownerPoint": [
+                30306.33203125,
+                29143.322265625
+              ],
+              "position": [
+                30437.513671875,
+                29158.1640625
+              ],
+              "serverTimeMs": 120061275.27800062
+            }
+          },
+          {
+            "tick": 3684274,
+            "sequence": 29663,
+            "connection": "page:28257.42",
+            "relativeMs": 283078,
+            "offset": 468,
+            "endOffset": 484,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              30311.208984375,
+              29173.576171875
+            ],
+            "position": [
+              30354.861328125,
+              29109.427734375
+            ],
+            "serverTimeMs": 120061301.33300063,
+            "target": {
+              "tick": 3684274,
+              "sequence": 29663,
+              "connection": "page:28257.42",
+              "relativeMs": 283078,
+              "offset": 1217,
+              "endOffset": 1236,
+              "health": 255,
+              "renderFlags": 0,
+              "ownerPoint": [
+                30311.208984375,
+                29173.576171875
+              ],
+              "position": [
+                30429.3515625,
+                29170.083984375
+              ],
+              "serverTimeMs": 120061301.33300063
+            }
+          },
+          {
+            "tick": 3684275,
+            "sequence": 29643,
+            "connection": "page:28257.38",
+            "relativeMs": 283047,
+            "offset": 482,
+            "endOffset": 498,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              30313.99609375,
+              29197.115234375
+            ],
+            "position": [
+              30385.75390625,
+              29144.978515625
+            ],
+            "serverTimeMs": 120061327.38300063,
+            "target": {
+              "tick": 3684275,
+              "sequence": 29643,
+              "connection": "page:28257.38",
+              "relativeMs": 283047,
+              "offset": 1219,
+              "endOffset": 1238,
+              "health": 255,
+              "renderFlags": 0,
+              "ownerPoint": [
+                30313.99609375,
+                29197.115234375
+              ],
+              "position": [
+                30421.71484375,
+                29182.32421875
+              ],
+              "serverTimeMs": 120061327.38300063
+            }
+          }
+        ]
+      },
+      "freeWitness": {
+        "handle": 50667752,
+        "tick": 3689766,
+        "mode": "free",
+        "orbitRadius": 65,
+        "phaseDistanceTicks": 0,
+        "phaseAnchorTick": 3689766,
+        "freeForceResidual": 1.4008849576321197e-06,
+        "target": {
+          "handle": 47096777,
+          "type": 21,
+          "radius": 51.0,
+          "ownerEdge": 97.88053836337758,
+          "orbitEdge": 34.738118433729554,
+          "petalEdge": 20.870576699192156,
+          "residual": 0.03689432807704331,
+          "point": [
+            22571.044921875,
+            23579.169921875
+          ]
+        },
+        "minimumLiveMobGap": 6.501461719651303,
+        "samples": [
+          {
+            "tick": 3689765,
+            "sequence": 55749,
+            "connection": "page:28257.38",
+            "relativeMs": 453940,
+            "offset": 237,
+            "endOffset": 253,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              22586.45703125,
+              23441.587890625
+            ],
+            "position": [
+              22602.6875,
+              23521.974609375
+            ],
+            "serverTimeMs": 120232639.4250005,
+            "target": {
+              "tick": 3689765,
+              "sequence": 55749,
+              "connection": "page:28257.38",
+              "relativeMs": 453940,
+              "offset": 253,
+              "endOffset": 272,
+              "health": 84,
+              "renderFlags": 0,
+              "ownerPoint": [
+                22586.45703125,
+                23441.587890625
+              ],
+              "position": [
+                22569.892578125,
+                23591.095703125
+              ],
+              "serverTimeMs": 120232639.4250005
+            }
+          },
+          {
+            "tick": 3689766,
+            "sequence": 55768,
+            "connection": "page:28257.39",
+            "relativeMs": 454047,
+            "offset": 284,
+            "endOffset": 300,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              22587.947265625,
+              23431.251953125
+            ],
+            "position": [
+              22599.435546875,
+              23513.14453125
+            ],
+            "serverTimeMs": 120232673.0800005,
+            "target": {
+              "tick": 3689766,
+              "sequence": 55768,
+              "connection": "page:28257.39",
+              "relativeMs": 454047,
+              "offset": 300,
+              "endOffset": 319,
+              "health": 84,
+              "renderFlags": 0,
+              "ownerPoint": [
+                22587.947265625,
+                23431.251953125
+              ],
+              "position": [
+                22571.044921875,
+                23579.169921875
+              ],
+              "serverTimeMs": 120232673.0800005
+            }
+          },
+          {
+            "tick": 3689767,
+            "sequence": 55899,
+            "connection": "page:28257.40",
+            "relativeMs": 454946,
+            "offset": 284,
+            "endOffset": 300,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              22589.31640625,
+              23420.78515625
+            ],
+            "position": [
+              22595.896484375,
+              23503.876953125
+            ],
+            "serverTimeMs": 120232707.0190005,
+            "target": {
+              "tick": 3689767,
+              "sequence": 55899,
+              "connection": "page:28257.40",
+              "relativeMs": 454946,
+              "offset": 300,
+              "endOffset": 319,
+              "health": 84,
+              "renderFlags": 0,
+              "ownerPoint": [
+                22589.31640625,
+                23420.78515625
+              ],
+              "position": [
+                22572.26171875,
+                23567.10546875
+              ],
+              "serverTimeMs": 120232707.0190005
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "cleanReleaseThresholdBracket": {
+    "lowerExclusive": 191.69738251546647,
+    "upperInclusive": 203.7983688312282
+  },
+  "retentionAndExceptionWitnesses": [
+    {
+      "handle": 45027361,
+      "tick": 3684493,
+      "mode": "mob",
+      "orbitRadius": 65,
+      "phaseDistanceTicks": 7,
+      "phaseAnchorTick": 3684500,
+      "freeForceResidual": 0.03547595613230335,
+      "target": {
+        "handle": 38576173,
+        "type": 42,
+        "radius": 21.0,
+        "point": [
+          30944.03125,
+          30646.427734375
+        ],
+        "ownerEdge": 173.7870538349644,
+        "orbitEdge": 145.11991998837263,
+        "petalEdge": 24.566469456530314,
+        "residual": 7.056739895081924e-07
+      },
+      "minimumLiveMobGap": 4.764598346738978,
+      "samples": [
+        {
+          "tick": 3684492,
+          "sequence": 30626,
+          "connection": "page:28257.40",
+          "relativeMs": 288743,
+          "offset": 421,
+          "endOffset": 437,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31113.693359375,
+            30652.095703125
+          ],
+          "position": [
+            30954.71484375,
+            30674.9921875
+          ],
+          "serverTimeMs": 120067067.29100059,
+          "target": {
+            "tick": 3684492,
+            "sequence": 30626,
+            "connection": "page:28257.40",
+            "relativeMs": 288743,
+            "offset": 663,
+            "endOffset": 682,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31113.693359375,
+              30652.095703125
+            ],
+            "position": [
+              30942.375,
+              30641.423828125
+            ],
+            "serverTimeMs": 120067067.29100059
+          }
+        },
+        {
+          "tick": 3684493,
+          "sequence": 30709,
+          "connection": "page:28257.41",
+          "relativeMs": 289144,
+          "offset": 421,
+          "endOffset": 437,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31138.669921875,
+            30654.029296875
+          ],
+          "position": [
+            30930.775390625,
+            30690.0234375
+          ],
+          "serverTimeMs": 120067092.16700059,
+          "target": {
+            "tick": 3684493,
+            "sequence": 30709,
+            "connection": "page:28257.41",
+            "relativeMs": 289144,
+            "offset": 705,
+            "endOffset": 724,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31138.669921875,
+              30654.029296875
+            ],
+            "position": [
+              30944.03125,
+              30646.427734375
+            ],
+            "serverTimeMs": 120067092.16700059
+          }
+        },
+        {
+          "tick": 3684494,
+          "sequence": 30586,
+          "connection": "page:28257.42",
+          "relativeMs": 288489,
+          "offset": 407,
+          "endOffset": 423,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31158.89453125,
+            30654.79296875
+          ],
+          "position": [
+            30913.10546875,
+            30693.29296875
+          ],
+          "serverTimeMs": 120067118.46500058,
+          "target": {
+            "tick": 3684494,
+            "sequence": 30586,
+            "connection": "page:28257.42",
+            "relativeMs": 288489,
+            "offset": 691,
+            "endOffset": 710,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31158.89453125,
+              30654.79296875
+            ],
+            "position": [
+              30946.2109375,
+              30652.37109375
+            ],
+            "serverTimeMs": 120067118.46500058
+          }
+        }
+      ]
+    },
+    {
+      "handle": 45027361,
+      "tick": 3684494,
+      "mode": "mob",
+      "orbitRadius": 65,
+      "phaseDistanceTicks": 6,
+      "phaseAnchorTick": 3684500,
+      "freeForceResidual": 0.028323568149918786,
+      "target": {
+        "handle": 38576173,
+        "type": 42,
+        "radius": 21.0,
+        "point": [
+          30946.2109375,
+          30652.37109375
+        ],
+        "ownerEdge": 191.69738251546647,
+        "orbitEdge": 156.51452804081697,
+        "petalEdge": 31.636222458235466,
+        "residual": 1.284852901127369e-06
+      },
+      "minimumLiveMobGap": 14.566469456530314,
+      "samples": [
+        {
+          "tick": 3684493,
+          "sequence": 30709,
+          "connection": "page:28257.41",
+          "relativeMs": 289144,
+          "offset": 421,
+          "endOffset": 437,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31138.669921875,
+            30654.029296875
+          ],
+          "position": [
+            30930.775390625,
+            30690.0234375
+          ],
+          "serverTimeMs": 120067092.16700059,
+          "target": {
+            "tick": 3684493,
+            "sequence": 30709,
+            "connection": "page:28257.41",
+            "relativeMs": 289144,
+            "offset": 705,
+            "endOffset": 724,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31138.669921875,
+              30654.029296875
+            ],
+            "position": [
+              30944.03125,
+              30646.427734375
+            ],
+            "serverTimeMs": 120067092.16700059
+          }
+        },
+        {
+          "tick": 3684494,
+          "sequence": 30586,
+          "connection": "page:28257.42",
+          "relativeMs": 288489,
+          "offset": 407,
+          "endOffset": 423,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31158.89453125,
+            30654.79296875
+          ],
+          "position": [
+            30913.10546875,
+            30693.29296875
+          ],
+          "serverTimeMs": 120067118.46500058,
+          "target": {
+            "tick": 3684494,
+            "sequence": 30586,
+            "connection": "page:28257.42",
+            "relativeMs": 288489,
+            "offset": 691,
+            "endOffset": 710,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31158.89453125,
+              30654.79296875
+            ],
+            "position": [
+              30946.2109375,
+              30652.37109375
+            ],
+            "serverTimeMs": 120067118.46500058
+          }
+        },
+        {
+          "tick": 3684495,
+          "sequence": 30639,
+          "connection": "page:28257.38",
+          "relativeMs": 288805,
+          "offset": 407,
+          "endOffset": 423,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31174.015625,
+            30654.5078125
+          ],
+          "position": [
+            30907.291015625,
+            30685.412109375
+          ],
+          "serverTimeMs": 120067144.82400058,
+          "target": {
+            "tick": 3684495,
+            "sequence": 30639,
+            "connection": "page:28257.38",
+            "relativeMs": 288805,
+            "offset": 691,
+            "endOffset": 710,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31174.015625,
+              30654.5078125
+            ],
+            "position": [
+              30949.27734375,
+              30659.705078125
+            ],
+            "serverTimeMs": 120067144.82400058
+          }
+        }
+      ]
+    },
+    {
+      "handle": 45027361,
+      "tick": 3684495,
+      "mode": "free",
+      "orbitRadius": 65,
+      "phaseDistanceTicks": 5,
+      "phaseAnchorTick": 3684500,
+      "freeForceResidual": 1.6788799598398742e-06,
+      "target": {
+        "handle": 38576173,
+        "type": 42,
+        "radius": 21.0,
+        "point": [
+          30949.27734375,
+          30659.705078125
+        ],
+        "ownerEdge": 203.7983688312282,
+        "orbitEdge": 162.55077880223322,
+        "petalEdge": 28.231120291017575,
+        "residual": 0.022472056901545405
+      },
+      "minimumLiveMobGap": 1.3959514325474132,
+      "samples": [
+        {
+          "tick": 3684494,
+          "sequence": 30586,
+          "connection": "page:28257.42",
+          "relativeMs": 288489,
+          "offset": 407,
+          "endOffset": 423,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31158.89453125,
+            30654.79296875
+          ],
+          "position": [
+            30913.10546875,
+            30693.29296875
+          ],
+          "serverTimeMs": 120067118.46500058,
+          "target": {
+            "tick": 3684494,
+            "sequence": 30586,
+            "connection": "page:28257.42",
+            "relativeMs": 288489,
+            "offset": 691,
+            "endOffset": 710,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31158.89453125,
+              30654.79296875
+            ],
+            "position": [
+              30946.2109375,
+              30652.37109375
+            ],
+            "serverTimeMs": 120067118.46500058
+          }
+        },
+        {
+          "tick": 3684495,
+          "sequence": 30639,
+          "connection": "page:28257.38",
+          "relativeMs": 288805,
+          "offset": 407,
+          "endOffset": 423,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31174.015625,
+            30654.5078125
+          ],
+          "position": [
+            30907.291015625,
+            30685.412109375
+          ],
+          "serverTimeMs": 120067144.82400058,
+          "target": {
+            "tick": 3684495,
+            "sequence": 30639,
+            "connection": "page:28257.38",
+            "relativeMs": 288805,
+            "offset": 691,
+            "endOffset": 710,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31174.015625,
+              30654.5078125
+            ],
+            "position": [
+              30949.27734375,
+              30659.705078125
+            ],
+            "serverTimeMs": 120067144.82400058
+          }
+        },
+        {
+          "tick": 3684496,
+          "sequence": 30678,
+          "connection": "page:28257.39",
+          "relativeMs": 289042,
+          "offset": 407,
+          "endOffset": 423,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31184.69140625,
+            30653.462890625
+          ],
+          "position": [
+            30923.45703125,
+            30680.6328125
+          ],
+          "serverTimeMs": 120067170.41100058,
+          "target": {
+            "tick": 3684496,
+            "sequence": 30678,
+            "connection": "page:28257.39",
+            "relativeMs": 289042,
+            "offset": 691,
+            "endOffset": 710,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31184.69140625,
+              30653.462890625
+            ],
+            "position": [
+              30953.166015625,
+              30667.71484375
+            ],
+            "serverTimeMs": 120067170.41100058
+          }
+        }
+      ]
+    },
+    {
+      "handle": 45856638,
+      "tick": 3682256,
+      "mode": "mob",
+      "orbitRadius": 40,
+      "phaseDistanceTicks": 7,
+      "phaseAnchorTick": 3682249,
+      "freeForceResidual": 0.027866868739578613,
+      "target": {
+        "handle": 49254088,
+        "type": 42,
+        "radius": 26.600000381469727,
+        "point": [
+          28907.265625,
+          30403.16796875
+        ],
+        "ownerEdge": 140.08457157594177,
+        "orbitEdge": 111.05688230507852,
+        "petalEdge": 38.11514912199931,
+        "residual": 7.041109035922887e-07
+      },
+      "minimumLiveMobGap": 0.001026412235333396,
+      "samples": [
+        {
+          "tick": 3682255,
+          "sequence": 20174,
+          "connection": "page:28257.38",
+          "relativeMs": 222398,
+          "offset": 657,
+          "endOffset": 673,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            29051.025390625,
+            30531.3203125
+          ],
+          "position": [
+            28957.34765625,
+            30369.068359375
+          ],
+          "serverTimeMs": 120000208.44700068,
+          "target": {
+            "tick": 3682255,
+            "sequence": 20174,
+            "connection": "page:28257.38",
+            "relativeMs": 222398,
+            "offset": 268,
+            "endOffset": 287,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29051.025390625,
+              30531.3203125
+            ],
+            "position": [
+              28933.234375,
+              30396.603515625
+            ],
+            "serverTimeMs": 120000208.44700068
+          }
+        },
+        {
+          "tick": 3682256,
+          "sequence": 20207,
+          "connection": "page:28257.39",
+          "relativeMs": 222491,
+          "offset": 713,
+          "endOffset": 729,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            29006.064453125,
+            30537.416015625
+          ],
+          "position": [
+            28931.931640625,
+            30343.337890625
+          ],
+          "serverTimeMs": 120000239.70600069,
+          "target": {
+            "tick": 3682256,
+            "sequence": 20207,
+            "connection": "page:28257.39",
+            "relativeMs": 222491,
+            "offset": 315,
+            "endOffset": 334,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29006.064453125,
+              30537.416015625
+            ],
+            "position": [
+              28907.265625,
+              30403.16796875
+            ],
+            "serverTimeMs": 120000239.70600069
+          }
+        },
+        {
+          "tick": 3682257,
+          "sequence": 20152,
+          "connection": "page:28257.40",
+          "relativeMs": 222264,
+          "offset": 814,
+          "endOffset": 830,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            28948.150390625,
+            30497.822265625
+          ],
+          "position": [
+            28901.365234375,
+            30349.466796875
+          ],
+          "serverTimeMs": 120000270.98400068,
+          "target": {
+            "tick": 3682257,
+            "sequence": 20152,
+            "connection": "page:28257.40",
+            "relativeMs": 222264,
+            "offset": 315,
+            "endOffset": 334,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              28948.150390625,
+              30497.822265625
+            ],
+            "position": [
+              28886.017578125,
+              30412.046875
+            ],
+            "serverTimeMs": 120000270.98400068
+          }
+        }
+      ]
+    },
+    {
+      "handle": 45856638,
+      "tick": 3682257,
+      "mode": "free",
+      "orbitRadius": 40,
+      "phaseDistanceTicks": 8,
+      "phaseAnchorTick": 3682249,
+      "freeForceResidual": 1.8072295137409332e-06,
+      "target": {
+        "handle": 49254088,
+        "type": 42,
+        "radius": 26.600000381469727,
+        "point": [
+          28886.017578125,
+          30412.046875
+        ],
+        "ownerEdge": 79.31460685488598,
+        "orbitEdge": 54.418824383433744,
+        "petalEdge": 37.83459227262615,
+        "residual": 0.022645928564099485
+      },
+      "minimumLiveMobGap": 10.692880326987286,
+      "samples": [
+        {
+          "tick": 3682256,
+          "sequence": 20207,
+          "connection": "page:28257.39",
+          "relativeMs": 222491,
+          "offset": 713,
+          "endOffset": 729,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            29006.064453125,
+            30537.416015625
+          ],
+          "position": [
+            28931.931640625,
+            30343.337890625
+          ],
+          "serverTimeMs": 120000239.70600069,
+          "target": {
+            "tick": 3682256,
+            "sequence": 20207,
+            "connection": "page:28257.39",
+            "relativeMs": 222491,
+            "offset": 315,
+            "endOffset": 334,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29006.064453125,
+              30537.416015625
+            ],
+            "position": [
+              28907.265625,
+              30403.16796875
+            ],
+            "serverTimeMs": 120000239.70600069
+          }
+        },
+        {
+          "tick": 3682257,
+          "sequence": 20152,
+          "connection": "page:28257.40",
+          "relativeMs": 222264,
+          "offset": 814,
+          "endOffset": 830,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            28948.150390625,
+            30497.822265625
+          ],
+          "position": [
+            28901.365234375,
+            30349.466796875
+          ],
+          "serverTimeMs": 120000270.98400068,
+          "target": {
+            "tick": 3682257,
+            "sequence": 20152,
+            "connection": "page:28257.40",
+            "relativeMs": 222264,
+            "offset": 315,
+            "endOffset": 334,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              28948.150390625,
+              30497.822265625
+            ],
+            "position": [
+              28886.017578125,
+              30412.046875
+            ],
+            "serverTimeMs": 120000270.98400068
+          }
+        },
+        {
+          "tick": 3682258,
+          "sequence": 20082,
+          "connection": "page:28257.41",
+          "relativeMs": 221635,
+          "offset": 760,
+          "endOffset": 776,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            28904.677734375,
+            30465.78515625
+          ],
+          "position": [
+            28890.48828125,
+            30380.16015625
+          ],
+          "serverTimeMs": 120000301.38000068,
+          "target": {
+            "tick": 3682258,
+            "sequence": 20082,
+            "connection": "page:28257.41",
+            "relativeMs": 221635,
+            "offset": 261,
+            "endOffset": 280,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              28904.677734375,
+              30465.78515625
+            ],
+            "position": [
+              28869.28125,
+              30422.431640625
+            ],
+            "serverTimeMs": 120000301.38000068
+          }
+        }
+      ]
+    },
+    {
+      "handle": 45856638,
+      "tick": 3682258,
+      "mode": "mob",
+      "orbitRadius": 40,
+      "phaseDistanceTicks": 9,
+      "phaseAnchorTick": 3682249,
+      "freeForceResidual": 0.01681839091426739,
+      "target": {
+        "handle": 49254088,
+        "type": 42,
+        "radius": 26.600000381469727,
+        "point": [
+          28869.28125,
+          30422.431640625
+        ],
+        "ownerEdge": 29.368190791345015,
+        "orbitEdge": 16.740404054434187,
+        "petalEdge": 20.692880326987286,
+        "residual": 6.92012220382615e-07
+      },
+      "minimumLiveMobGap": 2.026002488187494,
+      "samples": [
+        {
+          "tick": 3682257,
+          "sequence": 20152,
+          "connection": "page:28257.40",
+          "relativeMs": 222264,
+          "offset": 814,
+          "endOffset": 830,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            28948.150390625,
+            30497.822265625
+          ],
+          "position": [
+            28901.365234375,
+            30349.466796875
+          ],
+          "serverTimeMs": 120000270.98400068,
+          "target": {
+            "tick": 3682257,
+            "sequence": 20152,
+            "connection": "page:28257.40",
+            "relativeMs": 222264,
+            "offset": 315,
+            "endOffset": 334,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              28948.150390625,
+              30497.822265625
+            ],
+            "position": [
+              28886.017578125,
+              30412.046875
+            ],
+            "serverTimeMs": 120000270.98400068
+          }
+        },
+        {
+          "tick": 3682258,
+          "sequence": 20082,
+          "connection": "page:28257.41",
+          "relativeMs": 221635,
+          "offset": 760,
+          "endOffset": 776,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            28904.677734375,
+            30465.78515625
+          ],
+          "position": [
+            28890.48828125,
+            30380.16015625
+          ],
+          "serverTimeMs": 120000301.38000068,
+          "target": {
+            "tick": 3682258,
+            "sequence": 20082,
+            "connection": "page:28257.41",
+            "relativeMs": 221635,
+            "offset": 261,
+            "endOffset": 280,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              28904.677734375,
+              30465.78515625
+            ],
+            "position": [
+              28869.28125,
+              30422.431640625
+            ],
+            "serverTimeMs": 120000301.38000068
+          }
+        },
+        {
+          "tick": 3682259,
+          "sequence": 20087,
+          "connection": "page:28257.42",
+          "relativeMs": 221648,
+          "offset": 762,
+          "endOffset": 778,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            28889.025390625,
+            30439.265625
+          ],
+          "position": [
+            28874.16796875,
+            30420.1796875
+          ],
+          "serverTimeMs": 120000333.88300069,
+          "target": {
+            "tick": 3682259,
+            "sequence": 20087,
+            "connection": "page:28257.42",
+            "relativeMs": 221648,
+            "offset": 261,
+            "endOffset": 280,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              28889.025390625,
+              30439.265625
+            ],
+            "position": [
+              28837.7890625,
+              30433.162109375
+            ],
+            "serverTimeMs": 120000333.88300069
+          }
+        }
+      ]
+    }
+  ],
+  "fixtureReplayErrors": {
+    "defend-free-acquire-hold": 0.003092497572904571,
+    "neutral-free-acquire": 0.005207624873346684,
+    "held-target-release": 0.0015286372792347614
+  },
+  "limitations": [
+    "Acquisition boundaries concern Ultra Talisman in this Sewers loadout only.",
+    "No attack orbit or arbitrary-radius interpolation is identified.",
+    "Nearest free phase anchors are limited to four ticks for formal boundaries; fixtures use short local phase fits.",
+    "Contact screening checks all known live mob endpoint positions; unseen state and between-endpoint impacts remain possible.",
+    "200 is a convenient release threshold inside one measured bracket, not a uniquely recovered constant.",
+    "45856638 releases living Fly49254088 for one tick at owner edge79.3146, then reacquires it; this remains unexplained.",
+    "Lentil release bonuses and multi-target ranking are not isolated here.",
+    "The existing Garden three-Mythic-Lentil defend cutoff171 is separate evidence and remains valid."
+  ]
+}

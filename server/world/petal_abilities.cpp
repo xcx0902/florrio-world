@@ -119,13 +119,14 @@ void WorldInstance::update_petals(double dt) {
   std::map<core::LifeId, int> yin_yang_counts;
   std::map<core::LifeId, double> cog_advances;
   std::map<core::LifeId, double> pending_burrows;
+  std::map<core::LifeId, core::Vec2> bubble_impulses;
   std::vector<core::EntityId> radiation_sources;
   // Mob positions do not advance until after this ability pass. Index them
   // once so ordinary petal attraction never scans all world entities per petal.
   core::QuadTree attraction_index(map_->bounds(), 16, 8);
   if (!petal_slots_.empty()) {
     for (const auto& [id, candidate] : profiles_) {
-      if (!is_hostile_mob_body(candidate) || mob_underground(id)) {
+      if (!is_hostile_mob_body(candidate) || candidate.health <= 0 || mob_underground(id)) {
         continue;
       }
       if (const auto* body = store_.find(id); body && body->alive) {
@@ -344,8 +345,11 @@ void WorldInstance::update_petals(double dt) {
       value->orbit_radius += behavior_value.param("oscillationRange", 400.0) * wave;
     }
     value->orbit_phase = slot.phase;
-    const auto center =
-        orbit_centers.count(slot.owner_life) > 0 ? orbit_centers[slot.owner_life] : owner->position;
+    // Sewers free-flight inversion matches the preceding flower endpoint
+    // (median radius residual .00265), while the new endpoint misses by 6.65.
+    // Control and knockback already advanced the flower earlier in this tick.
+    const auto center = orbit_centers.count(slot.owner_life) > 0
+        ? orbit_centers[slot.owner_life] : owner_profile->previous_position;
     auto orbit_target = center + core::Vec2{std::cos(slot.phase), std::sin(slot.phase)} *
                                      value->orbit_radius * behavior_value.param("orbitScale", 1.0);
     if (slot.kind == Petal::faster) {
@@ -440,11 +444,11 @@ void WorldInstance::update_petals(double dt) {
         behavior_value.ability != PetalAbility::knockback &&
         behavior_value.ability != PetalAbility::debuff_aura;
     if (attracted) {
-      // LOCAL-FIT: this recording bounds the orbit-target-to-mob-edge cutoff
-      // near 171 with three Mythic Lentils (3 * 48). Subtracting that exported
-      // bonus gives 27; a separate no-Lentil capture is needed to establish the
-      // base independently. Do not gate pursuit on the displaced petal body.
-      const double range = behavior_value.param("baseAttractionRange", 27.0) +
+      // Sewers no-Lentil acquisitions bracket defend at (26.55,27.47] and
+      // neutral at (34.35,34.74]. Attack uses the neutral base as a LOCAL
+      // fallback; no isolated attack boundary was recovered from this capture.
+      const double base_range = player->defend ? 27.0 : 34.5;
+      const double range = behavior_value.param("baseAttractionRange", base_range) +
                            life_stats.petal_attraction;
       double best = std::numeric_limits<double>::max();
       core::Vec2 best_point{};
@@ -456,7 +460,8 @@ void WorldInstance::update_petals(double dt) {
           continue;
         }
         const auto* other_profile = profile(other->id);
-        if (!other_profile || !is_hostile_mob_body(*other_profile)) {
+        if (!other_profile || other_profile->health <= 0 ||
+            !is_hostile_mob_body(*other_profile)) {
           continue;
         }
         const auto orbit_offset = orbit_target - other->position;
@@ -471,11 +476,31 @@ void WorldInstance::update_petals(double dt) {
         // The measured acceleration points from the current petal to the mob
         // centre, not toward a projected contact point. Preserve its inertia.
         best_point = other->position;
+        value->attraction_target = other->id;
         found = true;
+      }
+      // A recorded Talisman keeps following its Fly at owner-edge191.70,
+      // then releases by203.80 even though the orbit point is already far
+      // outside acquisition. 200 is a fit inside that bracket. Adding Lentil
+      // to the release limit remains LOCAL; only its acquisition bonus is
+      // independently measured. Multi-target selection above also stays local.
+      const auto* tracked = store_.find(value->attraction_target);
+      const auto* tracked_profile = profile(value->attraction_target);
+      if (!found && tracked && tracked->alive && tracked_profile &&
+          tracked_profile->health > 0 && is_hostile_mob_body(*tracked_profile) &&
+          !mob_underground(tracked->id) &&
+          (tracked->position - owner_profile->previous_position).length() -
+                  tracked_profile->radius < 200 + life_stats.petal_attraction) {
+        best_point = tracked->position;
+        found = true;
+      } else if (!found) {
+        value->attraction_target = {};
       }
       if (found) {
         orbit_target = best_point;
       }
+    } else {
+      value->attraction_target = {};
     }
     auto spend_mana = [&]() -> bool {
       const double cost = mana_cost(slot);
@@ -815,13 +840,24 @@ void WorldInstance::update_petals(double dt) {
         if (slot.kind == Petal::yucca || slot.kind == Petal::starfish) {
           break;
         }
+        double healing_seconds = dt;
+        if (slot.kind == Petal::totem) {
+          healing_seconds = 0;
+          for (const double expiry : value->healing_stack_expiry) {
+            healing_seconds += std::clamp(expiry - (elapsed_ - dt), 0.0, dt);
+          }
+          std::erase_if(value->healing_stack_expiry,
+                        [&](double expiry) { return expiry <= elapsed_ + 1e-9; });
+          value->petal_counter = static_cast<double>(value->healing_stack_expiry.size());
+          if (healing_seconds <= 0) break;
+        }
         // Tooltip healing is a per-second rate, including the non-linear
         // Ultra+ scaling exported by the frozen client. Integrate actual time;
         // the old quarter-strength pulse also ignored the petal's rarity.
         {
           const double radius = behavior_value.param("radius", 200);
           const double heal = attribute("heal_per_second",
-                                        behavior_value.param("healPerSecond", slot.heal)) * dt;
+              behavior_value.param("healPerSecond", slot.heal)) * healing_seconds;
           for (const auto& [account, other] : players_.records()) {
             (void)account;
             if (other.phase != sim::PlayerPhase::alive) {
@@ -839,7 +875,8 @@ void WorldInstance::update_petals(double dt) {
             if ((other_body->position - owner->position).length() > radius) {
               continue;
             }
-            if (other_profile->health >= other_profile->max_health) {
+            if (other_profile->health >= other_profile->max_health &&
+                (slot.kind != Petal::totem || life_stats.shield_conversion <= 0)) {
               continue;
             }
             // Basil boosts its owner's healing; Medic also applies to allies.
@@ -877,9 +914,10 @@ void WorldInstance::update_petals(double dt) {
           // Emitting a taunt here inverted its documented effect.
           break;
         }
-        if (elapsed_ >= slot.attack_timer) {
-          provoke_mobs(slot.entity, player->account, slot.owner_life, owner->position,
-                       behavior_value.param("radius", 300), true);
+        if (slot.active_seconds + 1e-9 >= slot.activation_seconds &&
+            elapsed_ >= slot.attack_timer) {
+          provoke_mobs(slot.entity, player->account, slot.owner_life, body->position,
+                       attribute("radius", behavior_value.param("radius", 300)), true);
           slot.attack_timer = elapsed_ + 1.0;
         }
         break;
@@ -887,25 +925,22 @@ void WorldInstance::update_petals(double dt) {
       case PetalAbility::knockback: {
         body->position =
             advance_orbit_spring(body->position, orbit_target, value->orbit_velocity, dt);
-        // Bubble: propels the flower opposite the petal's facing when defending.
+        // Sewers' nine four-Bubble bursts fit 1400 units/s per petal, using
+        // the preceding flower/petal endpoints. Sum before integration so
+        // opposing Bubbles cancel and slot order cannot change the direction.
         const bool bubble = slot.kind == Petal::bubble || slot.kind == Petal::magic_bubble;
         if (bubble && player->defend && slot.active_seconds + 1e-9 >= slot.activation_seconds &&
             spend_mana()) {
           const auto orbit_outward = core::Vec2{std::cos(slot.phase), std::sin(slot.phase)};
-          const auto outward = core::normalized_or(body->position - owner->position,
+          const auto outward = core::normalized_or(value->previous_position -
+                                                    owner_profile->previous_position,
                                                     orbit_outward, 1e-9);
           const auto direction = slot.kind == Petal::magic_bubble
               ? core::Vec2{std::cos(player->aimAngle), std::sin(player->aimAngle)}
               : outward * -1;
-          const double distance = behavior_value.param("propel", 90);
-          owner->position =
-              map_->resolve_move(owner->position, direction * distance, owner_profile->radius);
-          for (const auto& other : petal_slots_) {
-            if (other.kind == Petal::moon && other.owner_life == slot.owner_life) {
-              if (auto* moon = store_.find(other.entity)) moon->position += direction * distance;
-            }
-          }
-          record("petal-propel", slot.entity, slot.owner_life, owner->position, distance, "bubble");
+          const double speed = behavior_value.param("propelSpeed", 1400);
+          bubble_impulses[slot.owner_life] += direction * speed;
+          record("petal-propel", slot.entity, slot.owner_life, owner->position, speed, "bubble");
           consume("petal-propel");
         }
         break;
@@ -1122,6 +1157,28 @@ void WorldInstance::update_petals(double dt) {
       if (auto* current = store_.find(slot.entity)) {
         current->position = owner->position;
         value->orbit_velocity = {};
+      }
+    }
+  }
+
+  const double bubble_retention = std::pow(.992, dt * 1000);
+  for (const auto& [life, impulse] : bubble_impulses) {
+    const auto* player = players_.find_life(life);
+    auto* flower = player ? store_.find(player->body) : nullptr;
+    auto* value = player ? profile(player->body) : nullptr;
+    if (!flower || !value) continue;
+    // Existing recoil was integrated before the ability pass. Integrate only
+    // the new impulse here, in the pop tick, then retain its damped velocity.
+    const auto travel = impulse * (.125 * (1 - bubble_retention));
+    const auto before = flower->position;
+    flower->position = map_->resolve_move(before, travel, value->radius);
+    value->knockback_displacement += flower->position - before;
+    value->knockback += impulse * bubble_retention;
+    for (const auto& slot : petal_slots_) {
+      if (slot.kind != Petal::moon || slot.owner_life != life) continue;
+      if (auto* moon = store_.find(slot.entity)) {
+        moon->position += travel;
+        if (auto* anchor = profile(slot.entity)) anchor->knockback += impulse * bubble_retention;
       }
     }
   }

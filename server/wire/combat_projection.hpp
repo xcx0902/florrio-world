@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -32,15 +33,26 @@ inline std::vector<std::uint8_t> portal_appearance_delta(std::uint32_t handle) {
       .bytes;
 }
 
-// Recording seq18144: flower flags32 starts the original visible rotation. Setting the
-// renderer's disappearance bit here would make the flower transparent in 150 ms.
-inline std::vector<std::uint8_t> warp_spin_delta(std::uint32_t handle) {
+inline std::vector<std::uint8_t> flower_flags_delta(std::uint32_t handle, std::uint32_t flags) {
   if (!handle) {
-    throw std::runtime_error("Invalid warp spin projection");
+    throw std::runtime_error("Invalid flower flags projection");
   }
   return Writer{}.u32(handle).u8(protocol::entity_header::xor_mask).varuint(protocol::tags::end)
       .varuint(protocol::entity_field::flower_flags ^ protocol::tags::xor_mask)
-      .varuint(32).varuint(protocol::tags::end).bytes;
+      .varuint(flags).varuint(protocol::tags::end).bytes;
+}
+
+// Sewers t3755203 and Battery t4055074 add bit32 to existing flags260.
+// f636 owns the visible self-rotation; preserve equipment and face state.
+inline std::vector<std::uint8_t> warp_spin_delta(std::uint32_t handle,
+                                                std::uint32_t source_flags = 0) {
+  return flower_flags_delta(handle, (source_flags & ~96u) | 32u);
+}
+
+// The tick after health0 clears bit32 while retaining the departure bit64.
+inline std::vector<std::uint8_t> warp_departed_delta(std::uint32_t handle,
+                                                    std::uint32_t source_flags = 0) {
+  return flower_flags_delta(handle, (source_flags & ~96u) | 64u);
 }
 
 // The native warp commands close/open the circular iris and suppress the death
@@ -60,10 +72,11 @@ inline std::vector<std::uint8_t> lightning_arc_command(float x1, float y1, float
       .f32(x1).f32(y1).f32(x2).f32(y2).bytes;
 }
 
-// Recording seq18300/18303: only after the visible spin does the old projection
-// become flags64, health0, renderer flags1, layer6. This retires a source-map
-// image; the destination's authoritative life and health are unaffected.
-inline std::vector<std::uint8_t> warp_departure_delta(std::uint32_t handle) {
+// Sewers t3755237 and Battery t4055110 retain bit32 for the first health0
+// projection (flags260|96), before the following tick clears it. This retires
+// a source-map image; the destination's life and health are unaffected.
+inline std::vector<std::uint8_t> warp_departure_delta(std::uint32_t handle,
+                                                     std::uint32_t source_flags = 0) {
   if (!handle) {
     throw std::runtime_error("Invalid warp departure projection");
   }
@@ -75,7 +88,7 @@ inline std::vector<std::uint8_t> warp_departure_delta(std::uint32_t handle) {
       .u8(0)
       .varuint((protocol::entity_field::flower_flags - protocol::entity_field::health) ^
                protocol::tags::xor_mask)
-      .varuint(64)
+      .varuint((source_flags & ~96u) | 96u)
       .varuint((protocol::entity_field::render_layer - protocol::entity_field::flower_flags) ^
                protocol::tags::xor_mask)
       .u8(6)
@@ -126,6 +139,16 @@ inline std::vector<std::uint8_t> petal_owner_delta(std::uint32_t handle,
       .u32(owner_handle).varuint(protocol::tags::end).bytes;
 }
 
+// Current f1434 field44 links an entity's local transform to a carrier. Sewers
+// uses the same component for Silverfish's Garbage and attached mob shots.
+inline std::vector<std::uint8_t> entity_attachment_delta(std::uint32_t handle,
+                                                         std::uint32_t source_handle) {
+  if (!handle || handle == source_handle) throw std::runtime_error("Invalid entity attachment");
+  return Writer{}.u32(handle).u8(protocol::entity_header::xor_mask).varuint(protocol::tags::end)
+      .varuint(protocol::entity_field::attached_source ^ protocol::tags::xor_mask)
+      .u32(source_handle).varuint(protocol::tags::end).bytes;
+}
+
 // f1434 stores health/shield as normalized bytes. The original death/Continue
 // UI tests health == 0.
 // The client consumes normalized health/shield bytes, not absolute values.
@@ -158,17 +181,21 @@ inline std::vector<std::uint8_t> health_delta(std::uint32_t handle, double healt
 }
 
 // The death UI reads death_source from view state. Variant 1 is a mob descriptor;
-// an empty variant 0 string uses the localized fallback.
+// an empty variant 0 string uses the localized fallback. Sewers seq64911 uses
+// variant 2 / value 0 for Poison, consumed by the original f1963 enum parser.
 inline std::vector<std::uint8_t> death_source_delta(std::uint32_t view_handle,
                                                    std::uint32_t mob = 0,
-                                                   std::uint8_t rarity = 0) {
+                                                   std::uint8_t rarity = 0,
+                                                   bool poison = false) {
   if (!view_handle || mob > 84 || rarity >= 10) {
     throw std::runtime_error("Invalid death source projection");
   }
   auto writer = Writer{}.u32(view_handle).u8(protocol::entity_header::xor_mask)
       .varuint(protocol::tags::end)
       .varuint(protocol::entity_field::death_source ^ protocol::tags::xor_mask);
-  if (mob) {
+  if (poison) {
+    writer.varuint(2).varuint(0);
+  } else if (mob) {
     writer.varuint(1).varuint(mob).u8(rarity);
   } else {
     writer.varuint(0).cstring("");
@@ -214,8 +241,9 @@ inline std::vector<std::uint8_t> segment_leader_delta(std::uint32_t handle,
       .u32(leader_handle).varuint(protocol::tags::end).bytes;
 }
 
-// effect_flags is u16le. Its bit8 selects the original underground dot; bit1
-// selects the poison tint, independently of ordinary flower face flags.
+// effect_flags is u16le. Masks 8/1 select underground/poison; mask32 is the
+// native yellow Second Chance health bar (current f1238 -> f1456). Health
+// field13 is stable throughout the recorded live flower and is not this state.
 inline std::vector<std::uint8_t> entity_effect_flags_delta(std::uint32_t handle,
                                                          std::uint16_t flags) {
   if (!handle || flags > 1023) throw std::runtime_error("Invalid entity effect flags");
@@ -224,6 +252,53 @@ inline std::vector<std::uint8_t> entity_effect_flags_delta(std::uint32_t handle,
       .varuint(protocol::entity_field::effect_flags ^ protocol::tags::xor_mask);
   projection_u16(writer, flags);
   return writer.varuint(protocol::tags::end).bytes;
+}
+
+struct TalentStatusLabel {
+  std::uint8_t talent{};
+  std::uint8_t progress{};
+  bool operator==(const TalentStatusLabel&) const = default;
+};
+
+// f1967 unpacks the top bit as the background style and doubles the lower
+// seven bits into an 8-bit progress value (127 becomes 255). Sewers field54
+// uses talent68 while Second Chance is active, then talent84 during cooldown.
+inline std::optional<TalentStatusLabel> second_chance_status_label(
+    double active_remaining, double active_duration,
+    double cooldown_remaining, double cooldown_duration) {
+  if (!std::isfinite(active_remaining) || !std::isfinite(active_duration) ||
+      !std::isfinite(cooldown_remaining) || !std::isfinite(cooldown_duration) ||
+      active_remaining < 0 || active_duration < 0 || cooldown_remaining < 0 ||
+      cooldown_duration < 0 || (active_remaining > 0 && active_duration == 0) ||
+      (cooldown_remaining > 0 && cooldown_duration == 0)) {
+    throw std::runtime_error("Invalid Second Chance status");
+  }
+  const bool active = active_remaining > 0;
+  if (!active && cooldown_remaining == 0) return std::nullopt;
+  const double progress = active ? active_remaining / active_duration
+                                 : cooldown_remaining / cooldown_duration;
+  const auto fraction = static_cast<std::uint8_t>(
+      std::floor(std::clamp(progress, 0.0, 1.0) * 255.0) / 2);
+  return TalentStatusLabel{static_cast<std::uint8_t>(active ? 68 : 84),
+      static_cast<std::uint8_t>(fraction | (active ? 0 : 128))};
+}
+
+// Native field54 is a sparse array of 16 optional status labels. Removing one
+// entry leaves the other native statuses intact. Variant2 selects a talent icon;
+// its final zigzag integer is zero for the recorded Second Chance labels.
+inline std::vector<std::uint8_t> talent_status_delta(
+    std::uint32_t handle, std::uint8_t index, std::optional<TalentStatusLabel> label) {
+  if (!handle || index == 0 || index > 16) {
+    throw std::runtime_error("Invalid native talent status label");
+  }
+  auto writer = Writer{}.u32(handle).u8(protocol::entity_header::xor_mask)
+      .varuint(protocol::tags::end)
+      .varuint(protocol::entity_field::status_labels ^ protocol::tags::xor_mask)
+      .varuint(index ^ protocol::tags::xor_mask).u8(label ? 1 : 0);
+  if (label) {
+    writer.varuint(2).varuint(label->talent).u8(label->progress).varuint(0);
+  }
+  return writer.varuint(protocol::tags::end).varuint(protocol::tags::end).bytes;
 }
 
 // Jungle/Ocean-2 recordings truncate normalized hit damage and allow amount0.
@@ -244,10 +319,12 @@ inline std::vector<std::uint8_t> hit_flash_command(std::uint32_t handle,
 // client resolves the handle's transform when creating its floating text and
 // merges repeated text of the same kind within 200 ms. Kind 0 is damage;
 // kind 1 is purple poison RGB (206, 118, 219), kind 2 is cyan, and
-// kind 3 is pink healing RGB (255, 148, 201) in the original f1969 dispatch.
+// kind 3 is pink healing RGB (255, 148, 201). Sewers confirms kind4=Miss on
+// Fly and kind5=Evade on flowers; both carry amount0 and use native labels.
 inline std::vector<std::uint8_t> combat_number_command(std::uint32_t handle,
                                                        double amount, std::uint8_t kind) {
-  if (!handle || kind > 3 || !std::isfinite(amount) || amount <= 0 ||
+  if (!handle || kind > 5 || !std::isfinite(amount) || amount < 0 ||
+      (kind < 4 && amount == 0) ||
       amount > std::numeric_limits<float>::max()) {
     throw std::runtime_error("Invalid combat number projection");
   }

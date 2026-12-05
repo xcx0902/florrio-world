@@ -79,6 +79,7 @@ inline constexpr std::uint32_t petal_flags = 10U;
 inline constexpr std::uint32_t health = 11U;
 inline constexpr std::uint32_t shield = 12U;
 inline constexpr std::uint32_t health_flags = 13U;
+inline constexpr std::uint32_t status_labels = 54U;
 inline constexpr std::uint32_t render_flags = 28U;
 inline constexpr std::uint32_t render_layer = 27U;
 inline constexpr std::uint32_t projectile_flags = 33U;

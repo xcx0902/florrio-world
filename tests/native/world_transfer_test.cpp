@@ -41,6 +41,14 @@ struct Fixture {
 
   Fixture() { router.load_maps(root / "data/maps/index.json"); }
 
+  void advance(double seconds) {
+    while (seconds > 1e-9) {
+      const double dt = std::min(0.05, seconds);
+      router.step(dt);
+      seconds -= dt;
+    }
+  }
+
   world::WorldInstance& join(const std::string& map) {
     check(router.restore_map(account, map), "cannot restore enabled map " + map);
     auto& instance = *router.world_for(account);
@@ -149,6 +157,7 @@ void developer_fixtures_stay_clear_of_live_return_warps() {
     // The same life must still enter the real return portal normally.
     source.bodies().find(before.body)->position = returning->position;
     fixture.router.step(0.0001);
+    fixture.advance(1.0);
     auto* target = fixture.router.world_for(fixture.account);
     check(target->map().map_id() == "garden" &&
               target->players().find_account(fixture.account)->life != before.life &&
@@ -303,12 +312,20 @@ void every_static_source_warp_triggers_and_arrival_is_debounced() {
     const auto source_name = edge.at("sourceMap").as_string();
     const auto target_name = edge.at("targetMap").as_string();
     auto& source = fixture.join(source_name);
+    // This enumerates map edges. Natural mobs can now push a stationary
+    // flower out of an entrance during its cancelable one-second charge.
+    source.enqueue_fixture("empty");
+    fixture.router.step(0.0001);
     const auto before = *source.players().find_account(fixture.account);
     const auto label = source_name + "/" + edge.at("sourceName").as_string();
     check(fixture.router.position_at_warp(
               fixture.account, static_cast<std::uint32_t>(edge.at("sourceId").as_integer())),
           label + ": warp trigger has no safe source point");
     fixture.router.step(0.0001);
+    check(fixture.router.world_for(fixture.account) == &source &&
+              source.view(before.body)->appearance_flags & 32u,
+          label + ": entering the portal must first charge in the source world");
+    fixture.advance(1.0);
     auto* target = fixture.router.world_for(fixture.account);
     if (target->map().map_id() != target_name) {
       const auto* current = source.players().find_account(fixture.account);
@@ -348,6 +365,134 @@ void every_static_source_warp_triggers_and_arrival_is_debounced() {
     ++count;
   }
   check(count == 21, "not every enabled static warp was triggered");
+}
+
+core::Vec2 outside_portal(const world::WorldInstance& instance, const world::MapWarp& warp) {
+  for (const core::Vec2 delta : {core::Vec2{512, 0}, {0, -512}, {-512, 0}, {0, 512}}) {
+    const auto point = instance.map().resolve_move(warp.position, delta, 25);
+    if (!instance.map().blocked(point, 25) && !warp.contains(point)) return point;
+  }
+  throw std::runtime_error("Portal has no reachable exterior for cancellation test");
+}
+
+const world::MapWarp& portal_to(const world::WorldInstance& instance, const std::string& map) {
+  const auto found = std::find_if(instance.map().warps().begin(), instance.map().warps().end(),
+      [&](const auto& warp) { return warp.kind == "warp" && warp.map == map; });
+  check(found != instance.map().warps().end(), "Missing test portal to " + map);
+  return *found;
+}
+
+bool portal_charging(const world::WorldInstance& instance, core::EntityId body) {
+  const auto view = instance.view(body);
+  return view && (view->appearance_flags & 32u) != 0;
+}
+
+void portal_charge_keeps_movement_and_cancels_on_exit() {
+  Fixture fixture;
+  auto& source = fixture.join("garden");
+  source.enqueue_fixture("empty");
+  fixture.router.step(0.0001);  // Outside the entrance, so this life is armed.
+  const auto before = *source.players().find_account(fixture.account);
+  const auto& entrance = portal_to(source, "sewers");
+  const auto outside = outside_portal(source, entrance);
+  source.bodies().find(before.body)->position = entrance.position;
+  source.profile(before.body)->status.invulnerable_until = source.elapsed() + 60;
+  fixture.router.step(0.0001);
+  fixture.advance(0.4);
+  check(fixture.router.world_for(fixture.account) == &source &&
+            portal_charging(source, before.body) && fixture.active_bodies() == 1,
+        "Entrance charge must retain source authority, life and native spin");
+  sim::PlayerInput movement{1, 0, std::atan2(outside.y - entrance.position.y,
+                                          outside.x - entrance.position.x), 100};
+  check(source.enqueue_input(fixture.connection, before.life, movement),
+        "Source charge refused a current movement input");
+  fixture.router.step(0.05);
+  const auto moved_position = source.bodies().find(before.body)->position;
+  check((moved_position - entrance.position).length() > 0.001 &&
+            entrance.contains(moved_position) && portal_charging(source, before.body),
+        "Player movement froze while charging inside the entrance");
+  movement.sequence = 2;
+  movement.distance = 0;
+  source.enqueue_input(fixture.connection, before.life, movement);
+  source.bodies().find(before.body)->position = outside;
+  fixture.router.step(0.05);
+  check(!portal_charging(source, before.body), "Leaving entrance did not clear native spin");
+  fixture.advance(0.8);
+  check(fixture.router.world_for(fixture.account) == &source &&
+            fixture.router.operations().empty(),
+        "Canceled entrance timer transferred the player after leaving");
+  source.bodies().find(before.body)->position = entrance.position;
+  fixture.router.step(0.0001);
+  fixture.advance(0.95);
+  check(fixture.router.world_for(fixture.account) == &source &&
+            source.players().find_account(fixture.account)->life == before.life &&
+            portal_charging(source, before.body),
+        "Reentering reused elapsed time from a canceled charge");
+  fixture.advance(0.05);
+  auto* target = fixture.router.world_for(fixture.account);
+  check(target->map().map_id() == "sewers" && fixture.active_bodies() == 1 &&
+            fixture.router.operations().begin()->second.source_spin_completed,
+        "A full one-second entrance did not commit exactly one charged transfer");
+
+  fixture.router.confirm_projection(fixture.account, *target);
+  const auto arrival = *target->players().find_account(fixture.account);
+  target->profile(arrival.body)->status.invulnerable_until = target->elapsed() + 60;
+  fixture.advance(1.2);
+  check(fixture.router.world_for(fixture.account) == target &&
+            !portal_charging(*target, arrival.body),
+        "Arrival retriggered the destination return entrance without leaving it");
+  const auto& returning = portal_to(*target, "garden");
+  target->bodies().find(arrival.body)->position = outside_portal(*target, returning);
+  fixture.router.step(0.0001);
+  target->bodies().find(arrival.body)->position = returning.position;
+  fixture.router.step(0.0001);
+  fixture.advance(1.0);
+  check(fixture.router.world_for(fixture.account) == &source && fixture.active_bodies() == 1,
+        "An old map's departed record canceled the active return entrance timer");
+}
+
+void portal_charge_cancels_on_controller_loss_and_new_life() {
+  Fixture fixture;
+  auto& source = fixture.join("garden");
+  source.enqueue_fixture("empty");
+  fixture.router.step(0.0001);
+  const auto before = *source.players().find_account(fixture.account);
+  const auto& entrance = portal_to(source, "sewers");
+  source.bodies().find(before.body)->position = entrance.position;
+  fixture.router.step(0.0001);
+  fixture.advance(0.75);
+  source.enqueue_leave(fixture.connection, sim::LeaveKind::disconnected);
+  fixture.router.step(0.05);
+  check(!portal_charging(source, before.body) && fixture.router.operations().empty(),
+        "Losing the controller did not cancel the source charge");
+  const core::ConnectionId replacement(24);
+  source.enqueue_join(fixture.account, replacement);
+  fixture.router.step(0.05);
+  fixture.advance(0.95);
+  check(fixture.router.world_for(fixture.account) == &source &&
+            source.players().find_account(fixture.account)->life == before.life &&
+            portal_charging(source, before.body),
+        "Reconnect reused the disconnected entrance timer or replaced its life");
+  source.enqueue_kill(before.life);
+  fixture.router.step(0.0001);
+  check(source.players().find_account(fixture.account)->phase == sim::PlayerPhase::dead &&
+            !portal_charging(source, before.body) && fixture.router.operations().empty(),
+        "Dying during entrance charge committed a transfer or retained its spin");
+  source.enqueue_respawn(replacement, before.life);
+  fixture.router.step(0.05);
+  const auto after = *source.players().find_account(fixture.account);
+  check(after.life != before.life && after.phase == sim::PlayerPhase::alive,
+        "Entrance life reset test did not respawn");
+  source.bodies().find(after.body)->position = entrance.position;
+  fixture.router.step(0.0001);
+  fixture.advance(0.95);
+  check(fixture.router.world_for(fixture.account) == &source &&
+            portal_charging(source, after.body),
+        "New life inherited the dead life's nearly complete entrance charge");
+  fixture.advance(0.05);
+  check(fixture.router.world_for(fixture.account)->map().map_id() == "sewers" &&
+            fixture.active_bodies() == 1,
+        "New life could not complete its own one-second entrance charge");
 }
 
 void failure_and_reconnect_keep_one_authoritative_source() {
@@ -447,6 +592,8 @@ int main() {
     all_enabled_spatial_indices_match_exhaustive_geometry();
     every_static_edge_commits_once_and_changes_life();
     every_static_source_warp_triggers_and_arrival_is_debounced();
+    portal_charge_keeps_movement_and_cancels_on_exit();
+    portal_charge_cancels_on_controller_loss_and_new_life();
     failure_and_reconnect_keep_one_authoritative_source();
     refused_attachment_restores_the_source();
     std::cout

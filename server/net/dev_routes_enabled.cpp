@@ -122,7 +122,8 @@ DevReply handle_dev_request(const DevRequest& request, const DevAccess& access) 
                    name == "recorded-native" || name == "recorded-dandelion" ||
                    name == "recorded-ocean-jungle" ||
                    name == "recorded-dandelion-death" || name == "recorded-poison-contact" ||
-                   name == "recorded-worm" || name == "disabled-petals") {
+                   name == "recorded-worm" || name == "disabled-petals" ||
+                   name == "recorded-sewers-battery") {
           world->enqueue_fixture(std::string(name));
         } else {
           ok = false;

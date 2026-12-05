@@ -1,0 +1,966 @@
+{
+  "schema": "world.sewers-battery-audit/1",
+  "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "recording": "data/local/recording/Sewers-Battery",
+  "eventsSha256": "01a6c5f760b4b1a6fe07fbee7c6587971eab30d166fe5d5816914452c620b2ad",
+  "tickRange": [
+    3954140,
+    3962105
+  ],
+  "connections": [
+    "page:68090.58",
+    "page:68090.59",
+    "page:68090.61",
+    "page:68090.62",
+    "page:68090.63"
+  ],
+  "worldSnapshots": 8055,
+  "historyCounts": {
+    "fullRecords": 1429,
+    "sparseRecords": 78548
+  },
+  "extractionDiagnostics": {
+    "unknownCommandStops": 253,
+    "commandErrors": 0,
+    "unsupportedOrInvalidBoundaryStopped": 529,
+    "unknown sparse field 91": 6,
+    "targetedSlotRecords": 2675
+  },
+  "rawArcCommands": 301,
+  "distinctGeometricArcs": 217,
+  "owner": 50503564,
+  "ownerSlots": [
+    47892088,
+    50835393,
+    51522735,
+    52732273
+  ],
+  "chargeHealthSequence": [
+    {
+      "sequence": 10617,
+      "connection": "page:68090.61",
+      "relativeMs": 352302,
+      "epoch": 1,
+      "tick": 3954591,
+      "offset": 112,
+      "handle": 50835393,
+      "fields": {
+        "3": 65535,
+        "4": 255,
+        "6": {
+          "1": 46253854
+        }
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 131,
+      "recordHex": "c1af07034c02ffff0300ff03001ec7c1020101"
+    },
+    {
+      "sequence": 10577,
+      "connection": "page:68090.58",
+      "relativeMs": 352164,
+      "epoch": 1,
+      "tick": 3954592,
+      "offset": 112,
+      "handle": 50835393,
+      "fields": {
+        "3": 65535,
+        "4": 255,
+        "6": {
+          "1": 46253854
+        }
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 131,
+      "recordHex": "c1af07034c02ffff0300ff03001ec7c1020101"
+    },
+    {
+      "sequence": 10628,
+      "connection": "page:68090.59",
+      "relativeMs": 352320,
+      "epoch": 1,
+      "tick": 3954593,
+      "offset": 112,
+      "handle": 50835393,
+      "fields": {
+        "4": 255
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 120,
+      "recordHex": "c1af07034c05ff01"
+    },
+    {
+      "sequence": 15205,
+      "connection": "page:68090.59",
+      "relativeMs": 381206,
+      "epoch": 1,
+      "tick": 3955650,
+      "offset": 312,
+      "handle": 50835393,
+      "fields": {
+        "4": 170
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 320,
+      "recordHex": "c1af07034c05aa01"
+    },
+    {
+      "sequence": 15164,
+      "connection": "page:68090.61",
+      "relativeMs": 381168,
+      "epoch": 1,
+      "tick": 3955651,
+      "offset": 312,
+      "handle": 50835393,
+      "fields": {
+        "4": 170
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 320,
+      "recordHex": "c1af07034c05aa01"
+    },
+    {
+      "sequence": 15184,
+      "connection": "page:68090.62",
+      "relativeMs": 381183,
+      "epoch": 1,
+      "tick": 3955652,
+      "offset": 307,
+      "handle": 50835393,
+      "fields": {
+        "4": 170
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 315,
+      "recordHex": "c1af07034c05aa01"
+    },
+    {
+      "sequence": 15282,
+      "connection": "page:68090.58",
+      "relativeMs": 381739,
+      "epoch": 1,
+      "tick": 3955653,
+      "offset": 254,
+      "handle": 50835393,
+      "fields": {
+        "4": 170
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 262,
+      "recordHex": "c1af07034c05aa01"
+    },
+    {
+      "sequence": 15895,
+      "connection": "page:68090.59",
+      "relativeMs": 385854,
+      "epoch": 1,
+      "tick": 3955806,
+      "offset": 779,
+      "handle": 50835393,
+      "fields": {
+        "4": 85
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 787,
+      "recordHex": "c1af07034c055501"
+    },
+    {
+      "sequence": 16023,
+      "connection": "page:68090.61",
+      "relativeMs": 386582,
+      "epoch": 1,
+      "tick": 3955807,
+      "offset": 779,
+      "handle": 50835393,
+      "fields": {
+        "4": 85
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 787,
+      "recordHex": "c1af07034c055501"
+    },
+    {
+      "sequence": 15960,
+      "connection": "page:68090.62",
+      "relativeMs": 386228,
+      "epoch": 1,
+      "tick": 3955808,
+      "offset": 772,
+      "handle": 50835393,
+      "fields": {
+        "4": 85
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 780,
+      "recordHex": "c1af07034c055501"
+    },
+    {
+      "sequence": 15898,
+      "connection": "page:68090.58",
+      "relativeMs": 385854,
+      "epoch": 1,
+      "tick": 3955809,
+      "offset": 430,
+      "handle": 50835393,
+      "fields": {
+        "4": 85
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 438,
+      "recordHex": "c1af07034c055501"
+    },
+    {
+      "sequence": 16490,
+      "connection": "page:68090.62",
+      "relativeMs": 389525,
+      "epoch": 1,
+      "tick": 3955912,
+      "offset": 377,
+      "handle": 50835393,
+      "fields": {
+        "3": 2303,
+        "4": 0,
+        "6": {
+          "1": 0
+        }
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 395,
+      "recordHex": "c1af07034c02ff1100000300000000000101"
+    },
+    {
+      "sequence": 16426,
+      "connection": "page:68090.58",
+      "relativeMs": 389001,
+      "epoch": 1,
+      "tick": 3955913,
+      "offset": 375,
+      "handle": 50835393,
+      "fields": {
+        "3": 4177,
+        "4": 0,
+        "6": {
+          "1": 0
+        }
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 393,
+      "recordHex": "c1af07034c02d12000000300000000000101"
+    },
+    {
+      "sequence": 16464,
+      "connection": "page:68090.59",
+      "relativeMs": 389267,
+      "epoch": 1,
+      "tick": 3955914,
+      "offset": 375,
+      "handle": 50835393,
+      "fields": {
+        "3": 6094,
+        "4": 0,
+        "6": {
+          "1": 0
+        }
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 393,
+      "recordHex": "c1af07034c02ce2f00000300000000000101"
+    },
+    {
+      "sequence": 16433,
+      "connection": "page:68090.61",
+      "relativeMs": 389095,
+      "epoch": 1,
+      "tick": 3955915,
+      "offset": 287,
+      "handle": 50835393,
+      "fields": {
+        "3": 7971,
+        "4": 0,
+        "6": {
+          "1": 0
+        }
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 305,
+      "recordHex": "c1af07034c02a33e00000300000000000101"
+    },
+    {
+      "sequence": 16603,
+      "connection": "page:68090.62",
+      "relativeMs": 390049,
+      "epoch": 1,
+      "tick": 3955948,
+      "offset": 369,
+      "handle": 50835393,
+      "fields": {
+        "3": 65535,
+        "6": {
+          "1": 49392638
+        }
+      },
+      "header": 76,
+      "flags": 8,
+      "endOffset": 386,
+      "recordHex": "c1af07034c02ffff030200feabf1020101"
+    }
+  ],
+  "firstDischarge": {
+    "tick": 3955649,
+    "arcs": [
+      {
+        "sequence": 15239,
+        "connection": "page:68090.58",
+        "relativeMs": 381399,
+        "epoch": 1,
+        "tick": 3955649,
+        "offset": 848,
+        "command": 75,
+        "commandSequence": 1,
+        "source": [
+          10787.9638671875,
+          37523.21875
+        ],
+        "target": [
+          10596.6240234375,
+          37552.08984375
+        ],
+        "endOffset": 865
+      },
+      {
+        "sequence": 15239,
+        "connection": "page:68090.58",
+        "relativeMs": 381399,
+        "epoch": 1,
+        "tick": 3955649,
+        "offset": 866,
+        "command": 75,
+        "commandSequence": 1,
+        "source": [
+          10596.6240234375,
+          37552.08984375
+        ],
+        "target": [
+          10620.69140625,
+          37549.31640625
+        ],
+        "endOffset": 883
+      },
+      {
+        "sequence": 15239,
+        "connection": "page:68090.58",
+        "relativeMs": 381399,
+        "epoch": 1,
+        "tick": 3955649,
+        "offset": 884,
+        "command": 75,
+        "commandSequence": 1,
+        "source": [
+          10620.69140625,
+          37549.31640625
+        ],
+        "target": [
+          10588.18359375,
+          37495.90234375
+        ],
+        "endOffset": 901
+      },
+      {
+        "sequence": 15239,
+        "connection": "page:68090.58",
+        "relativeMs": 381399,
+        "epoch": 1,
+        "tick": 3955649,
+        "offset": 902,
+        "command": 75,
+        "commandSequence": 1,
+        "source": [
+          10588.18359375,
+          37495.90234375
+        ],
+        "target": [
+          10707.021484375,
+          37342.1015625
+        ],
+        "endOffset": 919
+      }
+    ],
+    "slots": [
+      {
+        "sequence": 15205,
+        "connection": "page:68090.59",
+        "relativeMs": 381206,
+        "epoch": 1,
+        "tick": 3955650,
+        "offset": 312,
+        "handle": 50835393,
+        "fields": {
+          "4": 170
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 320,
+        "recordHex": "c1af07034c05aa01"
+      },
+      {
+        "sequence": 15164,
+        "connection": "page:68090.61",
+        "relativeMs": 381168,
+        "epoch": 1,
+        "tick": 3955651,
+        "offset": 312,
+        "handle": 50835393,
+        "fields": {
+          "4": 170
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 320,
+        "recordHex": "c1af07034c05aa01"
+      },
+      {
+        "sequence": 15184,
+        "connection": "page:68090.62",
+        "relativeMs": 381183,
+        "epoch": 1,
+        "tick": 3955652,
+        "offset": 307,
+        "handle": 50835393,
+        "fields": {
+          "4": 170
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 315,
+        "recordHex": "c1af07034c05aa01"
+      },
+      {
+        "sequence": 15282,
+        "connection": "page:68090.58",
+        "relativeMs": 381739,
+        "epoch": 1,
+        "tick": 3955653,
+        "offset": 254,
+        "handle": 50835393,
+        "fields": {
+          "4": 170
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 262,
+        "recordHex": "c1af07034c05aa01"
+      }
+    ]
+  },
+  "geometry": {
+    "initialHit": {
+      "arc": {
+        "sequence": 20106,
+        "connection": "page:68090.59",
+        "relativeMs": 411544,
+        "epoch": 1,
+        "tick": 3956706,
+        "offset": 841,
+        "command": 75,
+        "commandSequence": 1,
+        "source": [
+          4747.41845703125,
+          35422.14453125
+        ],
+        "target": [
+          4527.65185546875,
+          34803.83984375
+        ],
+        "endOffset": 858
+      },
+      "chain": false,
+      "centerDistance": 656.1996995936552,
+      "surfaceDistance": 596.1996995936552,
+      "target": {
+        "handle": 55051285,
+        "descriptor": {
+          "type": 81,
+          "rarity": 2,
+          "flags": 0
+        },
+        "position": [
+          4527.65185546875,
+          34803.83984375
+        ],
+        "radius": 60.0,
+        "health": 0,
+        "state": {
+          "tick": 3956706,
+          "sequence": 20106,
+          "connection": "page:68090.59",
+          "relativeMs": 411544,
+          "offset": 98,
+          "endOffset": 108
+        }
+      }
+    },
+    "initialStop": {
+      "kind": "initial",
+      "arc": {
+        "sequence": 24291,
+        "connection": "page:68090.59",
+        "relativeMs": 438281,
+        "epoch": 1,
+        "tick": 3957606,
+        "offset": 1423,
+        "command": 75,
+        "commandSequence": 1,
+        "source": [
+          7292.36572265625,
+          33040.24609375
+        ],
+        "target": [
+          7258.5693359375,
+          32967.3359375
+        ],
+        "endOffset": 1440
+      },
+      "liveSlots": [
+        52732273,
+        50835393,
+        47892088,
+        51522735
+      ],
+      "slotsWithoutChargeUpdate": [
+        52732273,
+        51522735
+      ],
+      "distinctRootArcs": 2,
+      "nearest": {
+        "handle": 33509830,
+        "descriptor": {
+          "type": 42,
+          "rarity": 3,
+          "flags": 0
+        },
+        "position": [
+          7682.52001953125,
+          32548.873046875
+        ],
+        "radius": 26.600000381469727,
+        "health": 255,
+        "state": {
+          "tick": 3957606,
+          "sequence": 24291,
+          "connection": "page:68090.59",
+          "relativeMs": 438281,
+          "offset": 1062,
+          "endOffset": 1081
+        }
+      },
+      "surfaceDistance": 600.8295546804883,
+      "slotUpdates": [
+        {
+          "sequence": 24369,
+          "connection": "page:68090.61",
+          "relativeMs": 438808,
+          "epoch": 1,
+          "tick": 3957607,
+          "offset": 733,
+          "handle": 50835393,
+          "fields": {
+            "4": 170
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 741,
+          "recordHex": "c1af07034c05aa01"
+        },
+        {
+          "sequence": 24369,
+          "connection": "page:68090.61",
+          "relativeMs": 438808,
+          "epoch": 1,
+          "tick": 3957607,
+          "offset": 923,
+          "handle": 47892088,
+          "fields": {
+            "3": 2961,
+            "4": 0,
+            "6": {
+              "1": 0
+            }
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 941,
+          "recordHex": "78c6da024c02911700000300000000000101"
+        },
+        {
+          "sequence": 24303,
+          "connection": "page:68090.62",
+          "relativeMs": 438282,
+          "epoch": 1,
+          "tick": 3957608,
+          "offset": 733,
+          "handle": 50835393,
+          "fields": {
+            "4": 170
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 741,
+          "recordHex": "c1af07034c05aa01"
+        },
+        {
+          "sequence": 24303,
+          "connection": "page:68090.62",
+          "relativeMs": 438282,
+          "epoch": 1,
+          "tick": 3957608,
+          "offset": 923,
+          "handle": 47892088,
+          "fields": {
+            "3": 4684,
+            "4": 0,
+            "6": {
+              "1": 0
+            }
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 941,
+          "recordHex": "78c6da024c02cc2400000300000000000101"
+        },
+        {
+          "sequence": 24265,
+          "connection": "page:68090.58",
+          "relativeMs": 438150,
+          "epoch": 1,
+          "tick": 3957609,
+          "offset": 733,
+          "handle": 50835393,
+          "fields": {
+            "4": 170
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 741,
+          "recordHex": "c1af07034c05aa01"
+        },
+        {
+          "sequence": 24265,
+          "connection": "page:68090.58",
+          "relativeMs": 438150,
+          "epoch": 1,
+          "tick": 3957609,
+          "offset": 923,
+          "handle": 47892088,
+          "fields": {
+            "3": 6335,
+            "4": 0,
+            "6": {
+              "1": 0
+            }
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 941,
+          "recordHex": "78c6da024c02bf3100000300000000000101"
+        },
+        {
+          "sequence": 24294,
+          "connection": "page:68090.59",
+          "relativeMs": 438281,
+          "epoch": 1,
+          "tick": 3957610,
+          "offset": 596,
+          "handle": 50835393,
+          "fields": {
+            "4": 170
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 604,
+          "recordHex": "c1af07034c05aa01"
+        },
+        {
+          "sequence": 24294,
+          "connection": "page:68090.59",
+          "relativeMs": 438281,
+          "epoch": 1,
+          "tick": 3957610,
+          "offset": 767,
+          "handle": 47892088,
+          "fields": {
+            "3": 8112,
+            "4": 0,
+            "6": {
+              "1": 0
+            }
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 785,
+          "recordHex": "78c6da024c02b03f00000300000000000101"
+        }
+      ]
+    },
+    "chainHit": {
+      "arc": {
+        "sequence": 17006,
+        "connection": "page:68090.59",
+        "relativeMs": 392558,
+        "epoch": 1,
+        "tick": 3956038,
+        "offset": 1536,
+        "command": 75,
+        "commandSequence": 1,
+        "source": [
+          7555.67236328125,
+          36400.72265625
+        ],
+        "target": [
+          7896.1015625,
+          36241.09375
+        ],
+        "endOffset": 1553
+      },
+      "chain": true,
+      "centerDistance": 375.996578962217,
+      "surfaceDistance": 297.996578962217,
+      "target": {
+        "handle": 47072431,
+        "descriptor": {
+          "type": 53,
+          "rarity": 1,
+          "flags": 0
+        },
+        "position": [
+          7896.1015625,
+          36241.09375
+        ],
+        "radius": 18.0,
+        "health": 0,
+        "state": {
+          "tick": 3956038,
+          "sequence": 17006,
+          "connection": "page:68090.59",
+          "relativeMs": 392558,
+          "offset": 853,
+          "endOffset": 876
+        }
+      },
+      "source": {
+        "handle": 54533509,
+        "descriptor": {
+          "type": 81,
+          "rarity": 2,
+          "flags": 0
+        },
+        "position": [
+          7555.67236328125,
+          36400.72265625
+        ],
+        "radius": 60.0,
+        "health": 0,
+        "state": {
+          "tick": 3956038,
+          "sequence": 17006,
+          "connection": "page:68090.59",
+          "relativeMs": 392558,
+          "offset": 357,
+          "endOffset": 385
+        }
+      }
+    },
+    "chainStop": {
+      "kind": "chain",
+      "arc": {
+        "sequence": 23431,
+        "connection": "page:68090.58",
+        "relativeMs": 433095,
+        "epoch": 1,
+        "tick": 3957421,
+        "offset": 2211,
+        "command": 75,
+        "commandSequence": 1,
+        "source": [
+          5787.21044921875,
+          33256.29296875
+        ],
+        "target": [
+          6064.2939453125,
+          32892.89453125
+        ],
+        "endOffset": 2228
+      },
+      "targetsInPath": 1,
+      "source": {
+        "handle": 54035179,
+        "descriptor": {
+          "type": 42,
+          "rarity": 1,
+          "flags": 0
+        },
+        "position": [
+          6064.2939453125,
+          32892.89453125
+        ],
+        "radius": 16.80000114440918,
+        "health": 0,
+        "state": {
+          "tick": 3957421,
+          "sequence": 23431,
+          "connection": "page:68090.58",
+          "relativeMs": 433095,
+          "offset": 63,
+          "endOffset": 86
+        }
+      },
+      "nearest": {
+        "handle": 53448725,
+        "descriptor": {
+          "type": 53,
+          "rarity": 2,
+          "flags": 0
+        },
+        "position": [
+          6416.46875,
+          32960.515625
+        ],
+        "radius": 22.5,
+        "health": 255,
+        "state": {
+          "tick": 3957421,
+          "sequence": 23431,
+          "connection": "page:68090.58",
+          "relativeMs": 433095,
+          "offset": 409,
+          "endOffset": 428
+        }
+      },
+      "surfaceDistance": 319.30800960915036
+    },
+    "edgeSelectionExamples": [
+      {
+        "arc": {
+          "sequence": 23431,
+          "connection": "page:68090.58",
+          "relativeMs": 433095,
+          "epoch": 1,
+          "tick": 3957421,
+          "offset": 2355,
+          "command": 75,
+          "commandSequence": 1,
+          "source": [
+            6566.845703125,
+            33460.875
+          ],
+          "target": [
+            6426.2021484375,
+            33723.3671875
+          ],
+          "endOffset": 2372
+        },
+        "chain": true,
+        "centerDistance": 297.796504300623,
+        "surfaceDistance": 235.9965031562138,
+        "target": {
+          "handle": 10542577,
+          "descriptor": {
+            "type": 52,
+            "rarity": 2,
+            "flags": 0
+          },
+          "position": [
+            6426.2021484375,
+            33723.3671875
+          ],
+          "radius": 45.0,
+          "health": 0,
+          "state": {
+            "tick": 3957421,
+            "sequence": 23431,
+            "connection": "page:68090.58",
+            "relativeMs": 433095,
+            "offset": 1602,
+            "endOffset": 1622
+          }
+        },
+        "source": {
+          "handle": 50669965,
+          "descriptor": {
+            "type": 42,
+            "rarity": 1,
+            "flags": 0
+          },
+          "position": [
+            6566.845703125,
+            33460.875
+          ],
+          "radius": 16.80000114440918,
+          "health": 0,
+          "state": {
+            "tick": 3957421,
+            "sequence": 23431,
+            "connection": "page:68090.58",
+            "relativeMs": 433095,
+            "offset": 725,
+            "endOffset": 748
+          }
+        },
+        "alternative": {
+          "handle": 52175125,
+          "descriptor": {
+            "type": 53,
+            "rarity": 2,
+            "flags": 0
+          },
+          "position": [
+            6702.01806640625,
+            33712.6328125
+          ],
+          "radius": 22.5,
+          "health": 255,
+          "state": {
+            "tick": 3957421,
+            "sequence": 23431,
+            "connection": "page:68090.58",
+            "relativeMs": 433095,
+            "offset": 539,
+            "endOffset": 558
+          }
+        },
+        "alternativeCenterDistance": 285.75087742616535,
+        "alternativeSurfaceDistance": 246.45087628175617
+      }
+    ]
+  },
+  "fittedParameters": {
+    "initialCenterToTargetEdge": 600,
+    "chainEdgeToEdge": 300,
+    "charges": 3,
+    "chargesPerSuccessfulDischarge": 1
+  },
+  "limitations": [
+    "600/300 are fitted constants bracketed by observed hits/stops, not recovered server source.",
+    "Only the named connections belong to the protagonist shard; ticks are not globally unique.",
+    "Mob positions use latest known state; moving alternatives must have a state within two ticks.",
+    "Candidates must exist before the discharge and survive it; all same-tick arc targets are excluded.",
+    "Initial stop evidence additionally requires inspecting the included slot updates.",
+    "Distinct arcs cannot count charges when simultaneous discharges have identical endpoints.",
+    "Unsupported entity layouts and unknown command lengths remain outside decoder coverage.",
+    "Shock duration and the precise triggering order of simultaneous body contacts remain unresolved."
+  ]
+}

@@ -184,6 +184,13 @@ if(BUILD_TESTING)
   )
   add_test(NAME world_ocean_jungle_behavior COMMAND world_ocean_jungle_behavior_test)
 
+  add_executable(world_sewers_behavior_test tests/native/sewers_behavior_test.cpp)
+  target_link_libraries(world_sewers_behavior_test PRIVATE world_core)
+  target_compile_definitions(
+    world_sewers_behavior_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  add_test(NAME world_sewers_behavior COMMAND world_sewers_behavior_test)
+
   foreach(world_case IN ITEMS continuity transfer route_session spatial_constraints)
     add_executable(world_${world_case}_test tests/native/world_${world_case}_test.cpp)
     target_link_libraries(world_${world_case}_test PRIVATE world_server)

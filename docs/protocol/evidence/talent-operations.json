@@ -328,7 +328,36 @@
       },
       {
         "function": 6157,
-        "behavior": "Health component flags+14 bit0 selects yellow health colors255,231,99 and211,189,70 for Second Chance."
+        "behavior": "Yellow-color constants255,231,99 and211,189,70 were observed in this old-build branch. The previous attribution to flower Second Chance health flags+14 bit0 was incorrect; these constants alone do not establish the current flower activation field.",
+        "correction": {
+          "build": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+          "wat": "reference/2026-12-04/evidence/client-update/new.wat.gz",
+          "evidence": "docs/protocol/evidence/sewers-native-display.json",
+          "report": "docs/protocol/sewers-native-display.md",
+          "field": 50,
+          "mask": 32,
+          "consumerChain": [
+            {
+              "function": 1434,
+              "functionLocalLines": [38790, 38881],
+              "behavior": "Sparse field50 calls f902 and writes the u16le effect flags to entity+92 component+12."
+            },
+            {
+              "function": 1238,
+              "functionLocalLines": [53, 60],
+              "moduleLines": [362952, 362959],
+              "behavior": "Copies the effect-component u16 to health draw-state+25."
+            },
+            {
+              "function": 1456,
+              "functionLocalLines": [1043, 1092],
+              "moduleLines": [523709, 523758],
+              "behavior": "Reads draw-state+25 mask32 and smooths it into render-state+16; module524351 onward blends health-bar RGB117,221,52 to245,255,101."
+            }
+          ],
+          "recordingObservation": "In Sewers, flower51941168 field13 remains3 throughout the first activation window, while effect50 changes32 to0; the final activation changes37 to5, preserving other effect bits. Field13 bit0 is not the Second Chance activation signal.",
+          "healthQuantization": "Sparse health11=1 is a normalized health byte, not evidence of exactly1HP."
+        }
       },
       {
         "function": 1412,

@@ -1,0 +1,1241 @@
+{
+  "schema": "world.sewers-physics-audit/1",
+  "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "owner": 51941168,
+  "counts": {
+    "incompleteSparseCandidates": 1,
+    "fullRecords": 14509,
+    "sparseRecords": 468123
+  },
+  "consecutiveLiveTriplets": 94661,
+  "freeOrbitSamples": 77250,
+  "freeRadiusCounts": {
+    "65": 58335,
+    "40": 18915
+  },
+  "radiusResidualQuantiles": [
+    0.0004369951839606756,
+    0.0026455062354386882,
+    0.00905320897820161,
+    0.021025109118468777
+  ],
+  "angularSpeedSamples": 72312,
+  "angularSpeedQuantiles": [
+    2.493778600697245,
+    2.499994358005002,
+    2.5061556433888685,
+    2.518316311196386
+  ],
+  "previousOwnerRadiusResidualMedian": 0.0026458972783842682,
+  "nextOwnerRadiusResidualMedian": 6.648647624171332,
+  "movingOwnerExamples": [
+    {
+      "handle": 52004825,
+      "petalType": 2,
+      "inferredTarget": [
+        24666.42218260279,
+        33078.84280826059
+      ],
+      "initialVelocity": [
+        -0.9758381577239796,
+        -0.7683774034134156
+      ],
+      "dtMs": [
+        30.05300000309944,
+        30.121999993920326
+      ],
+      "samples": [
+        {
+          "x": 24717.642578125,
+          "y": 33070.09375,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680714,
+          "sequence": 12765,
+          "connection": "page:28257.42",
+          "relativeMs": 174733,
+          "offset": 51,
+          "endOffset": 95,
+          "ownerPoint": [
+            24730.509765625,
+            33097.6015625
+          ],
+          "serverTimeMs": 119953216.76800083
+        },
+        {
+          "x": 24684.33984375,
+          "y": 33043.87109375,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680715,
+          "sequence": 12735,
+          "connection": "page:28257.38",
+          "relativeMs": 174547,
+          "offset": 82,
+          "endOffset": 126,
+          "ownerPoint": [
+            24725.212890625,
+            33106.5703125
+          ],
+          "serverTimeMs": 119953246.82100083
+        },
+        {
+          "x": 24653.6953125,
+          "y": 33031.87890625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680716,
+          "sequence": 12745,
+          "connection": "page:28257.39",
+          "relativeMs": 174599,
+          "offset": 82,
+          "endOffset": 126,
+          "ownerPoint": [
+            24721.19921875,
+            33115.6484375
+          ],
+          "serverTimeMs": 119953276.94300082
+        }
+      ]
+    },
+    {
+      "handle": 46599507,
+      "petalType": 2,
+      "inferredTarget": [
+        24719.831000737475,
+        33041.79261307361
+      ],
+      "initialVelocity": [
+        -0.12916935792522563,
+        -0.7625398870162633
+      ],
+      "dtMs": [
+        30.05300000309944,
+        30.121999993920326
+      ],
+      "samples": [
+        {
+          "x": 24733.671875,
+          "y": 33063.984375,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680714,
+          "sequence": 12765,
+          "connection": "page:28257.42",
+          "relativeMs": 174733,
+          "offset": 155,
+          "endOffset": 199,
+          "ownerPoint": [
+            24730.509765625,
+            33097.6015625
+          ],
+          "serverTimeMs": 119953216.76800083
+        },
+        {
+          "x": 24729.263671875,
+          "y": 33037.9609375,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680715,
+          "sequence": 12735,
+          "connection": "page:28257.38",
+          "relativeMs": 174547,
+          "offset": 186,
+          "endOffset": 230,
+          "ownerPoint": [
+            24725.212890625,
+            33106.5703125
+          ],
+          "serverTimeMs": 119953246.82100083
+        },
+        {
+          "x": 24725.189453125,
+          "y": 33017.72265625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680716,
+          "sequence": 12745,
+          "connection": "page:28257.39",
+          "relativeMs": 174599,
+          "offset": 186,
+          "endOffset": 230,
+          "ownerPoint": [
+            24721.19921875,
+            33115.6484375
+          ],
+          "serverTimeMs": 119953276.94300082
+        }
+      ]
+    },
+    {
+      "handle": 46599507,
+      "petalType": 2,
+      "inferredTarget": [
+        24717.25047929247,
+        33050.76791267953
+      ],
+      "initialVelocity": [
+        -0.11907513517056116,
+        -0.5914940319450406
+      ],
+      "dtMs": [
+        30.121999993920326,
+        29.435000002384186
+      ],
+      "samples": [
+        {
+          "x": 24729.263671875,
+          "y": 33037.9609375,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680715,
+          "sequence": 12735,
+          "connection": "page:28257.38",
+          "relativeMs": 174547,
+          "offset": 186,
+          "endOffset": 230,
+          "ownerPoint": [
+            24725.212890625,
+            33106.5703125
+          ],
+          "serverTimeMs": 119953246.82100083
+        },
+        {
+          "x": 24725.189453125,
+          "y": 33017.72265625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680716,
+          "sequence": 12745,
+          "connection": "page:28257.39",
+          "relativeMs": 174599,
+          "offset": 186,
+          "endOffset": 230,
+          "ownerPoint": [
+            24721.19921875,
+            33115.6484375
+          ],
+          "serverTimeMs": 119953276.94300082
+        },
+        {
+          "x": 24720.4296875,
+          "y": 33008.921875,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680717,
+          "sequence": 12829,
+          "connection": "page:28257.40",
+          "relativeMs": 175270,
+          "offset": 196,
+          "endOffset": 240,
+          "ownerPoint": [
+            24718.259765625,
+            33124.5625
+          ],
+          "serverTimeMs": 119953306.37800083
+        }
+      ]
+    },
+    {
+      "handle": 46599507,
+      "petalType": 2,
+      "inferredTarget": [
+        24715.877485107525,
+        33059.607429692776
+      ],
+      "initialVelocity": [
+        -0.14276706597606645,
+        -0.26397554340917334
+      ],
+      "dtMs": [
+        29.435000002384186,
+        32.21400000154972
+      ],
+      "samples": [
+        {
+          "x": 24725.189453125,
+          "y": 33017.72265625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680716,
+          "sequence": 12745,
+          "connection": "page:28257.39",
+          "relativeMs": 174599,
+          "offset": 186,
+          "endOffset": 230,
+          "ownerPoint": [
+            24721.19921875,
+            33115.6484375
+          ],
+          "serverTimeMs": 119953276.94300082
+        },
+        {
+          "x": 24720.4296875,
+          "y": 33008.921875,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680717,
+          "sequence": 12829,
+          "connection": "page:28257.40",
+          "relativeMs": 175270,
+          "offset": 196,
+          "endOffset": 240,
+          "ownerPoint": [
+            24718.259765625,
+            33124.5625
+          ],
+          "serverTimeMs": 119953306.37800083
+        },
+        {
+          "x": 24714.70703125,
+          "y": 33019.81640625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680718,
+          "sequence": 12885,
+          "connection": "page:28257.41",
+          "relativeMs": 175535,
+          "offset": 196,
+          "endOffset": 240,
+          "ownerPoint": [
+            24715.923828125,
+            33134.46875
+          ],
+          "serverTimeMs": 119953338.59200083
+        }
+      ]
+    },
+    {
+      "handle": 46599507,
+      "petalType": 2,
+      "inferredTarget": [
+        24715.014828933883,
+        33069.4718993453
+      ],
+      "initialVelocity": [
+        -0.1550289028074015,
+        0.2951369351056947
+      ],
+      "dtMs": [
+        32.21400000154972,
+        30.08900000154972
+      ],
+      "samples": [
+        {
+          "x": 24720.4296875,
+          "y": 33008.921875,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680717,
+          "sequence": 12829,
+          "connection": "page:28257.40",
+          "relativeMs": 175270,
+          "offset": 196,
+          "endOffset": 240,
+          "ownerPoint": [
+            24718.259765625,
+            33124.5625
+          ],
+          "serverTimeMs": 119953306.37800083
+        },
+        {
+          "x": 24714.70703125,
+          "y": 33019.81640625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680718,
+          "sequence": 12885,
+          "connection": "page:28257.41",
+          "relativeMs": 175535,
+          "offset": 196,
+          "endOffset": 240,
+          "ownerPoint": [
+            24715.923828125,
+            33134.46875
+          ],
+          "serverTimeMs": 119953338.59200083
+        },
+        {
+          "x": 24710.642578125,
+          "y": 33043.22265625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680719,
+          "sequence": 12768,
+          "connection": "page:28257.42",
+          "relativeMs": 174733,
+          "offset": 148,
+          "endOffset": 164,
+          "ownerPoint": [
+            24714.380859375,
+            33143.68359375
+          ],
+          "serverTimeMs": 119953368.68100083
+        }
+      ]
+    },
+    {
+      "handle": 46599507,
+      "petalType": 2,
+      "inferredTarget": [
+        24714.918730218604,
+        33078.69397099534
+      ],
+      "initialVelocity": [
+        -0.11893639859463058,
+        0.6849273429880118
+      ],
+      "dtMs": [
+        30.08900000154972,
+        29.91899999976158
+      ],
+      "samples": [
+        {
+          "x": 24714.70703125,
+          "y": 33019.81640625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680718,
+          "sequence": 12885,
+          "connection": "page:28257.41",
+          "relativeMs": 175535,
+          "offset": 196,
+          "endOffset": 240,
+          "ownerPoint": [
+            24715.923828125,
+            33134.46875
+          ],
+          "serverTimeMs": 119953338.59200083
+        },
+        {
+          "x": 24710.642578125,
+          "y": 33043.22265625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680719,
+          "sequence": 12768,
+          "connection": "page:28257.42",
+          "relativeMs": 174733,
+          "offset": 148,
+          "endOffset": 164,
+          "ownerPoint": [
+            24714.380859375,
+            33143.68359375
+          ],
+          "serverTimeMs": 119953368.68100083
+        },
+        {
+          "x": 24708.416015625,
+          "y": 33069.38671875,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680720,
+          "sequence": 12754,
+          "connection": "page:28257.38",
+          "relativeMs": 174694,
+          "offset": 129,
+          "endOffset": 145,
+          "ownerPoint": [
+            24713.328125,
+            33152.875
+          ],
+          "serverTimeMs": 119953398.60000083
+        }
+      ]
+    },
+    {
+      "handle": 46599507,
+      "petalType": 2,
+      "inferredTarget": [
+        24715.340027263355,
+        33087.896636832374
+      ],
+      "initialVelocity": [
+        -0.06557172993954972,
+        0.7705253458510596
+      ],
+      "dtMs": [
+        29.91899999976158,
+        30.059000000357628
+      ],
+      "samples": [
+        {
+          "x": 24710.642578125,
+          "y": 33043.22265625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680719,
+          "sequence": 12768,
+          "connection": "page:28257.42",
+          "relativeMs": 174733,
+          "offset": 148,
+          "endOffset": 164,
+          "ownerPoint": [
+            24714.380859375,
+            33143.68359375
+          ],
+          "serverTimeMs": 119953368.68100083
+        },
+        {
+          "x": 24708.416015625,
+          "y": 33069.38671875,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680720,
+          "sequence": 12754,
+          "connection": "page:28257.38",
+          "relativeMs": 174694,
+          "offset": 129,
+          "endOffset": 145,
+          "ownerPoint": [
+            24713.328125,
+            33152.875
+          ],
+          "serverTimeMs": 119953398.60000083
+        },
+        {
+          "x": 24707.515625,
+          "y": 33092.33984375,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680721,
+          "sequence": 12759,
+          "connection": "page:28257.39",
+          "relativeMs": 174728,
+          "offset": 125,
+          "endOffset": 141,
+          "ownerPoint": [
+            24712.650390625,
+            33162.140625
+          ],
+          "serverTimeMs": 119953428.65900083
+        }
+      ]
+    },
+    {
+      "handle": 46599507,
+      "petalType": 2,
+      "inferredTarget": [
+        24716.13430402713,
+        33097.22766107363
+      ],
+      "initialVelocity": [
+        -0.026377357435941606,
+        0.6724223526837002
+      ],
+      "dtMs": [
+        30.059000000357628,
+        30.063999995589256
+      ],
+      "samples": [
+        {
+          "x": 24708.416015625,
+          "y": 33069.38671875,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680720,
+          "sequence": 12754,
+          "connection": "page:28257.38",
+          "relativeMs": 174694,
+          "offset": 129,
+          "endOffset": 145,
+          "ownerPoint": [
+            24713.328125,
+            33152.875
+          ],
+          "serverTimeMs": 119953398.60000083
+        },
+        {
+          "x": 24707.515625,
+          "y": 33092.33984375,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680721,
+          "sequence": 12759,
+          "connection": "page:28257.39",
+          "relativeMs": 174728,
+          "offset": 125,
+          "endOffset": 141,
+          "ownerPoint": [
+            24712.650390625,
+            33162.140625
+          ],
+          "serverTimeMs": 119953428.65900083
+        },
+        {
+          "x": 24707.34375,
+          "y": 33110.67578125,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680722,
+          "sequence": 12832,
+          "connection": "page:28257.40",
+          "relativeMs": 175270,
+          "offset": 111,
+          "endOffset": 127,
+          "ownerPoint": [
+            24712.275390625,
+            33171.4296875
+          ],
+          "serverTimeMs": 119953458.72300082
+        }
+      ]
+    },
+    {
+      "handle": 46599507,
+      "petalType": 2,
+      "inferredTarget": [
+        24717.257284658164,
+        33106.63361613424
+      ],
+      "initialVelocity": [
+        -0.005034214607827588,
+        0.537059167480516
+      ],
+      "dtMs": [
+        30.063999995589256,
+        30.849999994039536
+      ],
+      "samples": [
+        {
+          "x": 24707.515625,
+          "y": 33092.33984375,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680721,
+          "sequence": 12759,
+          "connection": "page:28257.39",
+          "relativeMs": 174728,
+          "offset": 125,
+          "endOffset": 141,
+          "ownerPoint": [
+            24712.650390625,
+            33162.140625
+          ],
+          "serverTimeMs": 119953428.65900083
+        },
+        {
+          "x": 24707.34375,
+          "y": 33110.67578125,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680722,
+          "sequence": 12832,
+          "connection": "page:28257.40",
+          "relativeMs": 175270,
+          "offset": 111,
+          "endOffset": 127,
+          "ownerPoint": [
+            24712.275390625,
+            33171.4296875
+          ],
+          "serverTimeMs": 119953458.72300082
+        },
+        {
+          "x": 24707.904296875,
+          "y": 33125.125,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680723,
+          "sequence": 12888,
+          "connection": "page:28257.41",
+          "relativeMs": 175535,
+          "offset": 111,
+          "endOffset": 127,
+          "ownerPoint": [
+            24712.134765625,
+            33181.00390625
+          ],
+          "serverTimeMs": 119953489.57300082
+        }
+      ]
+    },
+    {
+      "handle": 43561915,
+      "petalType": 2,
+      "inferredTarget": [
+        24698.0102044335,
+        33047.517791867824
+      ],
+      "initialVelocity": [
+        -0.9766966160176785,
+        -0.7698653977891604
+      ],
+      "dtMs": [
+        30.05300000309944,
+        30.121999993920326
+      ],
+      "samples": [
+        {
+          "x": 24717.6796875,
+          "y": 33070.1796875,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680714,
+          "sequence": 12765,
+          "connection": "page:28257.42",
+          "relativeMs": 174733,
+          "offset": 710,
+          "endOffset": 754,
+          "ownerPoint": [
+            24730.509765625,
+            33097.6015625
+          ],
+          "serverTimeMs": 119953216.76800083
+        },
+        {
+          "x": 24684.34765625,
+          "y": 33043.90625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680715,
+          "sequence": 12735,
+          "connection": "page:28257.38",
+          "relativeMs": 174547,
+          "offset": 741,
+          "endOffset": 785,
+          "ownerPoint": [
+            24725.212890625,
+            33106.5703125
+          ],
+          "serverTimeMs": 119953246.82100083
+        },
+        {
+          "x": 24659.326171875,
+          "y": 33023.546875,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680716,
+          "sequence": 12745,
+          "connection": "page:28257.39",
+          "relativeMs": 174599,
+          "offset": 720,
+          "endOffset": 764,
+          "ownerPoint": [
+            24721.19921875,
+            33115.6484375
+          ],
+          "serverTimeMs": 119953276.94300082
+        }
+      ]
+    },
+    {
+      "handle": 43561915,
+      "petalType": 2,
+      "inferredTarget": [
+        24695.29487196897,
+        33056.037140406974
+      ],
+      "initialVelocity": [
+        -0.7312902956232307,
+        -0.5950331778609442
+      ],
+      "dtMs": [
+        30.121999993920326,
+        29.435000002384186
+      ],
+      "samples": [
+        {
+          "x": 24684.34765625,
+          "y": 33043.90625,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680715,
+          "sequence": 12735,
+          "connection": "page:28257.38",
+          "relativeMs": 174547,
+          "offset": 741,
+          "endOffset": 785,
+          "ownerPoint": [
+            24725.212890625,
+            33106.5703125
+          ],
+          "serverTimeMs": 119953246.82100083
+        },
+        {
+          "x": 24659.326171875,
+          "y": 33023.546875,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680716,
+          "sequence": 12745,
+          "connection": "page:28257.39",
+          "relativeMs": 174599,
+          "offset": 720,
+          "endOffset": 764,
+          "ownerPoint": [
+            24721.19921875,
+            33115.6484375
+          ],
+          "serverTimeMs": 119953276.94300082
+        },
+        {
+          "x": 24650.583984375,
+          "y": 33017.375,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680717,
+          "sequence": 12829,
+          "connection": "page:28257.40",
+          "relativeMs": 175270,
+          "offset": 712,
+          "endOffset": 756,
+          "ownerPoint": [
+            24718.259765625,
+            33124.5625
+          ],
+          "serverTimeMs": 119953306.37800083
+        }
+      ]
+    },
+    {
+      "handle": 43561915,
+      "petalType": 2,
+      "inferredTarget": [
+        24693.80992517041,
+        33064.33428708545
+      ],
+      "initialVelocity": [
+        -0.2622180497779538,
+        -0.1851226624884571
+      ],
+      "dtMs": [
+        29.435000002384186,
+        32.21400000154972
+      ],
+      "samples": [
+        {
+          "x": 24659.326171875,
+          "y": 33023.546875,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680716,
+          "sequence": 12745,
+          "connection": "page:28257.39",
+          "relativeMs": 174599,
+          "offset": 720,
+          "endOffset": 764,
+          "ownerPoint": [
+            24721.19921875,
+            33115.6484375
+          ],
+          "serverTimeMs": 119953276.94300082
+        },
+        {
+          "x": 24650.583984375,
+          "y": 33017.375,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680717,
+          "sequence": 12829,
+          "connection": "page:28257.40",
+          "relativeMs": 175270,
+          "offset": 712,
+          "endOffset": 756,
+          "ownerPoint": [
+            24718.259765625,
+            33124.5625
+          ],
+          "serverTimeMs": 119953306.37800083
+        },
+        {
+          "x": 24662.810546875,
+          "y": 33033.5,
+          "angle": 0,
+          "radius": 7.0,
+          "petal": {
+            "type": 2,
+            "rarity": 6,
+            "flags": 0
+          },
+          "petalOwner": 51941168,
+          "attachedSource": 0,
+          "health": 255,
+          "renderFlags": 0,
+          "layer": 15,
+          "tick": 3680718,
+          "sequence": 12885,
+          "connection": "page:28257.41",
+          "relativeMs": 175535,
+          "offset": 712,
+          "endOffset": 756,
+          "ownerPoint": [
+            24715.923828125,
+            33134.46875
+          ],
+          "serverTimeMs": 119953338.59200083
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "A bounded trajectory audit, not a complete world replay.",
+    "Inverse spring parameters are corroborated against nominal radii and angular motion; they are server behavior inferred from traffic, not recovered client prediction.",
+    "Collisions, reloads, launch effects, and unknown record schemas are excluded or remain unclassified.",
+    "The first loadout window predominantly defends. Attack extension, multi-target ranking and attraction release hysteresis need separate samples."
+  ],
+  "recording": "data/local/recording/Sewers",
+  "eventsSha256": "b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b",
+  "tickRange": [
+    3679411,
+    3691610
+  ],
+  "worldSnapshots": 12270,
+  "connections": [
+    "page:28257.38",
+    "page:28257.39",
+    "page:28257.40",
+    "page:28257.41",
+    "page:28257.42"
+  ]
+}

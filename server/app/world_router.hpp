@@ -29,6 +29,7 @@ struct TransferOperation {
   bool replayed{};
   core::Vec2 source_position;
   std::optional<core::Vec2> source_portal;
+  bool source_spin_completed{};
   [[nodiscard]] bool committed() const {
     return phase == TransferPhase::active || phase == TransferPhase::completed;
   }
@@ -76,6 +77,12 @@ class WorldRouter {
   std::map<std::pair<core::AccountId, std::string>, TransferOperation> operations_;
   std::map<core::AccountId, bool> warp_armed_;
   std::map<core::AccountId, core::LifeId> warp_lives_;
+  struct WarpIngress {
+    core::LifeId life;
+    std::string portal;
+    double started{};
+  };
+  std::map<core::AccountId, WarpIngress> warp_ingress_;
   std::uint64_t next_instance_{2}, next_operation_{1};
 };
 

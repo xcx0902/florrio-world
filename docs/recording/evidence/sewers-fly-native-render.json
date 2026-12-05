@@ -1,0 +1,751 @@
+{
+  "schema": "world.sewers-fly-native-render/1",
+  "source": "reference/2026-12-04/client.wasm",
+  "sha256": "0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10",
+  "probe": "Original f1450 outer renderer, original mob factory, original f6385 drawing; memory-only extra exports",
+  "javascriptConsumer": "reference/2026-12-04/client.js:5 (setTransform), :9 (arc/ellipse), :10 (lineWidth)",
+  "definition": 5241440,
+  "factoryTableSlot": 444,
+  "rendererFunction": 6385,
+  "rarityScaleTable": [
+    1,
+    1.2000000476837158,
+    1.5,
+    1.899999976158142,
+    3,
+    5,
+    8,
+    13,
+    20,
+    20
+  ],
+  "observedImports": [
+    "Ha",
+    "Ia",
+    "Pa",
+    "a",
+    "c"
+  ],
+  "rarityResults": [
+    {
+      "rarity": 0,
+      "wireRadiusVariants": [
+        7,
+        14,
+        28,
+        70,
+        140
+      ],
+      "identicalCommandsAcrossWireRadii": true,
+      "commandBytes": 215,
+      "commandSha256": "f13dfbff6099d975a3fd8404b78daef9da72a8a75bf1427438a016fc12c786ee",
+      "bodyWorldRadius": 14,
+      "primitives": [
+        {
+          "offset": 47,
+          "shape": "arc",
+          "parameters": [
+            0,
+            0,
+            14,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 113,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            -8,
+            12,
+            9,
+            0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 157,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            8,
+            12,
+            9,
+            -0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        }
+      ]
+    },
+    {
+      "rarity": 1,
+      "wireRadiusVariants": [
+        7,
+        14,
+        28,
+        70,
+        140
+      ],
+      "identicalCommandsAcrossWireRadii": true,
+      "commandBytes": 244,
+      "commandSha256": "b28431918d625859173c36012bfeaead7c96cfd4321c7343b1a079a0257b9e4a",
+      "bodyWorldRadius": 16.80000066757202,
+      "primitives": [
+        {
+          "offset": 76,
+          "shape": "arc",
+          "parameters": [
+            0,
+            0,
+            14,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1.2000000476837158,
+            0,
+            0,
+            1.2000000476837158,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 142,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            -8,
+            12,
+            9,
+            0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1.2000000476837158,
+            0,
+            0,
+            1.2000000476837158,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 186,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            8,
+            12,
+            9,
+            -0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1.2000000476837158,
+            0,
+            0,
+            1.2000000476837158,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        }
+      ]
+    },
+    {
+      "rarity": 2,
+      "wireRadiusVariants": [
+        7,
+        14,
+        28,
+        70,
+        140
+      ],
+      "identicalCommandsAcrossWireRadii": true,
+      "commandBytes": 244,
+      "commandSha256": "3dc283e9062a67a186a4511178b7040ec28b1370c3d310684db6f46338daae71",
+      "bodyWorldRadius": 21,
+      "primitives": [
+        {
+          "offset": 76,
+          "shape": "arc",
+          "parameters": [
+            0,
+            0,
+            14,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1.5,
+            0,
+            0,
+            1.5,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 142,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            -8,
+            12,
+            9,
+            0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1.5,
+            0,
+            0,
+            1.5,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 186,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            8,
+            12,
+            9,
+            -0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1.5,
+            0,
+            0,
+            1.5,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        }
+      ]
+    },
+    {
+      "rarity": 3,
+      "wireRadiusVariants": [
+        7,
+        14,
+        28,
+        70,
+        140
+      ],
+      "identicalCommandsAcrossWireRadii": true,
+      "commandBytes": 244,
+      "commandSha256": "d9537234547ee9c979cf1d933fc64bcb847b1508968cc10c1a6d7753b32cccdc",
+      "bodyWorldRadius": 26.59999966621399,
+      "primitives": [
+        {
+          "offset": 76,
+          "shape": "arc",
+          "parameters": [
+            0,
+            0,
+            14,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1.899999976158142,
+            0,
+            0,
+            1.899999976158142,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 142,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            -8,
+            12,
+            9,
+            0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1.899999976158142,
+            0,
+            0,
+            1.899999976158142,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 186,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            8,
+            12,
+            9,
+            -0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            1.899999976158142,
+            0,
+            0,
+            1.899999976158142,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        }
+      ]
+    },
+    {
+      "rarity": 4,
+      "wireRadiusVariants": [
+        7,
+        14,
+        28,
+        70,
+        140
+      ],
+      "identicalCommandsAcrossWireRadii": true,
+      "commandBytes": 244,
+      "commandSha256": "f37678ece15cbbd34c6af8fd9ea5a4f7d0f83d63bc2ae0ecad71809711061b8c",
+      "bodyWorldRadius": 42,
+      "primitives": [
+        {
+          "offset": 76,
+          "shape": "arc",
+          "parameters": [
+            0,
+            0,
+            14,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            3,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 142,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            -8,
+            12,
+            9,
+            0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            3,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 186,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            8,
+            12,
+            9,
+            -0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            3,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        }
+      ]
+    },
+    {
+      "rarity": 5,
+      "wireRadiusVariants": [
+        7,
+        14,
+        28,
+        70,
+        140
+      ],
+      "identicalCommandsAcrossWireRadii": true,
+      "commandBytes": 244,
+      "commandSha256": "0aa65310e7ac46254a4ad2cda00a0d50d4320c7ff360fbb009c42b3c3f51047a",
+      "bodyWorldRadius": 70,
+      "primitives": [
+        {
+          "offset": 76,
+          "shape": "arc",
+          "parameters": [
+            0,
+            0,
+            14,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            5,
+            0,
+            0,
+            5,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 142,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            -8,
+            12,
+            9,
+            0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            5,
+            0,
+            0,
+            5,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 186,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            8,
+            12,
+            9,
+            -0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            5,
+            0,
+            0,
+            5,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        }
+      ]
+    },
+    {
+      "rarity": 6,
+      "wireRadiusVariants": [
+        7,
+        14,
+        28,
+        70,
+        140
+      ],
+      "identicalCommandsAcrossWireRadii": true,
+      "commandBytes": 244,
+      "commandSha256": "c2c8242fa22e5fe92153cab3a42f9f07479a210d47d7b404aaf5d704aaea96fe",
+      "bodyWorldRadius": 112,
+      "primitives": [
+        {
+          "offset": 76,
+          "shape": "arc",
+          "parameters": [
+            0,
+            0,
+            14,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            8,
+            0,
+            0,
+            8,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 142,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            -8,
+            12,
+            9,
+            0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            8,
+            0,
+            0,
+            8,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 186,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            8,
+            12,
+            9,
+            -0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            8,
+            0,
+            0,
+            8,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        }
+      ]
+    },
+    {
+      "rarity": 7,
+      "wireRadiusVariants": [
+        7,
+        14,
+        28,
+        70,
+        140
+      ],
+      "identicalCommandsAcrossWireRadii": true,
+      "commandBytes": 244,
+      "commandSha256": "78414f142ced951fff0594e00dd29de0f1e8020cc5e93ba0414047e391e920fc",
+      "bodyWorldRadius": 182,
+      "primitives": [
+        {
+          "offset": 76,
+          "shape": "arc",
+          "parameters": [
+            0,
+            0,
+            14,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            13,
+            0,
+            0,
+            13,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 142,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            -8,
+            12,
+            9,
+            0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            13,
+            0,
+            0,
+            13,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 186,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            8,
+            12,
+            9,
+            -0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            13,
+            0,
+            0,
+            13,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        }
+      ]
+    },
+    {
+      "rarity": 8,
+      "wireRadiusVariants": [
+        7,
+        14,
+        28,
+        70,
+        140
+      ],
+      "identicalCommandsAcrossWireRadii": true,
+      "commandBytes": 244,
+      "commandSha256": "fdf7d0f8e9052370f3a90421d4861d5c89acce947b66b7018be5e44ec30ae8e6",
+      "bodyWorldRadius": 280,
+      "primitives": [
+        {
+          "offset": 76,
+          "shape": "arc",
+          "parameters": [
+            0,
+            0,
+            14,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            20,
+            0,
+            0,
+            20,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 142,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            -8,
+            12,
+            9,
+            0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            20,
+            0,
+            0,
+            20,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        },
+        {
+          "offset": 186,
+          "shape": "ellipse",
+          "parameters": [
+            -7,
+            8,
+            12,
+            9,
+            -0.3141592741012573,
+            0,
+            6.2831854820251465
+          ],
+          "matrix": [
+            20,
+            0,
+            0,
+            20,
+            0,
+            0
+          ],
+          "lineWidth": 7
+        }
+      ]
+    }
+  ]
+}

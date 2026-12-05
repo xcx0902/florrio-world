@@ -442,12 +442,14 @@ void join_move_and_duplicate() {
   check(instance.players().find_connection(core::ConnectionId(1))->attack == false,
         "baseline input does not set attack");
 
-  // The same reliable sequence is a retransmission, not a second movement step.
+  // A retransmission must not add movement on top of this tick's held input.
   const auto east_before_duplicate = east;
   instance.enqueue_input(core::ConnectionId(1), life, input(1, 0, 100));
   instance.step(0.05);
-  check(instance.bodies().find(body)->position == east_before_duplicate,
-        "duplicate input sequence does not move twice");
+  check(std::abs(instance.bodies().find(body)->position.x - east_before_duplicate.x -
+                 (east.x - before.x)) < 1e-8 &&
+            instance.players().find_life(life)->lastInputSequence == 1,
+        "duplicate input sequence advances held input exactly once per tick");
 
   // Joining the same account from a second socket rebinds control; it must not
   // create a second body or a replacement life.
@@ -649,6 +651,54 @@ void attack_defend_and_stop() {
   instance.step(0.05);
   check(instance.bodies().find(body)->position == stopped, "zero distance is an explicit stop");
 }
+void held_input_moves_until_release() {
+  auto map = w::GardenMap::load_from_text(R"({
+    "schema":"world.compiled-map/1","mapId":"fixture","source":{"sha256":"test"},
+    "grid":{"width":20,"height":20,"tileWidth":100},
+    "bounds":{"minX":0,"minY":0,"maxX":2000,"maxY":2000},
+    "playableRegion":{"minX":0,"minY":0,"maxX":2000,"maxY":2000},"spawn":[1000,1000],
+    "collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],"respawnAreas":[]
+  })");
+  w::WorldInstance world(core::WorldInstanceId(1), std::move(map));
+  const core::AccountId account(1);
+  const core::ConnectionId connection(1), replacement(2);
+  world.enqueue_join(account, connection);
+  world.step(.05);
+  const auto* player = world.players().find_account(account);
+  const auto life = player->life;
+  const auto body = player->body;
+  const auto start = world.bodies().find(body)->position;
+  world.enqueue_input(connection, life, input(100, 0, 100));
+  for (int i = 0; i < 6; ++i) world.step(.05);
+  check(std::abs(world.bodies().find(body)->position.x - start.x - 93.75) < 1e-8,
+        "holding one unchanged keyboard input continues for six simulation ticks");
+  world.enqueue_input(connection, life, input(99, 3.141592653589793, 100));
+  world.step(.05);
+  check(std::abs(world.bodies().find(body)->position.x - start.x - 109.375) < 1e-8,
+        "an old retransmission cannot reverse or pause held movement");
+  world.enqueue_input(connection, life, input(101, 0, 0));
+  world.step(.05);
+  const auto stopped = world.bodies().find(body)->position;
+  for (int i = 0; i < 3; ++i) world.step(.05);
+  check(world.bodies().find(body)->position == stopped, "key release remains stopped without packets");
+  world.enqueue_input(connection, life, input(102, 0, 100));
+  world.step(.05);
+  world.enqueue_join(account, replacement);
+  world.step(.05);
+  const auto rebound = world.bodies().find(body)->position;
+  world.step(.05);
+  check(world.bodies().find(body)->position == rebound,
+        "replacing the controller clears the old held direction");
+  world.enqueue_input(replacement, life, input(1, 0, 100));
+  world.step(.05);
+  check(world.bodies().find(body)->position.x > rebound.x,
+        "the replacement controller has its own reliable input sequence");
+  world.enqueue_kill(life);
+  world.step(.05);
+  const auto dead = world.bodies().find(body)->position;
+  world.step(.05);
+  check(world.bodies().find(body)->position == dead, "death cancels held movement");
+}
 }  // namespace
 
 int main() {
@@ -666,6 +716,7 @@ int main() {
     garden_ecology();
     deterministic_world();
     attack_defend_and_stop();
+    held_input_moves_until_release();
   } catch (const std::exception& error) {
     std::cerr << "world test threw: " << error.what() << '\n';
     return 1;

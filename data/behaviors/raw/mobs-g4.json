@@ -804,16 +804,18 @@
     "move": "Moderate.",
     "attack": "Body Damage, Garbage's Body Damage.",
     "summary": "Aggressive Sewers mob that spawns carrying a same-rarity Garbage and hits with it, fleeing when it is destroyed until it finds another.",
-    "notes": "A Silverfish always spawns holding a Garbage of its own rarity and turns slowly like a Beetle while carrying it, chasing targets at moderate speed. If the Garbage is destroyed or lost it runs away from its target for a short time, then seeks any nearby Garbage of the same rarity and picks it up before resuming the attack; with no such Garbage nearby it keeps fleeing and then returns to its normal aggressive state. Because the carried Garbage rotates with the Silverfish, its hitbox is the main source of damage, and a carried Garbage takes no knockback and ignores slowdown effects.",
+    "notes": "A Silverfish always spawns holding a Garbage of its own rarity and turns slowly like a Beetle while carrying it, chasing targets at moderate speed. If the Garbage is destroyed or lost it runs away from its target for a short time, then seeks any nearby Garbage of the same rarity and picks it up before resuming the attack; with no such Garbage nearby it keeps fleeing and then returns to its normal aggressive state. Because the carried Garbage rotates with the Silverfish, its hitbox is the main source of damage, and a carried Garbage takes no knockback and ignores slowdown effects. 2026-12-05 Sewers calibration: observed positions use the merged five-socket server clock; see docs/protocol/sewers-mobs.md for measurements and parameter provenance. Inertia, waveform and unresolved thresholds remain explicit reconstruction fits.",
     "rarityGates": [],
     "unknowns": [
-      "pickup radius for a Garbage",
-      "how long the fleeing state lasts",
-      "whether losing the Garbage changes its speed"
+      "Duration of fleeing after Garbage loss (local default 4 s)",
+      "Search distance for replacement Garbage (local surface-distance default 320)",
+      "Exact pickup tolerance (local fit 1.1 times radius sum)",
+      "Movement response (local fit 8/s)"
     ],
     "evidence": [
       "reference/wiki/en/mobs/Silverfish~2.md",
-      "reference/wiki/en/mobs/Garbage.md"
+      "reference/wiki/en/mobs/Garbage.md",
+      "docs/protocol/sewers-mobs.md"
     ],
     "aggro": "aggressive",
     "aggroMinRarity": null,
@@ -832,7 +834,14 @@
       "garbageRarity": "same",
       "fleesWithoutGarbage": true,
       "garbagePickupRadius": null,
-      "turnsSlowly": true
+      "turnsSlowly": true,
+      "chaseSpeed": 300,
+      "carryChaseSpeed": 212.13203435596427,
+      "idleSpeed": 120,
+      "carryTurnRate": 2,
+      "garbagePickupRadiusScale": 1.1,
+      "movementResponse": 8,
+      "faceMovementDrive": 1
     },
     "segments": null,
     "family": "silverfish"
@@ -844,7 +853,7 @@
     "move": "Stationary.",
     "attack": "Body Damage",
     "summary": "Stationary passive Sewers bag that periodically spawns Flies of its own rarity and can be carried around by a Silverfish.",
-    "notes": "Common to Ultra Garbage spawns one Fly of its own rarity roughly every 10 seconds, up to three alive at once and at most six in total per Garbage, and a destroyed Garbage may spawn one more Fly. Super Garbage breaks those limits: it keeps spawning Ultra Flies at a faster rate with no cap on how many are alive. A Garbage never moves on its own, but a Silverfish can pick it up, and while carried it takes no knockback and ignores status effects such as Pincer slowdown.",
+    "notes": "Common to Ultra Garbage spawns one Fly of its own rarity roughly every 10 seconds, up to three alive at once and at most six in total per Garbage, and a destroyed Garbage may spawn one more Fly. Super Garbage breaks those limits: it keeps spawning Ultra Flies at a faster rate with no cap on how many are alive. A Garbage never moves on its own, but a Silverfish can pick it up, and while carried it takes no knockback and ignores status effects such as Pincer slowdown. 2026-12-05 Sewers calibration: observed positions use the merged five-socket server clock; see docs/protocol/sewers-mobs.md for measurements and parameter provenance. Inertia, waveform and unresolved thresholds remain explicit reconstruction fits.",
     "rarityGates": [
       {
         "minRarity": "super",
@@ -852,13 +861,13 @@
       }
     ],
     "unknowns": [
-      "Super Garbage and Super Fly spawn interval",
-      "chance to spawn a Fly on death",
-      "whether spawned Flies despawn"
+      "Ordinary-rarity death Fly probability (local reconstruction default 0.5; the recording is not an unbiased spawn sample)",
+      "whether spawned Flies despawn after an off-screen timeout"
     ],
     "evidence": [
       "reference/wiki/en/mobs/Garbage.md",
-      "reference/wiki/en/mobs/Silverfish~2.md"
+      "reference/wiki/en/mobs/Silverfish~2.md",
+      "docs/protocol/sewers-mobs.md"
     ],
     "aggro": "passive",
     "aggroMinRarity": null,
@@ -891,7 +900,9 @@
       "superSpawnsUltraFlies": true,
       "superUnlimitedFlies": true,
       "noKnockbackWhileCarried": true,
-      "immuneToStatusWhileCarried": true
+      "immuneToStatusWhileCarried": true,
+      "deathFlyChance": 0.5,
+      "superHealthLossPercentPerFly": 1
     },
     "segments": null,
     "family": "sewers_prop"

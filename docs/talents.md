@@ -51,13 +51,20 @@ Profile 的 142 字节 `progress` 是另一份状态，不能拿来装天赋。
 | Reach | 每级攻击半径+50，共三级；需要Unusual Loadout |
 | Antennae | 视野累计+25%、+50%、+100%；需要Common Loadout；视角field90分别为0.8、2/3、0.5 |
 | Magnetism | 活着时拾取半径+1000；需要Legendary Loadout |
-| Second Chance | 致死伤害触发0.3秒免死/60秒冷却；二级1.5秒/30秒；需要Rare Health；health组件flags位0使原客户端显示黄色血条 |
+| Second Chance | 致死伤害触发0.3秒免死/60秒冷却；二级1.5秒/30秒；需要Rare Health；effect字段50的bit5（0x20）驱动原客户端黄色血条 |
 | Luck | 九级节点分别+0.10、0.15、0.20、0.25、0.30、0.35、0.40、0.45、0.50；影响附近刷怪难度与Dice暴击概率 |
 | Poison | 九个节点各+6.25%毒伤；Rare的七个节点为分叉，不能错误地当成顺序链 |
 | Concentrated Poison | DPS×1.2，时长÷1.2，总毒伤不变；前置为poison6 |
 | Duplicator | Legendary/Ultra为已有至少两个粒子的花瓣各加一个副本；Super为首槽可堆叠花瓣额外加副本，暂不作用Eternal/Unique；Eternal解除该稀有度限制 |
 
 最终运行数值应采用WASM提取原值；上表为便于核对的说明。
+Second Chance黄条字段以当前构建消费者为准：f1434将field50写入entity+92效果组件的u16，
+f1238拷贝到health draw-state+25，f1456读取bit5并插值血条颜色。
+此前“health flags位0控制黄条”的解释有误；Sewers主角field13在整段首次活动窗口保持3，
+而effect50按32→0、37→5切换，激活位须与其他效果位组合。
+窗口内health11=1是归一化血量byte，不能据此推断精确1HP。
+函数行号、原始帧及约1.5秒的两次窗口见
+[`Sewers原生显示证据`](protocol/sewers-native-display.md#second-chance黄色血条存活和冷却)。
 英文当前wiki也提供操作说明；其中Health第一行误写25%，但冻结tooltip及原界面计算为30%，采用WASM。
 Sharp Edges英文wiki称各节点相加，但冻结客户端f4848逐节点乘1.38，采用WASM。
 Crafting、Talented Crafting、Salvaging、Rigid Body、Quick Hands均处于wiki的Removed章节，

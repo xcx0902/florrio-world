@@ -1,0 +1,2492 @@
+{
+  "schema": "recording.sewers-portals/1",
+  "clientBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "native": {
+    "wasm": "reference/2026-12-04/client.wasm",
+    "wasmSha256": "0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10",
+    "wat": "reference/2026-12-04/evidence/client-update/new.wat.gz",
+    "watSha256": "feda00ab1255fabed6bda5be7589614c0bd22c0fa19a0661fd17c901d3a859e0",
+    "lineNumberConvention": "One-based function-local lines, starting at (func (;N;).",
+    "consumers": [
+      {
+        "function": 1434,
+        "lines": [
+          28018,
+          28024
+        ],
+        "meaning": "Sparse cumulative field tag minus2 selects br_table; field15 jumps to @132."
+      },
+      {
+        "function": 1434,
+        "lines": [
+          29949,
+          30341
+        ],
+        "meaning": "Field15 calls installer f653 and writes decoded u32 varuint to flower+16."
+      },
+      {
+        "function": 653,
+        "lines": [
+          1,
+          7
+        ],
+        "meaning": "Flower component is entity+76; an existing component is returned unchanged."
+      },
+      {
+        "function": 1434,
+        "lines": [
+          4418,
+          4935
+        ],
+        "meaning": "Full flower: gaze byte\u2192+12, flags varuint\u2192+16, next byte\u2192+20."
+      },
+      {
+        "function": 879,
+        "lines": [
+          8,
+          10
+        ],
+        "meaning": "Reads flower+16; local lines105..107 copy it to render-input+8."
+      },
+      {
+        "function": 636,
+        "lines": [
+          922,
+          927
+        ],
+        "meaning": "Spin target is bool(render-input flags &96); flags32 and64 both sustain rotation."
+      },
+      {
+        "function": 636,
+        "lines": [
+          1035,
+          1094
+        ],
+        "meaning": "s += (target-s)*(1-exp(-k*dtMs)); theta += s*10*dtMs/1000."
+      },
+      {
+        "function": 636,
+        "lines": [
+          1141,
+          1164
+        ],
+        "meaning": "Without flags&96, wrapped self-angle separately eases back toward zero."
+      },
+      {
+        "function": 636,
+        "lines": [
+          1285,
+          1291
+        ],
+        "meaning": "Self-angle changes the flower render transform, independently from wire angle32."
+      }
+    ],
+    "rotation": {
+      "object": "source flower renderer, around its own center",
+      "maximumAngularSpeedRadiansPerSecond": 10,
+      "strengthRatePerMs": 0.006321630939469577,
+      "returnToUprightRatePerMs": 0.013388613078852581,
+      "timing": "Native per-render-frame update; dt comes from render-input, not websocket arrival gaps."
+    },
+    "originalDrawingOnly": true
+  },
+  "cases": [
+    {
+      "recording": "data/local/recording/Sewers",
+      "eventsSha256": "b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b",
+      "case": {
+        "name": "Sewers",
+        "sourcePlayer": 12895085,
+        "sourceView": 49098740,
+        "sourceSockets": [
+          "page:28257.32",
+          "page:28257.33",
+          "page:28257.34",
+          "page:28257.35",
+          "page:28257.36"
+        ],
+        "destinationSockets": [
+          "page:28257.38",
+          "page:28257.39"
+        ],
+        "sourceTicks": [
+          3755100,
+          3755262
+        ],
+        "relativeMs": [
+          125000,
+          142000
+        ],
+        "boundaryTicks": [
+          3755197,
+          3755198,
+          3755200,
+          3755201,
+          3755202,
+          3755203
+        ],
+        "uninterruptedSpinTick": 3755203,
+        "departureTick": 3755237,
+        "destinationPlayer": 51941168,
+        "destinationView": 48344378,
+        "videoSamples": [
+          0.1,
+          0.6,
+          1.1,
+          1.6,
+          2.1
+        ],
+        "video": "canvas/358d207c-021e-4425-962a-ae14ce3859d9.webm"
+      },
+      "flagTransitions": [
+        {
+          "sequence": 5995,
+          "connection": "page:28257.35",
+          "relativeMs": 130127,
+          "epoch": 1,
+          "tick": 3755126,
+          "offset": 1588,
+          "handle": 12895085,
+          "fields": {
+            "14": 97,
+            "15": 260,
+            "29": 18408.939453125,
+            "31": 38511.90234375
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 1609,
+          "recordHex": "6dc3c400cc0f610084020fe1d18f4603e76f164701"
+        },
+        {
+          "sequence": 6366,
+          "connection": "page:28257.32",
+          "relativeMs": 132252,
+          "epoch": 1,
+          "tick": 3755198,
+          "offset": 751,
+          "handle": 12895085,
+          "fields": {
+            "15": 292,
+            "29": 17324.03125,
+            "31": 38555.80078125
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 770,
+          "recordHex": "6dc3c400cc0ea4020f1058874603cd9b164701"
+        },
+        {
+          "sequence": 6416,
+          "connection": "page:28257.35",
+          "relativeMs": 132616,
+          "epoch": 1,
+          "tick": 3755201,
+          "offset": 787,
+          "handle": 12895085,
+          "fields": {
+            "14": 219,
+            "15": 260,
+            "29": 17347.427734375,
+            "31": 38517.1953125
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 808,
+          "recordHex": "6dc3c400cc0fdb0084020fdb868746033275164701"
+        },
+        {
+          "sequence": 6390,
+          "connection": "page:28257.32",
+          "relativeMs": 132475,
+          "epoch": 1,
+          "tick": 3755203,
+          "offset": 765,
+          "handle": 12895085,
+          "fields": {
+            "14": 244,
+            "15": 292,
+            "29": 17356.671875,
+            "31": 38526.12109375
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 786,
+          "recordHex": "6dc3c400cc0ff400a4020f58998746031f7e164701"
+        },
+        {
+          "sequence": 6600,
+          "connection": "page:28257.36",
+          "relativeMs": 134131,
+          "epoch": 1,
+          "tick": 3755237,
+          "offset": 827,
+          "handle": 12895085,
+          "fields": {
+            "11": 0,
+            "15": 356,
+            "27": 6,
+            "28": 1,
+            "29": 17406.265625,
+            "31": 38572.5703125,
+            "43": 32778
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 857,
+          "recordHex": "6dc3c4004c0a0005e4020d0600010088fc87460392ac16470d0a80000001"
+        },
+        {
+          "sequence": 6583,
+          "connection": "page:28257.32",
+          "relativeMs": 133855,
+          "epoch": 1,
+          "tick": 3755238,
+          "offset": 827,
+          "handle": 12895085,
+          "fields": {
+            "11": 0,
+            "15": 324,
+            "27": 6,
+            "28": 1,
+            "29": 17393.05078125,
+            "31": 38575.15625,
+            "43": 32778
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 857,
+          "recordHex": "6dc3c4004c0a0005c4020d060001001ae287460328af16470d0a80000001"
+        }
+      ],
+      "sourceViewAtDeparture": {
+        "sequence": 6600,
+        "connection": "page:28257.36",
+        "relativeMs": 134131,
+        "epoch": 1,
+        "tick": 3755237,
+        "offset": 524,
+        "handle": 49098740,
+        "fields": {
+          "62": 17424.83203125,
+          "67": 0,
+          "68": 38568.93359375
+        },
+        "header": 204,
+        "flags": 136,
+        "endOffset": 545,
+        "recordHex": "f42fed02cc3faa218846040000000000efa8164701"
+      },
+      "clocks": [
+        {
+          "sequence": 6390,
+          "connection": "page:28257.32",
+          "relativeMs": 132475,
+          "epoch": 1,
+          "tick": 3755203,
+          "offset": 13,
+          "handle": 32776,
+          "fields": {
+            "85": 120176762.79400608
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 28,
+          "recordHex": "088000004c54ee0f2deb01a79c4101"
+        },
+        {
+          "sequence": 6529,
+          "connection": "page:28257.35",
+          "relativeMs": 133378,
+          "epoch": 1,
+          "tick": 3755236,
+          "offset": 13,
+          "handle": 32776,
+          "fields": {
+            "85": 120177738.8620061
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 28,
+          "recordHex": "088000004c54bab1722b11a79c4101"
+        },
+        {
+          "sequence": 6600,
+          "connection": "page:28257.36",
+          "relativeMs": 134131,
+          "epoch": 1,
+          "tick": 3755237,
+          "offset": 53,
+          "handle": 32776,
+          "fields": {
+            "85": 120177770.1340061
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 68,
+          "recordHex": "088000004c54e53889a811a79c4101"
+        },
+        {
+          "sequence": 6583,
+          "connection": "page:28257.32",
+          "relativeMs": 133855,
+          "epoch": 1,
+          "tick": 3755238,
+          "offset": 53,
+          "handle": 32776,
+          "fields": {
+            "85": 120177798.4210061
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 68,
+          "recordHex": "088000004c54391caf1912a79c4101"
+        }
+      ],
+      "observedUninterruptedSpinMs": 1007.3400000184774,
+      "thresholdBracketMs": {
+        "exclusiveLower": 976.0680000185966,
+        "inclusiveUpper": 1007.3400000184774,
+        "convenientConstant": 1000
+      },
+      "warpCommands": [
+        {
+          "sequence": 6542,
+          "connection": "page:28257.34",
+          "relativeMs": 133524,
+          "epoch": 1,
+          "tick": 3755240,
+          "offset": 927,
+          "command": 96,
+          "commandSequence": 3755238,
+          "endOffset": 928
+        },
+        {
+          "sequence": 6545,
+          "connection": "page:28257.35",
+          "relativeMs": 133529,
+          "epoch": 1,
+          "tick": 3755241,
+          "offset": 917,
+          "command": 96,
+          "commandSequence": 3755238,
+          "endOffset": 918
+        },
+        {
+          "sequence": 6560,
+          "connection": "page:28257.33",
+          "relativeMs": 133565,
+          "epoch": 1,
+          "tick": 3755239,
+          "offset": 930,
+          "command": 96,
+          "commandSequence": 3755238,
+          "endOffset": 931
+        },
+        {
+          "sequence": 6583,
+          "connection": "page:28257.32",
+          "relativeMs": 133855,
+          "epoch": 1,
+          "tick": 3755238,
+          "offset": 930,
+          "command": 96,
+          "commandSequence": 3755238,
+          "endOffset": 931
+        },
+        {
+          "sequence": 6600,
+          "connection": "page:28257.36",
+          "relativeMs": 134131,
+          "epoch": 1,
+          "tick": 3755237,
+          "offset": 930,
+          "command": 96,
+          "commandSequence": 3755238,
+          "endOffset": 931
+        },
+        {
+          "sequence": 7030,
+          "connection": "page:28257.38",
+          "relativeMs": 139537,
+          "epoch": 1,
+          "tick": 3679447,
+          "offset": 2849,
+          "command": 14,
+          "commandSequence": 3679448,
+          "endOffset": 2850
+        },
+        {
+          "sequence": 7038,
+          "connection": "page:28257.39",
+          "relativeMs": 139666,
+          "epoch": 1,
+          "tick": 3679448,
+          "offset": 3245,
+          "command": 14,
+          "commandSequence": 3679448,
+          "endOffset": 3246
+        }
+      ],
+      "destination": [
+        {
+          "command": [
+            {
+              "sequence": 7030,
+              "connection": "page:28257.38",
+              "relativeMs": 139537,
+              "epoch": 1,
+              "tick": 3679447,
+              "offset": 2849,
+              "command": 14,
+              "commandSequence": 3679448,
+              "endOffset": 2850
+            }
+          ],
+          "flowerPrefix": {
+            "sequence": 7030,
+            "connection": "page:28257.38",
+            "relativeMs": 139537,
+            "epoch": 1,
+            "tick": 3679447,
+            "offset": 168,
+            "prefixEndOffset": 188,
+            "handle": 51941168,
+            "header": 135,
+            "componentMask": 2102394,
+            "radiusByte": 0,
+            "radius": 25.0,
+            "healthBytes": [
+              252,
+              0,
+              2
+            ],
+            "gaze": 0,
+            "flowerFlags": 260,
+            "prefixHex": "308f1803877a142000000000c841fc0002008402",
+            "validation": "Exact known flower handle and mask; native field-order prefix only. Unknown suffix is not consumed or advertised as a full record."
+          },
+          "view": [
+            {
+              "sequence": 7030,
+              "connection": "page:28257.38",
+              "relativeMs": 139537,
+              "epoch": 1,
+              "tick": 3679447,
+              "offset": 1054,
+              "handle": 48344378,
+              "fields": {
+                "61": 0.3149999976158142,
+                "62": 12288.076171875,
+                "63": 2,
+                "67": 51941168,
+                "68": 44023.00390625
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 1082,
+              "recordHex": "3aade102cc3cae47a13e004e004046000205308f18030001f72b4701"
+            }
+          ]
+        },
+        {
+          "command": [
+            {
+              "sequence": 7038,
+              "connection": "page:28257.39",
+              "relativeMs": 139666,
+              "epoch": 1,
+              "tick": 3679448,
+              "offset": 3245,
+              "command": 14,
+              "commandSequence": 3679448,
+              "endOffset": 3246
+            }
+          ],
+          "flowerPrefix": {
+            "sequence": 7038,
+            "connection": "page:28257.39",
+            "relativeMs": 139666,
+            "epoch": 1,
+            "tick": 3679448,
+            "offset": 212,
+            "prefixEndOffset": 232,
+            "handle": 51941168,
+            "header": 135,
+            "componentMask": 2102394,
+            "radiusByte": 0,
+            "radius": 25.0,
+            "healthBytes": [
+              252,
+              0,
+              3
+            ],
+            "gaze": 0,
+            "flowerFlags": 260,
+            "prefixHex": "308f1803877a142000000000c841fc0003008402",
+            "validation": "Exact known flower handle and mask; native field-order prefix only. Unknown suffix is not consumed or advertised as a full record."
+          },
+          "view": [
+            {
+              "sequence": 7038,
+              "connection": "page:28257.39",
+              "relativeMs": 139666,
+              "epoch": 1,
+              "tick": 3679448,
+              "offset": 1362,
+              "handle": 48344378,
+              "fields": {
+                "61": 0.3149999976158142,
+                "62": 12288.076171875,
+                "63": 0,
+                "67": 51941168,
+                "68": 44023.00390625
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 1390,
+              "recordHex": "3aade102cc3cae47a13e004e004046000005308f18030001f72b4701"
+            }
+          ]
+        }
+      ],
+      "mapPortalReference": {
+        "path": "data/maps/garden.compiled.json",
+        "portal": {
+          "name": "to_sewers",
+          "kind": "warp",
+          "x": 17408,
+          "y": 38600,
+          "map": "sewers",
+          "warpPoint": "to_garden"
+        },
+        "status": "Map extract coordinate reference; flower orbit is not native self-rotation."
+      },
+      "entranceBoundary": {
+        "endpoints": [
+          {
+            "tick": 3755197,
+            "positionWitness": {
+              "sequence": 6352,
+              "connection": "page:28257.36",
+              "relativeMs": 132225,
+              "epoch": 1,
+              "tick": 3755197,
+              "offset": 763,
+              "handle": 12895085,
+              "fields": {
+                "14": 207,
+                "29": 17314.5078125,
+                "31": 38576.6640625
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 781,
+              "recordHex": "6dc3c400cc0fcf0e0445874603aab0164701"
+            },
+            "currentFlowerFlags": 260,
+            "flagStateWitness": {
+              "sequence": 6039,
+              "connection": "page:28257.34",
+              "relativeMs": 130277,
+              "epoch": 1,
+              "tick": 3755130,
+              "offset": 1451,
+              "handle": 12895085,
+              "fields": {
+                "14": 97,
+                "15": 260,
+                "29": 18367.48046875,
+                "31": 38550.15234375
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 1472,
+              "recordHex": "6dc3c400cc0f610084020ff67e8f46032796164701"
+            },
+            "distanceFromMapPortal": 96.36054743793781
+          },
+          {
+            "tick": 3755198,
+            "positionWitness": {
+              "sequence": 6366,
+              "connection": "page:28257.32",
+              "relativeMs": 132252,
+              "epoch": 1,
+              "tick": 3755198,
+              "offset": 751,
+              "handle": 12895085,
+              "fields": {
+                "15": 292,
+                "29": 17324.03125,
+                "31": 38555.80078125
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 770,
+              "recordHex": "6dc3c400cc0ea4020f1058874603cd9b164701"
+            },
+            "currentFlowerFlags": 292,
+            "flagStateWitness": {
+              "sequence": 6366,
+              "connection": "page:28257.32",
+              "relativeMs": 132252,
+              "epoch": 1,
+              "tick": 3755198,
+              "offset": 751,
+              "handle": 12895085,
+              "fields": {
+                "15": 292,
+                "29": 17324.03125,
+                "31": 38555.80078125
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 770,
+              "recordHex": "6dc3c400cc0ea4020f1058874603cd9b164701"
+            },
+            "distanceFromMapPortal": 94.89110556144264
+          },
+          {
+            "tick": 3755200,
+            "positionWitness": {
+              "sequence": 6374,
+              "connection": "page:28257.34",
+              "relativeMs": 132314,
+              "epoch": 1,
+              "tick": 3755200,
+              "offset": 747,
+              "handle": 12895085,
+              "fields": {
+                "14": 208,
+                "15": 292,
+                "29": 17342.5234375,
+                "31": 38517.96875
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 768,
+              "recordHex": "6dc3c400cc0fd000a4020f0c7d874603f875164701"
+            },
+            "currentFlowerFlags": 292,
+            "flagStateWitness": {
+              "sequence": 6374,
+              "connection": "page:28257.34",
+              "relativeMs": 132314,
+              "epoch": 1,
+              "tick": 3755200,
+              "offset": 747,
+              "handle": 12895085,
+              "fields": {
+                "14": 208,
+                "15": 292,
+                "29": 17342.5234375,
+                "31": 38517.96875
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 768,
+              "recordHex": "6dc3c400cc0fd000a4020f0c7d874603f875164701"
+            },
+            "distanceFromMapPortal": 104.95859285155697
+          },
+          {
+            "tick": 3755201,
+            "positionWitness": {
+              "sequence": 6416,
+              "connection": "page:28257.35",
+              "relativeMs": 132616,
+              "epoch": 1,
+              "tick": 3755201,
+              "offset": 787,
+              "handle": 12895085,
+              "fields": {
+                "14": 219,
+                "15": 260,
+                "29": 17347.427734375,
+                "31": 38517.1953125
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 808,
+              "recordHex": "6dc3c400cc0fdb0084020fdb868746033275164701"
+            },
+            "currentFlowerFlags": 260,
+            "flagStateWitness": {
+              "sequence": 6416,
+              "connection": "page:28257.35",
+              "relativeMs": 132616,
+              "epoch": 1,
+              "tick": 3755201,
+              "offset": 787,
+              "handle": 12895085,
+              "fields": {
+                "14": 219,
+                "15": 260,
+                "29": 17347.427734375,
+                "31": 38517.1953125
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 808,
+              "recordHex": "6dc3c400cc0fdb0084020fdb868746033275164701"
+            },
+            "distanceFromMapPortal": 102.59442302054343
+          },
+          {
+            "tick": 3755202,
+            "positionWitness": {
+              "sequence": 6442,
+              "connection": "page:28257.36",
+              "relativeMs": 132768,
+              "epoch": 1,
+              "tick": 3755202,
+              "offset": 769,
+              "handle": 12895085,
+              "fields": {
+                "14": 219,
+                "15": 260,
+                "29": 17351.181640625,
+                "31": 38522.34375
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 790,
+              "recordHex": "6dc3c400cc0fdb0084020f5d8e874603587a164701"
+            },
+            "currentFlowerFlags": 260,
+            "flagStateWitness": {
+              "sequence": 6442,
+              "connection": "page:28257.36",
+              "relativeMs": 132768,
+              "epoch": 1,
+              "tick": 3755202,
+              "offset": 769,
+              "handle": 12895085,
+              "fields": {
+                "14": 219,
+                "15": 260,
+                "29": 17351.181640625,
+                "31": 38522.34375
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 790,
+              "recordHex": "6dc3c400cc0fdb0084020f5d8e874603587a164701"
+            },
+            "distanceFromMapPortal": 96.22275783892889
+          },
+          {
+            "tick": 3755203,
+            "positionWitness": {
+              "sequence": 6390,
+              "connection": "page:28257.32",
+              "relativeMs": 132475,
+              "epoch": 1,
+              "tick": 3755203,
+              "offset": 765,
+              "handle": 12895085,
+              "fields": {
+                "14": 244,
+                "15": 292,
+                "29": 17356.671875,
+                "31": 38526.12109375
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 786,
+              "recordHex": "6dc3c400cc0ff400a4020f58998746031f7e164701"
+            },
+            "currentFlowerFlags": 292,
+            "flagStateWitness": {
+              "sequence": 6390,
+              "connection": "page:28257.32",
+              "relativeMs": 132475,
+              "epoch": 1,
+              "tick": 3755203,
+              "offset": 765,
+              "handle": 12895085,
+              "fields": {
+                "14": 244,
+                "15": 292,
+                "29": 17356.671875,
+                "31": 38526.12109375
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 786,
+              "recordHex": "6dc3c400cc0ff400a4020f58998746031f7e164701"
+            },
+            "distanceFromMapPortal": 89.95926414056484
+          }
+        ],
+        "localRadius": 100,
+        "interpretation": "Battery previous endpoints bracket a radius100 gate: outside100.6149 then inside99.1293; bit32 appears at the next endpoint. Pre-step sampling and the exact continuous boundary are not uniquely recovered."
+      },
+      "sourceTrajectory": [
+        {
+          "tick": 3755203,
+          "sequence": 6390,
+          "connection": "page:28257.32",
+          "offset": 765,
+          "endOffset": 786,
+          "serverTimeMs": 120176762.79400608,
+          "position": [
+            17356.671875,
+            38526.12109375
+          ],
+          "distanceFromMapPortal": 89.95926414056484
+        },
+        {
+          "tick": 3755204,
+          "sequence": 6387,
+          "connection": "page:28257.33",
+          "offset": 765,
+          "endOffset": 786,
+          "serverTimeMs": 120176790.96500608,
+          "position": [
+            17364.447265625,
+            38530.79296875
+          ],
+          "distanceFromMapPortal": 81.77073954647703
+        },
+        {
+          "tick": 3755205,
+          "sequence": 6393,
+          "connection": "page:28257.34",
+          "offset": 765,
+          "endOffset": 786,
+          "serverTimeMs": 120176818.86400609,
+          "position": [
+            17374.46875,
+            38537.53125
+          ],
+          "distanceFromMapPortal": 70.89914987589766
+        },
+        {
+          "tick": 3755206,
+          "sequence": 6419,
+          "connection": "page:28257.35",
+          "offset": 733,
+          "endOffset": 754,
+          "serverTimeMs": 120176848.8300061,
+          "position": [
+            17387.08984375,
+            38547.86328125
+          ],
+          "distanceFromMapPortal": 56.17358877992411
+        },
+        {
+          "tick": 3755207,
+          "sequence": 6445,
+          "connection": "page:28257.36",
+          "offset": 769,
+          "endOffset": 790,
+          "serverTimeMs": 120176879.4140061,
+          "position": [
+            17400.376953125,
+            38562.296875
+          ],
+          "distanceFromMapPortal": 38.46604318647906
+        },
+        {
+          "tick": 3755208,
+          "sequence": 6400,
+          "connection": "page:28257.32",
+          "offset": 811,
+          "endOffset": 829,
+          "serverTimeMs": 120176908.4680061,
+          "position": [
+            17411.67578125,
+            38579.80859375
+          ],
+          "distanceFromMapPortal": 20.523261294209327
+        },
+        {
+          "tick": 3755209,
+          "sequence": 6405,
+          "connection": "page:28257.33",
+          "offset": 851,
+          "endOffset": 869,
+          "serverTimeMs": 120176936.8510061,
+          "position": [
+            17418.43359375,
+            38599.44921875
+          ],
+          "distanceFromMapPortal": 10.448121291667254
+        },
+        {
+          "tick": 3755210,
+          "sequence": 6410,
+          "connection": "page:28257.34",
+          "offset": 851,
+          "endOffset": 869,
+          "serverTimeMs": 120176967.02900611,
+          "position": [
+            17420.373046875,
+            38613.0546875
+          ],
+          "distanceFromMapPortal": 17.986582629660465
+        },
+        {
+          "tick": 3755211,
+          "sequence": 6439,
+          "connection": "page:28257.35",
+          "offset": 854,
+          "endOffset": 872,
+          "serverTimeMs": 120176998.0330061,
+          "position": [
+            17423.744140625,
+            38617.56640625
+          ],
+          "distanceFromMapPortal": 23.589332177062886
+        },
+        {
+          "tick": 3755212,
+          "sequence": 6476,
+          "connection": "page:28257.36",
+          "offset": 826,
+          "endOffset": 844,
+          "serverTimeMs": 120177029.3550061,
+          "position": [
+            17428.49609375,
+            38614.81640625
+          ],
+          "distanceFromMapPortal": 25.29062579640583
+        },
+        {
+          "tick": 3755213,
+          "sequence": 6426,
+          "connection": "page:28257.32",
+          "offset": 795,
+          "endOffset": 813,
+          "serverTimeMs": 120177059.0770061,
+          "position": [
+            17432.3359375,
+            38607.0859375
+          ],
+          "distanceFromMapPortal": 25.346565137268847
+        },
+        {
+          "tick": 3755214,
+          "sequence": 6431,
+          "connection": "page:28257.33",
+          "offset": 811,
+          "endOffset": 829,
+          "serverTimeMs": 120177089.0210061,
+          "position": [
+            17433.455078125,
+            38596.4375
+          ],
+          "distanceFromMapPortal": 25.703159506174597
+        },
+        {
+          "tick": 3755215,
+          "sequence": 6436,
+          "connection": "page:28257.34",
+          "offset": 811,
+          "endOffset": 829,
+          "serverTimeMs": 120177117.9450061,
+          "position": [
+            17429.94140625,
+            38586.0
+          ],
+          "distanceFromMapPortal": 26.02739534082385
+        },
+        {
+          "tick": 3755216,
+          "sequence": 6510,
+          "connection": "page:28257.35",
+          "offset": 814,
+          "endOffset": 830,
+          "serverTimeMs": 120177146.8660061,
+          "position": [
+            17421.962890625,
+            38578.3828125
+          ],
+          "distanceFromMapPortal": 25.73451204153421
+        },
+        {
+          "tick": 3755217,
+          "sequence": 6479,
+          "connection": "page:28257.36",
+          "offset": 814,
+          "endOffset": 832,
+          "serverTimeMs": 120177174.63300611,
+          "position": [
+            17410.806640625,
+            38576.15625
+          ],
+          "distanceFromMapPortal": 24.00836615974524
+        },
+        {
+          "tick": 3755218,
+          "sequence": 6452,
+          "connection": "page:28257.32",
+          "offset": 814,
+          "endOffset": 832,
+          "serverTimeMs": 120177202.92200612,
+          "position": [
+            17398.171875,
+            38580.796875
+          ],
+          "distanceFromMapPortal": 21.572020090414576
+        },
+        {
+          "tick": 3755219,
+          "sequence": 6457,
+          "connection": "page:28257.33",
+          "offset": 768,
+          "endOffset": 786,
+          "serverTimeMs": 120177232.89500612,
+          "position": [
+            17387.775390625,
+            38593.5546875
+          ],
+          "distanceFromMapPortal": 21.226796215962363
+        },
+        {
+          "tick": 3755220,
+          "sequence": 6462,
+          "connection": "page:28257.34",
+          "offset": 771,
+          "endOffset": 789,
+          "serverTimeMs": 120177261.96600612,
+          "position": [
+            17385.544921875,
+            38610.5546875
+          ],
+          "distanceFromMapPortal": 24.811931843822837
+        },
+        {
+          "tick": 3755221,
+          "sequence": 6513,
+          "connection": "page:28257.35",
+          "offset": 769,
+          "endOffset": 787,
+          "serverTimeMs": 120177292.19800611,
+          "position": [
+            17392.49609375,
+            38627.3203125
+          ],
+          "distanceFromMapPortal": 31.412904738442215
+        },
+        {
+          "tick": 3755222,
+          "sequence": 6482,
+          "connection": "page:28257.36",
+          "offset": 772,
+          "endOffset": 790,
+          "serverTimeMs": 120177319.85300611,
+          "position": [
+            17404.78515625,
+            38637.875
+          ],
+          "distanceFromMapPortal": 38.011193684714954
+        },
+        {
+          "tick": 3755223,
+          "sequence": 6574,
+          "connection": "page:28257.32",
+          "offset": 772,
+          "endOffset": 790,
+          "serverTimeMs": 120177349.00200611,
+          "position": [
+            17420.71875,
+            38642.98046875
+          ],
+          "distanceFromMapPortal": 44.82284345657052
+        },
+        {
+          "tick": 3755224,
+          "sequence": 6471,
+          "connection": "page:28257.33",
+          "offset": 772,
+          "endOffset": 790,
+          "serverTimeMs": 120177379.1750061,
+          "position": [
+            17437.1953125,
+            38642.46875
+          ],
+          "distanceFromMapPortal": 51.536016517918384
+        },
+        {
+          "tick": 3755225,
+          "sequence": 6485,
+          "connection": "page:28257.34",
+          "offset": 769,
+          "endOffset": 787,
+          "serverTimeMs": 120177408.92700611,
+          "position": [
+            17451.404296875,
+            38637.50390625
+          ],
+          "distanceFromMapPortal": 57.362670537745394
+        },
+        {
+          "tick": 3755226,
+          "sequence": 6516,
+          "connection": "page:28257.35",
+          "offset": 765,
+          "endOffset": 783,
+          "serverTimeMs": 120177438.8430061,
+          "position": [
+            17462.72265625,
+            38629.64453125
+          ],
+          "distanceFromMapPortal": 62.23638276834452
+        },
+        {
+          "tick": 3755227,
+          "sequence": 6492,
+          "connection": "page:28257.36",
+          "offset": 762,
+          "endOffset": 780,
+          "serverTimeMs": 120177469.8290061,
+          "position": [
+            17471.0234375,
+            38620.0859375
+          ],
+          "distanceFromMapPortal": 66.14679553516038
+        },
+        {
+          "tick": 3755228,
+          "sequence": 6577,
+          "connection": "page:28257.32",
+          "offset": 762,
+          "endOffset": 780,
+          "serverTimeMs": 120177499.8550061,
+          "position": [
+            17475.869140625,
+            38610.5
+          ],
+          "distanceFromMapPortal": 68.67656258998426
+        },
+        {
+          "tick": 3755229,
+          "sequence": 6554,
+          "connection": "page:28257.33",
+          "offset": 750,
+          "endOffset": 768,
+          "serverTimeMs": 120177530.6070061,
+          "position": [
+            17477.8828125,
+            38601.1171875
+          ],
+          "distanceFromMapPortal": 69.89174193579892
+        },
+        {
+          "tick": 3755230,
+          "sequence": 6500,
+          "connection": "page:28257.34",
+          "offset": 741,
+          "endOffset": 759,
+          "serverTimeMs": 120177559.9610061,
+          "position": [
+            17477.2734375,
+            38592.91015625
+          ],
+          "distanceFromMapPortal": 69.63530015348408
+        },
+        {
+          "tick": 3755231,
+          "sequence": 6519,
+          "connection": "page:28257.35",
+          "offset": 750,
+          "endOffset": 768,
+          "serverTimeMs": 120177588.8560061,
+          "position": [
+            17474.408203125,
+            38585.71875
+          ],
+          "distanceFromMapPortal": 67.92645687693242
+        },
+        {
+          "tick": 3755232,
+          "sequence": 6597,
+          "connection": "page:28257.36",
+          "offset": 753,
+          "endOffset": 771,
+          "serverTimeMs": 120177618.9290061,
+          "position": [
+            17469.2421875,
+            38579.28515625
+          ],
+          "distanceFromMapPortal": 64.65067889335788
+        },
+        {
+          "tick": 3755233,
+          "sequence": 6580,
+          "connection": "page:28257.32",
+          "offset": 753,
+          "endOffset": 771,
+          "serverTimeMs": 120177648.9520061,
+          "position": [
+            17461.87109375,
+            38574.0703125
+          ],
+          "distanceFromMapPortal": 59.78664930959876
+        },
+        {
+          "tick": 3755234,
+          "sequence": 6557,
+          "connection": "page:28257.33",
+          "offset": 749,
+          "endOffset": 767,
+          "serverTimeMs": 120177677.93300611,
+          "position": [
+            17452.408203125,
+            38570.3515625
+          ],
+          "distanceFromMapPortal": 53.395864549444894
+        },
+        {
+          "tick": 3755235,
+          "sequence": 6524,
+          "connection": "page:28257.34",
+          "offset": 745,
+          "endOffset": 763,
+          "serverTimeMs": 120177707.7920061,
+          "position": [
+            17440.1328125,
+            38568.30859375
+          ],
+          "distanceFromMapPortal": 45.131617179785344
+        },
+        {
+          "tick": 3755236,
+          "sequence": 6529,
+          "connection": "page:28257.35",
+          "offset": 736,
+          "endOffset": 754,
+          "serverTimeMs": 120177738.8620061,
+          "position": [
+            17424.83203125,
+            38568.93359375
+          ],
+          "distanceFromMapPortal": 35.33325449616856
+        },
+        {
+          "tick": 3755237,
+          "sequence": 6600,
+          "connection": "page:28257.36",
+          "offset": 827,
+          "endOffset": 857,
+          "serverTimeMs": 120177770.1340061,
+          "position": [
+            17406.265625,
+            38572.5703125
+          ],
+          "distanceFromMapPortal": 27.48446493909389
+        }
+      ],
+      "video": {
+        "file": "canvas/358d207c-021e-4425-962a-ae14ce3859d9.webm",
+        "wallTimeMs": 1796470002019.6,
+        "inspectedSeconds": [
+          0.1,
+          0.6,
+          1.1,
+          1.6,
+          2.1
+        ],
+        "observation": "White flower rotates at the mouth of the sewer pipe, then the native circular iris closes. No death/Continue screen appears."
+      }
+    },
+    {
+      "recording": "data/local/recording/Sewers-Battery",
+      "eventsSha256": "01a6c5f760b4b1a6fe07fbee7c6587971eab30d166fe5d5816914452c620b2ad",
+      "case": {
+        "name": "Sewers-Battery",
+        "sourcePlayer": 17776315,
+        "sourceView": 69665529,
+        "sourceSockets": [
+          "page:68090.52",
+          "page:68090.53",
+          "page:68090.54",
+          "page:68090.55",
+          "page:68090.56"
+        ],
+        "destinationSockets": [
+          "page:68090.58",
+          "page:68090.59"
+        ],
+        "sourceTicks": [
+          4054970,
+          4055142
+        ],
+        "relativeMs": [
+          329000,
+          344000
+        ],
+        "boundaryTicks": [
+          4055072,
+          4055073,
+          4055074
+        ],
+        "uninterruptedSpinTick": 4055074,
+        "departureTick": 4055110,
+        "destinationPlayer": 50503564,
+        "destinationView": 51979397,
+        "videoSamples": [
+          8.0,
+          8.5,
+          9.0,
+          9.5,
+          10.0,
+          15.5
+        ],
+        "video": "canvas/a3f5160c-d9e2-4aa6-8d49-45337cac95b8.webm"
+      },
+      "flagTransitions": [
+        {
+          "sequence": 7647,
+          "connection": "page:68090.56",
+          "relativeMs": 331070,
+          "epoch": 1,
+          "tick": 4054988,
+          "offset": 450,
+          "handle": 17776315,
+          "fields": {
+            "14": 160,
+            "15": 292,
+            "29": 17490.970703125,
+            "31": 38559.3671875,
+            "54": {
+              "1": {
+                "variant": 0,
+                "value": {
+                  "type": 15,
+                  "rarity": 0
+                },
+                "flags": 189,
+                "number": 5
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 480,
+          "recordHex": "bb3e0f01cc0fa000a4020ff1a58846035e9f1647160001000f00bd0a0101"
+        },
+        {
+          "sequence": 7772,
+          "connection": "page:68090.52",
+          "relativeMs": 331691,
+          "epoch": 1,
+          "tick": 4055009,
+          "offset": 437,
+          "handle": 17776315,
+          "fields": {
+            "15": 260,
+            "29": 17450.333984375,
+            "31": 38706.04296875,
+            "54": {
+              "1": {
+                "variant": 0,
+                "value": {
+                  "type": 15,
+                  "rarity": 0
+                },
+                "flags": 186,
+                "number": 5
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 465,
+          "recordHex": "bb3e0f01cc0e84020fab548846030b321747160001000f00ba0a0101"
+        },
+        {
+          "sequence": 8215,
+          "connection": "page:68090.52",
+          "relativeMs": 334522,
+          "epoch": 1,
+          "tick": 4055074,
+          "offset": 283,
+          "handle": 17776315,
+          "fields": {
+            "14": 167,
+            "15": 292,
+            "29": 17481.40625,
+            "31": 38664.6796875,
+            "54": {
+              "1": {
+                "variant": 0,
+                "value": {
+                  "type": 15,
+                  "rarity": 0
+                },
+                "flags": 179,
+                "number": 5
+              }
+            }
+          },
+          "header": 204,
+          "flags": 136,
+          "endOffset": 313,
+          "recordHex": "bb3e0f01cc0fa700a4020fd092884603ae081747160001000f00b30a0101"
+        },
+        {
+          "sequence": 8255,
+          "connection": "page:68090.53",
+          "relativeMs": 334902,
+          "epoch": 1,
+          "tick": 4055110,
+          "offset": 365,
+          "handle": 17776315,
+          "fields": {
+            "11": 0,
+            "12": 0,
+            "15": 356,
+            "27": 6,
+            "28": 1,
+            "29": 17378.13671875,
+            "31": 38556.9765625,
+            "43": 32778,
+            "50": 0
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 400,
+          "recordHex": "bb3e0f014c0a00000002e4020d0600010046c4874603fa9c16470d0a80000006000001"
+        },
+        {
+          "sequence": 8306,
+          "connection": "page:68090.54",
+          "relativeMs": 335035,
+          "epoch": 1,
+          "tick": 4055111,
+          "offset": 365,
+          "handle": 17776315,
+          "fields": {
+            "11": 0,
+            "12": 0,
+            "15": 324,
+            "27": 6,
+            "28": 1,
+            "29": 17367.912109375,
+            "31": 38562.52734375,
+            "43": 32778,
+            "50": 0
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 400,
+          "recordHex": "bb3e0f014c0a00000002c4020d06000100d3af87460387a216470d0a80000006000001"
+        }
+      ],
+      "sourceViewAtDeparture": {
+        "sequence": 8255,
+        "connection": "page:68090.53",
+        "relativeMs": 334902,
+        "epoch": 1,
+        "tick": 4055110,
+        "offset": 81,
+        "handle": 69665529,
+        "fields": {
+          "62": 17392.21484375,
+          "67": 0,
+          "68": 38549.3359375
+        },
+        "header": 204,
+        "flags": 136,
+        "endOffset": 102,
+        "recordHex": "f9022704cc3f6ee087460400000000005695164701"
+      },
+      "clocks": [
+        {
+          "sequence": 8215,
+          "connection": "page:68090.52",
+          "relativeMs": 334522,
+          "epoch": 1,
+          "tick": 4055074,
+          "offset": 13,
+          "handle": 32776,
+          "fields": {
+            "83": 1796478733.0,
+            "85": 128906543.38900548
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 37,
+          "recordHex": "088000004c52000040c305c5da410374578ebdd4bb9e4101"
+        },
+        {
+          "sequence": 8338,
+          "connection": "page:68090.52",
+          "relativeMs": 335148,
+          "epoch": 1,
+          "tick": 4055109,
+          "offset": 17,
+          "handle": 32776,
+          "fields": {
+            "83": 1796478734.0,
+            "85": 128907537.54800549
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 41,
+          "recordHex": "088000004c52000080c305c5da41035a283146e4bb9e4101"
+        },
+        {
+          "sequence": 8255,
+          "connection": "page:68090.53",
+          "relativeMs": 334902,
+          "epoch": 1,
+          "tick": 4055110,
+          "offset": 57,
+          "handle": 32776,
+          "fields": {
+            "83": 1796478734.0,
+            "85": 128907566.0430055
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 81,
+          "recordHex": "088000004c52000080c305c5da4103a2092cb8e4bb9e4101"
+        },
+        {
+          "sequence": 8306,
+          "connection": "page:68090.54",
+          "relativeMs": 335035,
+          "epoch": 1,
+          "tick": 4055111,
+          "offset": 57,
+          "handle": 32776,
+          "fields": {
+            "83": 1796478734.0,
+            "85": 128907591.7880055
+          },
+          "header": 76,
+          "flags": 8,
+          "endOffset": 81,
+          "recordHex": "088000004c52000080c305c5da4103eaea261fe5bb9e4101"
+        }
+      ],
+      "observedUninterruptedSpinMs": 1022.6540000140667,
+      "thresholdBracketMs": {
+        "exclusiveLower": 994.1590000092983,
+        "inclusiveUpper": 1022.6540000140667,
+        "convenientConstant": 1000
+      },
+      "warpCommands": [
+        {
+          "sequence": 8245,
+          "connection": "page:68090.55",
+          "relativeMs": 334849,
+          "epoch": 1,
+          "tick": 4055112,
+          "offset": 419,
+          "command": 96,
+          "commandSequence": 4055111,
+          "endOffset": 420
+        },
+        {
+          "sequence": 8255,
+          "connection": "page:68090.53",
+          "relativeMs": 334902,
+          "epoch": 1,
+          "tick": 4055110,
+          "offset": 428,
+          "command": 96,
+          "commandSequence": 4055111,
+          "endOffset": 429
+        },
+        {
+          "sequence": 8276,
+          "connection": "page:68090.56",
+          "relativeMs": 335000,
+          "epoch": 1,
+          "tick": 4055113,
+          "offset": 415,
+          "command": 96,
+          "commandSequence": 4055111,
+          "endOffset": 416
+        },
+        {
+          "sequence": 8306,
+          "connection": "page:68090.54",
+          "relativeMs": 335035,
+          "epoch": 1,
+          "tick": 4055111,
+          "offset": 428,
+          "command": 96,
+          "commandSequence": 4055111,
+          "endOffset": 429
+        },
+        {
+          "sequence": 8341,
+          "connection": "page:68090.52",
+          "relativeMs": 335148,
+          "epoch": 1,
+          "tick": 4055114,
+          "offset": 405,
+          "command": 96,
+          "commandSequence": 4055111,
+          "endOffset": 406
+        },
+        {
+          "sequence": 8821,
+          "connection": "page:68090.59",
+          "relativeMs": 340990,
+          "epoch": 1,
+          "tick": 3954182,
+          "offset": 4020,
+          "command": 14,
+          "commandSequence": 3954183,
+          "endOffset": 4021
+        },
+        {
+          "sequence": 8938,
+          "connection": "page:68090.58",
+          "relativeMs": 341671,
+          "epoch": 1,
+          "tick": 3954183,
+          "offset": 2017,
+          "command": 14,
+          "commandSequence": 3954183,
+          "endOffset": 2018
+        }
+      ],
+      "destination": [
+        {
+          "command": [
+            {
+              "sequence": 8821,
+              "connection": "page:68090.59",
+              "relativeMs": 340990,
+              "epoch": 1,
+              "tick": 3954182,
+              "offset": 4020,
+              "command": 14,
+              "commandSequence": 3954183,
+              "endOffset": 4021
+            }
+          ],
+          "flowerPrefix": {
+            "sequence": 8821,
+            "connection": "page:68090.59",
+            "relativeMs": 340990,
+            "epoch": 1,
+            "tick": 3954182,
+            "offset": 664,
+            "prefixEndOffset": 684,
+            "handle": 50503564,
+            "header": 135,
+            "componentMask": 2102394,
+            "radiusByte": 0,
+            "radius": 25.0,
+            "healthBytes": [
+              253,
+              31,
+              2
+            ],
+            "gaze": 0,
+            "flowerFlags": 260,
+            "prefixHex": "8c9f0203877a142000000000c841fd1f02008402",
+            "validation": "Exact known flower handle and mask; native field-order prefix only. Unknown suffix is not consumed or advertised as a full record."
+          },
+          "view": [
+            {
+              "sequence": 8821,
+              "connection": "page:68090.59",
+              "relativeMs": 340990,
+              "epoch": 1,
+              "tick": 3954182,
+              "offset": 892,
+              "handle": 51979397,
+              "fields": {
+                "61": 0.3149999976158142,
+                "62": 12290.607421875,
+                "63": 2,
+                "67": 50503564,
+                "68": 44028.984375
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 920,
+              "recordHex": "85241903cc3cae47a13e006e0a40460002058c9f020300fcfc2b4701"
+            }
+          ]
+        },
+        {
+          "command": [
+            {
+              "sequence": 8938,
+              "connection": "page:68090.58",
+              "relativeMs": 341671,
+              "epoch": 1,
+              "tick": 3954183,
+              "offset": 2017,
+              "command": 14,
+              "commandSequence": 3954183,
+              "endOffset": 2018
+            }
+          ],
+          "flowerPrefix": {
+            "sequence": 8938,
+            "connection": "page:68090.58",
+            "relativeMs": 341671,
+            "epoch": 1,
+            "tick": 3954183,
+            "offset": 664,
+            "prefixEndOffset": 684,
+            "handle": 50503564,
+            "header": 135,
+            "componentMask": 2102394,
+            "radiusByte": 0,
+            "radius": 25.0,
+            "healthBytes": [
+              253,
+              31,
+              3
+            ],
+            "gaze": 0,
+            "flowerFlags": 260,
+            "prefixHex": "8c9f0203877a142000000000c841fd1f03008402",
+            "validation": "Exact known flower handle and mask; native field-order prefix only. Unknown suffix is not consumed or advertised as a full record."
+          },
+          "view": [
+            {
+              "sequence": 8938,
+              "connection": "page:68090.58",
+              "relativeMs": 341671,
+              "epoch": 1,
+              "tick": 3954183,
+              "offset": 892,
+              "handle": 51979397,
+              "fields": {
+                "61": 0.3149999976158142,
+                "62": 12289.541015625,
+                "63": 0,
+                "67": 50503564,
+                "68": 44025.58984375
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 920,
+              "recordHex": "85241903cc3cae47a13e002a0640460000058c9f02030097f92b4701"
+            }
+          ]
+        }
+      ],
+      "mapPortalReference": {
+        "path": "data/maps/garden.compiled.json",
+        "portal": {
+          "name": "to_sewers",
+          "kind": "warp",
+          "x": 17408,
+          "y": 38600,
+          "map": "sewers",
+          "warpPoint": "to_garden"
+        },
+        "status": "Map extract coordinate reference; flower orbit is not native self-rotation."
+      },
+      "entranceBoundary": {
+        "endpoints": [
+          {
+            "tick": 4055072,
+            "positionWitness": {
+              "sequence": 8138,
+              "connection": "page:68090.55",
+              "relativeMs": 333952,
+              "epoch": 1,
+              "tick": 4055072,
+              "offset": 283,
+              "handle": 17776315,
+              "fields": {
+                "14": 167,
+                "29": 17482.57421875,
+                "31": 38667.54296875,
+                "54": {
+                  "1": {
+                    "variant": 0,
+                    "value": {
+                      "type": 15,
+                      "rarity": 0
+                    },
+                    "flags": 179,
+                    "number": 5
+                  }
+                }
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 310,
+              "recordHex": "bb3e0f01cc0fa70e26958846038b0b1747160001000f00b30a0101"
+            },
+            "currentFlowerFlags": 260,
+            "flagStateWitness": {
+              "sequence": 7831,
+              "connection": "page:68090.56",
+              "relativeMs": 331904,
+              "epoch": 1,
+              "tick": 4055013,
+              "offset": 460,
+              "handle": 17776315,
+              "fields": {
+                "14": 39,
+                "15": 260,
+                "29": 17473.275390625,
+                "31": 38730.42578125,
+                "54": {
+                  "1": {
+                    "variant": 0,
+                    "value": {
+                      "type": 15,
+                      "rarity": 0
+                    },
+                    "flags": 186,
+                    "number": 5
+                  }
+                }
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 490,
+              "recordHex": "bb3e0f01cc0f270084020f8d828846036d4a1747160001000f00ba0a0101"
+            },
+            "distanceFromMapPortal": 100.61494287498417
+          },
+          {
+            "tick": 4055073,
+            "positionWitness": {
+              "sequence": 8113,
+              "connection": "page:68090.56",
+              "relativeMs": 333857,
+              "epoch": 1,
+              "tick": 4055073,
+              "offset": 283,
+              "handle": 17776315,
+              "fields": {
+                "14": 167,
+                "29": 17481.953125,
+                "31": 38666.01171875,
+                "54": {
+                  "1": {
+                    "variant": 0,
+                    "value": {
+                      "type": 15,
+                      "rarity": 0
+                    },
+                    "flags": 179,
+                    "number": 5
+                  }
+                }
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 310,
+              "recordHex": "bb3e0f01cc0fa70ee893884603030a1747160001000f00b30a0101"
+            },
+            "currentFlowerFlags": 260,
+            "flagStateWitness": {
+              "sequence": 7831,
+              "connection": "page:68090.56",
+              "relativeMs": 331904,
+              "epoch": 1,
+              "tick": 4055013,
+              "offset": 460,
+              "handle": 17776315,
+              "fields": {
+                "14": 39,
+                "15": 260,
+                "29": 17473.275390625,
+                "31": 38730.42578125,
+                "54": {
+                  "1": {
+                    "variant": 0,
+                    "value": {
+                      "type": 15,
+                      "rarity": 0
+                    },
+                    "flags": 186,
+                    "number": 5
+                  }
+                }
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 490,
+              "recordHex": "bb3e0f01cc0f270084020f8d828846036d4a1747160001000f00ba0a0101"
+            },
+            "distanceFromMapPortal": 99.12926767405642
+          },
+          {
+            "tick": 4055074,
+            "positionWitness": {
+              "sequence": 8215,
+              "connection": "page:68090.52",
+              "relativeMs": 334522,
+              "epoch": 1,
+              "tick": 4055074,
+              "offset": 283,
+              "handle": 17776315,
+              "fields": {
+                "14": 167,
+                "15": 292,
+                "29": 17481.40625,
+                "31": 38664.6796875,
+                "54": {
+                  "1": {
+                    "variant": 0,
+                    "value": {
+                      "type": 15,
+                      "rarity": 0
+                    },
+                    "flags": 179,
+                    "number": 5
+                  }
+                }
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 313,
+              "recordHex": "bb3e0f01cc0fa700a4020fd092884603ae081747160001000f00b30a0101"
+            },
+            "currentFlowerFlags": 292,
+            "flagStateWitness": {
+              "sequence": 8215,
+              "connection": "page:68090.52",
+              "relativeMs": 334522,
+              "epoch": 1,
+              "tick": 4055074,
+              "offset": 283,
+              "handle": 17776315,
+              "fields": {
+                "14": 167,
+                "15": 292,
+                "29": 17481.40625,
+                "31": 38664.6796875,
+                "54": {
+                  "1": {
+                    "variant": 0,
+                    "value": {
+                      "type": 15,
+                      "rarity": 0
+                    },
+                    "flags": 179,
+                    "number": 5
+                  }
+                }
+              },
+              "header": 204,
+              "flags": 136,
+              "endOffset": 313,
+              "recordHex": "bb3e0f01cc0fa700a4020fd092884603ae081747160001000f00b30a0101"
+            },
+            "distanceFromMapPortal": 97.83628935195854
+          }
+        ],
+        "localRadius": 100,
+        "interpretation": "Battery previous endpoints bracket a radius100 gate: outside100.6149 then inside99.1293; bit32 appears at the next endpoint. Pre-step sampling and the exact continuous boundary are not uniquely recovered."
+      },
+      "sourceTrajectory": [
+        {
+          "tick": 4055074,
+          "sequence": 8215,
+          "connection": "page:68090.52",
+          "offset": 283,
+          "endOffset": 313,
+          "serverTimeMs": 128906543.38900548,
+          "position": [
+            17481.40625,
+            38664.6796875
+          ],
+          "distanceFromMapPortal": 97.83628935195854
+        },
+        {
+          "tick": 4055075,
+          "sequence": 8093,
+          "connection": "page:68090.53",
+          "offset": 283,
+          "endOffset": 313,
+          "serverTimeMs": 128906571.41200548,
+          "position": [
+            17480.85546875,
+            38663.20703125
+          ],
+          "distanceFromMapPortal": 96.4523101134478
+        },
+        {
+          "tick": 4055076,
+          "sequence": 8285,
+          "connection": "page:68090.54",
+          "offset": 274,
+          "endOffset": 304,
+          "serverTimeMs": 128906600.86100549,
+          "position": [
+            17480.24609375,
+            38661.390625
+          ],
+          "distanceFromMapPortal": 94.80668172668219
+        },
+        {
+          "tick": 4055077,
+          "sequence": 8141,
+          "connection": "page:68090.55",
+          "offset": 274,
+          "endOffset": 304,
+          "serverTimeMs": 128906629.49800548,
+          "position": [
+            17479.5703125,
+            38659.1875
+          ],
+          "distanceFromMapPortal": 92.87340732199749
+        },
+        {
+          "tick": 4055078,
+          "sequence": 8116,
+          "connection": "page:68090.56",
+          "offset": 274,
+          "endOffset": 304,
+          "serverTimeMs": 128906656.72000548,
+          "position": [
+            17478.783203125,
+            38656.4921875
+          ],
+          "distanceFromMapPortal": 90.56284609689652
+        },
+        {
+          "tick": 4055079,
+          "sequence": 8218,
+          "connection": "page:68090.52",
+          "offset": 274,
+          "endOffset": 301,
+          "serverTimeMs": 128906685.45200548,
+          "position": [
+            17477.7265625,
+            38652.83203125
+          ],
+          "distanceFromMapPortal": 87.4815240154593
+        },
+        {
+          "tick": 4055080,
+          "sequence": 8096,
+          "connection": "page:68090.53",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128906714.45200548,
+          "position": [
+            17476.326171875,
+            38648.1015625
+          ],
+          "distanceFromMapPortal": 83.55971564117154
+        },
+        {
+          "tick": 4055081,
+          "sequence": 8288,
+          "connection": "page:68090.54",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128906743.63900548,
+          "position": [
+            17474.421875,
+            38642.046875
+          ],
+          "distanceFromMapPortal": 78.61173688312229
+        },
+        {
+          "tick": 4055082,
+          "sequence": 8144,
+          "connection": "page:68090.55",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128906769.77600548,
+          "position": [
+            17472.03515625,
+            38635.14453125
+          ],
+          "distanceFromMapPortal": 73.04546058958175
+        },
+        {
+          "tick": 4055083,
+          "sequence": 8119,
+          "connection": "page:68090.56",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128906799.43100548,
+          "position": [
+            17468.263671875,
+            38625.4765625
+          ],
+          "distanceFromMapPortal": 65.42755829674581
+        },
+        {
+          "tick": 4055084,
+          "sequence": 8221,
+          "connection": "page:68090.52",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128906828.44100548,
+          "position": [
+            17463.0234375,
+            38614.140625
+          ],
+          "distanceFromMapPortal": 56.81140686259258
+        },
+        {
+          "tick": 4055085,
+          "sequence": 8106,
+          "connection": "page:68090.53",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128906854.52500549,
+          "position": [
+            17456.169921875,
+            38602.234375
+          ],
+          "distanceFromMapPortal": 48.22171507821169
+        },
+        {
+          "tick": 4055086,
+          "sequence": 8291,
+          "connection": "page:68090.54",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128906883.67600548,
+          "position": [
+            17445.314453125,
+            38587.76953125
+          ],
+          "distanceFromMapPortal": 39.26770655210906
+        },
+        {
+          "tick": 4055087,
+          "sequence": 8147,
+          "connection": "page:68090.55",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128906912.39200549,
+          "position": [
+            17430.595703125,
+            38574.42578125
+          ],
+          "distanceFromMapPortal": 34.126330954059306
+        },
+        {
+          "tick": 4055088,
+          "sequence": 8150,
+          "connection": "page:68090.56",
+          "offset": 262,
+          "endOffset": 287,
+          "serverTimeMs": 128906940.4250055,
+          "position": [
+            17412.61328125,
+            38565.4609375
+          ],
+          "distanceFromMapPortal": 34.84579174406154
+        },
+        {
+          "tick": 4055089,
+          "sequence": 8233,
+          "connection": "page:68090.52",
+          "offset": 262,
+          "endOffset": 287,
+          "serverTimeMs": 128906966.84100549,
+          "position": [
+            17394.634765625,
+            38563.19140625
+          ],
+          "distanceFromMapPortal": 39.15995484868721
+        },
+        {
+          "tick": 4055090,
+          "sequence": 8193,
+          "connection": "page:68090.53",
+          "offset": 262,
+          "endOffset": 287,
+          "serverTimeMs": 128906995.7040055,
+          "position": [
+            17377.056640625,
+            38567.47265625
+          ],
+          "distanceFromMapPortal": 44.89453842998126
+        },
+        {
+          "tick": 4055091,
+          "sequence": 8294,
+          "connection": "page:68090.54",
+          "offset": 262,
+          "endOffset": 287,
+          "serverTimeMs": 128907025.48800549,
+          "position": [
+            17363.53515625,
+            38577.2265625
+          ],
+          "distanceFromMapPortal": 49.95749979010479
+        },
+        {
+          "tick": 4055092,
+          "sequence": 8153,
+          "connection": "page:68090.55",
+          "offset": 262,
+          "endOffset": 287,
+          "serverTimeMs": 128907053.23500548,
+          "position": [
+            17356.060546875,
+            38589.40625
+          ],
+          "distanceFromMapPortal": 53.008813700992896
+        },
+        {
+          "tick": 4055093,
+          "sequence": 8162,
+          "connection": "page:68090.56",
+          "offset": 258,
+          "endOffset": 285,
+          "serverTimeMs": 128907082.53800549,
+          "position": [
+            17353.599609375,
+            38603.80859375
+          ],
+          "distanceFromMapPortal": 54.53354826622899
+        },
+        {
+          "tick": 4055094,
+          "sequence": 8329,
+          "connection": "page:68090.52",
+          "offset": 253,
+          "endOffset": 280,
+          "serverTimeMs": 128907113.59700549,
+          "position": [
+            17356.486328125,
+            38618.875
+          ],
+          "distanceFromMapPortal": 54.86277440163928
+        },
+        {
+          "tick": 4055095,
+          "sequence": 8196,
+          "connection": "page:68090.53",
+          "offset": 253,
+          "endOffset": 280,
+          "serverTimeMs": 128907139.41800548,
+          "position": [
+            17363.1171875,
+            38630.17578125
+          ],
+          "distanceFromMapPortal": 54.083681752983566
+        },
+        {
+          "tick": 4055096,
+          "sequence": 8297,
+          "connection": "page:68090.54",
+          "offset": 253,
+          "endOffset": 280,
+          "serverTimeMs": 128907165.52400549,
+          "position": [
+            17373.57421875,
+            38639.6328125
+          ],
+          "distanceFromMapPortal": 52.496611712881126
+        },
+        {
+          "tick": 4055097,
+          "sequence": 8176,
+          "connection": "page:68090.55",
+          "offset": 253,
+          "endOffset": 280,
+          "serverTimeMs": 128907196.37200549,
+          "position": [
+            17389.220703125,
+            38647.1875
+          ],
+          "distanceFromMapPortal": 50.78702735314782
+        },
+        {
+          "tick": 4055098,
+          "sequence": 8181,
+          "connection": "page:68090.56",
+          "offset": 253,
+          "endOffset": 278,
+          "serverTimeMs": 128907224.77400549,
+          "position": [
+            17405.369140625,
+            38649.63671875
+          ],
+          "distanceFromMapPortal": 49.70639062854622
+        },
+        {
+          "tick": 4055099,
+          "sequence": 8332,
+          "connection": "page:68090.52",
+          "offset": 300,
+          "endOffset": 325,
+          "serverTimeMs": 128907251.38600549,
+          "position": [
+            17420.919921875,
+            38647.25390625
+          ],
+          "distanceFromMapPortal": 48.98832551884063
+        },
+        {
+          "tick": 4055100,
+          "sequence": 8199,
+          "connection": "page:68090.53",
+          "offset": 305,
+          "endOffset": 330,
+          "serverTimeMs": 128907278.46000549,
+          "position": [
+            17435.642578125,
+            38640.08984375
+          ],
+          "distanceFromMapPortal": 48.696074762717195
+        },
+        {
+          "tick": 4055101,
+          "sequence": 8300,
+          "connection": "page:68090.54",
+          "offset": 305,
+          "endOffset": 330,
+          "serverTimeMs": 128907307.98800549,
+          "position": [
+            17448.587890625,
+            38627.82421875
+          ],
+          "distanceFromMapPortal": 49.20938949463623
+        },
+        {
+          "tick": 4055102,
+          "sequence": 8239,
+          "connection": "page:68090.55",
+          "offset": 305,
+          "endOffset": 330,
+          "serverTimeMs": 128907336.40000549,
+          "position": [
+            17456.513671875,
+            38613.01171875
+          ],
+          "distanceFromMapPortal": 50.228290669942844
+        },
+        {
+          "tick": 4055103,
+          "sequence": 8190,
+          "connection": "page:68090.56",
+          "offset": 305,
+          "endOffset": 330,
+          "serverTimeMs": 128907363.20100549,
+          "position": [
+            17459.0859375,
+            38597.59765625
+          ],
+          "distanceFromMapPortal": 51.142392061254526
+        },
+        {
+          "tick": 4055104,
+          "sequence": 8335,
+          "connection": "page:68090.52",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128907392.89300549,
+          "position": [
+            17456.447265625,
+            38580.75390625
+          ],
+          "distanceFromMapPortal": 52.13012249336362
+        },
+        {
+          "tick": 4055105,
+          "sequence": 8252,
+          "connection": "page:68090.53",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128907422.5050055,
+          "position": [
+            17448.7734375,
+            38566.0859375
+          ],
+          "distanceFromMapPortal": 53.03429872092505
+        },
+        {
+          "tick": 4055106,
+          "sequence": 8303,
+          "connection": "page:68090.54",
+          "offset": 274,
+          "endOffset": 299,
+          "serverTimeMs": 128907452.5710055,
+          "position": [
+            17436.87109375,
+            38554.74609375
+          ],
+          "distanceFromMapPortal": 53.67919601861673
+        },
+        {
+          "tick": 4055107,
+          "sequence": 8242,
+          "connection": "page:68090.55",
+          "offset": 283,
+          "endOffset": 308,
+          "serverTimeMs": 128907480.06900549,
+          "position": [
+            17423.3125,
+            38548.453125
+          ],
+          "distanceFromMapPortal": 53.773162251402184
+        },
+        {
+          "tick": 4055108,
+          "sequence": 8210,
+          "connection": "page:68090.56",
+          "offset": 271,
+          "endOffset": 296,
+          "serverTimeMs": 128907510.42100549,
+          "position": [
+            17406.865234375,
+            38546.453125
+          ],
+          "distanceFromMapPortal": 53.5588976295191
+        },
+        {
+          "tick": 4055109,
+          "sequence": 8338,
+          "connection": "page:68090.52",
+          "offset": 271,
+          "endOffset": 296,
+          "serverTimeMs": 128907537.54800549,
+          "position": [
+            17392.21484375,
+            38549.3359375
+          ],
+          "distanceFromMapPortal": 53.06616989043792
+        },
+        {
+          "tick": 4055110,
+          "sequence": 8255,
+          "connection": "page:68090.53",
+          "offset": 365,
+          "endOffset": 400,
+          "serverTimeMs": 128907566.0430055,
+          "position": [
+            17378.13671875,
+            38556.9765625
+          ],
+          "distanceFromMapPortal": 52.37205114689521
+        }
+      ],
+      "video": {
+        "file": "canvas/a3f5160c-d9e2-4aa6-8d49-45337cac95b8.webm",
+        "wallTimeMs": 1796478724816.9001,
+        "inspectedSeconds": [
+          8.0,
+          8.5,
+          9.0,
+          9.5,
+          10.0,
+          15.5
+        ],
+        "observation": "White flower rotates at the mouth of the sewer pipe, then the native circular iris closes. No death/Continue screen appears."
+      }
+    }
+  ],
+  "limitations": [
+    "Each source shard is sorted by world tick; cross-shard ticks and socket arrival gaps are not subtracted.",
+    "The destination reader proves only a native full flower prefix, not its unsupported full suffix.",
+    "1000ms lies inside both current recordings' uninterrupted spin brackets; exact server scheduling is quantized.",
+    "The 1040ms local closing wait is retained from earlier acceptance, not recovered from cross-shard network latency.",
+    "The local router now keeps source authority for a cancelable one-second charge; exact original portal force remains unresolved.",
+    "A single circular presentation trajectory does not fit all Sewers endpoints; portal spring forces remain unresolved."
+  ]
+}

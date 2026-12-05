@@ -77,6 +77,10 @@ Bytes input(float angle, float distance, std::uint8_t buttons = 4) {
 // live Garden, player authority, pickup transaction and projection are real.
 struct Client {
   struct EntityRecord {
+    struct TalentStatus {
+      std::uint32_t talent{};
+      std::uint8_t progress{};
+    };
     std::uint32_t handle{};
     std::uint32_t petal_owner{};
     std::uint32_t counter{};
@@ -85,13 +89,16 @@ struct Client {
     double monotonic_time{};
     std::uint32_t mob_type{}, petal_type{}, projectile_source{}, projectile_attachment{}, drop_count{};
     std::uint32_t segment_leader{};
+    std::uint32_t death_source_variant{}, death_source_value{};
     std::uint8_t mob_flags{}, projectile_type{}, shield{}, native_web_flags{};
     std::uint8_t gaze{}, render_layer{}, style_flags{}, health{}, health_flags{}, collected{}, mob_state{};
     std::uint8_t petal_slot{}, petal_health{}, petal_flags{};
-    std::uint16_t actions{}, angle{}, recharge_progress{}, effect_flags{};
+    std::uint32_t actions{};
+    std::uint16_t angle{}, recharge_progress{}, effect_flags{};
     bool full{}, arriving{}, player{}, petal{}, drop{}, native_web{};
     wire::Equipment equipment{};
     wire::TalentBits talents{};
+    std::map<std::uint32_t, TalentStatus> status_labels;
   };
   app::Session session;
   wire::Codec codec;
@@ -112,7 +119,9 @@ struct Client {
   std::map<std::uint32_t, std::vector<std::uint8_t>> hit_flash_amounts;
   std::map<std::uint32_t, double> damage_numbers;
   std::map<std::uint32_t, std::vector<double>> damage_hits;
+  std::map<std::uint32_t, std::vector<std::uint8_t>> damage_kinds;
   std::map<std::uint32_t, double> healing_numbers;
+  std::map<std::uint32_t, unsigned> misses, evades;
   bool damage_before_entity{};
   std::map<std::uint32_t, EntityRecord> entities;
   bool closed{};
@@ -128,13 +137,19 @@ struct Client {
     } else if (command == server_command::combat_number) {
       const auto handle = reader.u32();
       const auto kind = reader.u8();
-      require(handle != 0 && (kind == 0 || kind == 3),
-              "Damage must use kind 0 and healing must use native pink kind 3");
+      require(handle != 0 && kind <= 5,
+              "Unexpected native damage/healing/Miss/Evade variant");
       const auto amount = reader.f32();
+      if (kind == 4 || kind == 5) {
+        require(amount == 0, "Miss/Evade must retain the recorded zero payload");
+        ++(kind == 4 ? misses : evades)[handle];
+        return true;
+      }
       require(amount > 0, "Invalid native combat amount");
-      (kind == 0 ? damage_numbers : healing_numbers)[handle] += amount;
-      if (kind == 0) {
+      (kind <= 2 ? damage_numbers : healing_numbers)[handle] += amount;
+      if (kind <= 2) {
         damage_hits[handle].push_back(amount);
+        damage_kinds[handle].push_back(kind);
         damage_before_entity = damage_before_entity || !entities.contains(handle);
       }
     } else {
@@ -154,7 +169,7 @@ struct Client {
       field += encoded ^ tags::xor_mask;
       switch (field) {
         case entity_field::flower_flags:
-          entity.actions = static_cast<std::uint16_t>(reader.varuint());
+          entity.actions = reader.varuint();
           break;
         case entity_field::gaze:
           entity.gaze = reader.u8();
@@ -188,6 +203,27 @@ struct Client {
         case entity_field::health:
           entity.health = reader.u8();
           break;
+        case entity_field::status_labels: {
+          std::uint32_t index{};
+          for (;;) {
+            const auto delta = reader.varuint() ^ tags::xor_mask;
+            if (!delta) break;
+            index += delta;
+            require(index <= 16, "Invalid native status label index");
+            const auto present = reader.u8();
+            require(present <= 1, "Invalid native optional status label");
+            if (!present) {
+              entity.status_labels.erase(index);
+              continue;
+            }
+            require(reader.varuint() == 2, "Unexpected status label variant");
+            const auto talent = reader.varuint();
+            const auto progress = reader.u8();
+            require(reader.varuint() == 0, "Second Chance label must have no numeric caption");
+            entity.status_labels[index] = {talent, progress};
+          }
+          break;
+        }
         case entity_field::health_flags:
           entity.health_flags = reader.u8();
           break;
@@ -299,9 +335,12 @@ struct Client {
           break;
         case entity_field::death_source: {
           const auto source = reader.varuint();
+          entity.death_source_variant = source;
           if (source == 1) {
-            (void)reader.varuint();
+            entity.death_source_value = reader.varuint();
             (void)reader.u8();
+          } else if (source == 2) {
+            entity.death_source_value = reader.varuint();
           } else {
             require(source == 0 && reader.cstring().empty(), "Unexpected death source");
           }
@@ -733,9 +772,9 @@ void projection_arrivals(const std::filesystem::path& path) {
   const auto visible_mob = std::ranges::find_if(client.entities, [](const auto& entry) {
     return entry.second.mob_type == w::client_mob(w::Mob::rock);
   });
-  require(visible_mob != client.entities.end() && visible_mob->second.render_layer == 12 &&
+  require(visible_mob != client.entities.end() && visible_mob->second.render_layer == 9 &&
               visible_mob->second.health == 255 && visible_mob->second.health_flags == 2,
-          "Living mobs must render above loot with native health bars");
+          "Rock uses the recorded ground-object layer with native health bars");
   const auto mob_handle = visible_mob->first;
   world.profile(mob)->health = 0;
   advance(world, client);
@@ -1257,6 +1296,188 @@ void shovel_effect_projection(const std::filesystem::path& path) {
               }), "Expired poison did not clear the original tint for both viewers");
 }
 
+void sewers_second_chance_projection(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  w::WorldInstance world(core::WorldInstanceId(28), garden(), 37, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(.05);
+  app::Sessions sessions(guests, &world);
+  Client actor(sessions);
+  actor.identify();
+  actor.receipt(actor.tick);
+  actor.send(requests({{1, client_command::ready, {1}}}));
+  advance(world, actor);
+  const auto player = sole_player(world);
+  const auto handle = static_cast<std::uint32_t>(actor.diagnostic().at("entityHandle").as_integer());
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::antennae, w::Rarity::common};
+  world.enqueue_loadout(player.account, loadout);
+  world.enqueue_talents(player.account, {84});
+  advance(world, actor);
+  world.profile(player.body)->status.invulnerable_until = 0;
+  world.profile(player.body)->health = 10;
+  const auto hit = [&] {
+    const auto source = world.spawn_entity(w::EntityKind::projectile, "incoming",
+        world.bodies().find(player.body)->position, 1, 100);
+    auto* value = world.profile(source);
+    value->petal = w::Petal::missile;
+    value->hostile = true;
+    value->damage = 1000;
+    value->lifetime = 1;
+  };
+  hit();
+  advance(world, actor);
+  require(world.profile(player.body)->health == 1 &&
+              (actor.entities.at(handle).effect_flags & 32) &&
+              actor.entities.at(handle).health_flags == 3 &&
+              actor.entities.at(handle).status_labels.at(1).talent == 68 &&
+              actor.entities.at(handle).status_labels.at(1).progress <= 127,
+          "Second Chance must project its native yellow bar and active green-heart progress");
+  Client observer(sessions);
+  observer.identify();
+  observer.receipt(observer.tick);
+  observer.send(requests({{1, client_command::ready, {1}}}));
+  advance(world, observer);
+  require(std::any_of(observer.entities.begin(), observer.entities.end(), [](const auto& item) {
+            return item.second.player && (item.second.effect_flags & 32) &&
+                item.second.status_labels.contains(1) &&
+                item.second.status_labels.at(1).talent == 68;
+          }), "A late observer missed the active native Second Chance state");
+  for (unsigned tick = 0; tick < 32; ++tick) {
+    advance(world, actor);
+    observer.publish();
+  }
+  require(!(actor.entities.at(handle).effect_flags & 32) &&
+              actor.entities.at(handle).health_flags == 3 &&
+              actor.entities.at(handle).status_labels.at(1).talent == 84 &&
+              actor.entities.at(handle).status_labels.at(1).progress >= 128 &&
+              std::none_of(observer.entities.begin(), observer.entities.end(), [](const auto& item) {
+                return item.second.effect_flags & 32;
+              }), "Second Chance expiry must clear the yellow bar and show native cooldown progress");
+  const auto decorations = actor.entities.at(handle).actions & ~3U;
+  require(decorations != 0, "Death appearance fixture did not equip a native decoration");
+  world.profile(player.body)->status.poison_dps = 1000;
+  world.profile(player.body)->status.poison_until = world.elapsed() + 1;
+  advance(world, actor);
+  require(actor.entities.at(handle).health == 0 && actor.entities.at(handle).health_flags == 2 &&
+              actor.entities.at(handle).render_layer == 6 &&
+              (actor.entities.at(handle).actions & ~3U) == decorations,
+          "Death must retain native decorations while moving the flower to its corpse layer");
+  require(world.profile(player.body)->poison_death &&
+              actor.entities.at(32770).death_source_variant == 2 &&
+              actor.entities.at(32770).death_source_value == 0,
+          "A lethal poison tick must use the recorded native Poison death source variant2/value0");
+  require(actor.entities.at(handle).status_labels.at(1).talent == 84,
+          "The native Second Chance cooldown must remain visible after death");
+  for (unsigned tick = 0; tick < 610; ++tick) world.step(.05);
+  actor.publish();
+  require(actor.entities.at(handle).status_labels.empty(),
+          "An expired Second Chance cooldown must remove its native status label");
+}
+
+void sewers_damage_feedback(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  w::WorldInstance world(core::WorldInstanceId(30), garden(), 37, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(.05);
+  app::Sessions sessions(guests, &world);
+  Client actor(sessions);
+  actor.identify();
+  actor.receipt(actor.tick);
+  actor.send(requests({{1, client_command::ready, {1}}}));
+  advance(world, actor);
+  const auto player = sole_player(world);
+  const auto flower_handle = static_cast<std::uint32_t>(
+      actor.diagnostic().at("entityHandle").as_integer());
+  world.enqueue_loadout(player.account, {});
+  advance(world, actor);
+  const auto center = world.bodies().find(player.body)->position;
+  const auto mob = world.spawn_mob(w::Mob::rock, center + core::Vec2{300, 0}, 5, 10000);
+  world.profile(mob)->damage = 0;
+  actor.publish();
+  const auto projected = std::ranges::find_if(actor.entities, [](const auto& entry) {
+    return entry.second.mob_type == w::client_mob(w::Mob::rock);
+  });
+  require(projected != actor.entities.end(), "Poison feedback fixture did not project its mob");
+  const auto mob_handle = projected->first;
+  for (const auto id : {player.body, mob}) {
+    auto* value = world.profile(id);
+    value->status.invulnerable_until = 0;
+    value->status.poison_dps = 10;
+    value->status.poison_until = world.elapsed() + 2;
+  }
+  const auto health = world.profile(player.body)->health;
+  actor.hit_flashes.clear();
+  actor.damage_numbers.clear();
+  actor.damage_kinds.clear();
+  for (unsigned tick = 0; tick < 8; ++tick) advance(world, actor);
+  require(world.profile(player.body)->health < health &&
+              !actor.damage_numbers.contains(flower_handle) && actor.hit_flashes.empty(),
+          "Continuous poison must change flower health without numeric damage or repeated camera impacts");
+  require(actor.damage_kinds.at(mob_handle).size() == 8 &&
+              std::ranges::all_of(actor.damage_kinds.at(mob_handle), [](auto kind) { return kind == 1; }),
+          "Mob poison damage must use the original purple text variant");
+
+  const auto projectile = world.spawn_entity(w::EntityKind::projectile, "incoming", center, 1, 100);
+  auto* source = world.profile(projectile);
+  source->petal = w::Petal::missile;
+  source->hostile = true;
+  source->damage = 10;
+  source->lifetime = 1;
+  actor.hit_flashes.clear();
+  advance(world, actor);
+  require(std::ranges::find(actor.hit_flashes, flower_handle) != actor.hit_flashes.end() &&
+              !actor.damage_numbers.contains(flower_handle),
+          "A physical flower impact must retain its flash while omitting numeric damage");
+}
+
+void sewers_miss_and_evade_projection(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  w::WorldInstance world(core::WorldInstanceId(29), garden(), 37, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(.05);
+  app::Sessions sessions(guests, &world);
+  Client actor(sessions);
+  actor.identify();
+  actor.receipt(actor.tick);
+  actor.send(requests({{1, client_command::ready, {1}}}));
+  advance(world, actor);
+  const auto player = sole_player(world);
+  const auto flower_handle = static_cast<std::uint32_t>(actor.diagnostic().at("entityHandle").as_integer());
+  world.enqueue_loadout(player.account, {});
+  advance(world, actor);
+  const auto point = world.bodies().find(player.body)->position + core::Vec2{300, 0};
+  const auto fly = world.spawn_mob(w::Mob::fly, point, 21, 100);
+  world.profile(fly)->evasion = 1;
+  world.profile(fly)->damage = 0;
+  const auto petal = world.spawn_entity(w::EntityKind::petal, "Basic", point, 3, 100,
+                                       player.account, player.life);
+  world.profile(petal)->petal = w::Petal::basic;
+  world.profile(petal)->orbit = true;
+  world.profile(petal)->damage = 1;
+  advance(world, actor);
+  require(!actor.misses.empty() && actor.evades.empty() && !actor.damage_before_entity,
+          "A Fly physical dodge must emit native command99 kind4 amount0 after its entity");
+  world.erase_entity(petal);
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::talisman, w::Rarity::ultra};
+  world.enqueue_loadout(player.account, loadout);
+  advance(world, actor);
+  world.profile(player.body)->status.invulnerable_until = 0;
+  for (unsigned tick = 0; tick < 128 && !actor.evades.contains(flower_handle); ++tick) {
+    const auto incoming = world.spawn_entity(w::EntityKind::projectile, "incoming",
+        world.bodies().find(player.body)->position, 1, 100);
+    auto* value = world.profile(incoming);
+    value->petal = w::Petal::missile;
+    value->hostile = true;
+    value->damage = .01;
+    value->lifetime = .1;
+    advance(world, actor);
+  }
+  require(actor.evades.contains(flower_handle) && !actor.damage_before_entity,
+          "Equipped Talisman must emit native command99 kind5 amount0 on a flower dodge");
+}
+
 void abandon_and_reenter(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
   w::WorldInstance world(core::WorldInstanceId(13), garden(), 37, content_catalog());
@@ -1351,6 +1572,9 @@ void replacement_pickup_resume(const std::filesystem::path& path, std::string& i
   advance(world, current);
   require(world.bodies().find(body)->position.x > before_stale.x,
           "New document did not own movement after replacement");
+
+  current.send(requests({{3, client_command::input, input(0, 0)}}));
+  advance(world, current);
 
   const auto position = world.bodies().find(body)->position;
   const auto drop = world.spawn_drop(w::Petal::basic, w::Rarity::unusual,
@@ -2021,6 +2245,9 @@ int main() {
     ant_hole_overlap_layers(temporary.path / "ant-hole-layers.sqlite");
     dandelion_attachment_projection(temporary.path / "dandelion-attachment.sqlite");
     shovel_effect_projection(temporary.path / "shovel.sqlite");
+    sewers_second_chance_projection(temporary.path / "second-chance.sqlite");
+    sewers_damage_feedback(temporary.path / "sewers-damage.sqlite");
+    sewers_miss_and_evade_projection(temporary.path / "miss-evade.sqlite");
     restart_profile(database, identity);
     equipment_lifecycle(temporary.path / "equipment.sqlite");
     saved_loadout_switches(temporary.path / "saved-loadouts.sqlite");

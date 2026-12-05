@@ -76,7 +76,7 @@
       "value": 312.5,
       "unit": "simulation-units/s",
       "status": "MEASURED",
-      "note": "Fit to 3\u20134 second straight movement in Garden-Shortcut (median 311.98) and Ant-Hell-2 (median 309.39), using median same-tick socket arrival wall times. This is a calibrated default, not an exact recovered official server constant. Near-pointer speed follows frozen f1937 clamp(distance/100,0,1).",
+      "note": "Fit to 3–4 second straight movement in Garden-Shortcut (median 311.98) and Ant-Hell-2 (median 309.39), using median same-tick socket arrival wall times. This is a calibrated default, not an exact recovered official server constant. Near-pointer speed follows frozen f1937 clamp(distance/100,0,1).",
       "evidence": "docs/protocol/evidence/flower-movement-calibration.json"
     },
     "movement.inputTargetStop": {
@@ -122,16 +122,18 @@
       "note": "Baseline bit observed in every in-world command 65 sample."
     },
     "combat.orbit_speed": {
-      "value": 2,
+      "value": 2.5,
       "unit": "rad/s",
-      "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
+      "status": "MEASURED",
+      "note": "Sewers: five-socket merged trajectories; 77,250 free-orbit samples, inverse spring radius median error 0.00265 units. See docs/recording/sewers-physics.md.",
+      "evidence": "docs/recording/evidence/sewers-physics.json"
     },
     "combat.neutral_radius": {
       "value": 65,
       "unit": "simulation-units",
-      "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
+      "status": "MEASURED",
+      "note": "Sewers: five-socket merged trajectories; 77,250 free-orbit samples, inverse spring radius median error 0.00265 units. See docs/recording/sewers-physics.md.",
+      "evidence": "docs/recording/evidence/sewers-physics.json"
     },
     "combat.attack_radius": {
       "value": 110,
@@ -140,10 +142,11 @@
       "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
     },
     "combat.defend_radius": {
-      "value": 35,
+      "value": 40,
       "unit": "simulation-units",
-      "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
+      "status": "MEASURED",
+      "note": "Sewers: five-socket merged trajectories; 77,250 free-orbit samples, inverse spring radius median error 0.00265 units. See docs/recording/sewers-physics.md.",
+      "evidence": "docs/recording/evidence/sewers-physics.json"
     },
     "combat.pickup_radius": {
       "value": 65,

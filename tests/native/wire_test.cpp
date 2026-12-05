@@ -255,8 +255,13 @@ void combat_feedback_bytes() {
           "Recording portal RGB field changed wire layout");
   require(wire::warp_spin_delta(32769) == unhex("0180000044010e2001"),
           "Recording visible flower spin fields changed wire layout");
-  require(wire::warp_departure_delta(32769) == unhex("0180000044010a0005400d06000101"),
+  require(wire::warp_departure_delta(32769) == unhex("0180000044010a0005600d06000101"),
           "Recording flower departure fields changed wire layout");
+  require(wire::warp_spin_delta(32769, 260) == unhex("0180000044010ea40201") &&
+              wire::warp_departure_delta(32769, 260) ==
+                  unhex("0180000044010a0005e4020d06000101") &&
+              wire::warp_departed_delta(32769, 260) == unhex("0180000044010ec40201"),
+          "Sewers transfer must retain source flags through 292,356,324");
   const std::vector<std::vector<std::uint8_t>> closing{wire::warp_transition_command(true)};
   require(wire::snapshot_frame(1, 10, 0, {}, {}, closing) ==
               unhex("01010a000700000000000000000b6000000000"),
@@ -293,6 +298,12 @@ void combat_feedback_bytes() {
   require(wire::healing_number_command(32769, 10) ==
               unhex("63018000000300002041"),
           "Healing numbers must select the frozen client's pink text kind");
+  // Sewers-Battery seq15164, socket page:68090.61, tick3955651, offset775.
+  require(wire::combat_number_command(8904033, 2916, 2) == unhex("6361dd87000200403645"),
+          "Electric damage must retain the recorded cyan native text variant2");
+  require(wire::combat_number_command(32769, 0, 4) == unhex("63018000000400000000") &&
+              wire::combat_number_command(32769, 0, 5) == unhex("63018000000500000000"),
+          "Sewers Miss and Evade must select native text kinds with zero amount");
   require(wire::drop_state_delta(32772, true, 3) ==
               unhex("0480000044016401000301"),
           "Collected drop count changed wire layout");
@@ -307,6 +318,33 @@ void combat_feedback_bytes() {
           "Hit flash accepted nonpositive damage");
   rejects([&] { (void)wire::healing_number_command(32769, 0); },
           "Healing number accepted nonpositive healing");
+}
+
+void sewers_second_chance_labels() {
+  // Field54 payloads from Sewers seq13523/t3680878 and seq13803/t3680924.
+  // The production sparse header includes an explicit empty component stream.
+  const auto active = wire::second_chance_status_label(1.465, 1.5, 29.965, 30);
+  const auto cooldown = wire::second_chance_status_label(0, 1.5, 28.5, 30);
+  require(active == wire::TalentStatusLabel{68, 124} &&
+              cooldown == wire::TalentStatusLabel{84, 249},
+          "Second Chance status labels lost their native icon or packed progress");
+  require(wire::talent_status_delta(51941168, 1, active) ==
+              unhex("308f1803440137000102447c000101"),
+          "Active Second Chance field54 does not match the recorded native label payload");
+  require(wire::talent_status_delta(51941168, 1, cooldown) ==
+              unhex("308f180344013700010254f9000101"),
+          "Second Chance cooldown field54 does not match the recorded native label payload");
+  require(wire::talent_status_delta(51941168, 1, std::nullopt) ==
+              unhex("308f180344013700000101"),
+          "Ready Second Chance must remove its optional native status label");
+  require(!wire::second_chance_status_label(0, 1.5, 0, 30),
+          "Ready Second Chance must not display a cooldown icon");
+  require(wire::second_chance_status_label(1.5, 1.5, 30, 30)->progress == 127,
+          "Full native status progress must encode lower seven bits as127");
+  rejects([&] { (void)wire::talent_status_delta(1, 17, active); },
+          "Status label accepted an index outside the native 16-entry array");
+  rejects([&] { (void)wire::second_chance_status_label(1, 0, 0, 0); },
+          "Status label accepted active time without a duration");
 }
 
 void recorded_hit_feedback() {
@@ -554,6 +592,7 @@ int main() {
     field_boundaries();
     economy_request_boundaries();
     combat_feedback_bytes();
+    sewers_second_chance_labels();
     recorded_hit_feedback();
     saved_loadout_settings();
     updated_projection_layout();

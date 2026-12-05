@@ -63,11 +63,18 @@ double WorldInstance::mob_speed_for(const MobBrain& brain, const EntityProfile& 
   if (mob.mob == Mob::spider && mob.rarity >= Rarity::legendary) {
     speed = value.mechanic("highRarityChaseSpeed", speed);
   }
+  if (value.carry_mob != Mob::none && brain.carrying.valid()) {
+    speed = value.mechanic("carryChaseSpeed", speed);
+  }
   speed *= value.mechanic("speedScale", 1.0);
   if (value.pursuit == MobPursuit::speed_from_health ||
       value.defends(MobDefenseKind::speed_from_health)) {
     const double fraction = mob.max_health > 0 ? mob.health / mob.max_health : 0;
-    speed *= 0.25 + 1.35 * std::clamp(fraction, 0.0, 1.0);
+    // Sewers: the stable Roach cohorts fit 250 + 500*sqrt(HP fraction).
+    // These are recording fits, rather than a recovered server formula.
+    const double minimum = value.mechanic("minimumChaseSpeed", speed * 0.25);
+    speed = minimum + (speed - minimum) *
+        std::pow(std::clamp(fraction, 0.0, 1.0), value.mechanic("healthSpeedExponent", 1));
   }
   speed *= mob.status.movement_scale(elapsed_);
   return speed;
@@ -286,6 +293,47 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
            std::string(mob_sid(kind)));
     return spawned;
   };
+
+  if (mob.mob == Mob::garbage) {
+    auto& released = brain.summons_released[Mob::fly];
+    const bool dead = mob.health <= 0;
+    const bool super = mob.rarity >= Rarity::super;
+    if (super) {
+      // Fly#Spawning: one Ultra for every newly crossed percent of lost HP;
+      // this lifetime budget is independent of how many offspring remain alive.
+      const double fraction = mob.max_health > 0 ? mob.health / mob.max_health : 1;
+      brain.lowest_health_fraction =
+          std::min(brain.lowest_health_fraction, std::clamp(fraction, 0.0, 1.0));
+      const int due = static_cast<int>(std::floor(
+          (1 - brain.lowest_health_fraction) * 100 + 1e-9));
+      while (released < due) {
+        if (!spawn_child(Mob::fly, Rarity::ultra, released, 100).valid()) break;
+        ++released;
+      }
+    } else if (!dead && elapsed_ + 1e-9 >= brain.summon_timer) {
+      brain.summon_timer = elapsed_ + brain.behavior->mechanic("flySpawnIntervalSeconds", 10);
+      int alive = 0;
+      for (const auto& [child_id, child_brain] : mob_brains_) {
+        const auto* child = profile(child_id);
+        if (child && child->health > 0 && child->mob == Mob::fly &&
+            child_brain.summoner == entity) ++alive;
+      }
+      if (alive < brain.behavior->mechanic("maxConcurrentFlies", 3) &&
+          released < brain.behavior->mechanic("maxTotalFlies", 6) &&
+          spawn_child(Mob::fly, mob.rarity, released, 6).valid()) ++released;
+    }
+    // A separate marker prevents a repeated death hook from rerolling. The
+    // ordinary-rarity probability is a documented local choice; only the
+    // Super guarantee is specified by the current wiki.
+    if (dead && !brain.summons_released.contains(Mob::garbage)) {
+      brain.summons_released[Mob::garbage] = 1;
+      if (super || rng_.unit(core::RngStream::ecology) <
+                       brain.behavior->mechanic("deathFlyChance", 0.5)) {
+        spawn_child(Mob::fly, mob.rarity, 0, 1);
+      }
+    }
+    return;
+  }
 
   if (mob.mob == Mob::ant_hole) {
     // Wiki totals are lifetime totals for each individual hole. Regeneration or
@@ -561,7 +609,7 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
   brain.sampled_target = target_id;
   brain.sampled_target_position = target_position;
   brain.target_sample_time = elapsed_;
-  if (mob.mob == Mob::ant_hole) {
+  if (mob.mob == Mob::ant_hole || mob.mob == Mob::garbage) {
     mob_summon(entity, mob, brain, &placement);
     return;
   }
@@ -1104,7 +1152,8 @@ void WorldInstance::update_mobs(double dt) {
       brain.wander_until = elapsed_ + brain.behavior->mechanic("wanderMinSeconds", 1.0);
       brain.attack_timer = elapsed_ + 0.6;
       brain.lightning_timer = elapsed_ + 1.0;
-      brain.summon_timer = elapsed_ + 1.0;
+      brain.summon_timer = elapsed_ +
+          (mob.mob == Mob::garbage ? brain.behavior->mechanic("flySpawnIntervalSeconds", 10) : 1.0);
       brain.trail_timer = elapsed_ + 0.5;
       brain.aura_timer = elapsed_ + 1.0;
       brain.teleport_timer = elapsed_ + 2.0;
@@ -1117,6 +1166,10 @@ void WorldInstance::update_mobs(double dt) {
     auto& brain = found->second;
     if (brain.hatch_time == elapsed_) continue;
     const auto& value = *brain.behavior;
+    if (mob.mob == Mob::moth && brain.last_damage_time > 0 &&
+        elapsed_ - brain.last_damage_time <= dt + 1e-9) {
+      brain.fled = true;
+    }
     if (mob.mob == Mob::starfish) {
       const double fraction = mob.max_health > 0 ? mob.health / mob.max_health : 1;
       if (mob.status.heal_reduction >= 1 || fraction >= 1) brain.defensive = false;
@@ -1159,7 +1212,16 @@ void WorldInstance::update_mobs(double dt) {
         carried_brain.behavior = &catalog_->mob_behavior(value.carry_mob);
         carried_brain.carrier = entity;
         carried_brain.attach_angle = 0;
+        carried_brain.summon_timer = elapsed_ +
+            carried_brain.behavior->mechanic("flySpawnIntervalSeconds", 10);
         brain.carrying = carried;
+        auto& carried_profile = profiles_.at(carried);
+        carried_profile.projectile_attached = true;
+        carried_profile.projectile_source = entity;
+        carried_profile.projectile_offset = {mob.radius + carried_profile.radius, 0};
+        store_.find(carried)->position = body->position +
+            core::normalized_or(body->facing, {1, 0}, 1e-9) *
+                carried_profile.projectile_offset.x;
         record("carry-acquired", carried, life, origin, 0, "garbage");
       }
     }
@@ -1169,13 +1231,21 @@ void WorldInstance::update_mobs(double dt) {
       const auto* carrier = store_.find(brain.carrier);
       if (carrier == nullptr || !carrier->alive) {
         brain.carrier = {};
+        mob.projectile_attached = false;
+        mob.projectile_source = {};
+        mob.projectile_offset = {};
       } else {
-        brain.attach_angle += dt * 1.1;
-        const auto target =
-            carrier->position +
-            core::Vec2{std::cos(brain.attach_angle), std::sin(brain.attach_angle)} *
-                (mob.radius + (profile(carrier->id) ? profile(carrier->id)->radius : 14) + 0.01);
-        set_position(map_->resolve_mob_move(body->position, target - body->position, mob.radius));
+        // field44 makes x/y local to the carrier: Sewers 64143 records
+        // [210,0] = Legendary Garbage radius120 + Silverfish radius90.
+        // It is allowed to clip into walls; resolving this as an independent
+        // body breaks both the native attachment and its rotating hitbox.
+        const double offset = mob.radius + profile(carrier->id)->radius;
+        mob.projectile_attached = true;
+        mob.projectile_source = brain.carrier;
+        mob.projectile_offset = {offset, 0};
+        mob.knockback = {};
+        set_position(carrier->position +
+                     core::normalized_or(carrier->facing, {1, 0}, 1e-9) * offset);
         update_mob_attack(entity, mob, brain, placement, dt);
         continue;
       }
@@ -1204,6 +1274,7 @@ void WorldInstance::update_mobs(double dt) {
       }
     }
     const bool accepts_honey = !friendly &&
+        !(mob.mob == Mob::moth && brain.fled) &&
         brain.honey_exposure_seconds < local_honey_immunity_exposure_seconds &&
         value.idle != MobIdle::stationary &&
         value.aggro != MobAggro::npc && value.aggro != MobAggro::object &&
@@ -1248,6 +1319,7 @@ void WorldInstance::update_mobs(double dt) {
         brain.target = {};
         brain.aggro = false;
         brain.provoked = false;
+        brain.fled = false;
         brain.sampled_target = {};
         brain.dash_until = 0;
         brain.special_until = 0;
@@ -1261,6 +1333,7 @@ void WorldInstance::update_mobs(double dt) {
       brain.target = {};
       brain.aggro = false;
       brain.provoked = false;
+      brain.fled = false;
       brain.egg_pending = false;
       brain.lay_pause_until = 0;
     }
@@ -1293,6 +1366,7 @@ void WorldInstance::update_mobs(double dt) {
         brain.target = {};
         brain.aggro = false;
         brain.provoked = false;
+        brain.fled = false;
       }
     }
     // A placed Honey has its own health and becomes the preferred target;
@@ -1376,6 +1450,7 @@ void WorldInstance::update_mobs(double dt) {
         value.mechanic("retainTargetUntilDeath", 0) == 0 && !brain.attached.valid()) {
       brain.aggro = false;
       brain.provoked = false;
+      brain.fled = false;
     }
 
     if (value.carry_mob != Mob::none && brain.carrying.valid()) {
@@ -1392,6 +1467,14 @@ void WorldInstance::update_mobs(double dt) {
     const double speed = mob_speed_for(brain, mob);
     const auto* target_body = target;
     auto advance_motion = [&](core::Vec2 desired, double response_override = -1) {
+      const double turn_rate = value.mechanic("carryTurnRate", 0);
+      if (brain.carrying.valid() && turn_rate > 0 && desired.squared_length() > 1e-9) {
+        const auto facing = core::normalized_or(body->facing, {1, 0}, 1e-9);
+        const double difference = std::remainder(
+            std::atan2(desired.y, desired.x) - std::atan2(facing.y, facing.x), tau);
+        desired = rotate(facing, std::clamp(difference, -turn_rate * dt, turn_rate * dt)) *
+                  desired.length();
+      }
       const double response =
           response_override >= 0 ? response_override : value.mechanic("movementResponse", 0);
       core::Vec2 displacement = desired * dt;
@@ -1452,6 +1535,38 @@ void WorldInstance::update_mobs(double dt) {
       }
       update_mob_attack(entity, mob, brain, placement, dt);
       continue;
+    }
+
+    if (mob.mob == Mob::fly && brain.summoner_kind == Mob::garbage) {
+      const auto* home = store_.find(brain.summoner);
+      const auto* home_profile = profile(brain.summoner);
+      if (!home || !home->alive || !home_profile || home_profile->health <= 0) {
+        // A dead Garbage releases the tether permanently, including its final
+        // death-spawned Fly. The Fly can retain its current combat target.
+        brain.returning_home = false;
+      } else {
+        brain.home = home->position;
+        const auto offset = brain.home - body->position;
+        const double distance = offset.length();
+        if (distance > value.mechanic("homeLeashDistance", 1200)) {
+          brain.returning_home = true;
+        }
+        if (brain.returning_home) {
+          brain.target = {};
+          brain.aggro = false;
+          brain.provoked = false;
+          if (distance <= value.mechanic("homeStopDistance", 600)) {
+            brain.returning_home = false;
+            advance_motion({});
+          } else {
+            advance_motion(core::normalized_or(offset, body->facing, 1e-9) *
+                           (value.mechanic("idleSpeed", 300) *
+                            mob.status.movement_scale(elapsed_)));
+          }
+          update_mob_attack(entity, mob, brain, placement, dt);
+          continue;
+        }
+      }
     }
 
     if (brain.summoner_kind == Mob::ant_hole &&
@@ -1650,6 +1765,55 @@ void WorldInstance::update_mobs(double dt) {
       }
       advance_motion(core::normalized_or(heading, heading, 1e-9) * (speed * scale));
     };
+
+    if (value.carry_mob != Mob::none && !brain.carrying.valid()) {
+      core::EntityId best{};
+      double best_gap = value.carry_seek_radius;
+      for (const auto& [other, candidate] : profiles_) {
+        if (candidate.kind != EntityKind::mob || candidate.mob != value.carry_mob ||
+            candidate.rarity != mob.rarity || candidate.health <= 0) continue;
+        const auto* other_body = store_.find(other);
+        const auto found_brain = mob_brains_.find(other);
+        if (!other_body || !other_body->alive ||
+            (found_brain != mob_brains_.end() && found_brain->second.carrier.valid())) continue;
+        const double gap = (other_body->position - body->position).length() -
+                           candidate.radius - mob.radius;
+        if (gap < best_gap) {
+          best_gap = gap;
+          best = other;
+        }
+      }
+      if (best.valid()) {
+        const auto offset = store_.find(best)->position - body->position;
+        const double radii = mob.radius + profiles_.at(best).radius;
+        // Consecutive-tick pickup examples lie at 0.986..1.090 times the
+        // radius sum. A 1.1 contact band is a recording fit, not sight range.
+        const double pickup = radii * value.mechanic("garbagePickupRadiusScale", 1.1);
+        const double distance_to_bag = offset.length();
+        advance_motion(core::normalized_or(offset, body->facing, 1e-9) *
+                       std::min(speed, std::max(0.0, distance_to_bag - pickup) / dt));
+        if ((store_.find(best)->position - body->position).length() <= pickup + 1e-9) {
+          auto& picked_brain = mob_brains_[best];
+          if (!picked_brain.behavior) {
+            picked_brain.behavior = &catalog_->mob_behavior(value.carry_mob);
+            picked_brain.summon_timer = elapsed_ +
+                picked_brain.behavior->mechanic("flySpawnIntervalSeconds", 10);
+          }
+          picked_brain.carrier = entity;
+          brain.carrying = best;
+          auto& picked = profiles_.at(best);
+          picked.projectile_attached = true;
+          picked.projectile_source = entity;
+          picked.projectile_offset = {radii, 0};
+          picked.knockback = {};
+          store_.find(best)->position = body->position +
+              core::normalized_or(body->facing, {1, 0}, 1e-9) * radii;
+          record("carry-acquired", best, body->life, body->position, 0, "garbage");
+        }
+        update_mob_attack(entity, mob, brain, placement, dt);
+        continue;
+      }
+    }
 
     if (fleeing) {
       move(direction * -1, 1.0);
@@ -1860,9 +2024,16 @@ void WorldInstance::update_mobs(double dt) {
       }
       case MobPursuit::flee: {
         const double fraction = mob.max_health > 0 ? mob.health / mob.max_health : 1;
-        const bool wounded = fraction < value.mechanic("fleeBelow", 0.5);
+        const bool wounded = mob.mob == Mob::moth ? brain.fled
+            : fraction < value.mechanic("fleeBelow", 0.5);
         if (wounded) {
-          move(direction * -1, 1.0);
+          auto heading = direction * -1;
+          if (mob.mob == Mob::moth) {
+            brain.phase += value.mechanic("sineFrequency", 3.2) * dt;
+            heading = rotate(heading, value.mechanic("sineAmplitude", 0.85) *
+                                         std::sin(brain.phase));
+          }
+          move(heading, 1.0);
           brain.fled = true;
         } else {
           move(direction, 1.0);
@@ -1872,36 +2043,6 @@ void WorldInstance::update_mobs(double dt) {
       case MobPursuit::speed_from_health:
         move(direction, 1.0);
         break;
-    }
-
-    if (value.carry_mob != Mob::none && !brain.carrying.valid() && elapsed_ >= brain.flee_until) {
-      core::EntityId best{};
-      double best_distance = value.carry_seek_radius;
-      for (const auto& [other, other_profile] : profiles_) {
-        if (other_profile.kind != EntityKind::mob || other_profile.mob != value.carry_mob) {
-          continue;
-        }
-        const auto* other_body = store_.find(other);
-        if (other_body == nullptr || !other_body->alive) {
-          continue;
-        }
-        if (mob_brains_.count(other) > 0 && mob_brains_[other].carrier.valid()) {
-          continue;
-        }
-        const double carry_distance = (other_body->position - body->position).length();
-        if (carry_distance >= best_distance) {
-          continue;
-        }
-        best_distance = carry_distance;
-        best = other;
-      }
-      if (best.valid()) {
-        auto& picked = mob_brains_[best];
-        picked.carrier = entity;
-        picked.attach_angle = 0;
-        brain.carrying = best;
-        record("carry-acquired", best, body->life, body->position, 0, "garbage");
-      }
     }
 
     // Orbiting attackers: the Mecha Flower's Cogwheels damage nearby flowers.
@@ -1939,6 +2080,20 @@ void WorldInstance::update_mobs(double dt) {
       // update_statuses.
     }
     update_mob_attack(entity, mob, brain, placement, dt);
+  }
+  // Iteration order must not leave the attached hitbox one movement tick
+  // behind its carrier. Its network transform remains the native local offset.
+  for (const auto& [entity, brain] : mob_brains_) {
+    if (!brain.carrier.valid()) continue;
+    auto* body = store_.find(entity);
+    const auto* carrier = store_.find(brain.carrier);
+    const auto* value = profile(entity);
+    const auto* carrier_value = profile(brain.carrier);
+    if (body && carrier && value && carrier_value && body->alive && carrier->alive) {
+      body->position = carrier->position +
+          core::normalized_or(carrier->facing, {1, 0}, 1e-9) *
+              (value->radius + carrier_value->radius);
+    }
   }
 }
 

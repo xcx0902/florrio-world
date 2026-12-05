@@ -76,7 +76,7 @@ struct MapWarp {
   std::string warp_point;
   std::string id;
   MapShape shape;
-  [[nodiscard]] bool contains(core::Vec2 candidate) const { return shape.contains(candidate); }
+  [[nodiscard]] bool contains(core::Vec2 candidate) const { return shape.contains(candidate, 100); }
 };
 
 struct MapRespawnArea {

@@ -1,6 +1,7 @@
 #include "app/session.hpp"
 #include "app/world_router.hpp"
 #include "core/json.hpp"
+#include "wire/combat_projection.hpp"
 #include "wire/identity.hpp"
 #include "wire/protocol.hpp"
 #include "wire/projection.hpp"
@@ -8,6 +9,7 @@
 
 #include <sqlite3.h>
 
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <iostream>
@@ -72,11 +74,103 @@ struct Client {
     connection_token = connection.cstring(128);
   }
   void tick() { consume(session.tick()); }
+  bool contains_record(const app::Bytes& record) const {
+    return std::any_of(decoded.begin(), decoded.end(), [&](const auto& frame) {
+      return !frame.empty() && frame.front() == transport::world_snapshot &&
+          std::search(frame.begin(), frame.end(), record.begin(), record.end()) != frame.end();
+    });
+  }
   void receipt(std::uint32_t tick) {
     send(wire::Writer{}.u8(transport::client_world_receipt).varuint(0).varuint(tick).bytes);
   }
   core::JsonValue state() const { return core::parse_json(session.diagnostic()); }
 };
+
+void automatic_portal_projection(florr::store::Guests& guests, app::WorldRouter& router,
+                                 world::WorldInstance& garden, app::Sessions& sessions) {
+  Client client(sessions);
+  client.hello(guests.identify("").token);
+  client.send(request(1, client_command::ready, {1}));
+  garden.enqueue_fixture("empty");
+  router.step(0.05);
+  client.tick();
+  const auto source = client.state();
+  const auto account = client.session.account();
+  const auto before = *garden.players().find_account(account);
+  const auto handle = static_cast<std::uint32_t>(source.at("entityHandle").as_integer());
+  const auto flags = garden.view(before.body)->appearance_flags;
+  const auto entrance = std::find_if(garden.map().warps().begin(), garden.map().warps().end(),
+      [](const auto& warp) { return warp.kind == "warp" && warp.map == "sewers"; });
+  check(entrance != garden.map().warps().end(), "Automatic session test has no Sewers entrance");
+  core::Vec2 outside;
+  bool found{};
+  for (const core::Vec2 delta : {core::Vec2{512, 0}, {0, -512}, {-512, 0}, {0, 512}}) {
+    const auto point = garden.map().resolve_move(entrance->position, delta, 25);
+    if (!entrance->contains(point) && !garden.map().blocked(point, 25)) {
+      outside = point;
+      found = true;
+      break;
+    }
+  }
+  check(found, "Automatic session test has no clear entrance exterior");
+  const auto receipt = [&] {
+    client.receipt(static_cast<std::uint32_t>(client.state().at("tick").as_integer()));
+  };
+  const auto face = [&] {
+    const auto entity = *garden.view(before.body);
+    return wire::player_face_delta(handle, entity.attack, entity.defend, entity.facing,
+                                  entity.appearance_flags);
+  };
+  receipt();
+  garden.bodies().find(before.body)->position = entrance->position;
+  garden.profile(before.body)->status.invulnerable_until = garden.elapsed() + 60;
+  router.step(0.0001);
+  client.tick();
+  check(client.contains_record(face()) &&
+            (garden.view(before.body)->appearance_flags & 32u) != 0 &&
+            router.world_for(account) == &garden,
+        "Source charge did not project native spin while retaining source authority");
+  receipt();
+  for (unsigned i = 0; i < 8; ++i) router.step(0.05);
+  garden.bodies().find(before.body)->position = outside;
+  router.step(0.0001);
+  client.tick();
+  check(client.contains_record(face()) && garden.view(before.body)->appearance_flags == flags &&
+            router.world_for(account) == &garden,
+        "Canceling entrance charge did not restore the original native flower flags");
+  receipt();
+  garden.bodies().find(before.body)->position = entrance->position;
+  router.step(0.0001);
+  client.tick();
+  receipt();
+  for (unsigned i = 0; i < 19; ++i) router.step(0.05);
+  client.tick();
+  check(router.world_for(account) == &garden,
+        "Automatic entrance committed before its fresh one-second charge");
+  receipt();
+  const auto final_source_position = entrance->position + core::Vec2{3, 4};
+  const auto source_radius = static_cast<float>(garden.view(before.body)->radius);
+  garden.bodies().find(before.body)->position = final_source_position;
+  router.step(0.05);
+  client.tick();
+  check(router.world_for(account)->map().map_id() == "sewers" &&
+            client.contains_record(wire::warp_departure_delta(handle, flags)) &&
+            !client.contains_record(wire::warp_spin_delta(handle, flags)),
+        "Completed source charge replayed another spin instead of immediate native departure");
+  check(client.contains_record(wire::position_delta(
+            {handle, static_cast<float>(final_source_position.x),
+             static_cast<float>(final_source_position.y), source_radius, 0, "", 0})) &&
+            client.contains_record(wire::camera_delta(32770,
+                static_cast<float>(final_source_position.x),
+                static_cast<float>(final_source_position.y))),
+        "Automatic disappearance lost the last authoritative source position and camera");
+  receipt();
+  client.tick();
+  check(client.contains_record(wire::warp_departed_delta(handle, flags)),
+        "Automatic transfer did not retain departure64 after the first health0 flags96 frame");
+  client.send(request(2, client_command::leave_run));
+}
+
 int main() {
   const auto database =
       std::filesystem::temp_directory_path() /
@@ -115,6 +209,15 @@ int main() {
       const auto old_life =
           core::LifeId(static_cast<std::uint64_t>(source.at("life").as_integer()));
       check(old_life.valid(), "Ready did not create a life");
+      const auto source_handle = static_cast<std::uint32_t>(source.at("entityHandle").as_integer());
+      std::uint32_t source_flags{};
+      for (const auto& entity : garden.visible_entities()) {
+        if (entity.life == old_life && entity.kind == world::EntityKind::player) {
+          source_flags = (entity.appearance_flags & ~3u) | (entity.attack ? 1u : 0u) |
+                         (entity.defend ? 2u : 0u);
+          break;
+        }
+      }
       client.receipt(static_cast<std::uint32_t>(source.at("tick").as_integer()));
       database_sql(
           database,
@@ -123,6 +226,8 @@ int main() {
           core::parse_json(client.session.request_transfer("desert", "", "route-test-1"));
       check(operation.at("status").as_string() == "active", "Session transfer failed");
       client.tick();
+      check(client.contains_record(wire::warp_spin_delta(source_handle, source_flags)),
+            "Transfer did not start the native source flower spin");
       const auto arrival = client.state();
       check(arrival.at("worldProgressPending").as_bool() &&
                 guests.world_progress(token)->map_id == "garden",
@@ -159,9 +264,14 @@ int main() {
             "Departure animation receipt authorized destination movement");
       std::this_thread::sleep_for(std::chrono::milliseconds(1000));
       client.tick();
+      check(client.contains_record(wire::warp_departure_delta(source_handle, source_flags)),
+            "Departure omitted the recorded health0 flags32|64 projection");
       client.receipt(static_cast<std::uint32_t>(client.state().at("tick").as_integer()));
       check(router.operations().at({account, "route-test-1"}).phase == app::TransferPhase::active,
             "Fade receipt completed the transfer before the destination baseline");
+      client.tick();
+      check(client.contains_record(wire::warp_departed_delta(source_handle, source_flags)),
+            "Following departure tick did not clear only the source spin flag");
       std::this_thread::sleep_for(std::chrono::milliseconds(1040));
       client.tick();
       client.receipt(static_cast<std::uint32_t>(client.state().at("tick").as_integer()));
@@ -310,6 +420,7 @@ int main() {
       wire::Reader profile_update(profile_bytes);
       check(profile_update.varuint() > 0 && profile_update.varuint() == server_command::profile,
             "Native home did not receive the reached maps before showing the selector");
+      automatic_portal_projection(guests, router, garden, sessions);
     }
     {
       florr::store::Guests guests(database);

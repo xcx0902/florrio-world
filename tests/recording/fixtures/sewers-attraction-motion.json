@@ -1,0 +1,950 @@
+{
+  "schema": "recording.sewers-attraction-motion/1",
+  "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "source": "data/local/recording/Sewers",
+  "eventsSha256": "b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b",
+  "units": {
+    "position": "world units",
+    "velocity": "world units/ms",
+    "time": "ms"
+  },
+  "method": "Raw merged endpoints and server clocks. Initial velocity is inferred from the preceding endpoint. Each case uses a short local fit of free-orbit phase, omega2.5rad/s, and the measured .992/ms spring. expectedTarget describes the force during the step from this endpoint to the next. The owner center and moving target position are sampled at the current endpoint; orbit phase advances to the next clock. Cases stop before ambiguous/contact forces. The one-tick release exception is in the audit, not forced into a passing fixture.",
+  "cases": [
+    {
+      "name": "defend-free-acquire-hold",
+      "handle": 44960981,
+      "petalType": 68,
+      "rarity": 6,
+      "petalRadius": 10.0,
+      "orbitRadius": 40,
+      "targetHandle": 48733010,
+      "targetType": 42,
+      "targetRadius": 26.600000381469727,
+      "initialVelocity": [
+        -0.4336825185291092,
+        1.0786677003030036
+      ],
+      "initialPhase": 4.952831256050146,
+      "initialTarget": null,
+      "precedingEndpoint": {
+        "tick": 3681929,
+        "sequence": 18535,
+        "connection": "page:28257.42",
+        "relativeMs": 211645,
+        "offset": 138,
+        "endOffset": 154,
+        "health": 255,
+        "renderFlags": 0,
+        "ownerPoint": [
+          29285.787109375,
+          32969.9453125
+        ],
+        "position": [
+          29310.939453125,
+          32946.6640625
+        ],
+        "serverTimeMs": 119990266.36800058
+      },
+      "phaseFit": {
+        "maxResidualRadians": 0.00043478070992009066,
+        "anchors": [
+          {
+            "tick": 3681918,
+            "interceptRadians": 1.038661413756678,
+            "inferredRadiusResidual": 0.00915085773127089
+          },
+          {
+            "tick": 3681919,
+            "interceptRadians": 1.0382506344937852,
+            "inferredRadiusResidual": -0.01006716789820672
+          },
+          {
+            "tick": 3681920,
+            "interceptRadians": 1.0388514030962384,
+            "inferredRadiusResidual": 0.025271580826490947
+          },
+          {
+            "tick": 3681921,
+            "interceptRadians": 1.0380884480434602,
+            "inferredRadiusResidual": -0.001889134396542147
+          },
+          {
+            "tick": 3681922,
+            "interceptRadians": 1.0383479174813388,
+            "inferredRadiusResidual": -0.019928828961546685
+          },
+          {
+            "tick": 3681923,
+            "interceptRadians": 1.0382887360062583,
+            "inferredRadiusResidual": 0.0032067669320952064
+          },
+          {
+            "tick": 3681924,
+            "interceptRadians": 1.0384469029265588,
+            "inferredRadiusResidual": -0.0068109362004022955
+          },
+          {
+            "tick": 3681925,
+            "interceptRadians": 1.038301318232449,
+            "inferredRadiusResidual": 0.0034970608131743575
+          },
+          {
+            "tick": 3681926,
+            "interceptRadians": 1.0384235951239376,
+            "inferredRadiusResidual": 0.0037328724012368752
+          },
+          {
+            "tick": 3681927,
+            "interceptRadians": 1.0385410367632417,
+            "inferredRadiusResidual": 0.009896442562912
+          },
+          {
+            "tick": 3681930,
+            "interceptRadians": 1.038404711918453,
+            "inferredRadiusResidual": 0.00037721093001863437
+          },
+          {
+            "tick": 3681940,
+            "interceptRadians": 1.038386611897046,
+            "inferredRadiusResidual": -0.004346249613170983
+          },
+          {
+            "tick": 3681941,
+            "interceptRadians": 1.0385581168118065,
+            "inferredRadiusResidual": -0.002980959879792522
+          },
+          {
+            "tick": 3681942,
+            "interceptRadians": 1.0382818662799096,
+            "inferredRadiusResidual": 0.005726896085555211
+          }
+        ]
+      },
+      "maximumReplayPositionError": 0.003092497572904571,
+      "samples": [
+        {
+          "tick": 3681930,
+          "sequence": 18584,
+          "connection": "page:28257.38",
+          "relativeMs": 212008,
+          "offset": 134,
+          "endOffset": 150,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            29277.4609375,
+            32964.61328125
+          ],
+          "position": [
+            29294.728515625,
+            32986.984375
+          ],
+          "serverTimeMs": 119990298.94000058,
+          "target": {
+            "tick": 3681930,
+            "sequence": 18584,
+            "connection": "page:28257.38",
+            "relativeMs": 212008,
+            "offset": 234,
+            "endOffset": 253,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29277.4609375,
+              32964.61328125
+            ],
+            "position": [
+              29294.5234375,
+              32846.2421875
+            ],
+            "serverTimeMs": 119990298.94000058
+          },
+          "expectedMode": "free",
+          "expectedTarget": null,
+          "orbitTarget": [
+            29290.043781253396,
+            32926.64392461761
+          ],
+          "acceleration": [
+            -0.002205407078913435,
+            -0.02840436425383157
+          ],
+          "forceResidual": 5.197360489434116e-07,
+          "ownerEdge": 92.99450092114573,
+          "orbitEdge": 53.92643410818586,
+          "minimumLiveMobGap": 31.784040951654248
+        },
+        {
+          "tick": 3681931,
+          "sequence": 18578,
+          "connection": "page:28257.39",
+          "relativeMs": 211985,
+          "offset": 134,
+          "endOffset": 150,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            29269.36328125,
+            32959.27734375
+          ],
+          "position": [
+            29280.521484375,
+            32991.91015625
+          ],
+          "serverTimeMs": 119990330.76500058,
+          "target": {
+            "tick": 3681931,
+            "sequence": 18578,
+            "connection": "page:28257.39",
+            "relativeMs": 211985,
+            "offset": 234,
+            "endOffset": 253,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29269.36328125,
+              32959.27734375
+            ],
+            "position": [
+              29302.37890625,
+              32859.34765625
+            ],
+            "serverTimeMs": 119990330.76500058
+          },
+          "expectedMode": "free",
+          "expectedTarget": null,
+          "orbitTarget": [
+            29284.955663308603,
+            32922.44152393099
+          ],
+          "acceleration": [
+            0.0022301589550055155,
+            -0.03492859886877958
+          ],
+          "forceResidual": 7.22206413508656e-07,
+          "ownerEdge": 78.64245273507579,
+          "orbitEdge": 38.85537016626387,
+          "minimumLiveMobGap": 31.784040951654248
+        },
+        {
+          "tick": 3681932,
+          "sequence": 18552,
+          "connection": "page:28257.40",
+          "relativeMs": 211685,
+          "offset": 134,
+          "endOffset": 150,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            29261.2265625,
+            32953.69921875
+          ],
+          "position": [
+            29271.45703125,
+            32963.78125
+          ],
+          "serverTimeMs": 119990362.93300058,
+          "target": {
+            "tick": 3681932,
+            "sequence": 18552,
+            "connection": "page:28257.40",
+            "relativeMs": 211685,
+            "offset": 234,
+            "endOffset": 253,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29261.2265625,
+              32953.69921875
+            ],
+            "position": [
+              29308.60546875,
+              32873.6171875
+            ],
+            "serverTimeMs": 119990362.93300058
+          },
+          "expectedMode": "mob",
+          "expectedTarget": 48733010,
+          "orbitTarget": [
+            29279.685302498707,
+            32918.2129549616
+          ],
+          "acceleration": [
+            0.013332026932873121,
+            -0.032358535513578514
+          ],
+          "forceResidual": 2.603495727073125e-06,
+          "ownerEdge": 66.44779640368938,
+          "orbitEdge": 26.552219623827888,
+          "minimumLiveMobGap": 7.53638963419084
+        },
+        {
+          "tick": 3681933,
+          "sequence": 18703,
+          "connection": "page:28257.41",
+          "relativeMs": 212870,
+          "offset": 126,
+          "endOffset": 142,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            29253.291015625,
+            32948.05078125
+          ],
+          "position": [
+            29276.416015625,
+            32913.53515625
+          ],
+          "serverTimeMs": 119990394.62300058,
+          "target": {
+            "tick": 3681933,
+            "sequence": 18703,
+            "connection": "page:28257.41",
+            "relativeMs": 212870,
+            "offset": 226,
+            "endOffset": 245,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29253.291015625,
+              32948.05078125
+            ],
+            "position": [
+              29312.94140625,
+              32888.7578125
+            ],
+            "serverTimeMs": 119990394.62300058
+          },
+          "expectedMode": "mob",
+          "expectedTarget": 48733010,
+          "orbitTarget": [
+            29274.38896390731,
+            32914.06730617347
+          ],
+          "acceleration": [
+            0.012537360102702535,
+            -0.008505282716461412
+          ],
+          "forceResidual": 1.23990103896298e-06,
+          "ownerEdge": 57.50603534072779,
+          "orbitEdge": 19.517905908754692,
+          "minimumLiveMobGap": 7.282720495070279
+        },
+        {
+          "tick": 3681934,
+          "sequence": 18557,
+          "connection": "page:28257.42",
+          "relativeMs": 211745,
+          "offset": 122,
+          "endOffset": 138,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            29245.76953125,
+            32942.53515625
+          ],
+          "position": [
+            29290.427734375,
+            32869.01171875
+          ],
+          "serverTimeMs": 119990425.00100058,
+          "target": {
+            "tick": 3681934,
+            "sequence": 18557,
+            "connection": "page:28257.42",
+            "relativeMs": 211745,
+            "offset": 217,
+            "endOffset": 236,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              29245.76953125,
+              32942.53515625
+            ],
+            "position": [
+              29317.341796875,
+              32903.671875
+            ],
+            "serverTimeMs": 119990425.00100058
+          }
+        }
+      ]
+    },
+    {
+      "name": "neutral-free-acquire",
+      "handle": 46994522,
+      "petalType": 68,
+      "rarity": 6,
+      "petalRadius": 10.0,
+      "orbitRadius": 65,
+      "targetHandle": 43893497,
+      "targetType": 42,
+      "targetRadius": 26.600000381469727,
+      "initialVelocity": [
+        0.05391326717051587,
+        -0.11365318557560923
+      ],
+      "initialPhase": 0.11447810511219103,
+      "initialTarget": null,
+      "precedingEndpoint": {
+        "tick": 3684271,
+        "sequence": 29592,
+        "connection": "page:28257.39",
+        "relativeMs": 282720,
+        "offset": 537,
+        "endOffset": 553,
+        "health": 255,
+        "renderFlags": 0,
+        "ownerPoint": [
+          30287.892578125,
+          29054.595703125
+        ],
+        "position": [
+          30324.052734375,
+          29076.5078125
+        ],
+        "serverTimeMs": 120061222.44200063
+      },
+      "phaseFit": {
+        "maxResidualRadians": 0.00019851115370883576,
+        "anchors": [
+          {
+            "tick": 3684261,
+            "interceptRadians": 1.0383526051149445,
+            "inferredRadiusResidual": 0.0026376467486244337
+          },
+          {
+            "tick": 3684262,
+            "interceptRadians": 1.0383678079082372,
+            "inferredRadiusResidual": 0.0016429072470742767
+          },
+          {
+            "tick": 3684263,
+            "interceptRadians": 1.0384438834001983,
+            "inferredRadiusResidual": -0.0004467170609103732
+          },
+          {
+            "tick": 3684265,
+            "interceptRadians": 1.0383687777060757,
+            "inferredRadiusResidual": -0.0009965259494038037
+          },
+          {
+            "tick": 3684266,
+            "interceptRadians": 1.0383247750427316,
+            "inferredRadiusResidual": 0.004904410757404776
+          },
+          {
+            "tick": 3684267,
+            "interceptRadians": 1.0384460940107445,
+            "inferredRadiusResidual": -0.0010346496319471044
+          },
+          {
+            "tick": 3684268,
+            "interceptRadians": 1.0384337078861634,
+            "inferredRadiusResidual": 0.0011633187584294546
+          },
+          {
+            "tick": 3684269,
+            "interceptRadians": 1.0383945591014552,
+            "inferredRadiusResidual": 0.0011456298218490701
+          },
+          {
+            "tick": 3684270,
+            "interceptRadians": 1.038340857470196,
+            "inferredRadiusResidual": -0.006883077925124326
+          },
+          {
+            "tick": 3684271,
+            "interceptRadians": 1.03843244058897,
+            "inferredRadiusResidual": 0.0032406602824153197
+          },
+          {
+            "tick": 3684272,
+            "interceptRadians": 1.0384280352003614,
+            "inferredRadiusResidual": -0.0006177377679108531
+          },
+          {
+            "tick": 3684279,
+            "interceptRadians": 1.0383678934734988,
+            "inferredRadiusResidual": 0.0010018317674109767
+          },
+          {
+            "tick": 3684280,
+            "interceptRadians": 1.0385236976866352,
+            "inferredRadiusResidual": 0.0003026748764796139
+          },
+          {
+            "tick": 3684281,
+            "interceptRadians": 1.0383998238097618,
+            "inferredRadiusResidual": -0.0023741761684448193
+          },
+          {
+            "tick": 3684285,
+            "interceptRadians": 1.0383997235761697,
+            "inferredRadiusResidual": 0.0002196324209364775
+          },
+          {
+            "tick": 3684286,
+            "interceptRadians": 1.0386133907444517,
+            "inferredRadiusResidual": 0.0031705909377137687
+          }
+        ]
+      },
+      "maximumReplayPositionError": 0.005207624873346684,
+      "samples": [
+        {
+          "tick": 3684272,
+          "sequence": 29621,
+          "connection": "page:28257.40",
+          "relativeMs": 282951,
+          "offset": 456,
+          "endOffset": 472,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            30298.654296875,
+            29103.697265625
+          ],
+          "position": [
+            30325.625,
+            29073.193359375
+          ],
+          "serverTimeMs": 120061248.54900062,
+          "target": {
+            "tick": 3684272,
+            "sequence": 29621,
+            "connection": "page:28257.40",
+            "relativeMs": 282951,
+            "offset": 1173,
+            "endOffset": 1192,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              30298.654296875,
+              29103.697265625
+            ],
+            "position": [
+              30446.26171875,
+              29146.16796875
+            ],
+            "serverTimeMs": 120061248.54900062
+          },
+          "expectedMode": "free",
+          "expectedTarget": null,
+          "orbitTarget": [
+            30362.588947781802,
+            29115.41735152168
+          ],
+          "acceleration": [
+            0.016133379239940748,
+            0.01842988998080802
+          ],
+          "forceResidual": 4.618178780581975e-07,
+          "ownerEdge": 126.99593581645223,
+          "orbitEdge": 62.54445015483266,
+          "minimumLiveMobGap": 48.43612834318802
+        },
+        {
+          "tick": 3684273,
+          "sequence": 29692,
+          "connection": "page:28257.41",
+          "relativeMs": 283260,
+          "offset": 464,
+          "endOffset": 480,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            30306.33203125,
+            29143.322265625
+          ],
+          "position": [
+            30337.341796875,
+            29082.345703125
+          ],
+          "serverTimeMs": 120061275.27800062,
+          "target": {
+            "tick": 3684273,
+            "sequence": 29692,
+            "connection": "page:28257.41",
+            "relativeMs": 283260,
+            "offset": 1211,
+            "endOffset": 1230,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              30306.33203125,
+              29143.322265625
+            ],
+            "position": [
+              30437.513671875,
+              29158.1640625
+            ],
+            "serverTimeMs": 120061275.27800062
+          },
+          "expectedMode": "free",
+          "expectedTarget": null,
+          "orbitTarget": [
+            30369.368218776355,
+            29159.179095766685
+          ],
+          "acceleration": [
+            0.013464792384388512,
+            0.032301585475176364
+          ],
+          "forceResidual": 4.413377929382253e-06,
+          "ownerEdge": 105.41856562932063,
+          "orbitEdge": 41.55301180839665,
+          "minimumLiveMobGap": 48.43612834318802
+        },
+        {
+          "tick": 3684274,
+          "sequence": 29663,
+          "connection": "page:28257.42",
+          "relativeMs": 283078,
+          "offset": 468,
+          "endOffset": 484,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            30311.208984375,
+            29173.576171875
+          ],
+          "position": [
+            30354.861328125,
+            29109.427734375
+          ],
+          "serverTimeMs": 120061301.33300063,
+          "target": {
+            "tick": 3684274,
+            "sequence": 29663,
+            "connection": "page:28257.42",
+            "relativeMs": 283078,
+            "offset": 1217,
+            "endOffset": 1236,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              30311.208984375,
+              29173.576171875
+            ],
+            "position": [
+              30429.3515625,
+              29170.083984375
+            ],
+            "serverTimeMs": 120061301.33300063
+          },
+          "expectedMode": "mob",
+          "expectedTarget": 43893497,
+          "orbitTarget": [
+            30373.079596290896,
+            29193.50171781865
+          ],
+          "acceleration": [
+            0.027138008453773503,
+            0.022099943918896043
+          ],
+          "forceResidual": 2.2619397808326514e-06,
+          "ownerEdge": 91.5941794226005,
+          "orbitEdge": 34.35017944333786,
+          "minimumLiveMobGap": 15.244869835163477
+        },
+        {
+          "tick": 3684275,
+          "sequence": 29643,
+          "connection": "page:28257.38",
+          "relativeMs": 283047,
+          "offset": 482,
+          "endOffset": 498,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            30313.99609375,
+            29197.115234375
+          ],
+          "position": [
+            30385.75390625,
+            29144.978515625
+          ],
+          "serverTimeMs": 120061327.38300063,
+          "target": {
+            "tick": 3684275,
+            "sequence": 29643,
+            "connection": "page:28257.38",
+            "relativeMs": 283047,
+            "offset": 1219,
+            "endOffset": 1238,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              30313.99609375,
+              29197.115234375
+            ],
+            "position": [
+              30421.71484375,
+              29182.32421875
+            ],
+            "serverTimeMs": 120061327.38300063
+          }
+        }
+      ]
+    },
+    {
+      "name": "held-target-release",
+      "handle": 45027361,
+      "petalType": 68,
+      "rarity": 6,
+      "petalRadius": 10.0,
+      "orbitRadius": 65,
+      "targetHandle": 38576173,
+      "targetType": 42,
+      "targetRadius": 21.0,
+      "initialVelocity": [
+        -0.865925764426872,
+        0.5437027562233178
+      ],
+      "initialPhase": 2.157148037566067,
+      "initialTarget": 38576173,
+      "precedingEndpoint": {
+        "tick": 3684492,
+        "sequence": 30626,
+        "connection": "page:28257.40",
+        "relativeMs": 288743,
+        "offset": 421,
+        "endOffset": 437,
+        "health": 255,
+        "renderFlags": 0,
+        "ownerPoint": [
+          31113.693359375,
+          30652.095703125
+        ],
+        "position": [
+          30954.71484375,
+          30674.9921875
+        ],
+        "serverTimeMs": 120067067.29100059
+      },
+      "phaseFit": {
+        "maxResidualRadians": 6.548129048766782e-05,
+        "anchors": [
+          {
+            "tick": 3684482,
+            "interceptRadians": 1.038365472229934,
+            "inferredRadiusResidual": 0.002417334384233527
+          },
+          {
+            "tick": 3684500,
+            "interceptRadians": 1.03847590776234,
+            "inferredRadiusResidual": 0.0026347967885413937
+          },
+          {
+            "tick": 3684501,
+            "interceptRadians": 1.038374965899429,
+            "inferredRadiusResidual": -0.0025623766445619367
+          },
+          {
+            "tick": 3684507,
+            "interceptRadians": 1.0384253598324023,
+            "inferredRadiusResidual": -0.004839709358378741
+          }
+        ]
+      },
+      "maximumReplayPositionError": 0.0015286372792347614,
+      "samples": [
+        {
+          "tick": 3684493,
+          "sequence": 30709,
+          "connection": "page:28257.41",
+          "relativeMs": 289144,
+          "offset": 421,
+          "endOffset": 437,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31138.669921875,
+            30654.029296875
+          ],
+          "position": [
+            30930.775390625,
+            30690.0234375
+          ],
+          "serverTimeMs": 120067092.16700059,
+          "target": {
+            "tick": 3684493,
+            "sequence": 30709,
+            "connection": "page:28257.41",
+            "relativeMs": 289144,
+            "offset": 705,
+            "endOffset": 724,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31138.669921875,
+              30654.029296875
+            ],
+            "position": [
+              30944.03125,
+              30646.427734375
+            ],
+            "serverTimeMs": 120067092.16700059
+          },
+          "expectedMode": "mob",
+          "expectedTarget": 38576173,
+          "orbitTarget": [
+            31099.224396814687,
+            30705.692151545605
+          ],
+          "acceleration": [
+            0.004697682175242005,
+            -0.015451224292680695
+          ],
+          "forceResidual": 7.056739895081924e-07,
+          "ownerEdge": 173.7870538349644,
+          "orbitEdge": 145.12400176018048,
+          "minimumLiveMobGap": 4.764598346738978
+        },
+        {
+          "tick": 3684494,
+          "sequence": 30586,
+          "connection": "page:28257.42",
+          "relativeMs": 288489,
+          "offset": 407,
+          "endOffset": 423,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31158.89453125,
+            30654.79296875
+          ],
+          "position": [
+            30913.10546875,
+            30693.29296875
+          ],
+          "serverTimeMs": 120067118.46500058,
+          "target": {
+            "tick": 3684494,
+            "sequence": 30586,
+            "connection": "page:28257.42",
+            "relativeMs": 288489,
+            "offset": 691,
+            "endOffset": 710,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31158.89453125,
+              30654.79296875
+            ],
+            "position": [
+              30946.2109375,
+              30652.37109375
+            ],
+            "serverTimeMs": 120067118.46500058
+          },
+          "expectedMode": "mob",
+          "expectedTarget": 38576173,
+          "orbitTarget": [
+            31116.132631375847,
+            30703.746210922025
+          ],
+          "acceleration": [
+            0.01355306981510066,
+            -0.016754405507608802
+          ],
+          "forceResidual": 1.284852901127369e-06,
+          "ownerEdge": 191.69738251546647,
+          "orbitEdge": 156.51840669090194,
+          "minimumLiveMobGap": 14.566469456530314
+        },
+        {
+          "tick": 3684495,
+          "sequence": 30639,
+          "connection": "page:28257.38",
+          "relativeMs": 288805,
+          "offset": 407,
+          "endOffset": 423,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31174.015625,
+            30654.5078125
+          ],
+          "position": [
+            30907.291015625,
+            30685.412109375
+          ],
+          "serverTimeMs": 120067144.82400058,
+          "target": {
+            "tick": 3684495,
+            "sequence": 30639,
+            "connection": "page:28257.38",
+            "relativeMs": 288805,
+            "offset": 691,
+            "endOffset": 710,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31174.015625,
+              30654.5078125
+            ],
+            "position": [
+              30949.27734375,
+              30659.705078125
+            ],
+            "serverTimeMs": 120067144.82400058
+          },
+          "expectedMode": "free",
+          "expectedTarget": null,
+          "orbitTarget": [
+            31128.21190133162,
+            30700.627427612344
+          ],
+          "acceleration": [
+            0.03491688845683391,
+            0.0024060165827969747
+          ],
+          "forceResidual": 1.2492147007192839e-06,
+          "ownerEdge": 203.7983688312282,
+          "orbitEdge": 162.5543913517025,
+          "minimumLiveMobGap": 1.3959514325474132
+        },
+        {
+          "tick": 3684496,
+          "sequence": 30678,
+          "connection": "page:28257.39",
+          "relativeMs": 289042,
+          "offset": 407,
+          "endOffset": 423,
+          "health": 255,
+          "renderFlags": 0,
+          "ownerPoint": [
+            31184.69140625,
+            30653.462890625
+          ],
+          "position": [
+            30923.45703125,
+            30680.6328125
+          ],
+          "serverTimeMs": 120067170.41100058,
+          "target": {
+            "tick": 3684496,
+            "sequence": 30678,
+            "connection": "page:28257.39",
+            "relativeMs": 289042,
+            "offset": 691,
+            "endOffset": 710,
+            "health": 255,
+            "renderFlags": 0,
+            "ownerPoint": [
+              31184.69140625,
+              30653.462890625
+            ],
+            "position": [
+              30953.166015625,
+              30667.71484375
+            ],
+            "serverTimeMs": 120067170.41100058
+          }
+        }
+      ]
+    }
+  ]
+}

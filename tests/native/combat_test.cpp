@@ -326,7 +326,7 @@ void orbit_rose_and_projectile() {
   check(std::abs(instance->profile(basic)->orbit_radius - 110) < 1e-9,
         "attack expands the same authoritative orbit");
   action(*instance, 2, sim::input_baseline_bit | sim::input_defend_bit);
-  check(std::abs(instance->profile(basic)->orbit_radius - 35) < 1e-9,
+  check(std::abs(instance->profile(basic)->orbit_radius - 40) < 1e-9,
         "defend retracts the orbit independently from attack");
   action(*instance, 3, sim::input_baseline_bit);
   instance->profile(player(*instance).body)->health = 50;

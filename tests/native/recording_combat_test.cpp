@@ -691,6 +691,355 @@ void web_radial_launch_break_and_slow_channels() {
   check(near(mob->status.web_slow_factor, 1),
         "the first movement frame after Web expiry has no residual slowing");
 }
+void sewers_sponge_debt_and_release() {
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::sponge, w::Rarity::unusual};
+  auto world = make_world(loadout);
+  const auto flower = player(*world).body;
+  const auto sponge = equipped(*world, 0);
+  const auto before = world->profile(flower)->health;
+  const auto baseline = make_world();
+  check(near(world->profile(flower)->max_health,
+             baseline->profile(player(*baseline).body)->max_health * .5),
+        "Sponge halves the flower's exported base maximum health");
+  hostile_hit(*world, 60);
+  world->step(.05);
+  check(near(world->profile(flower)->health, before) &&
+            near(world->profile(sponge)->petal_counter, 60),
+        "Sponge stores the entire incoming physical hit without consuming petal HP");
+  check(world->petal_slot_status(player(*world).life)[0].counter == 60,
+        "Sponge exposes its unpaid damage through the native loadout-slot number");
+  for (int i = 0; i < 20; ++i) world->step(.05);
+  check(near(world->profile(flower)->health, before - 10) &&
+            near(world->profile(sponge)->petal_counter, 50),
+        "Unusual Sponge repays a hit at its exported six-second constant rate");
+  check(world->petal_slot_status(player(*world).life)[0].counter == 50,
+        "Sponge's native slot number follows the remaining debt after repayment");
+  world->erase_entity(sponge);
+  world->step(.05);
+  check(near(world->profile(flower)->health, before - 60),
+        "destroying Sponge immediately returns the complete unpaid damage to its owner");
+
+  auto poisoned = make_world(loadout);
+  const auto target = player(*poisoned).body;
+  const auto start = poisoned->profile(target)->health;
+  poisoned->profile(target)->status.poison_dps = 60;
+  poisoned->profile(target)->status.poison_until = poisoned->elapsed() + .05;
+  poisoned->step(.05);
+  check(near(poisoned->profile(target)->health, start - 3) &&
+            near(poisoned->profile(equipped(*poisoned, 0))->petal_counter, 0),
+        "poison bypasses Sponge and never enters its displayed debt");
+
+  auto buried = make_world(loadout);
+  const auto buried_flower = player(*buried).body;
+  const auto buried_sponge = equipped(*buried, 0);
+  hostile_hit(*buried, 60);
+  buried->step(.05);
+  buried->profile(buried_flower)->status.burrow_until = buried->elapsed() + 1;
+  const auto cursor = buried->event_cursor();
+  buried->step(.05);
+  double released{};
+  for (auto it = buried->events_after(cursor); it != buried->events().end(); ++it) {
+    if (it->entity == buried_flower && it->type == "health-change" &&
+        (it->cause == "sponge-destroyed" || it->cause == "sponge-repayment"))
+      released -= it->value;
+  }
+  check(!buried->profile(buried_sponge) && near(released, 60),
+        "Shovel suppression destroys Sponge and returns its full debt through burrow protection");
+}
+
+void sewers_battery_contacts_and_charges() {
+  for (const bool sponge : {false, true}) {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::battery, w::Rarity::common};
+    if (sponge) loadout[1] = {w::Petal::sponge, w::Rarity::unusual};
+    auto world = make_world(loadout);
+    hostile_hit(*world, 5);
+    world->step(.05);
+    check(std::none_of(world->events().begin(), world->events().end(),
+                      [](const auto& event) { return event.type == "lightning-arc"; }),
+          "a hostile projectile hit never activates Battery");
+    const auto one = dummy(*world, center(*world) + core::Vec2{20, 0});
+    world->profile(one)->damage = 5;
+    dummy(*world, center(*world) + core::Vec2{150, 0});
+    const auto battery = equipped(*world, 0);
+    world->step(.05);
+    // Contact resolution separates the overlapping mob and flower before the
+    // queued physical damage triggers Battery. The native source is that
+    // contact-time flower center, not the flower's pre-step position.
+    const auto flower_position = center(*world);
+    const auto arcs = std::count_if(world->events().begin(), world->events().end(),
+        [](const auto& event) { return event.type == "lightning-arc"; });
+    check(arcs == 2 && near(world->petal_slot_status(player(*world).life)[0].health_fraction, 2.0 / 3),
+          "one physical body hit spends one Battery charge for two targets, including through Sponge");
+    const auto first_arcs = std::count_if(world->events().begin(), world->events().end(),
+        [&](const auto& event) {
+          return event.type == "lightning-arc" && event.attacker == battery &&
+                 (event.source_position - flower_position).length() < 1e-6;
+        });
+    check(first_arcs == 1,
+          "Battery's initial native lightning arc begins at the flower center");
+    for (int hit = 1; hit < 3; ++hit) {
+      world->bodies().find(one)->position = center(*world) + core::Vec2{20, 0};
+      world->profile(one)->knockback = {};
+      world->profile(player(*world).body)->knockback = {};
+      world->step(.05);
+      if (hit == 1) {
+        check(near(world->petal_slot_status(player(*world).life)[0].health_fraction, 1.0 / 3),
+              "one remaining Battery charge projects as one-third native slot health");
+      }
+    }
+    check(!equipped(*world, 0).valid() &&
+              near(world->petal_slot_status(player(*world).life)[0].health_fraction, 0) &&
+              near(world->petal_slot_status(player(*world).life)[0].recharge_progress, 0),
+          "the third discharge exhausts Battery and starts its full recharge");
+    world->erase_entity(one);
+    for (int tick = 0; tick < 49; ++tick) world->step(.05);
+    check(!equipped(*world, 0).valid(), "Battery remains absent before its 2.5-second recharge ends");
+    world->step(.1);
+    check(equipped(*world, 0).valid() &&
+              near(world->petal_slot_status(player(*world).life)[0].health_fraction, 1),
+          "recharged Battery materializes with all three charges");
+  }
+}
+
+void battery_surface_ranges_and_electric_evasion() {
+  // Body contact triggers a real equipped Battery; the distant targets do not
+  // contact the flower. All distances below are independent of wire rendering.
+  for (const double initial_gap : {599.9, 600.1}) {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::battery, w::Rarity::common};
+    auto world = make_world(loadout);
+    const auto impact = dummy(*world, center(*world) + core::Vec2{-20, 0});
+    world->profile(impact)->damage = 1;
+    // Keep the ramming body out of electricity's candidate set.
+    world->profile(impact)->mob = w::Mob::oracle;
+    const auto target = dummy(*world, center(*world) + core::Vec2{initial_gap + 40, 0});
+    world->profile(target)->radius = 40;
+    const auto before = world->profile(target)->health;
+    // Zero flower radius prevents body-separation from shifting the source.
+    world->profile(player(*world).body)->radius = 0;
+    world->bodies().find(impact)->position = center(*world);
+    world->step(.001);
+    check((world->profile(target)->health < before) == (initial_gap < 600),
+          "Battery's initial range is 600 from flower center to target surface");
+  }
+  for (const double gap : {299.9, 300.1}) {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::battery, w::Rarity::common};
+    auto world = make_world(loadout);
+    const auto origin = center(*world);
+    world->profile(player(*world).body)->radius = 0;
+    const auto impact = dummy(*world, origin + core::Vec2{1, 0});
+    world->profile(impact)->damage = 1;
+    const auto fly = world->spawn_mob(w::Mob::fly, origin + core::Vec2{1 + 5 + 14 + gap, 0}, 14, 10000);
+    world->profile(fly)->evasion = 1;
+    world->profile(fly)->speed = world->profile(fly)->damage = 0;
+    world->step(.001);
+    const auto landed = std::any_of(world->events().begin(), world->events().end(), [&](const auto& e) {
+      return e.type == "health-change" && e.entity == fly && e.damage_kind == w::DamageKind::lightning;
+    });
+    check(landed == (gap < 300), "Battery jumps use the 300-unit gap between both collision discs");
+    check(std::none_of(world->events().begin(), world->events().end(), [&](const auto& e) {
+      return e.entity == fly && e.type == "damage-dodged";
+    }), "Fly evasion cannot cancel a lightning hit, even with an evasion fixture of 100 percent");
+  }
+  w::Loadout loadout{};
+  loadout[0] = loadout[1] = {w::Petal::battery, w::Rarity::common};
+  auto world = make_world(loadout);
+  world->profile(player(*world).body)->damage = 0;
+  const auto impact = dummy(*world, center(*world) + core::Vec2{20, 0}, 1);
+  world->profile(impact)->damage = 1;
+  dummy(*world, center(*world) + core::Vec2{150, 0}, 1);
+  world->step(.01);
+  const auto status = world->petal_slot_status(player(*world).life);
+  check(near(status[0].health_fraction, 2.0 / 3) && near(status[1].health_fraction, 1),
+        "later Batteries preserve charges when an earlier chain has killed every candidate");
+}
+
+void sewers_totem_last_hit_and_independent_stacks() {
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::totem, w::Rarity::unusual};
+  auto world = make_world(loadout);
+  const auto flower = player(*world).body;
+  const auto totem = equipped(*world, 0);
+  world->profile(flower)->health = 10;
+  world->step(.05);
+  check(near(world->profile(flower)->health, 10) &&
+            world->profile(totem)->petal_counter == 0,
+        "Totem has no passive healing before the flower lands a killing hit");
+  check(world->petal_slot_status(player(*world).life)[0].counter == 0,
+        "an active empty Totem keeps its native zero visible");
+  const auto kill = [&] {
+    const auto victim = dummy(*world, center(*world) + core::Vec2{20, 0}, 1);
+    world->step(.05);
+    check(!world->profile(victim), "the flower's body damage lands the last hit");
+  };
+  kill();
+  check(world->profile(totem)->petal_counter == 1,
+        "a mob last hit increments the native number above Totem");
+  check(world->petal_slot_status(player(*world).life)[0].counter == 1,
+        "Totem sends the kill stack count through its native loadout-slot number");
+  for (int i = 0; i < 20; ++i) world->step(.05);
+  check(near(world->profile(flower)->health, 13),
+        "one Unusual Totem stack heals at the exported three HP per second");
+  kill();
+  check(world->profile(totem)->petal_counter == 2,
+        "another kill gives an independent healing stack");
+  for (int i = 0; i < 180; ++i) world->step(.05);
+  check(world->profile(totem)->petal_counter == 1,
+        "the first ten-second stack expires without resetting the later kill's timer");
+  world->erase_entity(totem);
+  world->step(.05);
+  const auto replacement = equipped(*world, 0);
+  check(replacement != totem && world->profile(replacement) &&
+            world->profile(replacement)->petal_counter == 0,
+        "destroying Totem discards every stack instead of transferring them to the replacement");
+}
+
+void sewers_talisman_equipped_evasion() {
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::talisman, w::Rarity::mythic};
+  loadout[1] = {w::Petal::talisman, w::Rarity::ultra};
+  auto world = make_world(loadout);
+  const auto flower = player(*world).body;
+  const double expected = 1 -
+      (1 - attr(w::Petal::talisman, w::Rarity::mythic, "flower_evasion")) *
+      (1 - attr(w::Petal::talisman, w::Rarity::ultra, "flower_evasion"));
+  check(near(world->profile(flower)->evasion, expected),
+        "mixed-rarity Talisman evasion combines independent failures multiplicatively");
+  for (const auto& slot : world->petal_states()) {
+    world->profile(slot.entity)->health = 0;
+  }
+  world->step(.05);
+  check(!equipped(*world, 0).valid() && !equipped(*world, 1).valid() &&
+            near(world->profile(flower)->evasion, expected),
+        "Talisman's flower evasion remains active while both petal sprites recharge");
+  for (int i = 0; i < 100; ++i) {
+    hostile_hit(*world, 1);
+    world->step(.05);
+  }
+  const auto dodges = std::count_if(world->events().begin(), world->events().end(),
+      [&](const auto& event) { return event.type == "damage-dodged" && event.entity == flower; });
+  check(dodges > 0 && dodges < 100,
+        "Talisman produces distinct damage-dodged events while physical hits can still land");
+  const double before_poison = world->profile(flower)->health;
+  world->profile(flower)->status.poison_dps = 60;
+  world->profile(flower)->status.poison_until = world->elapsed() + .05;
+  world->step(.05);
+  check(near(world->profile(flower)->health, before_poison - 3),
+        "Talisman's physical evasion never cancels poison repayment intervals");
+}
+
+void sewers_nazar_three_charges() {
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::nazar, w::Rarity::legendary};
+  auto world = make_world(loadout);
+  const auto flower = player(*world).body;
+  const double before = world->profile(flower)->health;
+  for (int hit = 0; hit < 3; ++hit) {
+    hostile_hit(*world, 100);
+    world->step(.05);
+    check(near(world->profile(flower)->health, before - (hit + 1) * 2),
+          "each Nazar charge reduces a separate incoming hit by 98 percent");
+    if (hit < 2) check(near(world->petal_slot_status(player(*world).life)[0].health_fraction,
+                            (2.0 - hit) / 3),
+                       "Nazar's remaining charges use the same native slot-health mask as Battery");
+  }
+  check(!equipped(*world, 0).valid() &&
+            near(world->petal_slot_status(player(*world).life)[0].health_fraction, 0),
+        "Nazar enters its full petal reload immediately after the third consumed charge");
+  hostile_hit(*world, 100);
+  world->step(.05);
+  check(near(world->profile(flower)->health, before - 106),
+        "Nazar cannot replenish depleted charges during derived-stat recomputation");
+  for (int tick = 0; tick < 300; ++tick) world->step(.05);
+  check(equipped(*world, 0).valid(), "Nazar materializes again after its rarity reload");
+  const double reloaded_health = world->profile(flower)->health;
+  hostile_hit(*world, 100);
+  world->step(.05);
+  check(near(world->profile(flower)->health, reloaded_health - 2),
+        "a reloaded Nazar starts with fresh mitigation charges");
+
+  auto poisoned = make_world(loadout);
+  const auto target = player(*poisoned).body;
+  const double start = poisoned->profile(target)->health;
+  poisoned->profile(target)->status.poison_dps = 60;
+  poisoned->profile(target)->status.poison_until = poisoned->elapsed() + .2;
+  for (int tick = 0; tick < 4; ++tick) poisoned->step(.05);
+  check(near(poisoned->profile(target)->health, start - 3 * .06 - 3) &&
+            !equipped(*poisoned, 0).valid(),
+        "poison consumes Nazar's three charges on successive damage intervals");
+}
+
+void sewers_bulb_exported_radius_and_activation() {
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::bulb, w::Rarity::ultra};
+  auto world = make_world(loadout);
+  const auto moth = world->spawn_mob_from_catalog(w::Mob::moth, w::Rarity::common,
+                                                 center(*world) + core::Vec2{1800, 0});
+  world->profile(moth)->speed = 0;
+  world->profile(moth)->damage = 0;
+  for (int tick = 0; tick < 7; ++tick) world->step(.05);
+  check(std::none_of(world->events().begin(), world->events().end(),
+      [&](const auto& event) { return event.type == "provoked" && event.entity == moth; }),
+      "Bulb waits for its exported activation delay before provoking a distant mob");
+  for (int tick = 0; tick < 3; ++tick) world->step(.05);
+  check(std::any_of(world->events().begin(), world->events().end(),
+      [&](const auto& event) {
+        return event.type == "provoked" && event.entity == moth &&
+               near(event.value, attr(w::Petal::bulb, w::Rarity::ultra, "radius"));
+      }), "Ultra Bulb uses its exported 2100-unit radius rather than the Common radius");
+}
+
+void sewers_second_chance_and_sponge_swap() {
+  for (const auto [talent, duration] : {std::pair{68U, .3}, std::pair{84U, 1.5}}) {
+    auto world = make_world();
+    world->enqueue_talents(core::AccountId(1), {talent});
+    world->step(.05);
+    const auto flower = player(*world).body;
+    world->profile(flower)->health = 10;
+    hostile_hit(*world, 100);
+    world->step(.05);
+    check(near(world->profile(flower)->health, 1) &&
+              near(world->profile(flower)->status.second_chance_until - world->elapsed(), duration),
+          "Second Chance leaves one HP and uses its selected rarity's immunity duration");
+    hostile_hit(*world, 100);
+    world->step(.05);
+    check(near(world->profile(flower)->health, 1),
+          "Second Chance blocks subsequent lethal hits throughout its immunity state");
+    while (world->elapsed() + 1e-9 < world->profile(flower)->status.second_chance_until)
+      world->step(.05);
+    hostile_hit(*world, 100);
+    world->step(.05);
+    check(player(*world).phase == sim::PlayerPhase::dead,
+          "Second Chance cannot reactivate after immunity ends while its cooldown remains");
+  }
+
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::sponge, w::Rarity::unusual};
+  auto world = make_world(loadout);
+  world->enqueue_talents(core::AccountId(1), {84});
+  world->step(.05);
+  const auto flower = player(*world).body;
+  const auto sponge = equipped(*world, 0);
+  world->profile(flower)->health = 10;
+  hostile_hit(*world, 6000);
+  world->step(.05);
+  world->step(.05);
+  check(near(world->profile(flower)->health, 1) &&
+            world->profile(sponge)->petal_counter > 5900,
+        "Sponge's periodic repayment can trigger Second Chance while retaining unpaid damage");
+  world->enqueue_loadout(core::AccountId(1), {});
+  world->step(.05);
+  check(!world->profile(sponge) && player(*world).phase == sim::PlayerPhase::alive &&
+            world->profile(flower)->health > 0,
+        "swapping Sponge during Second Chance releases and clears all debt inside immunity");
+  const double after_swap = world->profile(flower)->health;
+  for (int tick = 0; tick < 40; ++tick) world->step(.05);
+  check(near(world->profile(flower)->health, after_swap),
+        "cleared Sponge damage does not return after Second Chance expires");
+}
 }  // namespace
 
 int main() {
@@ -710,6 +1059,14 @@ int main() {
   electric_web_damage_rate();
   equipped_web_ground_lifecycle();
   web_radial_launch_break_and_slow_channels();
+  sewers_sponge_debt_and_release();
+  sewers_battery_contacts_and_charges();
+  battery_surface_ranges_and_electric_evasion();
+  sewers_totem_last_hit_and_independent_stacks();
+  sewers_talisman_equipped_evasion();
+  sewers_nazar_three_charges();
+  sewers_bulb_exported_radius_and_activation();
+  sewers_second_chance_and_sponge_swap();
   if (failures) return 1;
   std::cout << "Recorded combat interactions passed\n";
 }

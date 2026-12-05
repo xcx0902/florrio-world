@@ -7,6 +7,7 @@ import { launchBrowser, observedPage } from './browser.mjs';
 import { startWorldHost } from './serve.mjs';
 import { readCombatScene } from './w2-observation.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
+import { readNativeUi } from './native-ui.mjs';
 
 const temporary = await mkdtemp(path.join(tmpdir(), 'world-wearables-'));
 const database = path.join(temporary, 'guests.sqlite');
@@ -78,6 +79,49 @@ try {
   samples.push(await until(read, s => s.appearance.includes(expected | 2), 'decorations survive defend'));
   await page.mouse.up({ button: 'right' });
   await until(read, s => s.appearance.includes(expected), 'decorations survive release');
+  await page.mouse.click(27, 27);
+  await page.waitForTimeout(500);
+  const settingsTabs = await until(() => readNativeUi(page),
+    labels => labels.some(label => label.text === 'Controls'), 'native Settings tabs');
+  const controlsTab = settingsTabs.find(label => label.text === 'Controls');
+  await page.mouse.click(controlsTab.x, controlsTab.y, { delay: 60 });
+  await page.waitForTimeout(300);
+  const settings = await until(() => readNativeUi(page),
+    labels => labels.some(label => label.text === 'Keyboard movement'), 'native movement settings');
+  const keyboardSetting = settings.find(label => label.text === 'Keyboard movement');
+  await page.mouse.click(54, keyboardSetting.y, { delay: 60 });
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(output, 'keyboard-settings.png') });
+  await page.mouse.click(27, 27);
+  const flowerPosition = async () => {
+    const state = await (await fetch(host.url + 'world/test/state')).json();
+    const flower = state.world.entities.find(entity => entity.kind === 'player' && entity.health > 0);
+    assert.ok(flower, 'authoritative flower exists');
+    const session = state.connections.find(connection => connection.session?.playing)?.session;
+    return { x: flower.x, y: flower.y, angle: session?.aimAngle,
+      distance: session?.aimDistance, tick: session?.tick, inputs: session?.inputRequests };
+  };
+  await page.mouse.move(640, 450);
+  const keyboard = [await flowerPosition()];
+  await page.keyboard.down('d');
+  await until(flowerPosition, value => value.distance === 1000, 'native held keyboard input');
+  for (let interval = 0; interval < 3; ++interval) {
+    await page.waitForTimeout(350);
+    keyboard.push(await flowerPosition());
+  }
+  await page.keyboard.up('d');
+  samples.push({ keyboard });
+  for (let interval = 1; interval < keyboard.length; ++interval) {
+    assert.ok(keyboard[interval].x > keyboard[interval - 1].x + 30,
+      'a held native keyboard direction continues across multiple server ticks');
+  }
+  await page.waitForTimeout(250);
+  const released = await flowerPosition();
+  await page.waitForTimeout(350);
+  const stopped = await flowerPosition();
+  assert.ok(Math.hypot(stopped.x - released.x, stopped.y - released.y) < 1,
+    'native key release stops movement');
+  samples.push({ keyboard, released, stopped });
   // Original inventory drag unequips Antennae without a reconnect/full rebuild.
   await page.mouse.click(33, 742);
   await page.waitForTimeout(400);
@@ -87,6 +131,12 @@ try {
   await page.mouse.up();
   samples.push(await until(read, s => s.appearance.includes(expected & ~4), 'unequip clears the native attachment'));
   await page.screenshot({ path: path.join(output, 'unequipped.png') });
+  await fetch(host.url + 'world/test/kill', { method: 'POST' });
+  samples.push(await until(read,
+    s => s.appearance.includes(expected & ~4) && s.petals.length === 0,
+    'death retains native decorations after removing orbiting petals'));
+  await until(scene, s => Boolean(s.labels.Continue), 'native Continue after death');
+  await page.screenshot({ path: path.join(output, 'dead-decorations.png') });
   assert.deepEqual(observed.errors, []);
   assert.deepEqual(await page.evaluate(() => window.__worldProbe.events.filter(e => ['error', 'rejection'].includes(e.event))), []);
   await writeFile(path.join(output, 'report.json'), JSON.stringify({ result: 'pass', samples }, null, 2));

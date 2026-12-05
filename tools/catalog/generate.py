@@ -82,15 +82,20 @@ PROJECTILE_PETALS = {
 HEAL_PETALS = {"rose", "dahlia"}
 # Boundary-validated full entity records in both Ant-Hell and Garden. These
 # display radii stay constant across the rarities actually observed; see
-# docs/protocol/evidence/garden-recording-audit.json. Unobserved petals retain
-# their existing local fallback until a full record proves their radius.
+# docs/protocol/evidence/garden-recording-audit.json and sewers-petal-radii.json.
+# Observed Sewers rarities retain a constant per-kind radius. Applying that
+# radius to unobserved tiers remains an extrapolation; the evidence lists tiers.
+# Unobserved petals retain their local fallback until a full record proves it.
 PETAL_RADIUS = {
     "ant_egg": 14.0,
     "basic": 10.0,
     "basil": 13.0,
+    "battery": 10.0,
     "beetle_egg": 16.0,
     "bone": 14.0,
     "bubble": 12.0,
+    "bulb": 5.0,
+    "bur": 9.0,
     "cactus": 15.0,
     "clover": 10.0,
     "cog": 13.0,
@@ -100,6 +105,7 @@ PETAL_RADIUS = {
     "cotton": 14.0,
     "dahlia": 7.0,
     "default": 16.0,
+    "dust": 7.0,
     "electric_web": 10.0,
     "fang": 10.0,
     "faster": 7.0,
@@ -118,6 +124,7 @@ PETAL_RADIUS = {
     "magnet": 16.0,
     "mecha_missile": 10.0,
     "missile": 10.0,
+    "nazar": 10.0,
     "orange": 12.0,
     "orb": 9.0,
     "peas": 7.0,
@@ -128,12 +135,15 @@ PETAL_RADIUS = {
     "rock": 14.0,
     "root": 10.0,
     "rose": 10.0,
+    "rubber": 12.0,
     "sand": 5.0,
     "shell": 12.0,
     "shovel": 10.0,
     "soil": 10.0,
+    "sponge": 12.0,
     "stinger": 7.0,
     "talisman": 10.0,
+    "totem": 13.0,
     "triangle": 10.0,
     "uranium": 12.0,
     "wing": 15.0,
@@ -155,7 +165,12 @@ MOB_RADIUS = {"default": 30.0, "rock": 37.5, "bee": 25.0, "ant_baby": 17.5,
               "firefly": 25.0, "firefly_magic": 25.0,
               "termite_baby": 17.5, "termite_worker": 20.0, "termite_soldier": 20.0,
               "termite_overmind": 90.0, "termite_mound": 40.0, "oracle": 70.0,
-              "bush": 60.0}
+              "bush": 60.0,
+              # Sewers boundary-checked full records; see sewers-mob-audit.json.
+              # Fly rendering is fixed by descriptor rarity, not wire radius;
+              # original f6385's body arc independently confirms common 14.
+              "fly": 14.0, "roach": 30.0, "moth": 15.0,
+              "silverfish": 30.0, "garbage": 40.0}
 STATIONARY_MOBS = {
     "rock", "cactus", "ant_hole", "fire_ant_burrow", "termite_mound", "tomb", "barrel",
     "sponge", "assembler", "dummy",

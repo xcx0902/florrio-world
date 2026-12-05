@@ -112,6 +112,12 @@ wire::TalentBits projected_talents(const LogicalSession& state,
   }
   return result;
 }
+std::optional<wire::TalentStatusLabel> projected_second_chance(
+    const world::WorldEntityView& entity) {
+  return wire::second_chance_status_label(entity.second_chance_active_remaining,
+      entity.second_chance_active_duration, entity.second_chance_cooldown_remaining,
+      entity.second_chance_cooldown_duration);
+}
 std::string name_feedback(const std::string& error) {
   if (error == "name-taken") {
     return "Nickname already taken.";
@@ -188,6 +194,15 @@ constexpr std::uint32_t region_handle = 32771;
 constexpr std::uint32_t view_handle = 32770;
 constexpr std::uint8_t flower_layer = 16;
 constexpr std::uint8_t petal_layer = 15;
+std::uint8_t mob_render_layer(world::Mob kind) {
+  switch (kind) {
+    case world::Mob::ant_hole: return 4;
+    case world::Mob::garbage:
+    case world::Mob::rock:
+    case world::Mob::dandelion: return 9;
+    default: return 12;
+  }
+}
 // Field 89 bit 2 is the original client's start-page gate: with this bit set
 // and no local player entity the title screen reaches status 0 and draws the
 // Ready button. Clearing it enters the world. This is an observed consumer
@@ -208,7 +223,7 @@ void append_transfer_motion(LogicalSession& state, double seconds, std::vector<B
     return core::Vec2{value.x * c - value.y * s, value.x * s + value.y * c};
   };
   auto position = state.transfer_source_position;
-  if (state.transfer_source_portal) {
+  if (state.transfer_source_portal && seconds > 0) {
     // Recording ticks41671337..43 settle near radius48 and -10.6 rad/s.
     // Preserve the entry point and ease its radius into that measured orbit.
     // This is a presentation trajectory, not a second authoritative body.
@@ -360,8 +375,12 @@ void append_petal_slots(LogicalSession& state, std::vector<Bytes>& records) {
   const auto slots = state.world->petal_slot_status(state.life);
   const auto count = state.world->talent_stats(state.account).slots;
   for (std::size_t slot = 0; slot < std::min(count, slots.size()); ++slot) {
-    const auto health = static_cast<std::uint8_t>(
-        std::clamp(std::lround(slots[slot].health_fraction * full_health), 1L, 255L));
+    // Recorded exhausted charge petals send zero alongside their recharge.
+    // Preserve a positive byte for a living petal whose tiny HP rounds to zero:
+    // the original renderer treats a zero health byte as the default full mask.
+    const auto health = slots[slot].health_fraction <= 0 ? std::uint8_t{0}
+        : static_cast<std::uint8_t>(
+              std::clamp(std::lround(slots[slot].health_fraction * full_health), 1L, 255L));
     const auto recharge =
         static_cast<std::uint16_t>(std::clamp(slots[slot].recharge_progress, 0.0, 1.0) * ready);
     const auto counter = slots[slot].counter;
@@ -397,6 +416,7 @@ void clear_petal_slots(LogicalSession& state, std::vector<std::uint32_t>& delete
 }
 Bytes death_source_record(const LogicalSession& state) {
   const auto* player = state.world->profile(state.body);
+  if (player && player->poison_death) return wire::death_source_delta(view_handle, 0, 0, true);
   if (player && player->killer_mob) {
     const auto [mob, rarity] = *player->killer_mob;
     return wire::death_source_delta(view_handle, content::client_mob(mob),
@@ -426,7 +446,7 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
                        : entity.native_projectile_type
                            ? entity.native_projectile_type == 5 ? 11 : 14
                        : entity.kind == Kind::petal ? petal_layer
-                       : entity.kind == Kind::mob   ? entity.mob == world::Mob::ant_hole ? 4 : 12
+                       : entity.kind == Kind::mob   ? mob_render_layer(entity.mob)
                        : entity.kind == Kind::drop  ? 10
                        : entity.kind == Kind::projectile ? 14
                                                          : 0;
@@ -464,6 +484,11 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
                                     entity.owner.valid() ? 1 : 0));
       if (entity.mob != world::Mob::leech_body && entity.mob_state)
         records.push_back(wire::mob_state_delta(handle, entity.mob_state));
+      if (entity.projectile_attached) {
+        const auto carrier = state.wire_handles.find(entity.projectile_source);
+        records.push_back(wire::entity_attachment_delta(
+            handle, carrier == state.wire_handles.end() ? 0 : carrier->second));
+      }
       if (entity.segmented) {
         const auto leader = state.wire_handles.find(entity.segment_leader);
         records.push_back(wire::segment_leader_delta(
@@ -475,14 +500,16 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
       records.push_back(wire::drop_state_delta(handle, false));
     }
     records.push_back(wire::health_delta(handle, entity.health, entity.max_health,
-                                         (entity.kind == Kind::mob ? 2 : 0) |
-                                             (entity.invulnerable ? 1 : 0), entity.shield));
+                                         entity.kind == Kind::player ? (entity.alive ? 3 : 2)
+                                         : entity.kind == Kind::mob ? 2 : 0, entity.shield));
     if (entity.effect_flags)
       records.push_back(wire::entity_effect_flags_delta(handle, entity.effect_flags));
     if (entity.id == state.body && !entity.alive) {
       records.push_back(death_source_record(state));
     }
     if (entity.kind == Kind::player) {
+      if (const auto status = projected_second_chance(entity))
+        records.push_back(wire::talent_status_delta(handle, 1, status));
       records.push_back(wire::player_face_delta(handle, entity.attack, entity.defend, entity.facing,
                                                 entity.appearance_flags));
       const auto talents = projected_talents(state, entity);
@@ -610,9 +637,21 @@ std::vector<Bytes> world_delta_records(LogicalSession& state) {
     if (last->effect_flags != entity.effect_flags) {
       records.push_back(wire::entity_effect_flags_delta(handle, entity.effect_flags));
     }
+    if (entity.kind == world::EntityKind::player &&
+        projected_second_chance(*last) != projected_second_chance(entity)) {
+      records.push_back(wire::talent_status_delta(handle, 1, projected_second_chance(entity)));
+    }
     if (entity.kind == world::EntityKind::mob && entity.mob != world::Mob::leech_body &&
         last->mob_state != entity.mob_state) {
       records.push_back(wire::mob_state_delta(handle, entity.mob_state));
+    }
+    if (entity.kind == world::EntityKind::mob &&
+        (last->projectile_attached != entity.projectile_attached ||
+         last->projectile_source != entity.projectile_source ||
+         (entity.projectile_attached && entered_view(entity.projectile_source)))) {
+      const auto carrier = state.wire_handles.find(entity.projectile_source);
+      records.push_back(wire::entity_attachment_delta(handle,
+          entity.projectile_attached && carrier != state.wire_handles.end() ? carrier->second : 0));
     }
     if (entity.kind == world::EntityKind::player && last->alive != entity.alive) {
       records.push_back(wire::entity_layer_delta(handle, entity.alive ? flower_layer : 6));
@@ -643,8 +682,9 @@ std::vector<Bytes> world_delta_records(LogicalSession& state) {
     if (last->health != entity.health || last->max_health != entity.max_health ||
         last->shield != entity.shield || last->invulnerable != entity.invulnerable) {
       records.push_back(wire::health_delta(handle, entity.health, entity.max_health,
-                                           (entity.kind == world::EntityKind::mob ? 2 : 0) |
-                                               (entity.invulnerable ? 1 : 0),
+                                           entity.kind == world::EntityKind::player
+                                               ? (entity.alive ? 3 : 2)
+                                           : entity.kind == world::EntityKind::mob ? 2 : 0,
                                            entity.shield));
       if (entity.id == state.body && !entity.alive) {
         records.push_back(death_source_record(state));
@@ -1635,12 +1675,14 @@ void Session::sync_world() {
   }
   state_->transfer_source_position = {state_->entity_x, state_->entity_y};
   state_->transfer_source_portal.reset();
+  state_->transfer_source_spin_completed = false;
   for (const auto& [identity, operation] : sessions_.router_->operations()) {
     (void)identity;
     if (operation.account == state_->account && operation.source_life == state_->life &&
         operation.committed()) {
       state_->transfer_source_position = operation.source_position;
       state_->transfer_source_portal = operation.source_portal;
+      state_->transfer_source_spin_completed = operation.source_spin_completed;
       break;
     }
   }
@@ -1649,6 +1691,10 @@ void Session::sync_world() {
       ? previous_body->second.position : state_->transfer_source_position;
   state_->transfer_source_radius = previous_body != state_->last_entities.end()
       ? previous_body->second.radius : 25;
+  state_->transfer_source_flags = previous_body != state_->last_entities.end()
+      ? (previous_body->second.appearance_flags & ~3u) |
+            (previous_body->second.attack ? 1u : 0u) | (previous_body->second.defend ? 2u : 0u)
+      : 0;
   state_->transfer_petal_speed = state_->world->combat_rules().orbit_speed;
   if (const auto* moved = destination->players().find_account(state_->account)) {
     state_->transfer_petal_speed += destination->talent_stats(state_->account).rotation - 2.5 +
@@ -1844,33 +1890,49 @@ Result Session::tick_world() {
   std::vector<Bytes> commands;
   if (state_->transfer_animation == LogicalSession::TransferAnimation::queued) {
     state_->transfer_animation_started = std::chrono::steady_clock::now();
-    records.push_back(wire::warp_spin_delta(state_->transfer_source_handle));
+    if (state_->transfer_source_spin_completed) {
+      state_->transfer_animation_started -= std::chrono::milliseconds(1000);
+      // Publish the final authoritative source endpoint even if the last
+      // simulation tick moved after the last ordinary source projection.
+      append_transfer_motion(*state_, 0, records);
+    } else {
+      records.push_back(wire::warp_spin_delta(state_->transfer_source_handle,
+                                               state_->transfer_source_flags));
+    }
     state_->transfer_animation = LogicalSession::TransferAnimation::spinning;
+  }
+  if (state_->transfer_animation == LogicalSession::TransferAnimation::retiring) {
+    records.push_back(wire::warp_departed_delta(state_->transfer_source_handle,
+                                                 state_->transfer_source_flags));
+    state_->transfer_animation = LogicalSession::TransferAnimation::departing;
   }
   const auto animation_elapsed =
       std::chrono::steady_clock::now() - state_->transfer_animation_started;
-  if (state_->transfer_animation == LogicalSession::TransferAnimation::spinning) {
+  if (state_->transfer_animation == LogicalSession::TransferAnimation::spinning &&
+      !state_->transfer_source_spin_completed) {
     append_transfer_motion(*state_,
-        std::min(0.98, std::chrono::duration<double>(animation_elapsed).count()), records);
+        std::min(1.0, std::chrono::duration<double>(animation_elapsed).count()), records);
   }
   if (state_->transfer_animation == LogicalSession::TransferAnimation::spinning &&
-      animation_elapsed >= std::chrono::milliseconds(980)) {
-    records.push_back(wire::warp_departure_delta(state_->transfer_source_handle));
+      animation_elapsed >= std::chrono::milliseconds(1000)) {
+    records.push_back(wire::warp_departure_delta(state_->transfer_source_handle,
+                                                  state_->transfer_source_flags));
     commands.push_back(wire::warp_transition_command(true));
     for (const auto& petal : state_->transfer_source_petals) {
       records.push_back(wire::health_delta(petal.handle, 0, 1));
       records.push_back(wire::entity_render_flags_delta(petal.handle, 1));
     }
     state_->transfer_source_petals.clear();
-    // The recording clears field91 with the disappearance update, while its
+    // The recording clears field67 with the disappearance update, while its
     // independent camera coordinates remain at the departure location.
     records.push_back(wire::view_delta(view_handle, 0));
-    state_->transfer_animation = LogicalSession::TransferAnimation::departing;
+    state_->transfer_animation = LogicalSession::TransferAnimation::retiring;
   }
   const bool departing =
       state_->transfer_animation == LogicalSession::TransferAnimation::spinning ||
+      state_->transfer_animation == LogicalSession::TransferAnimation::retiring ||
       (state_->transfer_animation == LogicalSession::TransferAnimation::departing &&
-       animation_elapsed < std::chrono::milliseconds(2020));
+       animation_elapsed < std::chrono::milliseconds(2040));
   if (state_->transfer_animation == LogicalSession::TransferAnimation::departing && !departing) {
     state_->transfer_animation = LogicalSession::TransferAnimation::none;
     state_->receipt_floor = state_->world_tick + 1;
@@ -1899,7 +1961,7 @@ Result Session::tick_world() {
     world::WorldEvent event;
     std::uint32_t handle{};
     double max_health{};
-    bool show_number{};
+    world::EntityKind kind{world::EntityKind::projectile};
   };
   std::vector<FeedbackEvent> feedback_events;
   for (auto next = world->events_after(state_->event_cursor); next != world->events().end(); ++next) {
@@ -1917,14 +1979,13 @@ Result Session::tick_world() {
     if (const auto cached = state_->last_entities.find(event.entity);
         cached != state_->last_entities.end()) {
       feedback.max_health = cached->second.max_health;
-      feedback.show_number = cached->second.kind == world::EntityKind::player ||
-                             cached->second.kind == world::EntityKind::mob;
+      feedback.kind = cached->second.kind;
     }
     feedback_events.push_back(std::move(feedback));
   }
-  // The authority already belongs to the destination, but retain the source
-  // projection for the visible flags32 spin (~980 ms), then native fade/view
-  // closure (~1040 ms), in the same order as the recording's flower frames.
+  // A natural entrance already spent its cancelable 1000 ms in the source
+  // simulation. Direct developer transfers retain that spin as presentation;
+  // both paths keep the source image through native fade/view closure (~1040 ms).
   std::vector<std::uint32_t> deleted;
   if (!departing) {
     deleted = std::move(state_->pending_deletions);
@@ -1961,6 +2022,17 @@ Result Session::tick_world() {
             static_cast<float>(event.source_position.x), static_cast<float>(event.source_position.y),
             static_cast<float>(event.position.x), static_cast<float>(event.position.y)));
       }
+      if (event.type == "damage-dodged" && event.cause == "evasion") {
+        const auto target = state_->last_entities.find(event.entity);
+        const auto handle = state_->wire_handles.find(event.entity);
+        if (target != state_->last_entities.end() && handle != state_->wire_handles.end()) {
+          const auto kind = target->second.kind;
+          if (kind == world::EntityKind::player || kind == world::EntityKind::mob) {
+            commands.push_back(wire::combat_number_command(handle->second, 0,
+                kind == world::EntityKind::player ? 5 : 4));
+          }
+        }
+      }
     }
   }
   if (state_->world_tick == std::numeric_limits<std::uint32_t>::max()) {
@@ -1981,8 +2053,7 @@ Result Session::tick_world() {
       if (const auto cached = state_->last_entities.find(pending.event.entity);
           cached != state_->last_entities.end()) {
         pending.max_health = cached->second.max_health;
-        pending.show_number = cached->second.kind == world::EntityKind::player ||
-                              cached->second.kind == world::EntityKind::mob;
+        pending.kind = cached->second.kind;
       }
     }
     if (!pending.handle || pending.max_health <= 0) {
@@ -1991,15 +2062,22 @@ Result Session::tick_world() {
     if (pending.event.value < 0) {
       const auto damage = pending.event.hit_damage > 0 ? pending.event.hit_damage
                                                        : -pending.event.value;
-      if (pending.show_number) {
-        commands.push_back(wire::damage_number_command(pending.handle, damage));
+      // Both Sewers recordings omit numeric flower damage, while retaining
+      // native Evade and healing labels. Mob damage retains its original color.
+      if (pending.kind == world::EntityKind::mob) {
+        const auto kind = pending.event.damage_kind == world::DamageKind::poison ? 1
+                        : pending.event.damage_kind == world::DamageKind::lightning ? 2 : 0;
+        commands.push_back(wire::combat_number_command(pending.handle, damage, kind));
       }
       // Recorded snapshots keep every damage number, but flash each target
       // only for its first hit in that projection (before later hits merge).
-      if (flashed.insert(pending.handle).second) {
+      // Command58 also shakes the followed flower's camera. Continuous poison
+      // uses effect50's purple state rather than an impact pulse every tick.
+      if (pending.event.damage_kind != world::DamageKind::poison &&
+          flashed.insert(pending.handle).second) {
         commands.push_back(wire::hit_flash_command(pending.handle, damage, pending.max_health));
       }
-    } else if (pending.show_number) {
+    } else if (pending.kind == world::EntityKind::player || pending.kind == world::EntityKind::mob) {
       commands.push_back(wire::healing_number_command(pending.handle, pending.event.value));
     }
   }

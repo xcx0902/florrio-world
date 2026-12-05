@@ -723,9 +723,9 @@ void uranium_deploys_before_shovel() {
 }
 
 void natural_petal_attraction() {
-  // The base is an explicit fit (27), not an independent no-Lentil observation.
+  // Sewers isolates the no-Lentil base independently in both observed stances.
   for (const double radius : {1.0, 100.0}) {
-    for (const double gap : {26.0, 27.0, 28.0}) {
+    for (const double gap : {34.0, 34.5, 35.0}) {
       auto world = make_attraction_world();
       const auto basic = spawn(*world, w::Petal::basic);
       const auto position = world->bodies().find(player(*world).body)->position + core::Vec2{200, 0};
@@ -734,7 +734,7 @@ void natural_petal_attraction() {
           position + core::Vec2{0, -radius - gap}, radius, 100000);
       world->profile(rock)->damage = 0;
       world->step(.01);
-      check((world->profile(basic)->orbit_velocity.y < -.01) == (gap < 27),
+      check((world->profile(basic)->orbit_velocity.y < -.01) == (gap < 34.5),
             "the fitted base range compares the orbit point to the mob edge");
     }
   }
@@ -742,7 +742,7 @@ void natural_petal_attraction() {
 
 void fang_petal_attraction() {
   for (const bool lentil : {false, true}) {
-    for (const double gap : {26.0, 30.0}) {
+    for (const double gap : {26.0, 38.0}) {
       auto world = make_attraction_world();
       const auto fang = spawn(*world, w::Petal::fang);
       if (lentil) spawn(*world, w::Petal::lentil);
@@ -752,7 +752,7 @@ void fang_petal_attraction() {
           position + core::Vec2{0, -100 - gap}, 100, 100000);
       world->profile(rock)->damage = 0;
       steps(*world, 20);
-      check((world->profile(rock)->health < 100000) == (gap < 27 || lentil),
+      check((world->profile(rock)->health < 100000) == (gap < 34.5 || lentil),
             "Fang receives the fitted base and additive Lentil attraction");
       check(world->bodies().find(fang) != nullptr,
             "contact does not consume Fang when the target deals no damage");
@@ -772,7 +772,7 @@ void petal_attraction_uses_orbit_target() {
     world->profile(rock)->damage = 0;
     world->step(.01);
     check((world->profile(basic)->orbit_velocity.y < -.001) == mob_near_orbit,
-          "acquisition and release follow the normal orbit point despite a displaced body");
+          "initial acquisition follows the normal orbit point despite a displaced body");
   }
 
   auto world = make_attraction_world();
@@ -788,6 +788,22 @@ void petal_attraction_uses_orbit_target() {
   world->step(.01);
   check(world->profile(basic)->orbit_velocity.x > 0,
         "the local nearest-edge policy reselects among eligible orbit-point targets");
+
+  auto death_world = make_attraction_world();
+  const auto active = spawn(*death_world, w::Petal::basic);
+  const auto target_point = death_world->bodies().find(player(*death_world).body)->position +
+                            core::Vec2{200, 0};
+  death_world->bodies().find(active)->position = target_point;
+  const auto dying = death_world->spawn_mob(
+      w::Mob::rock, target_point + core::Vec2{0, -35}, 20, 100000);
+  const auto living = death_world->spawn_mob(
+      w::Mob::rock, target_point + core::Vec2{40, 0}, 20, 100000);
+  death_world->profile(dying)->damage = 0;
+  death_world->profile(living)->damage = 0;
+  death_world->profile(dying)->health = 0;
+  death_world->step(.01);
+  check(death_world->profile(active)->attraction_target == living,
+        "a zero-health mob awaiting death settlement cannot replace a live attraction target");
 }
 
 void recorded_attraction_motion() {
@@ -841,6 +857,155 @@ void recorded_attraction_motion() {
     }
     check(near(world->player_stats(life).petal_attraction, 144),
           "the recorded three Mythic Lentils add their exported 48-unit bonuses");
+  }
+}
+
+void sewers_moving_orbit() {
+  const auto fixture = core::load_json(std::string(WORLD_SOURCE_ROOT) +
+      "/tests/recording/fixtures/sewers-moving-orbit.json");
+  const auto vector = [](const core::JsonValue& row) {
+    return core::Vec2{row.at(0).as_number(), row.at(1).as_number()};
+  };
+  for (const auto& test : fixture.at("cases").items()) {
+    auto world = make_world();
+    const auto& samples = test.at("samples").items();
+    const auto translation = core::Vec2{3000, 3000} - vector(samples.front().at("ownerPoint"));
+    const auto flower = player(*world).body;
+    world->bodies().find(flower)->position = {3000, 3000};
+    const auto kind = test.at("petalType").as_integer() == 40 ? w::Petal::sponge
+        : test.at("petalType").as_integer() == 49 ? w::Petal::basil : w::Petal::battery;
+    const auto petal = world->spawn_petal_from_catalog(player(*world).life, kind,
+        *w::rarity_from_client(static_cast<unsigned>(test.at("rarity").as_integer())),
+        {3000, 3000}, 65, test.at("initialPhase").as_number());
+    world->bodies().find(petal)->position = vector(samples.front().at("position")) + translation;
+    world->profile(petal)->orbit_velocity = vector(test.at("initialVelocity"));
+    // One unchanged native keyboard direction continues to move the flower.
+    // Each observed old endpoint is restored before the next tick so the
+    // assertion isolates which endpoint the orbit follows from player inertia.
+    world->enqueue_input(core::ConnectionId(1), player(*world).life, {1, 4, 0, 1000, 0, 1});
+    for (std::size_t i = 1; i < samples.size(); ++i) {
+      const auto& before = samples[i - 1];
+      const auto& after = samples[i];
+      world->bodies().find(flower)->position = vector(before.at("ownerPoint")) + translation;
+      world->step((after.at("serverTimeMs").as_number() -
+                   before.at("serverTimeMs").as_number()) / 1000);
+      const auto expected = vector(after.at("position")) + translation;
+      const double error = (world->bodies().find(petal)->position - expected).length();
+      check(error < .05, "Sewers moving orbit tick " +
+          std::to_string(after.at("tick").as_integer()) + ", error=" + std::to_string(error));
+    }
+  }
+}
+
+void sewers_attraction_motion() {
+  const auto fixture = core::load_json(std::string(WORLD_SOURCE_ROOT) +
+      "/tests/recording/fixtures/sewers-attraction-motion.json");
+  const auto vector = [](const core::JsonValue& row) {
+    return core::Vec2{row.at(0).as_number(), row.at(1).as_number()};
+  };
+  for (const auto& test : fixture.at("cases").items()) {
+    auto world = make_world();
+    const auto flower = player(*world).body;
+    const auto& samples = test.at("samples").items();
+    const auto translation = core::Vec2{3000, 3000} - vector(samples.front().at("ownerPoint"));
+    const auto petal = world->spawn_petal_from_catalog(player(*world).life, w::Petal::talisman,
+        w::Rarity::ultra, {3000, 3000}, test.at("orbitRadius").as_number(),
+        test.at("initialPhase").as_number());
+    world->bodies().find(petal)->position = vector(samples.front().at("position")) + translation;
+    world->profile(petal)->orbit_velocity = vector(test.at("initialVelocity"));
+    const auto target = world->spawn_mob(w::Mob::fly,
+        vector(samples.front().at("target").at("position")) + translation,
+        test.at("targetRadius").as_number(), 1e9);
+    world->profile(target)->map_object = w::MapObjectKind::target_dummy;
+    world->profile(target)->status.shock_until = world->elapsed() + 100;
+    world->profile(target)->damage = 0;
+    if (!test.at("initialTarget").is_null()) world->profile(petal)->attraction_target = target;
+    action(*world, 1, test.at("orbitRadius").as_number() == 40 ? sim::input_defend_bit : 0);
+    for (std::size_t i = 1; i < samples.size(); ++i) {
+      const auto& before = samples.at(i - 1);
+      const auto& after = samples.at(i);
+      world->bodies().find(flower)->position = vector(before.at("ownerPoint")) + translation;
+      world->bodies().find(target)->position = vector(before.at("target").at("position")) + translation;
+      const double dt = (after.at("serverTimeMs").as_number() -
+                          before.at("serverTimeMs").as_number()) / 1000;
+      world->step(dt);
+      const auto expected = vector(after.at("position")) + translation;
+      const auto actual = world->bodies().find(petal)->position;
+      const auto target_position = world->bodies().find(target)->position;
+      const double contact_radius = world->profile(target)->radius + world->profile(petal)->radius;
+      // These tests restore moving-mob endpoints externally rather than fit
+      // Fly's AI. At the final defend endpoint the stationary substitute would
+      // overlap: assert the recorded spring velocity, which contact preserves.
+      if ((expected - target_position).length() >= contact_radius) {
+        check((actual - expected).length() < .03,
+              test.at("name").as_string() + " recorded attraction tick " +
+              std::to_string(after.at("tick").as_integer()) + " error=" +
+              std::to_string((actual - expected).length()));
+      }
+      const double retention = std::pow(.992, dt * 1000);
+      const auto expected_velocity = (vector(after.at("position")) -
+          vector(before.at("position"))) * (retention / (125 * (1 - retention)));
+      check((world->profile(petal)->orbit_velocity - expected_velocity).length() < .001,
+            "recorded attraction force preserves the inferred spring velocity");
+      check(world->profile(petal)->attraction_target.valid() ==
+                !before.at("expectedTarget").is_null(),
+            "attraction distinguishes acquisition, held pursuit and release");
+    }
+  }
+}
+
+void sewers_bubble_trajectory() {
+  const auto evidence = core::load_json(std::string(WORLD_SOURCE_ROOT) +
+      "/docs/protocol/evidence/sewers-bubble-impulse.json");
+  const auto vector = [](const core::JsonValue& row) {
+    return core::Vec2{row.at(0).as_number(), row.at(1).as_number()};
+  };
+  for (const auto& test : evidence.at("cases").items()) {
+    auto world = make_world();
+    const auto flower = player(*world).body;
+    std::vector<core::EntityId> bubbles;
+    for (const auto& bubble : test.at("bubbles").items()) {
+      (void)bubble;
+      bubbles.push_back(spawn(*world, w::Petal::bubble, w::Rarity::mythic));
+    }
+    // Moon's documented response uses the same summed impulse. It was not
+    // equipped in this nine-burst capture; the flower endpoints are recorded.
+    const auto moon = spawn(*world, w::Petal::moon);
+    steps(*world, 5);
+    const auto& samples = test.at("ownerEndpoints").items();
+    const auto& before = samples.at(1);
+    const auto translation = core::Vec2{3000, 3000} - vector(before.at("position"));
+    world->bodies().find(flower)->position = {3000, 3000};
+    world->bodies().find(moon)->position = {3000, 3000};
+    const auto previous_recoil = vector(test.at("retainedVelocityBeforePop"));
+    world->profile(flower)->knockback = previous_recoil;
+    world->profile(moon)->knockback = previous_recoil;
+    for (std::size_t i = 0; i < bubbles.size(); ++i) {
+      world->bodies().find(bubbles[i])->position =
+          vector(test.at("bubbles").at(i).at("before").at("position")) + translation;
+    }
+    action(*world, 1, sim::input_defend_bit);
+    for (std::size_t i = 2; i < samples.size(); ++i) {
+      const auto& after = samples.at(i);
+      const double elapsed = (after.at("serverTimeMs").as_number() -
+                              before.at("serverTimeMs").as_number()) / 1000;
+      const double dt = (after.at("serverTimeMs").as_number() -
+                          samples.at(i - 1).at("serverTimeMs").as_number()) / 1000;
+      world->step(dt);
+      // Remove fitted constant steering to isolate the recorded recoil.
+      const auto expected = vector(after.at("position")) + translation -
+                            vector(test.at("decayFit").at("driftVelocity")) * elapsed;
+      const auto actual = world->bodies().find(flower)->position;
+      const double tolerance = i == 2 ? .12 : .95;
+      check((actual - expected).length() < tolerance,
+            "Sewers Bubble impulse/integration tick " +
+            std::to_string(after.at("tick").as_integer()));
+      check((world->bodies().find(moon)->position - actual).length() < 1e-6,
+            "Moon receives the same Bubble impulse and subsequent damped travel");
+    }
+    check(std::none_of(bubbles.begin(), bubbles.end(), [&](auto id) {
+            return world->bodies().find(id) != nullptr;
+          }), "Every popped Bubble enters its own reload");
   }
 }
 
@@ -942,6 +1107,9 @@ int main() {
   fang_petal_attraction();
   petal_attraction_uses_orbit_target();
   recorded_attraction_motion();
+  sewers_moving_orbit();
+  sewers_attraction_motion();
+  sewers_bubble_trajectory();
   petal_projection_preserves_swept_path();
   honey_ground_lure();
   if (failures) return 1;

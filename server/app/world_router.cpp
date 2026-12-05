@@ -121,6 +121,7 @@ bool WorldRouter::select_start_map(core::AccountId account, const std::string& m
     remember(account, *destination);
     warp_armed_[account] = false;
     warp_lives_.erase(account);
+    warp_ingress_.erase(account);
   }
   return true;
 }
@@ -267,16 +268,24 @@ void WorldRouter::step(double dt) {
   for (const auto& [name, instance] : worlds_) {
     (void)name;
     for (const auto& [account, player] : instance->players().records()) {
+      // Departed records remain in old instances. They must not cancel the
+      // active instance's entrance timer when those maps advance together.
+      if (world_for(account) != instance) continue;
+      auto* profile = instance->profile(player.body);
+      if (profile) profile->portal_charging = false;
       if (player.phase != sim::PlayerPhase::alive || !player.controller.valid()) {
+        warp_ingress_.erase(account);
         continue;
       }
       owners_[account] = instance;
       if (warp_lives_[account] != player.life) {
         warp_lives_[account] = player.life;
         warp_armed_[account] = false;
+        warp_ingress_.erase(account);
       }
       const auto* body = std::as_const(*instance).bodies().find(player.body);
       if (!body) {
+        warp_ingress_.erase(account);
         continue;
       }
       const world::MapWarp* entered{};
@@ -288,9 +297,23 @@ void WorldRouter::step(double dt) {
       }
       if (!entered) {
         warp_armed_[account] = true;
+        warp_ingress_.erase(account);
         continue;
       }
       if (!warp_armed_[account]) {
+        warp_ingress_.erase(account);
+        continue;
+      }
+      // Sewers t3755198..5203 and Battery t4054988..5074 show bit32
+      // clearing when the flower leaves the entrance, then starting afresh.
+      // Keep movement and source authority live throughout this charge.
+      const auto ingress = warp_ingress_.try_emplace(
+          account, WarpIngress{player.life, entered->id, instance->elapsed()}).first;
+      if (ingress->second.life != player.life || ingress->second.portal != entered->id) {
+        ingress->second = {player.life, entered->id, instance->elapsed()};
+      }
+      if (profile) profile->portal_charging = true;
+      if (instance->elapsed() - ingress->second.started + 1e-9 < 1.0) {
         continue;
       }
       triggers.push_back(
@@ -298,7 +321,14 @@ void WorldRouter::step(double dt) {
     }
   }
   for (const auto& trigger : triggers) {
-    (void)transfer(trigger.account, trigger.connection, trigger.life, trigger.map, trigger.point);
+    const auto operation = transfer(
+        trigger.account, trigger.connection, trigger.life, trigger.map, trigger.point);
+    if (operation.committed()) {
+      // Session projection must start departure now, without replaying another
+      // second of spin after the source's authoritative charge has finished.
+      operations_.at({trigger.account, operation.key}).source_spin_completed = true;
+    }
+    warp_ingress_.erase(trigger.account);
     warp_armed_[trigger.account] = false;
   }
 }
@@ -331,6 +361,7 @@ bool WorldRouter::position_at_warp(core::AccountId account, std::uint32_t object
     }
     warp_lives_[account] = player->life;
     warp_armed_[account] = true;
+    warp_ingress_.erase(account);
     return true;
   }
   return false;

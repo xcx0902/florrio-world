@@ -12116,7 +12116,7 @@
       "name": "Sponge",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 12.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/petals.jsonl",
@@ -16387,7 +16387,7 @@
       "name": "Bulb",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 5.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/petals.jsonl",
@@ -18444,7 +18444,7 @@
       "name": "Rubber",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 12.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/petals.jsonl",
@@ -19074,7 +19074,7 @@
       "name": "Bur",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 9.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/petals.jsonl",
@@ -20565,7 +20565,7 @@
       "name": "Battery",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 10.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/petals.jsonl",
@@ -26778,7 +26778,7 @@
       "name": "Nazar",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 10.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/petals.jsonl",
@@ -30111,7 +30111,7 @@
       "name": "Totem",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 13.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/petals.jsonl",
@@ -32161,7 +32161,7 @@
       "name": "Dust",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 7.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/petals.jsonl",
@@ -48404,7 +48404,7 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 14.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/mobs.jsonl",
@@ -52511,7 +52511,7 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 15.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/mobs.jsonl",
@@ -61632,7 +61632,7 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 40.0
       },
       "evidence": {
         "source": "reference/2026-12-04/exports/mobs.jsonl",
