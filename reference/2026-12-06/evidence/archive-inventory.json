@@ -2167,7 +2167,7 @@
     {
       "path": "reference/2026-12-06/evidence/client-update/observer-runtime-layout.json",
       "bytes": 15830,
-      "sha256": "9419d72ea53211cc77d01cb9b09ae2fa4c494a170496c03ea1419177c11fbe0b"
+      "sha256": "6f026ed64ce1acaa54f11f4ef52c744f27aaa42c33833f5f22bc2ac281a8b6d1"
     },
     {
       "path": "reference/2026-12-06/evidence/client-update/observer-transform-new-f453.wat",
@@ -2258,20 +2258,20 @@
     },
     {
       "path": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json",
-      "bytes": 23056,
-      "sha256": "0aea8b359d5f8d3ef12f7418e64f4c56c580cd89b8465923c90afc6f0962c816"
+      "bytes": 23215,
+      "sha256": "ab30c4c44fc01cd4e96ef17ab26c9cabf7fe8e81aa3333a04795c03bce4fa37a"
     },
     {
       "path": "reference/2026-12-06/evidence/client-update/sparse-field-audit.py",
-      "bytes": 12149,
-      "sha256": "bcc8766f26ec15d0f2b8cf492e5cb0f4c71b521222b3469853b135a1f1933c69"
+      "bytes": 13439,
+      "sha256": "8c5ba7261b6553dc93f18f989f4a046df7338517b3ee44d011507d833cf574e2"
     },
     {
       "path": "reference/2026-12-06/evidence/client-update/sparse-field-slices.json.gz",
-      "bytes": 26503,
-      "sha256": "2ea91f23ef398b5939d5c38d05e88492e6e504d2008efcfedffd84d32717ae92",
-      "uncompressedBytes": 453491,
-      "uncompressedSha256": "c41688f382cc432bbf3909bb12e6589d47a8b23622506fcc9cc3594982e48406"
+      "bytes": 26662,
+      "sha256": "a0d6f3219efef8687d9682d998c54560bfdd5856aa6b9c5097b54d8d49ca2c3b",
+      "uncompressedBytes": 454347,
+      "uncompressedSha256": "09c678e967932b70c1595cb451688620c2c3eed8ea3a55b8c82cc4f4c135ce22"
     },
     {
       "path": "reference/2026-12-06/evidence/client-update/static-responses.json",

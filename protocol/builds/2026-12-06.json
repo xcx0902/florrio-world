@@ -323,11 +323,11 @@
       "type": "B"
     },
     "shield": {
-      "id": 3,
+      "id": 5,
       "type": "B"
     },
     "health_flags": {
-      "id": 5,
+      "id": 3,
       "type": "B"
     },
     "gaze": {

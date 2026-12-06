@@ -55,7 +55,8 @@ export const runtimeLayout = Object.freeze({
     mouth: 304, expression: 308, rotation: 316, spin: 320,
     poison: 324, dandelion: 328, otherTint: 332,
   }),
-  health: Object.freeze({ amount: 13, shield: 12, flags: 14 }),
+  // f1276 normalizes bytes13/14 as health/shield; f2409 gates bars on byte12 mask0x02.
+  health: Object.freeze({ amount: 13, shield: 14, flags: 12 }),
   radius: Object.freeze({ value: 16 }),
   effects: Object.freeze({ flags: 12 }),
   style: Object.freeze({ flags: 13, layer: 12, visible: 24 }),

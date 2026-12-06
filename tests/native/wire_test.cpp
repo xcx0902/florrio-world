@@ -246,8 +246,11 @@ void combat_feedback_bytes() {
   wire::Equipment equipment;
   for (std::size_t slot = 0; slot < 5; ++slot) equipment[slot] = {1, 0};
   require(wire::health_delta(32769, 25, 100, 2) ==
-              unhex("01800000570102000040000201"),
+              unhex("01800000570102020040000001"),
           "Mob health bar flags changed wire layout");
+  require(wire::health_delta(32769, 25, 100, 2, 50) ==
+              unhex("01800000570102020040008001"),
+          "Original health bar flags and normalized shield must remain independent");
   require(wire::entity_render_flags_delta(32769, 1) ==
               unhex("018000005701030101"),
           "Native disappearance flags changed wire layout");

@@ -113,11 +113,11 @@
       }
     },
     {
-      "name": "shield",
+      "name": "health_flags",
       "wireType": "u8",
       "status": "original-reader-and-consumer-checked",
       "id": 3,
-      "previousBuildId": 12,
+      "previousBuildId": 13,
       "source": {
         "reader": "f1554",
         "wabtFunctionLines": [
@@ -145,11 +145,11 @@
       }
     },
     {
-      "name": "health_flags",
+      "name": "shield",
       "wireType": "u8",
       "status": "original-reader-and-consumer-checked",
       "id": 5,
-      "previousBuildId": 13,
+      "previousBuildId": 12,
       "source": {
         "reader": "f1554",
         "wabtFunctionLines": [

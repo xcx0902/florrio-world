@@ -5,6 +5,7 @@ import { writeFile } from 'node:fs/promises';
 import { readCombatScene, installNativeCanvasProbe, readNativeCanvasProbe } from './w2-observation.mjs';
 import { readWorld, waitWorld, waitVisibleWorld } from './world-observation.mjs';
 import { observedPage } from './browser.mjs';
+import { readNativeUi } from './native-ui.mjs';
 import { decodeObservedFrames, runReconnectCase } from './reconnect-test.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
 import { transport } from './protocol.mjs';
@@ -407,6 +408,83 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         throw error;
       } finally { await observed.context.close(); }
     },
+    async 'W2-mob-health'() {
+      await start('mob-health');
+      const observed = await enter();
+      try {
+        await post('clock?mode=manual');
+        await post(`fixture?name=empty&group=${observed.group}`);
+        await post('clock?mode=step&steps=12');
+        await until(() => advanceScene(observed), scene => !scene.entities.some(entity => entity.mob),
+          'Initial ecology retired before mob health observation');
+        await post(`fixture?name=orbit&group=${observed.group}`);
+        await post('clock?mode=step&steps=2');
+        const initial = await until(() => liveScene(observed), scene =>
+          scene.entities.some(entity => entity.mob?.type === 1 && entity.healthFlags === 2),
+        'Original Rock health component');
+        const rock = initial.entities.find(entity => entity.mob?.type === 1);
+        assert.equal(rock.secondaryHealth, 0, 'Mob presentation flags must not create a shield');
+        const labels = await until(() => readNativeUi(observed.page, 250), labels =>
+          ['Rock', 'Common'].every(text => labels.some(label => label.text === text &&
+            label.at > initial.now && label.x > 0 && label.x < 1280 && label.y > 0 && label.y < 900)),
+        'Original mob name and rarity drawn on the main canvas');
+        const readBar = async () => {
+          const labels = await readNativeUi(observed.page, 250);
+          const name = labels.find(label => label.text === 'Rock');
+          const rarity = labels.find(label => label.text === 'Common');
+          if (!name || !rarity) return null;
+          return observed.page.evaluate(({ name, rarity }) => {
+            const canvas = Module.canvas, rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+            // The native bar lies between its name and rarity. Sample its green
+            // pixels on the main canvas, including when it uses a cached image.
+            const x = Math.max(0, Math.floor((Math.min(name.x, rarity.x) - rect.x - 40) * scaleX));
+            const y = Math.max(0, Math.floor((name.y - rect.y + 6) * scaleY));
+            const width = Math.min(canvas.width - x,
+              Math.ceil((Math.abs(rarity.x - name.x) + 80) * scaleX));
+            const height = Math.min(canvas.height - y,
+              Math.ceil((rarity.y - name.y - 10) * scaleY));
+            if (width <= 0 || height <= 0) return null;
+            const pixels = canvas.getContext('2d').getImageData(x, y, width, height).data;
+            let filledPixels = 0;
+            for (let row = 0; row < height; ++row) {
+              let run = 0;
+              for (let column = 0; column < width; ++column) {
+                const index = (row * width + column) * 4;
+                const [r, g, b, a] = pixels.subarray(index, index + 4);
+                run = r > 80 && g > 150 && b < 120 && g > r * 1.1 && a > 240 ? run + 1 : 0;
+                filledPixels = Math.max(filledPixels, run);
+              }
+            }
+            return { filledPixels, crop: { x, y, width, height } };
+          }, { name, rarity });
+        };
+        const fullBar = await until(readBar, bar => bar?.filledPixels > 40,
+          'Original mob health bar produces green pixels');
+        await capture(observed, 'W2-mob-health');
+        await observed.page.mouse.down({ button: 'left' });
+        const damaged = await until(async () => {
+          await post('clock?mode=step&steps=2');
+          await observed.page.waitForTimeout(40);
+          return liveScene(observed);
+        }, scene => scene.entities.some(entity => entity.handle === rock.handle &&
+          entity.health > 0 && entity.health <= rock.health - 64),
+        'Real petal contact reduces native mob health by at least a quarter');
+        await observed.page.mouse.up({ button: 'left' });
+        const damagedBar = await until(readBar, bar =>
+          bar?.filledPixels > 0 && bar.filledPixels < fullBar.filledPixels * 0.85,
+        'Original visible health bar shrinks after real damage');
+        assert.deepEqual(observed.errors, []);
+        await capture(observed, 'W2-mob-health-damaged');
+        await save('W2-mob-health', { initial, labels, fullBar, damaged, damagedBar, native: await state() });
+      } catch (error) {
+        await save('W2-mob-health-failure', { error: error.stack,
+          scene: await readCombatScene(observed.page), labels: await readNativeUi(observed.page),
+          native: await state() });
+        await capture(observed, 'W2-mob-health-failure');
+        throw error;
+      } finally { await observed.context.close(); }
+    },
     async 'W2-recorded-native'() {
       await start('recorded-native');
       const observed = await enter();
@@ -507,8 +585,14 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         }
         assert.equal(late.lightningEffects.length, 0, 'Original renderer removes expired effects');
         assert.ok(late.entities.find(entity => entity.player)?.secondaryHealth > 0);
+        assert.ok(late.entities.filter(entity => entity.mob).every(entity =>
+          entity.healthFlags === 2 && entity.secondaryHealth === 0),
+        'Unshielded mobs retain presentation flags while Shell shields the player');
+        const labels = await until(() => readNativeUi(observed.page), labels =>
+          ['Dandelion', 'Hornet', 'Rare'].every(text => labels.some(label => label.text === text)),
+        'Original Rare mob health labels');
         assert.deepEqual(observed.errors, []);
-        await save('W2-recorded-native', { early, late, expectedArcs, canvas: faded,
+        await save('W2-recorded-native', { early, late, expectedArcs, labels, canvas: faded,
           native: await state() });
         await capture(observed, 'W2-recorded-native-faded');
       } catch (error) {

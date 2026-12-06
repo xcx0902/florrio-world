@@ -22,6 +22,9 @@ test('selected fields agree with the independently reviewed original Wasm consum
   assert.deepEqual(Object.fromEntries(audit.fields.map(field => [field.name, field.id])), protocol.entity_field);
   assert.equal(currentSpec.entityFields.petal_owner.id, 82);
   assert.equal(currentSpec.entityFields.attached_source.id, 81);
+  assert.equal(currentSpec.entityFields.health_flags.id, 3);
+  assert.equal(currentSpec.entityFields.health.id, 4);
+  assert.equal(currentSpec.entityFields.shield.id, 5);
 });
 
 test('Python recording readers select the same codec, keys, commands and layouts for every build', () => {

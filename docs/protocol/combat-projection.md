@@ -13,7 +13,7 @@ A sparse record is `u32(handle), u8(87), varuint(1), fields..., varuint(1)`. Tag
 | flower_flags / gaze | 21 / 20 | appearance varuint / gaze u8; independent action flags and eye direction |
 | slot_flags / slot_recharge / slot_health / slot_index | 13 / 9 / 11 / 10 | u8 / varuint / u8 / u8; preserve health, recharge and disabled semantics |
 | petal_descriptor / petal_flags | 19 / 18 | packed type/rarity / u8 |
-| health / shield / health_flags | 4 / 3 / 5 | three u8 fractions/flags; health zero is native death condition |
+| health / shield / health_flags | 4 / 5 / 3 | health/shield are normalized u8 fractions; flags mask `0x02` enables native mob health and rarity labels |
 | render_layer / render_flags | 1 / 2 | u8 / u8; these meanings were independently checked against consumers |
 | position_x / position_y / angle | 17 / 15 / 16 | f32 / f32 / u16 |
 | attached_source / petal_owner | 81 / 82 | u32 handles; source attachment and petal ownership are distinct |
@@ -23,6 +23,8 @@ A sparse record is `u32(handle), u8(87), varuint(1), fields..., varuint(1)`. Tag
 | loot_descriptor / loot_flags / loot_count | 65 / 66 / 64 | variant descriptor / u8 / varuint; count is not a collector handle |
 
 Use `entity_style_delta`, `basic_appearance_delta`, `player_face_delta`, `mob_appearance_delta`, `petal_appearance_delta` and the health/slot helpers. Flower-shaped mobs require the original flower component as well as their mob descriptor. Passive wearables are drawn by the native flower appearance flags and do not create extra orbit sprites. Dead flowers use layer6, drops10, mobs12, petals15 and living flowers16.
+
+Health presentation is independently checked against the original WAT: f1554 lines28800–28940 stores fields3/4/5 at health-component offsets12/13/14. f1276 lines31–45 divides bytes13/14 by255 as health/shield, while f2409 lines807–813 tests byte12 with mask `0x02` before drawing the mob bar and its name/rarity. Thus field3 is `health_flags` and field5 is `shield`; exchanging them hides unshielded mobs' bars and labels. The runtime observer follows the same verified offsets. `W2-mob-health` checks native labels and a shrinking bar after real petal damage; `W2-recorded-native` checks Rare labels alongside a real Shell shield.
 
 ## Inventory and visible events
 

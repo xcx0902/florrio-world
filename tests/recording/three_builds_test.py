@@ -248,12 +248,16 @@ class December06EntityTests(unittest.TestCase):
         self.assertEqual(row['fields']['27'], {'1': {'type': 4, 'rarity': 2}, '20': {'type': 0}})
         self.assertEqual(row['fields']['17'], 12.5)
         self.assertEqual(sparse_with_extra(raw, 0, build=DEC06)['fields'], row['fields'])
-        # The renderer and hotbar consumer, rather than branch order, establish
-        # which of each identically typed pair is health and which is shield.
-        ids = {name: DEC06.entity_fields[name][0] for name in ('health', 'shield', 'slot_health', 'slot_index')}
-        self.assertEqual(ids, dict(health=4, shield=3, slot_health=11, slot_index=10))
-        health = sparse_record(sparse(DEC06, [(3, b'\x11'), (4, b'\x55'), (10, b'\x02'), (11, b'\x77')]), 0, build=DEC06)
+        # Original f1276 normalizes health/shield; f2409 tests the independent
+        # visibility flags. The hotbar consumer establishes slot index/health.
+        ids = {name: DEC06.entity_fields[name][0] for name in
+               ('health', 'shield', 'health_flags', 'slot_health', 'slot_index')}
+        self.assertEqual(ids, dict(health=4, shield=5, health_flags=3, slot_health=11, slot_index=10))
+        health = sparse_record(sparse(DEC06, [(3, b'\x02'), (4, b'\x55'), (5, b'\x11'),
+                                             (10, b'\x02'), (11, b'\x77')]), 0, build=DEC06)
         self.assertEqual(health['fields'][str(ids['health'])], 0x55)
+        self.assertEqual(health['fields'][str(ids['shield'])], 0x11)
+        self.assertEqual(health['fields'][str(ids['health_flags'])], 2)
         self.assertEqual(health['fields'][str(ids['slot_health'])], 0x77)
 
     def test_sparse_components_use_new_flags_and_unknown_fields_keep_only_the_prefix(self):
