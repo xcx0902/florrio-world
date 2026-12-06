@@ -49,7 +49,7 @@ Fly曾因catalog缺少映射而错误回退半径30，已校准为14；Moth同�
 原Fly完整绘制链、翅膀/描边与物理圈区别、母子穿透、死亡/新生及尚未解释的多体重叠，见
 [原生尺寸与mob重叠分类](../recording/sewers-overlap.md)。
 
-血量、伤害、护甲继续以 `reference/2026-12-04/exports/mobs.jsonl` 的原客户端tooltip为准。
+血量、伤害、护甲继续以 `reference/367f7f58/exports/mobs.jsonl` 的原客户端tooltip为准。
 例如Common的HP/体伤依次是Spider60/15、Fly5/10、Roach50/20、Moth15/10、
 Silverfish50/30、Garbage250/3。所有物种的Rare/Epic/Legendary/Mythic/Ultra护甲为
 7/22/65/194/583。英文Roach页表格中的Unusual225/Rare810与其概要及原客户端
@@ -228,7 +228,7 @@ ctest --test-dir build/world/native -R '^world_sewers_behavior$' --output-on-fai
 
 ## 依据
 
-- 原客户端：`reference/2026-12-04/client.wasm`的f1434/f1968和已导出的mob tooltip。
+- 原客户端：`reference/367f7f58/client.wasm`的f1434/f1968和已导出的mob tooltip。
 - 录像与WebSocket帧：`data/local/recording/Sewers`，每个代表事件的sequence、socket、
   tick、relativeMs、记录offset均保存在JSON。
 - 当前英文wiki：`reference/wiki/en/mobs/{Spider,Fly,Roach,Moth,Garbage}.md`及

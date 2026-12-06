@@ -88,12 +88,13 @@ core::EntityId equipped(const w::WorldInstance& world, std::size_t index) {
 }
 
 void petal_health_scaled_contacts() {
-  for (const double health : {100.0, 50.0, 25.0}) {
+  for (const double health : {1000.0, 500.0, 250.0}) {
     auto world = make_world();
     const auto point = center(*world) + core::Vec2{200, 0};
     const auto petal = contact_petal(*world, w::Petal::basic, point);
     auto* source = world->profile(petal);
     source->health = health;
+    source->max_health = 1000;
     source->damage = 20;
     source->armor = 3;
     const auto target = world->spawn_mob(w::Mob::rock, point, 5, 1000);
@@ -104,15 +105,17 @@ void petal_health_scaled_contacts() {
     mob->damage = 8;
 
     world->step(.05);
-    const double first = std::max(0.0, health / 100 * 20 - 3);
-    check(near(mob->health, 1000 - first) && near(source->health, health - 5),
-          "petals scale outgoing damage by remaining health before each target's flat armor");
+    double first = 0;
+    for (int hit = 0; hit < 10; ++hit) first += std::max(0.0, (health - 5 * hit) / 1000 * 20 - 3);
+    check(near(mob->health, 1000 - first) && near(source->health, health - 50),
+          "each of ten hits scales by remaining petal health before the target's flat armor");
     // This fixture has no orbit slot. Put it back in contact after the radial
     // correction so the next assertion isolates damage, rather than motion.
     world->bodies().find(petal)->position = point;
     world->step(.05);
-    const double second = std::max(0.0, (health - 5) / 100 * 20 - 3);
-    check(near(mob->health, 1000 - first - second) && near(source->health, health - 10) &&
+    double second = 0;
+    for (int hit = 10; hit < 20; ++hit) second += std::max(0.0, (health - 5 * hit) / 1000 * 20 - 3);
+    check(near(mob->health, 1000 - first - second) && near(source->health, health - 100) &&
               near(source->damage, 20),
           "later contacts use the petal's new health while mob damage and base petal damage stay fixed");
 
@@ -133,7 +136,7 @@ void petal_health_scaled_contacts() {
   triangle_world->profile(target)->armor = 3;
   triangle_world->step(.05);
   const double damage = attr(w::Petal::triangle, w::Rarity::common, "triangle_base_damage") * .5;
-  check(near(triangle_world->profile(target)->health, 100000 - std::max(0.0, damage - 3)),
+  check(near(triangle_world->profile(target)->health, 100000 - 10 * std::max(0.0, damage - 3)),
         "Triangle applies its health fraction after computing its special base damage");
 
   w::Loadout loadout{};
@@ -153,19 +156,21 @@ void mitigated_mob_armor() {
     world->profile(petal)->damage = damage;
     const auto target = world->spawn_mob_from_catalog(w::Mob::beetle_nazar, w::Rarity::common, point);
     auto* mob = world->profile(target);
+    mob->health = mob->max_health = 10000;
     mob->damage = 0;
     mob->status.shock_until = 10;
     const double health = mob->health;
     const double applied = std::max(0.0, damage * .5 * .02 - mob->armor);
     world->step(.05);
-    check(near(mob->health, health - applied),
-          "charged mob mitigation still subtracts armor from the health-scaled petal damage");
+    const double uncharged = std::max(0.0, damage * .5 - mob->armor);
+    check(near(mob->health, health - 3 * applied - 7 * uncharged),
+          "three charged hits and seven ordinary hits each subtract the target armor");
     const auto recorded = std::count_if(world->events().begin(), world->events().end(),
         [&](const auto& event) {
           return event.entity == target && event.type == "health-change" &&
                  near(event.value, -applied);
         });
-    check(recorded == (applied > 0 ? 1 : 0),
+    check(recorded == (applied > 0 ? 3 : 0),
           "mitigated hits record only their actual health loss for native feedback and credit");
   }
 }
@@ -237,16 +242,29 @@ void bone_armor_and_fang_applied_damage() {
   auto world = make_world();
   const auto point = center(*world) + core::Vec2{200, 0};
   const auto bone = contact_petal(*world, w::Petal::bone, point);
+  world->profile(bone)->health = world->profile(bone)->max_health = 1000;
   world->profile(bone)->armor = 40;
   const auto rock = dummy(*world, point);
   world->profile(rock)->damage = 30;
+  double remaining_health = 1000;
+  double remaining_armor = 40;
+  auto contact_round = [&] {
+    for (int hit = 0; hit < 10; ++hit) {
+      remaining_health -= std::max(0.0, 30 - remaining_armor);
+      remaining_armor *= .5;
+    }
+  };
+  contact_round();
   world->step(.05);
-  check(near(world->profile(bone)->health, 100) && near(world->profile(bone)->armor, 20),
-        "Bone halves armor even when the first physical hit is completely blocked");
+  check(world->profile(bone) && near(world->profile(bone)->health, remaining_health) &&
+            near(world->profile(bone)->armor, remaining_armor),
+        "Bone halves armor after every hit, including the completely blocked first hit");
   world->bodies().find(bone)->position = point;
+  contact_round();
   world->step(.05);
-  check(near(world->profile(bone)->health, 90) && near(world->profile(bone)->armor, 10),
-        "Bone's next hit uses the already reduced armor");
+  check(world->profile(bone) && near(world->profile(bone)->health, remaining_health) &&
+            near(world->profile(bone)->armor, remaining_armor),
+        "Bone's next contact uses the armor remaining from all previous hits");
 
   auto fang_world = make_world();
   auto* flower = fang_world->profile(player(*fang_world).body);
@@ -470,13 +488,14 @@ void sandstorm_phases_through_petals() {
   auto world = make_world();
   const auto point = center(*world) + core::Vec2{200, 0};
   const auto petal = contact_petal(*world, w::Petal::basic, point);
+  world->profile(petal)->health = world->profile(petal)->max_health = 1000;
   world->profile(petal)->damage = 20;
   const auto target = world->spawn_entity(w::EntityKind::mob, "Sandstorm fixture", point, 50, 1000);
   world->profile(target)->mob = w::Mob::sandstorm;
   world->profile(target)->damage = 10;
   world->step(.04);
-  check(world->bodies().find(petal)->position == point &&
-            near(world->profile(target)->health, 980) && near(world->profile(petal)->health, 90),
+  check(world->bodies().find(petal) && world->bodies().find(petal)->position == point &&
+            near(world->profile(target)->health, 809) && near(world->profile(petal)->health, 900),
         "Sandstorm phases through petals while retaining damage in both directions");
 }
 
@@ -493,7 +512,7 @@ void triangle_equipment_scaling() {
     world->step(.05);
     const double expected = attr(w::Petal::triangle, w::Rarity::common, "triangle_base_damage") +
         attr(w::Petal::triangle, w::Rarity::common, "triangle_bonus_damage") * (count - 1);
-    check(near(world->profile(target)->health, 100000 - expected),
+    check(near(world->profile(target)->health, 100000 - 10 * expected),
           "Triangle uses same-rarity equipped originals, excluding itself and other rarities");
   }
 }

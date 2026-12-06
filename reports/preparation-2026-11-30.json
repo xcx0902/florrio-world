@@ -19,7 +19,7 @@
     "embeddedMaps": 29,
     "embeddedFiles": 252
   },
-  "evidence": "reference/2026-11-30/evidence/local-preview-summary.json",
+  "evidence": "reference/b7216fcf/evidence/local-preview-summary.json",
   "notImplemented": [
     "Current wire protocol",
     "Independent game server",

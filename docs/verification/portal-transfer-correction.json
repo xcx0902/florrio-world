@@ -23,7 +23,7 @@
   },
   "client": {
     "build": "b7216fcfdce20df7d438dec9bec4a7284e66f6f3",
-    "wasm": "reference/2026-11-30/client.wasm",
+    "wasm": "reference/b7216fcf/client.wasm",
     "wasmSha256": "5bd99d3ef8e20d6ca7fb61dcee4368373d8615cbf5526e541240ebe67e034633",
     "verifiedFiles": 280,
     "modified": false

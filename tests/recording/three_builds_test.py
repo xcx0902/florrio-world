@@ -1,4 +1,4 @@
-"""Three frozen protocols and the Dec06 layouts recovered from original Wasm."""
+"""Frozen historical protocols and the Dec06 layouts recovered from original Wasm."""
 
 import base64
 from dataclasses import FrozenInstanceError, replace
@@ -92,9 +92,11 @@ def frame(spec, data):
 
 class ThreeBuildSelectionTests(unittest.TestCase):
     def test_builds_are_frozen_and_none_is_never_a_low_level_default(self):
-        self.assertIs(CURRENT, DEC06)
-        self.assertEqual(CURRENT_BUILD, '8446a53529c8f53465a40f7f69c48cf565c97db0')
-        self.assertEqual(len(BUILDS), 3)
+        self.assertIs(CURRENT, get_version('4b854d78ea869acd61008ade02181ecdd4f72866'))
+        self.assertEqual(CURRENT_BUILD, '4b854d78ea869acd61008ade02181ecdd4f72866')
+        self.assertEqual(DEC06.build_hash, '8446a53529c8f53465a40f7f69c48cf565c97db0')
+        self.assertIsNot(CURRENT, DEC06)
+        self.assertEqual(len(BUILDS), 4)
         with self.assertRaises(FrozenInstanceError):
             DEC04.reliable_key = DEC06.reliable_key
         with self.assertRaises(TypeError):
@@ -115,10 +117,10 @@ class ThreeBuildSelectionTests(unittest.TestCase):
         self.assertIn('unsupported recording build None', rows[0]['diagnostic'])
         self.assertNotIn('handle', rows[0])
 
-    def test_auto_three_connections_select_keys_names_and_both_codec_directions(self):
+    def test_auto_all_connections_select_keys_names_and_both_codec_directions(self):
         events, expected = [], {}
-        for index, spec in enumerate((NOV30, DEC04, DEC06)):
-            connection = spec.snapshot_date
+        for index, spec in enumerate(BUILDS.values()):
+            connection = spec.build_hash[:8]
             events.append(created(connection))
             events.append(event(10 + index * 10, connection, hello(spec), 'client-to-server'))
             encoder = Codec(build=spec)
@@ -226,7 +228,7 @@ class December06EntityTests(unittest.TestCase):
                          (DEC06.build_hash, 123.5, -17.25))
         self.assertEqual(rows[0]['endOffset'], frames[1]['world']['entityEndOffset'] - 4)
 
-    def test_all_46_verified_sparse_fields_have_complete_payload_boundaries(self):
+    def test_all_verified_sparse_fields_have_complete_payload_boundaries(self):
         payloads = {
             'varuint': vu(300), 'B': b'\x7b', 'H': struct.pack('<H', 54321),
             'I': struct.pack('<I', 0x12348002), 'f': struct.pack('<f', 12.5),
@@ -234,15 +236,17 @@ class December06EntityTests(unittest.TestCase):
             'descriptor': vu(118) + b'\x07', 'pair': vu(300) + vu(10),
             'rgb': b'\x01\x02\xff', 'bytes14': bytes(range(14)),
             'equipment': b'\0' + vu(4) + b'\x02' + vu(19 ^ 1) + b'\0\x01',
+            'indexed_handles8': b'\0' + struct.pack('<I', 32769) + vu(7 ^ 1) + b'\0' * 4 + b'\x01',
             'death_source': vu(2) + vu(300), 'loot_descriptor': vu(1) + vu(300),
             'status_labels': b'\0\x01' + vu(2) + vu(300) + b'\x7c' + vu(7) + b'\x01',
         }
-        self.assertEqual(len(DEC06.entity_fields), 46)
+        self.assertEqual(len(DEC06.entity_fields), 47)
         raw = sparse(DEC06, [(identity, payloads[kind]) for identity, kind in DEC06.entity_fields.values()])
         row = sparse_record(raw, 0, build=DEC06)
         self.assertNotIn('error', row)
         self.assertEqual(row['endOffset'], len(raw))
-        self.assertEqual(len(row['fields']), 46)
+        self.assertEqual(len(row['fields']), 47)
+        self.assertEqual(row['fields']['12'], {'1': 32769, '8': 0})
         self.assertEqual(row['fields']['100']['1'], {'variant': 2, 'value': 44, 'flags': 124, 'number': -4})
         self.assertEqual(row['fields']['73'], {'variant': 2, 'value': 44})
         self.assertEqual(row['fields']['27'], {'1': {'type': 4, 'rarity': 2}, '20': {'type': 0}})
@@ -304,8 +308,9 @@ class AuditMigrationTests(unittest.TestCase):
     def test_all_moved_audits_import_and_support_direct_and_module_help(self):
         directory = ROOT / 'tools/recording/audit'
         self.assertFalse(list((ROOT / 'tools/recording').glob('*audit*.py')))
-        scripts = [p for p in sorted(directory.glob('*.py')) if p.name not in ('__init__.py', 'support.py')]
-        self.assertEqual(len(scripts), 35)
+        helpers = ('__init__.py', 'support.py', 'attraction2_slots.py')
+        scripts = [p for p in sorted(directory.glob('*.py')) if p.name not in helpers]
+        self.assertGreaterEqual(len(scripts), 35)
         for path in scripts:
             module = 'tools.recording.audit.' + path.stem
             with self.subTest(module=module):

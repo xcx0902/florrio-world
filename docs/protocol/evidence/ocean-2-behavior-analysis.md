@@ -44,7 +44,7 @@ Bubble/Sponge 的“50–75”是观察范围，不证明生成分布是均匀�
 
 ### 原 client 的数值底稿
 
-生命、伤害和护甲优先来自 `reference/2026-12-04/exports/mobs.jsonl`；这些属性在当前英文 wiki 中基本一致。以下 C / M 对照帮助识别数量级，其余稀有度在配套 JSON 中逐项保存。
+生命、伤害和护甲优先来自 `reference/367f7f58/exports/mobs.jsonl`；这些属性在当前英文 wiki 中基本一致。以下 C / M 对照帮助识别数量级，其余稀有度在配套 JSON 中逐项保存。
 
 | mob | Common：生命 / 接触伤害 / 护甲 | Mythic：生命 / 接触伤害 / 护甲 | 额外属性 |
 | --- | --- | --- | --- |
@@ -250,7 +250,7 @@ Ultra Antennae `ExtraVision=1.8571429252624512`，即+185.714%，总视野倍率
 
 权威顺序使用：
 
-1. `reference/2026-12-04/exports/mobs.jsonl`、`petals.jsonl`（原client导出）；`reference/2026-12-04/evidence/client-update/agent-wire-new-full-installer-f1968.wat`、`agent-wire-new-world-f1434.wat.gz`及`new.wat.gz`（原生组件读写）。
+1. `reference/367f7f58/exports/mobs.jsonl`、`petals.jsonl`（原client导出）；`reference/367f7f58/evidence/client-update/agent-wire-new-full-installer-f1968.wat`、`agent-wire-new-world-f1434.wat.gz`及`new.wat.gz`（原生组件读写）。
 2. `data/local/recording/Ocean-2/events.ndjson`与`metadata.json`、`canvas/*.webm`；关键来源在配套JSON逐行保留。
 3. `reference/wiki/en/mobs/{Bubble_(Mob),Shell_(Mob),Starfish_(Mob),Crab,Jellyfish,Sponge_(Mob),Leech,Oracle}.md`；`reference/wiki/en/petals/{Bubble,Poo,Dandelion,Faster,Mysterious_Powder,Cogwheel,Root,Disc,Antennae}.md`；`reference/wiki/en/mechanics/Triangle.md`。
 

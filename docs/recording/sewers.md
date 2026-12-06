@@ -36,7 +36,7 @@ active槽1–10和slot到物理实体的链接。reserve槽或别人的花瓣不
 
 ## 证据优先级和限制
 
-1. `reference/2026-12-04`中的client.wasm/WAT、tooltip导出和录制原生字段。
+1. `reference/367f7f58`中的client.wasm/WAT、tooltip导出和录制原生字段。
 2. `reference/wiki/en`的当前Function/Stats/Behavior；本地快照抓取于2026-12-01。
 3. 中文wiki仅作补充；不使用过时或非本体机制。
 

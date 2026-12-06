@@ -1,0 +1,7 @@
+Tutorial/Start=<s val="1.5">遊戲教學</s><n/><n/>你似乎是第一次接觸這款遊戲，讓我們為你介紹一下基礎知識吧！<n/>點擊“開始”按鈕開始。
+Tutorial/End=<s val="1.5">遊戲教學</s><n/><n/>就是這樣！記得使用背包來裝備和卸下花瓣<n/>你也可以通過點擊花瓣來裝備/卸下它。<n/><n/>繼續收集更多花瓣吧，祝你好運！
+Tutorial/MustBeAlive=你必須活著才能繼續進行遊戲教學。
+Tutorial/MustBeInGame=此教學的這一部分，你必須在遊戲中進行，只需點擊綠色的“開始”按鈕即可進入遊戲。
+Tutorial/MustLeaveGame=此教學的這一部分，你必須在“花園”內，要繼續新手教學，請點擊左上角的“退出遊戲”按鈕結束此遊戲。
+Tutorial/Next=繼續
+Tutorial/Done=完成

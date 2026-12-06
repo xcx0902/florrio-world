@@ -379,6 +379,11 @@ struct DamageEvent {
   double interval_start{};
   Mob poison_mob{Mob::none};
   bool armor_debuff_stacks{};
+  // A petal/mob pair queues alternating hits, up to ten per tick. Keep
+  // their order and read both participants' remaining health at application
+  // time; outgoing contact damage is stored before petal-health scaling.
+  core::EntityId contact_petal{};
+  core::EntityId contact_mob{};
 };
 
 struct JoinQueueEntry {

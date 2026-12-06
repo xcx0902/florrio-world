@@ -4,7 +4,7 @@
 
 ## 证据基线
 
-已检查 build `b7216fcfdce20df7d438dec9bec4a7284e66f6f3` 的 [内嵌目录](../reference/2026-11-30/analysis/embedded-files.json)、[候选目录](../reference/2026-11-30/analysis/catalog-candidates.json) 和 `embedded/i18n/en_US/{ui,chat,commands,mobs,maps}.txt`。可见 Guild/Squad/Shop/Challenge/Bonus/Absorb/Oracle/Plinko/Forge/Assemble 及六类 NPC 文本，只证明入口存在。`exports/assembler-result.json` 仅为 `"nah dawg"`，不是配方表。29地图文件含旧/备用资源，不能全启用。线上尚未入战斗，参数与开放条件须验证；[wiki](research/wiki-rules-and-gaps.md) 只补候选。
+已检查 build `b7216fcfdce20df7d438dec9bec4a7284e66f6f3` 的 [内嵌目录](../reference/b7216fcf/analysis/embedded-files.json)、[候选目录](../reference/b7216fcf/analysis/catalog-candidates.json) 和 `embedded/i18n/en_US/{ui,chat,commands,mobs,maps}.txt`。可见 Guild/Squad/Shop/Challenge/Bonus/Absorb/Oracle/Plinko/Forge/Assemble 及六类 NPC 文本，只证明入口存在。`exports/assembler-result.json` 仅为 `"nah dawg"`，不是配方表。29地图文件含旧/备用资源，不能全启用。线上尚未入战斗，参数与开放条件须验证；[wiki](research/wiki-rules-and-gaps.md) 只补候选。
 
 ## S0：逐入口恢复功能状态机
 

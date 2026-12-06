@@ -14,7 +14,7 @@ const output = path.resolve(process.env.WORLD_NAME_OUTPUT || 'reports/local/name
 await mkdir(output, { recursive: true });
 const temporary = await mkdtemp(path.join(tmpdir(), 'world-name-'));
 const database = path.join(temporary, 'guests.sqlite');
-let host, browser;
+let host, browser, observed;
 const reports = [];
 const until = async (read, predicate, description) => {
   const deadline = Date.now() + 12000;
@@ -28,6 +28,16 @@ const until = async (read, predicate, description) => {
 };
 const labels = async (observed) => (await readNativeUi(observed.page)).map(label => label.text);
 const drawnLabels = (observed) => observed.page.evaluate(() => window.__worldProbe.labels);
+// The title's nickname can remain in a cached canvas after entering the world.
+// Only recent draws in the original upper-left player HUD prove its actual name.
+const hudLabels = async (observed) => (await readNativeUi(observed.page)).filter(label =>
+  label.x >= 80 && label.x <= 280 && label.y >= 70 && label.y <= 130);
+const hudSummary = values => values.filter(label => label.y < 108 || label.text.startsWith('Lvl '));
+const nicknameHud = async (observed, nickname) => until(() => hudLabels(observed), (value) =>
+  value.some(label => label.text === nickname && label.y < 108) &&
+  value.some(label => label.text.startsWith('Lvl ') && label.y >= 108) &&
+  !value.some(label => /^Player #/.test(label.text) && label.y < 108),
+  'original upper-left nickname HUD');
 const assertClean = (observed) => {
   assert.deepEqual(observed.errors, [], 'original runtime errors');
   assert.deepEqual(observed.external, [], 'unexpected external requests');
@@ -47,12 +57,11 @@ const setExperience = (token) => withDatabase((db) =>
   db.prepare('UPDATE profiles SET experience=20000000 WHERE account=?').run(token));
 
 async function createAccount() {
-  const observed = await observedPage(browser, host.url);
+  observed = await observedPage(browser, host.url);
   await observeNativeUi(observed.page);
-  await observed.page.waitForTimeout(900);
-  await observed.page.mouse.click(640, 397);
-  await observed.page.waitForTimeout(1100);
-  const token = await observed.page.evaluate(() => localStorage.getItem('cp6_player_id'));
+  await login(observed);
+  const token = await until(() => observed.page.evaluate(() => localStorage.getItem('cp6_player_id')),
+    value => /^[0-9a-f]{64}$/.test(value ?? ''), 'guest token persisted');
   assert.match(token, /^[0-9a-f]{64}$/, 'guest token');
   const storageState = await observed.context.storageState();
   await observed.context.close();
@@ -60,12 +69,23 @@ async function createAccount() {
   return { token, storageState };
 }
 async function openTitle(account) {
-  const observed = await observedPage(browser, host.url, { storageState: account.storageState });
+  observed = await observedPage(browser, host.url, { storageState: account.storageState });
   await observeNativeUi(observed.page);
-  await observed.page.waitForTimeout(900);
-  await observed.page.mouse.click(640, 397);
+  await login(observed);
   await skipNativePasskey(observed.page);
   return observed;
+}
+async function login(observed) {
+  const values = await until(() => readNativeUi(observed.page), value =>
+    value.some(label => label.text === 'Play as guest'), 'original guest login');
+  const guest = values.find(label => label.text === 'Play as guest');
+  await observed.page.mouse.move(guest.x, guest.y);
+  await observed.page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await observed.page.mouse.click(guest.x, guest.y, { delay: 60 });
+  await until(() => labels(observed), value => value.includes('Ready') ||
+    value.includes('This pretty little flower is called...') ||
+    value.some(label => /^Skip(?: \(\d+\))?$/.test(label)), 'original title after guest login');
 }
 async function submitName(observed, nickname) {
   await until(() => labels(observed), (value) =>
@@ -73,6 +93,14 @@ async function submitName(observed, nickname) {
   await observed.page.keyboard.type(nickname);
   await observed.page.waitForTimeout(150);
   await observed.page.mouse.click(798, 440);
+}
+async function enterWorld(observed) {
+  const ready = (await readNativeUi(observed.page)).find(label => label.text === 'Ready');
+  if (!ready) return;
+  await observed.page.mouse.move(ready.x, ready.y);
+  await observed.page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await observed.page.mouse.click(ready.x, ready.y, { delay: 60 });
 }
 try {
   host = await startWorldHost({
@@ -82,23 +110,18 @@ try {
   browser = await launchBrowser();
 
   const first = await createAccount();
-  let observed = await openTitle(first);
+  observed = await openTitle(first);
   await submitName(observed, 'Petal_1');
   await skipNativePasskey(observed.page, { expectPrompt: true });
-  const ready = (await readNativeUi(observed.page)).find(label => label.text === 'Ready');
-  if (ready) {
-    await observed.page.mouse.move(ready.x, ready.y);
-    await observed.page.evaluate(() => new Promise(resolve =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    await observed.page.mouse.click(ready.x, ready.y, { delay: 60 });
-  }
-  await until(() => labels(observed), (value) =>
-    value.includes('Petal_1') && value.some((label) => label.startsWith('Lvl ')), 'nickname HUD');
+  await enterWorld(observed);
+  await nicknameHud(observed, 'Petal_1');
   await observed.page.waitForTimeout(2500);
+  const acceptedHud = await nicknameHud(observed, 'Petal_1');
   assert.equal(storedName(first.token), 'Petal_1');
   await observed.page.screenshot({ path: path.join(output, 'accepted-ingame.png') });
   assertClean(observed);
-  reports.push({ account: 'first', nickname: 'Petal_1', stored: true });
+  reports.push({ account: 'first', nickname: 'Petal_1', stored: true,
+    hud: hudSummary(acceptedHud), rawHud: acceptedHud });
   await observed.context.close();
 
   // The same profile must reopen on the title with the permanent nickname and
@@ -109,8 +132,12 @@ try {
   assert.ok(!restored.includes('This pretty little flower is called...'),
     'a committed nickname must not prompt again');
   await observed.page.screenshot({ path: path.join(output, 'restored-title.png') });
+  await enterWorld(observed);
+  const restoredHud = await nicknameHud(observed, 'Petal_1');
+  await observed.page.screenshot({ path: path.join(output, 'restored-ingame.png') });
   assertClean(observed);
-  reports.push({ account: 'first', title: 'Petal_1', prompted: false });
+  reports.push({ account: 'first', title: 'Petal_1', prompted: false,
+    hud: hudSummary(restoredHud), rawHud: restoredHud });
   await observed.context.close();
 
   // A second account cannot take the same permanent nickname (NOCASE). The
@@ -146,8 +173,14 @@ try {
     JSON.stringify({ result: 'pass', reports }, null, 2) + '\n');
   console.log(JSON.stringify({ result: 'pass', output, accounts: reports.length }));
 } catch (error) {
+  const currentLabels = observed && !observed.page.isClosed()
+    ? await readNativeUi(observed.page).catch(() => []) : [];
+  if (observed && !observed.page.isClosed()) {
+    await observed.page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});
+  }
   await writeFile(path.join(output, 'failure.json'),
-    JSON.stringify({ error: String(error), reports }, null, 2) + '\n');
+    JSON.stringify({ error: String(error), reports, labels: currentLabels,
+      runtimeErrors: observed?.errors ?? [] }, null, 2) + '\n');
   throw error;
 } finally {
   await browser?.close();

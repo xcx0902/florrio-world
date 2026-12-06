@@ -38,7 +38,7 @@ Spider17原本正确。全量full记录的每种rarity始终只有下表一个�
 
 ### 实际执行原绘制链
 
-probe使用 `reference/2026-12-04/client.wasm`，SHA-256为
+probe使用 `reference/367f7f58/client.wasm`，SHA-256为
 `0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10`。
 仅在内存增加原f1450与f490的export，不改函数体；执行原global constructors，构造原
 radius、transform、effect、mob组件，再调用原f1450外层、原factory与原f6385绘制函数。

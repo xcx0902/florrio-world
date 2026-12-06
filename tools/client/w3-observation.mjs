@@ -3,7 +3,7 @@ import { readWorld, readWorldScene } from './world-observation.mjs';
 import { readCombatScene } from './w2-observation.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
 
-// Original f1428 registers portal components; f1450 renders them using f636.
+// Original f1416 registers portal components; f1986 renders the world.
 // This reads their original state and canvas without calling any client handler.
 export async function readPortalScene(page) {
   return page.evaluate((layout) => {
@@ -12,7 +12,11 @@ export async function readPortalScene(page) {
     const chunk = u32(root + layout.world.entityChunks);
     const entity = chunk + layout.entity.bytes;
     const ecs = u32(entity);
-    const portals = Array.from({ length: u32(ecs + layout.ecs.portalCount) }, (_, index) => {
+    const portalCount = u32(ecs + layout.ecs.portalCount);
+    if (!Number.isInteger(portalCount) || portalCount > layout.entity.indexMask + 1) {
+      throw new Error(`Invalid original-runtime portal count ${portalCount} at ${ecs + layout.ecs.portalCount} (${layout.buildHash})`);
+    }
+    const portals = Array.from({ length: portalCount }, (_, index) => {
       const component = u32(u32(ecs + layout.ecs.portals) + index * 4);
       const entity = u32(component);
       const transform = u32(entity + layout.entity.transform);

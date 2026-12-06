@@ -1053,9 +1053,9 @@ void spider_web_continuous_slow() {
       const auto center = instance->bodies().find(webs.front())->position;
       instance->bodies().find(flower)->position = center;
       instance->step(dt);
-      // The recorded petal Web curve is shared by native Spider webs. Only
-      // the strongest web applies when the patches overlap.
-      const double expected = 312.5 * std::pow(0.7, std::pow(1.5, scenario == 2 ? 5 : 4));
+      // Spider-Web captures Legendary and Mythic trails at about 30% of the
+      // flower's normal speed. Overlapping trails do not multiply this slow.
+      const double expected = 312.5 * 0.3;
       std::uint32_t sequence{};
       const auto move = [&](double angle) {
         const auto before = instance->bodies().find(flower)->position;

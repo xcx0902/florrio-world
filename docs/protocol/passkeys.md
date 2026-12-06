@@ -1,8 +1,8 @@
 # Passkey 注册与登录
 
-适用原客户端 build：`8446a53529c8f53465a40f7f69c48cf565c97db0`。
+适用原客户端 build：`4b854d78ea869acd61008ade02181ecdd4f72866`。
 实现使用原版登录页、账户页及高等级访客的 Add a Passkey 提示，不增加画面，不修改客户端 JS/Wasm。
-协议依据见[原件证据](passkey-evidence.md)。新版使用原件增加的凭据保管警告及 Skip 倒计时。
+协议依据见[原件证据](passkey-evidence.md)。原件继续显示凭据保管警告及 Skip 倒计时。
 
 ## 使用
 
@@ -25,18 +25,18 @@ RP ID 按原桥从主机名选择，通常为当前 hostname；原件对 `florr.
 
 | 方向 | 命令 | 负载与行为 |
 | --- | --- | --- |
-| C→S | 90 | 无负载；为逻辑会话生成 32 字节随机挑战 |
-| S→C | 18 | `varuint(length), challenge bytes`；进入原生 create/get 桥 |
-| C→S | 25 | 长度包裹的 raw ID、ZigZag 算法、SPKI DER、clientDataJSON |
-| C→S | 93 | 长度包裹的 clientDataJSON、authenticatorData、signature、userHandle、raw ID |
-| S→C | 48 | profile v12；第四个 packed bool（mask 8）为真实 hasPasskey |
-| S→C | 45 | 验证成功后保存对应账户的访问凭据到原生 `cp6_player_id` |
-| S→C | 50 | 失败时重置原生认证状态，回到登录页，可重新尝试 |
-| C→S | 4 | 原生初始化回传的长度 blob；仅确认边界，随后挑战仍可处理 |
+| C→S | 76 | 无负载；为逻辑会话生成 32 字节随机挑战 |
+| S→C | 45 | `varuint(length), challenge bytes`；进入原生 create/get 桥 |
+| C→S | 47 | 长度包裹的 raw ID、ZigZag 算法、SPKI DER、clientDataJSON |
+| C→S | 38 | 长度包裹的 clientDataJSON、authenticatorData、signature、userHandle、raw ID |
+| S→C | 39 | profile v12；第四个 packed bool（mask 8）为真实 hasPasskey |
+| S→C | 66 | 验证成功后保存对应账户的访问凭据到原生 `cp6_player_id` |
+| S→C | 61 | 失败时重置原生认证状态，回到登录页，可重新尝试 |
+| C→S | 18 | 原生初始化回传的长度 blob；仅确认边界，随后挑战仍可处理 |
 
 命令 68 是原件的 unknown credential 信号，负载为 credential ID；它不重置认证状态，本实现不发送。
 失败另走原生 notice 提供通用提示，不泄露账户或具体校验失败原因。
-浏览器取消系统对话框时由原客户端自身恢复，不提交 25/93。
+浏览器取消系统对话框时由原客户端自身恢复，不提交 47/38。
 
 挑战在同一逻辑会话的物理 socket 池中共享，有效期两分钟。每次回传先消费挑战，成功与失败都不能重放；
 新挑战替换旧挑战。注册和登录仅允许在标题页进行。
@@ -45,7 +45,7 @@ RP ID 按原桥从主机名选择，通常为当前 hostname；原件对 `florr.
 
 profile 第一条字符串是公开账户 handle：
 `SHA256("passkey-user/1:" + account bearer)` 的 64 字节十六进制文本。
-它用作原桥 `user.id`，不再包含访问凭据。访问凭据只通过独立命令 45 传递。
+它用作原桥 `user.id`，不再包含访问凭据。访问凭据只通过独立命令 66 传递。
 所有可发现凭据登录都必须提供与保存值一致的 userHandle。
 第二条 profile 字符串是原生 support PIN，本地未实现支持后台，保持为空；第三条才是永久昵称。
 
@@ -82,3 +82,5 @@ npm run verify:reference
 `test:passkey` 使用安装的 Chrome 和 CDP 虚拟可发现认证器，通过原画布按钮验证注册、
 进度保持、Ready、空浏览器登录、刷新、未知凭据拒绝、失败后重试和宿主重启。
 截图与结果在 `reports/local/passkey/`；虚拟私钥只存在测试进程内存中，不写入报告。
+
+当前 build 的静态边界和原函数探针见 `reference/4b854d78/evidence/migration/protocol-summary.json`；新版本的浏览器验收状态以 `reports/client-migration-4b854d78.json` 为准，旧版测试通过记录不自动迁移。

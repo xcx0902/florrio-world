@@ -48,10 +48,10 @@ def api_part(sequence, ordinal, part, pieces, data, size):
 
 class CodecTests(unittest.TestCase):
     def test_all_1428_original_wasm_golden_samples_from_three_builds(self):
-        fixtures = ((LEGACY, 'reference/2026-12-04/evidence/client-update/'
+        fixtures = ((LEGACY, 'reference/367f7f58/evidence/client-update/'
                              'baseline-fixtures/codec-original.json'),
-                    (DEC04, 'reference/2026-12-06/evidence/client-update/protocol-old-codec-fixture.json'),
-                    (DEC06, 'reference/2026-12-06/evidence/client-update/protocol-codec-samples.json'))
+                    (DEC04, 'reference/8446a535/evidence/client-update/protocol-old-codec-fixture.json'),
+                    (DEC06, 'reference/8446a535/evidence/client-update/protocol-codec-samples.json'))
         for spec, path in fixtures:
             fixture = json.loads((ROOT / path).read_text())
             count = 0

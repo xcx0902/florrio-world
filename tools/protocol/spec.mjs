@@ -10,9 +10,13 @@ const integer = (value, label, min = 0, max = 0xffffffff) =>
 const unique = (values, label) => assert.equal(new Set(values).size, values.length, `Duplicate ${label}`);
 const geometryTypes = { radius_flags: 'B', radius: 'f', parent: 'I', x: 'f', y: 'f', angle: 'H' };
 const types = new Set(['B', 'H', 'I', 'f', 'd', 'varuint', 'string', 'blob', 'descriptor',
-  'rgb', 'pair', 'bytes14', 'equipment', 'death_source', 'loot_descriptor', 'status_labels']);
+  'rgb', 'pair', 'bytes14', 'equipment', 'indexed_handles8', 'death_source',
+  'loot_descriptor', 'status_labels']);
 
 export function validateSpec(spec) {
+  // The three archived schemaVersion1 specifications predate an explicit
+  // snapshot trailer length. Normalize in memory without rewriting originals.
+  spec = { ...spec, transport: { snapshot_trailer_bytes: 1, ...spec.transport } };
   assert.equal(spec.schemaVersion, 1, 'Unsupported protocol specification');
   assert.match(spec.buildHash, /^[a-f0-9]{40}$/);
   assert.match(spec.snapshotDate, /^\d{4}-\d{2}-\d{2}$/);
@@ -68,6 +72,7 @@ export function validateSpec(spec) {
     assert.equal(member.type, geometryTypes[member.name], `Unsupported geometry type ${member.name}`);
   for (const group of ['tags', 'profile', 'transport', 'entityComponents'])
     for (const [name, value] of Object.entries(spec[group])) integer(value, `${group}.${name}`);
+  integer(spec.transport.snapshot_trailer_bytes, 'transport.snapshot_trailer_bytes', 1, 255);
   assert.equal(spec.tags.end, spec.tags.xor_mask, 'Tag terminator must decode to zero delta');
   return spec;
 }
@@ -81,9 +86,9 @@ export function deepFreeze(value) {
 }
 
 const entries = readdirSync(directory)
-  .filter(name => /^\d{4}-\d{2}-\d{2}\.json$/.test(name)).map(name => {
+  .filter(name => name.endsWith('.json')).map(name => {
     const spec = validateSpec(JSON.parse(readFileSync(new URL(name, directory), 'utf8')));
-    assert.equal(name, `${spec.snapshotDate}.json`, 'Protocol file date mismatch');
+    assert.equal(name, `${spec.buildHash.slice(0, 8)}.json`, 'Protocol file build mismatch');
     return [spec.buildHash, spec];
   });
 unique(entries.map(([hash]) => hash), 'protocol build hash');

@@ -285,7 +285,7 @@
     "duplicateRequestsAcrossPhysicalConnections": 71
   },
   "wasm": {
-    "path": "reference/2026-11-30/client.wasm",
+    "path": "reference/b7216fcf/client.wasm",
     "sha256": "5bd99d3ef8e20d6ca7fb61dcee4368373d8615cbf5526e541240ebe67e034633",
     "observations": [
       {
@@ -331,7 +331,7 @@
         "behavior": "Yellow-color constants255,231,99 and211,189,70 were observed in this old-build branch. The previous attribution to flower Second Chance health flags+14 bit0 was incorrect; these constants alone do not establish the current flower activation field.",
         "correction": {
           "build": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
-          "wat": "reference/2026-12-04/evidence/client-update/new.wat.gz",
+          "wat": "reference/367f7f58/evidence/client-update/new.wat.gz",
           "evidence": "docs/protocol/evidence/sewers-native-display.json",
           "report": "docs/protocol/sewers-native-display.md",
           "field": 50,
@@ -366,7 +366,7 @@
     ]
   },
   "catalog": {
-    "path": "reference/2026-11-30/exports/talents.jsonl",
+    "path": "reference/b7216fcf/exports/talents.jsonl",
     "count": 96,
     "talents": [
       {

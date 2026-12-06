@@ -108,7 +108,7 @@ rarity values. The independent audit contains each row's recorded rarities.
 
 ## Native ground Web rendering
 
-Static inspection of the [frozen Wasm](../../reference/2026-11-30/client.wasm)
+Static inspection of the [frozen Wasm](../../reference/b7216fcf/client.wasm)
 establishes the Web layout independently of the recorded byte `3`. Function
 `f1476` allocates a 52-byte component, initializes its flags at `+12`, and sets
 entity byte `+60` bit `8`. Sparse field **102** calls `f1476` and stores its

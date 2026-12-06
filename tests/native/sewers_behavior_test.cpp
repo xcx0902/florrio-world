@@ -138,12 +138,12 @@ void moth_flees_after_first_small_hit() {
   auto* value = world->profile(moth);
   value->armor = value->damage = 0;
   value->status.shock_until = 10;
-  const auto hit = contact(*world, {3400, 3000}, 1);
+  const auto hit = contact(*world, {3400, 3000}, .1);
   world->step(.01);
   world->erase_entity(hit);
   value = world->profile(moth);
   check(value->health > value->max_health * .5 && value->health < value->max_health,
-        "the Moth fixture has taken one small hit while above half health");
+        "the Moth fixture has taken one small contact volley while above half health");
   value->status.shock_until = 0;
   const auto before = world->bodies().find(moth)->position;
   steps(*world, 12);

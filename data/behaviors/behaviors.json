@@ -3188,7 +3188,7 @@
    "notes": "Third Eye adds flat Attack Range (Legendary +40, Mythic +90, Ultra +140, Super +190, Eternal +240) which stacks additively with the Reach talent, so all offensive petals extend much further when attacking. The extension only applies in the attacking position; while defending or neutral the petals extend their normal distance, and projectiles, defensive petals such as Rose and other wearables such as Antennae are unaffected. It does not stack with itself and occupies a loadout slot. Current client exports the rarity-specific world distance as attack_range; the engine reads that attribute instead of hard-coding the Mythic bonus for all rarities. The wiki explicitly excludes Sawblade from both Third Eye and Reach, and the highest enabled rarity wins.",
    "evidence": [
     "reference/wiki/en/petals/Third_Eye.md",
-    "reference/2026-12-04/exports/petals.jsonl:43",
+    "reference/367f7f58/exports/petals.jsonl:43",
     "docs/recording/desert-physics.md",
     "docs/protocol/desert-petals.md"
    ],

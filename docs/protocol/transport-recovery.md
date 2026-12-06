@@ -2,7 +2,7 @@
 
 This disassembly and its function numbers retain the previous build's identity.
 For the current build, use [transport.md](transport.md), [codec.md](codec.md), and
-the [pooled resume ordering audit](../../reference/2026-12-04/evidence/client-update/pooled-resume-order-audit.md).
+the [pooled resume ordering audit](../../reference/367f7f58/evidence/client-update/pooled-resume-order-audit.md).
 The current server keeps projection-bearing snapshots on one publisher and
 establishes a replay/rebuild barrier before a pooled socket takes over.
 

@@ -9,15 +9,15 @@
 | 项目 | 迁移前应用 | 当前应用／在线观察版本 |
 |---|---|---|
 | Build | `b7216fcfdce20df7d438dec9bec4a7284e66f6f3` | `367f7f58cf1d58cdab9c5375804f83d84adb471f` |
-| 快照 | `reference/2026-11-30` | `reference/2026-12-04` |
+| 快照 | `reference/b7216fcf` | `reference/367f7f58` |
 | JS 大小 | 126,021 bytes | 129,015 bytes |
 | WASM 大小 | 9,409,820 bytes | 9,835,691 bytes |
 | JS SHA-256 | `6c48dd11aeedd5747fc9b90fb3927e2e43c92fb5b5f8eafb021e58274d541415` | `06712fc2a2932173f2da075dd9d3e1a7a4c6ee3ced158b39973a08672d8886bf` |
 | WASM SHA-256 | `5bd99d3ef8e20d6ca7fb61dcee4368373d8615cbf5526e541240ebe67e034633` | `0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10` |
 
-线上 build 由浏览器页面中的 `versionHash`、`baseHref` 和实际 script URL 交叉确认，再直接取得该 build 的公开静态资源。新版原始文件与提取结果已归档至 `reference/2026-12-04`，旧快照 `reference/2026-11-30` 保持不变。
+线上 build 由浏览器页面中的 `versionHash`、`baseHref` 和实际 script URL 交叉确认，再直接取得该 build 的公开静态资源。新版原始文件与提取结果已归档至 `reference/367f7f58`，旧快照 `reference/b7216fcf` 保持不变。
 
-证据方法：原始 WASM 反汇编、原始导出执行、原始 codec 函数表调用、内嵌资源逐项比较。没有用兄弟项目或维基推测新版协议。机器可读摘要见 [client-update-2026-12-04.json](/Users/xcx0902/Documents/Github/florrio-world/reports/client-update-2026-12-04.json)。完整证据位于 `reference/2026-12-04/evidence/client-update/`；原调查中的 `new/` 提升到快照根目录，其余目录结构保持。大体积 WAT/JSON 无损 gzip，原路径和文件身份见 `evidence/archive-inventory.json`。
+证据方法：原始 WASM 反汇编、原始导出执行、原始 codec 函数表调用、内嵌资源逐项比较。没有用兄弟项目或维基推测新版协议。机器可读摘要见 [client-update-2026-12-04.json](/Users/xcx0902/Documents/Github/florrio-world/reports/client-update-2026-12-04.json)。完整证据位于 `reference/367f7f58/evidence/client-update/`；原调查中的 `new/` 提升到快照根目录，其余目录结构保持。大体积 WAT/JSON 无损 gzip，原路径和文件身份见 `evidence/archive-inventory.json`。
 
 ## 2. 必须先改：传输 codec 和可靠层密钥
 
@@ -253,12 +253,12 @@ npm run test:browser
 
 已通过：原始 codec 的 500 个样本（476 个合法样本输出与状态精确一致）、19 项原生测试、21 项 JavaScript 测试、289 个冻结文件校验、地图和目录生成校验，以及 42 个原客户端浏览器场景。独立导出、重新配置编译、19 项测试和生产宿主启动也全部通过，生产二进制未包含开发测试路由。
 
-浏览器结果由一次全量运行的 39 个通过场景，加上修正验证夹具后 Factory、W1-world、W2-G3 的三个独立通过复测组成，未改写原始失败报告。最终索引见 [browser-acceptance.json](/Users/xcx0902/Documents/Github/florrio-world/reference/2026-12-04/evidence/client-update/browser-acceptance.json)，夹具与观察契约说明见 [fixture-validation-audit.md](/Users/xcx0902/Documents/Github/florrio-world/reference/2026-12-04/evidence/client-update/fixture-validation-audit.md)。经济、昵称、天赋、表情、穿戴、反馈、Worm、世界功能及高等级 Passkey Skip 另有专门的原客户端验证记录，路径列在机器报告中。
+浏览器结果由一次全量运行的 39 个通过场景，加上修正验证夹具后 Factory、W1-world、W2-G3 的三个独立通过复测组成，未改写原始失败报告。最终索引见 [browser-acceptance.json](/Users/xcx0902/Documents/Github/florrio-world/reference/367f7f58/evidence/client-update/browser-acceptance.json)，夹具与观察契约说明见 [fixture-validation-audit.md](/Users/xcx0902/Documents/Github/florrio-world/reference/367f7f58/evidence/client-update/fixture-validation-audit.md)。经济、昵称、天赋、表情、穿戴、反馈、Worm、世界功能及高等级 Passkey Skip 另有专门的原客户端验证记录，路径列在机器报告中。
 
-迁移同时修正了连接池接入和发布者交接的投影顺序：普通池成员通过 tick0 接入，投影由单一有序连接发布；交接先重放或重建未确认投影，再发送新 tick。对应原生回归和 WASM 消费证据见 [pooled-resume-order-audit.md](/Users/xcx0902/Documents/Github/florrio-world/reference/2026-12-04/evidence/client-update/pooled-resume-order-audit.md)。原件 WASM 与绘制逻辑未修改。
+迁移同时修正了连接池接入和发布者交接的投影顺序：普通池成员通过 tick0 接入，投影由单一有序连接发布；交接先重放或重建未确认投影，再发送新 tick。对应原生回归和 WASM 消费证据见 [pooled-resume-order-audit.md](/Users/xcx0902/Documents/Github/florrio-world/reference/367f7f58/evidence/client-update/pooled-resume-order-audit.md)。原件 WASM 与绘制逻辑未修改。
 
 本次已把变动的 transport、双向 reliable command、entity field/component/header、profile tag/version 和 codec 参数分入 `server/wire/protocol.hpp` 的具名命名空间；JS 诊断工具使用对应 `tools/client/protocol.mjs`，运行时偏移使用 `runtime-layout.mjs`。数据库装备操作 ID 作为独立内部常量保留原值，以维护历史 `equipment/1` 幂等指纹，wire ID 在应用边界映射。
 
 Passkey 暂不实现：profile 如实发送 hasPasskey=false；空 challenge 请求正常定界、ACK，并通过原生 notice 告知暂不支持，不阻塞同批后续记录。高等级账户沿原客户端自带倒计时和 Skip 继续；已通过实际原生按钮点击验证。
 
-原始调查、后续探针、浏览器报告、截图和测试日志均已归档到 `reference/2026-12-04`，保留原相对目录结构；大文本无损 gzip。两个 archive inventory 记录原始身份，快照的 `evidence/integrity-manifest.json` 记录归档文件身份。旧快照和既有录像保持各自版本归属。
+原始调查、后续探针、浏览器报告、截图和测试日志均已归档到 `reference/367f7f58`，保留原相对目录结构；大文本无损 gzip。两个 archive inventory 记录原始身份，快照的 `evidence/integrity-manifest.json` 记录归档文件身份。旧快照和既有录像保持各自版本归属。

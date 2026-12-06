@@ -437,13 +437,13 @@ void wearables() {
   (void)reader.u32();
   check(reader.u8() == protocol::entity_header::xor_mask, "native face header");
   check(reader.varuint() == protocol::tags::end, "native face component list");
-  check(reader.varuint() == (protocol::entity_field::gaze ^ protocol::tags::xor_mask),
-        "native gaze field");
-  check(reader.u8() == 0, "native gaze follows facing");
-  check(reader.varuint() == ((protocol::entity_field::flower_flags - protocol::entity_field::gaze) ^
-                            protocol::tags::xor_mask),
+  check(reader.varuint() == (protocol::entity_field::flower_flags ^ protocol::tags::xor_mask),
         "native flower flags field");
   check(reader.varuint() == (4 | 8 | 16 | 256 | 3), "actions clear native wearable flags");
+  check(reader.varuint() == ((protocol::entity_field::gaze - protocol::entity_field::flower_flags) ^
+                            protocol::tags::xor_mask),
+        "native gaze field");
+  check(reader.u8() == 0, "native gaze follows facing");
   check(reader.varuint() == protocol::tags::end && reader.empty(), "native face field terminator");
   equipment = {{{w::Petal::magic_eye, w::Rarity::common},
                 {w::Petal::mecha_antennae, w::Rarity::common},

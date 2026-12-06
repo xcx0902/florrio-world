@@ -71,8 +71,8 @@ const report = {
   source: {
     struct: { payload: 0, length: 4, states: 8, inverse: 12 },
     states: { clientTx: 0, clientRx: 4 },
-    functions: [4869, 6428, 4076, 4334, 5898, 6157],
-    evidence: 'ev_950471efe516a24ba4b679d292c754e297be0e492f585cda14f7f6fa045c96d6',
+    functions: [3988, 6206, 3337, 3711, 5602],
+    evidence: 'reference/4b854d78/evidence/client-update/protocol-summary.json',
   },
   limitations: [
     'Original functions are called through their existing exported table; no live socket or UI state is changed.',

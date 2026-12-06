@@ -61,13 +61,13 @@ void steps(w::WorldInstance& world, unsigned count, double dt = .05) {
 void until(w::WorldInstance& world, double time) {
   while (world.elapsed() + 1e-9 < time) world.step(std::min(.5, time - world.elapsed()));
 }
-core::EntityId contact(w::WorldInstance& world, core::Vec2 position, double damage) {
+core::EntityId contact(w::WorldInstance& world, core::Vec2 position, double damage_per_hit) {
   const auto id = world.spawn_entity(w::EntityKind::petal, "contact fixture", position, 1, 1000,
                                      player(world).account, player(world).life);
   auto* value = world.profile(id);
   value->petal = w::Petal::basic;
   value->orbit = true;
-  value->damage = damage;
+  value->damage = damage_per_hit;
   return id;
 }
 bool has_event(const w::WorldInstance& world, std::string_view type, core::EntityId entity) {
@@ -105,7 +105,8 @@ void leech_shared_health_and_status() {
   }
 
   const auto body = segments.back();
-  const auto hit = contact(*world, world->bodies().find(body)->position, 10);
+  // Ten one-damage contacts preserve a small ten-damage status-test volley.
+  const auto hit = contact(*world, world->bodies().find(body)->position, 1);
   auto* source = world->profile(hit);
   source->slow_on_hit = .4;
   source->slow_seconds = 2;
@@ -114,6 +115,9 @@ void leech_shared_health_and_status() {
   const double initial = world->profile(head)->health;
   world->step(.05);
   world->erase_entity(hit);
+  check(world->profile(head) != nullptr,
+        "the small Leech contact volley leaves its shared health pool alive");
+  if (!world->profile(head)) return;
   check(near(world->profile(head)->health, initial - 10) &&
             near(world->profile(head)->status.slow_factor, .4),
         "damage and slow applied to a Leech body reach its head");
@@ -331,8 +335,8 @@ void jellyfish_lightning_and_rubber() {
   target->armor = 100000;
   target->evasion = 1;
   world->step(.05);
-  check(near(target->health, target->max_health - 25),
-        "Jellyfish body lightning bypasses both flat armor and guaranteed physical evasion");
+  check(near(target->health, target->max_health - 10 * 25),
+        "each Jellyfish contact retaliation bypasses flat armor and guaranteed physical evasion");
 
   w::Loadout loadout{};
   loadout[0] = {w::Petal::rubber, w::Rarity::common};
@@ -415,8 +419,8 @@ void bur_uses_strongest_reduction_and_independent_expiry() {
   const auto basic = contact(*world, point, 10);
   world->step(.05);
   world->erase_entity(basic);
-  check(near(value->health, health - (10 - (1 - unusual))),
-        "Bur can push effective armor below zero, increasing subsequent physical damage");
+  check(near(value->health, health - 10 * (10 - (1 - unusual))),
+        "Bur's negative effective armor increases every subsequent hit in the contact volley");
   until(*world, stronger_until + .01);
   check(near(value->status.armor_debuff, common),
         "a weaker Bur's independent duration survives expiry of the stronger hit");

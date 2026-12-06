@@ -92,7 +92,7 @@ def flower_prefix(frame, handle):
 
 
 def native_evidence():
-    path = ROOT / 'reference/2026-12-04/evidence/client-update/new.wat.gz'
+    path = ROOT / 'reference/367f7f58/evidence/client-update/new.wat.gz'
     source = gzip.decompress(path.read_bytes()).decode()
     def function(index):
         begin = source.index(f'(func (;{index};)')
@@ -103,9 +103,9 @@ def native_evidence():
     assert 'i32.const 96\n' in renderer and 'f32.const 0x1.4p+3' in renderer
     # expm1(large negative) == -1, which rules out exp here.
     assert 'f64.const -0x1p+0 (;=-1;)\n                  return' in easing
-    return dict(wasm='reference/2026-12-04/client.wasm',
-        wasmSha256=digest(ROOT / 'reference/2026-12-04/client.wasm'),
-        wat='reference/2026-12-04/evidence/client-update/new.wat.gz',
+    return dict(wasm='reference/367f7f58/client.wasm',
+        wasmSha256=digest(ROOT / 'reference/367f7f58/client.wasm'),
+        wat='reference/367f7f58/evidence/client-update/new.wat.gz',
         watSha256=digest(path),
         lineNumberConvention='One-based function-local lines, starting at (func (;N;).',
         consumers=[

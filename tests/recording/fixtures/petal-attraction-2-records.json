@@ -1,0 +1,776 @@
+{
+  "clientBuild": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "recording": "Petal-Attraction-2",
+  "sources": {
+    "full": "reference/8446a535/evidence/client-update/world-new-f1554.wat.gz",
+    "installation": "reference/8446a535/evidence/client-update/full-new-installer-f2348.wat"
+  },
+  "privacy": "Only individual gameplay entity records and following headers; no account, profile, or connection payloads.",
+  "samples": [
+    {
+      "name": "main-ultra-corn-with-extended-header",
+      "frameSequence": 4902,
+      "tick": 165386,
+      "sourceOffset": 656,
+      "recordBytes": 44,
+      "recordAndFollowingHex": "f0b318000b370040000f0000ff0000000088410b800000e3b08f460000ef6ba74600190600000000b7ac12001e3612001b37004000",
+      "expected": {
+        "handle": 1618928,
+        "header": 11,
+        "flags": 92,
+        "componentMask": 4194359,
+        "styleBytes": [
+          15,
+          0
+        ],
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "radiusByte": 0,
+        "radius": 17.0,
+        "parent": 32779,
+        "x": 21429.966796875,
+        "y": 18392.443359375,
+        "angle": 0,
+        "petal": {
+          "type": 25,
+          "rarity": 6,
+          "flags": 0
+        },
+        "petalOwner": 1223863,
+        "attachedSource": 0,
+        "radiusOffset": 15
+      },
+      "expectedFollowing": {
+        "handle": 1193502,
+        "header": 27,
+        "flags": 76,
+        "componentMask": 4194359
+      }
+    },
+    {
+      "name": "main-mythic-lentil",
+      "frameSequence": 5030,
+      "tick": 165413,
+      "sourceOffset": 791,
+      "recordBytes": 44,
+      "recordAndFollowingHex": "2aa350000b370040000f0000ff0000000020410b80000099ab8f4600003ad8a74600710500000000b7ac12009ea63100c70e",
+      "expected": {
+        "handle": 5284650,
+        "header": 11,
+        "flags": 92,
+        "componentMask": 4194359,
+        "styleBytes": [
+          15,
+          0
+        ],
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "radiusByte": 0,
+        "radius": 10.0,
+        "parent": 32779,
+        "x": 21484.11328125,
+        "y": 18389.798828125,
+        "angle": 0,
+        "petal": {
+          "type": 113,
+          "rarity": 5,
+          "flags": 0
+        },
+        "petalOwner": 1223863,
+        "attachedSource": 0,
+        "radiusOffset": 15
+      },
+      "expectedFollowing": {
+        "handle": 3253918,
+        "header": 199,
+        "flags": 144
+      }
+    },
+    {
+      "name": "super-coin",
+      "frameSequence": 1695,
+      "tick": 164712,
+      "sourceOffset": 26,
+      "recordBytes": 44,
+      "recordAndFollowingHex": "a8853c0013370040000f0000ff0000000050410b80000082155e4600002d1caa46004a0700000000f08b1b00768926001337004000",
+      "expected": {
+        "handle": 3966376,
+        "header": 19,
+        "flags": 68,
+        "componentMask": 4194359,
+        "styleBytes": [
+          15,
+          0
+        ],
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "radiusByte": 0,
+        "radius": 13.0,
+        "parent": 32779,
+        "x": 21774.087890625,
+        "y": 14213.376953125,
+        "angle": 0,
+        "petal": {
+          "type": 74,
+          "rarity": 7,
+          "flags": 0
+        },
+        "petalOwner": 1805296,
+        "attachedSource": 0,
+        "radiusOffset": 15
+      },
+      "expectedFollowing": {
+        "handle": 2525558,
+        "header": 19,
+        "flags": 68,
+        "componentMask": 4194359
+      }
+    },
+    {
+      "name": "web",
+      "frameSequence": 2092,
+      "tick": 164788,
+      "sourceOffset": 235,
+      "recordBytes": 42,
+      "recordAndFollowingHex": "798f33001317014000020800ff0000000048430b800000012a8b46000098ea92460100000000d71f4000bd0f3400d70e",
+      "expected": {
+        "handle": 3379065,
+        "header": 19,
+        "flags": 68,
+        "componentMask": 4194583,
+        "styleBytes": [
+          2,
+          8
+        ],
+        "healthBytes": [
+          255,
+          0,
+          0
+        ],
+        "radiusByte": 0,
+        "radius": 200.0,
+        "parent": 32779,
+        "x": 18805.296875,
+        "y": 17813.001953125,
+        "angle": 0,
+        "webFlags": 1,
+        "petalOwner": 4202455,
+        "attachedSource": 0,
+        "radiusOffset": 15
+      },
+      "expectedFollowing": {
+        "handle": 3411901,
+        "header": 215,
+        "flags": 128
+      }
+    },
+    {
+      "name": "mob-with-state",
+      "frameSequence": 2104,
+      "tick": 164791,
+      "sourceOffset": 233,
+      "recordBytes": 47,
+      "recordAndFollowingHex": "94852e0013170054080c0002ff00000000c8410b800000ebfb8a46845d094196460036000000000000238000000000a8853c00d70e",
+      "expected": {
+        "handle": 3048852,
+        "header": 19,
+        "flags": 68,
+        "componentMask": 139722775,
+        "styleBytes": [
+          12,
+          0
+        ],
+        "healthBytes": [
+          255,
+          0,
+          2
+        ],
+        "radiusByte": 0,
+        "radius": 25.0,
+        "parent": 32779,
+        "x": 19232.517578125,
+        "y": 17789.958984375,
+        "angle": 23940,
+        "mob": {
+          "type": 54,
+          "rarity": 0,
+          "flags": 0
+        },
+        "mobState": 0,
+        "petalOwner": 32803,
+        "attachedSource": 0,
+        "effectFlags": 0,
+        "radiusOffset": 15
+      },
+      "expectedFollowing": {
+        "handle": 3966376,
+        "header": 215,
+        "flags": 128
+      }
+    },
+    {
+      "name": "legendary-target-dummy-with-marker",
+      "frameSequence": 2118,
+      "tick": 164793,
+      "sourceOffset": 243,
+      "recordBytes": 46,
+      "recordAndFollowingHex": "758500001397004408090002ff0000000096420b80000033e08c46000033d8924600390400000000238000000400768500001397004408",
+      "expected": {
+        "handle": 34165,
+        "header": 19,
+        "flags": 68,
+        "componentMask": 138674327,
+        "styleBytes": [
+          9,
+          0
+        ],
+        "healthBytes": [
+          255,
+          0,
+          2
+        ],
+        "radiusByte": 0,
+        "radius": 75.0,
+        "parent": 32779,
+        "x": 18796.099609375,
+        "y": 18032.099609375,
+        "angle": 0,
+        "mob": {
+          "type": 57,
+          "rarity": 4,
+          "flags": 0
+        },
+        "component8Present": true,
+        "petalOwner": 32803,
+        "attachedSource": 0,
+        "effectFlags": 4,
+        "radiusOffset": 15
+      },
+      "expectedFollowing": {
+        "handle": 34166,
+        "header": 19,
+        "flags": 68,
+        "componentMask": 138674327
+      }
+    },
+    {
+      "name": "mob-with-basic-effect",
+      "frameSequence": 2118,
+      "tick": 164793,
+      "sourceOffset": 970,
+      "recordBytes": 46,
+      "recordAndFollowingHex": "11954f001317004408090002ff00003c9b52420b800000f9c58c469aa1eb888b460033000000000023800000000055151900c70e",
+      "expected": {
+        "handle": 5215505,
+        "header": 19,
+        "flags": 68,
+        "componentMask": 138674199,
+        "styleBytes": [
+          9,
+          0
+        ],
+        "healthBytes": [
+          255,
+          0,
+          2
+        ],
+        "radiusByte": 0,
+        "radius": 52.65159606933594,
+        "parent": 32779,
+        "x": 17860.458984375,
+        "y": 18018.986328125,
+        "angle": 41370,
+        "mob": {
+          "type": 51,
+          "rarity": 0,
+          "flags": 0
+        },
+        "petalOwner": 32803,
+        "attachedSource": 0,
+        "effectFlags": 0,
+        "radiusOffset": 15
+      },
+      "expectedFollowing": {
+        "handle": 1643861,
+        "header": 199,
+        "flags": 144
+      }
+    },
+    {
+      "name": "main-slot-zero-full",
+      "frameSequence": 1303,
+      "tick": 164627,
+      "sourceOffset": 2561,
+      "recordBytes": 45,
+      "recordAndFollowingHex": "7bb116001f050100fc120000000000000000000000000000000000000000000000000000000000000000000001c53712001f0501",
+      "expected": {
+        "handle": 1487227,
+        "header": 31,
+        "flags": 72,
+        "componentMask": 8,
+        "slot": {
+          "counter": 0,
+          "recharge": 2428,
+          "index": 0,
+          "health": 0,
+          "petals": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "flags": 1
+        }
+      },
+      "expectedFollowing": {
+        "handle": 1193925,
+        "header": 31,
+        "flags": 72,
+        "components": [
+          4
+        ]
+      }
+    }
+  ],
+  "sparseSamples": [
+    {
+      "name": "corn-1618928-break",
+      "frameSequence": 6871,
+      "tick": 165767,
+      "sourceOffset": 2733,
+      "recordHex": "f0b31800c7030103000a79738c4603c343924601",
+      "expected": {
+        "handle": 1618928,
+        "header": 199,
+        "flags": 144,
+        "fields": {
+          "2": 1,
+          "4": 0,
+          "15": 17977.736328125,
+          "17": 18721.880859375
+        }
+      }
+    },
+    {
+      "name": "corn-1192001-break",
+      "frameSequence": 7029,
+      "tick": 165760,
+      "sourceOffset": 2559,
+      "recordHex": "41301200c7030103000a53c98c4603a021924601",
+      "expected": {
+        "handle": 1192001,
+        "header": 199,
+        "flags": 144,
+        "fields": {
+          "2": 1,
+          "4": 0,
+          "15": 18020.662109375,
+          "17": 18704.8125
+        }
+      }
+    }
+  ],
+  "slotSamples": [
+    {
+      "name": "corn-slot-0-link",
+      "slotIndex": 0,
+      "petalHandle": 1618928,
+      "frameSequence": 4974,
+      "tick": 165385,
+      "sourceOffset": 549,
+      "recordHex": "7bb11600d708ffff030200f0b318000101",
+      "expected": {
+        "handle": 1487227,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "9": 65535,
+          "12": {
+            "1": 1618928
+          }
+        }
+      }
+    },
+    {
+      "name": "corn-slot-0-damage",
+      "slotIndex": 0,
+      "petalHandle": 1618928,
+      "frameSequence": 6832,
+      "tick": 165747,
+      "sourceOffset": 2645,
+      "recordHex": "7bb11600d70af001",
+      "expected": {
+        "handle": 1487227,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "11": 240
+        }
+      }
+    },
+    {
+      "name": "corn-slot-0-break",
+      "slotIndex": 0,
+      "petalHandle": 1618928,
+      "frameSequence": 6928,
+      "tick": 165768,
+      "sourceOffset": 2474,
+      "recordHex": "7bb11600d708ac0c03000000000000000101",
+      "expected": {
+        "handle": 1487227,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "9": 1580,
+          "11": 0,
+          "12": {
+            "1": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "corn-slot-1-link",
+      "slotIndex": 1,
+      "petalHandle": 1192001,
+      "frameSequence": 5012,
+      "tick": 165388,
+      "sourceOffset": 143,
+      "recordHex": "240a2300d708ffff030200413012000101",
+      "expected": {
+        "handle": 2296356,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "9": 65535,
+          "12": {
+            "1": 1192001
+          }
+        }
+      }
+    },
+    {
+      "name": "corn-slot-1-damage",
+      "slotIndex": 1,
+      "petalHandle": 1192001,
+      "frameSequence": 6773,
+      "tick": 165741,
+      "sourceOffset": 638,
+      "recordHex": "240a2300d70af001",
+      "expected": {
+        "handle": 2296356,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "11": 240
+        }
+      }
+    },
+    {
+      "name": "corn-slot-1-break",
+      "slotIndex": 1,
+      "petalHandle": 1192001,
+      "frameSequence": 6841,
+      "tick": 165761,
+      "sourceOffset": 677,
+      "recordHex": "240a2300d708d50c03000000000000000101",
+      "expected": {
+        "handle": 2296356,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "9": 1621,
+          "11": 0,
+          "12": {
+            "1": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "corn-slot-2-link",
+      "slotIndex": 2,
+      "petalHandle": 3253918,
+      "frameSequence": 4919,
+      "tick": 165391,
+      "sourceOffset": 282,
+      "recordHex": "72283500d708ffff0302009ea631000101",
+      "expected": {
+        "handle": 3483762,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "9": 65535,
+          "12": {
+            "1": 3253918
+          }
+        }
+      }
+    },
+    {
+      "name": "corn-slot-2-damage",
+      "slotIndex": 2,
+      "petalHandle": 3253918,
+      "frameSequence": 6696,
+      "tick": 165737,
+      "sourceOffset": 2181,
+      "recordHex": "72283500d70af001",
+      "expected": {
+        "handle": 3483762,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "11": 240
+        }
+      }
+    },
+    {
+      "name": "corn-slot-2-break",
+      "slotIndex": 2,
+      "petalHandle": 3253918,
+      "frameSequence": 7077,
+      "tick": 165794,
+      "sourceOffset": 2470,
+      "recordHex": "72283500d708c60c03000000000000000101",
+      "expected": {
+        "handle": 3483762,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "9": 1606,
+          "11": 0,
+          "12": {
+            "1": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "corn-slot-3-link",
+      "slotIndex": 3,
+      "petalHandle": 1322961,
+      "frameSequence": 5050,
+      "tick": 165396,
+      "sourceOffset": 484,
+      "recordHex": "c5371200d708ffff030200d12f14000101",
+      "expected": {
+        "handle": 1193925,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "9": 65535,
+          "12": {
+            "1": 1322961
+          }
+        }
+      }
+    },
+    {
+      "name": "corn-slot-3-damage",
+      "slotIndex": 3,
+      "petalHandle": 1322961,
+      "frameSequence": 6917,
+      "tick": 165776,
+      "sourceOffset": 2941,
+      "recordHex": "c5371200d70af001",
+      "expected": {
+        "handle": 1193925,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "11": 240
+        }
+      }
+    },
+    {
+      "name": "corn-slot-3-break",
+      "slotIndex": 3,
+      "petalHandle": 1322961,
+      "frameSequence": 7001,
+      "tick": 165796,
+      "sourceOffset": 2951,
+      "recordHex": "c5371200d708840c03000000000000000101",
+      "expected": {
+        "handle": 1193925,
+        "header": 215,
+        "flags": 128,
+        "fields": {
+          "9": 1540,
+          "11": 0,
+          "12": {
+            "1": 0
+          }
+        }
+      }
+    }
+  ],
+  "slotHealthSequence": [
+    {
+      "tick": 165747,
+      "frameSequence": 6832,
+      "sourceOffset": 2645,
+      "recordHex": "7bb11600d70af001",
+      "health": 240
+    },
+    {
+      "tick": 165748,
+      "frameSequence": 6853,
+      "sourceOffset": 2573,
+      "recordHex": "7bb11600d70ae201",
+      "health": 226
+    },
+    {
+      "tick": 165749,
+      "frameSequence": 6878,
+      "sourceOffset": 2625,
+      "recordHex": "7bb11600d70ae201",
+      "health": 226
+    },
+    {
+      "tick": 165750,
+      "frameSequence": 6787,
+      "sourceOffset": 2663,
+      "recordHex": "7bb11600d70ae201",
+      "health": 226
+    },
+    {
+      "tick": 165751,
+      "frameSequence": 6784,
+      "sourceOffset": 2647,
+      "recordHex": "7bb11600d70ad401",
+      "health": 212
+    },
+    {
+      "tick": 165752,
+      "frameSequence": 6835,
+      "sourceOffset": 2583,
+      "recordHex": "7bb11600d70ac601",
+      "health": 198
+    },
+    {
+      "tick": 165753,
+      "frameSequence": 6890,
+      "sourceOffset": 2443,
+      "recordHex": "7bb11600d70ab801",
+      "health": 184
+    },
+    {
+      "tick": 165754,
+      "frameSequence": 6903,
+      "sourceOffset": 2423,
+      "recordHex": "7bb11600d70aaa01",
+      "health": 170
+    },
+    {
+      "tick": 165755,
+      "frameSequence": 6812,
+      "sourceOffset": 2379,
+      "recordHex": "7bb11600d70aaa01",
+      "health": 170
+    },
+    {
+      "tick": 165756,
+      "frameSequence": 6809,
+      "sourceOffset": 2353,
+      "recordHex": "7bb11600d70a9c01",
+      "health": 156
+    },
+    {
+      "tick": 165757,
+      "frameSequence": 6847,
+      "sourceOffset": 2677,
+      "recordHex": "7bb11600d70a8e01",
+      "health": 142
+    },
+    {
+      "tick": 165758,
+      "frameSequence": 6898,
+      "sourceOffset": 2769,
+      "recordHex": "7bb11600d70a8001",
+      "health": 128
+    },
+    {
+      "tick": 165759,
+      "frameSequence": 6920,
+      "sourceOffset": 2693,
+      "recordHex": "7bb11600d70a7201",
+      "health": 114
+    },
+    {
+      "tick": 165760,
+      "frameSequence": 7029,
+      "sourceOffset": 2627,
+      "recordHex": "7bb11600d70a6401",
+      "health": 100
+    },
+    {
+      "tick": 165761,
+      "frameSequence": 6841,
+      "sourceOffset": 2606,
+      "recordHex": "7bb11600d70a5501",
+      "health": 85
+    },
+    {
+      "tick": 165762,
+      "frameSequence": 6861,
+      "sourceOffset": 2446,
+      "recordHex": "7bb11600d70a4701",
+      "health": 71
+    },
+    {
+      "tick": 165763,
+      "frameSequence": 6925,
+      "sourceOffset": 2454,
+      "recordHex": "7bb11600d70a3901",
+      "health": 57
+    },
+    {
+      "tick": 165764,
+      "frameSequence": 6941,
+      "sourceOffset": 2374,
+      "recordHex": "7bb11600d70a2b01",
+      "health": 43
+    },
+    {
+      "tick": 165765,
+      "frameSequence": 7032,
+      "sourceOffset": 2526,
+      "recordHex": "7bb11600d70a1d01",
+      "health": 29
+    },
+    {
+      "tick": 165766,
+      "frameSequence": 6864,
+      "sourceOffset": 2570,
+      "recordHex": "7bb11600d70a0f01",
+      "health": 15
+    },
+    {
+      "tick": 165767,
+      "frameSequence": 6871,
+      "sourceOffset": 2630,
+      "recordHex": "7bb11600d70a0101",
+      "health": 1
+    },
+    {
+      "tick": 165768,
+      "frameSequence": 6928,
+      "sourceOffset": 2474,
+      "recordHex": "7bb11600d708ac0c03000000000000000101",
+      "health": 0
+    }
+  ]
+}

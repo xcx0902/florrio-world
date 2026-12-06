@@ -5,11 +5,18 @@ export async function readCombatScene(page) {
   return page.evaluate((layout) => {
     const root = layout.globals.world;
     const u32 = (pointer) => Module.HEAPU32[pointer >>> 2];
+    const count = (pointer, maximum, name) => {
+      const value = u32(pointer);
+      if (!Number.isInteger(value) || value > maximum) {
+        throw new Error(`Invalid original-runtime ${name} count ${value} at ${pointer} (${layout.buildHash})`);
+      }
+      return value;
+    };
     const handleOf = (pointer) => pointer ? u32(pointer + layout.entity.handle) : 0;
     const componentRoot = u32(u32(root + layout.world.entityChunks));
     const webs = new Map();
-    // The original f1430 registers webs in the ECS owner's component array.
-    for (let index = 0; index < Math.min(u32(componentRoot + layout.ecs.webCount), 32768); ++index) {
+    // The original f1418 registers webs; f1419 owns the separate mob-state table.
+    for (let index = 0; index < count(componentRoot + layout.ecs.webCount, 32768, 'web'); ++index) {
       const pointer = u32(u32(componentRoot + layout.ecs.webs) + index * 4);
       if (!pointer) continue;
       const owner = u32(pointer);
@@ -100,8 +107,8 @@ export async function readCombatScene(page) {
         });
       }
     }
-    const recharge = Array.from({ length: u32(root + layout.world.rechargeCount) }, (_, index) => {
-      const slot = u32(u32(root + layout.world.recharge) + index * 4);
+    const recharge = Array.from({ length: count(componentRoot + layout.ecs.rechargeCount, 32768, 'recharge') }, (_, index) => {
+      const slot = u32(u32(componentRoot + layout.ecs.recharge) + index * 4);
       return {
         slot: Module.HEAPU8[slot + layout.recharge.index],
         flags: Module.HEAPU8[slot + layout.recharge.flags],
@@ -109,7 +116,7 @@ export async function readCombatScene(page) {
         progress: Module.HEAPU16[(slot + layout.recharge.progress) >>> 1],
       };
     });
-    const rechargeWidgets = Array.from({ length: u32(layout.globals.rechargeWidgetCount) }, (_, index) => {
+    const rechargeWidgets = Array.from({ length: count(layout.globals.rechargeWidgetCount, 1024, 'recharge widget') }, (_, index) => {
       const widget = u32(layout.globals.rechargeWidgets) + index * layout.rechargeWidget.bytes;
       return {
         slot: Module.HEAP32[(widget + layout.rechargeWidget.index) >>> 2],
@@ -122,7 +129,7 @@ export async function readCombatScene(page) {
     const rendererOwner = u32(root + layout.world.rendererOwner);
     const renderer = rendererOwner ? rendererOwner + layout.renderer.ownerOffset : 0;
     const lightningEffects = renderer ? Array.from(
-      { length: Math.min(u32(renderer + layout.renderer.lightningCount), 4096) }, (_, index) => {
+      { length: count(renderer + layout.renderer.lightningCount, 4096, 'lightning effect') }, (_, index) => {
         const effect = u32(renderer + layout.renderer.lightningEffects) + index * layout.renderer.lightningBytes;
         return { pointer: effect, created: Module.HEAPF64[(effect + layout.renderer.lightningCreated) >>> 3] };
       }) : [];

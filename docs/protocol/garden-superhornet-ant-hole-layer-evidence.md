@@ -38,7 +38,7 @@ Ant Hole 应通过原协议 `render_layer`（sparse field27）设为 **4**，活
 
 ## 原客户端如何消费层级
 
-静态证据来自仓库的 `reference/2026-12-04/client.wasm`，SHA256为 `0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10`。使用本机WABT1.0.42的 `wasm2wat` 直接导出，WAT SHA256为 `df14f91b1937086128667bbadd429515517a94d669e0c34226c1a8708b130b8a`。下列行号均相对各自函数首行。
+静态证据来自仓库的 `reference/367f7f58/client.wasm`，SHA256为 `0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10`。使用本机WABT1.0.42的 `wasm2wat` 直接导出，WAT SHA256为 `df14f91b1937086128667bbadd429515517a94d669e0c34226c1a8708b130b8a`。下列行号均相对各自函数首行。
 
 1. `f1219` 行1..8取得 `entity+80` 的style组件。
 2. 世界消费者 `f1434` 行32231..32277将field27的u8写入 `style+12`；行32278..32324将field28写入 `style+13`。full的style组件按同样顺序存layer与flags，因此已解码的 `[4,0]` 确实代表layer4/flags0。
@@ -60,7 +60,7 @@ Ant Hole 应通过原协议 `render_layer`（sparse field27）设为 **4**，活
 复跑：
 
 ```sh
-wasm2wat reference/2026-12-04/client.wasm -o /tmp/garden-superhornet-native-client.wat
+wasm2wat reference/367f7f58/client.wasm -o /tmp/garden-superhornet-native-client.wat
 python3 tools/recording/audit/ant_hole_layer.py --wat /tmp/garden-superhornet-native-client.wat
 python3 -m py_compile tools/recording/audit/ant_hole_layer.py
 ```

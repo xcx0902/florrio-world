@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "buildHash": "4b854d78ea869acd61008ade02181ecdd4f72866",
   "kind": "network-compatibility-only",
   "original": {
-    "path": "reference/2026-12-06/client.js",
-    "bytes": 132767,
-    "sha256": "7a5545a5a0f5cbe56f62d7a4b74a1077a3d5ed2a5c5fc8de3b6cb69984af5018"
+    "path": "reference/4b854d78/client.js",
+    "bytes": 132766,
+    "sha256": "065303d3261732b675886e5c435c662cc2ac10171f18a7e6c2edc358628fe6de"
   },
   "derived": {
-    "bytes": 132821,
-    "sha256": "5ccfc7e808e863c9f2781914f3dbbd093e0c9ed70d5923f7eaeac89a46c47cfb"
+    "bytes": 132820,
+    "sha256": "aee8108f8a75b65772bcdce102b725e6bcc5feae6da7159c83f892e0c3ec882c"
   },
   "wasm": {
     "changed": false,
-    "sha256": "939a7deaf140663c709800868710cceb4e168a6f8e602c131cbc440097a3fead"
+    "sha256": "7d6966e957e9aab1ad1a084cac416002f1ec402a361933017fad4f2c6615203d"
   },
   "changes": [
     {
@@ -23,16 +23,16 @@
       "purpose": "Rewrite only recovered discovery URLs before the original XMLHttpRequest.open.",
       "expectedMatches": 1,
       "matches": 1,
-      "sourceUtf8Offset": 26396
+      "sourceUtf8Offset": 26395
     },
     {
       "id": "websocket-url-before-validation",
-      "before": "4591276:a=>{a=x(a);var b=new WebSocket(a);",
-      "after": "4591276:a=>{a=window.__worldLocal.socket(x(a));var b=new WebSocket(a);",
+      "before": "4585302:a=>{a=x(a);var b=new WebSocket(a);",
+      "after": "4585302:a=>{a=window.__worldLocal.socket(x(a));var b=new WebSocket(a);",
       "purpose": "Map the socket URL before construction and preserve the original hostname comparison.",
       "expectedMatches": 1,
       "matches": 1,
-      "sourceUtf8Offset": 41955
+      "sourceUtf8Offset": 47587
     }
   ],
   "requiredCompanion": "web/local.js",

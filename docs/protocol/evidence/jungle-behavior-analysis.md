@@ -114,8 +114,8 @@ Mantis 缓行常见约 60–90、Wasp 约 40–100，均混入加速、转向、
 
 `f1968` 对 mask bit7 (`0x80`) 安装 `f1218`；component 指针在 entity+88。`f1434` 先读取 transform，再读弹体 flags byte 和 varuint type，然后读取 owner/attached 引用。这来自：
 
-- `reference/2026-12-04/evidence/client-update/agent-wire-new-full-installer-f1968.wat`；
-- `reference/2026-12-04/evidence/client-update/agent-wire-new-world-f1434.wat.gz` 函数内约 6983、7028、7035–7304 行；
+- `reference/367f7f58/evidence/client-update/agent-wire-new-full-installer-f1968.wat`；
+- `reference/367f7f58/evidence/client-update/agent-wire-new-world-f1434.wat.gz` 函数内约 6983、7028、7035–7304 行；
 - 同批原 `new.wat.gz` 的 `f1218`/`f1450`。Renderer 根据该 type 选择原生对象绘制，不需要增加客户端图层。
 
 本片实际 full mask `0x4ea`：
@@ -248,7 +248,7 @@ Third Eye 不属于本次主角已确认轨道清单；若按其他场景复用�
 
 ## 原客户端投影和绘制回归
 
-`reference/2026-12-04/evidence/client-update/new.wat.gz` 的 `f1450` 根据 projectile component+13 的原生类型分派 renderer：Mantis pea6 为 vtable4489608，Wasp missile7 为4456012，Shell pearl8 为4489628。它们由原生 projectile component 渲染，不应改造成普通玩家 petal。Wasp 导弹保留 source43，mounted 时另有 attachment44，释放时只清 attachment。
+`reference/367f7f58/evidence/client-update/new.wat.gz` 的 `f1450` 根据 projectile component+13 的原生类型分派 renderer：Mantis pea6 为 vtable4489608，Wasp missile7 为4456012，Shell pearl8 为4489628。它们由原生 projectile component 渲染，不应改造成普通玩家 petal。Wasp 导弹保留 source43，mounted 时另有 attachment44，释放时只清 attachment。
 
 `f1434` 的 sparse field87 调用 `f1429` 安装 entity+104 的 segment component，再读取**固定四字节 little-endian** handle，并通过 `f614` 存成 component+12 的实体引用；它与 field43 独立。Leech 的 mob34/35 构造器均为 `f2606`，renderer vtable4456780 的 draw+32 指向 `f6380`。该 draw 在函数内649–652行直接读 entity+104/+12，2070–2074行继续沿前节遍历。缺少原生 segment component 会使身体链无法正确绘制。
 

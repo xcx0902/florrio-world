@@ -6,7 +6,7 @@ import path from 'node:path';
 import { launchBrowser, observedPage } from './browser.mjs';
 import { startWorldHost } from './serve.mjs';
 import { readCombatScene } from './w2-observation.mjs';
-import { observeNativeUi, skipNativePasskey } from './native-ui.mjs';
+import { observeNativeUi, readNativeUi, skipNativePasskey } from './native-ui.mjs';
 
 // Real frozen-client controls; SQLite is used only to seed/read the isolated fixture.
 const temporary = await mkdtemp(path.join(os.tmpdir(), 'world-economy-browser-'));
@@ -256,23 +256,35 @@ try {
       for (const key of keys.toReversed()) await page.keyboard.up(key);
     }
   };
+  const airControls = async (rarity) => {
+    // The original craft panel changes height to fit its inventory. Anchor the
+    // fixture's first row and button to its currently drawn instruction label.
+    const instruction = await until(async () => (await readNativeUi(page)).find(label =>
+      label.text === 'Combine 5 of the same petal to craft an upgrade'), Boolean,
+    'visible original craft controls');
+    return {
+      item: [instruction.x - 210 + rarity * 60, instruction.y + 70],
+      craft: [instruction.x + 109, instruction.y - 113],
+    };
+  };
   await craftAir(0, 10, async () => {
-    await click(123, 725);
+    await click(...(await airControls(0)).item);
     await page.waitForTimeout(150);
-    await click(123, 725);
+    await click(...(await airControls(0)).item);
     await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(output, 'batch-selected.png') });
-    await click(442, 542);
+    await click(...(await airControls(0)).craft);
   });
   await craftAir(0, airCount(0), async () => {
-    await modifiedClick(['Shift'], 123, 725);
+    await modifiedClick(['Shift'], ...(await airControls(0)).item);
     await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(output, 'all-selected.png') });
-    await click(442, 542);
+    await click(...(await airControls(0)).craft);
   });
   assert.ok(airCount(0) < 5);
-  await craftAir(2, 5, () => modifiedClick(['Alt'], 243, 725));
-  await craftAir(2, airCount(2), () => modifiedClick(['Alt', 'Shift'], 243, 725));
+  await craftAir(2, 5, async () => modifiedClick(['Alt'], ...(await airControls(2)).item));
+  await craftAir(2, airCount(2), async () =>
+    modifiedClick(['Alt', 'Shift'], ...(await airControls(2)).item));
   assert.ok(airCount(2) < 5);
   const persisted = [0, 1, 2, 3].map(airCount);
   await page.reload();

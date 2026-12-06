@@ -339,9 +339,10 @@ void WorldInstance::resolve_body_collisions(double dt) {
       const double received_a = received_knockback(left, right);
       const double received_b = received_knockback(right, left);
       // Both impulses use the pair's velocities before either has been updated.
-      // Current-client training targets project petals out without reflecting
-      // their spring velocity (petal-attraction-motion recording). These map
-      // objects do not exist in legacy's species set.
+      // Training targets project petals out without reflecting or zeroing
+      // their spring velocity. Petal-Attraction-2's continuous replay reproduces
+      // surface circulation and brief lift/recontact with this position-only
+      // correction (docs/recording/petal-attraction2.md).
       const bool training_petal =
           (a.map_object == MapObjectKind::target_dummy && b.kind == EntityKind::petal) ||
           (b.map_object == MapObjectKind::target_dummy && a.kind == EntityKind::petal);

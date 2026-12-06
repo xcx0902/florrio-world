@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "wasmSha256": "939a7deaf140663c709800868710cceb4e168a6f8e602c131cbc440097a3fead",
+  "jsSha256": "7a5545a5a0f5cbe56f62d7a4b74a1077a3d5ed2a5c5fc8de3b6cb69984af5018",
+  "node": "v26.13.1",
+  "execution": "Unmodified original Wasm, initialized in standalone Node with explicitly supplied imports; no _main, browser, official account/session or network execution",
+  "method": "Resolve original utility bindings from archived JS; call original constructors and named utility functions twice; copy bounded NUL-terminated UTF-8, preserving bytes except a final newline if absent.",
+  "reproduction": "node reference/8446a535/evidence/client-update/export-catalog.mjs",
+  "constructor": {
+    "function": "___wasm_call_ctors",
+    "wasmExport": "Of",
+    "jsUtf8Offset": 128121,
+    "jsLine": 251,
+    "originalBinding": "___wasm_call_ctors=k.asm.Of"
+  },
+  "memoryExport": "Nf",
+  "allocate": {
+    "function": "_malloc",
+    "wasmExport": "Qf",
+    "jsUtf8Offset": 128288,
+    "jsLine": 252,
+    "originalBinding": "_malloc=k.asm.Qf"
+  },
+  "environment": {
+    "fixedUnixMilliseconds": 1796515200000,
+    "language": "en-US",
+    "environmentVariables": [],
+    "persistentStorage": {},
+    "entropyFillByte": 7,
+    "performanceClockAvailable": false
+  },
+  "limits": {
+    "maximumStringBytes": 8388608,
+    "unexpectedImports": "throw"
+  },
+  "limitations": [
+    "Exported client data does not establish official server implementation or live enablement.",
+    "Exported data IDs require separate correlation with protocol entity descriptors; localization name order is not a wire-ID source.",
+    "Sparse rarity fields inherit previous complete values; whole tooltip groups replace the previous group.",
+    "Assembler export is a placeholder string, not recipes.",
+    "Supplied imports emulate an empty environment and English locale; this is not an observation of a browser or official server session."
+  ],
+  "files": [
+    {
+      "function": "_Util_GetPetals",
+      "wasmExport": "Uf",
+      "jsUtf8Offset": 128656,
+      "jsLine": 252,
+      "originalBinding": "_Util_GetPetals=\r\nk.asm.Uf",
+      "path": "exports/petals.jsonl",
+      "kind": "jsonl",
+      "bytes": 129393,
+      "rawBytes": 129393,
+      "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba",
+      "records": 118,
+      "finalNewlineAdded": false,
+      "repeated": true,
+      "pointers": [
+        11618400,
+        11618400
+      ],
+      "identicalTo20261204": true,
+      "previousSha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba",
+      "status": "client-runtime-export"
+    },
+    {
+      "function": "_Util_GetMobs",
+      "wasmExport": "Tf",
+      "jsUtf8Offset": 128571,
+      "jsLine": 252,
+      "originalBinding": "_Util_GetMobs=k.asm.Tf",
+      "path": "exports/mobs.jsonl",
+      "kind": "jsonl",
+      "bytes": 100637,
+      "rawBytes": 100637,
+      "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3",
+      "records": 73,
+      "finalNewlineAdded": false,
+      "repeated": true,
+      "pointers": [
+        11747816,
+        11747816
+      ],
+      "identicalTo20261204": true,
+      "previousSha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3",
+      "status": "client-runtime-export"
+    },
+    {
+      "function": "_Util_GetTalents",
+      "wasmExport": "Vf",
+      "jsUtf8Offset": 128746,
+      "jsLine": 253,
+      "originalBinding": "_Util_GetTalents=k.asm.Vf",
+      "path": "exports/talents.jsonl",
+      "kind": "jsonl",
+      "bytes": 11280,
+      "rawBytes": 11280,
+      "sha256": "a11289046356f65755bafa49a1c7751eb5460461ab0579b5da7b3991d9c9ab7e",
+      "records": 96,
+      "finalNewlineAdded": false,
+      "repeated": true,
+      "pointers": [
+        11386944,
+        11386944
+      ],
+      "identicalTo20261204": true,
+      "previousSha256": "a11289046356f65755bafa49a1c7751eb5460461ab0579b5da7b3991d9c9ab7e",
+      "status": "client-runtime-export"
+    },
+    {
+      "function": "_Util_GetAssemblerMatrix",
+      "wasmExport": "Xf",
+      "jsUtf8Offset": 128950,
+      "jsLine": 253,
+      "originalBinding": "_Util_GetAssemblerMatrix=k.asm.Xf",
+      "path": "exports/assembler-result.json",
+      "kind": "json",
+      "bytes": 11,
+      "rawBytes": 10,
+      "sha256": "2dda16c0c124067c62a382f34e0cd70efb7921c301cd496ef176e9abb0d13c80",
+      "records": 1,
+      "finalNewlineAdded": true,
+      "repeated": true,
+      "pointers": [
+        11148904,
+        11156632
+      ],
+      "identicalTo20261204": true,
+      "previousSha256": "2dda16c0c124067c62a382f34e0cd70efb7921c301cd496ef176e9abb0d13c80",
+      "status": "placeholder-string-only"
+    }
+  ]
+}

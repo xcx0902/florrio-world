@@ -1,7 +1,7 @@
 # 录像 WebSocket 分析工具
 
 Python 3 标准库实现，输入为 `tools/recorder-extension` 导出的目录或 `events.ndjson`。
-不需要浏览器、录像视频、第三方 Python 包或网络连接。`versions.py` 从共享的 `protocol/builds/*.json` 读取三个日期版本的
+不需要浏览器、录像视频、第三方 Python 包或网络连接。`versions.py` 从共享的 `protocol/builds/*.json` 读取四个 build 的
 外层 codec、可靠消息 XOR key、命令映射及实体 schema。每段连接按自身 build 选择，
 不从当前 build 推测历史格式：
 
@@ -10,6 +10,7 @@ Python 3 标准库实现，输入为 `tools/recorder-extension` 导出的目录�
 | 2026-11-30 历史录像 | `b7216fcfdce20df7d438dec9bec4a7284e66f6f3` |
 | 2026-12-04 更新 | `367f7f58cf1d58cdab9c5375804f83d84adb471f` |
 | 2026-12-06 更新 | `8446a53529c8f53465a40f7f69c48cf565c97db0` |
+| 2026-12-06 当前应用 | `4b854d78ea869acd61008ade02181ecdd4f72866` |
 
 默认按每条物理连接 guest hello 中的协议、资源两个 build hash 选择版本；两者必须一致。
 只有 resume hello、缺少 guest hello 的录像须用 `--build` 明确指定，未知版本不会猜测。
@@ -59,17 +60,17 @@ npm run test:recording
 
 - `protocol.py`：有边界检查的 little-endian / u32 varuint / UTF-8 reader、双向外层
   codec、带输出大小限制的 raw LZ4、可靠消息 XOR。Python 整数计算避免 PRNG 溢出。
-  三个 codec 各与 476 组原 Wasm golden samples 逐字节、逐状态对照，共 1428 组。
+  四个 codec 各与 476 组原 Wasm golden samples 逐字节、逐状态对照，共 1904 组。
   历史 golden 路径固定在 reference 中，不随服务端的当前 fixture 改变。
 - `versions.py`：共享版本定义的不可变视图；旧版四字节与新版五字节 body key 分开选择。
   `Codec(build=...)`、实体 reader 的 `build=...` 接受完整 hash 或注册的 `BuildSpec`；
   所有低层接口都要求显式 `build`，省略或未知 build 立即失败；事件分析接口从握手或
-  `--build` 确定版本。`NOV30`、`DEC04`、`DEC06` 是稳定日期名；`CURRENT` 现在指向 `DEC06`，
+  `--build` 确定版本。`NOV30`、`DEC04`、`DEC06` 保留历史身份；`CURRENT` 现在指向 `4b854d78`，
   不参与隐式选择。外层 opcode、可靠命令 ID、sparse field ID、full component mask 分开维护。
 - `commands.py`：按每帧 build、方向选用可靠命令 ID 和已验证的 payload 边界；
   输出 `commandName`、每条已读 record 的偏移及长度。未知命令或未确认 payload 长度时
   保存完整不透明 tail 并停止，不扫描伪造的下一条命令。11-30 的 25/12 个 C→S/S→C 映射
-  与 12-04、12-06 的各 28/15 个映射独立冻结；11-30 原客户端没有后两版的 Passkey JS 桥。
+  与之后三个 build 的各 28/15 个映射独立冻结；11-30 原客户端没有之后的 Passkey JS 桥。
 - `analyze.py`：逐行读事件；保留 `target:requestId` 物理连接身份，为每条连接独立维护
   TX/RX。握手的 wallTime/timestamp 对将 CDP 单调时钟转换为 epoch 毫秒；
   原始 `sequence`、接收时间和相对时间都保留。
@@ -81,8 +82,9 @@ npm run test:recording
   支持类型：`B/H/I/f/d`、`varuint`、`string`、`descriptor`（type+可选 rarity）、
   `pair`（两个 varuint）、`rgb`、`bytes14`、`equipment`、`death_source` 和
   `loot_descriptor`、`status_labels`。12-04 覆盖 44 个基础 sparse 字段（相机 X=62、Y=68）；
-  12-06 覆盖 46 个（相机 X=70、Y=75，位置 X=17、Y=15）。同类型字段也由原生消费者
-  确认含义：新 health=4、shield=3、slot_health=11、slot_index=10。
+  `8446a535` 的定义保留其历史身份。当前 `4b854d78` 覆盖 47 个字段，相机 X=43、Y=40，
+  位置 X=20、Y=21，health=17、shield=18、slot_health=27、slot_index=25；
+  `projectile_type=56` 改为 varuint，复杂 full 采用本 build 独立读取器。
   未知字段、未知 variant 保留已读前缀、错误和停止位置，不猜测后续边界。
 
 ## 证据边界
@@ -136,6 +138,10 @@ snapshot 头的长度字段按 `blockBytes` 原样记录，不能把它直接用
 工具不按 URL 自动合并会话，也不把按 tick 排序等同于原客户端实际应用顺序。
 Target Dummy 录像部分连接只有 resume hello，重现全部 48 条观测时须显式指定历史 build；
 自动选择只分析带有可核对 guest hello 的连接，其余连接输出缺少版本的诊断。
+
+`audit/spider_web.py` 单独支持当前 `4b854d78` build 的 Spider-Web 录像，
+用服务器坐标、时钟和已确认输入校准敌方普通蜘蛛网的 30% 速度比例。
+复现方法及录像定位见 [spider-web.md](../../docs/recording/spider-web.md)。
 
 ## Target Dummy 半径
 

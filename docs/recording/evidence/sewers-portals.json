@@ -2,9 +2,9 @@
   "schema": "recording.sewers-portals/1",
   "clientBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
   "native": {
-    "wasm": "reference/2026-12-04/client.wasm",
+    "wasm": "reference/367f7f58/client.wasm",
     "wasmSha256": "0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10",
-    "wat": "reference/2026-12-04/evidence/client-update/new.wat.gz",
+    "wat": "reference/367f7f58/evidence/client-update/new.wat.gz",
     "watSha256": "feda00ab1255fabed6bda5be7589614c0bd22c0fa19a0661fd17c901d3a859e0",
     "lineNumberConvention": "One-based function-local lines, starting at (func (;N;).",
     "consumers": [

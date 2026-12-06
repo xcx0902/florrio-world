@@ -57,7 +57,7 @@
     ) {
       const match = /^([a-zA-Z0-9_-]{1,64})\.s\.m28n\.net$/.exec(url.hostname);
       if (match) id = match[1];
-      // On an http page f4040/f4053 choose discovery.ipv4, then f3996 adds :443.
+      // The native discovery response supplies ipv4; current f3991 adds :443.
       // This address belongs only to our map-0 fixture, never an official IP.
       if (url.protocol === 'ws:' && url.hostname === '127.0.0.1' && url.port === '443')
         id = 'world-map-0';

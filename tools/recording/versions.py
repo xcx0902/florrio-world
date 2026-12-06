@@ -67,7 +67,7 @@ class BuildSpec:
 
 def _load(path):
     raw = json.loads(path.read_text())
-    if raw['schemaVersion'] != 1 or path.stem != raw['snapshotDate']:
+    if raw['schemaVersion'] != 1 or path.stem != raw['buildHash'][:8]:
         raise ValueError(f'invalid protocol specification {path}')
     codec, reserved, header, full = (raw[name] for name in
                                     ('codec', 'reserved', 'entityHeader', 'fullGeometry'))
@@ -85,6 +85,9 @@ def _load(path):
             raise ValueError(f'duplicate protocol command ID in {path}')
     if len({identity for identity, _ in fields.values()}) != len(fields):
         raise ValueError(f'duplicate protocol field ID in {path}')
+    transport = dict(raw['transport'])
+    # Frozen historical specifications predate this explicit byte count.
+    transport.setdefault('snapshot_trailer_bytes', 1)
     return BuildSpec(
         build_hash=raw['buildHash'], snapshot_date=raw['snapshotDate'],
         multiplier=codec['multiplier'], increment=codec['increment'], modulus=codec['modulus'],
@@ -101,7 +104,7 @@ def _load(path):
         full_components=tuple(full['components']), full_geometry_mask=full['componentMask'],
         full_layout=full['layout'], full_masks=frozenset(full['acceptedMasks']),
         full_geometry=tuple((member['name'], member['type']) for member in full['members']),
-        transport=_freeze(raw['transport']), tags=_freeze(raw['tags']), profile=_freeze(raw['profile']),
+        transport=_freeze(transport), tags=_freeze(raw['tags']), profile=_freeze(raw['profile']),
         field_types=_freeze(types), entity_fields=_freeze(fields),
         client_commands=_freeze(raw['clientCommands']), server_commands=_freeze(raw['serverCommands']),
         client_payloads=_freeze(raw['clientPayloads']), server_payloads=_freeze(raw['serverPayloads']),
@@ -112,8 +115,12 @@ _specs = tuple(_load(path) for path in sorted((ROOT / 'protocol/builds').glob('*
 BUILDS = MappingProxyType({spec.build_hash: spec for spec in _specs})
 if len(BUILDS) != len(_specs):
     raise ValueError('duplicate protocol build hash')
-_by_date = {spec.snapshot_date: spec for spec in _specs}
-NOV30, DEC04, DEC06 = (_by_date[date] for date in ('2026-11-30', '2026-12-04', '2026-12-06'))
+# Historical names identify exact frozen builds, including when another build
+# is observed on the same date.
+NOV30, DEC04, DEC06 = (BUILDS[build] for build in (
+    'b7216fcfdce20df7d438dec9bec4a7284e66f6f3',
+    '367f7f58cf1d58cdab9c5375804f83d84adb471f',
+    '8446a53529c8f53465a40f7f69c48cf565c97db0'))
 BUILD_2026_11_30, BUILD_2026_12_04, BUILD_2026_12_06 = (spec.build_hash for spec in (NOV30, DEC04, DEC06))
 LEGACY, LEGACY_BUILD = NOV30, NOV30.build_hash
 CURRENT_BUILD = json.loads((ROOT / 'data/client.json').read_text())['build']

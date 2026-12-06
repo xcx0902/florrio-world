@@ -7,7 +7,7 @@
   "verifiedFullRecords": 4252,
   "speciesCount": 17,
   "layoutEvidence": {
-    "wasm": "reference/2026-11-30/client.wasm",
+    "wasm": "reference/b7216fcf/client.wasm",
     "sha256": "5bd99d3ef8e20d6ca7fb61dcee4368373d8615cbf5526e541240ebe67e034633",
     "functions": [
       "f2095: full component installation masks",

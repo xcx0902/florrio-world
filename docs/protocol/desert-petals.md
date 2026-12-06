@@ -6,7 +6,7 @@
 
 - client build：`367f7f58cf1d58cdab9c5375804f83d84adb471f`。
 - `Desert/events.ndjson` SHA-256：`c67cb37ed0bc005ae23baf99d3cdff3cb978190d663c1d73d86642dfe69629f8`。
-- 数值首先使用 `reference/2026-12-04/exports/petals.jsonl`。每个 rarity 是增量；恢复完整 tooltip、reloadTime、activationTime、numCopies 时必须继承之前的 rarity，不能把缺项解释为零。
+- 数值首先使用 `reference/367f7f58/exports/petals.jsonl`。每个 rarity 是增量；恢复完整 tooltip、reloadTime、activationTime、numCopies 时必须继承之前的 rarity，不能把缺项解释为零。
 - 玩法说明使用 `reference/wiki/en/petals/` 的当前 Function 段落，必要时再对照中文快照。没有采用标为 outdated 的 PvP/历史规则，也没有采用 Disc 标有“可能过时”的 Strategy 段落。
 - 本文新增的直接测量为：Desert 主角花瓣覆盖与换装、天赋状态、Stick 出生/死亡链与半径、Shovel 地下状态。其余通用机制还参考 [Sewers 花瓣分析](sewers-petals.md)，不把其测量伪称为 Desert 的独立实验。
 - 可复现审计：`tools/recording/audit/desert_petal.py`；完整安全证据：[`evidence/desert-petal-audit.json`](evidence/desert-petal-audit.json)。证据输出保留 sequence、connection、epoch、tick、offset/endOffset、实体参数和数值，不输出认证信息、连接 URL 或用户名。
@@ -85,7 +85,7 @@ Ultra Triangle 与 Mythic Faster 只出现在 reserve，不能计为本次使用
 
 新增审计严格识别 `mask0x556a`、完整header flags `1|2|64|128`、mob type25、owner37791491、mob descriptor flags1。原版f1434的extended-effect块包含u16 flags、f32、一个按位编码的optional f1432值、对齐的f32及16个按位编码的optional f1967标签；本次样本中optional均为空，因此比普通effect多11字节。这里只补这个有边界证据的窄布局；非空optional仍拒绝，不对两个scalar擅自赋予伤害或寿命含义。
 
-布局依据：`reference/2026-12-04/evidence/client-update/agent-wire-new-world-f1434.wat.gz` 的13229–13618行。示例 sequence32828 / connection`.70` / tick3734006 / offset132..190 是58字节完整记录。完整原始记录hex与结构值保存在证据JSON，便于重新校验每个字段的边界。
+布局依据：`reference/367f7f58/evidence/client-update/agent-wire-new-world-f1434.wat.gz` 的13229–13618行。示例 sequence32828 / connection`.70` / tick3734006 / offset132..190 是58字节完整记录。完整原始记录hex与结构值保存在证据JSON，便于重新校验每个字段的边界。
 
 五个观察socket共得到995次完整观察，去重为199个己方Sandstorm handle。按每只的最早完整观察建立出生链：
 

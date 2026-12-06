@@ -16,7 +16,7 @@
 
 ## 已有输入与证据边界
 
-固定 build：`b7216fcfdce20df7d438dec9bec4a7284e66f6f3`。已检查 [当版目录](../reference/2026-11-30/) 的 `exports/`：petals 118行（ID1–118）、mobs 73行（ID1–83缺号）、talents 96行；字段含稀疏 rarity、tooltip、drops、deps。`analysis/catalog-candidates.json` 分别有120花瓣名称键、84怪物键、113天赋名称键、10稀有度键，不能当有效对象总数。`embedded/` 含地图/i18n/tiles；存在原件不代表已开放。导出证明客户端目录，不能证明服务器 AI、碰撞和最终掉率。线上尚未完成真实战斗；wiki 只作[候选](research/wiki-rules-and-gaps.md)。
+固定 build：`b7216fcfdce20df7d438dec9bec4a7284e66f6f3`。已检查 [当版目录](../reference/b7216fcf/) 的 `exports/`：petals 118行（ID1–118）、mobs 73行（ID1–83缺号）、talents 96行；字段含稀疏 rarity、tooltip、drops、deps。`analysis/catalog-candidates.json` 分别有120花瓣名称键、84怪物键、113天赋名称键、10稀有度键，不能当有效对象总数。`embedded/` 含地图/i18n/tiles；存在原件不代表已开放。导出证明客户端目录，不能证明服务器 AI、碰撞和最终掉率。线上尚未完成真实战斗；wiki 只作[候选](research/wiki-rules-and-gaps.md)。
 
 ## C0：建立目录分母和 ID 对照
 

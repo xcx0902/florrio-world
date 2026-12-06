@@ -1,0 +1,152 @@
+Attribute/PoisonNoColon=<c val="{#Colors/poison}">劇毒</c>
+
+Flower/Attribute/Health=<c val="{#Colors/health}">花朵生命值：</c>{0:tooltip}
+Flower/Attribute/HealthNoColon=<c val="{#Colors/health}">花朵生命值</c>
+Flower/Attribute/BodyDamage=<c val="{#Colors/damage}">撞擊傷害：</c>{0:tooltip}
+Flower/Attribute/BodyDamageNoColon=<c val="{#Colors/damage}">撞擊傷害</c>
+Flower/Attribute/BodyPoison=<c val="{#Colors/poison}">身體劇毒：</c>{0:tooltip}（{1:tooltip}/秒）
+Flower/Attribute/LuckNoColon=<c val="{#Colors/generic}">幸運值</c>
+Flower/Attribute/RotationSpeedNoColon=<c val="{#Colors/generic}">旋轉速度</c>
+Flower/Attribute/AttackRangeNoColon=<c val="{#Colors/generic}">攻擊距離</c>
+Flower/Attribute/HealingNoColon=<c val="{#Colors/heal}">治療</c>
+Flower/Attribute/PetalHealthNoColon=<c val="{#Colors/health}">花瓣耐久</c>
+
+Mob/Attribute/Health=<c val="{#Colors/health}">生命值：</c>{0:tooltip}
+Mob/Attribute/HealthRange=<c val="{#Colors/health}">生命值：</c>{0:tooltip}～{1:tooltip}
+Mob/Attribute/HealthNoColon=<c val="{#Colors/health}">生命值</c>
+Mob/Attribute/Damage=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}
+Mob/Attribute/Damage/Lightning=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}<c val="{#Colors/lightning}">（閃電）</c>
+Mob/Attribute/DamagePerSecond=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}/秒
+Mob/Attribute/DamagePerSecond/Lightning=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}/秒<c val="{#Colors/lightning}">（閃電）</c>
+Mob/Attribute/Armor=<c val="{#Colors/armor}">護甲：</c>{0:tooltip}
+Mob/Attribute/Poison=<c val="{#Colors/poison}">劇毒：</c>{0:tooltip}（{1:tooltip}/秒）
+Mob/Attribute/PoisonPerSecond=<c val="{#Colors/poison}">劇毒：</c>{0:tooltip}/秒
+Mob/Attribute/PsionicConnection=<c val="{#Colors/psionic}">心靈感應</c>
+Mob/Attribute/PollenHealth=<c val="{#Colors/health}">花粉耐久：</c>{0:tooltip}
+Mob/Attribute/PollenDamage=<c val="{#Colors/damage}">花粉傷害：</c>{0:tooltip}
+Mob/Attribute/MissileHealth=<c val="{#Colors/health}">導彈耐久：</c>{0:tooltip}
+Mob/Attribute/MissileDamage=<c val="{#Colors/damage}">導彈傷害：</c>{0:tooltip}
+Mob/Attribute/MissilePoison=<c val="{#Colors/poison}">導彈劇毒：</c>{0:tooltip}（{1:tooltip}/秒）
+Mob/Attribute/PearlHealth=<c val="{#Colors/health}">珍珠耐久：</c>{0:tooltip}
+Mob/Attribute/PearlDamage=<c val="{#Colors/damage}">珍珠傷害：</c>{0:tooltip}
+Mob/Attribute/DandelionHealth=<c val="{#Colors/health}">花瓣耐久：</c>{0:tooltip}
+Mob/Attribute/DandelionDamage=<c val="{#Colors/damage}">花瓣傷害：</c>{0:tooltip}
+Mob/Attribute/MantisPeaHealth=<c val="{#Colors/health}">豌豆耐久：</c>{0:tooltip}
+Mob/Attribute/MantisPeaDamage=<c val="{#Colors/damage}">豌豆傷害：</c>{0:tooltip}
+Mob/Attribute/Duration=<c val="{#Colors/duration}">持續時間：</c>{0:tooltipTime}
+Mob/Attribute/Swallows=<c val="{#Colors/generic}">吞噬</c>
+Mob/Attribute/ArmorDebuff=<c val="{#Colors/armor}">護甲削弱：</c>{0:tooltip}
+Mob/Attribute/Lifesteal=<c val="{#Colors/heal}">吸血：</c>{0:tooltip}
+Mob/Attribute/Lightning=<c val="{#Colors/lightning}">閃電：</c>{0:tooltip}
+Mob/Attribute/Bounces=<c val="{#Colors/generic}">連鎖：</c>{0:tooltip}
+Mob/Attribute/Evasion=<c val="{#Colors/generic}">閃避：</c>{0:perc}%
+Mob/Attribute/UndeadDuration=<c val="{#Colors/undead}">死亡延緩：</c>{0:tooltipTime}
+Mob/Attribute/Charges=<c val="{#Colors/generic}">充能：</c>{0:tooltip}
+Mob/Attribute/Interval=<c val="{#Colors/generic}">間隔：</c>{0:tooltipTime}
+
+Petal/Attribute/Reload=<c val="{#Colors/generic}">冷卻時間：</c>{0}
+Petal/Attribute/NumCopies=<c val="{#Colors/generic}">子瓣數量：</c>{0:tooltip}
+Petal/Attribute/Health=<c val="{#Colors/health}">耐久：</c>{0:tooltip}
+Petal/Attribute/Damage=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}
+Petal/Attribute/Damage/Lightning=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}<c val="{#Colors/lightning}">（閃電）</c>
+Petal/Attribute/DamageRange=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}～{1:tooltip}
+Petal/Attribute/DamagePerSecond=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}/秒
+Petal/Attribute/DamagePerSecond/Lightning=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}/秒<c val="{#Colors/lightning}">（閃電）</c>
+Petal/Attribute/DamagePlusPerPetal=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}；每裝備一個額外的{#Petals/{2:base}/FullName}（{#Rarities/{2:rarity}/NameColored}）則+{1:tooltip}
+Petal/Attribute/Armor=<c val="{#Colors/armor}">護甲：</c>{0:tooltip}
+Petal/Attribute/RotationSpeed=<c val="{#Colors/generic}">旋轉速度：</c>+{0:tooltip}弧度/秒
+Petal/Attribute/Heal=<c val="{#Colors/heal}">治療：</c>{0:tooltip}
+Petal/Attribute/HealPerSecond=<c val="{#Colors/heal}">治療：</c>{0:tooltip}/秒
+Petal/Attribute/HealPerc=<c val="{#Colors/heal}">治療：</c>{0:perc}%
+Petal/Attribute/Poison=<c val="{#Colors/poison}">劇毒：</c>{0:tooltip}（{1:tooltip}/秒）
+Petal/Attribute/PoisonPerSecond=<c val="{#Colors/poison}">劇毒：</c>{0:tooltip}/秒
+Petal/Attribute/PoisonResistance=<c val="{#Colors/poison}">劇毒抗性：</c>{0:tooltip}/秒
+Petal/Attribute/FlowerHealth=<c val="{#Colors/health}">花朵生命值：</c>{0:tooltip}
+Petal/Attribute/FlowerHealthPerc=<c val="{#Colors/health}">花朵生命值：</c>+{0:perc}%
+Petal/Attribute/FlowerHealthPercNeg=<c val="{#Colors/health}">花朵生命值：</c>-{0:perc}%
+Petal/Attribute/Duration=<c val="{#Colors/duration}">持續時間：</c>{0:tooltipTime}
+Petal/Attribute/Duration2=<c val="{#Colors/duration}">延存期：</c>{0:tooltipTime} + {1:tooltipTime}
+Petal/Attribute/Contents={#Petal/Attribute/Contents{0:1orN}}
+Petal/Attribute/Contents1=<c val="{#Colors/generic}">內含：</c>{#Mobs/{1:base}/Name}（{#Rarities/{1:rarity}/NameColored}）
+Petal/Attribute/ContentsN=<c val="{#Colors/generic}">內含：</c>{0}个{#Mobs/{1:base}/Name}（{#Rarities/{1:rarity}/NameColored}）
+Petal/Attribute/ContentsNoRarity={#Petal/Attribute/ContentsNoRarity{0:1orN}}
+Petal/Attribute/ContentsNoRarity1=<c val="{#Colors/generic}">內含：</c>{#Mobs/{1}/Name}
+Petal/Attribute/ContentsNoRarityN=<c val="{#Colors/generic}">內含：</c>{0}個{#Mobs/{1}/Name}
+Petal/Attribute/ExtraVision=<c val="{#Colors/generic}">視野：</c>+{0:perc}%
+Petal/Attribute/VisionReduction=<c val="{#Colors/generic}">視野：</c>-{0:perc}%
+Petal/Attribute/Radius=<c val="{#Colors/generic}">半徑：</c>{0:tooltip}
+Petal/Attribute/MaxMobRarity=<c val="{#Colors/generic}">最高生物稀有度：</c>{#Rarities/{0}/NameColored}
+Petal/Attribute/DamageReflection=<c val="{#Colors/reflection}">傷害反彈：</c>{0:perc}%（對{#Rarities/{2}/NameColored}生物），{1:perc}%（對花朵）
+Petal/Attribute/PickUpRange=<c val="{#Colors/generic}">拾取距離：</c>+{0:tooltip}
+Petal/Attribute/Lightning=<c val="{#Colors/lightning}">閃電：</c>{0:tooltip}
+Petal/Attribute/Bounces=<c val="{#Colors/generic}">連鎖：</c>{0:tooltip}
+Petal/Attribute/Knockback=<c val="{#Colors/generic}">擊退：</c>{0:tooltip}
+Petal/Attribute/ExtraDamage=<c val="{#Colors/damage}">額外傷害：</c>{0:tooltip}
+Petal/Attribute/Shield=<c val="{#Colors/generic}">護盾：</c>{0:tooltip}
+Petal/Attribute/BodyDamage=<c val="{#Colors/damage}">身體傷害：</c>{0:tooltip}
+Petal/Attribute/Period=<c val="{#Colors/generic}">週期：</c>{0:tooltipTime}
+Petal/Attribute/FlowerRadius=<c val="{#Colors/generic}">花朵半徑：</c>+{0:tooltip}
+Petal/Attribute/DamageHealed=<c val="{#Colors/heal}">傷害治療：</c>{0:perc}%
+Petal/Attribute/AttackRange=<c val="{#Colors/generic}">攻擊距離：</c>+{0:tooltip}
+Petal/Attribute/Spawn={#Petal/Attribute/Spawn{0:1orN}}
+Petal/Attribute/Spawn1=<c val="{#Colors/generic}">生成：</c>{#Mobs/{1:base}/Name}（{#Rarities/{1:rarity}/NameColored}）
+Petal/Attribute/SpawnN=<c val="{#Colors/generic}">生成：</c>{0}个{#Mobs/{1:base}/Name}（{#Rarities/{1:rarity}/NameColored}）
+Petal/Attribute/SpawnNoRarity={#Petal/Attribute/SpawnNoRarity{0:1orN}}
+Petal/Attribute/SpawnNoRarity1=<c val="{#Colors/generic}">生成：</c>{#Mobs/{1}/Name}
+Petal/Attribute/SpawnNoRarityN=<c val="{#Colors/generic}">生成：</c>{0}个{#Mobs/{1}/Name}
+Petal/Attribute/SpawnRarity={#Petal/Attribute/SpawnRarity{0:1orN}}
+Petal/Attribute/SpawnRarity1=<c val="{#Colors/generic}">生成稀有度：</c>{#Rarities/{1}/NameColored}
+Petal/Attribute/SpawnRarityN=<c val="{#Colors/generic}">生成稀有度：</c>{#Rarities/{1}/NameColored}（{0}個）
+Petal/Attribute/Luck=<c val="{#Colors/generic}">幸運值：</c>+{0:tooltip}
+Petal/Attribute/MovementSpeed=<c val="{#Colors/generic}">移動速度：</c>+{0:perc}%
+Petal/Attribute/HealBonus=<c val="{#Colors/heal}">治療增益：</c>+{0:perc}%
+Petal/Attribute/MobAggroRange=<c val="{#Colors/generic}">生物仇恨距離：</c>-{0:perc}%
+Petal/Attribute/FlowerKnockback=<c val="{#Colors/generic}">花朵擊退：</c>+{0:tooltip}
+Petal/Attribute/SelfDamage=<c val="{#Colors/damage}">自我傷害：</c>{0:tooltip}
+Petal/Attribute/ArmorDebuff=<c val="{#Colors/armor}">護甲减益：</c>{0:tooltip}
+Petal/Attribute/FlowerArmor=<c val="{#Colors/armor}">花朵護甲：</c>{0:tooltip}
+Petal/Attribute/FlowerEvasion=<c val="{#Colors/generic}">花朵閃避：</c>+{0:perc}%
+Petal/Attribute/Charges=<c val="{#Colors/generic}">充能：</c>{0:tooltip}
+Petal/Attribute/OverhealConversion=<c val="{#Colors/generic}">過量治療轉化：</c>+{0:perc}%
+Petal/Attribute/AffectedByMagnets=<c val="{#Colors/generic}">受磁鐵干擾</c>
+Petal/Attribute/CanFindSquares=<c val="{#Colors/generic}">可以找到不屬於此的生物</c>
+Petal/Attribute/CollisionDamageResistance=<c val="{#Colors/generic}">碰撞傷害抗性：</c>+{0:perc}%
+Petal/Attribute/Evasion=<c val="{#Colors/generic}">閃避：</c>{0:perc}%
+Petal/Attribute/Health4=<c val="{#Colors/health}">耐久：</c>{0:tooltip}/{1:tooltip}/{2:tooltip}/{3:tooltip}
+Petal/Attribute/Damage2=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}/{1:tooltip}
+Petal/Attribute/Damage4=<c val="{#Colors/damage}">傷害：</c>{0:tooltip}/{1:tooltip}/{2:tooltip}/{3:tooltip}
+Petal/Attribute/ExtraPoison=<c val="{#Colors/poison}">額外劇毒：</c>{0:tooltip}秒
+Petal/Attribute/Interval=<c val="{#Colors/generic}">間隔：</c>{0:tooltipTime}
+Petal/Attribute/CorruptsFlowersAround=<c val="{#Colors/generic}">腐化你周圍的花朵。</c>
+Petal/Attribute/CannotBeUnequipped=<c val="{#Colors/generic}">無法卸下。</c>
+Petal/Attribute/PetalLostOnDeath=<c val="{#Colors/danger}">死亡時丢失。</c>
+Petal/Attribute/CannotBeUnequippedWhileAlive=<c val="{#Colors/generic}">無法在存活時卸下。</c>
+Petal/Attribute/Mana=<c val="{#Colors/mana}">魔力：</c>{0:tooltip}
+Petal/Attribute/ManaPerSecond=<c val="{#Colors/mana}">魔力：</c>{0:tooltip}/秒
+Petal/Attribute/BaseMaxMana=<c val="{#Colors/mana}">基礎魔力上限：</c>{0:tooltip}
+Petal/Attribute/MaxMana=<c val="{#Colors/mana}">魔力上限：</c>+{0:tooltip}
+Petal/Attribute/AllowsFindingMagicPetals=<c val="{#Colors/mana}">可以發現魔法花瓣。</c>
+Petal/Attribute/DamageAbsorptionPerMana=<c val="{#Colors/generic}">傷害吸收：</c>{0:tooltip}/<c val="{#Colors/mana}">魔力</c>
+Petal/Attribute/LightningPerMana=<c val="{#Colors/lightning}">閃電：</c>{0:tooltip}/<c val="{#Colors/mana}">魔力</c>
+Petal/Attribute/SpawnManaCost=<c val="{#Colors/generic}">生成消耗：</c>{0:tooltip}<c val="{#Colors/mana}">魔力</c>
+Petal/Attribute/MaintenanceManaCost=<c val="{#Colors/generic}">維持消耗：</c>{0:tooltip}<c val="{#Colors/mana}">魔力</c>/秒
+Petal/Attribute/ExtraDropChance=<c val="{#Colors/generic}">有{0:perc}%的概率可以從生物獲得一份額外的掉落物。</c>
+Petal/Attribute/ReloadPerc=<c val="{#Colors/generic}">冷卻時間：</c>-{0:perc}%
+Petal/Attribute/LockInHel=<c val="{#Colors/danger}">被標記者將在冥界被困{0:time}。</c>
+Petal/Attribute/Controls=<c val="{#Colors/generic}">激活制導：</c>{#Petals/{0:base}/FullName}（{#Rarities/{0:rarity}/NameColored}及以下等級）
+Petal/Attribute/Broken=<c val="{#Colors/danger}">已損壞。</c>
+Petal/Attribute/UndeadDuration=<c val="{#Colors/undead}">死亡延緩：</c>{0:tooltipTime}
+Petal/Attribute/UnrevivableDuration=<c val="{#Colors/danger}">無法復活：</c>{0:tooltipTime}
+Petal/Attribute/BodyDamageReduction=<c val="{#Colors/damage}">撞擊傷害：</c>-{0:perc}%
+Petal/Attribute/PetalConsumedWhenUsed=<c val="{#Colors/danger}">使用時消耗。</c>
+Petal/Attribute/MobHealth=<c val="{#Colors/health}">生物生命值：</c>{0:tooltip}
+Petal/Attribute/MobDamage=<c val="{#Colors/damage}">生物傷害：</c>{0:tooltip}
+Petal/Attribute/Limit=<c val="{#Colors/generic}">上限：</c> {0:tooltip}
+Petal/Attribute/Missiles=<c val="{#Colors/generic}">導彈：</c>{0:tooltip}个
+Petal/Attribute/MissileHealth=<c val="{#Colors/health}">導彈耐久：</c>{0:tooltip}
+Petal/Attribute/MissileDamage=<c val="{#Colors/damage}">導彈傷害：</c>{0:tooltip}
+Petal/Attribute/MissilePoison=<c val="{#Colors/poison}">導彈劇毒：</c>{0:tooltip}（{1:tooltip}/秒）
+Petal/Attribute/PetalAttractionRange=<c val="{#Colors/generic}">花瓣吸引距離：</c>+{0:tooltip}
+Petal/Attribute/PetalHealthBonus=<c val="{#Colors/health}">花瓣耐久：</c>+{0:perc}%
+Petal/Attribute/ReloadPercInc=<c val="{#Colors/generic}">冷卻時間：</c>+{0:perc}%
+Petal/Attribute/RelicAura=<c val="{#Colors/generic}">影響你周圍的花朵。</c>

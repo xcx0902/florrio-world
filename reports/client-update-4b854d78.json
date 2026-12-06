@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "kind": "client-reference-update-and-compatibility-audit",
+  "observedAtUtc": "2026-12-06T12:38:26.235Z",
+  "timezone": "Asia/Shanghai",
+  "baselineBuildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "newBuildHash": "4b854d78ea869acd61008ade02181ecdd4f72866",
+  "selectedApplicationBuild": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "snapshotDirectory": "reference/4b854d78",
+  "compatibilityReport": "reference/4b854d78/analysis/compatibility-report.md",
+  "archiveVerifier": "python3 reference/4b854d78/evidence/client-update/archive.py",
+  "directoryMigration": "reference/build-directory-map.json",
+  "sources": {
+    "homepage": "reference/4b854d78/evidence/client-update/homepage-response.json",
+    "downloadResponses": "reference/4b854d78/evidence/client-update/static-responses.json",
+    "wasmEvidence": "reference/4b854d78/evidence/client-update/rea-new-complete.json.gz",
+    "wasmEvidenceId": "ev_d585dd003a91bf8a712bea0e021c04e82432a166d4482ecbb44757da49aec664",
+    "content": "reference/4b854d78/analysis/artifact-comparison.json",
+    "javascript": "reference/4b854d78/analysis/js-report.md",
+    "protocol": "reference/4b854d78/analysis/protocol-report.md",
+    "protocolSummary": "reference/4b854d78/evidence/client-update/protocol-summary.json"
+  },
+  "originals": {
+    "client.js": {
+      "bytes": 132766,
+      "sha256": "065303d3261732b675886e5c435c662cc2ac10171f18a7e6c2edc358628fe6de"
+    },
+    "client.wasm": {
+      "bytes": 9888250,
+      "sha256": "7d6966e957e9aab1ad1a084cac416002f1ec402a361933017fad4f2c6615203d"
+    }
+  },
+  "findings": {
+    "embeddedResources": {
+      "identical": 266,
+      "changed": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "exportRecords": {
+      "petals": 118,
+      "mobs": 73,
+      "talents": 96,
+      "identicalToBaseline": true,
+      "assembler": "same-placeholder-string"
+    },
+    "jsBindings": {
+      "total": 49,
+      "changedTargets": 36,
+      "malloc": "Pf",
+      "free": "Qf",
+      "websocketConstruct": 4585302,
+      "websocketClose": 4586055
+    },
+    "codec": {
+      "old": {
+        "multiplier": 80392,
+        "increment": 497,
+        "modulus": 2147483580,
+        "client_tx_initial": 4164654662,
+        "client_rx_initial": 3842203973,
+        "client_permutation_seed": 3197302595,
+        "server_permutation_seed": 3519753284,
+        "client_rounds_modulus": 7,
+        "server_rounds_modulus": 3,
+        "body_key_bytes": 5
+      },
+      "new": {
+        "multiplier": 103612,
+        "increment": 917,
+        "modulus": 2147483520,
+        "client_tx_initial": 299494786,
+        "client_rx_initial": 4272011393,
+        "client_permutation_seed": 3627110015,
+        "server_permutation_seed": 3949560704,
+        "client_rounds_modulus": 7,
+        "server_rounds_modulus": 3,
+        "body_key_bytes": 5
+      },
+      "reserved": {
+        "client_reserved": [
+          3,
+          48,
+          64,
+          65,
+          66,
+          67
+        ],
+        "server_reserved": [
+          0,
+          4,
+          64
+        ],
+        "client_reserved_permutation_order": [
+          3,
+          66,
+          64,
+          65,
+          67,
+          48
+        ],
+        "server_reserved_permutation_order": [
+          0,
+          64,
+          4
+        ]
+      },
+      "reservedStatus": "All accepted opcode/runtime samples match independent model with these reservations",
+      "tableExport": "yg",
+      "clientSlot": 1530,
+      "clientFunction": 3988,
+      "serverSlot": 1531,
+      "serverFunction": 6206,
+      "runtimeSamples": 500,
+      "runtimeVerifiedSamples": 476,
+      "changedOutputFromCurrent": 439
+    },
+    "reliableKey": {
+      "oldAddress": 4411216,
+      "newAddress": 443728,
+      "oldSha256": "3ad99091cc392b92b3735ee5d9fcb1c8f463a27aae809744c8f83cf97442d5e7",
+      "newSha256": "d5bf6ddc6eafae6d5bad584060c84914366b5e2a9a98d2e1a34b5a797ca428b9",
+      "newHexFile": "protocol-new-reliable-key.hex"
+    },
+    "entityHeader": {
+      "old": {
+        "xor_mask": 87,
+        "full": 64,
+        "arriving": 8,
+        "skip_component_list": 128,
+        "component_bitmask": 4,
+        "extended": 16
+      },
+      "new": {
+        "xor_mask": 226,
+        "full": 1,
+        "arriving": 8,
+        "skip_component_list": 2,
+        "component_bitmask": 64,
+        "extended": 32
+      },
+      "sparseByte": 226,
+      "fullByte": 227,
+      "fullArrivingByte": 235
+    },
+    "minimalFull": {
+      "old": {
+        "components": [
+          3,
+          5
+        ],
+        "componentMask": 20,
+        "layout": "dec06",
+        "acceptedMasks": [
+          8,
+          20,
+          4194359,
+          4194583,
+          138674199,
+          138674327,
+          139722775
+        ],
+        "members": [
+          {
+            "name": "radius_flags",
+            "type": "B"
+          },
+          {
+            "name": "radius",
+            "type": "f"
+          },
+          {
+            "name": "parent",
+            "type": "I"
+          },
+          {
+            "name": "y",
+            "type": "f"
+          },
+          {
+            "name": "angle",
+            "type": "H"
+          },
+          {
+            "name": "x",
+            "type": "f"
+          }
+        ]
+      },
+      "new": {
+        "components": [
+          1,
+          4
+        ],
+        "componentMask": 9,
+        "componentTagBytes": "00 02 01",
+        "members": [
+          "u8 radius_flags",
+          "f32 radius",
+          "u32 parent",
+          "f32 x",
+          "f32 y",
+          "u16 angle"
+        ]
+      },
+      "status": "static-installer-and-consumption-order-reviewed",
+      "bodyBytes": 19,
+      "limitation": "No new full golden frame executed through complete world decoder. All compound masks remain unverified."
+    },
+    "newProtocolSpecStatus": "not-installed; unresolved mappings retained as candidates"
+  },
+  "validation": {
+    "selectedReference": {
+      "command": "npm run verify:reference",
+      "status": "passed",
+      "files": 289
+    },
+    "unit": {
+      "command": "npm run test:unit",
+      "status": "passed",
+      "tests": 31,
+      "log": "reference/4b854d78/evidence/client-update/workspace-unit-final.log",
+      "earlierRuns": "Two earlier 30/31 runs observed a slot_petals audit/spec mismatch while these files were being updated in the shared workspace. The final complete run passed."
+    },
+    "recording": {
+      "command": "npm run test:recording",
+      "status": "passed",
+      "tests": 69
+    },
+    "protocolBinding": {
+      "command": "npm run protocol:check",
+      "status": "passed",
+      "builds": 3
+    },
+    "native": {
+      "schemaVersion": 1,
+      "observedAtUtc": "2026-12-06T12:51:19.698300+00:00",
+      "selectedApplicationBuild": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+      "command": "npm run test:wire",
+      "build": "passed",
+      "tests": 24,
+      "passed": 19,
+      "failed": 5,
+      "exitCode": 8,
+      "failures": [
+        {
+          "testNumber": 8,
+          "name": "world_world_session",
+          "status": "Failed"
+        },
+        {
+          "testNumber": 11,
+          "name": "world_combat",
+          "status": "Failed"
+        },
+        {
+          "testNumber": 16,
+          "name": "world_recording_combat",
+          "status": "SegFault"
+        },
+        {
+          "testNumber": 17,
+          "name": "world_ocean_jungle_behavior",
+          "status": "SegFault"
+        },
+        {
+          "testNumber": 18,
+          "name": "world_sewers_behavior",
+          "status": "Failed"
+        }
+      ],
+      "log": "workspace-native-regression.log",
+      "scope": "Existing application and shared working tree after directory migration; no new-build protocol selection or gameplay acceptance.",
+      "concurrentChangesObserved": [
+        "server/world/combat.cpp",
+        "server/world/world_instance.hpp",
+        "protocol/builds/8446a535.json",
+        "tools/recording/entities.py"
+      ],
+      "attribution": "These paths were being edited outside this directory migration. The failures were observed in the shared working tree; this capture does not establish their cause.",
+      "notes": [
+        "The new 4b854d78 client remains a standalone reference archive and was not selected for this run.",
+        "Do not count this result as an acceptance pass."
+      ]
+    },
+    "newClientCodec": {
+      "runtimeSamples": 500,
+      "verifiedSamples": 476,
+      "changedOutputFromBaseline": 439
+    },
+    "newOriginalStartup": {
+      "status": "passed",
+      "record": "reference/4b854d78/evidence/client-update/local-original-runtime.json",
+      "scope": "Original local startup/login only; external network blocked; no gameplay or account"
+    },
+    "migrationChecks": "See reference/build-directory-map.json for catalog/behaviors/maps/legacy inventories and regeneration checks"
+  },
+  "unresolved": [
+    "Only codec was executed in the original Wasm; command and entity results are static evidence.",
+    "Two low-confidence server branch candidates identity/craft_result and all other non-reviewed server mappings must be consumer checked before migration.",
+    "reset_talents remains unresolved; remaining sparse fields including slot_petals/status_labels, owner/attachment and all compound full masks remain unverified for new build.",
+    "No application selection or wire implementation was changed; old specs and historical recordings remain authoritative for their builds."
+  ],
+  "scope": "Saved new original artifacts and comparison evidence; renamed old version directories and maintained references. Existing app remains on baseline. New-build gameplay adaptation and acceptance are future work."
+}

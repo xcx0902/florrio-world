@@ -35,6 +35,9 @@ test('codec golden fixtures retain frozen-client identity and exact original sam
   assert.equal(report.status, 'passed');
   assert.equal(report.buildHash, manifest.buildHash);
   assert.equal(report.manifestSha256, createHash('sha256').update(manifestBytes).digest('hex'));
+  assert.equal(report.specification, `protocol/builds/${report.buildHash.slice(0, 8)}.json`);
+  assert.equal(report.specSha256, createHash('sha256')
+    .update(await readFile(file(report.specification))).digest('hex'));
   assert.equal(
     report.wasmSha256,
     manifest.files.find((f) => f.path.endsWith('/client.wasm')).sha256,

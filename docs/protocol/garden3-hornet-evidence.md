@@ -165,7 +165,7 @@ excess_speed_next = excess_speed × 0.992^dt_ms
 更早死亡通常来自受击，不能用其寿命平均数反推TTL；仅从兴趣范围删除也不能当自然死亡。
 
 尾弹是可受伤的独立投射物，伤害和生命仍应优先采用原client.wasm的
-`reference/2026-12-04/exports/mobs.jsonl`，经现有catalog传入。
+`reference/367f7f58/exports/mobs.jsonl`，经现有catalog传入。
 C/U/R/E/L/M导弹生命分别5/25/125/625/3125/15625，伤害10/30/90/270/810/2430。
 伤害尾弹不应直接扣源 Hornet 生命。
 
