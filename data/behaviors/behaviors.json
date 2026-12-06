@@ -3476,12 +3476,15 @@
    "ability": "knockback",
    "activation": "always",
    "summary": "Increases the knockback the flower receives from collisions and absorbs lightning damage until the petal is destroyed.",
-   "notes": "Rubber adds a flat knockback bonus to collision knockback received (except player-versus-player collisions), and the bonus stacks and stays active even after the petal is destroyed. It also absorbs lightning damage with its own health, passing any leftover lightning damage to the flower once destroyed. The extra knockback is not applied while the flower is in the Undead state from Bandage.",
+   "notes": "Rubber adds a flat knockback bonus to collision knockback received (except player-versus-player collisions), and the bonus stacks and stays active even after the petal is destroyed. Sewers contact fits calibrate Legendary +1.5 as an additive 1500 units/s alongside the base 200 units/s kick, separately from velocity reflection. It also absorbs lightning damage with its own health, passing any leftover lightning damage to the flower once destroyed. The extra knockback is not applied while the flower is in the Undead state from Bandage.",
    "evidence": [
-    "reference/wiki/en/petals/Rubber.md#Function"
+    "reference/wiki/en/petals/Rubber.md#Function",
+    "docs/recording/sewers-knockback.md",
+    "docs/recording/evidence/sewers-knockback.json"
    ],
    "unknowns": [
-    "The wiki gives the knockback bonus as an abstract '+0.3 to +2.7' figure without saying what unit or multiplier it is added to."
+    "The Sewers unit conversion is calibrated for Legendary +1.5. Other rarities and controlled multiple-Rubber impacts have not been measured; their scaling follows exported bonuses and stacking rules.",
+    "Counterfactual contact velocities and complete official simulation ordering remain estimated; see the recording report's candidate and interference limits."
    ]
   },
   "blood_stinger": {

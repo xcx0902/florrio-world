@@ -108,8 +108,8 @@ struct EntityProfile {
   core::EntityId attraction_target;
   double attraction_until{};
   core::Vec2 knockback;
-  // Travel already integrated from knockback this tick, excluded from control
-  // velocity when calculating the next contact impulse.
+  // Recoil travel and placement/attachment corrections applied this tick,
+  // excluded when recovering control velocity for the next contact impulse.
   core::Vec2 knockback_displacement;
   core::Vec2 previous_position;
   double lifetime{};

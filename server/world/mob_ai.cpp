@@ -1318,9 +1318,12 @@ void WorldInstance::update_mobs(double dt) {
         carried_profile.projectile_attached = true;
         carried_profile.projectile_source = entity;
         carried_profile.projectile_offset = {mob.radius + carried_profile.radius, 0};
-        store_.find(carried)->position = body->position +
+        const auto attached_position = body->position +
             core::normalized_or(body->facing, {1, 0}, 1e-9) *
                 carried_profile.projectile_offset.x;
+        auto* carried_body = store_.find(carried);
+        carried_profile.knockback_displacement += attached_position - carried_body->position;
+        carried_body->position = attached_position;
         record("carry-acquired", carried, life, origin, 0, "garbage");
       }
     }
@@ -1940,8 +1943,13 @@ void WorldInstance::update_mobs(double dt) {
           picked.projectile_source = entity;
           picked.projectile_offset = {radii, 0};
           picked.knockback = {};
-          store_.find(best)->position = body->position +
+          const auto attached_position = body->position +
               core::normalized_or(body->facing, {1, 0}, 1e-9) * radii;
+          auto* picked_body = store_.find(best);
+          // Acquiring a parent changes the transform immediately. The snap is
+          // placement, not physical travel that can launch a touching body.
+          picked.knockback_displacement += attached_position - picked_body->position;
+          picked_body->position = attached_position;
           record("carry-acquired", best, body->life, body->position, 0, "garbage");
         }
         update_mob_attack(entity, mob, brain, placement, dt);

@@ -769,7 +769,7 @@ void rubber_collision_bonus_survives_breakage() {
   const double broken = collision_impulse(true, false);
   const double bonus = catalog()->petal(w::Petal::rubber).rarities[w::Rarity::common]
                            ->attributes.at("flower_knockback");
-  check(plain > 0 && near(broken / plain, 1 + bonus),
+  check(plain > 0 && near(broken - plain, 1000 * bonus),
         "Rubber's exported flower-knockback bonus remains active while its body is broken and reloading");
   check(near(collision_impulse(true, true), collision_impulse(false, true)),
         "Rubber's collision bonus excludes collisions between flowers");

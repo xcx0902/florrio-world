@@ -1,5 +1,9 @@
 # Sewers：实体碰撞、Rubber 反冲与衰减的独立审计
 
+后续[反冲校准与弹飞修复](sewers-knockback.md)已将接触样本扩展为 21 次，加入控制速度
+的衰减状态换算，支持基础冲量200、Rubber导出值按1000倍单位换算加算，并修复分离接触
+的速度反馈。本文保留首次审计的原始候选、计算口径和当时未知项，不能当作当前公式说明。
+
 2026-12-05。数据为 `data/local/recording/Sewers`，原客户端 build
 `367f7f58cf1d58cdab9c5375804f83d84adb471f`。
 可复现工具：[`sewers_collision.py`](../../tools/recording/audit/sewers_collision.py)；

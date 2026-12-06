@@ -117,7 +117,7 @@ void crowds_and_walls() {
   check_geometry(*instance);
 }
 
-void legacy_contact_response() {
+void body_contact_response() {
   for (const auto kind : {w::Mob::rock, w::Mob::cactus, w::Mob::ant_hole}) {
     auto instance = world();
     const auto fixed = instance->spawn_mob(kind, {300, 300}, 30, 1000000);
@@ -144,8 +144,13 @@ void legacy_contact_response() {
     const double before = speed * std::pow(0.992, 50);
     const auto after_a = instance->profile(first)->knockback;
     const auto after_b = instance->profile(second)->knockback;
-    check(after_a.x * speed < 0 && after_b.x * speed > 0 && after_a.y == 0 && after_b.y == 0,
-          "contact must exchange normal velocity even for a separating overlap");
+    if (speed > 0) {
+      check(after_a.x < 0 && after_b.x > 0 && after_a.y == 0 && after_b.y == 0,
+            "incoming contact exchanges normal velocity");
+    } else {
+      check(after_a == core::Vec2{before, 0} && after_b == core::Vec2{},
+            "separating overlap must preserve outgoing velocity rather than reflect it inward");
+    }
     check(std::abs(100 * after_a.x + 400 * after_b.x - 100 * before) < 1e-8,
           "collision does not conserve radius-squared weighted momentum");
     check(std::abs(100 * after_a.squared_length() + 400 * after_b.squared_length() -
@@ -172,7 +177,7 @@ void legacy_contact_response() {
         "legacy impulse does not continue through the movement integrator");
 }
 
-void legacy_petal_contact_units() {
+void petal_contact_units() {
   const auto launch = [](w::WorldInstance& instance) {
     const auto* owner = instance.players().find_account(core::AccountId(1));
     instance.enqueue_loadout(owner->account, {});
@@ -191,7 +196,7 @@ void legacy_petal_contact_units() {
   for (const auto kind : {w::Mob::rock, w::Mob::ant_soldier}) {
     auto instance = world();
     const auto petal = launch(*instance);
-    const auto mob = instance->spawn_mob(kind, endpoint - core::Vec2{10, 0}, 30, 1000000);
+    const auto mob = instance->spawn_mob(kind, endpoint + core::Vec2{10, 0}, 30, 1000000);
     instance->profile(mob)->damage = 0;
     instance->profile(mob)->status.shock_until = instance->elapsed() + 100;
     instance->step(0.04);
@@ -207,6 +212,48 @@ void legacy_petal_contact_units() {
       check((momentum_after - momentum_before).length() < 1e-6,
             "petal/mob contact mixes milliseconds and seconds in momentum transfer");
     }
+  }
+}
+
+void small_mobs_keep_their_wall_clearance() {
+  auto instance = world();
+  const core::Vec2 legal{680, 500};
+  check(!instance->map().blocked(legal, 14) && instance->map().blocked(legal, 25),
+        "wall fixture distinguishes a Fly's radius from a flower's radius");
+  check(instance->map().reachable(legal, 14) && !instance->map().reachable(legal, 25),
+        "small mob navigation uses its own clearance");
+  const auto fly = instance->spawn_mob(w::Mob::fly, legal, 14, 1000000);
+  instance->profile(fly)->damage = 0;
+  instance->profile(fly)->status.shock_until = 100;
+  for (int i = 0; i < 8; ++i) instance->step(.03);
+  check(instance->bodies().find(fly)->position == legal,
+        "a legal near-wall Fly must not be teleported by flower-clearance repair");
+  const auto sealed = instance->spawn_mob(w::Mob::fly, {800, 500}, 14, 1000000);
+  instance->profile(sealed)->status.shock_until = 100;
+  instance->step(.03);
+  check(instance->map().reachable(instance->bodies().find(sealed)->position, 14),
+        "actual inaccessible placements still receive repair");
+}
+
+void steering_uses_retained_contact_velocity() {
+  for (const double dt : {.015, .03, .05}) {
+    auto instance = world();
+    const auto* owner = instance->players().find_account(core::AccountId(1));
+    instance->enqueue_loadout(owner->account, {});
+    instance->step(.001);
+    instance->bodies().find(owner->body)->position = {300, 300};
+    const auto rock = instance->spawn_mob(w::Mob::rock, {334 + 312.5*dt, 300}, 10, 1000000);
+    instance->profile(rock)->damage = 0;
+    florr::sim::PlayerInput input;
+    input.sequence = 1;
+    input.distance = 100;
+    input.buttons = florr::sim::input_baseline_bit;
+    instance->enqueue_input(core::ConnectionId(1), owner->life, input);
+    instance->step(dt);
+    const double q = std::pow(.992, 1000*dt);
+    const double retained = 312.5*dt*q / (.125*(1-q));
+    check(std::abs(instance->profile(owner->body)->knockback.x + 2*retained + 200) < 1e-6,
+          "steering travel must be converted through the native drag kernel before impact");
   }
 }
 
@@ -473,8 +520,10 @@ int main() {
     shortcuts_are_flower_only();
     recorded_flower_movement();
     crowds_and_walls();
-    legacy_contact_response();
-    legacy_petal_contact_units();
+    body_contact_response();
+    petal_contact_units();
+    small_mobs_keep_their_wall_clearance();
+    steering_uses_retained_contact_velocity();
     segments_and_summons();
     growth_near_walls();
     occupied_transfer_landing();
