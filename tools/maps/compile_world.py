@@ -337,7 +337,7 @@ def compile_snapshot(snapshot, output, overlays=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("snapshot", type=Path, nargs="?", default=ROOT / "reference/2026-12-04")
+    parser.add_argument("snapshot", type=Path, nargs="?", default=ROOT / "reference/2026-12-06")
     parser.add_argument("output", type=Path, nargs="?", default=ROOT / "data/maps")
     parser.add_argument("--overlays", type=Path)
     args = parser.parse_args()

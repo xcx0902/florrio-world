@@ -10,9 +10,9 @@
     "preview:client": "node tools/client/serve.mjs",
     "probe:client": "node tools/client/probe.mjs",
     "probe:codec": "node tools/client/codec-probe.mjs",
-    "build": "cmake -S . -B build/world/native -DCMAKE_BUILD_TYPE=Release && cmake --build build/world/native --parallel 4",
+    "build": "npm run protocol:check && cmake -S . -B build/world/native -DCMAKE_BUILD_TYPE=Release && cmake --build build/world/native --parallel 4",
     "build:dev": "npm run build && cmake --build build/world/native --parallel 4 --target world_host_dev",
-    "test:unit": "node --test tests/client-adapter.test.mjs tests/client-codec-fixture.test.mjs tests/host-http.test.mjs tests/browser/network-fixture.test.mjs tests/player-level-stats.test.mjs",
+    "test:unit": "node --test tests/client-adapter.test.mjs tests/client-codec-fixture.test.mjs tests/host-http.test.mjs tests/browser/network-fixture.test.mjs tests/player-level-stats.test.mjs tests/protocol-spec.test.mjs",
     "test:wire": "npm run build && ctest --test-dir build/world/native --output-on-failure",
     "test:browser": "node tools/client/browser-test.mjs",
     "test:recorder": "node --test tests/recorder/protocol.test.mjs",
@@ -35,7 +35,10 @@
     "behaviors:merge": "python3 tools/behaviors/merge.py",
     "behaviors:check": "python3 tools/behaviors/merge.py --check",
     "test:name": "node tools/client/name-test.mjs",
-    "test:passkey": "node tools/client/passkey-test.mjs"
+    "test:passkey": "node tools/client/passkey-test.mjs",
+    "protocol:generate": "node tools/protocol/generate.mjs",
+    "protocol:check": "node tools/protocol/generate.mjs --check",
+    "test:protocol": "node --test tests/protocol-spec.test.mjs"
   },
   "engines": {
     "node": ">=22"

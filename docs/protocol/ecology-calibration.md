@@ -4,7 +4,7 @@
 重现命令：
 
 ```sh
-python3 tools/recording/ecology_audit.py --output docs/protocol/evidence/ecology-recording-audit.json
+python3 tools/recording/audit/ecology.py --output docs/protocol/evidence/ecology-recording-audit.json
 ```
 
 输入为 `data/local/recording/Garden`（历史 build `b7216fcf…`）和

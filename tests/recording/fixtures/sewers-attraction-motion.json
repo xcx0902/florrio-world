@@ -8,7 +8,7 @@
     "velocity": "world units/ms",
     "time": "ms"
   },
-  "method": "Raw merged endpoints and server clocks. Initial velocity is inferred from the preceding endpoint. Each case uses a short local fit of free-orbit phase, omega2.5rad/s, and the measured .992/ms spring. expectedTarget describes the force during the step from this endpoint to the next. The owner center and moving target position are sampled at the current endpoint; orbit phase advances to the next clock. Cases stop before ambiguous/contact forces. The one-tick release exception is in the audit, not forced into a passing fixture.",
+  "method": "Raw merged endpoints and server clocks. Initial velocity is inferred from the preceding endpoint. Each case uses a short local fit of free-orbit phase, omega2.5rad/s, and the measured .992/ms spring. expectedTarget describes the force during the step from this endpoint to the next. The owner center and moving target position are sampled at the current endpoint; orbit phase advances to the next clock. Cases stop before ambiguous/contact forces. The initial held case includes the remaining time since its observed acquisition, rather than manufacturing a fresh lock at the fixture boundary.",
   "cases": [
     {
       "name": "defend-free-acquire-hold",
@@ -26,6 +26,8 @@
       ],
       "initialPhase": 4.952831256050146,
       "initialTarget": null,
+      "initialAcquisitionTick": null,
+      "initialHoldRemainingMs": 0,
       "precedingEndpoint": {
         "tick": 3681929,
         "sequence": 18535,
@@ -386,6 +388,8 @@
       ],
       "initialPhase": 0.11447810511219103,
       "initialTarget": null,
+      "initialAcquisitionTick": null,
+      "initialHoldRemainingMs": 0,
       "precedingEndpoint": {
         "tick": 3684271,
         "sequence": 29592,
@@ -704,6 +708,8 @@
       ],
       "initialPhase": 2.157148037566067,
       "initialTarget": 38576173,
+      "initialAcquisitionTick": 3684487,
+      "initialHoldRemainingMs": 72.47100000083447,
       "precedingEndpoint": {
         "tick": 3684492,
         "sequence": 30626,

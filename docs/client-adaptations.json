@@ -1,38 +1,38 @@
 {
   "schemaVersion": 1,
-  "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
   "kind": "network-compatibility-only",
   "original": {
-    "path": "reference/2026-12-04/client.js",
-    "bytes": 129015,
-    "sha256": "06712fc2a2932173f2da075dd9d3e1a7a4c6ee3ced158b39973a08672d8886bf"
+    "path": "reference/2026-12-06/client.js",
+    "bytes": 132767,
+    "sha256": "7a5545a5a0f5cbe56f62d7a4b74a1077a3d5ed2a5c5fc8de3b6cb69984af5018"
   },
   "derived": {
-    "bytes": 129069,
-    "sha256": "30eb57a21fc725fb45693e8b727e9c08266ff19ed47aad5987d8135b32f6a237"
+    "bytes": 132821,
+    "sha256": "5ccfc7e808e863c9f2781914f3dbbd093e0c9ed70d5923f7eaeac89a46c47cfb"
   },
   "wasm": {
     "changed": false,
-    "sha256": "0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10"
+    "sha256": "939a7deaf140663c709800868710cceb4e168a6f8e602c131cbc440097a3fead"
   },
   "changes": [
     {
       "id": "http-discovery-url",
-      "before": "var n=x(h),q=a+112,u=x(q);",
-      "after": "var n=window.__worldLocal.http(x(h)),q=a+112,u=x(q);",
+      "before": "var n=x(h),q=a+112,t=x(q);",
+      "after": "var n=window.__worldLocal.http(x(h)),q=a+112,t=x(q);",
       "purpose": "Rewrite only recovered discovery URLs before the original XMLHttpRequest.open.",
       "expectedMatches": 1,
       "matches": 1,
-      "sourceUtf8Offset": 26380
+      "sourceUtf8Offset": 26396
     },
     {
       "id": "websocket-url-before-validation",
-      "before": "4553018:a=>{a=x(a);var b=new WebSocket(a);",
-      "after": "4553018:a=>{a=window.__worldLocal.socket(x(a));var b=new WebSocket(a);",
+      "before": "4591276:a=>{a=x(a);var b=new WebSocket(a);",
+      "after": "4591276:a=>{a=window.__worldLocal.socket(x(a));var b=new WebSocket(a);",
       "purpose": "Map the socket URL before construction and preserve the original hostname comparison.",
       "expectedMatches": 1,
       "matches": 1,
-      "sourceUtf8Offset": 44142
+      "sourceUtf8Offset": 41955
     }
   ],
   "requiredCompanion": "web/local.js",

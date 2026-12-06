@@ -284,7 +284,7 @@ void checkpoint_lifecycle() {
               (body->position - core::Vec2{2048, 1024}).length() < 257,
           "consecutive deaths spawn a new life at the last eligible checkpoint");
     world.enqueue_input(core::ConnectionId(1), old_life,
-                        {900, sim::input_baseline_bit, 0, 100, 0, 1});
+                        {900, sim::input_baseline_bit, 0, 100, 255, 1});
     const auto before = body->position;
     world.step(0.05);
     check((world.bodies().find(player(world).body)->position - before).length() < 1e-9,
@@ -348,7 +348,7 @@ void transfer_ownership() {
   check(destination.checkpoint_progress(core::AccountId(1))->map_id == "source",
         "cross-map checkpoint is carried without converting it into a destination checkpoint");
   destination.enqueue_input(core::ConnectionId(1), old_life,
-                            {10, sim::input_baseline_bit, 0, 100, 0, 1});
+                            {10, sim::input_baseline_bit, 0, 100, 255, 1});
   destination.step(0.05);
   check((destination.bodies().find(player(destination).body)->position - core::Vec2{1024, 1024})
                 .length() < 1e-9,

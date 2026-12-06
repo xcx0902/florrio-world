@@ -3,7 +3,7 @@
 本文对应 `data/local/recording/Garden-3`。逐帧来源、实体记录原始字节和测量结果保存在
 [`evidence/garden3-web-audit.json`](evidence/garden3-web-audit.json)；五条完整飞行轨迹保存在
 [`../../tests/recording/fixtures/garden3-web-flight-records.json`](../../tests/recording/fixtures/garden3-web-flight-records.json)。
-复现命令为 `python3 tools/recording/garden3_web_audit.py`。
+复现命令为 `python3 tools/recording/audit/garden3_web.py`。
 
 ## 证据范围和精度
 

@@ -69,8 +69,9 @@ Bytes requests(std::initializer_list<Request> records) {
   }
   return wire::Writer{}.u8(transport::client_reliable).varuint(0).append(body.bytes).bytes;
 }
-Bytes input(float angle, float distance, std::uint8_t buttons = 4) {
-  return wire::Writer{}.u8(buttons).f32(angle).f32(distance).u8(0).f32(1).bytes;
+Bytes input(float angle, float distance, std::uint8_t buttons = 4,
+            std::uint8_t rotation_control = 255) {
+  return wire::Writer{}.u8(buttons).f32(angle).f32(distance).u8(rotation_control).f32(1).bytes;
 }
 
 // This observer reads only the frozen protocol envelope and full profile. The
@@ -389,10 +390,10 @@ struct Client {
           (void)reader.u8();
           entity.radius = reader.f32();
         } else if (component_id == entity_component::transform) {
-          entity.x = reader.f32();
           (void)reader.u32();
           entity.y = reader.f32();
           entity.angle = reader.u16();
+          entity.x = reader.f32();
         } else {
           throw std::runtime_error("Unexpected full component " +
                                    std::to_string(component_id) + " for handle " +
@@ -618,11 +619,12 @@ void ready_input_death_continue(w::WorldInstance& world, Client& client) {
               client.diagnostic().at("life").as_integer() == static_cast<std::int64_t>(life.value()),
           "Ready did not join the real world and bind projection to its life");
 
-  client.send(requests({{2, client_command::input, input(0, 100, 5)}}));
+  client.send(requests({{2, client_command::input, input(0, 100, 5, 0)}}));
   advance(world, client);
   require(world.bodies().find(entity)->position.x > before.x && sole_player(world).attack &&
+              std::abs(sole_player(world).orbit_speed_control - .3) < 1e-12 &&
               client.request_ack == 2,
-          "Command 65 did not affect only the authoritative controlled body");
+          "Input command did not retain movement, attack and native rotation control");
 
   world.enqueue_kill(life);
   advance(world, client);
@@ -637,7 +639,7 @@ void ready_input_death_continue(w::WorldInstance& world, Client& client) {
   require(world.bodies().find(entity)->position == corpse && !sole_player(world).attack,
           "Dead input moved the corpse or kept attack active");
 
-  // Continue queues empty requests 91 and 16, which can reach different ticks.
+  // Continue queues continue_after_death and leave_run, which can reach different ticks.
   client.send(requests({{4, client_command::continue_after_death, {}}}));
   advance(world, client);
   require(client.request_ack == 4 && !client.diagnostic().at("playing").as_bool() &&
@@ -667,7 +669,7 @@ void ready_input_death_continue(w::WorldInstance& world, Client& client) {
   require(world.bodies().find(reborn)->position == reborn_position &&
               sole_player(world).life == new_life && client.request_ack == 6,
           "Replayed dead-life input contaminated the reborn life");
-  const sim::PlayerInput stale{999, 5, 0, 100, 0, 1};
+  const sim::PlayerInput stale{999, 5, 0, 100, 255, 1};
   world.enqueue_input(sole_player(world).controller, life, stale);
   advance(world, client);
   require(world.bodies().find(reborn)->position == reborn_position,
@@ -738,21 +740,26 @@ void projection_arrivals(const std::filesystem::path& path) {
   const auto player_handle =
       static_cast<std::uint32_t>(client.diagnostic().at("entityHandle").as_integer());
   const auto& player = client.entities.at(player_handle);
-  std::vector<std::uint32_t> petals;
+  std::map<std::uint32_t, core::Vec2> petals;
   for (const auto& [handle, entity] : client.entities) {
     if (!entity.petal) continue;
     const auto distance = std::hypot(entity.x - player.x, entity.y - player.y);
-    require(entity.full && distance > 0 && distance < 65,
-            "New petal did not leave the flower center on its spring path");
-    petals.push_back(handle);
+    // A zero-velocity spring toward radius65 overshoots on its first native
+    // 50ms update: (.007 * 65^2 / 900 * 50) * 125 * (1 - .992^50).
+    // The tolerance covers two float32 coordinates at this map's position.
+    constexpr double first_step_distance = 67.93158847650695;
+    require(entity.full && !entity.arriving &&
+                std::abs(distance - first_step_distance) < .003,
+            "New petal did not project the first 50ms spring endpoint");
+    petals.emplace(handle, core::Vec2{entity.x, entity.y});
   }
   require(petals.size() == 5, "Initial loadout did not install five petal entities");
 
   advance(world, client);
   std::size_t moved{};
-  for (const auto handle : petals) {
+  for (const auto& [handle, previous] : petals) {
     const auto& entity = client.entities.at(handle);
-    moved += entity.x != player.x || entity.y != player.y;
+    moved += std::hypot(entity.x - previous.x, entity.y - previous.y) > .01;
   }
   require(moved == petals.size(),
           "Following tick did not advance the recharge springs");
@@ -982,7 +989,7 @@ void petal_healing_feedback(const std::filesystem::path& path) {
     } else if (kind == w::Petal::yucca) {
       world.enqueue_input(player.controller, player.life,
           {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_defend_bit),
-           0.0, 0, 0, 1});
+           0.0, 0, 255, 1});
     }
     client.publish();
     client.hit_flashes.clear();

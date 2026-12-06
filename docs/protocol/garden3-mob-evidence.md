@@ -7,7 +7,7 @@
 [garden3-mob-audit.json](evidence/garden3-mob-audit.json)，复跑：
 
 ```sh
-python3 tools/recording/garden3_mob_audit.py
+python3 tools/recording/audit/garden3_mob.py
 ```
 
 必须显式指定冻结的 current build，才能解码只有 resume hello 的四个补充 socket。

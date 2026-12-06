@@ -791,14 +791,17 @@ void projection_lifecycle(florr::app::Sessions& sessions) {
   rejects_step(Step::deleted);
   const auto moved = snapshot(Step::delta, 3, {});
   wire::Reader delta(moved);
-  // Sparse fields follow the new field-ID order: horizontal, then vertical.
+  // Sparse fields follow the current field-ID order: vertical, angle, horizontal.
   require(delta.u32() == 32769 && delta.u8() == entity_header::xor_mask &&
               delta.varuint() == tags::end &&
-              delta.varuint() == (entity_field::position_x ^ tags::xor_mask) &&
-              delta.f32() == 20896 &&
+              delta.varuint() == (entity_field::position_y ^ tags::xor_mask) &&
+              delta.f32() == 24400 &&
               delta.varuint() ==
-                  ((entity_field::position_y - entity_field::position_x) ^ tags::xor_mask) &&
-              delta.f32() == 24400,
+                  ((entity_field::angle - entity_field::position_y) ^ tags::xor_mask) &&
+              delta.u16() == 0 &&
+              delta.varuint() ==
+                  ((entity_field::position_x - entity_field::angle) ^ tags::xor_mask) &&
+              delta.f32() == 20896 && delta.varuint() == tags::end,
           "Sparse delta lost the current handle or position");
   rejects_step(Step::delta);
   const auto removed = snapshot(Step::deleted, 4, {32769});
@@ -806,13 +809,14 @@ void projection_lifecycle(florr::app::Sessions& sessions) {
     wire::Reader view(bytes);
     require(view.u32() == 32770 && view.u8() == entity_header::xor_mask &&
                 view.varuint() == tags::end &&
-                view.varuint() == (entity_field::view_zoom ^ tags::xor_mask) && view.f32() == 1 &&
+                view.varuint() == (entity_field::view_follow ^ tags::xor_mask) &&
+                view.u32() == handle &&
+                view.varuint() ==
+                    ((entity_field::view_zoom - entity_field::view_follow) ^ tags::xor_mask) &&
+                view.f32() == 1 &&
                 view.varuint() ==
                     ((entity_field::view_flags - entity_field::view_zoom) ^ tags::xor_mask) &&
-                view.u8() == 0 &&
-                view.varuint() ==
-                    ((entity_field::view_follow - entity_field::view_flags) ^ tags::xor_mask) &&
-                view.u32() == handle && view.varuint() == tags::end && view.u32() == 0 &&
+                view.u8() == 0 && view.varuint() == tags::end && view.u32() == 0 &&
                 view.empty(),
             "View retained a stale resolved generation");
   };
@@ -825,7 +829,8 @@ void projection_lifecycle(florr::app::Sessions& sessions) {
               full.varuint() ==
                   ((entity_component::transform - entity_component::radius) ^ tags::xor_mask) &&
               full.varuint() == tags::end && full.u8() == 0 && full.f32() == 25 &&
-              full.f32() == 20616 && full.u32() == 32771 && full.f32() == 24360,
+              full.u32() == 32771 && full.f32() == 24360 && full.u16() == 0 &&
+              full.f32() == 20616,
           "Reuse did not initialize the new generation's radius and region position");
   require((65537u & 32767u) == (32769u & 32767u) && 65537u != 32769u,
           "Fixture did not reuse a slot with a new generation");
@@ -901,7 +906,7 @@ struct RetainedWorld {
     deleted.clear();
     records_read = 0;
     if (next_tick <= tick) {
-      // f1434 skips this whole block, including full entity records, when a
+      // f1554 skips this whole block, including full entity records, when a
       // pooled socket replays a projection whose receipt has not arrived yet.
       (void)reader.take(projection_size);
       require(reader.u8() == 0 && reader.varuint() == 0 && reader.u8() == 0 &&
@@ -930,12 +935,12 @@ struct RetainedWorld {
         require(reader.u8() == 0, "Recovery changed full radius flags");
         Position position;
         position.radius = reader.f32();
-        // The new transform stores horizontal, parent handle, then vertical.
-        position.x = reader.f32();
+        // The current transform stores parent, vertical, angle, then horizontal.
         position.parent = reader.u32();
         position.y = reader.f32();
-        require(reader.u8() == 0 && reader.u8() == 0 && position.radius == 25,
+        require(reader.u16() == 0 && position.radius == 25,
                 "Recovery radius/angle was not initialized");
+        position.x = reader.f32();
         if (handle != 32771) {
           // A full record installs one slot: the original client's table is
           // indexed by the low 15 handle bits, so a new generation replaces the

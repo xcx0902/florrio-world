@@ -54,7 +54,7 @@ void step(w::WorldInstance& instance, int ticks) {
 
 void action(w::WorldInstance& instance, std::uint32_t tick, std::uint8_t buttons) {
   const auto life = player(instance).life;
-  instance.enqueue_input(core::ConnectionId(1), life, {tick, buttons, 0.0, 0, 0, 1});
+  instance.enqueue_input(core::ConnectionId(1), life, {tick, buttons, 0.0, 0, 255, 1});
 }
 
 std::size_t events(const w::WorldInstance& instance, std::string_view type) {
@@ -320,7 +320,7 @@ void moon_anchor() {
   if (!petal.valid()) return;
   // Move the flower away: petals stay with the anchored Moon.
   instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
-                          {6, sim::input_baseline_bit, 120.0, 0, 0, 1});
+                          {6, sim::input_baseline_bit, 120.0, 0, 255, 1});
   step(*instance, 10);
   const auto petal_position = instance->bodies().find(petal)->position;
   const auto player_position = instance->bodies().find(player(*instance).body)->position;
@@ -1060,7 +1060,7 @@ void spider_web_continuous_slow() {
       const auto move = [&](double angle) {
         const auto before = instance->bodies().find(flower)->position;
         instance->enqueue_input(core::ConnectionId(1), life,
-                                {++sequence, sim::input_baseline_bit, angle, 100.0, 0, 1});
+                                {++sequence, sim::input_baseline_bit, angle, 100.0, 255, 1});
         instance->step(dt);
         return (instance->bodies().find(flower)->position - before).length() / dt;
       };
@@ -1936,6 +1936,208 @@ void centipede_split_targets_killer() {
         "the promoted head pursues the remote killer beyond ordinary aggro range, not the old target");
 }
 
+void desert_test_impact(w::WorldInstance& instance, core::EntityId target, double damage) {
+  const auto shot = instance.spawn_entity(w::EntityKind::projectile, "fixture impact",
+      instance.bodies().find(target)->position, .1, 1, player(instance).account,
+      player(instance).life);
+  auto* value = instance.profile(shot);
+  value->petal = w::Petal::missile;
+  value->damage = damage;
+  value->lifetime = 1;
+}
+
+void desert_scorpion_tail_lifecycle() {
+  for (const auto rarity : {w::Rarity::common, w::Rarity::legendary}) {
+    auto instance = calibration_world();
+    const auto flower = player(*instance).body;
+    instance->enqueue_loadout(player(*instance).account, {});
+    instance->profile(flower)->health = instance->profile(flower)->max_health = 1e12;
+    step(*instance, 1);
+    const auto mob = instance->spawn_mob_from_catalog(w::Mob::scorpion, rarity, {3500, 3000});
+    desert_test_impact(*instance, mob, 1);
+    step(*instance, 1);
+    core::EntityId tail;
+    for (const auto& entity : instance->visible_entities()) {
+      if (entity.projectile_source != mob) continue;
+      tail = entity.id;
+      const double radius = instance->profile(mob)->radius;
+      check(entity.native_projectile_type == 3 && entity.projectile_attached &&
+                std::abs(entity.radius - radius * .1) < 1e-8 &&
+                std::abs(entity.projectile_offset.x + radius * .2875) < 1e-8 &&
+                entity.facing.x > .999999 && std::abs(entity.facing.y) < 1e-8,
+            "Scorpion mounts the native type3 tail with its recorded radius, local offset and zero angle");
+    }
+    check(tail.valid(), "Scorpion has a physical tail before it fires");
+    bool checked = false;
+    for (int tick = 0; tick < 125; ++tick) {
+      instance->bodies().find(mob)->position = {3500, 3000};
+      instance->bodies().find(flower)->position = {3000, 3000};
+      step(*instance, 1);
+      const auto* shot = instance->profile(tail);
+      if (!checked && shot && !shot->projectile_attached) {
+        const auto& rules = *content_catalog()->mob(w::Mob::scorpion).rarities[rarity];
+        check(shot->native_projectile_type == 3 && shot->mob == w::Mob::scorpion &&
+                  std::abs(shot->poison_on_hit - rules.attributes.at("missile_poison_per_second")) < 1e-8 &&
+                  std::abs(shot->poison_seconds - 8.0 / 3) < 1e-8,
+              "released Scorpion poison uses exported DPS and total/DPS duration");
+        check(shot->velocity.length() > 1750 && shot->velocity.length() < 2250 &&
+                  shot->projectile_cruise_speed == 1000 && shot->lifetime == 3,
+              "Scorpion release starts fast, decays toward1000 and has a three-second lifetime");
+        checked = true;
+      }
+      // Preserve the live target for the reload assertion: derived player
+      // stats clamp synthetic HP boosts, so neutralize only fixture damage
+      // after checking the real released projectile values above.
+      for (const auto& entity : instance->visible_entities()) {
+        if (entity.projectile_source != mob) continue;
+        auto* projectile = instance->profile(entity.id);
+        projectile->damage = 0;
+        projectile->poison_on_hit = 0;
+      }
+    }
+    check(checked, "Scorpion releases its original tail handle");
+    check(rarity < w::Rarity::legendary ? events(*instance, "mob-attack") == 1
+                                       : events(*instance, "mob-attack") >= 2,
+          "Common Scorpion has one missile while Legendary reloads");
+  }
+
+  auto intercepted = calibration_world();
+  intercepted->enqueue_loadout(player(*intercepted).account, {});
+  step(*intercepted, 1);
+  const auto mob = intercepted->spawn_mob_from_catalog(w::Mob::scorpion, w::Rarity::epic,
+                                                       {5000, 5000});
+  step(*intercepted, 1);
+  for (const auto& entity : intercepted->visible_entities()) {
+    if (entity.projectile_source == mob) intercepted->erase_entity(entity.id);
+  }
+  step(*intercepted, 100);
+  check(std::ranges::none_of(intercepted->visible_entities(), [&](const auto& entity) {
+          return entity.projectile_source == mob;
+        }), "destroying an Epic Scorpion's attached tail spends its single missile");
+}
+
+void desert_fire_burrow_finite_swarm() {
+  auto instance = calibration_world();
+  const auto flower = player(*instance).body;
+  instance->enqueue_loadout(player(*instance).account, {});
+  instance->profile(flower)->health = instance->profile(flower)->max_health = 1e12;
+  step(*instance, 1);
+  const auto burrow = instance->spawn_mob_from_catalog(w::Mob::fire_ant_burrow,
+                                                       w::Rarity::rare, {3500, 3000});
+  const auto dormant = instance->spawn_mob_from_catalog(w::Mob::fire_ant_burrow,
+                                                        w::Rarity::rare, {5000, 3000});
+  const double radius = instance->profile(burrow)->radius;
+  const double health = instance->profile(burrow)->health;
+  desert_test_impact(*instance, burrow, 1e9);
+  step(*instance, 1);
+  check(instance->profile(burrow)->health == health && mobs_of_kind(*instance, w::Mob::fire_ant_soldier) == 0,
+        "a dormant Fire Burrow is invulnerable and does not release ants outside its trigger range");
+  instance->bodies().find(flower)->position = {3500, 3000};
+  step(*instance, 1);
+  check(std::abs(instance->profile(burrow)->radius - radius / 2) < 1e-8 &&
+            (instance->bodies().find(flower)->position - core::Vec2{3500, 3000}).length() < 1e-8,
+        "the Fire Burrow halves its native radius when triggered and has no solid hitbox");
+  step(*instance, 30);
+  check(mobs_of_kind(*instance, w::Mob::fire_ant_soldier) == 30,
+        "one triggered Fire Burrow releases thirty Soldiers in1.5 seconds");
+  step(*instance, 60);
+  check(mobs_of_kind(*instance, w::Mob::fire_ant_soldier) == 30 &&
+            instance->profile(dormant)->radius == radius,
+        "the swarm is finite and does not consume another Burrow's trigger");
+  for (const auto& entity : instance->visible_entities()) {
+    const auto* value = instance->profile(entity.id);
+    if (!value || value->mob != w::Mob::fire_ant_soldier) continue;
+    check(value->rarity <= w::Rarity::rare, "Fire Burrow never releases a higher-rarity Soldier");
+    instance->profile(entity.id)->health = 0;
+  }
+  step(*instance, 2);
+  check(!instance->profile(burrow) && instance->profile(dormant),
+        "a Fire Burrow self-destructs only after its own finite swarm is cleared");
+}
+
+void desert_centipede_burrow_cascade() {
+  auto instance = calibration_world();
+  instance->enqueue_loadout(player(*instance).account, {});
+  instance->profile(player(*instance).body)->health = 1e12;
+  step(*instance, 1);
+  const auto head = instance->spawn_mob_from_catalog(w::Mob::centipede_desert,
+                                                     w::Rarity::epic, {3500, 3000});
+  const auto start = instance->bodies().find(head)->position;
+  step(*instance, 10);
+  check((instance->bodies().find(head)->position - start).length() > 20,
+        "an aggressive surfaced Desert Centipede keeps moving");
+  std::vector<core::EntityId> chain{head};
+  while (chain.size() < 10) {
+    core::EntityId next;
+    for (const auto& entity : instance->visible_entities()) {
+      if (entity.segment_leader == chain.back()) next = entity.id;
+    }
+    if (!next.valid()) break;
+    chain.push_back(next);
+  }
+  check(chain.size() == 10, "Desert Centipede preserves the native leader chain");
+  for (int tick = 0; tick < 160 && !(instance->view(head)->effect_flags & 8); ++tick)
+    step(*instance, 1);
+  check(instance->view(head)->effect_flags & 8, "the Desert head enters its buried phase");
+  const double buried_at = instance->elapsed();
+  if (chain.size() == 10) {
+    check(!(instance->view(chain[1])->effect_flags & 8),
+          "the first body does not bury on the head's transition tick");
+    step(*instance, 1);
+    check((instance->view(chain[1])->effect_flags & 8) &&
+              !(instance->view(chain[2])->effect_flags & 8),
+          "Desert body burial propagates one segment per0.05 second");
+    step(*instance, 8);
+    check(instance->view(chain.back())->effect_flags & 8, "the burial wave reaches the tail");
+  }
+  for (int tick = 0; tick < 75 && (instance->view(head)->effect_flags & 8); ++tick)
+    step(*instance, 1);
+  check(std::abs(instance->elapsed() - buried_at - 3) < .051,
+        "the Desert head resurfaces after the recorded three seconds");
+}
+
+void desert_beetle_turn_and_nazar_mitigation() {
+  auto turning = calibration_world();
+  turning->enqueue_loadout(player(*turning).account, {});
+  step(*turning, 1);
+  const auto beetle = turning->spawn_mob_from_catalog(w::Mob::beetle, w::Rarity::epic,
+                                                       {4000, 3000});
+  turning->bodies().find(player(*turning).body)->position = {4000, 4000};
+  for (int tick = 0; tick < 15; ++tick) {
+    const auto before = turning->bodies().find(beetle)->facing;
+    step(*turning, 1);
+    const auto after = turning->bodies().find(beetle)->facing;
+    const double delta = std::abs(std::remainder(std::atan2(after.y, after.x) -
+        std::atan2(before.y, before.x), 2 * std::acos(-1)));
+    check(delta <= .070001, "Beetle pursuit is limited to the measured1.4 radians per second");
+  }
+  for (const auto rarity : {w::Rarity::epic, w::Rarity::super}) {
+    auto instance = calibration_world();
+    instance->enqueue_loadout(player(*instance).account, {});
+    step(*instance, 1);
+    const auto nazar = instance->spawn_mob_from_catalog(w::Mob::beetle_nazar, rarity, {5000, 5000});
+    const int maximum = rarity == w::Rarity::super ? 15 : 3;
+    const auto mitigated = [&]() {
+      return std::ranges::count_if(instance->events(), [](const auto& event) {
+        return event.type == "damage-mitigated" && event.cause == "charges";
+      });
+    };
+    const auto hit_many = [&](int count) {
+      for (int index = 0; index < count; ++index) {
+        desert_test_impact(*instance, nazar, 10);
+      }
+      step(*instance, 1);
+    };
+    hit_many(maximum + 1);
+    check(mitigated() == maximum,
+          "Nazar starts with the catalog's full three or fifteen mitigation charges");
+    step(*instance, 60);
+    hit_many(4);
+    check(mitigated() == maximum + 3,
+          "Nazar restores elapsed one-second charges even without damage during the interval");
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -1984,6 +2186,10 @@ int main() {
     target_sight_memory();
     oracle_combat_immunity_and_drift();
     centipede_split_targets_killer();
+    desert_scorpion_tail_lifecycle();
+    desert_fire_burrow_finite_swarm();
+    desert_centipede_burrow_cascade();
+    desert_beetle_turn_and_nazar_mitigation();
   } catch (const std::exception& error) {
     std::cerr << "behaviour test threw: " << error.what() << '\n';
     return 1;

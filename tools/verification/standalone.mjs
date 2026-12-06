@@ -18,6 +18,7 @@ const COPY_ENTRIES = [
   'CMakeLists.txt',
   'cmake',
   'server',
+  'protocol',
   'tests',
   'docs',
   'data',

@@ -14,7 +14,7 @@
   `.38`–`.42` 五路连接，共12270个world snapshot。开场Garden不参与合并。
 - 时间：singleton32776的field85服务器毫秒时钟。`relativeMs`保留作事件定位，
   不用作跨socket的运动时间轴。
-- 工具：[sewers_physics_audit.py](../../tools/recording/sewers_physics_audit.py)。
+- 工具：[sewers_physics.py](../../tools/recording/audit/sewers_physics.py)。
   完整数值、12组移动中心见证及原记录偏移在
   [sewers-physics.json](evidence/sewers-physics.json)。
 
@@ -97,9 +97,9 @@ T = flower_position(b) + radius * [cos(phase_at_c), sin(phase_at_c)]
 接触投影，则校验弹簧积分后的速度而非受人工接触影响的位置；其余步骤同时校验位置和速度。
 目标句柄的锁定/释放每步都校验。该测试不能替代两边都自由运动的完整碰撞重放。
 
-共享spring仍保留两个本地数值保护：目标间距大于400时向160快速恢复，时间步超过45ms
-时分为等长子步。前者用于本地传送，后者避免较大步长振荡；本次轨迹不证明它们是原服规则。
-正常记录不触发这些保护。圆形接触后的径向推出是独立碰撞阶段，不应混入弹簧系数拟合。
+2026-12-06补充：[Desert单步与伸展回轨](desert-physics.md)已否定旧实现大于400距离的快速复位、
+大于45ms的等长子步，两处分支均已移除。Sewers本节样本不触发旧保护，不能单靠本节判断它们。
+圆形接触后的径向推出是独立碰撞阶段，不应混入弹簧系数拟合。
 
 ## Bubble是同tick速度冲量
 
@@ -129,10 +129,10 @@ Mythic Bubble是直接测量对象，Magic Bubble沿用1400仅为本地外推，
 ## 复现
 
 ```sh
-python3 tools/recording/sewers_physics_audit.py \
+python3 tools/recording/audit/sewers_physics.py \
   --output docs/recording/evidence/sewers-physics.json \
   --fixture-output tests/recording/fixtures/sewers-moving-orbit.json
-python3 tools/recording/sewers_bubble_audit.py \
+python3 tools/recording/audit/sewers_bubble.py \
   --output docs/protocol/evidence/sewers-bubble-impulse.json
 ctest --test-dir build/world/native -R '^world_petal_recording$' --output-on-failure
 ```

@@ -10,7 +10,8 @@
 namespace florr::world {
 namespace {
 bool solid(const EntityProfile& value) {
-  return value.kind == EntityKind::player || value.kind == EntityKind::mob;
+  return value.kind == EntityKind::player ||
+         (value.kind == EntityKind::mob && value.mob != Mob::fire_ant_burrow);
 }
 bool blocks_body_overlap(const EntityProfile& value) {
   return solid(value) && value.mob != Mob::ant_hole;

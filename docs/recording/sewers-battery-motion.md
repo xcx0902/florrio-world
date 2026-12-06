@@ -20,7 +20,7 @@ field85 服务器时钟后，**不支持“所有被电怪物立即停止约0.5�
 ## 取样方法与范围
 
 可复算数据保存在 [证据JSON](evidence/sewers-battery-motion.json)，脚本为
-[`sewers_battery_motion_audit.py`](../../tools/recording/sewers_battery_motion_audit.py)。
+[`sewers_battery_motion.py`](../../tools/recording/audit/sewers_battery_motion.py)。
 
 - `Sewers` 只审计主角51941168的第一条生命，连接 `.38`–`.42`，
   tick `[3679411,3691610)`，12270个快照；没有宣称覆盖整段54分钟录像。
@@ -83,7 +83,7 @@ Battery现在不再请求定时 `shock_until`，也不清空目标已有的碰�
 修复后通过。录像回归独立重解7例的cmd75、位置/HP和field85原始字节，再复算移动速度。
 
 ```sh
-python3 tools/recording/sewers_battery_motion_audit.py \
+python3 tools/recording/audit/sewers_battery_motion.py \
   --output docs/recording/evidence/sewers-battery-motion.json
 python3 -m unittest tests.recording.sewers_battery_motion_test
 ctest --test-dir build/world/native --output-on-failure

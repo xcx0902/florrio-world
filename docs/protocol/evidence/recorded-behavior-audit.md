@@ -9,8 +9,8 @@ This document records the observed inventory, verified wire/rendering details an
 Run from the repository root:
 
 ```sh
-python3 tools/recording/scene_audit.py data/local/recording/Ant-Hell data/local/recording/Garden --output docs/protocol/evidence/garden-recording-audit.json
-python3 tools/recording/native_visual_audit.py data/local/recording/Ant-Hell data/local/recording/Garden --output docs/protocol/evidence/native-visual-recording-audit.json
+python3 tools/recording/audit/scene.py data/local/recording/Ant-Hell data/local/recording/Garden --output docs/protocol/evidence/garden-recording-audit.json
+python3 tools/recording/audit/native_visual.py data/local/recording/Ant-Hell data/local/recording/Garden --output docs/protocol/evidence/native-visual-recording-audit.json
 ```
 
 The reports retain event-file hashes, snapshot sequence/tick provenance, supported full-record masks, exact radii, byte pairs, owner links and bounded samples. They do not retain authentication or arbitrary packet bodies. Transport state is decoded independently for each physical connection. A native visual's first sight is the earliest observed world tick for its `(epoch, handle)`; it is not necessarily its creation time.
@@ -215,7 +215,7 @@ Useful frozen disassembly anchors are `f5670` calls through vtable offsets +56 (
 
 ## Petal motion samples
 
-[`petal-motion-samples.json`](petal-motion-samples.json), reproduced by `tools/recording/petal_motion_audit.py`, independently decodes four Wing descriptor witnesses and thirteen same-snapshot coordinate samples from the original recordings. Wing's sampled orbit radius varies between roughly 109–563 units; Orange's three copies have a sampled centroid radius of roughly 170–196 and a local part radius of 50–55. The estimated local Orange spin is about 0.25 radians per second. These are bounded samples and a local fit; they do not establish exact official formulas, motion across unobserved time spans or expiry constants.
+[`petal-motion-samples.json`](petal-motion-samples.json), reproduced by `tools/recording/audit/petal_motion.py`, independently decodes four Wing descriptor witnesses and thirteen same-snapshot coordinate samples from the original recordings. Wing's sampled orbit radius varies between roughly 109–563 units; Orange's three copies have a sampled centroid radius of roughly 170–196 and a local part radius of 50–55. The estimated local Orange spin is about 0.25 radians per second. These are bounded samples and a local fit; they do not establish exact official formulas, motion across unobserved time spans or expiry constants.
 
 ## Canvas inspection boundary
 

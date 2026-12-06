@@ -1,6 +1,6 @@
 # 当前 build 的服务发现与本地网络适配
 
-当前客户端为 2026-12-04 观察到的 build `367f7f58cf1d58cdab9c5375804f83d84adb471f`，原始资源位于 `reference/2026-12-04`。JS SHA-256 为 `06712fc2a2932173f2da075dd9d3e1a7a4c6ee3ced158b39973a08672d8886bf`，WASM 为 `0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10`。来源登记见 [discovery-routes.json](discovery-routes.json)，派生副本审计见 [client-adaptations.json](../client-adaptations.json)。
+当前客户端为 2026-12-06 观察到的 build `8446a53529c8f53465a40f7f69c48cf565c97db0`，原始资源位于 `reference/2026-12-06`。JS SHA-256 为 `7a5545a5a0f5cbe56f62d7a4b74a1077a3d5ed2a5c5fc8de3b6cb69984af5018`，WASM 为 `939a7deaf140663c709800868710cceb4e168a6f8e602c131cbc440097a3fead`。来源登记见 [discovery-routes.json](discovery-routes.json)，派生副本审计见 [client-adaptations.json](../client-adaptations.json)。
 
 ## 发现与响应
 
@@ -31,8 +31,8 @@ endpoint 响应的根 `servers` 为 object，按 region 取具有字符串 `id`�
 `tools/client/adapt.mjs` 先校验冻结 JS 的大小与 SHA-256，再要求每个锚点恰好命中一次。当前只改写两处 URL：
 
 ```text
-HTTP:      var n=x(h),q=a+112,u=x(q);
-WebSocket: 4553018:a=>{a=x(a);var b=new WebSocket(a);
+HTTP:      var n=x(h),q=a+112,t=x(q);
+WebSocket: 4591276:a=>{a=x(a);var b=new WebSocket(a);
 ```
 
 URL 分别交给先加载的 `web/local.js` 中 `__worldLocal.http` 和 `__worldLocal.socket`。派生文件写入 `build/runtime`，WASM 保持原件。客户端自己的 hostname 检查、事件入队、内存复制及网络消费逻辑继续执行。未知 socket URL 会拒绝并记录 `socket-rejected`；其它外部请求受本地 CSP 限制。
@@ -41,6 +41,6 @@ URL 分别交给先加载的 `web/local.js` 中 `__worldLocal.http` 和 `__world
 
 ## 验证与历史证据
 
-`node --test tests/client-adapter.test.mjs` 直接执行新版 `4553018` bridge，检查 hostname 处理、原消息数组入队和同步字节副本。真实客户端的发现失败、邀请、Ready、持续输入和物理恢复由 `tools/client/browser-test.mjs` 验证，实际本版结果登记在 [更新报告](../../reports/client-update-2026-12-04.json)。
+`node --test tests/client-adapter.test.mjs` 直接执行新版 `4591276` bridge，检查 hostname 处理、原消息数组入队和同步字节副本。真实客户端的发现失败、邀请、Ready、持续输入和物理恢复由 `tools/client/browser-test.mjs` 验证，实际本版结果登记在 [更新报告](../../reports/client-update-2026-12-06.json)。
 
-旧 build 的详细函数号、内存地址和 W1 证据完整保存在 [旧版文档](../../reference/2026-12-04/evidence/client-update/baseline-docs/docs/protocol/discovery.md) 与 [discovery-static.json](evidence/discovery-static.json)，其中地址只适用于旧客户端。
+旧 build 的详细函数号、内存地址和 W1 证据完整保存在 [旧版文档](../../reference/2026-12-06/evidence/client-update/baseline-docs/docs/protocol/discovery.md) 与 [discovery-static.json](evidence/discovery-static.json)，其中地址只适用于旧客户端。

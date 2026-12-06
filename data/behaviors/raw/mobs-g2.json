@@ -18,7 +18,7 @@
     "spawns": [],
     "mechanics": {
       "legendaryPlusKeepsDistance": true,
-      "missileIntervalSeconds": 5,
+      "missileIntervalSeconds": 4.5,
       "missileRegeneratesBelowLegendary": false,
       "commonEpicChargeSpeedClass": "moderately_fast",
       "recoilOnFire": true,
@@ -27,12 +27,23 @@
         "light_bulb",
         "honey"
       ],
-      "poisonPayloadSource": "catalog MissilePoison attribute (total, per second)"
+      "poisonPayloadSource": "catalog MissilePoison attribute (total, per second)",
+      "chaseSpeed": 375,
+      "idleSpeed": 120,
+      "movementResponse": 8,
+      "faceMovementDrive": true,
+      "retreatSpeed": 250,
+      "standoff": 500,
+      "missileLaunchSpeed": 2250,
+      "missileSpeedResponse": 8,
+      "poison_missileSpeed": 1000,
+      "missileReloadDelay": 4.0,
+      "missileRecoil": 140
     },
     "segments": null,
     "family": "scorpion",
     "summary": "Aggressive desert mob whose missile carries poison; low rarities fire once then charge, Legendary+ keep their distance and fire repeatedly.",
-    "notes": "Common-Epic Scorpions shoot their single missile once, then charge directly at moderately fast speed; Legendary+ Scorpions instead hold a set distance like Hornet/Crab and fire periodically, with the strategy section giving one shot every 5 seconds. Firing applies recoil that pushes the Scorpion away from its target, and the missile's poison payload scales by rarity (total and per-second values live in the catalog). It is provoked by Uranium, Light Bulb or Honey, and unlike Hornet/Wasp it shoots Honey rather than eating it.",
+    "notes": "Common-Epic Scorpions shoot their single missile once, then charge directly at moderately fast speed; Legendary+ Scorpions instead hold a set distance like Hornet/Crab and fire periodically, with the strategy section giving one shot every 5 seconds. Firing applies recoil that pushes the Scorpion away from its target, and the missile's poison payload scales by rarity (total and per-second values live in the catalog). It is provoked by Uranium, Light Bulb or Honey, and unlike Hornet/Wasp it shoots Honey rather than eating it. Desert: native projectile type 3, radius 0.1*body radius and attached offset -0.2875*body radius. Cruise 1000, lifetime 3 seconds; launch 2250/response 8 and 4.5-second cadence are local fits. 375 forward and 250 retreat plateaus are measured; 500 standoff and 140 recoil remain local choices.",
     "rarityGates": [
       {
         "minRarity": "legendary",
@@ -40,13 +51,14 @@
       }
     ],
     "unknowns": [
-      "missile flight speed",
-      "aggression radius",
-      "poison duration in seconds (wiki gives only total and per-second)",
-      "exact stand-off distance kept from the target"
+      "Intrinsic aggression radius, exact stand-off distance and firing windup/aim lock are unresolved.",
+      "Launch2250, response8/s, reload4s, cadence4.5s and recoil140 are local reconstruction parameters; publication phase and combat interruptions prevent exact recovery.",
+      "The250 movement plateau also occurs before low-rarity tail release; its complete state machine remains unresolved."
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Scorpion.md"
+      "reference/wiki/en/mobs/Scorpion.md",
+      "docs/protocol/evidence/desert-mob-audit.json",
+      "docs/protocol/desert-mobs-calibration.md"
     ]
   },
   {
@@ -68,20 +80,25 @@
     "mechanics": {
       "passiveSpeedClass": "slow",
       "bodyDamageMultiplierVsSoldierAnt": 2,
-      "largestAggroRangeOfAllMobs": true
+      "largestAggroRangeOfAllMobs": true,
+      "chaseSpeed": 300,
+      "idleSpeed": 120,
+      "movementResponse": 8
     },
     "segments": null,
     "family": "ant",
     "summary": "Aggressive fire-ant soldier that wanders slowly when passive and chases at moderate speed with double a Soldier Ant's body damage.",
-    "notes": "Speed is slow while passive and moderate while aggressive; it turns aggressive when a flower or friendly unit enters its aggression radius or when provoked by Light Bulb/Uranium. It deals twice the body damage of the standard Soldier Ant and has an increased aggression radius, which the Ant Hell page calls the highest aggro range of any mob. Spawns naturally in Ant Hell, pours out of provoked Fire Ant Burrows, and is summoned by Queen Fire Ants.",
+    "notes": "Speed is slow while passive and moderate while aggressive; it turns aggressive when a flower or friendly unit enters its aggression radius or when provoked by Light Bulb/Uranium. It deals twice the body damage of the standard Soldier Ant and has an increased aggression radius, which the Ant Hell page calls the highest aggro range of any mob. Spawns naturally in Ant Hell, pours out of provoked Fire Ant Burrows, and is summoned by Queen Fire Ants. Desert: 300 active / 120 idle. Response 8 is a local smoothing model. Intrinsic sight radius remains unresolved because the recording contains other flowers, summons and swarm births.",
     "rarityGates": [],
     "unknowns": [
-      "aggression radius value",
-      "passive wander distance"
+      "Intrinsic aggression radius and passive wander distance are unresolved.",
+      "Response8/s is a local velocity fit; active300 and idle120 are measured."
     ],
     "evidence": [
       "reference/wiki/en/mobs/Soldier_Fire_Ant.md",
-      "reference/wiki/en/mobs/Ant_Hell.md"
+      "reference/wiki/en/mobs/Ant_Hell.md",
+      "docs/protocol/evidence/desert-mob-audit.json",
+      "docs/protocol/desert-mobs-calibration.md"
     ]
   },
   {
@@ -120,20 +137,26 @@
       "invulnerableUntilSpawnedAntsCleared": true,
       "selfDestructsWhenSpawnedAntsCleared": true,
       "shrinksWhileSpawning": true,
-      "noHitbox": true
+      "noHitbox": true,
+      "triggerRadius": 300,
+      "triggeredRadiusScale": 0.5,
+      "soldierReleaseInterval": 0.05,
+      "noContactDamage": true
     },
     "segments": null,
     "family": "ant",
     "summary": "Stationary, hitbox-less burrow that rapidly releases a swarm of Soldier Fire Ants when a flower comes near, then dies once they are cleared.",
-    "notes": "A flower or friendly unit coming near makes it rapidly spawn up to 30 Soldier Fire Ants of varying rarity while the burrow visibly shrinks; it also has a 5% chance to spawn a Digger of the same rarity as the burrow. It never spawns Soldier Fire Ants rarer than itself (a Super burrow spawns exactly one Super Soldier Fire Ant plus many Mythic and Ultra ones), and it is invulnerable to all damage until every ant it spawned is destroyed, after which it self-destructs and pays out drops and XP. Stats for both spawned mobs live in the catalog.",
+    "notes": "A flower or friendly unit coming near makes it rapidly spawn up to 30 Soldier Fire Ants of varying rarity while the burrow visibly shrinks; it also has a 5% chance to spawn a Digger of the same rarity as the burrow. It never spawns Soldier Fire Ants rarer than itself (a Super burrow spawns exactly one Super Soldier Fire Ant plus many Mythic and Ultra ones), and it is invulnerable to all damage until every ant it spawned is destroyed, after which it self-destructs and pays out drops and XP. Stats for both spawned mobs live in the catalog. Desert: 21 complete bursts contain 30 Soldier Fire Ants over 1.420..1.453 seconds; 0.05 seconds per birth. Wire radius halves immediately at trigger. Trigger 300 plus target radius, lower-rarity weights and random in-burrow birth placement are local fits.",
     "rarityGates": [],
     "unknowns": [
-      "spawn interval between Soldier Fire Ants",
-      "trigger radius",
-      "Digger spawn timing relative to the swarm"
+      "Trigger300 plus target radius is a local fit; unseen friendly units can trigger a distant burrow.",
+      "Exact lower-rarity probabilities and radial birth distribution are not uniquely recovered.",
+      "Digger5% chance follows the current English wiki; this capture does not measure its timing."
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Fire_Ant_Burrow.md"
+      "reference/wiki/en/mobs/Fire_Ant_Burrow.md",
+      "docs/protocol/evidence/desert-mob-audit.json",
+      "docs/protocol/desert-mobs-calibration.md"
     ]
   },
   {
@@ -163,12 +186,19 @@
         "uranium"
       ],
       "superPullAffectsPetals": false,
-      "superPullMinRarity": "super"
+      "superPullMinRarity": "super",
+      "idleSpeed": 450,
+      "chaseSpeed": 450,
+      "movementResponse": 8,
+      "idleSineAmplitude": 0.5,
+      "idleSineFrequency": 7,
+      "idleContinuousSine": true,
+      "faceMovementDrive": true
     },
     "segments": null,
     "family": "sandstorm",
     "summary": "Passive desert drifter that moves erratically and phases through entities, gaining an inward pull on nearby entities at Super.",
-    "notes": "It moves in an erratic, random pattern and phases through every entity except walls and other Sandstorms, staying passive even when Honey, Light Bulb or Uranium is used on it. The Super+ Sandstorm applies a force pulling nearby entities (but not petals) into itself, which is its only attack beyond body damage. Because it ignores provocation and cannot be lured, it is fought where it spawns.",
+    "notes": "It moves in an erratic, random pattern and phases through every entity except walls and other Sandstorms, staying passive even when Honey, Light Bulb or Uranium is used on it. The Super+ Sandstorm applies a force pulling nearby entities (but not petals) into itself, which is its only attack beyond body damage. Because it ignores provocation and cannot be lured, it is fought where it spawns. Desert: passive native heading has 0.5*sin(7*t) oscillation (angular velocity about 3.5 rad/s); 450 drive and response 8 are a local velocity fit. Wild Common wire radii span 50.01..74.97.",
     "rarityGates": [
       {
         "minRarity": "super",
@@ -176,12 +206,14 @@
       }
     ],
     "unknowns": [
-      "pull radius and strength",
-      "erratic movement turn rate",
-      "no attackKinds enum value exists for the Super pull (schema gap)"
+      "Super pull radius and strength are unmeasured; no Super Sandstorm appears in this recording.",
+      "The0.5rad/7rad-s sine is fitted between discrete base-heading changes; the full random heading law and phase scheduling remain unresolved.",
+      "Drive450 and response8/s are local fits; turning keeps observed velocity below the drive magnitude."
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Sandstorm.md"
+      "reference/wiki/en/mobs/Sandstorm.md",
+      "docs/protocol/evidence/desert-mob-audit.json",
+      "docs/protocol/desert-mobs-calibration.md"
     ]
   },
   {

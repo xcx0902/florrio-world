@@ -23,9 +23,11 @@ inline constexpr std::array<double, 8> recorded_radius_multipliers{1.0, 1.2, 1.5
 }
 
 // Ant-Hell records Ultra allied Soldier Ants at radius 40 and Beetles at 80.
-// Other summon species were not measured by this capture.
+// Desert: 199 Legendary allied Sandstorms have radii72.3195..107.7472,
+// matching the wild Common50..75 range times Legendary3 and summon0.48.
 [[nodiscard]] inline double summoned_mob_radius_scale(Mob kind) {
-  return kind == Mob::ant_soldier || kind == Mob::beetle ? 0.25 : 1.0;
+  if (kind == Mob::ant_soldier || kind == Mob::beetle) return 0.25;
+  return kind == Mob::sandstorm ? 0.48 : 1.0;
 }
 
 }  // namespace florr::world

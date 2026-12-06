@@ -97,7 +97,7 @@ field 25 为 `54848`，field 84 为 `0`。Garden 共确认 37 个不同已附着
 再生方式：
 
 ```sh
-python3 tools/recording/native_visual_audit.py data/local/recording/Ant-Hell data/local/recording/Garden --output docs/protocol/evidence/native-visual-recording-audit.json
+python3 tools/recording/audit/native_visual.py data/local/recording/Ant-Hell data/local/recording/Garden --output docs/protocol/evidence/native-visual-recording-audit.json
 ```
 
 ## Worm 循环与原生显示（2026-12-03）
@@ -139,7 +139,7 @@ python3 tools/recording/native_visual_audit.py data/local/recording/Ant-Hell dat
 再生方式：
 
 ```sh
-python3 tools/recording/worm_audit.py data/local/recording/Ant-Hell-2 --output docs/protocol/evidence/worm-cycle.json
+python3 tools/recording/audit/worm.py data/local/recording/Ant-Hell-2 --output docs/protocol/evidence/worm-cycle.json
 node tools/client/worm-test.mjs
 ```
 

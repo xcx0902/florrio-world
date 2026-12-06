@@ -198,7 +198,7 @@
     "move": "Moderately Fast.",
     "attack": "Body Damage",
     "summary": "Neutral Beetle variant that nullifies the next few damage instances by 98% and becomes aggressive on sight at Ultra+.",
-    "notes": "Neutral until damaged or provoked (Light Bulb, Uranium, Honey) or, at Ultra and above, until a player or friendly unit enters its aggression radius; a provoked Nazar Beetle chases until its target dies. It mitigates damage instances by -98% using charges: 3 charges from Common to Ultra, each reloading at a 1 second interval, and 15 charges at Super and above. Passive movement is periodic random straight lines; aggressive movement is straight toward its target.",
+    "notes": "Neutral until damaged or provoked (Light Bulb, Uranium, Honey) or, at Ultra and above, until a player or friendly unit enters its aggression radius; a provoked Nazar Beetle chases until its target dies. It mitigates damage instances by -98% using charges: 3 charges from Common to Ultra, each reloading at a 1 second interval, and 15 charges at Super and above. Passive movement is periodic random straight lines; aggressive movement is straight toward its target. Desert contains only two unprovoked Nazar Beetles (Common and Epic); neutral retaliation and Ultra sight aggression follow the current English wiki, not these two idle sightings.",
     "rarityGates": [
       {
         "minRarity": "ultra",
@@ -215,10 +215,11 @@
     ],
     "evidence": [
       "reference/wiki/en/mobs/Beetle_-_Nazar.md",
-      "reference/wiki/en/areas/Pyramid.md"
+      "reference/wiki/en/areas/Pyramid.md",
+      "docs/protocol/evidence/desert-mob-audit.json"
     ],
     "aggro": "neutral",
-    "aggroMinRarity": "ultra",
+    "aggroMinRarity": null,
     "idle": "wander",
     "pursuit": "direct",
     "speedClass": "moderately_fast",
@@ -234,7 +235,9 @@
       "chargesSuper": 15,
       "superMinRarity": "super",
       "mitigationPercent": -98,
-      "chargeReloadSeconds": 1
+      "chargeReloadSeconds": 1,
+      "sightAggroMinRarity": 6,
+      "retainTargetUntilDeath": true
     },
     "segments": null,
     "family": "beetle"

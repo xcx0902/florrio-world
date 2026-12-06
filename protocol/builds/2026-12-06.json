@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 1,
+  "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "snapshotDate": "2026-12-06",
+  "evidence": {
+    "snapshot": "reference/2026-12-06/client.wasm",
+    "protocol": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+    "sparse": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json",
+    "full": "reference/2026-12-06/evidence/client-update/full-audit.json"
+  },
+  "codec": {
+    "multiplier": 80392,
+    "increment": 497,
+    "modulus": 2147483580,
+    "client_tx_initial": 4164654662,
+    "client_rx_initial": 3842203973,
+    "client_permutation_seed": 3197302595,
+    "server_permutation_seed": 3519753284,
+    "client_rounds_modulus": 7,
+    "server_rounds_modulus": 3,
+    "body_key_bytes": 5
+  },
+  "reserved": {
+    "client_reserved": [
+      3,
+      48,
+      64,
+      65,
+      66,
+      67
+    ],
+    "server_reserved": [
+      0,
+      4,
+      64
+    ],
+    "client_reserved_permutation_order": [
+      3,
+      66,
+      64,
+      65,
+      67,
+      48
+    ],
+    "server_reserved_permutation_order": [
+      0,
+      64,
+      4
+    ]
+  },
+  "reliableKeyHex": "4461f2681b3f11f1ded2ad5ac7fcfe0a1157ae6369a3ff9071672f7acc36dafcba4ee414d27e021873b9a807331211b5f8c911022bf2591f41560fa8f0f30ab926f1f3cecf48eaa5eae429bcce549625b7a27bbb43dd830e1dfa8a3fada205a3d2acc83303d1c1c7f0efb8bb096144aab9f51ea256af224776c16bf2d7f9a5c257649038707d3fa0caf6321d684a316e34dd78f66ac2462d1065b7989d3339c09614143c952e5fcd5ca11ad2040fd268a783fbd0cb72c21ad465ef24c46b0f753ad372d3bbc0a129035c35d2225afc9abd97ec57a51fe93aa661f6a14c7c79829fcc1fb7cfdc58aaf0682636ce59dda15c3cf6f3fac2bbe956a138d9b8986654",
+  "reliableKeySha256": "3ad99091cc392b92b3735ee5d9fcb1c8f463a27aae809744c8f83cf97442d5e7",
+  "transport": {
+    "world_snapshot": 1,
+    "server_reliable": 5,
+    "client_reliable": 1,
+    "guest_hello": 48,
+    "resume_hello": 49,
+    "connection_token": 3,
+    "disconnect": 0,
+    "client_world_receipt": 2,
+    "client_reliable_receipt": 4
+  },
+  "tags": {
+    "xor_mask": 1,
+    "end": 1
+  },
+  "profile": {
+    "version": 12,
+    "talents": 1,
+    "gallery": 2,
+    "visited_maps": 6,
+    "tag_xor": 1,
+    "tag_end": 1,
+    "inventory_count": 1190,
+    "progress_bytes": 142,
+    "gallery_species": 85,
+    "talent_bytes": 14,
+    "equipment_slots": 20
+  },
+  "clientCommands": {
+    "renderer_state": 32,
+    "swap_equipment": 0,
+    "craft": 52,
+    "select_loadout": 54,
+    "equip_from_inventory": 33,
+    "assign_secondary": 24,
+    "leave_run": 58,
+    "unequip_to_inventory": 42,
+    "ready": 96,
+    "initialize": 27,
+    "initialize_reply": 4,
+    "buy_talent": 3,
+    "client_environment": 72,
+    "renderer_scale": 94,
+    "select_map": 10,
+    "refund_talent": 95,
+    "settings": 35,
+    "input": 97,
+    "nickname": 65,
+    "exit_status": 88,
+    "fingerprint": 61,
+    "continue_after_death": 98,
+    "chat": 81,
+    "reset_talents": 80,
+    "passkey_challenge": 90,
+    "passkey_create": 25,
+    "passkey_get": 93,
+    "world_loaded": 73
+  },
+  "serverCommands": {
+    "identity": 45,
+    "profile": 48,
+    "notice": 31,
+    "pickup_notice": 64,
+    "settings": 35,
+    "initialize": 4,
+    "craft_result": 26,
+    "warp_start": 13,
+    "warp_end": 62,
+    "lightning_arc": 87,
+    "hit_flash": 69,
+    "combat_number": 66,
+    "passkey_challenge": 18,
+    "passkey_unknown": 68,
+    "passkey_failed": 50
+  },
+  "clientPayloads": {
+    "renderer_state": [
+      "I",
+      "B"
+    ],
+    "swap_equipment": [
+      "B",
+      "descriptor",
+      "B",
+      "descriptor"
+    ],
+    "craft": [
+      "varuint",
+      "varuint",
+      "descriptor"
+    ],
+    "select_loadout": [
+      "B",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor"
+    ],
+    "equip_from_inventory": [
+      "B",
+      "descriptor"
+    ],
+    "assign_secondary": [
+      "B",
+      "descriptor"
+    ],
+    "unequip_to_inventory": [
+      "B",
+      "descriptor"
+    ],
+    "leave_run": [],
+    "continue_after_death": [],
+    "ready": [
+      "B"
+    ],
+    "initialize": [],
+    "initialize_reply": [
+      "blob"
+    ],
+    "buy_talent": [
+      "varuint"
+    ],
+    "refund_talent": [
+      "varuint"
+    ],
+    "reset_talents": [],
+    "client_environment": [
+      "B",
+      "string",
+      "string",
+      "string"
+    ],
+    "renderer_scale": [
+      "f"
+    ],
+    "select_map": [
+      "varuint"
+    ],
+    "settings": [
+      "blob"
+    ],
+    "input": [
+      "varuint",
+      "f",
+      "f",
+      "B",
+      "f"
+    ],
+    "nickname": [
+      "string"
+    ],
+    "exit_status": [
+      "B"
+    ],
+    "fingerprint": [
+      "blob",
+      "B",
+      "varuint",
+      "d"
+    ],
+    "chat": [
+      "string",
+      "varuint",
+      "string"
+    ],
+    "passkey_challenge": [],
+    "passkey_create": [
+      "blob"
+    ],
+    "passkey_get": [
+      "blob"
+    ],
+    "world_loaded": [
+      "string"
+    ]
+  },
+  "serverPayloads": {
+    "identity": [
+      "string"
+    ],
+    "profile": [
+      "blob"
+    ],
+    "notice": [
+      "string",
+      "rgb"
+    ],
+    "pickup_notice": [
+      "descriptor",
+      "varuint"
+    ],
+    "settings": [
+      "blob"
+    ],
+    "warp_start": [],
+    "warp_end": [],
+    "lightning_arc": [
+      "f",
+      "f",
+      "f",
+      "f"
+    ],
+    "hit_flash": [
+      "I",
+      "B"
+    ],
+    "combat_number": [
+      "I",
+      "B",
+      "f"
+    ],
+    "passkey_challenge": [
+      "blob"
+    ],
+    "passkey_unknown": [
+      "blob"
+    ],
+    "passkey_failed": []
+  },
+  "entityFields": {
+    "slot_counter": {
+      "id": 8,
+      "type": "varuint"
+    },
+    "slot_flags": {
+      "id": 13,
+      "type": "B"
+    },
+    "slot_recharge": {
+      "id": 9,
+      "type": "varuint"
+    },
+    "slot_health": {
+      "id": 11,
+      "type": "B"
+    },
+    "slot_index": {
+      "id": 10,
+      "type": "B"
+    },
+    "radius": {
+      "id": 7,
+      "type": "f"
+    },
+    "petal_descriptor": {
+      "id": 19,
+      "type": "descriptor"
+    },
+    "petal_flags": {
+      "id": 18,
+      "type": "B"
+    },
+    "health": {
+      "id": 4,
+      "type": "B"
+    },
+    "shield": {
+      "id": 3,
+      "type": "B"
+    },
+    "health_flags": {
+      "id": 5,
+      "type": "B"
+    },
+    "gaze": {
+      "id": 20,
+      "type": "B"
+    },
+    "flower_flags": {
+      "id": 21,
+      "type": "varuint"
+    },
+    "equipment": {
+      "id": 27,
+      "type": "equipment"
+    },
+    "talents": {
+      "id": 26,
+      "type": "bytes14"
+    },
+    "render_layer": {
+      "id": 1,
+      "type": "B"
+    },
+    "render_flags": {
+      "id": 2,
+      "type": "B"
+    },
+    "position_x": {
+      "id": 17,
+      "type": "f"
+    },
+    "position_y": {
+      "id": 15,
+      "type": "f"
+    },
+    "angle": {
+      "id": 16,
+      "type": "H"
+    },
+    "projectile_flags": {
+      "id": 79,
+      "type": "B"
+    },
+    "projectile_type": {
+      "id": 80,
+      "type": "B"
+    },
+    "mob_state": {
+      "id": 78,
+      "type": "B"
+    },
+    "petal_owner": {
+      "id": 82,
+      "type": "I"
+    },
+    "attached_source": {
+      "id": 81,
+      "type": "I"
+    },
+    "effect_flags": {
+      "id": 98,
+      "type": "H"
+    },
+    "status_labels": {
+      "id": 100,
+      "type": "status_labels"
+    },
+    "mob_descriptor": {
+      "id": 68,
+      "type": "descriptor"
+    },
+    "mob_flags": {
+      "id": 67,
+      "type": "B"
+    },
+    "web_flags": {
+      "id": 33,
+      "type": "B"
+    },
+    "view_zoom": {
+      "id": 72,
+      "type": "f"
+    },
+    "camera_x": {
+      "id": 70,
+      "type": "f"
+    },
+    "view_flags": {
+      "id": 77,
+      "type": "B"
+    },
+    "death_source": {
+      "id": 73,
+      "type": "death_source"
+    },
+    "view_follow": {
+      "id": 71,
+      "type": "I"
+    },
+    "camera_y": {
+      "id": 75,
+      "type": "f"
+    },
+    "map_resource": {
+      "id": 61,
+      "type": "pair"
+    },
+    "name": {
+      "id": 48,
+      "type": "string"
+    },
+    "name_metadata": {
+      "id": 49,
+      "type": "string"
+    },
+    "unix_seconds": {
+      "id": 53,
+      "type": "d"
+    },
+    "monotonic_milliseconds": {
+      "id": 52,
+      "type": "d"
+    },
+    "segment_leader": {
+      "id": 60,
+      "type": "I"
+    },
+    "portal_color": {
+      "id": 97,
+      "type": "rgb"
+    },
+    "loot_descriptor": {
+      "id": 65,
+      "type": "loot_descriptor"
+    },
+    "loot_flags": {
+      "id": 66,
+      "type": "B"
+    },
+    "loot_count": {
+      "id": 64,
+      "type": "varuint"
+    }
+  },
+  "unnamedFieldTypes": {},
+  "entityHeader": {
+    "xor_mask": 87,
+    "full": 64,
+    "arriving": 8,
+    "skip_component_list": 128,
+    "component_bitmask": 4,
+    "extended": 0
+  },
+  "entityComponents": {
+    "radius": 3,
+    "transform": 5
+  },
+  "fullGeometry": {
+    "components": [
+      3,
+      5
+    ],
+    "componentMask": 20,
+    "layout": "dec06-minimal",
+    "acceptedMasks": [
+      20
+    ],
+    "members": [
+      {
+        "name": "radius_flags",
+        "type": "B"
+      },
+      {
+        "name": "radius",
+        "type": "f"
+      },
+      {
+        "name": "parent",
+        "type": "I"
+      },
+      {
+        "name": "y",
+        "type": "f"
+      },
+      {
+        "name": "angle",
+        "type": "H"
+      },
+      {
+        "name": "x",
+        "type": "f"
+      }
+    ]
+  }
+}

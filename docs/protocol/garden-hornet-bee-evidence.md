@@ -2,7 +2,7 @@
 
 本次重新读取两份录制的原始 WebSocket 帧，并查看 Garden-2 的对应 canvas 视频。
 客户端 build 为 `367f7f58cf1d58cdab9c5375804f83d84adb471f`。
-可重跑脚本为 [`hornet_bee_audit.py`](../../tools/recording/hornet_bee_audit.py)，
+可重跑脚本为 [`hornet_bee.py`](../../tools/recording/audit/hornet_bee.py)，
 完整定位与统计为 [`garden-hornet-bee-audit.json`](evidence/garden-hornet-bee-audit.json)。
 该报告记录事件文件 SHA-256，不导出账号消息或任意帧正文。
 
@@ -169,7 +169,7 @@ knockback也未能完全分离。
 ## 再生
 
 ```sh
-python3 tools/recording/hornet_bee_audit.py --output docs/protocol/evidence/garden-hornet-bee-audit.json
+python3 tools/recording/audit/hornet_bee.py --output docs/protocol/evidence/garden-hornet-bee-audit.json
 ```
 
 该命令重新解码原事件并输出几何、存活速度、开火间隔、reload、前摇、瞄准模型误差、

@@ -9,7 +9,7 @@
 - 花瓣数值：`reference/2026-12-04/exports/petals.jsonl`；文件行号等于 petal id。导出按 rarity 差分压缩：缺省 tooltip/numCopies/reloadTime 需要继承上一 rarity 的完整值，不能当作零。
 - 英文 wiki：`reference/wiki/en/petals/` 和 `reference/wiki/en/talents/Talents_-_Second_Chance.md`，本地快照于 2026-12-01 抓取。
 - 可复核数字、物理实体半径和 Bubble 冲量：`evidence/sewers-petal-counters.json`、`evidence/sewers-petal-radii.json`、`evidence/sewers-bubble-impulse.json`。
-- 复现程序：`tools/recording/sewers_petal_audit.py`。它只解读已确认布局和指定句柄，不声称是完整世界重放器。
+- 复现程序：`tools/recording/audit/sewers_petal.py`。它只解读已确认布局和指定句柄，不声称是完整世界重放器。
 
 ## 覆盖范围与装备证据
 
@@ -65,7 +65,7 @@
 | Talisman (68), Ultra | HP7290、damage7290；flowerEvasion0.2099999785；reload2.5 | 每件独立失败概率相乘；破碎装填时花朵闪避仍在。只对可闪避物理命中，Poison/Lightning/Sponge不走闪避。petal id68与talent id68属不同空间，不能把Second Chance图标误认作Talisman。 |
 | Battery (69), Mythic | lightning2916、bounces7、charges3；reload2.5；无 HP/damage | 花朵承受 mob/flower 的 body contact 时发一条连锁并消耗一充能，槽健康3/3→2/3→1/3，耗尽后整体回充；无有效目标不耗充能。首击按花朵中心到目标边缘600、后续边缘间距300校准，第一段视觉从花朵中心发出。Sponge吸收初始物理命中仍会触发；投射物、Poison、Lightning、Sponge还款不触发。 |
 | Disc (72), Mythic | collisionResistance0.432130754 | 仅减少 mob/flower body contact，实际保留56.7869246%；不减少投射物、花瓣或非碰撞伤害；不可叠加。 |
-| Nazar (92), Legendary | reload14.406；3次、每次保留2%依据当前 wiki | 每个实际 damage instance 消耗一充能，三次后整件进入装填；Poison/Sponge每tick也耗充能。属性重算不能自动回满。原版导出本 rarity 没有独立charges属性，用 wiki 的3次规则。 |
+| Nazar (92), Legendary | reload14.406；当前导出charges3；每次保留2%依据当前wiki | 每个实际 damage instance 消耗一充能，三次后整件进入装填；Poison/Sponge每tick也耗充能。属性重算不能自动回满。Desert复核确认原版导出本rarity明确包含charges3，与wiki三次规则一致。 |
 | Cog (98), Ultra | HP9477、damage13851；reload2.5 | 将全套轨道改为离散1 rad步进；不能让每颗 Cog 独立推进整套轨道多次。步进间隔由累计轨道角速度驱动，暂停细节仍需独立隔离。 |
 | Totem (105), Mythic | heal243 HP/s/stack；duration10；reload2.5；无 HP/damage | 获得最后一击时每颗活 Totem 叠一层；每层独立持续10秒，无上限；无击杀时不回血；摧毁清空所有层。详见下节。 |
 | Triangle (106), Ultra | HP7290；damage=3645+2916×(同 rarity Triangle数−1)；reload2 | 九件时每件基础26973，再乘自身剩余HP比例/talent，减目标armor。混rarity不能互相增加计数；Faster槽不算Triangle。 |
@@ -179,10 +179,10 @@ Second Chance 是独立于普通shield的临时免伤状态。原版`exports/tal
 复现数字和半径证据：
 
 ```sh
-python3 tools/recording/sewers_petal_audit.py \
+python3 tools/recording/audit/sewers_petal.py \
   --output docs/protocol/evidence/sewers-petal-counters.json \
   --radii-output docs/protocol/evidence/sewers-petal-radii.json
-python3 tools/recording/sewers_bubble_audit.py \
+python3 tools/recording/audit/sewers_bubble.py \
   --output docs/protocol/evidence/sewers-bubble-impulse.json
 ```
 

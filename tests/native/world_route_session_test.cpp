@@ -180,6 +180,87 @@ void automatic_portal_projection(florr::store::Guests& guests, app::WorldRouter&
   client.send(request(2, client_command::leave_run));
 }
 
+void scorpion_projectile_projection(florr::store::Guests& guests,
+                                    const std::shared_ptr<world::WorldCatalog>& catalog,
+                                    const std::filesystem::path& root) {
+  world::WorldInstance instance(
+      core::WorldInstanceId(999),
+      world::GardenMap::load(root / "data/maps/world/garden.compiled.json"), 1, catalog);
+  app::Sessions sessions(guests, &instance, "scorpion-projection-test");
+  Client client(sessions);
+  client.hello(guests.identify("").token);
+  client.send(request(1, client_command::ready, {1}));
+  instance.enqueue_fixture("empty");
+  instance.step(0.05);
+  client.tick();
+  client.receipt(static_cast<std::uint32_t>(client.state().at("tick").as_integer()));
+  const auto* player = instance.players().find_account(client.session.account());
+  instance.profile(player->body)->status.invulnerable_until = instance.elapsed() + 60;
+  const auto position = instance.bodies().find(player->body)->position;
+  const auto mob = instance.spawn_mob_from_catalog(
+      world::Mob::scorpion, world::Rarity::common, position + core::Vec2{500, 0});
+  instance.step(0.05);
+  core::EntityId tail;
+  for (const auto& entity : instance.visible_entities()) {
+    if (entity.projectile_source == mob && entity.native_projectile_type == 3)
+      tail = entity.id;
+  }
+  check(tail.valid() && instance.profile(tail)->projectile_attached,
+        "Scorpion projection fixture has no mounted tail");
+  client.tick();
+
+  // Read the actual native projectile component sequence from the live session,
+  // including the source link. A type3 reject previously broke Desert baselines.
+  constexpr auto first_link = std::min(entity_field::petal_owner, entity_field::attached_source);
+  constexpr auto second_link = std::max(entity_field::petal_owner, entity_field::attached_source);
+  const auto prefix = wire::Writer{}.u8(entity_header::xor_mask).varuint(tags::end)
+      .varuint(entity_field::projectile_flags ^ tags::xor_mask).u8(0)
+      .varuint((entity_field::projectile_type - entity_field::projectile_flags) ^ tags::xor_mask)
+      .u8(3)
+      .varuint((first_link - entity_field::projectile_type) ^ tags::xor_mask).bytes;
+  std::uint32_t tail_handle{}, source_handle{};
+  for (const auto& frame : client.decoded) {
+    if (frame.empty() || frame.front() != transport::world_snapshot) continue;
+    const auto found = std::search(frame.begin(), frame.end(), prefix.begin(), prefix.end());
+    if (found == frame.end() || found - frame.begin() < 4 || frame.end() - found < 18) continue;
+    wire::Reader identity(std::span(frame).subspan(static_cast<std::size_t>(found - frame.begin() - 4)));
+    tail_handle = identity.u32();
+    wire::Reader appearance(std::span(frame).subspan(
+        static_cast<std::size_t>(found - frame.begin()) + prefix.size()));
+    source_handle = appearance.u32();
+    check(appearance.varuint() ==
+              ((second_link - first_link) ^ tags::xor_mask) &&
+              appearance.u32() == source_handle && appearance.varuint() == tags::end,
+          "Scorpion native type3 lost its attached source");
+    break;
+  }
+  check(tail_handle && source_handle &&
+            client.contains_record(wire::mob_appearance_delta(source_handle, 22, 0)),
+        "A real Scorpion did not project its native type3 tail beside its source mob");
+  client.receipt(static_cast<std::uint32_t>(client.state().at("tick").as_integer()));
+  bool released{};
+  for (unsigned i = 0; i < 60; ++i) {
+    // Observe the first release before a later projectile collision can retire
+    // the handle. Keep the real target in range while the initial timer runs.
+    instance.bodies().find(mob)->position = position + core::Vec2{500, 0};
+    instance.bodies().find(player->body)->position = position;
+    instance.step(0.05);
+    const auto* projectile = instance.profile(tail);
+    check(projectile != nullptr, "Scorpion tail died before its release was observed");
+    if (projectile->projectile_attached) continue;
+    released = true;
+    client.tick();
+    // Native shots re-publish their projectile components, clearing attached_source;
+    // standalone entity_attachment_delta is reserved for carried mob entities.
+    check(client.contains_record(
+              wire::mob_projectile_appearance_delta(tail_handle, 3, source_handle, false)),
+          "Scorpion release did not detach the same native tail handle");
+    break;
+  }
+  check(released, "Scorpion did not release its tail at the live target within three seconds");
+  check(instance.profile(mob) != nullptr, "Scorpion projection fixture lost its source");
+}
+
 int main() {
   const auto database =
       std::filesystem::temp_directory_path() /
@@ -266,6 +347,16 @@ int main() {
       client.receipt(static_cast<std::uint32_t>(client.state().at("tick").as_integer()));
       check(router.operations().at({account, "route-test-1"}).phase == app::TransferPhase::active,
             "Departure animation receipt completed the destination operation");
+      // The publisher can emit more than its 32-frame replay credit during
+      // the source animation. Its receipts must retire source records while
+      // the destination baseline still gates input and transfer completion.
+      for (unsigned i = 0; i < 64; ++i) {
+        client.tick();
+        client.receipt(static_cast<std::uint32_t>(client.state().at("tick").as_integer()));
+      }
+      check(client.state().at("pendingProjections").as_integer() == 0 &&
+                router.operations().at({account, "route-test-1"}).phase == app::TransferPhase::active,
+            "Departure receipts did not retire consumed projections independently of authority");
       client.send(request(3, client_command::input,
                           wire::Writer{}.u8(4).f32(0).f32(100).u8(0).f32(1).bytes));
       router.step(0.05);
@@ -430,6 +521,7 @@ int main() {
       check(profile_update.varuint() > 0 && profile_update.varuint() == server_command::profile,
             "Native home did not receive the reached maps before showing the selector");
       automatic_portal_projection(guests, router, garden, sessions);
+      scorpion_projectile_projection(guests, catalog, root);
     }
     {
       florr::store::Guests guests(database);

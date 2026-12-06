@@ -4,7 +4,7 @@
 原始 `events.ndjson` SHA-256 为
 `3b680d430464b9b41d371cb71ae6bc73aa23a76168bc26456d81cac05b2a8b8c`。
 
-可重跑[审计脚本](../../tools/recording/garden3_hornet_audit.py)；全部定位、样本和分布保存在
+可重跑[审计脚本](../../tools/recording/audit/garden3_hornet.py)；全部定位、样本和分布保存在
 [证据 JSON](evidence/garden3-hornet-audit.json)。这些结果修正了之前因只使用一条 socket、
 每隔五 tick 取样而保留的部分本地拟合值。
 
@@ -182,5 +182,5 @@ Epic+后坐幅度的400–480选择规则、独立裸装警戒距离、精确悬
 维持先前明确标为本地拟合的参数时，应保留这个边界。
 
 ```sh
-python3 tools/recording/garden3_hornet_audit.py --output docs/protocol/evidence/garden3-hornet-audit.json
+python3 tools/recording/audit/garden3_hornet.py --output docs/protocol/evidence/garden3-hornet-audit.json
 ```

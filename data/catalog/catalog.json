@@ -1,23 +1,23 @@
 {
   "schema": "world.content-catalog/1",
-  "version": "2026-12-04-w4.1",
-  "clientBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "version": "2026-12-06-w4.1",
+  "clientBuild": "8446a53529c8f53465a40f7f69c48cf565c97db0",
   "sources": {
     "petals": {
-      "path": "reference/2026-12-04/exports/petals.jsonl",
+      "path": "reference/2026-12-06/exports/petals.jsonl",
       "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba",
       "records": 118,
       "function": "_Util_GetPetals"
     },
     "mobs": {
-      "path": "reference/2026-12-04/exports/mobs.jsonl",
+      "path": "reference/2026-12-06/exports/mobs.jsonl",
       "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3",
       "records": 73,
       "function": "_Util_GetMobs"
     },
     "names": {
-      "path": "reference/2026-12-04/analysis/catalog-candidates.json",
-      "sha256": "a85dd4f1fd3e5ebb83d5b9efccf919e606a60c336b433f4718f98046d6572305"
+      "path": "reference/2026-12-06/analysis/catalog-candidates.json",
+      "sha256": "917765f0478e0d486615df4acd7f8f5e056e35716ce7d73b7e7e6a47df3ef12e"
     }
   },
   "coverage": {
@@ -129,7 +129,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 1,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -410,7 +410,7 @@
         "radius": 7.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 2,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -696,7 +696,7 @@
         "radius": 14.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 3,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -976,7 +976,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 4,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -1069,7 +1069,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 5,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -1406,7 +1406,7 @@
         "radius": 7.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 6,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -1671,7 +1671,7 @@
         "radius": 6.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 7,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -2061,7 +2061,7 @@
         "radius": 15.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 8,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -2341,7 +2341,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 9,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -2626,7 +2626,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 10,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -3019,7 +3019,7 @@
         "radius": 15.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 11,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -3345,7 +3345,7 @@
         "radius": 7.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 12,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -3670,7 +3670,7 @@
         "radius": 12.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 13,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -3814,7 +3814,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 14,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -4102,7 +4102,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 15,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -4442,7 +4442,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 16,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -4884,7 +4884,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 17,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -5067,7 +5067,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 18,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -5349,7 +5349,7 @@
         "radius": 12.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 19,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -5631,7 +5631,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 20,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -6023,7 +6023,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 21,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -6352,7 +6352,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 22,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -6689,7 +6689,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 23,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -7165,7 +7165,7 @@
         "radius": 5.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 24,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -7445,7 +7445,7 @@
         "radius": 17.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 25,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -7725,7 +7725,7 @@
         "radius": 5.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 26,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -8007,7 +8007,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 27,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -8451,7 +8451,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 28,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -8787,7 +8787,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 29,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -9115,7 +9115,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 30,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -9426,7 +9426,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 31,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -9762,7 +9762,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 32,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -10046,7 +10046,7 @@
         "radius": 20.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 33,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -10355,7 +10355,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 34,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -10680,7 +10680,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 35,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -11005,7 +11005,7 @@
         "radius": 12.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 36,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -11332,7 +11332,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 37,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -11513,7 +11513,7 @@
         "radius": 7.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 38,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -11853,7 +11853,7 @@
         "radius": 12.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 39,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -12119,7 +12119,7 @@
         "radius": 12.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 40,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -12348,7 +12348,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 41,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -12718,7 +12718,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 42,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -13045,7 +13045,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 43,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -13193,7 +13193,7 @@
         "radius": 7.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 44,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -13478,7 +13478,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 45,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -13898,7 +13898,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 46,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -14229,7 +14229,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 47,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -14602,7 +14602,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 48,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -14783,7 +14783,7 @@
         "radius": 13.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 49,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -14966,7 +14966,7 @@
         "radius": 12.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 50,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -15250,7 +15250,7 @@
         "radius": 14.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 51,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -15694,7 +15694,7 @@
         "radius": 13.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 52,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -16022,7 +16022,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 53,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -16209,7 +16209,7 @@
         "radius": 12.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 54,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -16390,7 +16390,7 @@
         "radius": 5.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 55,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -16726,7 +16726,7 @@
         "radius": 14.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 56,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -16944,7 +16944,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 57,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -17226,7 +17226,7 @@
         "radius": 14.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 58,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -17551,7 +17551,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 59,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -17831,7 +17831,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 60,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -18167,7 +18167,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 61,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -18447,7 +18447,7 @@
         "radius": 12.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 62,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -18772,7 +18772,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 63,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -19077,7 +19077,7 @@
         "radius": 9.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 64,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -19456,7 +19456,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 65,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -19728,7 +19728,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 66,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -19963,7 +19963,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 67,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -20243,7 +20243,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 68,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -20568,7 +20568,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 69,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -20839,7 +20839,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 70,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -21101,7 +21101,7 @@
         "radius": 14.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 71,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -21433,7 +21433,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 72,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -21614,7 +21614,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 73,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -21734,7 +21734,7 @@
         "radius": 13.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 74,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -22013,7 +22013,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 75,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -22337,7 +22337,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 76,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -22745,7 +22745,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 77,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -23028,7 +23028,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 78,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -23160,7 +23160,7 @@
         "radius": 13.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 79,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -23422,7 +23422,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 80,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -23540,7 +23540,7 @@
         "radius": 9.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 81,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -23886,7 +23886,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 82,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -24171,7 +24171,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 83,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -24353,7 +24353,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 84,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -24652,7 +24652,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 85,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -25025,7 +25025,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 86,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -25351,7 +25351,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 87,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -25582,7 +25582,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 88,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -25885,7 +25885,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 89,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -26350,7 +26350,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 90,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -26630,7 +26630,7 @@
         "radius": 12.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 91,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -26781,7 +26781,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 92,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -26915,7 +26915,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 93,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -27000,7 +27000,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 94,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -27309,7 +27309,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 95,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -27594,7 +27594,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 96,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -27868,7 +27868,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 97,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -28196,7 +28196,7 @@
         "radius": 13.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 98,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -28476,7 +28476,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 99,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -28752,7 +28752,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 100,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -29077,7 +29077,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 101,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -29402,7 +29402,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 102,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -29736,7 +29736,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 103,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -30009,7 +30009,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 104,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -30114,7 +30114,7 @@
         "radius": 13.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 105,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -30360,7 +30360,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 106,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -30775,7 +30775,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 107,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -31212,7 +31212,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 108,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -31548,7 +31548,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 109,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -31830,7 +31830,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 110,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -32164,7 +32164,7 @@
         "radius": 7.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 111,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -32446,7 +32446,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 112,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -32861,7 +32861,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 113,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -33186,7 +33186,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 114,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -33559,7 +33559,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 115,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -33638,7 +33638,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 116,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -33951,7 +33951,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 117,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -34249,7 +34249,7 @@
         "radius": 16.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/petals.jsonl",
+        "source": "reference/2026-12-06/exports/petals.jsonl",
         "line": 118,
         "sha256": "c00ebef87e78dcfec2b5125ac72930915e905c768fe5abde1f8abc53d43139ba"
       },
@@ -34337,7 +34337,7 @@
         "radiusMax": 50.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 1,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -34754,10 +34754,12 @@
       "role": "mob",
       "ai": "stationary",
       "simulation": {
-        "radius": 30.0
+        "radius": 50.0,
+        "radiusMin": 40.0,
+        "radiusMax": 60.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 2,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -35169,7 +35171,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 3,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -35524,7 +35526,7 @@
         "radius": 25.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 4,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -35881,7 +35883,7 @@
         "radius": 17.5
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 5,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -36240,7 +36242,7 @@
         "radius": 20.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 6,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -36593,7 +36595,7 @@
         "radius": 20.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 7,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -36948,7 +36950,7 @@
         "radius": 40.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 8,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -37301,7 +37303,7 @@
         "radius": 40.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 9,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -37656,7 +37658,7 @@
         "radius": 40.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 10,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -38011,7 +38013,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 11,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -38460,7 +38462,7 @@
         "radius": 35.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 12,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -38815,9 +38817,9 @@
         "radius": 35.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/analysis/catalog-candidates.json",
+        "source": "reference/2026-12-06/analysis/catalog-candidates.json",
         "line": 188,
-        "wasmFileOffset": 5819462
+        "wasmFileOffset": 5865577
       },
       "drops": [],
       "rarities": [
@@ -38874,7 +38876,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 13,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -39229,9 +39231,9 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/analysis/catalog-candidates.json",
+        "source": "reference/2026-12-06/analysis/catalog-candidates.json",
         "line": 194,
-        "wasmFileOffset": 5819655
+        "wasmFileOffset": 5865770
       },
       "drops": [],
       "rarities": [
@@ -39285,10 +39287,10 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 35.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 14,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -39640,12 +39642,12 @@
       "parentId": 16,
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 35.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/analysis/catalog-candidates.json",
+        "source": "reference/2026-12-06/analysis/catalog-candidates.json",
         "line": 200,
-        "wasmFileOffset": 5819844
+        "wasmFileOffset": 5865959
       },
       "drops": [],
       "rarities": [
@@ -39702,7 +39704,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 15,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -40039,7 +40041,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 16,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -40392,7 +40394,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 17,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -40749,7 +40751,7 @@
         "radius": 17.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 18,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -41213,10 +41215,10 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 40.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 19,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -41278,7 +41280,10 @@
               "missile_poison": [
                 40,
                 15
-              ]
+              ],
+              "missile_poison_total": 40,
+              "missile_poison_per_second": 15,
+              "missile_poison_duration_seconds": 2.6666666666666665
             },
             "body": {
               "health": 100,
@@ -41333,7 +41338,10 @@
               "missile_poison": [
                 120,
                 45
-              ]
+              ],
+              "missile_poison_total": 120,
+              "missile_poison_per_second": 45,
+              "missile_poison_duration_seconds": 2.6666666666666665
             },
             "body": {
               "health": 375,
@@ -41388,7 +41396,10 @@
               "missile_poison": [
                 360,
                 135
-              ]
+              ],
+              "missile_poison_total": 360,
+              "missile_poison_per_second": 135,
+              "missile_poison_duration_seconds": 2.6666666666666665
             },
             "body": {
               "health": 1350,
@@ -41443,7 +41454,10 @@
               "missile_poison": [
                 1080,
                 405
-              ]
+              ],
+              "missile_poison_total": 1080,
+              "missile_poison_per_second": 405,
+              "missile_poison_duration_seconds": 2.6666666666666665
             },
             "body": {
               "health": 5400,
@@ -41498,7 +41512,10 @@
               "missile_poison": [
                 3240,
                 1215
-              ]
+              ],
+              "missile_poison_total": 3240,
+              "missile_poison_per_second": 1215,
+              "missile_poison_duration_seconds": 2.6666666666666665
             },
             "body": {
               "health": 32400,
@@ -41553,7 +41570,10 @@
               "missile_poison": [
                 9720,
                 3645
-              ]
+              ],
+              "missile_poison_total": 9720,
+              "missile_poison_per_second": 3645,
+              "missile_poison_duration_seconds": 2.6666666666666665
             },
             "body": {
               "health": 315900,
@@ -41608,7 +41628,10 @@
               "missile_poison": [
                 29160,
                 10935
-              ]
+              ],
+              "missile_poison_total": 29160,
+              "missile_poison_per_second": 10935,
+              "missile_poison_duration_seconds": 2.6666666666666665
             },
             "body": {
               "health": 14580000,
@@ -41663,7 +41686,10 @@
               "missile_poison": [
                 87480,
                 32805
-              ]
+              ],
+              "missile_poison_total": 87480,
+              "missile_poison_per_second": 32805,
+              "missile_poison_duration_seconds": 2.6666666666666665
             },
             "body": {
               "health": 437400000,
@@ -41716,7 +41742,10 @@
               "missile_poison": [
                 262440,
                 98415
-              ]
+              ],
+              "missile_poison_total": 262440,
+              "missile_poison_per_second": 98415,
+              "missile_poison_duration_seconds": 2.6666666666666665
             },
             "body": {
               "health": 2624399872,
@@ -41739,10 +41768,10 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 20.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 20,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -42094,10 +42123,10 @@
       "role": "mob",
       "ai": "stationary",
       "simulation": {
-        "radius": 30.0
+        "radius": 20.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 21,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -42208,10 +42237,12 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 62.5,
+        "radiusMin": 50.0,
+        "radiusMax": 75.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 22,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -42570,7 +42601,7 @@
         "radiusMax": 75.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 23,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -42925,7 +42956,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 24,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -43372,7 +43403,7 @@
         "radius": 40.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 25,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -43819,7 +43850,7 @@
         "radius": 32.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 26,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -44176,7 +44207,7 @@
         "radius": 35.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 27,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -44529,7 +44560,7 @@
         "radius": 50.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 28,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -44991,7 +45022,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 29,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -45346,7 +45377,7 @@
         "radiusMax": 75.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 30,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -45699,7 +45730,7 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 31,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -46101,9 +46132,9 @@
         "radius": 10.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/analysis/catalog-candidates.json",
+        "source": "reference/2026-12-06/analysis/catalog-candidates.json",
         "line": 255,
-        "wasmFileOffset": 5821299
+        "wasmFileOffset": 5867414
       },
       "drops": [],
       "rarities": [
@@ -46160,7 +46191,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 32,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -46644,7 +46675,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 33,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -47003,7 +47034,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 34,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -47356,7 +47387,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 35,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -47709,7 +47740,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 36,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -48058,7 +48089,7 @@
         "radius": 18.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 37,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -48407,7 +48438,7 @@
         "radius": 14.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 38,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -48811,7 +48842,7 @@
         "radius": 50.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 39,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -49166,7 +49197,7 @@
         "radius": 40.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 40,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -49701,7 +49732,7 @@
         "radius": 17.5
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 41,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -50090,7 +50121,7 @@
         "radius": 20.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 42,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -50479,7 +50510,7 @@
         "radius": 20.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 43,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -50868,7 +50899,7 @@
         "radius": 90.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 44,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -51263,7 +51294,7 @@
         "radius": 40.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 45,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -51386,7 +51417,7 @@
         "radius": 18.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 46,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -51741,7 +51772,7 @@
         "radiusMax": 80.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 47,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -52161,7 +52192,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 48,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -52514,7 +52545,7 @@
         "radius": 15.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 49,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -52869,7 +52900,7 @@
         "radius": 25.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 50,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -53357,7 +53388,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 51,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -53714,7 +53745,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 52,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -54163,7 +54194,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 53,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -54628,7 +54659,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 54,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -54981,9 +55012,9 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/analysis/catalog-candidates.json",
+        "source": "reference/2026-12-06/analysis/catalog-candidates.json",
         "line": 334,
-        "wasmFileOffset": 5824056
+        "wasmFileOffset": 5870171
       },
       "drops": [],
       "rarities": [
@@ -55040,7 +55071,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 55,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -55490,9 +55521,9 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/analysis/catalog-candidates.json",
+        "source": "reference/2026-12-06/analysis/catalog-candidates.json",
         "line": 342,
-        "wasmFileOffset": 5824437
+        "wasmFileOffset": 5870552
       },
       "drops": [],
       "rarities": [
@@ -55549,7 +55580,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 56,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -55917,9 +55948,9 @@
         "radius": 70.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/analysis/catalog-candidates.json",
+        "source": "reference/2026-12-06/analysis/catalog-candidates.json",
         "line": 349,
-        "wasmFileOffset": 5824646
+        "wasmFileOffset": 5870761
       },
       "drops": [],
       "rarities": [
@@ -55976,7 +56007,7 @@
         "radius": 25.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 57,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -56461,9 +56492,9 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/analysis/catalog-candidates.json",
+        "source": "reference/2026-12-06/analysis/catalog-candidates.json",
         "line": 355,
-        "wasmFileOffset": 5824803
+        "wasmFileOffset": 5870918
       },
       "drops": [],
       "rarities": [
@@ -56517,10 +56548,10 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 40.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 58,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -56969,7 +57000,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 59,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -57342,9 +57373,9 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/analysis/catalog-candidates.json",
+        "source": "reference/2026-12-06/analysis/catalog-candidates.json",
         "line": 364,
-        "wasmFileOffset": 5825069
+        "wasmFileOffset": 5871184
       },
       "drops": [],
       "rarities": [
@@ -57401,7 +57432,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 60,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -57764,7 +57795,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 61,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -58215,7 +58246,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 62,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -58558,7 +58589,7 @@
         "radius": 50.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 63,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -58911,7 +58942,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 64,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -59319,7 +59350,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 65,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -59651,7 +59682,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 66,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -60049,7 +60080,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 67,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -60485,7 +60516,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 68,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -60921,7 +60952,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 69,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -61280,7 +61311,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 70,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -61635,7 +61666,7 @@
         "radius": 40.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 71,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -61990,7 +62021,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 72,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -62343,7 +62374,7 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/exports/mobs.jsonl",
+        "source": "reference/2026-12-06/exports/mobs.jsonl",
         "line": 73,
         "sha256": "cceddbf5d1a78f208737fa0018cdddc52f46be98a704565001ab07fca3080df3"
       },
@@ -62681,9 +62712,9 @@
         "radius": 30.0
       },
       "evidence": {
-        "source": "reference/2026-12-04/analysis/catalog-candidates.json",
+        "source": "reference/2026-12-06/analysis/catalog-candidates.json",
         "line": 409,
-        "wasmFileOffset": 5826573
+        "wasmFileOffset": 5872688
       },
       "drops": [],
       "rarities": [

@@ -1,83 +1,30 @@
-"""Frozen, independently selectable recording formats; never read live server keys.
+"""Immutable recording build views over the shared protocol specifications.
 
-The legacy specification comes from the pre-update server and Wasm goldens. The
-2026-12-04 specification comes from the archived original Wasm extraction and
-the new goldens. Only verified sparse fields and full schemas are listed here.
+No codec/key/opcode/layout numbers belong here. The application, native wire
+binding and recording readers all select facts from protocol/builds/*.json.
+Low-level readers still require an explicit registered build.
 """
-
 from dataclasses import dataclass
+import hashlib
+import json
+from pathlib import Path
 from types import MappingProxyType
 
-LEGACY_BUILD = 'b7216fcfdce20df7d438dec9bec4a7284e66f6f3'
-CURRENT_BUILD = '367f7f58cf1d58cdab9c5375804f83d84adb471f'
+ROOT = Path(__file__).resolve().parents[2]
 
-GUEST_HELLO = 48
-WORLD_SNAPSHOT = 1
-CLIENT_RELIABLE = 1
-SERVER_RELIABLE = 5
-TAG_XOR_MASK = 1
 
-LEGACY_FIELD_TYPES = MappingProxyType({
-    1: 'varuint', 5: 'B', 14: 'B', 15: 'f', 19: 'varuint', 22: 'I',
-    23: 'f', 24: 'f', 25: 'H', 26: 'descriptor', 27: 'B',
-    28: 'B', 29: 'B', 30: 'B', 31: 'B', 32: 'B', 37: 'string', 38: 'string',
-    52: 'descriptor', 53: 'B', 73: 'rgb', 81: 'pair', 82: 'B', 83: 'I',
-    84: 'I', 85: 'I', 86: 'B', 89: 'B', 90: 'f', 91: 'I', 94: 'f', 95: 'f', 96: 'H',
-})
-
-# Names describe sparse field IDs, never full-component mask bit positions.
-CURRENT_ENTITY_FIELDS = MappingProxyType({
-    'slot_counter': (1, 'varuint'),
-    'slot_flags': (2, 'B'),
-    'slot_recharge': (3, 'varuint'),
-    'slot_health': (4, 'B'),
-    'slot_index': (5, 'B'),
-    'radius': (8, 'f'),
-    'petal_descriptor': (9, 'descriptor'),
-    'petal_flags': (10, 'B'),
-    'health': (11, 'B'),
-    'shield': (12, 'B'),
-    'health_flags': (13, 'B'),
-    'gaze': (14, 'B'),
-    'flower_flags': (15, 'varuint'),
-    'equipment': (22, 'equipment'),
-    'talents': (25, 'bytes14'),
-    'render_layer': (27, 'B'),
-    'render_flags': (28, 'B'),
-    'position_x': (29, 'f'),
-    'position_y': (31, 'f'),
-    'angle': (32, 'H'),
-    'projectile_flags': (33, 'B'),
-    'projectile_type': (34, 'B'),
-    'mob_state': (35, 'B'),
-    'petal_owner': (43, 'I'),
-    'attached_source': (44, 'I'),
-    'effect_flags': (50, 'H'),
-    'mob_descriptor': (57, 'descriptor'),
-    'mob_flags': (58, 'B'),
-    'web_flags': (59, 'B'),
-    'view_zoom': (61, 'f'),
-    'camera_x': (62, 'f'),
-    'view_flags': (63, 'B'),
-    'death_source': (65, 'death_source'),
-    'view_follow': (67, 'I'),
-    'camera_y': (68, 'f'),
-    'map_resource': (70, 'pair'),
-    'name': (80, 'string'),
-    'name_metadata': (81, 'string'),
-    'unix_seconds': (83, 'd'),
-    'monotonic_milliseconds': (85, 'd'),
-    'portal_color': (99, 'rgb'),
-    'loot_descriptor': (100, 'loot_descriptor'),
-    'loot_flags': (101, 'B'),
-    'loot_count': (102, 'varuint'),
-})
-CURRENT_FIELD_TYPES = MappingProxyType(dict(CURRENT_ENTITY_FIELDS.values()))
+def _freeze(value):
+    if isinstance(value, dict):
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return tuple(_freeze(item) for item in value)
+    return value
 
 
 @dataclass(frozen=True)
 class BuildSpec:
     build_hash: str
+    snapshot_date: str
     multiplier: int
     increment: int
     modulus: int
@@ -93,59 +40,103 @@ class BuildSpec:
     arriving_flag: int
     skip_components_flag: int
     component_bitmask_flag: int
+    extended_header_flag: int
     full_components: tuple
     full_geometry_mask: int
+    full_layout: str
+    full_masks: frozenset
+    full_geometry: tuple
+    transport: object
+    tags: object
+    profile: object
     field_types: object
+    entity_fields: object
+    client_commands: object
+    server_commands: object
+    client_payloads: object
+    server_payloads: object
+
+    def command_names(self, direction):
+        if direction == 'client-to-server':
+            return {number: name for name, number in self.client_commands.items()}
+        if direction == 'server-to-client':
+            return {number: name for name, number in self.server_commands.items()}
+        raise ValueError(f'unknown direction {direction!r}')
 
 
-LEGACY = BuildSpec(
-    build_hash=LEGACY_BUILD,
-    multiplier=100129, increment=854, modulus=2147483529,
-    initial_states=(4281823865, 3959373176),
-    permutation_seeds=(3314471798, 3636922487),
-    permutation_reserved=((3, 66, 64, 65, 67, 48), (0, 4, 64)),
-    reserved_opcodes=((3, 48, 64, 65, 66, 67), (0, 4, 64)),
-    round_moduli=(18, 3), body_key_bytes=4,
-    reliable_key=bytes.fromhex(
-        'c80355dee3e1bbcd4daf3d95417dd619d61867f7c89d9b1710a280afa5856825d021'
-        '7e55c74911d4c2a6e59b46340133b716d3dac987aefb01d6f714bc75580a57a21455'
-        '756c4e5fdfbaaf078ed151bbacb5cb8d7b4f6066d11e11fe78cb0618c42078432e7c'
-        '7d2f79300842deab4af5f90bfcff0f6135ad8247c4f385f719de2c2134d9c983066a'
-        '2e5ddc3022a53c44034def93f4d20d1b1c1ce820d1b62664ba934c2cba25232fba4'
-        '2dcb3bac2c227d75e19393fd511b73b32427887f1585abcd67d427230abfcef4814dc'
-        '60641cfc21ab5914dc5b6bc8b96136356a9e31f38182c0d7a603b330fcfc86204f907'
-        '6c35cbf88b2d6fd4f9b304ad86035b1f739'),
-    header_xor=24, full_flag=1, arriving_flag=32, skip_components_flag=2,
-    component_bitmask_flag=64, full_components=(2, 4), full_geometry_mask=0x000a,
-    field_types=LEGACY_FIELD_TYPES,
-)
 
-CURRENT = BuildSpec(
-    build_hash=CURRENT_BUILD,
-    multiplier=128380, increment=1365, modulus=2147483456,
-    initial_states=(3075803586, 2753352897),
-    permutation_seeds=(2108451519, 2430902208),
-    permutation_reserved=((3, 66, 64, 65, 67, 48), (0, 64, 4)),
-    reserved_opcodes=((3, 48, 64, 65, 66, 67), (0, 4, 64)),
-    round_moduli=(11, 1), body_key_bytes=5,
-    reliable_key=bytes.fromhex(
-        '30fc7d6bc40d1bafa83f52ca3f5b2d9d98447d1f9dbdf9ea9e2e640b6e786054'
-        'd77c07fb1fc1762e44110c7ed05d5df48f53094e6719aa8ed02fa141e2cf237'
-        'b74b4314dfcc990ef303fd54cd45c6afe3876b9baed46352085e2850528977fac'
-        '97fd41eb2db00119e36fd1c4a3f3143805fcacaa11d339a0d4d9c5bea3d39f7'
-        '1e9b0cbb543dba4d6387bbe15c00e17ec2bc6885a58fda5bb86d778fefcba96'
-        'b6ef5b7807b918143b2bc641aff94d44545df4be18dcf21aff318e19879b257f4'
-        'e9ced1baeb5079d1349640a696dc989103e73810360e5f027d6b372d4a24b2faf'
-        '8f17be2177eca77b2d000c8a42f2aac873011ef1463da067cd6a089dc391a749'),
-    header_xor=68, full_flag=1, arriving_flag=2, skip_components_flag=8,
-    component_bitmask_flag=64, full_components=(2, 7), full_geometry_mask=0x42,
-    field_types=CURRENT_FIELD_TYPES,
-)
-
-BUILDS = MappingProxyType({spec.build_hash: spec for spec in (LEGACY, CURRENT)})
+def _load(path):
+    raw = json.loads(path.read_text())
+    if raw['schemaVersion'] != 1 or path.stem != raw['snapshotDate']:
+        raise ValueError(f'invalid protocol specification {path}')
+    codec, reserved, header, full = (raw[name] for name in
+                                    ('codec', 'reserved', 'entityHeader', 'fullGeometry'))
+    key = bytes.fromhex(raw['reliableKeyHex'])
+    if len(key) != 256 or hashlib.sha256(key).hexdigest() != raw['reliableKeySha256']:
+        raise ValueError(f'invalid reliable key in {path}')
+    fields = {name: (field['id'], field['type']) for name, field in raw['entityFields'].items()}
+    types = {int(identity): kind for identity, kind in raw['unnamedFieldTypes'].items()}
+    if set(types).intersection(identity for identity, _ in fields.values()):
+        raise ValueError(f'duplicate protocol field ID in {path}')
+    types.update(fields.values())
+    for name in ('clientCommands', 'serverCommands'):
+        ids = list(raw[name].values())
+        if len(set(ids)) != len(ids):
+            raise ValueError(f'duplicate protocol command ID in {path}')
+    if len({identity for identity, _ in fields.values()}) != len(fields):
+        raise ValueError(f'duplicate protocol field ID in {path}')
+    return BuildSpec(
+        build_hash=raw['buildHash'], snapshot_date=raw['snapshotDate'],
+        multiplier=codec['multiplier'], increment=codec['increment'], modulus=codec['modulus'],
+        initial_states=(codec['client_tx_initial'], codec['client_rx_initial']),
+        permutation_seeds=(codec['client_permutation_seed'], codec['server_permutation_seed']),
+        permutation_reserved=tuple(tuple(reserved[f'{side}_reserved_permutation_order'])
+                                   for side in ('client', 'server')),
+        reserved_opcodes=tuple(tuple(reserved[f'{side}_reserved']) for side in ('client', 'server')),
+        round_moduli=(codec['client_rounds_modulus'], codec['server_rounds_modulus']),
+        body_key_bytes=codec['body_key_bytes'], reliable_key=key,
+        header_xor=header['xor_mask'], full_flag=header['full'], arriving_flag=header['arriving'],
+        skip_components_flag=header['skip_component_list'],
+        component_bitmask_flag=header['component_bitmask'], extended_header_flag=header['extended'],
+        full_components=tuple(full['components']), full_geometry_mask=full['componentMask'],
+        full_layout=full['layout'], full_masks=frozenset(full['acceptedMasks']),
+        full_geometry=tuple((member['name'], member['type']) for member in full['members']),
+        transport=_freeze(raw['transport']), tags=_freeze(raw['tags']), profile=_freeze(raw['profile']),
+        field_types=_freeze(types), entity_fields=_freeze(fields),
+        client_commands=_freeze(raw['clientCommands']), server_commands=_freeze(raw['serverCommands']),
+        client_payloads=_freeze(raw['clientPayloads']), server_payloads=_freeze(raw['serverPayloads']),
+    )
 
 
-def get_version(build=LEGACY_BUILD):
+_specs = tuple(_load(path) for path in sorted((ROOT / 'protocol/builds').glob('*.json')))
+BUILDS = MappingProxyType({spec.build_hash: spec for spec in _specs})
+if len(BUILDS) != len(_specs):
+    raise ValueError('duplicate protocol build hash')
+_by_date = {spec.snapshot_date: spec for spec in _specs}
+NOV30, DEC04, DEC06 = (_by_date[date] for date in ('2026-11-30', '2026-12-04', '2026-12-06'))
+BUILD_2026_11_30, BUILD_2026_12_04, BUILD_2026_12_06 = (spec.build_hash for spec in (NOV30, DEC04, DEC06))
+LEGACY, LEGACY_BUILD = NOV30, NOV30.build_hash
+CURRENT_BUILD = json.loads((ROOT / 'data/client.json').read_text())['build']
+CURRENT = BUILDS[CURRENT_BUILD]
+
+# Compatibility exports: views, never independent copies of version facts.
+LEGACY_FIELD_TYPES = NOV30.field_types
+NOV30_ENTITY_FIELDS = NOV30.entity_fields
+DEC04_ENTITY_FIELDS, DEC04_FIELD_TYPES = DEC04.entity_fields, DEC04.field_types
+DEC06_ENTITY_FIELDS, DEC06_FIELD_TYPES = DEC06.entity_fields, DEC06.field_types
+CURRENT_ENTITY_FIELDS, CURRENT_FIELD_TYPES = CURRENT.entity_fields, CURRENT.field_types
+NOV30_CLIENT_COMMANDS, NOV30_SERVER_COMMANDS = NOV30.client_commands, NOV30.server_commands
+DEC04_CLIENT_COMMANDS, DEC04_SERVER_COMMANDS = DEC04.client_commands, DEC04.server_commands
+DEC06_CLIENT_COMMANDS, DEC06_SERVER_COMMANDS = DEC06.client_commands, DEC06.server_commands
+CLIENT_PAYLOADS, SERVER_PAYLOADS = CURRENT.client_payloads, CURRENT.server_payloads
+GUEST_HELLO = CURRENT.transport['guest_hello']
+WORLD_SNAPSHOT = CURRENT.transport['world_snapshot']
+CLIENT_RELIABLE = CURRENT.transport['client_reliable']
+SERVER_RELIABLE = CURRENT.transport['server_reliable']
+TAG_XOR_MASK = CURRENT.tags['xor_mask']
+
+
+def get_version(build=None):
     if isinstance(build, BuildSpec):
         if BUILDS.get(build.build_hash) is build:
             return build

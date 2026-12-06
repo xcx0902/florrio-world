@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 
 from tools.recording.entities import full_record
+from tools.recording.versions import LEGACY
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -15,7 +16,7 @@ class AntHellRadiiTest(unittest.TestCase):
         species = set()
         for sample in fixture['samples']:
             with self.subTest(sid=sample['sid'], rarity=sample['rarity'], radius=sample['expectedRadius']):
-                record = full_record(bytes.fromhex(sample['recordAndFollowingHex']), 0)
+                record = full_record(bytes.fromhex(sample['recordAndFollowingHex']), 0, build=LEGACY)
                 self.assertTrue(record['followingBoundaryChecked'])
                 self.assertEqual(record['handle'], sample['handle'])
                 self.assertEqual(record['mob']['type'], sample['mobType'])

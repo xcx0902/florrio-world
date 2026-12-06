@@ -1,13 +1,15 @@
 # 录像 WebSocket 分析工具
 
 Python 3 标准库实现，输入为 `tools/recorder-extension` 导出的目录或 `events.ndjson`。
-不需要浏览器、录像视频、第三方 Python 包或网络连接。`versions.py` 独立冻结两版的
-外层 codec、可靠消息 XOR key 和实体 schema，不读取当前服务端常量：
+不需要浏览器、录像视频、第三方 Python 包或网络连接。`versions.py` 从共享的 `protocol/builds/*.json` 读取三个日期版本的
+外层 codec、可靠消息 XOR key、命令映射及实体 schema。每段连接按自身 build 选择，
+不从当前 build 推测历史格式：
 
 | 客户端 | build |
 | --- | --- |
-| 历史录像 | `b7216fcfdce20df7d438dec9bec4a7284e66f6f3` |
+| 2026-11-30 历史录像 | `b7216fcfdce20df7d438dec9bec4a7284e66f6f3` |
 | 2026-12-04 更新 | `367f7f58cf1d58cdab9c5375804f83d84adb471f` |
+| 2026-12-06 更新 | `8446a53529c8f53465a40f7f69c48cf565c97db0` |
 
 默认按每条物理连接 guest hello 中的协议、资源两个 build hash 选择版本；两者必须一致。
 只有 resume hello、缺少 guest hello 的录像须用 `--build` 明确指定，未知版本不会猜测。
@@ -57,10 +59,17 @@ npm run test:recording
 
 - `protocol.py`：有边界检查的 little-endian / u32 varuint / UTF-8 reader、双向外层
   codec、带输出大小限制的 raw LZ4、可靠消息 XOR。Python 整数计算避免 PRNG 溢出。
-  两版 codec 各与 476 组原 Wasm golden samples 逐字节、逐状态对照，共 952 组。
-- `versions.py`：不可变的版本定义；旧版四字节与新版五字节 body key 分开维护。
+  三个 codec 各与 476 组原 Wasm golden samples 逐字节、逐状态对照，共 1428 组。
+  历史 golden 路径固定在 reference 中，不随服务端的当前 fixture 改变。
+- `versions.py`：共享版本定义的不可变视图；旧版四字节与新版五字节 body key 分开选择。
   `Codec(build=...)`、实体 reader 的 `build=...` 接受完整 hash 或注册的 `BuildSpec`；
-  低层接口为兼容历史脚本默认旧版，事件分析接口必须从握手或 `--build` 确定版本。
+  所有低层接口都要求显式 `build`，省略或未知 build 立即失败；事件分析接口从握手或
+  `--build` 确定版本。`NOV30`、`DEC04`、`DEC06` 是稳定日期名；`CURRENT` 现在指向 `DEC06`，
+  不参与隐式选择。外层 opcode、可靠命令 ID、sparse field ID、full component mask 分开维护。
+- `commands.py`：按每帧 build、方向选用可靠命令 ID 和已验证的 payload 边界；
+  输出 `commandName`、每条已读 record 的偏移及长度。未知命令或未确认 payload 长度时
+  保存完整不透明 tail 并停止，不扫描伪造的下一条命令。11-30 的 25/12 个 C→S/S→C 映射
+  与 12-04、12-06 的各 28/15 个映射独立冻结；11-30 原客户端没有后两版的 Passkey JS 桥。
 - `analyze.py`：逐行读事件；保留 `target:requestId` 物理连接身份，为每条连接独立维护
   TX/RX。握手的 wallTime/timestamp 对将 CDP 单调时钟转换为 epoch 毫秒；
   原始 `sequence`、接收时间和相对时间都保留。
@@ -71,7 +80,9 @@ npm run test:recording
   `--field-types /path/types.json` 可扩展已确认的 sparse 类型，例如 `{"16":"B"}`。
   支持类型：`B/H/I/f/d`、`varuint`、`string`、`descriptor`（type+可选 rarity）、
   `pair`（两个 varuint）、`rgb`、`bytes14`、`equipment`、`death_source` 和
-  `loot_descriptor`。新版覆盖 44 个已确认 sparse 字段，包括相机 X=62、Y=68。
+  `loot_descriptor`、`status_labels`。12-04 覆盖 44 个基础 sparse 字段（相机 X=62、Y=68）；
+  12-06 覆盖 46 个（相机 X=70、Y=75，位置 X=17、Y=15）。同类型字段也由原生消费者
+  确认含义：新 health=4、shield=3、slot_health=11、slot_index=10。
   未知字段、未知 variant 保留已读前缀、错误和停止位置，不猜测后续边界。
 
 ## 证据边界
@@ -80,17 +91,37 @@ npm run test:recording
 原始元数据，不送入游戏 codec。某方向遇到缺失或无效 payload 后，后续状态标记不可用，
 另一方向继续分析；解压失败不会回退已经消费的外层 codec 状态。
 握手 build 不一致、未知或不符合显式指定值时，两方向均停止。迟到的握手不会恢复此前
-已经丢失的 codec 状态。每帧保留 `buildHash`；汇总的 `buildHashes` 可包含两个版本，
+已经丢失的 codec 状态。每帧保留 `buildHash`；汇总的 `buildHashes` 可包含三个版本，
 此时顶层 `buildHash` 为 null，不把混合结果标成同一版本。
 
 世界协议没有通用的实体记录长度，目前也未恢复所有 full 组件和可靠命令的长度。
 `entities` 在 snapshot 头之后搜索已知结构，其结果是候选记录，不是完整世界状态重放，
-不能据此声称没有出现某实体。未知 full 布局不会被当作空字段跳过；可靠消息只解释
-首条 sequence/command，后续正文保留为不透明数据。
+不能据此声称没有出现某实体。未知 full 布局不会被当作空字段跳过；可靠命令只沿
+已验证的 payload 边界前进，未知长度后的正文保留为不透明数据。
 
-新版 full 几何仅支持 component list `[2, 7]` 或固定 u32 mask `0x42`，其 payload 顺序为
-`flags, radius, x, parent, y, angle`。新版 header XOR 为 68，arrival bit 为 2，
-skip-components bit 为 8；未确认的 full schema 会报错或不产生扫描候选。
+| 日期 | header XOR | full / arriving / skip / bitmask | 最小几何组件 | payload 顺序 |
+| --- | --- | --- | --- | --- |
+| 11-30 | 24 | 1 / 32 / 2 / 64 | `[2,4]` / `0x0a` | flags, radius, parent, y, x, angle |
+| 12-04 | 68 | 1 / 2 / 8 / 64 | `[2,7]` / `0x42` | flags, radius, x, parent, y, angle |
+| 12-06 | 87 | 64 / 8 / 128 / 4 | `[3,5]` / `0x14` | flags, radius, parent, y, angle, x |
+
+12-04 还支持已验证的 petal/mob/projectile/segment full schema，并检查下一记录边界。
+12-06 目前只支持已验证完整的 radius + transform 最小 full body；其他 mask 明确拒绝，
+不把 12-04 的多个组件 payload 顺序、mask 或 header 位套用到新版本。
+
+35 个专用审计脚本统一放在 `tools/recording/audit/`，文件名去掉 `_audit` 后缀，例如：
+
+```sh
+python3 tools/recording/audit/sewers_wire.py --help
+python3 -m tools.recording.audit.sewers_wire --help
+```
+
+这些脚本重现指定日期的历史证据；其 `--help` 写明支持的日期，握手中出现其他 build 时
+直接拒绝。`scene`、`native_visual`、`petal_motion`、`worm` 对应 11-30；其他专用审计对应
+12-04，`ecology` 明确支持这两个日期。新录像的通用分析使用上面的 `analyze.py`。
+共享的 `world_commands(frame)` / `sparse_for_handles(frame, ...)` 根据帧的 `buildHash` 选择
+已确认的映射；`sparse_with_extra(..., build=...)` 只在 12-04 加入该版专用额外字段。
+专用 full 边界恢复会拒绝其他 build，不会输出貌似通用的空审计报告。
 
 历史版固定 full mask 的位序与 sparse 文档的组件命名不能混用：`f2095` 的 mask bit 15
 安装 `f1234`，即 sparse field 52 使用的 mob 组件。录像中的木桩 full mask 为

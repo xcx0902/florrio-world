@@ -14,7 +14,7 @@
 
 namespace florr::wire {
 
-// Request IDs and field boundaries match the frozen 2026-12-04 client writers.
+// Request IDs and field boundaries match the frozen 2026-12-06 client writers.
 // Retaining the bytes avoids assigning gameplay meaning to telemetry fields.
 struct ClientRequest {
   std::uint32_t sequence{};
@@ -44,7 +44,7 @@ struct ReliableRequestBatch {
   }
 };
 
-// f1972 writes the reliable opcode, epoch, then XOR([sequence, command, fields]...)
+// f2361 writes the reliable opcode, epoch, then XOR([sequence, command, fields]...)
 // with the frozen 256-byte reliable payload key. Sequence 0 is allowed for transient
 // records; it must not advance the cumulative request ACK.
 inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> frame) {
@@ -59,9 +59,7 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
   result.epoch = envelope.varuint();
   const auto ciphertext = envelope.take(envelope.remaining());
   std::vector<std::uint8_t> plaintext(ciphertext.begin(), ciphertext.end());
-  for (std::size_t i = 0; i < plaintext.size(); ++i) {
-    plaintext[i] ^= reliable_payload_key[i & 255];
-  }
+  transform_reliable_body(plaintext);
   Reader reader(plaintext);
   while (!reader.empty()) {
     if (result.records.size() >= 1024) {
@@ -71,12 +69,12 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
     const auto command = reader.varuint();
     const auto payload_start = reader.position();
     switch (command) {
-      case protocol::client_command::renderer_state:  // f1971: periodic renderer/client state, an
+      case protocol::client_command::renderer_state:  // f2360: periodic renderer/client state, an
                                                       // i32 followed by a u8.
         (void)reader.u32();
         (void)reader.u8();
         break;
-      case protocol::client_command::swap_equipment:  // f2034/f2033: two slots, each followed by a
+      case protocol::client_command::swap_equipment:  // f2053: two slots, each followed by a
                                                       // packed descriptor.
         for (int item = 0; item < 2; ++item) {
           (void)reader.u8();
@@ -85,7 +83,7 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
           }
         }
         break;
-      case protocol::client_command::craft:  // f6099: selected material count, observed owned
+      case protocol::client_command::craft:  // f6511: selected material count, observed owned
                                              // count, descriptor.
         (void)reader.varuint();
         (void)reader.varuint();
@@ -93,46 +91,46 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
           (void)reader.u8();
         }
         break;
-      case protocol::client_command::select_loadout:  // f2389/f1463: select a saved loadout and its
+      case protocol::client_command::select_loadout:  // f2055: select a saved loadout and its
                                                       // twenty descriptors.
         (void)reader.u8();
-        for (int item = 0; item < 20; ++item) {
+        for (std::uint32_t item = 0; item < protocol::profile::equipment_slots; ++item) {
           if (reader.varuint()) {
             (void)reader.u8();
           }
         }
         break;
-      case protocol::client_command::equip_from_inventory:  // f2389: inventory -> slot.
-      case protocol::client_command::assign_secondary:      // f2389: slot assignment through the
+      case protocol::client_command::equip_from_inventory:  // f2055: inventory -> slot.
+      case protocol::client_command::assign_secondary:      // f2055: slot assignment through the
                                                             // secondary drag path.
-      case protocol::client_command::unequip_to_inventory:  // f2389: slot -> inventory, with
+      case protocol::client_command::unequip_to_inventory:  // f2055: slot -> inventory, with
                                                             // expected current descriptor.
         (void)reader.u8();
         if (reader.varuint()) {
           (void)reader.u8();
         }
         break;
-      case protocol::client_command::leave_run:  // f1492: leave the active run / clear its UI
+      case protocol::client_command::leave_run:  // f1454: leave the active run / clear its UI
                                                  // state, no payload.
-      case protocol::client_command::continue_after_death:  // f2379: leave the death screen, no payload.
+      case protocol::client_command::continue_after_death:  // f2064: leave the death screen, no payload.
         break;
       case protocol::client_command::ready:  // observed Ready request: a single u8; 1 asks to enter
                                              // the game.
         (void)reader.u8();
         break;
-      case protocol::client_command::initialize:  // f1421: empty guest initialization request.
+      case protocol::client_command::initialize:  // f1521: empty guest initialization request.
         break;
-      case protocol::client_command::buy_talent:  // f2225: one varuint talent ID for each purchased
+      case protocol::client_command::buy_talent:  // f2018: one varuint talent ID for each purchased
                                                   // node.
-      case protocol::client_command::refund_talent:  // f2224: refund one talent, dependants sent
+      case protocol::client_command::refund_talent:  // f2017: refund one talent, dependants sent
                                                      // before prerequisites.
         (void)reader.varuint();
         break;
       case protocol::client_command::reset_talents:      // Reset every selected talent, no payload.
-      case protocol::client_command::passkey_challenge:  // f2130: empty challenge request.
+      case protocol::client_command::passkey_challenge:  // f2153: empty challenge request.
         break;
-      case protocol::client_command::passkey_create:  // f4252: bounded credential blob.
-      case protocol::client_command::passkey_get: {   // f4249: bounded assertion blob.
+      case protocol::client_command::passkey_create:  // f4975: bounded credential blob.
+      case protocol::client_command::passkey_get: {   // f4972: bounded assertion blob.
         const auto size = reader.varuint();
         if (size > 16384) {
           throw std::runtime_error("Oversized Passkey response");
@@ -140,7 +138,7 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
         (void)reader.take(size);
         break;
       }
-      case protocol::client_command::initialize_reply: {  // f1969: native initialization blob.
+      case protocol::client_command::initialize_reply: {  // f2357: native initialization blob.
         const auto size = reader.varuint();
         if (size > 16384) {
           throw std::runtime_error("Oversized initialization reply");
@@ -148,28 +146,28 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
         (void)reader.take(size);
         break;
       }
-      case protocol::client_command::client_environment:  // f1421: u8 presence/flags +
+      case protocol::client_command::client_environment:  // f1521: u8 presence/flags +
                                                           // userAgent/referrer/language C strings.
         (void)reader.u8();
         (void)reader.cstring();
         (void)reader.cstring();
         (void)reader.cstring();
         break;
-      case protocol::client_command::renderer_scale:  // f1971: renderer scale telemetry, once per
+      case protocol::client_command::renderer_scale:  // f2360: renderer scale telemetry, once per
                                                       // 1231 drawn frames.
         (void)reader.f32();
         break;
-      case protocol::client_command::select_map:  // f4587: select one of the visited main maps on
+      case protocol::client_command::select_map:  // f3728: select one of the visited main maps on
                                                   // the start page.
         (void)reader.varuint();
         break;
-      case protocol::client_command::settings: {  // f1971: a length-prefixed tagged settings
+      case protocol::client_command::settings: {  // f2360: a length-prefixed tagged settings
                                                   // update.
         const auto size = reader.varuint();
         (void)reader.take(size);
         break;
       }
-      case protocol::client_command::input:  // f1976: varuint buttons, f32 angle/distance,
+      case protocol::client_command::input:  // f2355: varuint buttons, f32 angle/distance,
                                              // u8 field3, f32 zoom; usually 14 bytes.
         (void)reader.varuint();
         (void)reader.f32();
@@ -183,10 +181,10 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
         // the permanent nickname.
         (void)reader.cstring(64);
         break;
-      case protocol::client_command::exit_status:  // f2101: opaque exit/ad-status telemetry.
+      case protocol::client_command::exit_status:  // f2280: opaque exit/ad-status telemetry.
         (void)reader.u8();
         break;
-      case protocol::client_command::fingerprint: {  // f1421: opaque fingerprint, packed bool,
+      case protocol::client_command::fingerprint: {  // f2356: opaque fingerprint, packed bool,
                                                      // signed16 varint, f64.
         const auto blob_size = reader.varuint();
         (void)reader.take(blob_size);
@@ -197,13 +195,13 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
         (void)reader.take(8);
         break;
       }
-      case protocol::client_command::chat:  // f2028 chat submission: message, numeric selector,
+      case protocol::client_command::chat:  // f2046 chat submission: message, numeric selector,
                                             // target.
         (void)reader.cstring();
         (void)reader.varuint();
         (void)reader.cstring();
         break;
-      case protocol::client_command::world_loaded:  // f1434 -> f547: native world-load C string.
+      case protocol::client_command::world_loaded:  // f1554: native world-load C string.
         (void)reader.cstring();
         break;
       default: {
@@ -221,7 +219,7 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
 
 struct ClientReliableAck {
   std::uint32_t epoch{};
-  // f1615 reads the first varuint of the still-XORed reliable body. This value
+  // f1614 reads the first varuint of the still-XORed reliable body. This value
   // is an opaque transport receipt, not the decrypted reliable command seq.
   std::uint32_t opaque_header_value{};
 };
@@ -238,7 +236,7 @@ inline ClientReliableAck parse_client_ack(std::span<const std::uint8_t> frame) {
   return result;
 }
 
-// f1615 emits op2 for a world snapshot and op4 for a reliable frame. Neither
+// f1614 emits op2 for a world snapshot and op4 for a reliable frame. Neither
 // physical receipt is a C->S reliable request or an application movement input.
 struct ClientPhysicalReceipt {
   std::uint32_t epoch{}, value{};
@@ -271,8 +269,8 @@ inline OpaqueClientFrame opaque_client_frame(std::span<const std::uint8_t> frame
   return {opcode, {payload.begin(), payload.end()}};
 }
 
-// f3393 stores S->C op3 at group+120. f1210 copies it into a new physical
-// socket+108, from which f3402 sends op49. Each socket starts a fresh Codec.
+// The native transport copies the S->C connection token into each new physical
+// socket, which sends it in op49. Each socket starts a fresh Codec.
 inline std::string parse_resume_hello(std::span<const std::uint8_t> frame) {
   Reader reader(frame);
   if (reader.u8() != protocol::transport::resume_hello) {

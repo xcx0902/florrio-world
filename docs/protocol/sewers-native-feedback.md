@@ -2,7 +2,7 @@
 
 此报告补充 `sewers-native-display.md`，核对电击数字颜色、Second Chance 底部图标、主角受伤数字和持续中毒的受击反馈。全部使用原 client 的既有字段和命令，没有新增客户端画面。
 
-证据为当前 build `367f7f58cf1d58cdab9c5375804f83d84adb471f` 的原始 WAT、两段视频和 websocket 帧。原始字节、逐帧时钟、命令尾完整性与统计保存于 `evidence/sewers-native-feedback.json`；可复现读取器为 `tools/recording/sewers_feedback_audit.py`。
+证据为当前 build `367f7f58cf1d58cdab9c5375804f83d84adb471f` 的原始 WAT、两段视频和 websocket 帧。原始字节、逐帧时钟、命令尾完整性与统计保存于 `evidence/sewers-native-feedback.json`；可复现读取器为 `tools/recording/audit/sewers_feedback.py`。
 
 | 录像 | events.ndjson SHA-256 | 本报告选择范围 |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ f1969的cmd58在local19956起读`u32 target + u8 amount`。local20090–20131比
 ## 复核
 
 ```sh
-python3 -m tools.recording.sewers_feedback_audit --output /tmp/sewers-native-feedback.json
+python3 -m tools.recording.audit.sewers_feedback --output /tmp/sewers-native-feedback.json
 python3 -m unittest tests.recording.sewers_feedback_test tests.recording.sewers_native_display_test
 ```
 

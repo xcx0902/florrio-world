@@ -14,7 +14,7 @@ const functions = runtimeLayout.functions;
 const globals = runtimeLayout.globals;
 const headerPath = path.join(root, 'server/core/level_stats.hpp');
 const wrapperPath = path.join(root, 'server/world/level_stats.hpp');
-const evidencePath = path.join(root, 'reference/2026-12-04/evidence/player-level-stats.json');
+const evidencePath = path.join(root, 'reference/2026-12-06/evidence/player-level-stats.json');
 const wasm = await fs.readFile(path.join(root, source));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 assert.equal(sha(wasm), expectedSha, 'Function indices and memory addresses belong to one frozen build');

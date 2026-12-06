@@ -686,18 +686,20 @@
     "move": "",
     "attack": "",
     "summary": "Wearable petal that extends offensive petals further out while attacking.",
-    "notes": "Third Eye adds flat Attack Range (Legendary +40, Mythic +90, Ultra +140, Super +190, Eternal +240) which stacks additively with the Reach talent, so all offensive petals extend much further when attacking. The extension only applies in the attacking position; while defending or neutral the petals extend their normal distance, and projectiles, defensive petals such as Rose and other wearables such as Antennae are unaffected. It does not stack with itself and occupies a loadout slot.",
+    "notes": "Third Eye adds flat Attack Range (Legendary +40, Mythic +90, Ultra +140, Super +190, Eternal +240) which stacks additively with the Reach talent, so all offensive petals extend much further when attacking. The extension only applies in the attacking position; while defending or neutral the petals extend their normal distance, and projectiles, defensive petals such as Rose and other wearables such as Antennae are unaffected. It does not stack with itself and occupies a loadout slot. Current client exports the rarity-specific world distance as attack_range; the engine reads that attribute instead of hard-coding the Mythic bonus for all rarities. The wiki explicitly excludes Sawblade from both Third Eye and Reach, and the highest enabled rarity wins.",
     "rarityGates": [],
     "unknowns": [
-      "whether the bonus is a flat world-unit extension applied identically to every offensive petal"
+      "Exact Third Eye interaction with unobserved species-specific layouts remains unmeasured; Desert directly observes Mythic +90 on ordinary offensive petals."
     ],
     "evidence": [
-      "reference/wiki/en/petals/Third_Eye.md"
+      "reference/wiki/en/petals/Third_Eye.md",
+      "reference/2026-12-04/exports/petals.jsonl:43",
+      "docs/recording/desert-physics.md",
+      "docs/protocol/desert-petals.md"
     ],
     "ability": "buff",
     "activation": "attack",
     "params": {
-      "attackRangeBonus": 90,
       "attackRangeBonusByRarity": {
         "common": 0,
         "legendary": 40,
@@ -710,7 +712,8 @@
       "attackPositionOnly": true,
       "stacksWithReachTalent": true,
       "affectsProjectiles": false,
-      "affectsDefensivePetals": false
+      "affectsDefensivePetals": false,
+      "affectsSawblade": false
     },
     "buff": null,
     "stackable": false,
@@ -755,17 +758,17 @@
     "status": "",
     "move": "",
     "attack": "",
-    "summary": "Summons four allied Sandstorms that live for 20 seconds.",
-    "notes": "Each Stick cycle summons up to four friendly Sandstorms lasting 20 seconds, after which they vanish and the petal runs its 4s reload plus 5s activation; the infobox ('Spawn 4x Sandstorm'), the body text and the Chinese page agree on four, while the Special line's 'eight' contradicts them. Each summon uses the Stick's rarity values (Common 30 health and 30 damage, tripling per rarity) and moves with the Sandstorm's random wander. The Chinese page adds that the owner's stance bends their path, straighter while defending and wider while attacking.",
+    "summary": "Spawns one allied Sandstorm every five seconds; each lasts twenty seconds.",
+    "notes": "Desert native-clock observations establish one allied Sandstorm per 5s activation cycle, while the Stick itself remains equipped and does not enter reload after a summon. Four uninjured Sandstorms expire at 20.010-20.025s; the exported four summons describe the steady-state population of one continuously active Stick. Its 4s reload applies when the physical petal is destroyed, followed by the 5s activation after respawn. Summoned health and damage use the current client export at the Stick rarity (Legendary 2430 each), including Summoner bonuses. The English wiki Special line says eight, conflicting with its Spawn field, main text and the client export; the export and recording take precedence. Summon movement and its possible stance dependence remain incompletely measured.",
     "rarityGates": [],
     "unknowns": [
-      "whether the summon count is 4 or 8 (Special box says eight)",
-      "what happens if a summoned Sandstorm dies before its 20s expire",
-      "whether summoned Sandstorms can be re-summoned while others are alive"
+      "Exact summoned Sandstorm steering and any owner-stance dependence.",
+      "Exact spawn offset and summon collision radius distribution."
     ],
     "evidence": [
       "reference/wiki/en/petals/Mysterious_Stick.md",
-      "reference/wiki/zh/petals/神秘的树枝.md"
+      "reference/wiki/zh/petals/神秘的树枝.md",
+      "docs/protocol/desert-petals.md"
     ],
     "ability": "summon",
     "activation": "always",
@@ -776,7 +779,10 @@
       "summonHealth": 30,
       "summonDamage": 30,
       "summonStatsScaleWithPetalRarity": true,
-      "stanceAffectsSummonMovement": true
+      "stanceAffectsSummonMovement": true,
+      "summonBatchCount": 1,
+      "summonIntervalSeconds": 5,
+      "countDescribesSteadyStatePopulation": true
     },
     "buff": null,
     "stackable": true,

@@ -1,10 +1,10 @@
 # 当前构建的实体投影
 
-本文适用于 2026-12-04 观测的 build `367f7f58cf1d58cdab9c5375804f83d84adb471f`。实现为 `server/wire/projection.hpp`、`combat_projection.hpp`、`equipment_projection.hpp`，版本常量集中在 `protocol.hpp`。机器可读字段与原指令范围见 [projection-fields.json](projection-fields.json)，八项同构字段的语义纠正见 `reference/2026-12-04/evidence/client-update/semantic-field-corrections.json`。旧117项字典与旧文档保存在该快照的 `baseline-docs/`，不能混作新版本的确认表。
+本文适用于 2026-12-06 观测的 build `8446a53529c8f53465a40f7f69c48cf565c97db0`。实现为 `server/wire/projection.hpp`、`combat_projection.hpp`、`equipment_projection.hpp`，版本定义集中在 `protocol/builds/*.json`，`protocol.hpp` 为生成绑定。机器可读字段与原指令范围见 [projection-fields.json](projection-fields.json)。2026-12-04 文档冻结在 `reference/2026-12-06/evidence/client-update/baseline-docs/`；历史字段编号不能用于当前构建。
 
 ## 世界帧边界
 
-外层 codec 解开后，S→C world_snapshot1 按以下顺序读取。新世界消费者为 `f1434`，应用分发为 `f4246`，内嵌命令消费者为 `f1969`。
+外层 codec 解开后，S→C world_snapshot1 按以下顺序读取。世界消费者为 `f1554`，应用分发为 `f4902`，内嵌命令消费者为 `f2357`。
 
 | 顺序 | 类型 | 含义 |
 | --- | --- | --- |
@@ -18,80 +18,77 @@
 | 8 | 实体记录 | 下文定义 |
 | 9 | u32le=0 | 实体序列结束 |
 | 10 | u8 | 第三个 skip，当前发0，不计入 blockBytes |
-| 11 | 命令流 | 每项 varuint 应用 tag及一条 `f1969` 命令；raw0结束 |
+| 11 | 命令流 | 每项 varuint 应用 tag 及一条 `f2357` 命令；raw0结束 |
 | 12 | 两个 u8 | skip，当前发0 |
 | 13 | varuint | 原件消费但业务含义未确认，当前发0 |
 
-skip 字节不能仅因本地发0就命名为保留 flag。无删除、无实体时 blockBytes=7。实体零结束符之后仍有五个尾部零字节，不能截断。原件最终按消费游标重新 XOR 缓冲；不完整尾部可能改写相邻排队消息，而不只是丢失本帧。
+skip 字节不能仅因本地发0就命名为保留 flag。无删除、无实体时 blockBytes=7。实体零结束符之后仍有五个尾部零字节，不能截断。原件最终按消费游标重新 XOR 缓冲；不完整尾部可能改写相邻排队消息。
 
-实体正文仅对严格较新的 tick 应用；旧 tick 路径按 blockBytes 跳过删除和实体，再消费内嵌命令。不能只计算删除区长度。内嵌命令 tag使用 tick+1，使效果只在其投影比旧最大 tick 新时生效；可靠命令的 payload仍按消费者完整读取。世界回执只证明帧头被读到，完整画面另需原客户端验证。
+实体正文仅对严格较新的 tick 应用；旧 tick 路径按 blockBytes 跳过删除和实体，再消费内嵌命令。内嵌命令 tag 使用 tick+1，使效果只在其投影比旧最大 tick 新时生效。世界回执只证明帧头被读到，完整画面另需原客户端验证。
 
 ## 实体头和初始 full
 
-每条记录先写 u32le 完整 handle，再写 u8 header。新原件把 header XOR68 后解释：
+每条记录先写 u32le 完整 handle，再写 u8 header。原件把 header XOR87 后解释：
 
 | 解开后的 bit | 行为 |
 | --- | --- |
-| 1 | full固定字段顺序 |
-| 2 | 标记 arriving，写 entity+56 bit0 |
-| 8 | 跳过组件安装列表 |
-| 64 | 安装列表改为固定 u32le component mask |
+| 64 | full固定字段顺序 |
+| 8 | arriving 原生到达动画 |
+| 128 | 跳过组件安装列表 |
+| 4 | 安装列表改为固定 u32le component mask |
 
-因此普通 sparse/header68、full69、full+arriving71。非 mask模式使用递增 component ID：对正差分 XOR1后写varuint，raw1结束。mask模式读固定四字节 u32le并清除高两位；不能写成varuint。
+因此普通 sparse/header87、full23、full+arriving31。非 mask 模式使用递增 component ID：对正差分 XOR1 后写 varuint，raw1结束。mask 模式读固定四字节 u32le 并清除高两位。
 
-当前唯一支持的 full schema是组件2(radius)和7(transform)，列表编码 `03 04 01`，等效固定mask为 `0x42`。其正文严格为：
+当前服务端唯一使用的 full schema 是组件3(radius)和5(transform)，列表编码 `02 03 01`，等效固定 mask 为 `0x14`。其正文严格为19字节：
 
 ```text
-u8 radiusFlags(0), f32 radius, f32 x, u32 parentHandle, f32 y, u16 angle
+u8 radiusFlags(0), f32 radius, u32 parentHandle, f32 y, u16 angle, f32 x
 ```
 
-该顺序来自新 `f1434` 函数内6508..6982行；不能以 sparse字段顺序推导 full。角度按 `2π/65535` 转换，坐标用普通世界(x,y)。半径必须在初始full中建立：原件会在初次未启用插值时把目标半径复制到前值。直接在新组件上 sparse radius25会从0插值，可能让原花朵绘制函数计算负半径；初始appearance省略重复radius字段。
+完整包顺序与旧版不同，字节数相同，不能由 sparse 顺序或包长度推导。角度按 `2π/65535` 转换，坐标用普通世界(x,y)。初始 full 的半径用于建立插值前值；新实体不应仅靠 sparse radius 从0插值。证据见 `reference/2026-12-06/evidence/client-update/full-audit.json`。
 
-首次出现的掉落可用arriving71触发原生到达动画。普通spawn与已有实体不重复标记。其他组件的完整full正文尚未确认，helper不猜测写入。
+首次掉落可用 arriving31 触发原生到达动画，已有实体不重复标记。其他组件的完整 full 正文尚未确认，helper 不猜测写入。
 
-## 当前服务使用的 sparse字段
+## 当前服务使用的 sparse 字段
 
-sparse先发header68和空组件流raw1，然后按递增field ID写差分XOR1；raw1结束字段流。字段会安装其所属组件，未出现的字段保留旧值。当前确认范围为服务实际发送的44项，非完整117项对应表。
+sparse 先发 header87 和空组件流 raw1，然后按递增 field ID 写差分 XOR1；raw1 结束字段流。字段会安装所属组件，未出现的字段保留旧值。当前确认范围为服务使用的46项。
 
-| 字段含义 | 新ID | wire payload |
+| 字段含义 | ID | wire payload |
 | --- | --- | --- |
-| slot counter/flags/recharge/health/index | 1/2/3/4/5 | varuint/u8/varuint/u8/u8 |
-| radius | 8 | f32 |
-| petal descriptor/flags | 9/10 | type varuint及非零type的rarity u8 / u8 |
-| health/shield/health_flags | 11/12/13 | 各u8 |
-| gaze/flower_flags | 14/15 | u8/varuint |
-| equipment/talents | 22/25 | 见equipment_projection.hpp |
-| render_layer/render_flags | 27/28 | 各u8 |
-| position_x/position_y/angle | 29/31/32 | f32/f32/u16 |
-| projectile_flags/projectile_type | 33/34 | u8/varuint |
-| mob_state | 35 | u8 |
-| petal_owner/attached_source | 43/44 | 各u32le完整handle |
-| effect_flags | 50 | u16 |
-| mob descriptor/flags | 57/58 | type varuint及非零type的rarity u8 / u8 |
-| web_flags | 59 | u8 |
-| view_zoom/camera_x/view_flags | 61/62/63 | f32/f32/u8 |
-| death_source | 65 | variant，见combat_projection.hpp |
-| view_follow/camera_y | 67/68 | u32le handle/f32 |
-| map_resource | 70 | kind varuint及seed varuint |
-| name/name_metadata | 80/81 | 各NUL终止字符串 |
-| unix_seconds/monotonic_milliseconds | 83/85 | 各f64 |
-| portal_color | 99 | 三个RGB u8 |
-| loot_descriptor/flags/count | 100/101/102 | variant及descriptor/u8/varuint |
+| render_layer/render_flags | 1/2 | 各u8 |
+| shield/health/health_flags | 3/4/5 | 各u8 |
+| radius | 7 | f32 |
+| slot_counter/recharge/index/health/flags | 8/9/10/11/13 | varuint/varuint/u8/u8/u8 |
+| position_y/angle/position_x | 15/16/17 | f32/u16/f32 |
+| petal_flags/descriptor | 18/19 | u8 / type varuint及非零type的rarity u8 |
+| gaze/flower_flags | 20/21 | u8/varuint |
+| talents/equipment | 26/27 | 14字节天赋位图 / equipment_projection.hpp |
+| web_flags | 33 | u8 |
+| name/name_metadata | 48/49 | 各NUL终止字符串 |
+| monotonic_milliseconds/unix_seconds | 52/53 | 各f64 |
+| segment_leader/map_resource | 60/61 | u32le handle / kind及seed两个varuint |
+| loot_count/descriptor/flags | 64/65/66 | varuint / variant及descriptor / u8 |
+| mob_flags/descriptor | 67/68 | u8 / type varuint及非零type的rarity u8 |
+| camera_x/view_follow/view_zoom | 70/71/72 | f32/u32le handle/f32 |
+| death_source/camera_y/view_flags | 73/75/77 | variant / f32 / u8 |
+| mob_state/projectile_flags/projectile_type | 78/79/80 | 各u8 |
+| petal_owner/attached_source | 82/81 | 各u32le完整handle |
+| portal_color/effect_flags/status_labels | 97/98/100 | 三个RGB u8 / u16 / status_labels变体 |
 
-同类型字段不能只凭相似分支匹配：render_layer27写style+12，render_flags28写+13；petal_owner43写entity+136，attachment44写+148；Web59与mob_state35使用不同组件。以上三对与相机一对均经过原生消费者核对，最终语义优先于归档中的初始候选表。
+同类型分支必须核对消费者。health4 与 shield3、slot_index10 与 slot_health11 均已独立纠正；早期候选 diff 中存在错误匹配。最终采用 `sparse-field-audit.json`，而非 `field-*-candidate-*.diff`。`status_labels` 的有界载荷实现见 `combat_projection.hpp` 和字段字典。
 
-## 坐标和相机的消费者证明
+所属实体 field82 写 entity+148；跟随变换 field81 写 entity+136。旧版两个指针的语义恰好相反，不能按相同内存偏移匹配。原 world-transform 消费者 f452→f453 的递归父指针从+148改为+136。自由投射物保留 owner、清除 attachment，才能直接使用世界坐标；附着投射物使用 attachment 和相对坐标。
 
-transform字段29写+12并更新+160，经 `f2596` 写+72、`f2597` 第一坐标输出、`f452` 写世界缓存+360，为X。字段31写+28并更新+176，经同一路径的+104及第二坐标输出，写世界缓存+368，为Y。full顺序因此为X、parent、Y，sparse顺序为X、Y、angle。
+## 坐标和相机
 
-相机在新版的含义与旧布局不同：field62写view+48，是X；field68写view+144，是Y。`f1971` 函数内9720..9813行把+48插值到local31、+144到local32；10231..10266行以地图width和viewport width计算横向界限，10299..10330行将local31钳制到该横向范围。这一消费路径直接证明+48为X。按旧版把+48当Y，会让Garden角色落在画面外，光标在中心时持续向对角线移动；训练场X=Y可能掩盖错误。
+transform X 是 field17，写组件+40；Y 是 field15，写+24；angle16 写+32。full 顺序是 parent、Y、angle、X，sparse 顺序是 Y、angle、X。独立消费者、世界缓存与不相等的 X/Y 回归共同核对坐标含义。
 
-`camera_delta(view,x,y)`因此按62/X、68/Y排序。原件不会仅由follow67自动补相机坐标，spawn、移动、代际复用及恢复都必须同时维护相机。zoom61和flags63是独立字段；开始页flags4、follow0，Ready后flags0、follow为player，与player创建在同一权威tick提交。
+相机 X 是 field70，写 view+40；Y 是 field75，写+112。渲染消费者 `f2360` 核对两个轴。`camera_delta(view,x,y)` 按70/X、75/Y排序；follow71 本身不会补相机坐标，spawn、移动、代际复用及恢复均需同时维护相机。zoom72 和 flags77 独立；开始页 flags4/follow0，Ready 后 flags0/follow player，与 player 在同一权威 tick 提交。
 
-## 地图、handle和验证边界
+## 地图、handle 和验证
 
-region实体建立原点transform，并用map_resource70提供嵌入资源kind与seed；player的parent指向region，view的follow指向player。地图kind仍为training_grounds0、garden1、desert2、ocean3、jungle4、ant_hell7、sewers17、factory19；完整原件名称表见字段字典。地图kind与field ID不是同一编号空间。地图几何来自当前快照 `reference/2026-12-04/embedded/maps/`。
+region 实体建立原点 transform，用 map_resource61 提供嵌入资源 kind 与 seed；player 的 parent 指向 region，view 的 follow 指向 player。地图 kind 仍为 training_grounds0、garden1、desert2、ocean3、jungle4、ant_hell7、sewers17、factory19。地图 kind 与 field ID 是不同编号空间。地图几何来自 `reference/2026-12-06/embedded/maps/`。
 
-本地handle低15位为slot、高位为generation；常用player32769、view32770、region32771，player下一代为65537。原件删除时校验完整generation，旧删除不能移除新代实体。动态实体、portal和HUD slot共用回收池，删除提交后下一代handle加32768；地图切换不能重置分配游标而与现存slot冲突。
+本地 handle 低15位为slot、高位为generation。常用 player32769、view32770、region32771，player 下一代为65537。删除校验完整 generation；旧删除不能移除新代实体。动态实体、portal 与 HUD slot 共用回收池，切图不能重置分配游标并与现存 slot 冲突。
 
-当前原生wire测试覆盖原件500个codec样本及distinct X/Y、clock、camera、view、style、owner、Web和slot布局。运行时通过结论以当前build的浏览器报告为准，历史旧build的截图与通过列表不能替代本次回归。静态原件、REA与WAT身份见 [codec.md](codec.md)，具体字段分支范围见 [projection-fields.json](projection-fields.json)。
+原件 codec500个样本、完整包顺序、46项稀疏字段和实际浏览器结果的最终索引见 [迁移报告](../../reports/client-update-2026-12-06.json)。历史旧 build 截图和通过列表保留其原始身份。静态原件、REA 与 WAT 身份见 [codec.md](codec.md)。

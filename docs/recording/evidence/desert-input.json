@@ -1,0 +1,838 @@
+{
+  "schema": "world.desert-native-input-audit/1",
+  "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "recording": "data/local/recording/Desert",
+  "eventsSha256": "c67cb37ed0bc005ae23baf99d3cdff3cb978190d663c1d73d86642dfe69629f8",
+  "session": {
+    "epoch": 1,
+    "connections": [
+      "page:28257.69",
+      "page:28257.70",
+      "page:28257.71",
+      "page:28257.72",
+      "page:28257.74"
+    ],
+    "followedOwner": 37791491,
+    "viewHandle": 34024627
+  },
+  "knownRequestCounts": {
+    "2": 28296,
+    "53": 2,
+    "9": 54,
+    "88": 2,
+    "32": 2,
+    "42": 62
+  },
+  "inputCount": 28296,
+  "rotationByteCounts": {
+    "0": 135,
+    "7": 1,
+    "16": 1,
+    "26": 1,
+    "33": 1,
+    "43": 1,
+    "52": 1,
+    "61": 1,
+    "69": 1,
+    "78": 1,
+    "86": 1,
+    "95": 1,
+    "105": 1,
+    "112": 1,
+    "121": 1,
+    "130": 1,
+    "138": 1,
+    "153": 1,
+    "162": 1,
+    "170": 1,
+    "179": 1,
+    "188": 1,
+    "196": 1,
+    "205": 1,
+    "213": 1,
+    "222": 1,
+    "231": 1,
+    "239": 1,
+    "248": 1,
+    "255": 28133
+  },
+  "rotationControlChanges": [
+    {
+      "sequence": 1482,
+      "connection": "page:28257.70",
+      "relativeMs": 57188,
+      "wallTimeMs": 1796473415023.423,
+      "epoch": 1,
+      "reliableSequence": 4,
+      "command": 2,
+      "payload": {
+        "buttons": 0,
+        "angle": 0.0,
+        "distance": 0.0,
+        "control": 255,
+        "zoom": 1.0
+      },
+      "recordHex": "0402000000000000000000ff0000803f"
+    },
+    {
+      "sequence": 24308,
+      "connection": "page:28257.69",
+      "relativeMs": 214087,
+      "wallTimeMs": 1796473571932.4219,
+      "epoch": 1,
+      "reliableSequence": 3421,
+      "command": 2,
+      "payload": {
+        "buttons": 0,
+        "angle": 1.6110960245132446,
+        "distance": 400.8099670410156,
+        "control": 0,
+        "zoom": 1.0
+      },
+      "recordHex": "dd1a02006538ce3fad67c843000000803f"
+    },
+    {
+      "sequence": 25031,
+      "connection": "page:28257.74",
+      "relativeMs": 218818,
+      "wallTimeMs": 1796473576666.454,
+      "epoch": 1,
+      "reliableSequence": 3557,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": -3.0489351749420166,
+        "distance": 254.76959228515625,
+        "control": 7,
+        "zoom": 1.0
+      },
+      "recordHex": "e51b0201c12143c004c57e43070000803f"
+    },
+    {
+      "sequence": 25033,
+      "connection": "page:28257.69",
+      "relativeMs": 218855,
+      "wallTimeMs": 1796473576701.6858,
+      "epoch": 1,
+      "reliableSequence": 3558,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": -3.0988821983337402,
+        "distance": 263.05596923828125,
+        "control": 16,
+        "zoom": 1.0
+      },
+      "recordHex": "e61b0201165446c02a878343100000803f"
+    },
+    {
+      "sequence": 25035,
+      "connection": "page:28257.70",
+      "relativeMs": 218891,
+      "wallTimeMs": 1796473576738.0112,
+      "epoch": 1,
+      "reliableSequence": 3559,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 3.1250646114349365,
+        "distance": 272.004638671875,
+        "control": 26,
+        "zoom": 1.0
+      },
+      "recordHex": "e71b02010f014840980088431a0000803f"
+    },
+    {
+      "sequence": 25037,
+      "connection": "page:28257.71",
+      "relativeMs": 218922,
+      "wallTimeMs": 1796473576768.4863,
+      "epoch": 1,
+      "reliableSequence": 3560,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 3.0774285793304443,
+        "distance": 280.566162109375,
+        "control": 33,
+        "zoom": 1.0
+      },
+      "recordHex": "e81b020197f4444078488c43210000803f"
+    },
+    {
+      "sequence": 25042,
+      "connection": "page:28257.72",
+      "relativeMs": 218960,
+      "wallTimeMs": 1796473576804.941,
+      "epoch": 1,
+      "reliableSequence": 3561,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 3.012545108795166,
+        "distance": 297.3716735839844,
+        "control": 43,
+        "zoom": 1.0
+      },
+      "recordHex": "e91b02018acd404093af94432b0000803f"
+    },
+    {
+      "sequence": 25047,
+      "connection": "page:28257.74",
+      "relativeMs": 218994,
+      "wallTimeMs": 1796473576841.967,
+      "epoch": 1,
+      "reliableSequence": 3562,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.970482349395752,
+        "distance": 310.915283203125,
+        "control": 52,
+        "zoom": 1.0
+      },
+      "recordHex": "ea1b0201621c3e4028759b43340000803f"
+    },
+    {
+      "sequence": 25049,
+      "connection": "page:28257.69",
+      "relativeMs": 219031,
+      "wallTimeMs": 1796473576877.195,
+      "epoch": 1,
+      "reliableSequence": 3563,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.922548294067383,
+        "distance": 326.82025146484375,
+        "control": 61,
+        "zoom": 1.0
+      },
+      "recordHex": "eb1b0201080b3b40fe68a3433d0000803f"
+    },
+    {
+      "sequence": 25066,
+      "connection": "page:28257.70",
+      "relativeMs": 219060,
+      "wallTimeMs": 1796473576907.183,
+      "epoch": 1,
+      "reliableSequence": 3564,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.890925645828247,
+        "distance": 336.42840576171875,
+        "control": 69,
+        "zoom": 1.0
+      },
+      "recordHex": "ec1b0201ed043940d636a843450000803f"
+    },
+    {
+      "sequence": 25068,
+      "connection": "page:28257.71",
+      "relativeMs": 219096,
+      "wallTimeMs": 1796473576943.375,
+      "epoch": 1,
+      "reliableSequence": 3565,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.8548076152801514,
+        "distance": 347.0003356933594,
+        "control": 78,
+        "zoom": 1.0
+      },
+      "recordHex": "ed1b02012bb536400b80ad434e0000803f"
+    },
+    {
+      "sequence": 25070,
+      "connection": "page:28257.72",
+      "relativeMs": 219127,
+      "wallTimeMs": 1796473576974.343,
+      "epoch": 1,
+      "reliableSequence": 3566,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.815828800201416,
+        "distance": 356.1998596191406,
+        "control": 86,
+        "zoom": 1.0
+      },
+      "recordHex": "ee1b02018a3634409519b243560000803f"
+    },
+    {
+      "sequence": 25075,
+      "connection": "page:28257.74",
+      "relativeMs": 219165,
+      "wallTimeMs": 1796473577012.698,
+      "epoch": 1,
+      "reliableSequence": 3567,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.8049182891845703,
+        "distance": 358.77130126953125,
+        "control": 95,
+        "zoom": 1.0
+      },
+      "recordHex": "ef1b0201c8833340ba62b3435f0000803f"
+    },
+    {
+      "sequence": 25077,
+      "connection": "page:28257.69",
+      "relativeMs": 219201,
+      "wallTimeMs": 1796473577046.976,
+      "epoch": 1,
+      "reliableSequence": 3568,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.801950693130493,
+        "distance": 359.15008544921875,
+        "control": 105,
+        "zoom": 1.0
+      },
+      "recordHex": "f01b0201295333403693b343690000803f"
+    },
+    {
+      "sequence": 25079,
+      "connection": "page:28257.70",
+      "relativeMs": 219231,
+      "wallTimeMs": 1796473577077.2712,
+      "epoch": 1,
+      "reliableSequence": 3569,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.801950693130493,
+        "distance": 359.15008544921875,
+        "control": 112,
+        "zoom": 1.0
+      },
+      "recordHex": "f11b0201295333403693b343700000803f"
+    },
+    {
+      "sequence": 25081,
+      "connection": "page:28257.71",
+      "relativeMs": 219266,
+      "wallTimeMs": 1796473577113.2742,
+      "epoch": 1,
+      "reliableSequence": 3570,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.8019516468048096,
+        "distance": 359.1510009765625,
+        "control": 121,
+        "zoom": 1.0
+      },
+      "recordHex": "f21b02012d5333405493b343790000803f"
+    },
+    {
+      "sequence": 25083,
+      "connection": "page:28257.72",
+      "relativeMs": 219316,
+      "wallTimeMs": 1796473577163.028,
+      "epoch": 1,
+      "reliableSequence": 3571,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.801945686340332,
+        "distance": 359.1507263183594,
+        "control": 130,
+        "zoom": 1.0
+      },
+      "recordHex": "f31b0201145333404b93b343820000803f"
+    },
+    {
+      "sequence": 25112,
+      "connection": "page:28257.74",
+      "relativeMs": 219355,
+      "wallTimeMs": 1796473577203.125,
+      "epoch": 1,
+      "reliableSequence": 3572,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.801949977874756,
+        "distance": 359.149169921875,
+        "control": 138,
+        "zoom": 1.0
+      },
+      "recordHex": "f41b0201265333401893b3438a0000803f"
+    },
+    {
+      "sequence": 25114,
+      "connection": "page:28257.69",
+      "relativeMs": 219388,
+      "wallTimeMs": 1796473577234.7878,
+      "epoch": 1,
+      "reliableSequence": 3573,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.801950693130493,
+        "distance": 359.15008544921875,
+        "control": 153,
+        "zoom": 1.0
+      },
+      "recordHex": "f51b0201295333403693b343990000803f"
+    },
+    {
+      "sequence": 25116,
+      "connection": "page:28257.70",
+      "relativeMs": 219424,
+      "wallTimeMs": 1796473577271.146,
+      "epoch": 1,
+      "reliableSequence": 3574,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.8019556999206543,
+        "distance": 359.1494445800781,
+        "control": 162,
+        "zoom": 1.0
+      },
+      "recordHex": "f61b02013e5333402193b343a20000803f"
+    },
+    {
+      "sequence": 25118,
+      "connection": "page:28257.71",
+      "relativeMs": 219455,
+      "wallTimeMs": 1796473577301.4712,
+      "epoch": 1,
+      "reliableSequence": 3575,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.801950693130493,
+        "distance": 359.15008544921875,
+        "control": 170,
+        "zoom": 1.0
+      },
+      "recordHex": "f71b0201295333403693b343aa0000803f"
+    },
+    {
+      "sequence": 25129,
+      "connection": "page:28257.72",
+      "relativeMs": 219491,
+      "wallTimeMs": 1796473577338.01,
+      "epoch": 1,
+      "reliableSequence": 3576,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.801945686340332,
+        "distance": 359.1507263183594,
+        "control": 179,
+        "zoom": 1.0
+      },
+      "recordHex": "f81b0201145333404b93b343b30000803f"
+    },
+    {
+      "sequence": 25131,
+      "connection": "page:28257.74",
+      "relativeMs": 219527,
+      "wallTimeMs": 1796473577374.891,
+      "epoch": 1,
+      "reliableSequence": 3577,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.801950693130493,
+        "distance": 359.15008544921875,
+        "control": 188,
+        "zoom": 1.0
+      },
+      "recordHex": "f91b0201295333403693b343bc0000803f"
+    },
+    {
+      "sequence": 25133,
+      "connection": "page:28257.69",
+      "relativeMs": 219558,
+      "wallTimeMs": 1796473577404.77,
+      "epoch": 1,
+      "reliableSequence": 3578,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.7998440265655518,
+        "distance": 356.9925842285156,
+        "control": 196,
+        "zoom": 1.0
+      },
+      "recordHex": "fa1b0201a53033400d7fb243c40000803f"
+    },
+    {
+      "sequence": 25138,
+      "connection": "page:28257.70",
+      "relativeMs": 219594,
+      "wallTimeMs": 1796473577440.5942,
+      "epoch": 1,
+      "reliableSequence": 3579,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.794466018676758,
+        "distance": 351.60601806640625,
+        "control": 205,
+        "zoom": 1.0
+      },
+      "recordHex": "fb1b020188d8324092cdaf43cd0000803f"
+    },
+    {
+      "sequence": 25152,
+      "connection": "page:28257.71",
+      "relativeMs": 219625,
+      "wallTimeMs": 1796473577471.2112,
+      "epoch": 1,
+      "reliableSequence": 3580,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.783992290496826,
+        "distance": 338.32122802734375,
+        "control": 213,
+        "zoom": 1.0
+      },
+      "recordHex": "fc1b0201ee2c32401e29a943d50000803f"
+    },
+    {
+      "sequence": 25154,
+      "connection": "page:28257.72",
+      "relativeMs": 219661,
+      "wallTimeMs": 1796473577507.7378,
+      "epoch": 1,
+      "reliableSequence": 3581,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.7763850688934326,
+        "distance": 328.28179931640625,
+        "control": 222,
+        "zoom": 1.0
+      },
+      "recordHex": "fd1b02014bb031401224a443de0000803f"
+    },
+    {
+      "sequence": 25156,
+      "connection": "page:28257.74",
+      "relativeMs": 219697,
+      "wallTimeMs": 1796473577545.228,
+      "epoch": 1,
+      "reliableSequence": 3582,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.771618366241455,
+        "distance": 317.8457946777344,
+        "control": 231,
+        "zoom": 1.0
+      },
+      "recordHex": "fe1b02013262314043ec9e43e70000803f"
+    },
+    {
+      "sequence": 25159,
+      "connection": "page:28257.69",
+      "relativeMs": 219739,
+      "wallTimeMs": 1796473577574.2842,
+      "epoch": 1,
+      "reliableSequence": 3583,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.765903949737549,
+        "distance": 303.8051452636719,
+        "control": 239,
+        "zoom": 1.0
+      },
+      "recordHex": "ff1b0201920431400fe79743ef0000803f"
+    },
+    {
+      "sequence": 25161,
+      "connection": "page:28257.70",
+      "relativeMs": 219764,
+      "wallTimeMs": 1796473577610.694,
+      "epoch": 1,
+      "reliableSequence": 3584,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.743454694747925,
+        "distance": 284.2942810058594,
+        "control": 248,
+        "zoom": 1.0
+      },
+      "recordHex": "801c0201c3942f40ab258e43f80000803f"
+    },
+    {
+      "sequence": 25163,
+      "connection": "page:28257.71",
+      "relativeMs": 219800,
+      "wallTimeMs": 1796473577646.949,
+      "epoch": 1,
+      "reliableSequence": 3585,
+      "command": 2,
+      "payload": {
+        "buttons": 1,
+        "angle": 2.7361674308776855,
+        "distance": 276.47296142578125,
+        "control": 255,
+        "zoom": 1.0
+      },
+      "recordHex": "811c02015e1d2f408a3c8a43ff0000803f"
+    }
+  ],
+  "loadoutChanges": [
+    {
+      "sequence": 3614,
+      "connection": "page:28257.72",
+      "relativeMs": 75499,
+      "wallTimeMs": 1796473433347.116,
+      "epoch": 1,
+      "reliableSequence": 110,
+      "command": 53,
+      "payload": {
+        "loadout": 5,
+        "descriptors": [
+          {
+            "type": 13,
+            "rarity": 5
+          },
+          {
+            "type": 98,
+            "rarity": 6
+          },
+          {
+            "type": 13,
+            "rarity": 5
+          },
+          {
+            "type": 72,
+            "rarity": 5
+          },
+          {
+            "type": 17,
+            "rarity": 6
+          },
+          {
+            "type": 65,
+            "rarity": 5
+          },
+          {
+            "type": 13,
+            "rarity": 5
+          },
+          {
+            "type": 52,
+            "rarity": 6
+          },
+          {
+            "type": 13,
+            "rarity": 5
+          },
+          {
+            "type": 47,
+            "rarity": 5
+          },
+          {
+            "type": 106,
+            "rarity": 6
+          },
+          {
+            "type": 106,
+            "rarity": 6
+          },
+          {
+            "type": 106,
+            "rarity": 6
+          },
+          {
+            "type": 106,
+            "rarity": 6
+          },
+          {
+            "type": 106,
+            "rarity": 6
+          },
+          {
+            "type": 106,
+            "rarity": 6
+          },
+          {
+            "type": 106,
+            "rarity": 6
+          },
+          {
+            "type": 106,
+            "rarity": 6
+          },
+          {
+            "type": 106,
+            "rarity": 6
+          },
+          {
+            "type": 12,
+            "rarity": 5
+          }
+        ]
+      },
+      "recordHex": "6e35050d0562060d054805110641050d0534060d052f056a066a066a066a066a066a066a066a066a060c05"
+    },
+    {
+      "sequence": 24308,
+      "connection": "page:28257.69",
+      "relativeMs": 214087,
+      "wallTimeMs": 1796473571932.4219,
+      "epoch": 1,
+      "reliableSequence": 3420,
+      "command": 53,
+      "payload": {
+        "loadout": 6,
+        "descriptors": [
+          {
+            "type": 113,
+            "rarity": 5
+          },
+          {
+            "type": 113,
+            "rarity": 5
+          },
+          {
+            "type": 113,
+            "rarity": 5
+          },
+          {
+            "type": 111,
+            "rarity": 6
+          },
+          {
+            "type": 26,
+            "rarity": 6
+          },
+          {
+            "type": 2,
+            "rarity": 6
+          },
+          {
+            "type": 64,
+            "rarity": 5
+          },
+          {
+            "type": 92,
+            "rarity": 4
+          },
+          {
+            "type": 2,
+            "rarity": 6
+          },
+          {
+            "type": 22,
+            "rarity": 6
+          },
+          {
+            "type": 28,
+            "rarity": 6
+          },
+          {
+            "type": 28,
+            "rarity": 6
+          },
+          {
+            "type": 28,
+            "rarity": 6
+          },
+          {
+            "type": 28,
+            "rarity": 6
+          },
+          {
+            "type": 49,
+            "rarity": 5
+          },
+          {
+            "type": 49,
+            "rarity": 5
+          },
+          {
+            "type": 49,
+            "rarity": 5
+          },
+          {
+            "type": 49,
+            "rarity": 5
+          },
+          {
+            "type": 73,
+            "rarity": 6
+          },
+          {
+            "type": 28,
+            "rarity": 5
+          }
+        ]
+      },
+      "recordHex": "dc1a35067105710571056f061a06020640055c04020616061c061c061c061c06310531053105310549061c05"
+    }
+  ],
+  "interpretation": {
+    "inputEncoding": "floor(clamp(clientRotationSetting, 0, 1) * 255)",
+    "orbitMultiplier": "0.3 + 0.7 * rotationByte / 255",
+    "nativeDefaultByte": 255,
+    "minimumMultiplier": 0.3,
+    "sourceOfMultiplier": "English wiki Chat /rot-speed and Desert orbit inverse fitting; not a recovered client-side orbit integration formula."
+  },
+  "native": {
+    "source": "reference/2026-12-04/evidence/client-update/new.wat.gz",
+    "compressedSha256": "feda00ab1255fabed6bda5be7589614c0bd22c0fa19a0661fd17c901d3a859e0",
+    "watSha256": "df14f91b1937086128667bbadd429515517a94d669e0c34226c1a8708b130b8a",
+    "excerpts": [
+      {
+        "label": "f586 default float32(1)",
+        "firstLine": 126208,
+        "lastLine": 126210,
+        "source": "    i32.const 5607916\n    i32.const 1065353216\n    i32.store"
+      },
+      {
+        "label": "f1360 setting setter",
+        "firstLine": 418290,
+        "lastLine": 418298,
+        "source": "    block  ;; label = @1\n      i32.const 5607916\n      f32.load\n      local.get 0\n      f32.eq\n      br_if 0 (;@1;)\n      i32.const 5607916\n      local.get 0\n      f32.store"
+      },
+      {
+        "label": "f1976 clamp and quantize setting",
+        "firstLine": 811811,
+        "lastLine": 811840,
+        "source": "      block (result i32)  ;; label = @2\n        f32.const 0x0p+0 (;=0;)\n        i32.const 5607916\n        f32.load\n        local.tee 26\n        f32.const 0x1p+0 (;=1;)\n        f32.min\n        local.get 26\n        f32.const 0x0p+0 (;=0;)\n        f32.lt\n        select\n        f32.const 0x0p+0 (;=0;)\n        f32.max\n        f32.const 0x1.fep+7 (;=255;)\n        f32.mul\n        local.tee 26\n        f32.const 0x1p+32 (;=4.29497e+09;)\n        f32.lt\n        local.get 26\n        f32.const 0x0p+0 (;=0;)\n        f32.ge\n        i32.and\n        if  ;; label = @3\n          local.get 26\n          i32.trunc_f32_u\n          br 1 (;@2;)\n        end\n        i32.const 0\n      end\n      local.set 18"
+      },
+      {
+        "label": "f1976 input byte writer",
+        "firstLine": 814729,
+        "lastLine": 814733,
+        "source": "      local.get 4\n      local.get 6\n      i32.add\n      local.get 18\n      i32.store8"
+      },
+      {
+        "label": "f2389 restore loadout rotation",
+        "firstLine": 1078199,
+        "lastLine": 1078201,
+        "source": "              local.get 4\n              f32.load offset=920\n              call 1360"
+      },
+      {
+        "label": "f2389 adjust setting by signed elapsedMs/1000",
+        "firstLine": 1088882,
+        "lastLine": 1088903,
+        "source": "        f64.const 0x1p+0 (;=1;)\n        f64.const -0x1p+0 (;=-1;)\n        local.get 7\n        select\n        local.get 59\n        f64.const 0x1.f4p+9 (;=1000;)\n        f64.div\n        f64.mul\n        f32.const 0x0p+0 (;=0;)\n        i32.const 5607916\n        f32.load\n        local.tee 34\n        f32.const 0x1p+0 (;=1;)\n        f32.min\n        local.get 34\n        f32.const 0x0p+0 (;=0;)\n        f32.lt\n        select\n        f64.promote_f32\n        f64.add\n        f32.demote_f64\n        call 1360"
+      }
+    ],
+    "limitation": "Native excerpts establish setting storage and encoding; the server rotation multiplier is corroborated by wiki and traffic."
+  },
+  "limitations": [
+    "Only complete known input/equipment/render commands are retained. Unknown command lengths stop the reliable-body reader; absence of a command from this report does not prove it was not sent.",
+    "Five physical connections duplicate reliable requests. First transmitted witness of each (epoch, reliableSequence) is retained.",
+    "Epoch/tick alone is not globally unique. The selected physical socket set separates the main Desert world from earlier connections.",
+    "Native loadout restoration and signed elapsed-time adjustment explain the observed setting ramp; the exact user gesture is not established by traffic alone.",
+    "Petal-Attraction-2 uses an unresearched codec and is excluded."
+  ]
+}

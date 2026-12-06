@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("world_maps", ROOT / "tools/maps/compile_world.py")
 MAPS = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MAPS)
-SNAPSHOT = ROOT / "reference/2026-12-04"
+SNAPSHOT = ROOT / "reference/2026-12-06"
 
 
 class FrozenWorldMapsTest(unittest.TestCase):

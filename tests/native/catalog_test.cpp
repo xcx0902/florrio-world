@@ -101,7 +101,7 @@ void petal_reload_contract(const w::WorldCatalog& catalog) {
   check(catalog.petal(w::Petal::rose).rarities[w::Rarity::ultra]->activation_seconds == 1.5,
         "unchanged activationTime survives the client export delta compression");
   const auto source = core::read_text_file(
-      std::string(WORLD_SOURCE_ROOT) + "/reference/2026-12-04/exports/petals.jsonl",
+      std::string(WORLD_SOURCE_ROOT) + "/reference/2026-12-06/exports/petals.jsonl",
       8 * 1024 * 1024);
   std::size_t offset{};
   std::size_t checked{};
@@ -231,9 +231,11 @@ int main() {
 
     // The rules package must declare every cadence it is used for, and unknown
     // values must stay explicitly absent instead of becoming zero.
-    check(identity.intervals.simulation_step == core::milliseconds(50),
+    check(identity.intervals.simulation_step == core::milliseconds(30),
           "simulation step from rules");
-    check(identity.intervals.publish == core::milliseconds(100), "publish cadence from rules");
+    check(identity.intervals.publish == core::milliseconds(30), "publish cadence from rules");
+    check(identity.rules.numeric_parameter("combat.attack_radius") == 130,
+          "host rules retain the calibrated Desert attack radius");
     check(identity.intervals.save_batch == core::milliseconds(5000), "save cadence from rules");
     check(identity.max_catch_up_steps == 8, "catch-up cap from rules");
     check(identity.rules.parameter("coordinates.tileToSimulationUnits").value.has_value() &&
@@ -270,7 +272,7 @@ int main() {
           "startup record collision count");
     check(startup.at("coordinateScale").at("tileToSimulation").as_string() == "MEASURED",
           "startup record records the measured coordinate scale");
-    check(startup.at("simulation").at("stepMs").as_integer() == 50,
+    check(startup.at("simulation").at("stepMs").as_integer() == 30,
           "startup record cadence");
     check(startup.at("client").at("manifestSha256").as_string() ==
               identity.client.manifest_sha256,

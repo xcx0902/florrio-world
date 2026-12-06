@@ -1,790 +1,843 @@
 {
   "schemaVersion": 2,
   "kind": "projection-field-dictionary",
-  "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
-  "wasmSha256": "0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10",
-  "watSha256": "df14f91b1937086128667bbadd429515517a94d669e0c34226c1a8708b130b8a",
-  "reaEvidence": "ev_9202cbadd9bab99ac8509cdd79842c5b403e615a2a47906b5efcecc3abd613c3",
+  "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "wasmSha256": "939a7deaf140663c709800868710cceb4e168a6f8e602c131cbc440097a3fead",
+  "watSha256": "f8e11369f751a36fdee12f112538dc5b76b83f237c8749d314213d495537964b",
+  "reaEvidence": "ev_950471efe516a24ba4b679d292c754e297be0e492f585cda14f7f6fa045c96d6",
   "tool": "WABT 1.0.42 wasm2wat",
-  "scope": "Only the 44 sparse fields emitted by current server projection helpers are confirmed here. The reader contains 117 branches; all other fields and full schemas remain outside this dictionary.",
-  "baselineDictionary": "reference/2026-12-04/evidence/client-update/baseline-docs/projection-fields.json",
-  "semanticCorrections": "reference/2026-12-04/evidence/client-update/semantic-field-corrections.json",
+  "scope": "46 server-used sparse fields, with explicit original reader ranges and consumer cross-checks. Other full-component schemas remain outside this dictionary.",
+  "baselineDictionary": "reference/2026-12-06/evidence/client-update/baseline-docs/docs/protocol/projection-fields.json",
+  "semanticCorrections": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json",
   "tagEncoding": {
     "kind": "positive-cumulative-delta-xor1-varuint",
     "xor": 1,
     "terminatorRaw": 1
   },
   "entityHeader": {
-    "xor": 68,
+    "xor": 87,
     "decodedBits": {
-      "full": 1,
-      "arriving": 2,
-      "skipComponentList": 8,
-      "componentU32BitmaskMode": 64
+      "full": 64,
+      "arriving": 8,
+      "skipComponentList": 128,
+      "componentU32BitmaskMode": 4
     },
     "wireValues": {
-      "sparse": 68,
-      "full": 69,
-      "fullArriving": 71
+      "sparse": 87,
+      "full": 23,
+      "fullArriving": 31
     }
   },
   "initialFullEntity": {
     "helper": "full_transform_entity",
     "componentIds": [
-      2,
-      7
+      3,
+      5
     ],
-    "componentStreamHex": "030401",
-    "equivalentFixedU32ComponentMask": 66,
+    "componentStreamHex": "020301",
+    "equivalentFixedU32ComponentMask": 20,
     "componentMaskEvidence": {
-      "reader": "f1968",
-      "wabtFunctionLines": [
-        [
-          87,
-          129
-        ],
-        [
-          162,
-          169
-        ],
-        [
-          1704,
-          1717
-        ]
-      ],
-      "observation": "Fixed little-endian u32; bit1 installs radius via f1221, bit6 installs transform via f971."
+      "reader": "f2348",
+      "artifact": "reference/2026-12-06/evidence/client-update/full-audit.json",
+      "observation": "Fixed little-endian u32; bit2 installs radius and bit4 installs transform."
     },
     "body": [
       {
-        "componentId": 2,
+        "componentId": 3,
         "wireType": "u8",
         "meaning": "radius flags",
         "localValue": 0
       },
       {
-        "componentId": 2,
+        "componentId": 3,
         "wireType": "f32le",
         "meaning": "radius"
       },
       {
-        "componentId": 7,
-        "wireType": "f32le",
-        "meaning": "x"
-      },
-      {
-        "componentId": 7,
+        "componentId": 5,
         "wireType": "u32le-handle",
         "meaning": "parent"
       },
       {
-        "componentId": 7,
+        "componentId": 5,
         "wireType": "f32le",
         "meaning": "y"
       },
       {
-        "componentId": 7,
+        "componentId": 5,
         "wireType": "u16le",
         "meaning": "angle"
+      },
+      {
+        "componentId": 5,
+        "wireType": "f32le",
+        "meaning": "x"
       }
     ],
     "limitations": [
-      "Only this radius+transform full schema is supported.",
-      "Initial full radius seeds its previous value when interpolation was not already enabled; sparse radius on a new component interpolates from zero."
+      "Only this radius+transform full schema is emitted by the server.",
+      "Initial full radius seeds interpolation; other presentation components are installed by sparse fields."
     ]
   },
   "fields": [
     {
-      "id": 1,
-      "name": "slot_counter",
-      "wireType": "varuint",
-      "previousBuildId": 16,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          28026,
-          28419
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 2,
-      "name": "slot_flags",
-      "wireType": "u8",
-      "previousBuildId": 17,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          28420,
-          28473
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 3,
-      "name": "slot_recharge",
-      "wireType": "varuint",
-      "previousBuildId": 19,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          28474,
-          28801
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 4,
-      "name": "slot_health",
-      "wireType": "u8",
-      "previousBuildId": 18,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          28802,
-          28848
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 5,
-      "name": "slot_index",
-      "wireType": "u8",
-      "previousBuildId": 21,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          28849,
-          28895
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 8,
-      "name": "radius",
-      "wireType": "f32le",
-      "previousBuildId": 15,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          29586,
-          29699
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 9,
-      "name": "petal_descriptor",
-      "wireType": "petal-descriptor",
-      "previousBuildId": 26,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          29700,
-          29713
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      },
-      "payload": "varuint type; rarity u8 is present only when decoded type is nonzero"
-    },
-    {
-      "id": 10,
-      "name": "petal_flags",
-      "wireType": "u8",
-      "previousBuildId": 27,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          29714,
-          29760
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 11,
-      "name": "health",
-      "wireType": "u8",
-      "previousBuildId": 28,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          29761,
-          29807
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 12,
-      "name": "shield",
-      "wireType": "u8",
-      "previousBuildId": 29,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          29808,
-          29854
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 13,
-      "name": "health_flags",
-      "wireType": "u8",
-      "previousBuildId": 30,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          29855,
-          29901
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 14,
-      "name": "gaze",
-      "wireType": "u8",
-      "previousBuildId": 5,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          29902,
-          29948
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 15,
-      "name": "flower_flags",
-      "wireType": "varuint",
-      "previousBuildId": 1,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          29949,
-          30342
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 22,
-      "name": "equipment",
-      "wireType": "nested-positive-cumulative-delta-xor1-varuint petal-descriptors",
-      "previousBuildId": 13,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          31229,
-          31651
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      },
-      "payload": "one-based nested descriptor indices with the shared XOR-1 delta and raw1 terminator; descriptors omit rarity for type0"
-    },
-    {
-      "id": 25,
-      "name": "talents",
-      "wireType": "raw-u8[14]",
-      "previousBuildId": 11,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          32093,
-          32183
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 27,
       "name": "render_layer",
       "wireType": "u8",
-      "previousBuildId": 32,
-      "status": "static-reader-confirmed",
+      "status": "original-reader-and-consumer-checked",
+      "id": 1,
+      "previousBuildId": 27,
       "source": {
-        "reader": "f1434",
+        "reader": "f1554",
         "wabtFunctionLines": [
-          32231,
-          32277
+          28706,
+          28752
         ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz",
-        "semanticCorrection": "reference/2026-12-04/evidence/client-update/semantic-field-corrections.json"
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
       }
     },
     {
-      "id": 28,
       "name": "render_flags",
       "wireType": "u8",
-      "previousBuildId": 31,
-      "status": "static-reader-confirmed",
+      "status": "original-reader-and-consumer-checked",
+      "id": 2,
+      "previousBuildId": 28,
       "source": {
-        "reader": "f1434",
+        "reader": "f1554",
         "wabtFunctionLines": [
-          32278,
-          32324
+          28753,
+          28799
         ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz",
-        "semanticCorrection": "reference/2026-12-04/evidence/client-update/semantic-field-corrections.json"
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
       }
     },
     {
-      "id": 29,
-      "name": "position_x",
-      "wireType": "f32le",
-      "previousBuildId": 24,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          32325,
-          32406
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 31,
-      "name": "position_y",
-      "wireType": "f32le",
-      "previousBuildId": 23,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          32674,
-          32755
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 32,
-      "name": "angle",
-      "wireType": "u16le",
-      "previousBuildId": 25,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          32756,
-          32836
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 33,
-      "name": "projectile_flags",
+      "name": "shield",
       "wireType": "u8",
-      "previousBuildId": 35,
-      "status": "static-reader-confirmed",
+      "status": "original-reader-and-consumer-checked",
+      "id": 3,
+      "previousBuildId": 12,
       "source": {
-        "reader": "f1434",
+        "reader": "f1554",
         "wabtFunctionLines": [
-          32837,
-          32883
+          28800,
+          28846
         ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
       }
     },
     {
-      "id": 34,
-      "name": "projectile_type",
+      "name": "health",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 4,
+      "previousBuildId": 11,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          28847,
+          28893
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "health_flags",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 5,
+      "previousBuildId": 13,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          28894,
+          28940
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "radius",
+      "wireType": "f32",
+      "status": "original-reader-and-consumer-checked",
+      "id": 7,
+      "previousBuildId": 8,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          28988,
+          29101
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "slot_counter",
       "wireType": "varuint",
-      "previousBuildId": 36,
-      "status": "static-reader-confirmed",
+      "status": "original-reader-and-consumer-checked",
+      "id": 8,
+      "previousBuildId": 1,
       "source": {
-        "reader": "f1434",
+        "reader": "f1554",
         "wabtFunctionLines": [
-          32884,
-          33167
+          29102,
+          29495
         ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
       }
     },
     {
-      "id": 35,
-      "name": "mob_state",
+      "name": "slot_recharge",
+      "wireType": "varuint",
+      "status": "original-reader-and-consumer-checked",
+      "id": 9,
+      "previousBuildId": 3,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          29496,
+          29823
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "slot_index",
       "wireType": "u8",
-      "previousBuildId": 86,
-      "status": "static-reader-confirmed",
+      "status": "original-reader-and-consumer-checked",
+      "id": 10,
+      "previousBuildId": 5,
       "source": {
-        "reader": "f1434",
+        "reader": "f1554",
         "wabtFunctionLines": [
-          33168,
-          33214
+          29824,
+          29870
         ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz",
-        "semanticCorrection": "reference/2026-12-04/evidence/client-update/semantic-field-corrections.json"
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
       }
     },
     {
-      "id": 43,
-      "name": "petal_owner",
-      "wireType": "u32le-handle",
-      "previousBuildId": 85,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          36307,
-          36614
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz",
-        "semanticCorrection": "reference/2026-12-04/evidence/client-update/semantic-field-corrections.json"
-      }
-    },
-    {
-      "id": 44,
-      "name": "attached_source",
-      "wireType": "u32le-handle",
-      "previousBuildId": 84,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          36615,
-          36922
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz",
-        "semanticCorrection": "reference/2026-12-04/evidence/client-update/semantic-field-corrections.json"
-      }
-    },
-    {
-      "id": 50,
-      "name": "effect_flags",
-      "wireType": "u16le",
-      "previousBuildId": 96,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          38790,
-          38881
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 57,
-      "name": "mob_descriptor",
-      "wireType": "mob-descriptor",
-      "previousBuildId": 52,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          39945,
-          39958
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      },
-      "payload": "varuint type; rarity u8 is present only when decoded type is nonzero"
-    },
-    {
-      "id": 58,
-      "name": "mob_flags",
+      "name": "slot_health",
       "wireType": "u8",
-      "previousBuildId": 53,
-      "status": "static-reader-confirmed",
+      "status": "original-reader-and-consumer-checked",
+      "id": 11,
+      "previousBuildId": 4,
       "source": {
-        "reader": "f1434",
+        "reader": "f1554",
         "wabtFunctionLines": [
-          39959,
-          40012
+          29871,
+          29917
         ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
       }
     },
     {
-      "id": 59,
+      "name": "slot_flags",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 13,
+      "previousBuildId": 2,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          30561,
+          30614
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "position_y",
+      "wireType": "f32",
+      "status": "original-reader-and-consumer-checked",
+      "id": 15,
+      "previousBuildId": 31,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          30882,
+          30963
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "angle",
+      "wireType": "u16",
+      "status": "original-reader-and-consumer-checked",
+      "id": 16,
+      "previousBuildId": 32,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          30964,
+          31044
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "position_x",
+      "wireType": "f32",
+      "status": "original-reader-and-consumer-checked",
+      "id": 17,
+      "previousBuildId": 29,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          31045,
+          31126
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "petal_flags",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 18,
+      "previousBuildId": 10,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          31127,
+          31173
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "petal_descriptor",
+      "wireType": "descriptor",
+      "status": "original-reader-and-consumer-checked",
+      "payload": "varuint type; rarity u8 is present only when decoded type is nonzero",
+      "id": 19,
+      "previousBuildId": 9,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          31174,
+          31187
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "gaze",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 20,
+      "previousBuildId": 14,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          31188,
+          31234
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "flower_flags",
+      "wireType": "varuint",
+      "status": "original-reader-and-consumer-checked",
+      "id": 21,
+      "previousBuildId": 15,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          31235,
+          31628
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "talents",
+      "wireType": "bytes14",
+      "status": "original-reader-and-consumer-checked",
+      "id": 26,
+      "previousBuildId": 25,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          32354,
+          32444
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "equipment",
+      "wireType": "equipment",
+      "status": "original-reader-and-consumer-checked",
+      "payload": "one-based nested descriptor indices with the shared XOR-1 delta and raw1 terminator; descriptors omit rarity for type0",
+      "id": 27,
+      "previousBuildId": 22,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          32445,
+          32867
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
       "name": "web_flags",
       "wireType": "u8",
-      "previousBuildId": 102,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          40013,
-          40059
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz",
-        "semanticCorrection": "reference/2026-12-04/evidence/client-update/semantic-field-corrections.json"
-      }
-    },
-    {
-      "id": 61,
-      "name": "view_zoom",
-      "wireType": "f32le",
-      "previousBuildId": 90,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          40068,
-          40133
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 62,
-      "name": "camera_x",
-      "wireType": "f32le",
-      "previousBuildId": 95,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          40134,
-          40249
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz",
-        "semanticCorrection": "reference/2026-12-04/evidence/client-update/semantic-field-corrections.json",
-        "consumer": "f1971 function lines9720..9813 and10231..10330: view+48 is horizontal, view+144 is vertical"
-      }
-    },
-    {
-      "id": 63,
-      "name": "view_flags",
-      "wireType": "u8",
-      "previousBuildId": 89,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          40250,
-          40296
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 65,
-      "name": "death_source",
-      "wireType": "varuint-variant + payload",
-      "previousBuildId": 88,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          40823,
-          40830
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      },
-      "localSupportedVariants": {
-        "0": "NUL-terminated UTF-8 string",
-        "1": "mob type varuint followed by rarity u8 for nonzero type"
-      }
-    },
-    {
-      "id": 67,
-      "name": "view_follow",
-      "wireType": "u32le-handle",
-      "previousBuildId": 91,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          40839,
-          41029
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 68,
-      "name": "camera_y",
-      "wireType": "f32le",
-      "previousBuildId": 94,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          41030,
-          41143
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz",
-        "semanticCorrection": "reference/2026-12-04/evidence/client-update/semantic-field-corrections.json",
-        "consumer": "f1971 function lines9720..9813 and10231..10330: view+48 is horizontal, view+144 is vertical"
-      }
-    },
-    {
-      "id": 70,
-      "name": "map_resource",
-      "wireType": "varuint-kind + varuint-seed",
-      "previousBuildId": 81,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          41198,
-          41265
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 80,
-      "name": "name",
-      "wireType": "cstring",
-      "previousBuildId": 37,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          44901,
-          45129
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 81,
-      "name": "name_metadata",
-      "wireType": "cstring",
-      "previousBuildId": 38,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          45130,
-          45358
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 83,
-      "name": "unix_seconds",
-      "wireType": "f64le",
-      "previousBuildId": 47,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          45727,
-          45947
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 85,
-      "name": "monotonic_milliseconds",
-      "wireType": "f64le",
-      "previousBuildId": 46,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          46344,
-          46567
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 99,
-      "name": "portal_color",
-      "wireType": "u8[3]",
-      "previousBuildId": 73,
-      "status": "static-reader-confirmed",
-      "source": {
-        "reader": "f1434",
-        "wabtFunctionLines": [
-          51999,
-          52107
-        ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      }
-    },
-    {
-      "id": 100,
-      "name": "loot_descriptor",
-      "wireType": "varuint-variant + payload",
+      "status": "original-reader-and-consumer-checked",
+      "id": 33,
       "previousBuildId": 59,
-      "status": "static-reader-confirmed",
       "source": {
-        "reader": "f1434",
+        "reader": "f1554",
         "wabtFunctionLines": [
-          52108,
-          52509
+          33517,
+          33563
         ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
-      },
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "name",
+      "wireType": "string",
+      "status": "original-reader-and-consumer-checked",
+      "id": 48,
+      "previousBuildId": 80,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          38933,
+          39161
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "name_metadata",
+      "wireType": "string",
+      "status": "original-reader-and-consumer-checked",
+      "id": 49,
+      "previousBuildId": 81,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          39162,
+          39390
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "monotonic_milliseconds",
+      "wireType": "f64",
+      "status": "original-reader-and-consumer-checked",
+      "id": 52,
+      "previousBuildId": 85,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          40114,
+          40318
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "unix_seconds",
+      "wireType": "f64",
+      "status": "original-reader-and-consumer-checked",
+      "id": 53,
+      "previousBuildId": 83,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          40319,
+          40518
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "id": 60,
+      "name": "segment_leader",
+      "previousBuildId": 87,
+      "wireType": "u32",
+      "status": "original-reader-and-consumer-checked",
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          43783,
+          43973
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "map_resource",
+      "wireType": "pair",
+      "status": "original-reader-and-consumer-checked",
+      "id": 61,
+      "previousBuildId": 70,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          43974,
+          44041
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "loot_count",
+      "wireType": "varuint",
+      "status": "original-reader-and-consumer-checked",
+      "id": 64,
+      "previousBuildId": 102,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          44287,
+          44680
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "loot_descriptor",
+      "wireType": "loot_descriptor",
+      "status": "original-reader-and-consumer-checked",
       "localSupportedVariants": {
         "0": "petal descriptor; type0 has no rarity byte"
       },
       "limitations": [
         "Local writer emits only variant0; other variants are not implied by this dictionary."
-      ]
-    },
-    {
-      "id": 101,
-      "name": "loot_flags",
-      "wireType": "u8",
-      "previousBuildId": 60,
-      "status": "static-reader-confirmed",
+      ],
+      "id": 65,
+      "previousBuildId": 100,
       "source": {
-        "reader": "f1434",
+        "reader": "f1554",
         "wabtFunctionLines": [
-          52510,
-          52556
+          44681,
+          45082
         ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
       }
     },
     {
-      "id": 102,
-      "name": "loot_count",
-      "wireType": "varuint",
-      "previousBuildId": 61,
-      "status": "static-reader-confirmed",
+      "name": "loot_flags",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 66,
+      "previousBuildId": 101,
       "source": {
-        "reader": "f1434",
+        "reader": "f1554",
         "wabtFunctionLines": [
-          52557,
-          52950
+          45083,
+          45129
         ],
-        "artifact": "reference/2026-12-04/evidence/client-update/new.wat.gz"
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "mob_flags",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 67,
+      "previousBuildId": 58,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          45130,
+          45183
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "mob_descriptor",
+      "wireType": "descriptor",
+      "status": "original-reader-and-consumer-checked",
+      "payload": "varuint type; rarity u8 is present only when decoded type is nonzero",
+      "id": 68,
+      "previousBuildId": 57,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          45184,
+          45197
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "camera_x",
+      "wireType": "f32",
+      "status": "original-reader-and-consumer-checked",
+      "id": 70,
+      "previousBuildId": 62,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          45206,
+          45319
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "view_follow",
+      "wireType": "u32",
+      "status": "original-reader-and-consumer-checked",
+      "id": 71,
+      "previousBuildId": 67,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          45320,
+          45510
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "view_zoom",
+      "wireType": "f32",
+      "status": "original-reader-and-consumer-checked",
+      "id": 72,
+      "previousBuildId": 61,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          45511,
+          45576
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "death_source",
+      "wireType": "death_source",
+      "status": "original-reader-and-consumer-checked",
+      "localSupportedVariants": {
+        "0": "NUL-terminated UTF-8 string",
+        "1": "mob type varuint followed by rarity u8 for nonzero type"
+      },
+      "id": 73,
+      "previousBuildId": 65,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          45577,
+          45584
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "camera_y",
+      "wireType": "f32",
+      "status": "original-reader-and-consumer-checked",
+      "id": 75,
+      "previousBuildId": 68,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          45593,
+          45706
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "view_flags",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 77,
+      "previousBuildId": 63,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          46233,
+          46279
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "mob_state",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 78,
+      "previousBuildId": 35,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          46280,
+          46326
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "projectile_flags",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 79,
+      "previousBuildId": 33,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          46327,
+          46373
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "projectile_type",
+      "wireType": "u8",
+      "status": "original-reader-and-consumer-checked",
+      "id": 80,
+      "previousBuildId": 34,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          46374,
+          46657
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "attached_source",
+      "wireType": "u32",
+      "status": "original-reader-and-consumer-checked",
+      "id": 81,
+      "previousBuildId": 44,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          46658,
+          46972
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "petal_owner",
+      "wireType": "u32",
+      "status": "original-reader-and-consumer-checked",
+      "id": 82,
+      "previousBuildId": 43,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          46973,
+          47287
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "portal_color",
+      "wireType": "rgb",
+      "status": "original-reader-and-consumer-checked",
+      "id": 97,
+      "previousBuildId": 99,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          52635,
+          52743
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "name": "effect_flags",
+      "wireType": "u16",
+      "status": "original-reader-and-consumer-checked",
+      "id": 98,
+      "previousBuildId": 50,
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          52744,
+          52835
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
+      }
+    },
+    {
+      "id": 100,
+      "name": "status_labels",
+      "previousBuildId": 54,
+      "wireType": "status_labels",
+      "status": "original-reader-and-consumer-checked",
+      "source": {
+        "reader": "f1554",
+        "wabtFunctionLines": [
+          52902,
+          53422
+        ],
+        "artifact": "reference/2026-12-06/evidence/client-update/new.wat.gz",
+        "audit": "reference/2026-12-06/evidence/client-update/sparse-field-audit.json"
       }
     }
   ],
   "snapshotTrailer": {
-    "reader": "f1434",
+    "reader": "f1554",
     "after": "u32le entity handle zero",
     "emptyHex": "0000000000",
     "embeddedCommand": "nonzero varuint tick+1 followed by server command; zero ends the stream",
     "tail": "skip u8; command stream; skip2 u8; trailing varuint",
-    "innerReliableKeyAddress": 442688,
-    "evidence": "reference/2026-12-04/evidence/client-update/agent-wire-world-used-tags.json"
+    "innerReliableKeyAddress": 4411216,
+    "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
   },
   "cameraProjection": {
     "helper": "camera_delta",
@@ -794,16 +847,16 @@
       "y"
     ],
     "sparseFieldOrder": [
-      62,
-      68
+      70,
+      75
     ],
     "wireValueOrder": [
-      "y_f32le",
-      "x_f32le"
+      "x_f32le",
+      "y_f32le"
     ],
     "fieldTagBytesHex": [
-      "3f",
-      "07",
+      "47",
+      "04",
       "01"
     ],
     "limitations": [
@@ -933,15 +986,16 @@
         "name": "br/victory"
       }
     ],
-    "snapshot": "reference/2026-12-04/embedded/maps",
+    "snapshot": "reference/2026-12-06/embedded/maps",
     "limitations": [
       "Map IDs are separate from entity-field IDs.",
       "Geometry must use frozen current resources and server world data."
     ]
   },
   "limitations": [
-    "Static decoder evidence does not establish official server rules or original-server packet captures.",
-    "Eight initially ambiguous semantic matches are corrected by semantic-field-corrections.json.",
-    "Runtime acceptance comes from current build browser reports; previous-build passes do not transfer automatically."
-  ]
+    "Static decoder evidence does not establish official server rules.",
+    "Health/shield and slot index/health use consumer-verified mappings; shape-only branch matching is insufficient.",
+    "Runtime acceptance is recorded for this build in reports/client-update-2026-12-06.json."
+  ],
+  "specification": "protocol/builds/2026-12-06.json"
 }

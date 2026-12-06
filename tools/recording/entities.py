@@ -8,22 +8,13 @@ import math
 
 if __package__:
     from .protocol import DecodeError, Reader
-    from .versions import CURRENT_BUILD, LEGACY, LEGACY_BUILD, TAG_XOR_MASK, WORLD_SNAPSHOT, get_version
+    from .versions import LEGACY, TAG_XOR_MASK, WORLD_SNAPSHOT, get_version
 else:
     from protocol import DecodeError, Reader
-    from versions import CURRENT_BUILD, LEGACY, LEGACY_BUILD, TAG_XOR_MASK, WORLD_SNAPSHOT, get_version
+    from versions import LEGACY, TAG_XOR_MASK, WORLD_SNAPSHOT, get_version
 
 RARITIES = ('common', 'unusual', 'rare', 'epic', 'legendary', 'mythic', 'ultra',
             'super', 'eternal', 'unique')
-
-# Complete current-build layouts recovered from f1434/f1968. Components above
-# these exact masks are not assumed to have an empty suffix.
-CURRENT_FULL_MASKS = frozenset((
-    0x42, 0x46e, 0x4ea, 0x546a, 0x556a, 0x80546a, 0x80556a, 0x0800546a,
-))
-# f1434 uses this only inside selected full components (flower/effects). It is
-# present on petal full and sparse records too, without extra bytes for them.
-CURRENT_EXTENDED_HEADER_FLAG = 128
 
 # Sparse field IDs, not full-component mask bit positions. See projection-fields.json
 # and combat_projection.hpp. No unknown payload is assumed to have zero length.
@@ -68,12 +59,42 @@ def read_value(reader, kind):
             if not 1 <= index <= 20:
                 raise DecodeError(f'equipment index {index} exceeds 1..20 at byte {reader.offset}')
             equipment[str(index)] = read_value(reader, 'descriptor')
+    if kind == 'status_labels':
+        values, index = {}, 0
+        while True:
+            delta = reader.varuint() ^ TAG_XOR_MASK
+            if not delta:
+                return values
+            index += delta
+            if not 1 <= index <= 20:
+                raise DecodeError(f'status label index {index} exceeds 1..20')
+            present = reader.number('B')
+            if present & ~1:
+                raise DecodeError('unknown optional status label flag')
+            if not present:
+                values[str(index)] = None
+                continue
+            variant = reader.varuint()
+            if variant in (0, 1):
+                payload = read_value(reader, 'descriptor')
+            elif variant in (2, 3):
+                payload = reader.varuint()
+                if variant == 2:
+                    payload &= 255
+            else:
+                raise DecodeError(f'unknown status label variant {variant}')
+            flags = reader.number('B')
+            integer = reader.varuint()
+            values[str(index)] = {'variant': variant, 'value': payload, 'flags': flags,
+                                  'number': (integer >> 1) ^ -(integer & 1)}
     if kind == 'death_source':
         variant = reader.varuint()
         if variant == 0:
             return {'variant': variant, 'name': reader.string()}
         if variant == 1:
             return {'variant': variant, 'descriptor': read_value(reader, 'descriptor')}
+        if variant == 2:
+            return {'variant': variant, 'value': reader.varuint() & 255}
         raise DecodeError(f'unknown death-source variant {variant} at byte {reader.offset}')
     if kind == 'loot_descriptor':
         variant = reader.varuint()
@@ -114,7 +135,7 @@ def world_header(data):
             'entityOffset': reader.offset, 'entityEndOffset': entity_end}
 
 
-def sparse_record(data, offset, field_types=None, build=LEGACY_BUILD):
+def sparse_record(data, offset, field_types=None, build=None):
     spec = get_version(build)
     types = dict(spec.field_types) | (field_types or {})
     reader = Reader(data, offset)
@@ -125,9 +146,9 @@ def sparse_record(data, offset, field_types=None, build=LEGACY_BUILD):
     result['flags'] = flags
     if flags & spec.full_flag:
         raise DecodeError('not a sparse entity record')
-    if spec.build_hash == CURRENT_BUILD and flags & ~(
+    if flags & ~(
             spec.arriving_flag | spec.skip_components_flag | spec.component_bitmask_flag |
-            CURRENT_EXTENDED_HEADER_FLAG):
+            spec.extended_header_flag):
         raise DecodeError('unknown sparse entity header flags')
     if not flags & spec.skip_components_flag:
         if flags & spec.component_bitmask_flag:
@@ -150,7 +171,7 @@ def sparse_record(data, offset, field_types=None, build=LEGACY_BUILD):
     return result
 
 
-def _current_following_header(data, offset, spec):
+def _following_header(data, offset, spec):
     """Check the next header in an already bounded entity block, not its body."""
     reader = Reader(data, offset)
     handle = reader.number('I')
@@ -163,9 +184,9 @@ def _current_following_header(data, offset, spec):
     flags = result['header'] ^ spec.header_xor
     result['flags'] = flags
     known = (spec.full_flag | spec.arriving_flag | spec.skip_components_flag |
-             spec.component_bitmask_flag | CURRENT_EXTENDED_HEADER_FLAG)
+             spec.component_bitmask_flag | spec.extended_header_flag)
     if flags & ~known or (flags & spec.full_flag and flags & spec.skip_components_flag):
-        raise DecodeError('known full layout has no following current record boundary')
+        raise DecodeError('known full layout has no following record boundary')
     if not flags & spec.skip_components_flag:
         if flags & spec.component_bitmask_flag:
             result['componentMask'] = reader.number('I') & 0x3fffffff
@@ -179,13 +200,13 @@ def _current_following_header(data, offset, spec):
     return result
 
 
-def full_record(data, offset, build=LEGACY_BUILD):
+def full_record(data, offset, build=None):
     """Read known full layouts/prefixes; retain exact offsets.
 
     The fixed installation mask and delta installation IDs are recorded separately.
     In f2095 the mob installer f1234 is mask bit 15; it is called component 14
     by the sparse field documentation. These numbering schemes must not be mixed.
-    Current non-geometry layouts require a following header or final zero handle;
+    2026-12-04 non-geometry layouts require a following header or final zero handle;
     callers must bound data to the entity block before invoking this reader.
     """
     spec = get_version(build)
@@ -195,36 +216,44 @@ def full_record(data, offset, build=LEGACY_BUILD):
     flags = header ^ spec.header_xor
     if not flags & spec.full_flag or flags & spec.skip_components_flag or not handle:
         raise DecodeError('not an independently readable full record')
-    current = spec.build_hash == CURRENT_BUILD
-    if current and flags & ~(spec.full_flag | spec.arriving_flag | spec.component_bitmask_flag |
-                             CURRENT_EXTENDED_HEADER_FLAG):
+    dec04 = spec.full_layout == 'dec04'
+    if flags & ~(spec.full_flag | spec.arriving_flag | spec.component_bitmask_flag |
+                             spec.extended_header_flag):
         raise DecodeError('unknown full entity header flags')
     if flags & spec.component_bitmask_flag:
         mask = reader.number('I') & 0x3fffffff
-        if current and mask not in CURRENT_FULL_MASKS:
+        if spec.full_layout != 'nov30' and mask not in spec.full_masks:
             raise DecodeError('unknown full component bitmask schema')
         # Only a known prefix with no unknown earlier component is readable.
-        if not current and mask & 0xffff not in (0x000a, 0x006a, 0x00ea, 0x806a, 0x80ea, 0xc06a):
+        if spec.full_layout == 'nov30' and mask & 0xffff not in spec.full_masks:
             raise DecodeError('unknown full component prefix')
     else:
         components = read_tags(reader, 30)
-        if current:
+        if spec.full_layout != 'nov30':
             mask = sum(1 << (value - 1) for value in components)
-            if mask not in CURRENT_FULL_MASKS:
+            if mask not in spec.full_masks:
                 raise DecodeError('unknown full delta-component schema')
         elif tuple(components) != spec.full_components:
             raise DecodeError('unknown full delta-component schema')
         else:
             mask = spec.full_geometry_mask
-    if current and mask & 0x1000 and flags & CURRENT_EXTENDED_HEADER_FLAG:
+    if dec04 and mask & 0x1000 and flags & spec.extended_header_flag:
         # The effect component's extended full payload includes optional nested
         # values. Its basic two-byte form must not silently consume that layout.
         raise DecodeError('unknown extended full effect-component schema')
     result = {'offset': offset, 'handle': handle, 'header': header, 'flags': flags,
               'componentMask': mask, 'boundary': 'scan-candidate'}
-    radius_offset = reader.offset + 1
-    radius_byte, radius = reader.number('B'), reader.number('f')
-    if current:
+    if mask == spec.full_geometry_mask:
+        geometry = {}
+        for name, kind in spec.full_geometry:
+            if name == 'radius':
+                radius_offset = reader.offset
+            geometry[name] = reader.number(kind)
+        radius_byte, radius = geometry['radius_flags'], geometry['radius']
+    else:
+        radius_offset = reader.offset + 1
+        radius_byte, radius = reader.number('B'), reader.number('f')
+    if dec04 and mask != spec.full_geometry_mask:
         # f1434 full order differs from the legacy reader: descriptor, health
         # and style precede the transform. Sparse field IDs are not mask bits.
         if mask & 4:
@@ -237,15 +266,21 @@ def full_record(data, offset, build=LEGACY_BUILD):
             result['healthBytes'] = list(reader.take(3))
         if mask & 0x20:
             result['styleBytes'] = list(reader.take(2))
-        x, parent, y, angle = (reader.number(fmt) for fmt in ('f', 'I', 'f', 'H'))
-    else:
-        parent, y, x, angle = (reader.number(fmt) for fmt in ('I', 'f', 'f', 'H'))
+    if mask != spec.full_geometry_mask:
+        # Historical compound layouts insert other components between radius
+        # and transform. Their bounded readers above remain build-specific.
+        geometry = {name: reader.number(kind) for name, kind in spec.full_geometry
+                    if name not in ('radius_flags', 'radius')}
+    parent, x, y, angle = (geometry[name] for name in ('parent', 'x', 'y', 'angle'))
     if not (0 < radius < 1e6 and all(math.isfinite(v) for v in (radius, x, y))):
         raise DecodeError('invalid geometry')
     result.update(radiusOffset=radius_offset, radius=radius,
                   radiusHex=data[radius_offset:radius_offset + 4].hex(),
                   radiusByte=radius_byte, parent=parent, x=x, y=y, angle=angle)
-    if current:
+    if mask == spec.full_geometry_mask:
+        result.update(prefixEndOffset=reader.offset, endOffset=reader.offset)
+        return result
+    if dec04:
         if mask & 0x80:
             # f1968 installs f1218 at entity+88; f1434 reads its flags byte
             # and varuint discriminator after the transform, before owner links.
@@ -269,7 +304,7 @@ def full_record(data, offset, build=LEGACY_BUILD):
             result['segmentLeader'] = reader.number('I')
         result.update(prefixEndOffset=reader.offset, endOffset=reader.offset)
         if mask != spec.full_geometry_mask:
-            result['following'] = _current_following_header(data, reader.offset, spec)
+            result['following'] = _following_header(data, reader.offset, spec)
             result['followingBoundaryChecked'] = True
         return result
     if mask & 0x20:
@@ -305,7 +340,7 @@ def full_record(data, offset, build=LEGACY_BUILD):
     return result
 
 
-def scan_records(data, handles=(), field_types=None, build=LEGACY_BUILD):
+def scan_records(data, handles=(), field_types=None, build=None):
     """Search only the snapshot entity area; never scan compressed or auth bytes."""
     spec = get_version(build)
     header = world_header(data)
@@ -313,16 +348,16 @@ def scan_records(data, handles=(), field_types=None, build=LEGACY_BUILD):
     wanted = set(handles)
     records = []
     start = header['entityOffset']
-    if spec.build_hash == CURRENT_BUILD:
+    if spec.full_layout != 'nov30':
         full_headers = {spec.header_xor ^ (spec.full_flag | arriving | bitmask | extended)
                         for arriving in (0, spec.arriving_flag)
                         for bitmask in (0, spec.component_bitmask_flag)
-                        for extended in (0, CURRENT_EXTENDED_HEADER_FLAG)}
+                        for extended in (0, spec.extended_header_flag)}
         sparse_headers = {spec.header_xor ^ (arriving | skip | bitmask | extended)
                           for arriving in (0, spec.arriving_flag)
                           for skip in (0, spec.skip_components_flag)
                           for bitmask in (0, spec.component_bitmask_flag)
-                          for extended in (0, CURRENT_EXTENDED_HEADER_FLAG)}
+                          for extended in (0, spec.extended_header_flag)}
     else:
         full_headers = (25, 57, 89, 121)
         sparse_headers = (10, 24, 26, 58)

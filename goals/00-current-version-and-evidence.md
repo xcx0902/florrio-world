@@ -2,27 +2,27 @@
 
 ## 0.1 当前固定输入
 
-当前应用使用 2026-12-04（Asia/Shanghai）线上观察到的 build `367f7f58cf1d58cdab9c5375804f83d84adb471f`。观察日期不代表官方发布日期。旧基线 build `b7216fcfdce20df7d438dec9bec4a7284e66f6f3` 及旧录像保持独立版本。
+当前应用使用 2026-12-06（Asia/Shanghai）线上观察到的 build `8446a53529c8f53465a40f7f69c48cf565c97db0`。观察日期不代表官方发布日期。2026-11-30、2026-12-04 的快照和旧录像保持独立版本。
 
 | 输入 | 可确认事实 | 使用边界 |
 | --- | --- | --- |
-| [原件清单](../reference/client-manifest.json) | 当前快照 [reference/2026-12-04](../reference/2026-12-04/README.md)；JS 129,015 bytes，WASM 9,835,691 bytes；289 项清单有大小与 SHA-256 | 本次未取得可保留的公开 HTML，不生成 index.remote.html |
-| [静态结构](../reference/2026-12-04/analysis/wasm-layout.json) | WASM v1，362 imports，6,839 个内部函数；完整 WAT 无损 gzip 归档 | stripped WASM 的函数号和地址只适用于对应哈希；WAT 不是作者源码 |
-| [嵌入资源](../reference/2026-12-04/analysis/embedded-files.json) | 266 个内嵌文件，包括 29 份地图；新增 14 个 zh_TW 文本 | 存在不代表线上已启用；历史及占位资源保留 |
-| [原件目录导出](../reference/2026-12-04/exports/provenance.json) | 118 petals、73 mobs、96 talents，三份 JSONL 与旧版逐字节相同；应用仍登记 83 个非调试 mob ID | 导出不自动证明服务器结算、稀有度继承或合法获取方式 |
-| 地图与等级 | 29 份地图解析语义、41 条传送引用和已核验经验阈值与旧版一致 | 不能扩展成所有玩法或隐藏服务端参数没有变化 |
-| [版本比较与迁移](../reports/client-update-2026-12-04.md) | codec、可靠 key、双向命令、44 个已使用字段、full transform 顺序和 profile v12 已恢复并接入 | 未使用字段和完整 Passkey 认证不属于已恢复协议 |
-| [证据归档索引](../reference/2026-12-04/evidence/archive-inventory.json) | 新原件沿用旧快照结构；比较、候选和失败分析保留原相对目录，部分大文件 gzip | 初始同构匹配不是最终语义证据；八字段纠正优先于候选表 |
+| [原件清单](../reference/client-manifest.json) | 当前快照 [reference/2026-12-06](../reference/2026-12-06/README.md)；JS 132,767 bytes，WASM 9,922,009 bytes；289 项应用清单有大小与 SHA-256 | 本次公开首页另存为 index.remote.html；观察时间不代表发布日期 |
+| [静态结构](../reference/2026-12-06/analysis/wasm-layout.json) | WASM v1，362 imports，7,270 个内部函数；完整 WAT 无损 gzip 归档 | stripped WASM 的函数号和地址只适用于对应哈希；WAT 不是作者源码 |
+| [嵌入资源](../reference/2026-12-06/analysis/embedded-files.json) | 266 个内嵌文件，包括 29 份地图；本次文本差异有逐项报告 | 存在不代表线上已启用；历史及占位资源保留 |
+| [原件目录导出](../reference/2026-12-06/exports/provenance.json) | 118 petals、73 mobs、96 talents，三份 JSONL 与 12-04 逐字节相同；应用仍登记 83 个非调试 mob ID | 导出不自动证明服务器结算、稀有度继承或合法获取方式 |
+| 地图与等级 | 29 份地图、41 条传送引用；56 项基础属性、200 个 XP 阈值和 398 个边界已用本版原件核验 | 不能扩展成所有玩法或隐藏服务端参数没有变化 |
+| [版本比较与迁移](../reports/client-update-2026-12-06.md) | codec、可靠 key、双向命令、46 个已使用字段、full 几何顺序已迁移；profile 保持 v12；原生 Passkey 本地认证已联调 | 未使用字段和其他 full component schema 保留明确边界 |
+| [证据归档索引](../reference/2026-12-06/evidence/archive-inventory.json) | 新原件沿用旧快照结构；比较、候选和失败分析保留原相对目录，部分大文件 gzip | 候选表不能覆盖最终消费者核对；owner82/attachment81 已经运行验证 |
 
-当前常量入口为 `server/wire/protocol.hpp`，浏览器工具使用 `tools/client/protocol.mjs`，只读诊断的内部地址使用 `tools/client/runtime-layout.mjs`。可靠 command、transport opcode、entity field/component 和 profile tag 属于不同命名空间。
+版本事实唯一入口为 `protocol/builds/*.json`，由 `data/client.json.build` 选择。C++ 使用生成的 `server/wire/protocol.hpp`，浏览器工具与录像工具分别通过 JS/Python facade 加载同一来源；升级步骤见 [协议版本层](../protocol/README.md)。只读诊断的内部地址使用 `tools/client/runtime-layout.mjs`。可靠 command、transport opcode、entity field/component 和 profile tag 属于不同命名空间。
 
 ## 0.2 原件对接边界
 
-原版 WASM 和原生 UI 保持不变，运行 JS 仅在已审计的 XHR 和 WebSocket 两处构造桥改写本地 URL。当前 WebSocket 构造桥为 ASM_CONST `4553018`；这是 JS/WASM 桥位置，不是网络 opcode。`localhost` 是原件允许的主机名，直接使用 `127.0.0.1` 不会进入正常游戏入口。
+原版 WASM 和原生 UI 保持不变，运行 JS 仅在已审计的 XHR 和 WebSocket 两处构造桥改写本地 URL。当前 WebSocket 构造桥为 ASM_CONST `4591276`；这是 JS/WASM 桥位置，不是网络 opcode。`localhost` 是原件允许的主机名，直接使用 `127.0.0.1` 不会进入正常游戏入口。
 
-profile 从 version 11 升到 12，progress 后四个 packed bool 仍共用一个字节。新增 hasPasskey 如实为 false。Passkey 暂不支持；已知空 challenge 正确定界、ACK 并发原生 notice，高等级访客保留原件自带倒计时与 Skip。不得伪造关联状态或新增界面。
+本次 profile 维持 version 12，progress 后四个 packed bool 仍共用一个字节。hasPasskey 反映实际本地凭据状态。原生 Passkey 注册、登录、持久化、重启、切号和错误重试已用本版原 UI 验证，详见 [认证协议](../docs/protocol/passkeys.md)；访客继续使用原件倒计时与 Skip。
 
-本地服务已经实现的玩法范围见 [README](../README.md) 与 [实施记录](08-execution-backlog.md)。本地真实浏览器验证证明当前服务与原件消费者的兼容性，不证明官方服务端算法。当前版本的实际验证状态以 [迁移报告 JSON](../reports/client-update-2026-12-04.json) 为准；旧验收仍归属旧 build。
+本地服务已经实现的玩法范围见 [README](../README.md) 与 [实施记录](08-execution-backlog.md)。本地真实浏览器验证证明当前服务与原件消费者的兼容性，不证明官方服务端算法。当前版本的实际验证状态以 [迁移报告 JSON](../reports/client-update-2026-12-06.json) 为准；42/42 是初测与针对性复测的最新逐场景结果汇总，旧验收仍归属旧 build。
 
 ## 0.3 证据优先级和分类
 
@@ -41,8 +41,10 @@ profile 从 version 11 升到 12，progress 后四个 packed bool 仍共用一�
 | 经济 | 官方制作概率、损耗、保底和特殊配方；Assembler 导出仍只有占位文本 |
 | 地图和生命 | 检查点次数、救援保护、附属实例；Pyramid 无嵌入 TMJ，动态布局未恢复 |
 | 多人和特殊系统 | 队伍、NPC、公会、挑战、Hel、Rift 等完整请求与状态边界 |
-| 认证 | Passkey 凭据提交、挑战验证与持久化暂不实现，不将已恢复的少数命令视作完整认证规范 |
+| 认证 | 本地 Passkey 已实现；官方账户、跨服务迁移和官方认证后端的完整规则仍需独立证据 |
 
 每次采集记录 build、初始档案、操作与相对时间、HTTP/WS 方向及包长、屏幕、原件读取位置、预期副作用和结束条件。官方账户与本地 fixture 隔离，不将真实凭据加入仓库。
 
 原始 2026-11-30 立项调查说明完整保存在 [历史文档](../reference/2026-12-04/evidence/client-update/baseline-docs/goals/00-current-version-and-evidence.md)，其中“未恢复握手／不可玩”等表述属于当时状态。维基冲突见 [研究附件](research/wiki-rules-and-gaps.md) 与 [来源登记](../reference/wiki-sources.json)。
+
+本次更新前的当前版本说明另存于 [12-04 基线文档](../reference/2026-12-06/evidence/client-update/baseline-docs/goals/00-current-version-and-evidence.md)。

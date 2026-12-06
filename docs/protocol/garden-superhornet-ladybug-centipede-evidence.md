@@ -2,12 +2,12 @@
 
 本报告只调查原生 mob ID3（Ladybug）、ID12/13（Garden Centipede 头/身），不将 Jungle、Desert 或 Hel 的蜈蚣行为混入。先用原始 WebSocket 的 HP、状态、角度和位置确定时序，再复查对应视频。距离、速度使用协议世界单位；角度拟合结果不等同于取得原服源码。
 
-- [审计脚本](../../tools/recording/superhornet_ladybug_centipede_audit.py)
+- [审计脚本](../../tools/recording/audit/superhornet_ladybug_centipede.py)
 - [逐事件、逐窗口证据 JSON](evidence/garden-superhornet-ladybug-centipede-audit.json)
 - 本地英文 wiki 快照：[Ladybug](../../reference/wiki/en/mobs/Ladybug.md)、[Centipede](../../reference/wiki/en/mobs/Centipede.md)，均于2026-12-01抓取。
 
 ```sh
-python3 tools/recording/superhornet_ladybug_centipede_audit.py \
+python3 tools/recording/audit/superhornet_ladybug_centipede.py \
   --output docs/protocol/evidence/garden-superhornet-ladybug-centipede-audit.json
 ```
 

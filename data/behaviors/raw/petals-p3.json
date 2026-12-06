@@ -603,7 +603,7 @@
     "ability": "debuff_aura",
     "activation": "on_hit",
     "summary": "Applies an Armor Debuff to whatever it hits, lowering the target's armor for three seconds.",
-    "notes": "When Bur hits an enemy it deals its base damage and then applies Armor Debuff, subtracting a rarity-scaled amount from the target's Armor for 3 seconds; the debuff itself does not stack, though Bur petals otherwise stack. Armor can be pushed below zero, in which case armor adds to every hit instead of subtracting from it (a -200 armor mob takes 210 from a 10-damage Basic). The debuff is delivered by a normal contact hit, not by an area of effect.",
+    "notes": "When Bur hits an enemy it deals its base damage and then applies Armor Debuff, subtracting a rarity-scaled amount from the target's Armor for 3 seconds; the debuff itself does not stack, though Bur petals otherwise stack. Armor can be pushed below zero, in which case armor adds to every hit instead of subtracting from it (a -200 armor mob takes 210 from a 10-damage Basic). The debuff is delivered by a normal contact hit, not by an area of effect. Desert native trajectory fitting measures an attack-only orbit-distance bonus of 10 world units for Mythic Bur; this is not present in the client tooltip. Applying the same bonus to unobserved rarities is an explicit extrapolation.",
     "rarityGates": [],
     "params": {
       "armorDebuffByRarity": {
@@ -621,7 +621,9 @@
       "debuffDurationSeconds": 3,
       "debuffStacks": false,
       "armorCanGoNegative": true,
-      "delivery": "on_hit"
+      "delivery": "on_hit",
+      "attackRangeBonus": 10,
+      "attackRangeBonusSource": "Desert native trajectory fit (Mythic); not a client tooltip attribute."
     },
     "buff": null,
     "stackable": true,
@@ -632,7 +634,8 @@
       "The wiki does not say whether a second Bur hit refreshes the 3 s duration or only re-applies the debuff value."
     ],
     "evidence": [
-      "reference/wiki/en/petals/Bur.md#Function"
+      "reference/wiki/en/petals/Bur.md#Function",
+      "docs/recording/desert-physics.md"
     ]
   },
   {

@@ -201,7 +201,7 @@ void healing_summons_reload_and_pickup() {
                                                       spawn, 65, 0);
   summoner->profile(egg)->health = 0;
   summoner->enqueue_input(core::ConnectionId(1), life,
-                          {1, sim::input_baseline_bit | sim::input_attack_bit, 0, 0, 0, 1});
+                          {1, sim::input_baseline_bit | sim::input_attack_bit, 0, 0, 255, 1});
   steps(*summoner, 2);
   bool summoned = false;
   core::EntityId minion;

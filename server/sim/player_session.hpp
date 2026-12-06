@@ -27,6 +27,7 @@ struct PlayerRecord {
   bool defend{};
   double aimAngle{};
   double aimDistance{};
+  double orbit_speed_control{1};  // Accepted input's 30%..100% rotation multiplier.
 };
 
 struct JoinResult {

@@ -8,7 +8,7 @@
 证据与工具：
 
 - [两段录像的几何、亲缘、死亡与全部最长重叠候选](evidence/sewers-overlap.json)，
-  对应 [sewers_overlap_audit.py](../../tools/recording/sewers_overlap_audit.py)。
+  对应 [sewers_overlap.py](../../tools/recording/audit/sewers_overlap.py)。
 - [原生完整绘制链的命令与摘要](evidence/sewers-fly-native-render.json)，
   对应 [fly-render-audit.mjs](../../tools/client/fly-render-audit.mjs)。
 
@@ -183,7 +183,7 @@ Rock、Cactus、Sponge、Ant Hole、immovable行为、地图对象等已有各�
 ## 验证与复现
 
 ```sh
-python3 tools/recording/sewers_overlap_audit.py --verify-raw
+python3 tools/recording/audit/sewers_overlap.py --verify-raw
 node tools/client/fly-render-audit.mjs /tmp/sewers-fly-native-render.json
 python3 tools/catalog/generate.py --check --self-test
 ctest --test-dir build/world/native -R '^world_sewers_behavior$' --output-on-failure

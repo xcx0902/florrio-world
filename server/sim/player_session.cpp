@@ -26,6 +26,7 @@ core::EntityId PlayerRegistry::spawn_body(PlayerRecord& record, core::Vec2 spawn
   record.body = store_.insert(record.life, spawn);
   record.phase = PlayerPhase::alive;
   record.lastInputSequence = 0;
+  record.orbit_speed_control = 1;
   ++record.lifeEpoch;
   life_accounts_[record.life] = record.account;
   return record.body;
@@ -37,6 +38,7 @@ void PlayerRegistry::bind_controller(PlayerRecord& record, core::ConnectionId co
     record.aimDistance = 0;
     record.attack = false;
     record.defend = false;
+    record.orbit_speed_control = 1;
   }
   if (record.controller.valid() && !(record.controller == connection)) {
     authority_.release(record.controller);
@@ -103,6 +105,7 @@ InputApplyStatus PlayerRegistry::apply_input(core::ConnectionId connection, core
   record->defend = input.defend();
   record->aimAngle = input.angle;
   record->aimDistance = input.distance;
+  record->orbit_speed_control = input.orbit_speed_multiplier();
   return continue_input(connection, life, dt, max_speed, full_scale, stop_threshold);
 }
 

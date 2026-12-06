@@ -447,16 +447,18 @@
     "move": "Moderately Fast.",
     "attack": "Body Damage",
     "summary": "Fast aggressive Desert mob that charges directly at its target but rotates slowly.",
-    "notes": "Beetles are aggressive at every rarity: entering the aggression radius, or provoking with Light Bulb or Uranium, makes them charge directly at moderately fast speed, faster than an unmodified player. They turn slowly and move slowly while turning, so circling them makes them overshoot. Beetles hatched from Beetle Eggs are yellow-tinted, summon-tagged and only aggro on hostile mobs and flowers; they do not damage the player.",
+    "notes": "Beetles are aggressive at every rarity: entering the aggression radius, or provoking with Light Bulb or Uranium, makes them charge directly at moderately fast speed, faster than an unmodified player. They turn slowly and move slowly while turning, so circling them makes them overshoot. Beetles hatched from Beetle Eggs are yellow-tinted, summon-tagged and only aggro on hostile mobs and flowers; they do not damage the player. Desert: 350 active / 120 idle, 1.4 rad/s turn cap. Response 8 and cosine turn-speed envelope are local fits to inferred drive.",
     "rarityGates": [],
     "unknowns": [
-      "turn rate and aggression radius are not stated numerically",
-      "no numeric speed beyond the 'Moderately Fast' move class"
+      "Intrinsic sight radius and chase-abandon distance remain unresolved; other flowers, summons and Honey confound followed-flower distances.",
+      "The cosine turn slowdown envelope and response8/s are local fits; native speed350 and turn plateau1.4rad/s are measured."
     ],
     "evidence": [
       "reference/wiki/en/mobs/Beetle.md",
       "reference/wiki/zh/mobs/甲虫.md",
-      "docs/protocol/evidence/ant-hell-ai.json"
+      "docs/protocol/evidence/ant-hell-ai.json",
+      "docs/protocol/evidence/desert-mob-audit.json",
+      "docs/protocol/desert-mobs-calibration.md"
     ],
     "aggro": "aggressive",
     "aggroMinRarity": "common",
@@ -471,7 +473,12 @@
     "mechanics": {
       "summonChaseSpeed": 350,
       "ownerFollowDistance": 220,
-      "movementResponse": 6
+      "movementResponse": 8,
+      "chaseSpeed": 350,
+      "idleSpeed": 120,
+      "pursuitTurnRate": 1.4,
+      "turnCosineSpeed": true,
+      "faceMovementDrive": true
     },
     "segments": null,
     "family": "beetle"
@@ -772,7 +779,7 @@
     "move": "Very Fast.",
     "attack": "Body Damage",
     "summary": "Very fast Desert centipede that is passive below Epic, turns neutral at Epic+, and periodically burrows under the sand.",
-    "notes": "The Desert Centipede is the third fastest mob in the game and is passive below Epic, becoming neutral at Epic+ so that it chases whoever damages it or triggers a nearby Light Bulb at very fast speed. Every few seconds it burrows under the sand like the Worm, greying out its segments and removing their hitbox, then resurfaces shortly after; it also reverses direction when it hits a map edge. Cutting a middle segment promotes the segment behind it to a new head that chases the flower that broke the chain, and sub-Rare chains also change direction whenever a segment is destroyed.",
+    "notes": "The Desert Centipede is the third fastest mob in the game and is passive below Epic, becoming neutral at Epic+ so that it chases whoever damages it or triggers a nearby Light Bulb at very fast speed. Every few seconds it burrows under the sand like the Worm, greying out its segments and removing their hitbox, then resurfaces shortly after; it also reverses direction when it hits a map edge. Cutting a middle segment promotes the segment behind it to a new head that chases the flower that broke the chain, and sub-Rare chains also change direction whenever a segment is destroyed. Desert: 500 movement at every observed rarity, local heading approximation 0.6*sin(t), buried phase 3 seconds and roughly 0.05 seconds per segment. Surface gaps vary (7.2..8.9 seconds observed); 7.2..9 uniform is a local model.",
     "rarityGates": [
       {
         "minRarity": "epic",
@@ -780,13 +787,16 @@
       }
     ],
     "unknowns": [
-      "burrow interval and underground duration are only given as 'every few seconds' / 'shortly'",
-      "aggression radius is not stated",
-      "whether sub-Epic rarities ever burrow is not stated"
+      "Surface phases vary; the local7.2..9s uniform choice is not a recovered official distribution.",
+      "Intrinsic aggression radius and exact random base-heading law remain unresolved.",
+      "Sub-Epic burial is observed; three-second burial and roughly0.05s per-segment delay supersede the old wiki uncertainty.",
+      "The0.6rad/1rad-s heading sine is a local approximation, not uniquely recovered from this recording."
     ],
     "evidence": [
       "reference/wiki/en/mobs/Centipede_(Desert).md",
-      "reference/wiki/zh/mobs/蜈蚣（沙漠）.md"
+      "reference/wiki/zh/mobs/蜈蚣（沙漠）.md",
+      "docs/protocol/evidence/desert-mob-audit.json",
+      "docs/protocol/desert-mobs-calibration.md"
     ],
     "aggro": "neutral",
     "aggroMinRarity": "epic",
@@ -802,7 +812,19 @@
       "segmentCount": 10,
       "massiveSegmentMaxCount": 50,
       "burrowIntervalSeconds": null,
-      "burrowRemovesHitbox": true
+      "burrowRemovesHitbox": true,
+      "chaseSpeed": 500,
+      "idleSpeed": 500,
+      "movementResponse": 8,
+      "idleSineAmplitude": 0.6,
+      "idleSineFrequency": 1,
+      "idleContinuousSine": true,
+      "faceMovementDrive": true,
+      "reverseAtWall": true,
+      "burrowSeconds": 3,
+      "surfaceMinSeconds": 7.2,
+      "surfaceMaxSeconds": 9,
+      "segmentBurrowDelaySeconds": 0.05
     },
     "segments": {
       "bodySid": "centipede_desert_body",
@@ -817,7 +839,7 @@
     "move": "Very Fast.",
     "attack": "Body Damage",
     "summary": "Body segment of the Desert Centipede; it follows the chain, burrows with it, and becomes a new head when cut.",
-    "notes": "The segment follows the head or the segment it is attached to, so the whole chain trails the head and burrows and resurfaces together, greying out with no hitbox while underground. If the segment in front of it is destroyed it becomes a new head and chases the flower that destroyed that segment. Segments carry the head's health, body damage and armour and drop loot independently; a segment that would spawn inside a wall is not created.",
+    "notes": "The segment follows the head or the segment it is attached to, so the whole chain trails the head and burrows and resurfaces together, greying out with no hitbox while underground. If the segment in front of it is destroyed it becomes a new head and chases the flower that destroyed that segment. Segments carry the head's health, body damage and armour and drop loot independently; a segment that would spawn inside a wall is not created. Desert: 500 follow speed, buried state propagates about 0.05 seconds after the preceding segment. A severed body retains the family movement and buried cycle.",
     "rarityGates": [
       {
         "minRarity": "epic",
@@ -825,13 +847,14 @@
       }
     ],
     "unknowns": [
-      "idle is inherited from the chain (schema has no 'follow' idle value)",
-      "burrow timing per segment is not stated",
-      "follow spacing and per-segment turn rate are not stated"
+      "Bodies inherit the leader chain. Exact follow spacing, catch-up law and angle response remain unresolved.",
+      "The roughly0.05s burial delay is observed; the exact sub-tick scheduling is not recoverable."
     ],
     "evidence": [
       "reference/wiki/en/mobs/Centipede_(Desert).md",
-      "reference/wiki/zh/mobs/蜈蚣（沙漠）（身体）.md"
+      "reference/wiki/zh/mobs/蜈蚣（沙漠）（身体）.md",
+      "docs/protocol/evidence/desert-mob-audit.json",
+      "docs/protocol/desert-mobs-calibration.md"
     ],
     "aggro": "neutral",
     "aggroMinRarity": "epic",
@@ -846,7 +869,19 @@
     "mechanics": {
       "segmentCount": 10,
       "burrowRemovesHitbox": true,
-      "respawnsAsHeadWhenCut": true
+      "respawnsAsHeadWhenCut": true,
+      "chaseSpeed": 500,
+      "idleSpeed": 500,
+      "movementResponse": 8,
+      "idleSineAmplitude": 0.6,
+      "idleSineFrequency": 1,
+      "idleContinuousSine": true,
+      "faceMovementDrive": true,
+      "reverseAtWall": true,
+      "burrowSeconds": 3,
+      "surfaceMinSeconds": 7.2,
+      "surfaceMaxSeconds": 9,
+      "segmentBurrowDelaySeconds": 0.05
     },
     "segments": {
       "bodySid": null,

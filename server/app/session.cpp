@@ -1582,11 +1582,16 @@ Result Session::receive(std::span<const std::uint8_t> bytes) {
               sessions_.router_->confirm_projection(state_->account, *state_->world);
             }
           }
-          // A confirmed tick proves the original consumer read every projection
-          // up to it, so their replay records are no longer needed.
-          std::erase_if(state_->pending, [this](const auto& entry) {
-            return entry.tick != 0 && entry.tick <= state_->last_confirmed_tick;
-          });
+          // A bounded transport receipt retires the records it consumed even
+          // during departure, when receipt_floor still blocks destination
+          // authority. Keeping those records until the destination baseline
+          // would fill the projection credit and stall the animation before
+          // that baseline could be published.
+          if (receipt.value <= state_->world_tick) {
+            std::erase_if(state_->pending, [&](const auto& entry) {
+              return entry.tick != 0 && entry.tick <= receipt.value;
+            });
+          }
           if (state_->profile_delivery_tick != 0 &&
               state_->last_confirmed_tick >= state_->profile_delivery_tick) {
             for (const auto& pickup : sessions_.guests_.pending_pickups(state_->identity)) {

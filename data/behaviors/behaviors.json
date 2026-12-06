@@ -333,19 +333,26 @@
    "speedClass": "moderately_fast",
    "family": "beetle",
    "summary": "Fast aggressive Desert mob that charges directly at its target but rotates slowly.",
-   "notes": "Beetles are aggressive at every rarity: entering the aggression radius, or provoking with Light Bulb or Uranium, makes them charge directly at moderately fast speed, faster than an unmodified player. They turn slowly and move slowly while turning, so circling them makes them overshoot. Beetles hatched from Beetle Eggs are yellow-tinted, summon-tagged and only aggro on hostile mobs and flowers; they do not damage the player.",
+   "notes": "Beetles are aggressive at every rarity: entering the aggression radius, or provoking with Light Bulb or Uranium, makes them charge directly at moderately fast speed, faster than an unmodified player. They turn slowly and move slowly while turning, so circling them makes them overshoot. Beetles hatched from Beetle Eggs are yellow-tinted, summon-tagged and only aggro on hostile mobs and flowers; they do not damage the player. Desert: 350 active / 120 idle, 1.4 rad/s turn cap. Response 8 and cosine turn-speed envelope are local fits to inferred drive.",
    "evidence": [
     "reference/wiki/en/mobs/Beetle.md",
     "reference/wiki/zh/mobs/甲虫.md",
-    "docs/protocol/evidence/ant-hell-ai.json"
+    "docs/protocol/evidence/ant-hell-ai.json",
+    "docs/protocol/evidence/desert-mob-audit.json",
+    "docs/protocol/desert-mobs-calibration.md"
    ],
    "unknowns": [
-    "turn rate and aggression radius are not stated numerically",
-    "no numeric speed beyond the 'Moderately Fast' move class"
+    "Intrinsic sight radius and chase-abandon distance remain unresolved; other flowers, summons and Honey confound followed-flower distances.",
+    "The cosine turn slowdown envelope and response8/s are local fits; native speed350 and turn plateau1.4rad/s are measured."
    ],
    "mechanics": {
+    "pursuitTurnRate": 1.4,
+    "turnCosineSpeed": 1,
+    "chaseSpeed": 350,
     "summonChaseSpeed": 350,
-    "movementResponse": 6,
+    "idleSpeed": 120,
+    "movementResponse": 8,
+    "faceMovementDrive": 1,
     "ownerFollowDistance": 220
    }
   },
@@ -550,19 +557,36 @@
    "speedClass": "very_fast",
    "family": "centipede",
    "summary": "Very fast Desert centipede that is passive below Epic, turns neutral at Epic+, and periodically burrows under the sand.",
-   "notes": "The Desert Centipede is the third fastest mob in the game and is passive below Epic, becoming neutral at Epic+ so that it chases whoever damages it or triggers a nearby Light Bulb at very fast speed. Every few seconds it burrows under the sand like the Worm, greying out its segments and removing their hitbox, then resurfaces shortly after; it also reverses direction when it hits a map edge. Cutting a middle segment promotes the segment behind it to a new head that chases the flower that broke the chain, and sub-Rare chains also change direction whenever a segment is destroyed.",
+   "notes": "The Desert Centipede is the third fastest mob in the game and is passive below Epic, becoming neutral at Epic+ so that it chases whoever damages it or triggers a nearby Light Bulb at very fast speed. Every few seconds it burrows under the sand like the Worm, greying out its segments and removing their hitbox, then resurfaces shortly after; it also reverses direction when it hits a map edge. Cutting a middle segment promotes the segment behind it to a new head that chases the flower that broke the chain, and sub-Rare chains also change direction whenever a segment is destroyed. Desert: 500 movement at every observed rarity, local heading approximation 0.6*sin(t), buried phase 3 seconds and roughly 0.05 seconds per segment. Surface gaps vary (7.2..8.9 seconds observed); 7.2..9 uniform is a local model.",
    "evidence": [
     "reference/wiki/en/mobs/Centipede_(Desert).md",
-    "reference/wiki/zh/mobs/蜈蚣（沙漠）.md"
+    "reference/wiki/zh/mobs/蜈蚣（沙漠）.md",
+    "docs/protocol/evidence/desert-mob-audit.json",
+    "docs/protocol/desert-mobs-calibration.md"
    ],
    "unknowns": [
-    "burrow interval and underground duration are only given as 'every few seconds' / 'shortly'",
-    "aggression radius is not stated",
-    "whether sub-Epic rarities ever burrow is not stated"
+    "Surface phases vary; the local7.2..9s uniform choice is not a recovered official distribution.",
+    "Intrinsic aggression radius and exact random base-heading law remain unresolved.",
+    "Sub-Epic burial is observed; three-second burial and roughly0.05s per-segment delay supersede the old wiki uncertainty.",
+    "The0.6rad/1rad-s heading sine is a local approximation, not uniquely recovered from this recording."
    ],
    "segments": {
     "bodySid": "centipede_desert_body",
     "count": 10
+   },
+   "mechanics": {
+    "idleContinuousSine": 1,
+    "reverseAtWall": 1,
+    "surfaceMinSeconds": 7.2,
+    "surfaceMaxSeconds": 9,
+    "segmentBurrowDelaySeconds": 0.05,
+    "chaseSpeed": 500,
+    "idleSpeed": 500,
+    "movementResponse": 8,
+    "faceMovementDrive": 1,
+    "idleSineAmplitude": 0.6,
+    "idleSineFrequency": 1,
+    "burrowSeconds": 3
    }
   },
   "centipede_desert_body": {
@@ -573,16 +597,31 @@
    "speedClass": "very_fast",
    "family": "centipede",
    "summary": "Body segment of the Desert Centipede; it follows the chain, burrows with it, and becomes a new head when cut.",
-   "notes": "The segment follows the head or the segment it is attached to, so the whole chain trails the head and burrows and resurfaces together, greying out with no hitbox while underground. If the segment in front of it is destroyed it becomes a new head and chases the flower that destroyed that segment. Segments carry the head's health, body damage and armour and drop loot independently; a segment that would spawn inside a wall is not created.",
+   "notes": "The segment follows the head or the segment it is attached to, so the whole chain trails the head and burrows and resurfaces together, greying out with no hitbox while underground. If the segment in front of it is destroyed it becomes a new head and chases the flower that destroyed that segment. Segments carry the head's health, body damage and armour and drop loot independently; a segment that would spawn inside a wall is not created. Desert: 500 follow speed, buried state propagates about 0.05 seconds after the preceding segment. A severed body retains the family movement and buried cycle.",
    "evidence": [
     "reference/wiki/en/mobs/Centipede_(Desert).md",
-    "reference/wiki/zh/mobs/蜈蚣（沙漠）（身体）.md"
+    "reference/wiki/zh/mobs/蜈蚣（沙漠）（身体）.md",
+    "docs/protocol/evidence/desert-mob-audit.json",
+    "docs/protocol/desert-mobs-calibration.md"
    ],
    "unknowns": [
-    "idle is inherited from the chain (schema has no 'follow' idle value)",
-    "burrow timing per segment is not stated",
-    "follow spacing and per-segment turn rate are not stated"
-   ]
+    "Bodies inherit the leader chain. Exact follow spacing, catch-up law and angle response remain unresolved.",
+    "The roughly0.05s burial delay is observed; the exact sub-tick scheduling is not recoverable."
+   ],
+   "mechanics": {
+    "idleContinuousSine": 1,
+    "reverseAtWall": 1,
+    "surfaceMinSeconds": 7.2,
+    "surfaceMaxSeconds": 9,
+    "segmentBurrowDelaySeconds": 0.05,
+    "chaseSpeed": 500,
+    "idleSpeed": 500,
+    "movementResponse": 8,
+    "faceMovementDrive": 1,
+    "idleSineAmplitude": 0.6,
+    "idleSineFrequency": 1,
+    "burrowSeconds": 3
+   }
   },
   "square": {
    "aggro": "passive",
@@ -709,22 +748,36 @@
    "abilities": [
     {
      "kind": "poison_missile",
-     "interval": 5,
+     "interval": 4.5,
+     "speed": 1000,
      "poison": true
     }
    ],
    "family": "scorpion",
    "summary": "Aggressive desert mob whose missile carries poison; low rarities fire once then charge, Legendary+ keep their distance and fire repeatedly.",
-   "notes": "Common-Epic Scorpions shoot their single missile once, then charge directly at moderately fast speed; Legendary+ Scorpions instead hold a set distance like Hornet/Crab and fire periodically, with the strategy section giving one shot every 5 seconds. Firing applies recoil that pushes the Scorpion away from its target, and the missile's poison payload scales by rarity (total and per-second values live in the catalog). It is provoked by Uranium, Light Bulb or Honey, and unlike Hornet/Wasp it shoots Honey rather than eating it.",
+   "notes": "Common-Epic Scorpions shoot their single missile once, then charge directly at moderately fast speed; Legendary+ Scorpions instead hold a set distance like Hornet/Crab and fire periodically, with the strategy section giving one shot every 5 seconds. Firing applies recoil that pushes the Scorpion away from its target, and the missile's poison payload scales by rarity (total and per-second values live in the catalog). It is provoked by Uranium, Light Bulb or Honey, and unlike Hornet/Wasp it shoots Honey rather than eating it. Desert: native projectile type 3, radius 0.1*body radius and attached offset -0.2875*body radius. Cruise 1000, lifetime 3 seconds; launch 2250/response 8 and 4.5-second cadence are local fits. 375 forward and 250 retreat plateaus are measured; 500 standoff and 140 recoil remain local choices.",
    "evidence": [
-    "reference/wiki/en/mobs/Scorpion.md"
+    "reference/wiki/en/mobs/Scorpion.md",
+    "docs/protocol/evidence/desert-mob-audit.json",
+    "docs/protocol/desert-mobs-calibration.md"
    ],
    "unknowns": [
-    "missile flight speed",
-    "aggression radius",
-    "poison duration in seconds (wiki gives only total and per-second)",
-    "exact stand-off distance kept from the target"
-   ]
+    "Intrinsic aggression radius, exact stand-off distance and firing windup/aim lock are unresolved.",
+    "Launch2250, response8/s, reload4s, cadence4.5s and recoil140 are local reconstruction parameters; publication phase and combat interruptions prevent exact recovery.",
+    "The250 movement plateau also occurs before low-rarity tail release; its complete state machine remains unresolved."
+   ],
+   "mechanics": {
+    "retreatSpeed": 250,
+    "missileLaunchSpeed": 2250,
+    "missileSpeedResponse": 8,
+    "chaseSpeed": 375,
+    "idleSpeed": 120,
+    "movementResponse": 8,
+    "faceMovementDrive": 1,
+    "standoff": 500,
+    "missileRecoil": 140,
+    "missileReloadDelay": 4.0
+   }
   },
   "fire_ant_soldier": {
    "aggro": "aggressive",
@@ -733,15 +786,22 @@
    "speedClass": "moderate",
    "family": "ant",
    "summary": "Aggressive fire-ant soldier that wanders slowly when passive and chases at moderate speed with double a Soldier Ant's body damage.",
-   "notes": "Speed is slow while passive and moderate while aggressive; it turns aggressive when a flower or friendly unit enters its aggression radius or when provoked by Light Bulb/Uranium. It deals twice the body damage of the standard Soldier Ant and has an increased aggression radius, which the Ant Hell page calls the highest aggro range of any mob. Spawns naturally in Ant Hell, pours out of provoked Fire Ant Burrows, and is summoned by Queen Fire Ants.",
+   "notes": "Speed is slow while passive and moderate while aggressive; it turns aggressive when a flower or friendly unit enters its aggression radius or when provoked by Light Bulb/Uranium. It deals twice the body damage of the standard Soldier Ant and has an increased aggression radius, which the Ant Hell page calls the highest aggro range of any mob. Spawns naturally in Ant Hell, pours out of provoked Fire Ant Burrows, and is summoned by Queen Fire Ants. Desert: 300 active / 120 idle. Response 8 is a local smoothing model. Intrinsic sight radius remains unresolved because the recording contains other flowers, summons and swarm births.",
    "evidence": [
     "reference/wiki/en/mobs/Soldier_Fire_Ant.md",
-    "reference/wiki/en/mobs/Ant_Hell.md"
+    "reference/wiki/en/mobs/Ant_Hell.md",
+    "docs/protocol/evidence/desert-mob-audit.json",
+    "docs/protocol/desert-mobs-calibration.md"
    ],
    "unknowns": [
-    "aggression radius value",
-    "passive wander distance"
-   ]
+    "Intrinsic aggression radius and passive wander distance are unresolved.",
+    "Response8/s is a local velocity fit; active300 and idle120 are measured."
+   ],
+   "mechanics": {
+    "chaseSpeed": 300,
+    "idleSpeed": 120,
+    "movementResponse": 8
+   }
   },
   "fire_ant_burrow": {
    "aggro": "neutral",
@@ -766,15 +826,25 @@
    ],
    "family": "ant",
    "summary": "Stationary, hitbox-less burrow that rapidly releases a swarm of Soldier Fire Ants when a flower comes near, then dies once they are cleared.",
-   "notes": "A flower or friendly unit coming near makes it rapidly spawn up to 30 Soldier Fire Ants of varying rarity while the burrow visibly shrinks; it also has a 5% chance to spawn a Digger of the same rarity as the burrow. It never spawns Soldier Fire Ants rarer than itself (a Super burrow spawns exactly one Super Soldier Fire Ant plus many Mythic and Ultra ones), and it is invulnerable to all damage until every ant it spawned is destroyed, after which it self-destructs and pays out drops and XP. Stats for both spawned mobs live in the catalog.",
+   "notes": "A flower or friendly unit coming near makes it rapidly spawn up to 30 Soldier Fire Ants of varying rarity while the burrow visibly shrinks; it also has a 5% chance to spawn a Digger of the same rarity as the burrow. It never spawns Soldier Fire Ants rarer than itself (a Super burrow spawns exactly one Super Soldier Fire Ant plus many Mythic and Ultra ones), and it is invulnerable to all damage until every ant it spawned is destroyed, after which it self-destructs and pays out drops and XP. Stats for both spawned mobs live in the catalog. Desert: 21 complete bursts contain 30 Soldier Fire Ants over 1.420..1.453 seconds; 0.05 seconds per birth. Wire radius halves immediately at trigger. Trigger 300 plus target radius, lower-rarity weights and random in-burrow birth placement are local fits.",
    "evidence": [
-    "reference/wiki/en/mobs/Fire_Ant_Burrow.md"
+    "reference/wiki/en/mobs/Fire_Ant_Burrow.md",
+    "docs/protocol/evidence/desert-mob-audit.json",
+    "docs/protocol/desert-mobs-calibration.md"
    ],
    "unknowns": [
-    "spawn interval between Soldier Fire Ants",
-    "trigger radius",
-    "Digger spawn timing relative to the swarm"
-   ]
+    "Trigger300 plus target radius is a local fit; unseen friendly units can trigger a distant burrow.",
+    "Exact lower-rarity probabilities and radial birth distribution are not uniquely recovered.",
+    "Digger5% chance follows the current English wiki; this capture does not measure its timing."
+   ],
+   "mechanics": {
+    "maxSpawnedSoldiers": 30,
+    "triggerRadius": 300,
+    "triggeredRadiusScale": 0.5,
+    "soldierReleaseInterval": 0.05,
+    "diggerSpawnChance": 0.05,
+    "noContactDamage": 1
+   }
   },
   "sandstorm": {
    "aggro": "passive",
@@ -786,16 +856,25 @@
    ],
    "family": "sandstorm",
    "summary": "Passive desert drifter that moves erratically and phases through entities, gaining an inward pull on nearby entities at Super.",
-   "notes": "It moves in an erratic, random pattern and phases through every entity except walls and other Sandstorms, staying passive even when Honey, Light Bulb or Uranium is used on it. The Super+ Sandstorm applies a force pulling nearby entities (but not petals) into itself, which is its only attack beyond body damage. Because it ignores provocation and cannot be lured, it is fought where it spawns.",
+   "notes": "It moves in an erratic, random pattern and phases through every entity except walls and other Sandstorms, staying passive even when Honey, Light Bulb or Uranium is used on it. The Super+ Sandstorm applies a force pulling nearby entities (but not petals) into itself, which is its only attack beyond body damage. Because it ignores provocation and cannot be lured, it is fought where it spawns. Desert: passive native heading has 0.5*sin(7*t) oscillation (angular velocity about 3.5 rad/s); 450 drive and response 8 are a local velocity fit. Wild Common wire radii span 50.01..74.97.",
    "evidence": [
-    "reference/wiki/en/mobs/Sandstorm.md"
+    "reference/wiki/en/mobs/Sandstorm.md",
+    "docs/protocol/evidence/desert-mob-audit.json",
+    "docs/protocol/desert-mobs-calibration.md"
    ],
    "unknowns": [
-    "pull radius and strength",
-    "erratic movement turn rate",
-    "no attackKinds enum value exists for the Super pull (schema gap)"
+    "Super pull radius and strength are unmeasured; no Super Sandstorm appears in this recording.",
+    "The0.5rad/7rad-s sine is fitted between discrete base-heading changes; the full random heading law and phase scheduling remain unresolved.",
+    "Drive450 and response8/s are local fits; turning keeps observed velocity below the drive magnitude."
    ],
    "mechanics": {
+    "idleContinuousSine": 1,
+    "chaseSpeed": 450,
+    "idleSpeed": 450,
+    "movementResponse": 8,
+    "faceMovementDrive": 1,
+    "idleSineAmplitude": 0.5,
+    "idleSineFrequency": 7,
     "neverLeavesPassive": 1
    }
   },
@@ -1944,7 +2023,6 @@
   },
   "beetle_nazar": {
    "aggro": "neutral",
-   "aggroMinRarity": "ultra",
    "idle": "wander",
    "pursuit": "direct",
    "speedClass": "moderately_fast",
@@ -1953,15 +2031,20 @@
    ],
    "family": "beetle",
    "summary": "Neutral Beetle variant that nullifies the next few damage instances by 98% and becomes aggressive on sight at Ultra+.",
-   "notes": "Neutral until damaged or provoked (Light Bulb, Uranium, Honey) or, at Ultra and above, until a player or friendly unit enters its aggression radius; a provoked Nazar Beetle chases until its target dies. It mitigates damage instances by -98% using charges: 3 charges from Common to Ultra, each reloading at a 1 second interval, and 15 charges at Super and above. Passive movement is periodic random straight lines; aggressive movement is straight toward its target.",
+   "notes": "Neutral until damaged or provoked (Light Bulb, Uranium, Honey) or, at Ultra and above, until a player or friendly unit enters its aggression radius; a provoked Nazar Beetle chases until its target dies. It mitigates damage instances by -98% using charges: 3 charges from Common to Ultra, each reloading at a 1 second interval, and 15 charges at Super and above. Passive movement is periodic random straight lines; aggressive movement is straight toward its target. Desert contains only two unprovoked Nazar Beetles (Common and Epic); neutral retaliation and Ultra sight aggression follow the current English wiki, not these two idle sightings.",
    "evidence": [
     "reference/wiki/en/mobs/Beetle_-_Nazar.md",
-    "reference/wiki/en/areas/Pyramid.md"
+    "reference/wiki/en/areas/Pyramid.md",
+    "docs/protocol/evidence/desert-mob-audit.json"
    ],
    "unknowns": [
     "whether charges reload simultaneously or one at a time",
     "aggression radius"
-   ]
+   ],
+   "mechanics": {
+    "sightAggroMinRarity": 6,
+    "retainTargetUntilDeath": 1
+   }
   },
   "worm": {
    "aggro": "aggressive",
@@ -2442,13 +2525,17 @@
   "light": {
    "ability": "contact",
    "activation": "always",
+   "params": {
+    "attackRangeBonus": 15
+   },
    "summary": "Basic-like contact petal with low damage and health but a 0.8 s reload, holding several Light copies per slot at higher rarities.",
-   "notes": "Function is Basic-like, trading damage and durability for a shorter respawn of 0.8 s. Higher rarities put more Lights in one petal: 1 at Common, 2 at Unusual-Rare, 3 at Epic-Legendary and 5 at Mythic+, with the listed damage and health applying per copy. The copies do not occupy the same spot, so they compress the surrounding petals.",
+   "notes": "Function is Basic-like, trading damage and durability for a shorter respawn of 0.8 s. Higher rarities put more Lights in one petal: 1 at Common, 2 at Unusual-Rare, 3 at Epic-Legendary and 5 at Mythic+, with the listed damage and health applying per copy. The copies do not occupy the same spot, so they compress the surrounding petals. Desert native trajectory fitting measures an attack-only orbit-distance bonus of 15 world units for Ultra Light; this is not present in the client tooltip. Applying the same bonus to unobserved rarities is an explicit extrapolation.",
    "evidence": [
-    "reference/wiki/en/petals/Light.md#Function"
+    "reference/wiki/en/petals/Light.md#Function",
+    "docs/recording/desert-physics.md"
    ],
    "unknowns": [
-    "differs from Basic only in stat spread and copy count; no separate mechanic is documented"
+    "The +15 attack-only orbit-distance bonus is measured for Ultra; other rarities were not independently measured."
    ]
   },
   "rock": {
@@ -3098,12 +3185,15 @@
    "ability": "buff",
    "activation": "attack",
    "summary": "Wearable petal that extends offensive petals further out while attacking.",
-   "notes": "Third Eye adds flat Attack Range (Legendary +40, Mythic +90, Ultra +140, Super +190, Eternal +240) which stacks additively with the Reach talent, so all offensive petals extend much further when attacking. The extension only applies in the attacking position; while defending or neutral the petals extend their normal distance, and projectiles, defensive petals such as Rose and other wearables such as Antennae are unaffected. It does not stack with itself and occupies a loadout slot.",
+   "notes": "Third Eye adds flat Attack Range (Legendary +40, Mythic +90, Ultra +140, Super +190, Eternal +240) which stacks additively with the Reach talent, so all offensive petals extend much further when attacking. The extension only applies in the attacking position; while defending or neutral the petals extend their normal distance, and projectiles, defensive petals such as Rose and other wearables such as Antennae are unaffected. It does not stack with itself and occupies a loadout slot. Current client exports the rarity-specific world distance as attack_range; the engine reads that attribute instead of hard-coding the Mythic bonus for all rarities. The wiki explicitly excludes Sawblade from both Third Eye and Reach, and the highest enabled rarity wins.",
    "evidence": [
-    "reference/wiki/en/petals/Third_Eye.md"
+    "reference/wiki/en/petals/Third_Eye.md",
+    "reference/2026-12-04/exports/petals.jsonl:43",
+    "docs/recording/desert-physics.md",
+    "docs/protocol/desert-petals.md"
    ],
    "unknowns": [
-    "whether the bonus is a flat world-unit extension applied identically to every offensive petal"
+    "Exact Third Eye interaction with unobserved species-specific layouts remains unmeasured; Desert directly observes Mythic +90 on ordinary offensive petals."
    ]
   },
   "peas": {
@@ -3133,16 +3223,16 @@
     "count": 4,
     "durationSeconds": 20
    },
-   "summary": "Summons four allied Sandstorms that live for 20 seconds.",
-   "notes": "Each Stick cycle summons up to four friendly Sandstorms lasting 20 seconds, after which they vanish and the petal runs its 4s reload plus 5s activation; the infobox ('Spawn 4x Sandstorm'), the body text and the Chinese page agree on four, while the Special line's 'eight' contradicts them. Each summon uses the Stick's rarity values (Common 30 health and 30 damage, tripling per rarity) and moves with the Sandstorm's random wander. The Chinese page adds that the owner's stance bends their path, straighter while defending and wider while attacking.",
+   "summary": "Spawns one allied Sandstorm every five seconds; each lasts twenty seconds.",
+   "notes": "Desert native-clock observations establish one allied Sandstorm per 5s activation cycle, while the Stick itself remains equipped and does not enter reload after a summon. Four uninjured Sandstorms expire at 20.010-20.025s; the exported four summons describe the steady-state population of one continuously active Stick. Its 4s reload applies when the physical petal is destroyed, followed by the 5s activation after respawn. Summoned health and damage use the current client export at the Stick rarity (Legendary 2430 each), including Summoner bonuses. The English wiki Special line says eight, conflicting with its Spawn field, main text and the client export; the export and recording take precedence. Summon movement and its possible stance dependence remain incompletely measured.",
    "evidence": [
     "reference/wiki/en/petals/Mysterious_Stick.md",
-    "reference/wiki/zh/petals/神秘的树枝.md"
+    "reference/wiki/zh/petals/神秘的树枝.md",
+    "docs/protocol/desert-petals.md"
    ],
    "unknowns": [
-    "whether the summon count is 4 or 8 (Special box says eight)",
-    "what happens if a summoned Sandstorm dies before its 20s expire",
-    "whether summoned Sandstorms can be re-summoned while others are alive"
+    "Exact summoned Sandstorm steering and any owner-stance dependence.",
+    "Exact spawn offset and summon collision radius distribution."
    ]
   },
   "clover": {
@@ -3412,12 +3502,14 @@
    "activation": "on_hit",
    "params": {
     "armorDebuff": 4,
-    "armorDebuffSeconds": 3
+    "armorDebuffSeconds": 3,
+    "attackRangeBonus": 10
    },
    "summary": "Applies an Armor Debuff to whatever it hits, lowering the target's armor for three seconds.",
-   "notes": "When Bur hits an enemy it deals its base damage and then applies Armor Debuff, subtracting a rarity-scaled amount from the target's Armor for 3 seconds; the debuff itself does not stack, though Bur petals otherwise stack. Armor can be pushed below zero, in which case armor adds to every hit instead of subtracting from it (a -200 armor mob takes 210 from a 10-damage Basic). The debuff is delivered by a normal contact hit, not by an area of effect.",
+   "notes": "When Bur hits an enemy it deals its base damage and then applies Armor Debuff, subtracting a rarity-scaled amount from the target's Armor for 3 seconds; the debuff itself does not stack, though Bur petals otherwise stack. Armor can be pushed below zero, in which case armor adds to every hit instead of subtracting from it (a -200 armor mob takes 210 from a 10-damage Basic). The debuff is delivered by a normal contact hit, not by an area of effect. Desert native trajectory fitting measures an attack-only orbit-distance bonus of 10 world units for Mythic Bur; this is not present in the client tooltip. Applying the same bonus to unobserved rarities is an explicit extrapolation.",
    "evidence": [
-    "reference/wiki/en/petals/Bur.md#Function"
+    "reference/wiki/en/petals/Bur.md#Function",
+    "docs/recording/desert-physics.md"
    ],
    "unknowns": [
     "The wiki does not say whether a second Bur hit refreshes the 3 s duration or only re-applies the debuff value."

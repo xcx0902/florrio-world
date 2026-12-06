@@ -9,7 +9,7 @@
 - 原版 WAT：`reference/2026-12-04/evidence/client-update/new.wat.gz`。下面的模块行号以该 gzip 解压后的完整 WAT 为准；function-local 行号从 `(func` 为第1行。
 - 原版字段分支定位：同目录 `agent-wire-world-fields.json`；花瓣和天赋导出：`reference/2026-12-04/exports/{petals,talents}.jsonl`。
 - 数字、原始 record hex、native WAT 短摘录和装备范围见 `evidence/sewers-native-display.json`。它不包含认证帧。
-- `tools/recording/sewers_wire_audit.py` 可复现已知字段与命令的有界解码。未知 full 布局和未知命令长度都会停止当前路径，不能把输出称为完整世界重放。
+- `tools/recording/audit/sewers_wire.py` 可复现已知字段与命令的有界解码。未知 full 布局和未知命令长度都会停止当前路径，不能把输出称为完整世界重放。
 
 录像开头还有 Garden，socket `.32`–`.36` 与后来的 Sewers `.38`–`.42` 有重叠 epoch/tick。只按 epoch/tick 合并会把不同地图和角色混在一起。本报告的 Sewers 部分为 **96,361 张 world snapshot**：`.38` 19,433张、`.39` 19,357张、`.40` 19,256张、`.41` 19,188张、`.42` 19,127张。五个物理 socket 各拿部分 tick，单独取 `.38` 会漏短暂状态。
 
@@ -107,14 +107,14 @@ Dust是特别短暂的样本：seq12740/t3680703装备Ultra Dust，t3680724就�
 
 ## 工具行为与复核方式
 
-`sewers_wire_audit.py` 的额外字段来自当前f1434/f1967而不是按字节猜长度：6/36为嵌套索引句柄数组；54为可选label数组（variant0/1 descriptor，2为u8截断varuint，3为u32 varuint，后跟格式byte和zigzag整数）；65支持当前原生special死亡源。command22/24/55由f1969分别在模块747361、754150、756569附近调用f970读取长度，作为不透明blob跳过。
+`sewers_wire.py` 的额外字段来自当前f1434/f1967而不是按字节猜长度：6/36为嵌套索引句柄数组；54为可选label数组（variant0/1 descriptor，2为u8截断varuint，3为u32 varuint，后跟格式byte和zigzag整数）；65支持当前原生special死亡源。command22/24/55由f1969分别在模块747361、754150、756569附近调用f970读取长度，作为不透明blob跳过。
 
 工具先读取已知full schema，按entity块起点/full结束位置建立边界，再连续读稀疏记录并检查下一header；未知布局停止该路径，不扫描任意header把float或string当记录。full扫描自身仍是候选发现，报告保留这个限制。受影响的短样本使用精确句柄、完整标签终止符和下一header复核，并保存raw hex。
 
 可运行：
 
 ```sh
-python3 -m tools.recording.sewers_wire_audit data/local/recording/Sewers \
+python3 -m tools.recording.audit.sewers_wire data/local/recording/Sewers \
   --connection page:28257.38 --connection page:28257.39 \
   --connection page:28257.40 --connection page:28257.41 \
   --connection page:28257.42 --output /tmp/sewers-native-display.json

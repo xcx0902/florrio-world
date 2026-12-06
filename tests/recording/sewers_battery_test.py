@@ -5,9 +5,12 @@ import math
 from pathlib import Path
 import unittest
 
-from tools.recording.sewers_wire_audit import sparse_with_extra
+from tools.recording.audit.sewers_wire import sparse_with_extra
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+from tools.recording.versions import DEC04
 
 
 class SewersBatteryEvidenceTests(unittest.TestCase):
@@ -19,7 +22,7 @@ class SewersBatteryEvidenceTests(unittest.TestCase):
         transitions, previous = [], None
         for row in self.report['chargeHealthSequence']:
             raw = bytes.fromhex(row['recordHex'])
-            decoded = sparse_with_extra(raw, 0)
+            decoded = sparse_with_extra(raw, 0, build=DEC04)
             self.assertNotIn('error', decoded)
             self.assertEqual(decoded['endOffset'], len(raw))
             self.assertEqual(decoded['handle'], 50835393)

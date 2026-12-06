@@ -600,9 +600,10 @@
       }
     }
   ],
-  "cleanReleaseThresholdBracket": {
+  "historicalOwnerDistanceCoincidence": {
     "lowerExclusive": 191.69738251546647,
-    "upperInclusive": 203.7983688312282
+    "upperInclusive": 203.7983688312282,
+    "supersededBy": "Desert timed-hold audit; this is not a universal distance gate"
   },
   "retentionAndExceptionWitnesses": [
     {
@@ -1450,8 +1451,8 @@
     "No attack orbit or arbitrary-radius interpolation is identified.",
     "Nearest free phase anchors are limited to four ticks for formal boundaries; fixtures use short local phase fits.",
     "Contact screening checks all known live mob endpoint positions; unseen state and between-endpoint impacts remain possible.",
-    "200 is a convenient release threshold inside one measured bracket, not a uniquely recovered constant.",
-    "45856638 releases living Fly49254088 for one tick at owner edge79.3146, then reacquires it; this remains unexplained.",
+    "The old 200-unit owner-distance interpretation is superseded by docs/recording/desert-physics.md: release occurs about200ms after acquisition.",
+    "45856638 releases living Fly49254088 about221ms after its first observed acquisition, at owner edge79.3146, then reacquires it; this is compatible with the timed hold.",
     "Lentil release bonuses and multi-target ranking are not isolated here.",
     "The existing Garden three-Mythic-Lentil defend cutoff171 is separate evidence and remains valid."
   ]

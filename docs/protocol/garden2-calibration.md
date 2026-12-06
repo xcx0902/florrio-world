@@ -98,10 +98,10 @@ HP、护甲、身体伤害、弹体伤害/生命继续由原客户端catalog提�
 尾弹、种子和Web均使用当前原客户端已有的真实实体/attachment/render路径。
 
 ```sh
-python3 tools/recording/garden_mob_audit.py
-python3 tools/recording/hornet_bee_audit.py
-python3 tools/recording/spider_dandelion_audit.py
-python3 tools/recording/ant_hole_audit.py
+python3 tools/recording/audit/garden_mob.py
+python3 tools/recording/audit/hornet_bee.py
+python3 tools/recording/audit/spider_dandelion.py
+python3 tools/recording/audit/ant_hole.py
 python3 tools/behaviors/merge.py --check
 python3 -m unittest discover -s tests/recording -p '*_test.py'
 cmake --build build/world/native --parallel 4

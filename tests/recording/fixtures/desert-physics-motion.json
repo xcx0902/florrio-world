@@ -1,0 +1,2591 @@
+{
+  "schema": "recording.desert-physics-motion/1",
+  "source": "data/local/recording/Desert",
+  "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "eventsSha256": "c67cb37ed0bc005ae23baf99d3cdff3cb978190d663c1d73d86642dfe69629f8",
+  "method": "Checked endpoint records; native field85 clocks; preceding-endpoint initial velocity; independently fitted free phase. expectedTarget refers to the next integration step. Owner and mob use the current endpoint, phase uses the next clock. Each full trajectory is replayed without resetting petal position or velocity.",
+  "cases": [
+    {
+      "name": "attack-retract-held-release",
+      "handle": 38276177,
+      "petalType": 2,
+      "rarity": 6,
+      "petalRadius": 7.0,
+      "initialVelocity": [
+        2.16508657563156,
+        0.6733472186316245
+      ],
+      "initialPhase": 3.746455807479663,
+      "angularSpeed": 2.5,
+      "lentilBonus": 144,
+      "phaseFit": {
+        "phase": 2.518399935074467,
+        "speed": 2.5,
+        "spread": 0.0003817973906272698,
+        "anchors": [
+          3758960,
+          3758961,
+          3758962,
+          3758963,
+          3758964,
+          3758965,
+          3758966,
+          3758967,
+          3758968,
+          3758969,
+          3758970,
+          3758971,
+          3758972,
+          3758973,
+          3758974,
+          3758979,
+          3758985,
+          3758986,
+          3759010,
+          3759016,
+          3759024,
+          3759029
+        ]
+      },
+      "precedingEndpoint": {
+        "tick": 3758989,
+        "sequence": 140751,
+        "connection": "page:28257.74",
+        "relativeMs": 983444,
+        "offset": 114,
+        "endOffset": 130,
+        "health": 255,
+        "renderFlags": 0,
+        "position": [
+          12974.9228515625,
+          39281.1015625
+        ],
+        "serverTimeMs": 123231322.36800075
+      },
+      "samples": [
+        {
+          "tick": 3758990,
+          "sequence": 140662,
+          "connection": "page:28257.69",
+          "relativeMs": 982891,
+          "offset": 114,
+          "endOffset": 130,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            13036.83203125,
+            39300.35546875
+          ],
+          "serverTimeMs": 123231348.01500075,
+          "ownerPoint": [
+            13123.7470703125,
+            39399.46875
+          ],
+          "actions": 0,
+          "orbitRadius": 65,
+          "target": {
+            "tick": 3758990,
+            "sequence": 140662,
+            "connection": "page:28257.69",
+            "relativeMs": 982891,
+            "offset": 185,
+            "endOffset": 206,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12824.791015625,
+              38949.765625
+            ],
+            "serverTimeMs": 123231348.01500075,
+            "stateCarriedToTick": 3758990
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            13073.010285464758,
+            39358.83897442452
+          ],
+          "forceResidual": 1.282059382477973e-06,
+          "minimumLiveMobGap": 236.56141240372204,
+          "targetDistance": 68.76908109033742,
+          "ownerEdge": 420.0070585363502,
+          "orbitEdge": 358.4911818719118,
+          "freeForceResidual": 1.282059382477973e-06,
+          "targetForceResidual": 0.0699994778694241,
+          "nearestAlternativeForceResidual": 0.018083034967864148
+        },
+        {
+          "tick": 3758991,
+          "sequence": 140688,
+          "connection": "page:28257.70",
+          "relativeMs": 983050,
+          "offset": 112,
+          "endOffset": 128,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            13104.697265625,
+            39338.57421875
+          ],
+          "serverTimeMs": 123231376.16000074,
+          "ownerPoint": [
+            13132.3994140625,
+            39396.83203125
+          ],
+          "actions": 0,
+          "orbitRadius": 65,
+          "target": {
+            "tick": 3758991,
+            "sequence": 140688,
+            "connection": "page:28257.70",
+            "relativeMs": 983050,
+            "offset": 179,
+            "endOffset": 200,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12818.4931640625,
+              38952.62109375
+            ],
+            "serverTimeMs": 123231376.16000074,
+            "stateCarriedToTick": 3758991
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            13084.606281864188,
+            39352.77733212863
+          ],
+          "forceResidual": 1.4672191808934745e-06,
+          "minimumLiveMobGap": 282.72506739023294,
+          "targetDistance": 24.6043910333792,
+          "ownerEdge": 423.9305937191724,
+          "orbitEdge": 360.56342617751244,
+          "freeForceResidual": 1.4672191808934745e-06,
+          "targetForceResidual": 0.03520978256197789,
+          "nearestAlternativeForceResidual": 0.030418375815433222
+        },
+        {
+          "tick": 3758992,
+          "sequence": 140734,
+          "connection": "page:28257.71",
+          "relativeMs": 983374,
+          "offset": 112,
+          "endOffset": 128,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            13155.5615234375,
+            39370.61328125
+          ],
+          "serverTimeMs": 123231403.95700075,
+          "ownerPoint": [
+            13140.9521484375,
+            39394.5546875
+          ],
+          "actions": 1,
+          "orbitRadius": 295,
+          "target": {
+            "tick": 3758992,
+            "sequence": 140734,
+            "connection": "page:28257.71",
+            "relativeMs": 983374,
+            "offset": 179,
+            "endOffset": 200,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12812.388671875,
+              38955.67578125
+            ],
+            "serverTimeMs": 123231403.95700075,
+            "stateCarriedToTick": 3758992
+          },
+          "expectedTarget": 38801815,
+          "orbitTarget": [
+            12938.89391840782,
+            39179.61871638936
+          ],
+          "forceResidual": 2.6864845158803254e-06,
+          "minimumLiveMobGap": 265.49735100422146,
+          "targetDistance": 538.4614516897079,
+          "ownerEdge": 428.2414180651009,
+          "orbitEdge": 137.20422935706682,
+          "freeForceResidual": 0.005498052705887075,
+          "targetForceResidual": 2.6864845158803254e-06,
+          "nearestAlternativeForceResidual": 0.009757892962744902
+        },
+        {
+          "tick": 3758993,
+          "sequence": 140708,
+          "connection": "page:28257.72",
+          "relativeMs": 983183,
+          "offset": 112,
+          "endOffset": 128,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            13180.931640625,
+            39377.1015625
+          ],
+          "serverTimeMs": 123231432.57800075,
+          "ownerPoint": [
+            13149.80078125,
+            39392.5
+          ],
+          "actions": 1,
+          "orbitRadius": 295,
+          "target": {
+            "tick": 3758993,
+            "sequence": 140708,
+            "connection": "page:28257.72",
+            "relativeMs": 983183,
+            "offset": 179,
+            "endOffset": 198,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12806.201171875,
+              38959.06640625
+            ],
+            "serverTimeMs": 123231432.57800075,
+            "stateCarriedToTick": 3758993
+          },
+          "expectedTarget": 38801815,
+          "orbitTarget": [
+            12963.30719471667,
+            39163.92803719192
+          ],
+          "forceResidual": 3.386022837258554e-06,
+          "minimumLiveMobGap": 257.7209408544523,
+          "targetDistance": 561.4056608821794,
+          "ownerEdge": 433.10520857581207,
+          "orbitEdge": 138.16775601401508,
+          "freeForceResidual": 0.00227438001762355,
+          "targetForceResidual": 3.386022837258554e-06,
+          "nearestAlternativeForceResidual": 0.04916207784521192
+        },
+        {
+          "tick": 3758994,
+          "sequence": 140754,
+          "connection": "page:28257.74",
+          "relativeMs": 983444,
+          "offset": 112,
+          "endOffset": 128,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            13184.203125,
+            39363.71484375
+          ],
+          "serverTimeMs": 123231460.64200075,
+          "ownerPoint": [
+            13158.4716796875,
+            39390.71875
+          ],
+          "actions": 1,
+          "orbitRadius": 295,
+          "target": {
+            "tick": 3758994,
+            "sequence": 140754,
+            "connection": "page:28257.74",
+            "relativeMs": 983444,
+            "offset": 179,
+            "endOffset": 198,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12800.259765625,
+              38962.59375
+            ],
+            "serverTimeMs": 123231460.64200075,
+            "stateCarriedToTick": 3758994
+          },
+          "expectedTarget": 38801815,
+          "orbitTarget": [
+            12987.924371909081,
+            39150.01433415033
+          ],
+          "forceResidual": 6.1198419058637145e-06,
+          "minimumLiveMobGap": 257.7209408544523,
+          "targetDistance": 555.2572692539528,
+          "ownerEdge": 438.21751226678646,
+          "orbitEdge": 145.22533780732437,
+          "freeForceResidual": 0.0007243014856123326,
+          "targetForceResidual": 6.1198419058637145e-06,
+          "nearestAlternativeForceResidual": 0.007957084962547798
+        },
+        {
+          "tick": 3758995,
+          "sequence": 140685,
+          "connection": "page:28257.69",
+          "relativeMs": 983033,
+          "offset": 116,
+          "endOffset": 132,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            13170.62109375,
+            39336.49609375
+          ],
+          "serverTimeMs": 123231487.81600074,
+          "ownerPoint": [
+            13166.853515625,
+            39389.17578125
+          ],
+          "actions": 1,
+          "orbitRadius": 295,
+          "target": {
+            "tick": 3758995,
+            "sequence": 140685,
+            "connection": "page:28257.69",
+            "relativeMs": 983033,
+            "offset": 183,
+            "endOffset": 202,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12794.630859375,
+              38966.18359375
+            ],
+            "serverTimeMs": 123231487.81600074,
+            "stateCarriedToTick": 3758995
+          },
+          "expectedTarget": 38801815,
+          "orbitTarget": [
+            13013.360363863078,
+            39137.25346710893
+          ],
+          "forceResidual": 3.0857894035688355e-06,
+          "minimumLiveMobGap": 257.7209408544523,
+          "targetDistance": 527.7309958696925,
+          "ownerEdge": 443.44662259333916,
+          "orbitEdge": 157.68236837192325,
+          "freeForceResidual": 0.004365901164874206,
+          "targetForceResidual": 3.0857894035688355e-06,
+          "nearestAlternativeForceResidual": 0.007453922147897724
+        },
+        {
+          "tick": 3758996,
+          "sequence": 140692,
+          "connection": "page:28257.70",
+          "relativeMs": 983090,
+          "offset": 160,
+          "endOffset": 176,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            13142.31640625,
+            39297.3046875
+          ],
+          "serverTimeMs": 123231515.50000075,
+          "ownerPoint": [
+            13175.421875,
+            39387.75
+          ],
+          "actions": 1,
+          "orbitRadius": 295,
+          "target": {
+            "tick": 3758996,
+            "sequence": 140692,
+            "connection": "page:28257.70",
+            "relativeMs": 983090,
+            "offset": 227,
+            "endOffset": 246,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12788.9931640625,
+              38970.03125
+            ],
+            "serverTimeMs": 123231515.50000075,
+            "stateCarriedToTick": 3758996
+          },
+          "expectedTarget": 38801815,
+          "orbitTarget": [
+            13039.912345085719,
+            39125.715331869214
+          ],
+          "forceResidual": 1.7370158221195103e-06,
+          "minimumLiveMobGap": 272.15163762545984,
+          "targetDistance": 481.60691062624215,
+          "ownerEdge": 449.04841862391675,
+          "orbitEdge": 175.29302184918464,
+          "freeForceResidual": 0.009960698712857945,
+          "targetForceResidual": 1.7370158221195103e-06,
+          "nearestAlternativeForceResidual": 0.007028804088491346
+        },
+        {
+          "tick": 3758997,
+          "sequence": 140737,
+          "connection": "page:28257.71",
+          "relativeMs": 983376,
+          "offset": 162,
+          "endOffset": 178,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            13101.3623046875,
+            39248.8828125
+          ],
+          "serverTimeMs": 123231543.48100075,
+          "ownerPoint": [
+            13184.099609375,
+            39386.4296875
+          ],
+          "actions": 1,
+          "orbitRadius": 295,
+          "target": {
+            "tick": 3758997,
+            "sequence": 140737,
+            "connection": "page:28257.71",
+            "relativeMs": 983376,
+            "offset": 229,
+            "endOffset": 248,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12783.4033203125,
+              38974.09765625
+            ],
+            "serverTimeMs": 123231543.48100075,
+            "stateCarriedToTick": 3758997
+          },
+          "expectedTarget": 38801815,
+          "orbitTarget": [
+            13066.582728501857,
+            39115.84738447586
+          ],
+          "forceResidual": 1.8392919474651164e-06,
+          "minimumLiveMobGap": 223.3169560621181,
+          "targetDistance": 420.24373622948673,
+          "ownerEdge": 454.95671146896746,
+          "orbitEdge": 196.67580058252048,
+          "freeForceResidual": 0.02076498092002043,
+          "targetForceResidual": 1.8392919474651164e-06,
+          "nearestAlternativeForceResidual": 0.006602003475646414
+        },
+        {
+          "tick": 3758998,
+          "sequence": 140782,
+          "connection": "page:28257.72",
+          "relativeMs": 983618,
+          "offset": 208,
+          "endOffset": 224,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            13052.220703125,
+            39196.328125
+          ],
+          "serverTimeMs": 123231570.49600075,
+          "ownerPoint": [
+            13192.4560546875,
+            39385.2578125
+          ],
+          "actions": 1,
+          "orbitRadius": 295,
+          "target": {
+            "tick": 3758998,
+            "sequence": 140782,
+            "connection": "page:28257.72",
+            "relativeMs": 983618,
+            "offset": 275,
+            "endOffset": 294,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12778.1318359375,
+              38978.16015625
+            ],
+            "serverTimeMs": 123231570.49600075,
+            "stateCarriedToTick": 3758998
+          },
+          "expectedTarget": 38801815,
+          "orbitTarget": [
+            13094.4687161072,
+            39107.007059620606
+          ],
+          "forceResidual": 4.3403918642056445e-06,
+          "minimumLiveMobGap": 139.83120341188533,
+          "targetDistance": 350.3169560621181,
+          "ownerEdge": 460.85545531314506,
+          "orbitEdge": 221.5707046333061,
+          "freeForceResidual": 0.04347743507209557,
+          "targetForceResidual": 4.3403918642056445e-06,
+          "nearestAlternativeForceResidual": 0.006063550135964957
+        },
+        {
+          "tick": 3758999,
+          "sequence": 140757,
+          "connection": "page:28257.74",
+          "relativeMs": 983445,
+          "offset": 208,
+          "endOffset": 224,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            12990.8876953125,
+            39136.1796875
+          ],
+          "serverTimeMs": 123231598.95100075,
+          "ownerPoint": [
+            13201.310546875,
+            39384.1015625
+          ],
+          "actions": 0,
+          "orbitRadius": 65,
+          "target": {
+            "tick": 3758999,
+            "sequence": 140757,
+            "connection": "page:28257.74",
+            "relativeMs": 983445,
+            "offset": 275,
+            "endOffset": 294,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12772.66796875,
+              38982.625
+            ],
+            "serverTimeMs": 123231598.95100075,
+            "stateCarriedToTick": 3758999
+          },
+          "expectedTarget": 38801815,
+          "orbitTarget": [
+            13183.87416030778,
+            39321.483893879406
+          ],
+          "forceResidual": 3.0787709844203963e-06,
+          "minimumLiveMobGap": 55.55894709665441,
+          "targetDistance": 266.8312034118853,
+          "ownerEdge": 467.2971054061676,
+          "orbitEdge": 412.83757556747776,
+          "freeForceResidual": 0.06979920448596087,
+          "targetForceResidual": 3.0787709844203963e-06,
+          "nearestAlternativeForceResidual": 0.005098252048635122
+        },
+        {
+          "tick": 3759000,
+          "sequence": 140798,
+          "connection": "page:28257.69",
+          "relativeMs": 983706,
+          "offset": 204,
+          "endOffset": 220,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            12926.0419921875,
+            39077.73046875
+          ],
+          "serverTimeMs": 123231625.75700074,
+          "ownerPoint": [
+            13209.60546875,
+            39383.078125
+          ],
+          "actions": 0,
+          "orbitRadius": 65,
+          "target": {
+            "tick": 3759000,
+            "sequence": 140798,
+            "connection": "page:28257.69",
+            "relativeMs": 983706,
+            "offset": 271,
+            "endOffset": 290,
+            "health": 193,
+            "renderFlags": 0,
+            "position": [
+              12767.6591796875,
+              38986.94140625
+            ],
+            "serverTimeMs": 123231625.75700074,
+            "stateCarriedToTick": 3759000
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            13196.136279828139,
+            39319.488967513935
+          ],
+          "forceResidual": 2.1478716786264226e-06,
+          "minimumLiveMobGap": 13.168118011605202,
+          "targetDistance": 362.4887528471685,
+          "ownerEdge": 473.49879726763675,
+          "orbitEdge": 422.38409439024065,
+          "freeForceResidual": 2.1478716786264226e-06,
+          "targetForceResidual": 0.06961554635547375,
+          "nearestAlternativeForceResidual": 0.0017894529578240744
+        },
+        {
+          "tick": 3759001,
+          "sequence": 140715,
+          "connection": "page:28257.70",
+          "relativeMs": 983238,
+          "offset": 189,
+          "endOffset": 205,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            12891.673828125,
+            39046.66015625
+          ],
+          "serverTimeMs": 123231650.89600074,
+          "ownerPoint": [
+            13217.3486328125,
+            39382.16796875
+          ],
+          "actions": 0,
+          "orbitRadius": 65,
+          "target": {
+            "tick": 3759001,
+            "sequence": 140715,
+            "connection": "page:28257.70",
+            "relativeMs": 983238,
+            "offset": 256,
+            "endOffset": 277,
+            "health": 159,
+            "renderFlags": 0,
+            "position": [
+              12763.02734375,
+              38991.0078125
+            ],
+            "serverTimeMs": 123231650.89600074,
+            "stateCarriedToTick": 3759001
+          }
+        }
+      ],
+      "maximumReplayPositionError": 0.039242825507172216,
+      "targetHandle": 38801815,
+      "targetType": 22,
+      "targetRadius": 120.0,
+      "acquireTick": 3758992,
+      "releaseTick": 3759000,
+      "lastHeldElapsedMs": 193.17899999022484,
+      "firstFreeElapsedMs": 218.31799998879433
+    },
+    {
+      "name": "third-eye-held-release-a",
+      "handle": 39005371,
+      "petalType": 2,
+      "rarity": 6,
+      "petalRadius": 7.0,
+      "initialVelocity": [
+        -0.2286251511402477,
+        -2.2167670599361338
+      ],
+      "initialPhase": 1.684549346024177,
+      "angularSpeed": 2.5,
+      "lentilBonus": 96,
+      "phaseFit": {
+        "phase": -0.6642265607993405,
+        "speed": 2.5,
+        "spread": 0.0002200145041548751,
+        "anchors": [
+          3764783,
+          3764784,
+          3764785,
+          3764786,
+          3764787,
+          3764788,
+          3764789,
+          3764790,
+          3764791,
+          3764792,
+          3764793,
+          3764794,
+          3764795,
+          3764796,
+          3764797,
+          3764798,
+          3764799,
+          3764800,
+          3764801,
+          3764802,
+          3764803,
+          3764826,
+          3764827,
+          3764828,
+          3764829,
+          3764830,
+          3764831,
+          3764838,
+          3764839,
+          3764842,
+          3764843,
+          3764844,
+          3764845
+        ]
+      },
+      "precedingEndpoint": {
+        "tick": 3764807,
+        "sequence": 166964,
+        "connection": "page:28257.71",
+        "relativeMs": 1147047,
+        "offset": 628,
+        "endOffset": 644,
+        "health": 255,
+        "renderFlags": 0,
+        "position": [
+          9539.5849609375,
+          36793.55859375
+        ],
+        "serverTimeMs": 123395133.6170012
+      },
+      "samples": [
+        {
+          "tick": 3764808,
+          "sequence": 166950,
+          "connection": "page:28257.72",
+          "relativeMs": 1147011,
+          "offset": 710,
+          "endOffset": 726,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9533.087890625,
+            36730.5625
+          ],
+          "serverTimeMs": 123395159.1210012,
+          "ownerPoint": [
+            9567.982421875,
+            36515.0546875
+          ],
+          "actions": 0,
+          "orbitRadius": 65,
+          "target": {
+            "tick": 3764808,
+            "sequence": 166950,
+            "connection": "page:28257.72",
+            "relativeMs": 1147011,
+            "offset": 196,
+            "endOffset": 215,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9420.4990234375,
+              37199.51171875
+            ],
+            "serverTimeMs": 123395159.1210012,
+            "stateCarriedToTick": 3764808
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            9556.66007913718,
+            36579.06097277674
+          ],
+          "forceResidual": 2.08746445214625e-06,
+          "minimumLiveMobGap": 305.39854432336506,
+          "targetDistance": 153.32436473775098,
+          "ownerEdge": 580.1662520017927,
+          "orbitEdge": 515.2156809053364,
+          "freeForceResidual": 2.08746445214625e-06,
+          "targetForceResidual": 0.06994012829246175,
+          "nearestAlternativeForceResidual": 0.04282725086186794
+        },
+        {
+          "tick": 3764809,
+          "sequence": 166884,
+          "connection": "page:28257.74",
+          "relativeMs": 1146762,
+          "offset": 710,
+          "endOffset": 726,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9530.927734375,
+            36662.0390625
+          ],
+          "serverTimeMs": 123395183.6530012,
+          "ownerPoint": [
+            9576.564453125,
+            36516.109375
+          ],
+          "actions": 0,
+          "orbitRadius": 65,
+          "target": {
+            "tick": 3764809,
+            "sequence": 166884,
+            "connection": "page:28257.74",
+            "relativeMs": 1146762,
+            "offset": 198,
+            "endOffset": 217,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9421.83984375,
+              37190.5390625
+            ],
+            "serverTimeMs": 123395183.6530012,
+            "stateCarriedToTick": 3764809
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            9560.797313385934,
+            36579.168056436014
+          ],
+          "forceResidual": 3.5075128009129513e-06,
+          "minimumLiveMobGap": 355.27546358984495,
+          "targetDistance": 88.08970085286722,
+          "ownerEdge": 571.9502208451082,
+          "orbitEdge": 506.96386293255523,
+          "freeForceResidual": 3.5075128009129513e-06,
+          "targetForceResidual": 0.06981921700638367,
+          "nearestAlternativeForceResidual": 0.04154698961114826
+        },
+        {
+          "tick": 3764810,
+          "sequence": 166936,
+          "connection": "page:28257.69",
+          "relativeMs": 1146980,
+          "offset": 1107,
+          "endOffset": 1123,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9537.2822265625,
+            36575.5625
+          ],
+          "serverTimeMs": 123395211.62600121,
+          "ownerPoint": [
+            9586.1552734375,
+            36517.6640625
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764810,
+            "sequence": 166936,
+            "connection": "page:28257.69",
+            "relativeMs": 1146980,
+            "offset": 339,
+            "endOffset": 358,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9423.55078125,
+              37180.19140625
+            ],
+            "serverTimeMs": 123395211.62600121,
+            "stateCarriedToTick": 3764810
+          },
+          "expectedTarget": 37981213,
+          "orbitTarget": [
+            9467.577874195553,
+            36883.94865184143
+          ],
+          "forceResidual": 2.8501146120934045e-06,
+          "minimumLiveMobGap": 361.37407454811444,
+          "targetDistance": 615.2324405669303,
+          "ownerEdge": 562.1896379277432,
+          "orbitEdge": 179.49650157024286,
+          "freeForceResidual": 0.00127163885282073,
+          "targetForceResidual": 2.8501146120934045e-06,
+          "nearestAlternativeForceResidual": 0.022156070936643166
+        },
+        {
+          "tick": 3764811,
+          "sequence": 167083,
+          "connection": "page:28257.70",
+          "relativeMs": 1147723,
+          "offset": 1154,
+          "endOffset": 1170,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9537.9111328125,
+            36531.12890625
+          ],
+          "serverTimeMs": 123395238.8530012,
+          "ownerPoint": [
+            9595.2119140625,
+            36519.421875
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764811,
+            "sequence": 167083,
+            "connection": "page:28257.70",
+            "relativeMs": 1147723,
+            "offset": 343,
+            "endOffset": 362,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9425.36328125,
+              37170.17578125
+            ],
+            "serverTimeMs": 123395238.8530012,
+            "stateCarriedToTick": 3764811
+          },
+          "expectedTarget": 37981213,
+          "orbitTarget": [
+            9452.181234875932,
+            36876.867290149545
+          ],
+          "forceResidual": 8.561945676285701e-07,
+          "minimumLiveMobGap": 361.37407454811444,
+          "targetDistance": 648.8820596522917,
+          "ownerEdge": 552.5542391271571,
+          "orbitEdge": 174.53195682015308,
+          "freeForceResidual": 0.002405149359430902,
+          "targetForceResidual": 8.561945676285701e-07,
+          "nearestAlternativeForceResidual": 0.02118737622564114
+        },
+        {
+          "tick": 3764812,
+          "sequence": 166967,
+          "connection": "page:28257.71",
+          "relativeMs": 1147047,
+          "offset": 1125,
+          "endOffset": 1141,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9534.4130859375,
+            36518.37890625
+          ],
+          "serverTimeMs": 123395265.8730012,
+          "ownerPoint": [
+            9603.99609375,
+            36521.3671875
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764812,
+            "sequence": 166967,
+            "connection": "page:28257.71",
+            "relativeMs": 1147047,
+            "offset": 335,
+            "endOffset": 354,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9427.30859375,
+              37160.26953125
+            ],
+            "serverTimeMs": 123395265.8730012,
+            "stateCarriedToTick": 3764812
+          },
+          "expectedTarget": 37981213,
+          "orbitTarget": [
+            9438.206212490551,
+            36868.84195675955
+          ],
+          "forceResidual": 2.0419194322449683e-06,
+          "minimumLiveMobGap": 355.84294817994606,
+          "targetDistance": 650.7648935749629,
+          "ownerEdge": 542.8836078117282,
+          "orbitEdge": 171.6312556424674,
+          "freeForceResidual": 0.00358946824781683,
+          "targetForceResidual": 2.0419194322449683e-06,
+          "nearestAlternativeForceResidual": 0.020991533149328098
+        },
+        {
+          "tick": 3764813,
+          "sequence": 166953,
+          "connection": "page:28257.72",
+          "relativeMs": 1147011,
+          "offset": 1047,
+          "endOffset": 1063,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9528.228515625,
+            36529.39453125
+          ],
+          "serverTimeMs": 123395291.6930012,
+          "ownerPoint": [
+            9612.212890625,
+            36523.36328125
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764813,
+            "sequence": 166953,
+            "connection": "page:28257.72",
+            "relativeMs": 1147011,
+            "offset": 290,
+            "endOffset": 309,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9429.294921875,
+              37150.8671875
+            ],
+            "serverTimeMs": 123395291.6930012,
+            "stateCarriedToTick": 3764813
+          },
+          "expectedTarget": 37981213,
+          "orbitTarget": [
+            9424.306478396984,
+            36859.39331003254
+          ],
+          "forceResidual": 5.3865781325165394e-06,
+          "minimumLiveMobGap": 346.5265292688465,
+          "targetDistance": 629.2981157120373,
+          "ownerEdge": 533.6207888758089,
+          "orbitEdge": 171.5165618181078,
+          "freeForceResidual": 0.005147421820660426,
+          "targetForceResidual": 5.3865781325165394e-06,
+          "nearestAlternativeForceResidual": 0.02136835046021135
+        },
+        {
+          "tick": 3764814,
+          "sequence": 166916,
+          "connection": "page:28257.74",
+          "relativeMs": 1146867,
+          "offset": 1039,
+          "endOffset": 1055,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9519.8525390625,
+            36559.34375
+          ],
+          "serverTimeMs": 123395317.5700012,
+          "ownerPoint": [
+            9620.3388671875,
+            36525.48046875
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764814,
+            "sequence": 166916,
+            "connection": "page:28257.74",
+            "relativeMs": 1146867,
+            "offset": 282,
+            "endOffset": 301,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9431.4228515625,
+              37141.4609375
+            ],
+            "serverTimeMs": 123395317.5700012,
+            "stateCarriedToTick": 3764814
+          },
+          "expectedTarget": 37981213,
+          "orbitTarget": [
+            9410.109274536193,
+            36848.01499151255
+          ],
+          "forceResidual": 9.26405264968961e-07,
+          "minimumLiveMobGap": 338.5212788171387,
+          "targetDistance": 588.7955754030917,
+          "ownerEdge": 524.2989980134184,
+          "orbitEdge": 174.2189521124107,
+          "freeForceResidual": 0.007425416609398992,
+          "targetForceResidual": 9.26405264968961e-07,
+          "nearestAlternativeForceResidual": 0.022282894325189036
+        },
+        {
+          "tick": 3764815,
+          "sequence": 167034,
+          "connection": "page:28257.69",
+          "relativeMs": 1147531,
+          "offset": 661,
+          "endOffset": 677,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9509.2744140625,
+            36607.6484375
+          ],
+          "serverTimeMs": 123395344.6770012,
+          "ownerPoint": [
+            9628.7890625,
+            36527.8125
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764815,
+            "sequence": 167034,
+            "connection": "page:28257.69",
+            "relativeMs": 1147531,
+            "offset": 161,
+            "endOffset": 180,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9433.8076171875,
+              37131.59375
+            ],
+            "serverTimeMs": 123395344.6770012,
+            "stateCarriedToTick": 3764815
+          },
+          "expectedTarget": 37981213,
+          "orbitTarget": [
+            9398.626314802093,
+            36836.43866475625
+          ],
+          "forceResidual": 2.7224488934846763e-06,
+          "minimumLiveMobGap": 335.50962685953266,
+          "targetDistance": 529.3523665020259,
+          "ownerEdge": 514.4836970858383,
+          "orbitEdge": 177.24442531825378,
+          "freeForceResidual": 0.010715259783180916,
+          "targetForceResidual": 2.7224488934846763e-06,
+          "nearestAlternativeForceResidual": 0.023859304821479285
+        },
+        {
+          "tick": 3764816,
+          "sequence": 167086,
+          "connection": "page:28257.70",
+          "relativeMs": 1147723,
+          "offset": 1013,
+          "endOffset": 1029,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9498.396484375,
+            36664.19140625
+          ],
+          "serverTimeMs": 123395369.93400119,
+          "ownerPoint": [
+            9636.54296875,
+            36530.02734375
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764816,
+            "sequence": 167086,
+            "connection": "page:28257.70",
+            "relativeMs": 1147723,
+            "offset": 318,
+            "endOffset": 337,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9436.142578125,
+              37122.4921875
+            ],
+            "serverTimeMs": 123395369.93400119,
+            "stateCarriedToTick": 3764816
+          },
+          "expectedTarget": 37981213,
+          "orbitTarget": [
+            9386.139816064364,
+            36822.47094707395
+          ],
+          "forceResidual": 9.043354497312407e-07,
+          "minimumLiveMobGap": 252.89380317412605,
+          "targetDistance": 462.50962685953266,
+          "ownerEdge": 505.43977139478784,
+          "orbitEdge": 184.1595320230487,
+          "freeForceResidual": 0.01670383808176683,
+          "targetForceResidual": 9.043354497312407e-07,
+          "nearestAlternativeForceResidual": 0.01748784432671561
+        },
+        {
+          "tick": 3764817,
+          "sequence": 166972,
+          "connection": "page:28257.71",
+          "relativeMs": 1147058,
+          "offset": 995,
+          "endOffset": 1011,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9485.9052734375,
+            36735.796875
+          ],
+          "serverTimeMs": 123395396.8630012,
+          "ownerPoint": [
+            9644.8046875,
+            36532.44921875
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764817,
+            "sequence": 166972,
+            "connection": "page:28257.71",
+            "relativeMs": 1147058,
+            "offset": 306,
+            "endOffset": 325,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9438.791015625,
+              37112.7578125
+            ],
+            "serverTimeMs": 123395396.8630012,
+            "stateCarriedToTick": 3764817
+          },
+          "expectedTarget": 37981213,
+          "orbitTarget": [
+            9375.99343644062,
+            36808.0676348689
+          ],
+          "forceResidual": 4.091447594308138e-06,
+          "minimumLiveMobGap": 165.564801595591,
+          "targetDistance": 379.89380317412605,
+          "ownerEdge": 495.7919266923875,
+          "orbitEdge": 191.09426271837452,
+          "freeForceResidual": 0.029331392753853568,
+          "targetForceResidual": 4.091447594308138e-06,
+          "nearestAlternativeForceResidual": 0.01797386462277781
+        },
+        {
+          "tick": 3764818,
+          "sequence": 166956,
+          "connection": "page:28257.72",
+          "relativeMs": 1147011,
+          "offset": 995,
+          "endOffset": 1011,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9473.5419921875,
+            36812.66015625
+          ],
+          "serverTimeMs": 123395422.7780012,
+          "ownerPoint": [
+            9652.681640625,
+            36534.8046875
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764818,
+            "sequence": 166956,
+            "connection": "page:28257.72",
+            "relativeMs": 1147011,
+            "offset": 306,
+            "endOffset": 325,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9441.462890625,
+              37103.4609375
+            ],
+            "serverTimeMs": 123395422.7780012,
+            "stateCarriedToTick": 3764818
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            9366.883457180315,
+            36792.76669698922
+          ],
+          "forceResidual": 3.9631566578966625e-06,
+          "minimumLiveMobGap": 97.06002822640508,
+          "targetDistance": 108.49789311889512,
+          "ownerEdge": 486.616263395258,
+          "orbitEdge": 199.51995709110025,
+          "freeForceResidual": 3.9631566578966625e-06,
+          "targetForceResidual": 0.05130320921833228,
+          "nearestAlternativeForceResidual": 0.022511782064951382
+        },
+        {
+          "tick": 3764819,
+          "sequence": 166941,
+          "connection": "page:28257.74",
+          "relativeMs": 1146999,
+          "offset": 1052,
+          "endOffset": 1068,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9443.4111328125,
+            36870.31640625
+          ],
+          "serverTimeMs": 123395448.2380012,
+          "ownerPoint": [
+            9660.3759765625,
+            36537.14453125
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764819,
+            "sequence": 166941,
+            "connection": "page:28257.74",
+            "relativeMs": 1146999,
+            "offset": 306,
+            "endOffset": 325,
+            "health": 255,
+            "renderFlags": 0,
+            "position": [
+              9444.212890625,
+              37094.375
+            ],
+            "serverTimeMs": 123395448.2380012,
+            "stateCarriedToTick": 3764819
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            9357.713971981615,
+            36775.09559971384
+          ],
+          "forceResidual": 2.626226033147062e-06,
+          "minimumLiveMobGap": 60.595643127537926,
+          "targetDistance": 128.10544630058442,
+          "ownerEdge": 477.68911235304245,
+          "orbitEdge": 210.78905419249702,
+          "freeForceResidual": 2.626226033147062e-06,
+          "targetForceResidual": 0.06539972948644478,
+          "nearestAlternativeForceResidual": 0.04001125376393139
+        },
+        {
+          "tick": 3764820,
+          "sequence": 167037,
+          "connection": "page:28257.69",
+          "relativeMs": 1147532,
+          "offset": 996,
+          "endOffset": 1012,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9401.740234375,
+            36902.8203125
+          ],
+          "serverTimeMs": 123395475.4320012,
+          "ownerPoint": [
+            9668.615234375,
+            36539.68359375
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764820,
+            "sequence": 167037,
+            "connection": "page:28257.69",
+            "relativeMs": 1147532,
+            "offset": 274,
+            "endOffset": 295,
+            "health": 241,
+            "renderFlags": 0,
+            "position": [
+              9447.326171875,
+              37084.79296875
+            ],
+            "serverTimeMs": 123395475.4320012,
+            "stateCarriedToTick": 3764820
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            9350.533847539094,
+            36756.591941557424
+          ],
+          "forceResidual": 2.9705769865191953e-06,
+          "minimumLiveMobGap": 60.595643127537926,
+          "targetDistance": 154.93492350437933,
+          "ownerEdge": 468.31375973626484,
+          "orbitEdge": 222.1763701669197,
+          "freeForceResidual": 2.9705769865191953e-06,
+          "targetForceResidual": 0.06992404052755637,
+          "nearestAlternativeForceResidual": 0.045808796076759056
+        },
+        {
+          "tick": 3764821,
+          "sequence": 167100,
+          "connection": "page:28257.70",
+          "relativeMs": 1147821,
+          "offset": 740,
+          "endOffset": 756,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            9360.669921875,
+            36906.97265625
+          ],
+          "serverTimeMs": 123395502.5410012,
+          "ownerPoint": [
+            9676.7998046875,
+            36542.21875
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764821,
+            "sequence": 167100,
+            "connection": "page:28257.70",
+            "relativeMs": 1147821,
+            "offset": 170,
+            "endOffset": 191,
+            "health": 226,
+            "renderFlags": 0,
+            "position": [
+              9450.60546875,
+              37075.6953125
+            ],
+            "serverTimeMs": 123395502.5410012,
+            "stateCarriedToTick": 3764821
+          }
+        }
+      ],
+      "maximumReplayPositionError": 0.014388546003639478,
+      "targetHandle": 37981213,
+      "targetType": 22,
+      "targetRadius": 120.0,
+      "acquireTick": 3764810,
+      "releaseTick": 3764818,
+      "lastHeldElapsedMs": 183.92499999701977,
+      "firstFreeElapsedMs": 209.38499999046326
+    },
+    {
+      "name": "third-eye-held-release-b",
+      "handle": 32094235,
+      "petalType": 2,
+      "rarity": 6,
+      "petalRadius": 7.0,
+      "initialVelocity": [
+        2.3395284671696617,
+        -0.22264816532391873
+      ],
+      "initialPhase": 3.146159592919041,
+      "angularSpeed": 2.5,
+      "lentilBonus": 96,
+      "phaseFit": {
+        "phase": 1.9229543005173868,
+        "speed": 2.5,
+        "spread": 3.8663056198373624e-05,
+        "anchors": [
+          3764959,
+          3764966,
+          3764993,
+          3764994,
+          3764995,
+          3764997,
+          3764998,
+          3764999,
+          3765000,
+          3765001,
+          3765002,
+          3765003,
+          3765004,
+          3765005,
+          3765006,
+          3765007,
+          3765008,
+          3765009,
+          3765010,
+          3765011,
+          3765012,
+          3765013,
+          3765014,
+          3765015
+        ]
+      },
+      "precedingEndpoint": {
+        "tick": 3764971,
+        "sequence": 167748,
+        "connection": "page:28257.70",
+        "relativeMs": 1151555,
+        "offset": 846,
+        "endOffset": 862,
+        "health": 255,
+        "renderFlags": 0,
+        "position": [
+          10664.8994140625,
+          36885.34375
+        ],
+        "serverTimeMs": 123399706.36900115
+      },
+      "samples": [
+        {
+          "tick": 3764972,
+          "sequence": 167713,
+          "connection": "page:28257.71",
+          "relativeMs": 1151341,
+          "offset": 869,
+          "endOffset": 885,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10741.8193359375,
+            36878.0234375
+          ],
+          "serverTimeMs": 123399735.44100115,
+          "ownerPoint": [
+            10877.708984375,
+            36908.16796875
+          ],
+          "actions": 0,
+          "orbitRadius": 65,
+          "target": {
+            "tick": 3764972,
+            "sequence": 167713,
+            "connection": "page:28257.71",
+            "relativeMs": 1151341,
+            "offset": 1003,
+            "endOffset": 1024,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10218.8583984375,
+              36779.97265625
+            ],
+            "serverTimeMs": 123399735.44100115,
+            "stateCarriedToTick": 3764972
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            10812.855735155494,
+            36903.80264337007
+          ],
+          "forceResidual": 3.2069183138855196e-06,
+          "minimumLiveMobGap": 338.46057665187004,
+          "targetDistance": 75.5694215218679,
+          "ownerEdge": 551.2064754881018,
+          "orbitEdge": 486.7674198061617,
+          "freeForceResidual": 3.2069183138855196e-06,
+          "targetForceResidual": 0.06976605895033783,
+          "nearestAlternativeForceResidual": 0.002637904963871592
+        },
+        {
+          "tick": 3764973,
+          "sequence": 167710,
+          "connection": "page:28257.72",
+          "relativeMs": 1151337,
+          "offset": 876,
+          "endOffset": 892,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10813.9169921875,
+            36879.765625
+          ],
+          "serverTimeMs": 123399760.49800114,
+          "ownerPoint": [
+            10884.8017578125,
+            36910.796875
+          ],
+          "actions": 0,
+          "orbitRadius": 65,
+          "target": {
+            "tick": 3764973,
+            "sequence": 167710,
+            "connection": "page:28257.72",
+            "relativeMs": 1151337,
+            "offset": 1010,
+            "endOffset": 1031,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10225.12109375,
+              36779.97265625
+            ],
+            "serverTimeMs": 123399760.49800114,
+            "stateCarriedToTick": 3764973
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            10820.471992732782,
+            36901.48659440335
+          ],
+          "forceResidual": 3.2725358331577974e-06,
+          "minimumLiveMobGap": 405.07339517646835,
+          "targetDistance": 22.68851127707581,
+          "ownerEdge": 552.5277353012951,
+          "orbitEdge": 487.62515590217606,
+          "freeForceResidual": 3.2725358331577974e-06,
+          "targetForceResidual": 0.03695653253202093,
+          "nearestAlternativeForceResidual": 0.031538845681390856
+        },
+        {
+          "tick": 3764974,
+          "sequence": 167718,
+          "connection": "page:28257.74",
+          "relativeMs": 1151361,
+          "offset": 831,
+          "endOffset": 847,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10885.3671875,
+            36884.66796875
+          ],
+          "serverTimeMs": 123399791.10600114,
+          "ownerPoint": [
+            10893.6982421875,
+            36914.07421875
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764974,
+            "sequence": 167718,
+            "connection": "page:28257.74",
+            "relativeMs": 1151361,
+            "offset": 965,
+            "endOffset": 986,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10233.697265625,
+              36780.45703125
+            ],
+            "serverTimeMs": 123399791.10600114,
+            "stateCarriedToTick": 3764974
+          },
+          "expectedTarget": 11813853,
+          "orbitTarget": [
+            10517.900121002163,
+            36830.40360196268
+          ],
+          "forceResidual": 1.8964085033413202e-06,
+          "minimumLiveMobGap": 397.8864035953605,
+          "targetDistance": 659.9497000311444,
+          "ownerEdge": 553.39055670455,
+          "orbitEdge": 168.55835273041322,
+          "freeForceResidual": 0.00041961500849168096,
+          "targetForceResidual": 1.8964085033413202e-06,
+          "nearestAlternativeForceResidual": 0.06577659161144923
+        },
+        {
+          "tick": 3764975,
+          "sequence": 167729,
+          "connection": "page:28257.69",
+          "relativeMs": 1151483,
+          "offset": 820,
+          "endOffset": 836,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10912.494140625,
+            36883.97265625
+          ],
+          "serverTimeMs": 123399821.24400114,
+          "ownerPoint": [
+            10902.466796875,
+            36917.28515625
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764975,
+            "sequence": 167729,
+            "connection": "page:28257.69",
+            "relativeMs": 1151483,
+            "offset": 926,
+            "endOffset": 947,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10242.6943359375,
+              36781.3125
+            ],
+            "serverTimeMs": 123399821.24400114,
+            "stateCarriedToTick": 3764975
+          },
+          "expectedTarget": 11813853,
+          "orbitTarget": [
+            10533.55385405578,
+            36807.15686460583
+          ],
+          "forceResidual": 2.318187903343781e-06,
+          "minimumLiveMobGap": 397.8864035953605,
+          "targetDistance": 677.6214917198889,
+          "ownerEdge": 553.6380804699254,
+          "orbitEdge": 172.0054630685488,
+          "freeForceResidual": 0.001677326128412858,
+          "targetForceResidual": 2.318187903343781e-06,
+          "nearestAlternativeForceResidual": 0.06536713018026549
+        },
+        {
+          "tick": 3764976,
+          "sequence": 167751,
+          "connection": "page:28257.70",
+          "relativeMs": 1151555,
+          "offset": 813,
+          "endOffset": 829,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10907.63671875,
+            36879.61328125
+          ],
+          "serverTimeMs": 123399849.65400113,
+          "ownerPoint": [
+            10910.7041015625,
+            36920.2890625
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764976,
+            "sequence": 167751,
+            "connection": "page:28257.70",
+            "relativeMs": 1151555,
+            "offset": 909,
+            "endOffset": 930,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10251.525390625,
+              36782.390625
+            ],
+            "serverTimeMs": 123399849.65400113,
+            "stateCarriedToTick": 3764976
+          },
+          "expectedTarget": 11813853,
+          "orbitTarget": [
+            10550.323092117182,
+            36784.824941673956
+          ],
+          "forceResidual": 2.4043663327124005e-06,
+          "minimumLiveMobGap": 397.8864035953605,
+          "targetDistance": 663.2754478964656,
+          "ownerEdge": 553.4482548928058,
+          "orbitEdge": 178.8076175646799,
+          "freeForceResidual": 0.003923853414258713,
+          "targetForceResidual": 2.4043663327124005e-06,
+          "nearestAlternativeForceResidual": 0.06552068232655012
+        },
+        {
+          "tick": 3764977,
+          "sequence": 167789,
+          "connection": "page:28257.71",
+          "relativeMs": 1151874,
+          "offset": 749,
+          "endOffset": 765,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10879.802734375,
+            36872.6484375
+          ],
+          "serverTimeMs": 123399877.43500113,
+          "ownerPoint": [
+            10918.765625,
+            36923.21875
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764977,
+            "sequence": 167789,
+            "connection": "page:28257.71",
+            "relativeMs": 1151874,
+            "offset": 845,
+            "endOffset": 864,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10260.455078125,
+              36783.65625
+            ],
+            "serverTimeMs": 123399877.43500113,
+            "stateCarriedToTick": 3764977
+          },
+          "expectedTarget": 11813853,
+          "orbitTarget": [
+            10568.008083888282,
+            36764.492106511076
+          ],
+          "forceResidual": 2.7688255390397805e-06,
+          "minimumLiveMobGap": 404.38296725347186,
+          "targetDistance": 625.7085014113228,
+          "ownerEdge": 552.9416523987139,
+          "orbitEdge": 188.14950227072188,
+          "freeForceResidual": 0.006683100255570673,
+          "targetForceResidual": 2.7688255390397805e-06,
+          "nearestAlternativeForceResidual": 0.06602677266094199
+        },
+        {
+          "tick": 3764978,
+          "sequence": 167735,
+          "connection": "page:28257.72",
+          "relativeMs": 1151483,
+          "offset": 727,
+          "endOffset": 743,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10837.234375,
+            36864.28515625
+          ],
+          "serverTimeMs": 123399903.59500113,
+          "ownerPoint": [
+            10926.380859375,
+            36925.80859375
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764978,
+            "sequence": 167735,
+            "connection": "page:28257.72",
+            "relativeMs": 1151483,
+            "offset": 823,
+            "endOffset": 842,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10269.04296875,
+              36785.00390625
+            ],
+            "serverTimeMs": 123399903.59500113,
+            "stateCarriedToTick": 3764978
+          },
+          "expectedTarget": 11813853,
+          "orbitTarget": [
+            10586.373267784153,
+            36745.1989659319
+          ],
+          "forceResidual": 2.4860197776761653e-06,
+          "minimumLiveMobGap": 383.59520150203673,
+          "targetDistance": 573.695904410965,
+          "ownerEdge": 552.2492562088091,
+          "orbitEdge": 199.8170601435017,
+          "freeForceResidual": 0.010617714636327252,
+          "targetForceResidual": 2.4860197776761653e-06,
+          "nearestAlternativeForceResidual": 0.06663664196734768
+        },
+        {
+          "tick": 3764979,
+          "sequence": 167732,
+          "connection": "page:28257.74",
+          "relativeMs": 1151483,
+          "offset": 673,
+          "endOffset": 689,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10783.5029296875,
+            36854.87890625
+          ],
+          "serverTimeMs": 123399928.93000112,
+          "ownerPoint": [
+            10933.7939453125,
+            36928.1953125
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764979,
+            "sequence": 167732,
+            "connection": "page:28257.74",
+            "relativeMs": 1151483,
+            "offset": 769,
+            "endOffset": 788,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10277.5166015625,
+              36786.4296875
+            ],
+            "serverTimeMs": 123399928.93000112,
+            "stateCarriedToTick": 3764979
+          },
+          "expectedTarget": 11813853,
+          "orbitTarget": [
+            10606.893449028063,
+            36724.82111175421
+          ],
+          "forceResidual": 3.33872969311754e-06,
+          "minimumLiveMobGap": 303.0364557925119,
+          "targetDistance": 510.59520150203673,
+          "ownerEdge": 551.4145100838947,
+          "orbitEdge": 215.0891288176586,
+          "freeForceResidual": 0.017325175467773745,
+          "targetForceResidual": 3.33872969311754e-06,
+          "nearestAlternativeForceResidual": 0.06722537214885506
+        },
+        {
+          "tick": 3764980,
+          "sequence": 167738,
+          "connection": "page:28257.69",
+          "relativeMs": 1151507,
+          "offset": 678,
+          "endOffset": 694,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10713.3291015625,
+            36843.51953125
+          ],
+          "serverTimeMs": 123399956.22700113,
+          "ownerPoint": [
+            10941.9208984375,
+            36930.53125
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764980,
+            "sequence": 167738,
+            "connection": "page:28257.69",
+            "relativeMs": 1151507,
+            "offset": 818,
+            "endOffset": 837,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10286.87890625,
+              36788.09765625
+            ],
+            "serverTimeMs": 123399956.22700113,
+            "stateCarriedToTick": 3764980
+          },
+          "expectedTarget": 11813853,
+          "orbitTarget": [
+            10629.718556305039,
+            36705.243217545976
+          ],
+          "forceResidual": 2.1879517219901584e-06,
+          "minimumLiveMobGap": 214.25698354093828,
+          "targetDistance": 430.0364557925119,
+          "ownerEdge": 550.348670586814,
+          "orbitEdge": 232.70934728586417,
+          "freeForceResidual": 0.030375956716776426,
+          "targetForceResidual": 2.1879517219901584e-06,
+          "nearestAlternativeForceResidual": 0.06778609553247912
+        },
+        {
+          "tick": 3764981,
+          "sequence": 167816,
+          "connection": "page:28257.70",
+          "relativeMs": 1152022,
+          "offset": 641,
+          "endOffset": 657,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10633.2294921875,
+            36831.3046875
+          ],
+          "serverTimeMs": 123399983.64700113,
+          "ownerPoint": [
+            10950.1484375,
+            36932.671875
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764981,
+            "sequence": 167816,
+            "connection": "page:28257.70",
+            "relativeMs": 1152022,
+            "offset": 781,
+            "endOffset": 800,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10294.7158203125,
+              36788.12109375
+            ],
+            "serverTimeMs": 123399983.64700113,
+            "stateCarriedToTick": 3764981
+          },
+          "expectedTarget": 11813853,
+          "orbitTarget": [
+            10654.031995147448,
+            36686.62299252242
+          ],
+          "forceResidual": 2.4698610485292008e-06,
+          "minimumLiveMobGap": 117.81820169742764,
+          "targetDistance": 341.2569835409383,
+          "ownerEdge": 551.1831672749557,
+          "orbitEdge": 253.37645620850782,
+          "freeForceResidual": 0.04988747449369322,
+          "targetForceResidual": 2.4698610485292008e-06,
+          "nearestAlternativeForceResidual": 0.06826631352037095
+        },
+        {
+          "tick": 3764982,
+          "sequence": 167792,
+          "connection": "page:28257.71",
+          "relativeMs": 1151874,
+          "offset": 627,
+          "endOffset": 643,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10545.91796875,
+            36818.5703125
+          ],
+          "serverTimeMs": 123400010.93900113,
+          "ownerPoint": [
+            10958.39453125,
+            36934.53125
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764982,
+            "sequence": 167792,
+            "connection": "page:28257.71",
+            "relativeMs": 1151874,
+            "offset": 767,
+            "endOffset": 786,
+            "health": 135,
+            "renderFlags": 0,
+            "position": [
+              10302.9443359375,
+              36788.57421875
+            ],
+            "serverTimeMs": 123400010.93900113,
+            "stateCarriedToTick": 3764982
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            10680.337762170804,
+            36668.242997969915
+          ],
+          "forceResidual": 2.278882216185436e-06,
+          "minimumLiveMobGap": 51.58593788449025,
+          "targetDistance": 201.6605622255344,
+          "ownerEdge": 551.5045893413595,
+          "orbitEdge": 276.1128637882615,
+          "freeForceResidual": 2.278882216185436e-06,
+          "targetForceResidual": 0.062021976370616586,
+          "nearestAlternativeForceResidual": 0.04176856635106837
+        },
+        {
+          "tick": 3764983,
+          "sequence": 167756,
+          "connection": "page:28257.72",
+          "relativeMs": 1151589,
+          "offset": 717,
+          "endOffset": 733,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10490.3955078125,
+            36789.41796875
+          ],
+          "serverTimeMs": 123400039.12700112,
+          "ownerPoint": [
+            10966.98828125,
+            36936.2265625
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764983,
+            "sequence": 167756,
+            "connection": "page:28257.72",
+            "relativeMs": 1151589,
+            "offset": 857,
+            "endOffset": 878,
+            "health": 117,
+            "renderFlags": 0,
+            "position": [
+              10311.8095703125,
+              36789.40625
+            ],
+            "serverTimeMs": 123400039.12700112,
+            "stateCarriedToTick": 3764983
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            10707.893381245654,
+            36651.4550175877
+          ],
+          "forceResidual": 5.321828615385306e-06,
+          "minimumLiveMobGap": 24.46661297372978,
+          "targetDistance": 257.56378014261884,
+          "ownerEdge": 551.4278423094487,
+          "orbitEdge": 299.41975133200737,
+          "freeForceResidual": 5.321828615385306e-06,
+          "targetForceResidual": 0.06721973230744498,
+          "nearestAlternativeForceResidual": 0.03583472149208354
+        },
+        {
+          "tick": 3764984,
+          "sequence": 167763,
+          "connection": "page:28257.74",
+          "relativeMs": 1151674,
+          "offset": 815,
+          "endOffset": 831,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10467.22265625,
+            36753.8828125
+          ],
+          "serverTimeMs": 123400066.64400113,
+          "ownerPoint": [
+            10975.39453125,
+            36937.6875
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764984,
+            "sequence": 167763,
+            "connection": "page:28257.74",
+            "relativeMs": 1151674,
+            "offset": 955,
+            "endOffset": 976,
+            "health": 117,
+            "renderFlags": 0,
+            "position": [
+              10320.208984375,
+              36790.33984375
+            ],
+            "serverTimeMs": 123400066.64400113,
+            "stateCarriedToTick": 3764984
+          },
+          "expectedTarget": null,
+          "orbitTarget": [
+            10736.091865651815,
+            36636.09301358222
+          ],
+          "forceResidual": 4.254598659986486e-06,
+          "minimumLiveMobGap": 24.46661297372978,
+          "targetDistance": 293.53890456538835,
+          "ownerEdge": 551.5500224378382,
+          "orbitEdge": 323.56584128617646,
+          "freeForceResidual": 4.254598659986486e-06,
+          "targetForceResidual": 0.06974741421104536,
+          "nearestAlternativeForceResidual": 0.031614249841622394
+        },
+        {
+          "tick": 3764985,
+          "sequence": 167766,
+          "connection": "page:28257.69",
+          "relativeMs": 1151675,
+          "offset": 907,
+          "endOffset": 923,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            10470.044921875,
+            36716.640625
+          ],
+          "serverTimeMs": 123400093.63700113,
+          "ownerPoint": [
+            10983.658203125,
+            36938.97265625
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "target": {
+            "tick": 3764985,
+            "sequence": 167766,
+            "connection": "page:28257.69",
+            "relativeMs": 1151675,
+            "offset": 1014,
+            "endOffset": 1035,
+            "health": 85,
+            "renderFlags": 0,
+            "position": [
+              10328.7568359375,
+              36791.47265625
+            ],
+            "serverTimeMs": 123400093.63700113,
+            "stateCarriedToTick": 3764985
+          }
+        }
+      ],
+      "maximumReplayPositionError": 0.03210391409204662,
+      "targetHandle": 11813853,
+      "targetType": 22,
+      "targetRadius": 120.0,
+      "acquireTick": 3764974,
+      "releaseTick": 3764982,
+      "lastHeldElapsedMs": 189.69499999284744,
+      "firstFreeElapsedMs": 217.88299998641014
+    },
+    {
+      "name": "native-step-over-45ms",
+      "handle": 36644292,
+      "petalType": 2,
+      "rarity": 6,
+      "petalRadius": 7.0,
+      "initialVelocity": [
+        0.015399681425167039,
+        -0.1451795501842869
+      ],
+      "initialPhase": 3.4042108794732044,
+      "angularSpeed": 2.5,
+      "lentilBonus": 144,
+      "phaseFit": {
+        "phase": 1.8202884526606655,
+        "speed": 2.5,
+        "spread": 0.00023974122087722094,
+        "anchors": [
+          3748430,
+          3748431,
+          3748432,
+          3748433,
+          3748434,
+          3748435,
+          3748437,
+          3748438,
+          3748439,
+          3748440,
+          3748441,
+          3748442,
+          3748443,
+          3748444,
+          3748445,
+          3748446,
+          3748447,
+          3748448,
+          3748449,
+          3748450,
+          3748451,
+          3748452,
+          3748453,
+          3748454,
+          3748455,
+          3748456,
+          3748457,
+          3748464,
+          3748465,
+          3748466,
+          3748467,
+          3748468,
+          3748469,
+          3748470,
+          3748471,
+          3748472,
+          3748473,
+          3748474,
+          3748475,
+          3748476,
+          3748477,
+          3748478,
+          3748479,
+          3748480,
+          3748481,
+          3748482,
+          3748483,
+          3748484,
+          3748485,
+          3748486,
+          3748487,
+          3748488,
+          3748489,
+          3748490,
+          3748491
+        ]
+      },
+      "precedingEndpoint": {
+        "tick": 3748459,
+        "sequence": 97468,
+        "connection": "page:28257.74",
+        "relativeMs": 684861,
+        "offset": 175,
+        "endOffset": 191,
+        "health": 255,
+        "renderFlags": 0,
+        "position": [
+          4816.16015625,
+          37955.3125
+        ],
+        "serverTimeMs": 122932376.18900077
+      },
+      "samples": [
+        {
+          "tick": 3748460,
+          "sequence": 97381,
+          "connection": "page:28257.69",
+          "relativeMs": 684005,
+          "offset": 175,
+          "endOffset": 191,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            4816.77587890625,
+            37949.5078125
+          ],
+          "serverTimeMs": 122932410.74100077,
+          "ownerPoint": [
+            4884.38916015625,
+            37958.55859375
+          ],
+          "actions": 0,
+          "orbitRadius": 65,
+          "expectedTarget": null,
+          "orbitTarget": [
+            4823.9303183665415,
+            37934.68960865538
+          ],
+          "forceResidual": 5.4027803156928986e-08,
+          "minimumLiveMobGap": 763.9540529916435,
+          "targetDistance": 16.454943608885884
+        },
+        {
+          "tick": 3748461,
+          "sequence": 97384,
+          "connection": "page:28257.70",
+          "relativeMs": 684007,
+          "offset": 175,
+          "endOffset": 191,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            4818.94873046875,
+            37940.68359375
+          ],
+          "serverTimeMs": 122932456.09900077,
+          "ownerPoint": [
+            4884.92919921875,
+            37958.68359375
+          ],
+          "actions": 0,
+          "orbitRadius": 65
+        }
+      ],
+      "maximumReplayPositionError": 9.353098525953574e-05,
+      "targetHandle": null,
+      "counterfactuals": {
+        "dtMs": 45.35799999535084,
+        "substeps": 2,
+        "oldSubdivisionPositionError": 1.2389941184953306,
+        "oldSnapAndSubdivisionPositionError": 1.2389941184953306
+      }
+    },
+    {
+      "name": "stretched-orbit-return",
+      "handle": 8864484,
+      "petalType": 2,
+      "rarity": 6,
+      "petalRadius": 7.0,
+      "initialVelocity": [
+        -0.12834980265772225,
+        -0.8628714193656842
+      ],
+      "initialPhase": 2.050032283384205,
+      "angularSpeed": 2.5,
+      "lentilBonus": 96,
+      "phaseFit": {
+        "phase": 2.662154405676624,
+        "speed": 2.5,
+        "spread": 5.1505433251719523e-05,
+        "anchors": [
+          3766345,
+          3766347,
+          3766348,
+          3766349,
+          3766350,
+          3766351,
+          3766352,
+          3766353,
+          3766354,
+          3766355,
+          3766356,
+          3766357,
+          3766358,
+          3766359,
+          3766360,
+          3766361,
+          3766362,
+          3766368
+        ]
+      },
+      "precedingEndpoint": {
+        "tick": 3766370,
+        "sequence": 174089,
+        "connection": "page:28257.69",
+        "relativeMs": 1191124,
+        "offset": 946,
+        "endOffset": 962,
+        "health": 255,
+        "renderFlags": 0,
+        "position": [
+          8802.1953125,
+          44331.6640625
+        ],
+        "serverTimeMs": 123439187.35500123
+      },
+      "samples": [
+        {
+          "tick": 3766371,
+          "sequence": 174056,
+          "connection": "page:28257.70",
+          "relativeMs": 1190806,
+          "offset": 913,
+          "endOffset": 929,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            8798.4150390625,
+            44306.25
+          ],
+          "serverTimeMs": 123439213.69600123,
+          "ownerPoint": [
+            8842.234375,
+            44366.6015625
+          ],
+          "actions": 1,
+          "orbitRadius": 385,
+          "expectedTarget": null,
+          "orbitTarget": [
+            8641.750810984235,
+            44695.28277668715
+          ],
+          "forceResidual": 4.799630475565398e-07,
+          "minimumLiveMobGap": 309.5029984914121,
+          "targetDistance": 419.39263428948254
+        },
+        {
+          "tick": 3766372,
+          "sequence": 174059,
+          "connection": "page:28257.71",
+          "relativeMs": 1190808,
+          "offset": 884,
+          "endOffset": 900,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            8786.40625,
+            44306.90234375
+          ],
+          "serverTimeMs": 123439241.08700123,
+          "ownerPoint": [
+            8844.5078125,
+            44374.8828125
+          ],
+          "actions": 1,
+          "orbitRadius": 385
+        }
+      ],
+      "maximumReplayPositionError": 0.0003245396250734731,
+      "targetHandle": null,
+      "counterfactuals": {
+        "dtMs": 27.391000002622604,
+        "substeps": 1,
+        "oldSubdivisionPositionError": 0.0003245396250734731,
+        "oldSnapAndSubdivisionPositionError": 109.40930077230084
+      }
+    },
+    {
+      "name": "slow-orbit-control",
+      "handle": 35300056,
+      "petalType": 113,
+      "rarity": 5,
+      "petalRadius": 10.0,
+      "initialVelocity": [
+        0.1396988226910147,
+        0.05386412313290305
+      ],
+      "initialPhase": 1.1385501998928618,
+      "angularSpeed": 0.75,
+      "lentilBonus": 144,
+      "phaseFit": {
+        "phase": 0.38954780149954343,
+        "speed": 0.75,
+        "spread": 5.693171030785038e-05,
+        "anchors": [
+          3732289,
+          3732292,
+          3732293,
+          3732294,
+          3732295,
+          3732296,
+          3732297,
+          3732298,
+          3732299,
+          3732300,
+          3732301,
+          3732302,
+          3732303,
+          3732304,
+          3732306,
+          3732307,
+          3732308,
+          3732309,
+          3732316,
+          3732317,
+          3732318,
+          3732319,
+          3732320,
+          3732321,
+          3732322,
+          3732323,
+          3732324,
+          3732325,
+          3732326,
+          3732327,
+          3732328,
+          3732329,
+          3732330,
+          3732331,
+          3732332,
+          3732333,
+          3732334,
+          3732335,
+          3732336,
+          3732337,
+          3732338,
+          3732339,
+          3732340
+        ]
+      },
+      "precedingEndpoint": {
+        "tick": 3732311,
+        "sequence": 24593,
+        "connection": "page:28257.70",
+        "relativeMs": 215968,
+        "offset": 496,
+        "endOffset": 512,
+        "health": 255,
+        "renderFlags": 0,
+        "position": [
+          11909.568359375,
+          20956.126953125
+        ],
+        "serverTimeMs": 122464440.27499944
+      },
+      "samples": [
+        {
+          "tick": 3732312,
+          "sequence": 24612,
+          "connection": "page:28257.71",
+          "relativeMs": 216144,
+          "offset": 552,
+          "endOffset": 568,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            11914.1171875,
+            20957.880859375
+          ],
+          "serverTimeMs": 122464469.09699944,
+          "ownerPoint": [
+            11817.1142578125,
+            20707.76953125
+          ],
+          "actions": 1,
+          "orbitRadius": 280,
+          "expectedTarget": null,
+          "orbitTarget": [
+            11928.758669659494,
+            20964.548668454212
+          ],
+          "forceResidual": 2.01900764492324e-08,
+          "minimumLiveMobGap": 330.9095965137277,
+          "targetDistance": 16.088277650003114
+        },
+        {
+          "tick": 3732313,
+          "sequence": 24638,
+          "connection": "page:28257.72",
+          "relativeMs": 216234,
+          "offset": 605,
+          "endOffset": 621,
+          "health": 255,
+          "renderFlags": 0,
+          "position": [
+            11919.2236328125,
+            20959.94921875
+          ],
+          "serverTimeMs": 122464498.58299944,
+          "ownerPoint": [
+            11825.4990234375,
+            20707.140625
+          ],
+          "actions": 1,
+          "orbitRadius": 280
+        }
+      ],
+      "maximumReplayPositionError": 1.5692740303911656e-05,
+      "targetHandle": null,
+      "counterfactuals": {
+        "dtMs": 29.48600000143051,
+        "substeps": 1,
+        "oldSubdivisionPositionError": 1.5692740303911656e-05,
+        "oldSnapAndSubdivisionPositionError": 1.5692740303911656e-05
+      }
+    }
+  ]
+}

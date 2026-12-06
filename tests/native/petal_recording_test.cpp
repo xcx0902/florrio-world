@@ -56,7 +56,7 @@ void steps(w::WorldInstance& world, unsigned count, double dt = .05) {
 void action(w::WorldInstance& world, std::uint32_t sequence, std::uint8_t flags) {
   world.enqueue_input(core::ConnectionId(1), player(world).life,
                        {sequence, static_cast<std::uint8_t>(sim::input_baseline_bit | flags),
-                        0.0, 0, 0, 1});
+                        0.0, 0, 255, 1});
 }
 core::EntityId spawn(w::WorldInstance& world, w::Petal kind,
                      w::Rarity rarity = w::Rarity::common) {
@@ -393,12 +393,15 @@ void special_orbits() {
   const auto faster = spawn(*faster_world, w::Petal::faster);
   const auto control = spawn(*faster_world, w::Petal::basic);
   double largest_offset = 0;
-  for (unsigned i = 0; i < 80; ++i) {
-    faster_world->step(.05);
+  // This synthetic jitter check uses the recording's typical 30 ms cadence.
+  // Large native intervals are covered separately by recorded spring endpoints.
+  for (unsigned i = 0; i < 134; ++i) {
+    faster_world->step(.03);
     const double offset = (faster_world->bodies().find(faster)->position -
                            faster_world->bodies().find(control)->position).length();
     largest_offset = std::max(largest_offset, offset);
-    check(offset < 10, "Faster's irregular motion stays bounded around the shared orbit");
+    check(offset < 10, "Faster's irregular motion stays bounded around the shared orbit; offset=" +
+          std::to_string(offset));
   }
   check(largest_offset > 0.5, "Faster makes small irregular movements rather than a perfect orbit");
 }
@@ -725,7 +728,7 @@ void uranium_deploys_before_shovel() {
 void natural_petal_attraction() {
   // Sewers isolates the no-Lentil base independently in both observed stances.
   for (const double radius : {1.0, 100.0}) {
-    for (const double gap : {34.0, 34.5, 35.0}) {
+    for (const double gap : {60.0, 61.0}) {
       auto world = make_attraction_world();
       const auto basic = spawn(*world, w::Petal::basic);
       const auto position = world->bodies().find(player(*world).body)->position + core::Vec2{200, 0};
@@ -734,15 +737,15 @@ void natural_petal_attraction() {
           position + core::Vec2{0, -radius - gap}, radius, 100000);
       world->profile(rock)->damage = 0;
       world->step(.01);
-      check((world->profile(basic)->orbit_velocity.y < -.01) == (gap < 34.5),
-            "the fitted base range compares the orbit point to the mob edge");
+      check((world->profile(basic)->orbit_velocity.y < -.01) == (gap < 60.5),
+            "the radius-200 base range compares the orbit point to the mob edge");
     }
   }
 }
 
 void fang_petal_attraction() {
   for (const bool lentil : {false, true}) {
-    for (const double gap : {26.0, 38.0}) {
+    for (const double gap : {60.0, 65.0}) {
       auto world = make_attraction_world();
       const auto fang = spawn(*world, w::Petal::fang);
       if (lentil) spawn(*world, w::Petal::lentil);
@@ -752,7 +755,7 @@ void fang_petal_attraction() {
           position + core::Vec2{0, -100 - gap}, 100, 100000);
       world->profile(rock)->damage = 0;
       steps(*world, 20);
-      check((world->profile(rock)->health < 100000) == (gap < 34.5 || lentil),
+      check((world->profile(rock)->health < 100000) == (gap < 60.5 || lentil),
             "Fang receives the fitted base and additive Lentil attraction");
       check(world->bodies().find(fang) != nullptr,
             "contact does not consume Fang when the target deals no damage");
@@ -839,7 +842,7 @@ void recorded_attraction_motion() {
         test.at("dummyRadius").as_number(), 1e9);
     world->profile(dummy)->map_object = w::MapObjectKind::target_dummy;
     world->profile(dummy)->damage = 0;  // Isolate recorded motion from health/reload simulation.
-    world->enqueue_input(core::ConnectionId(1), life, {1, 2, 0, 0, 0, 1});
+    world->enqueue_input(core::ConnectionId(1), life, {1, 2, 0, 0, 255, 1});
     for (std::size_t i = 1; i < samples.size(); ++i) {
       const auto& before = samples[i - 1];
       const auto& after = samples[i];
@@ -882,7 +885,7 @@ void sewers_moving_orbit() {
     // One unchanged native keyboard direction continues to move the flower.
     // Each observed old endpoint is restored before the next tick so the
     // assertion isolates which endpoint the orbit follows from player inertia.
-    world->enqueue_input(core::ConnectionId(1), player(*world).life, {1, 4, 0, 1000, 0, 1});
+    world->enqueue_input(core::ConnectionId(1), player(*world).life, {1, 4, 0, 1000, 255, 1});
     for (std::size_t i = 1; i < samples.size(); ++i) {
       const auto& before = samples[i - 1];
       const auto& after = samples[i];
@@ -919,7 +922,11 @@ void sewers_attraction_motion() {
     world->profile(target)->map_object = w::MapObjectKind::target_dummy;
     world->profile(target)->status.shock_until = world->elapsed() + 100;
     world->profile(target)->damage = 0;
-    if (!test.at("initialTarget").is_null()) world->profile(petal)->attraction_target = target;
+    if (!test.at("initialTarget").is_null()) {
+      world->profile(petal)->attraction_target = target;
+      world->profile(petal)->attraction_until = world->elapsed() +
+          test.at("initialHoldRemainingMs").as_number() / 1000;
+    }
     action(*world, 1, test.at("orbitRadius").as_number() == 40 ? sim::input_defend_bit : 0);
     for (std::size_t i = 1; i < samples.size(); ++i) {
       const auto& before = samples.at(i - 1);
@@ -950,6 +957,77 @@ void sewers_attraction_motion() {
       check(world->profile(petal)->attraction_target.valid() ==
                 !before.at("expectedTarget").is_null(),
             "attraction distinguishes acquisition, held pursuit and release");
+    }
+  }
+}
+
+void desert_recorded_physics_motion() {
+  const auto fixture = core::load_json(std::string(WORLD_SOURCE_ROOT) +
+      "/tests/recording/fixtures/desert-physics-motion.json");
+  const auto vector = [](const core::JsonValue& row) {
+    return core::Vec2{row.at(0).as_number(), row.at(1).as_number()};
+  };
+  for (const auto& test : fixture.at("cases").items()) {
+    auto world = make_world();
+    world->enqueue_talents(core::AccountId(1), {65, 66, 67});
+    world->step(.001);  // Commit Reach before installing the recorded phase.
+    const auto life = player(*world).life;
+    const auto flower = player(*world).body;
+    const auto& samples = test.at("samples").items();
+    const auto translation = core::Vec2{3000, 3000} - vector(samples.front().at("ownerPoint"));
+    const auto kind = test.at("petalType").as_integer() == 113 ? w::Petal::lentil : w::Petal::light;
+    const auto petal = world->spawn_petal_from_catalog(life, kind,
+        *w::rarity_from_client(static_cast<unsigned>(test.at("rarity").as_integer())),
+        {3000, 3000}, samples.front().at("orbitRadius").as_number(),
+        test.at("initialPhase").as_number());
+    world->bodies().find(petal)->position = vector(samples.front().at("position")) + translation;
+    world->profile(petal)->radius = test.at("petalRadius").as_number();
+    world->profile(petal)->orbit_velocity = vector(test.at("initialVelocity"));
+    const int lentils = static_cast<int>(test.at("lentilBonus").as_number() / 48);
+    for (int i = kind == w::Petal::lentil ? 1 : 0; i < lentils; ++i) {
+      const auto support = spawn(*world, w::Petal::lentil, w::Rarity::mythic);
+      world->profile(support)->damage = 0;
+    }
+    if (std::any_of(samples.begin(), samples.end(), [](const auto& sample) {
+          return sample.at("orbitRadius").as_number() > 300;
+        })) {
+      spawn(*world, w::Petal::third_eye, w::Rarity::mythic);
+    }
+    core::EntityId target;
+    if (!test.at("targetHandle").is_null()) {
+      target = world->spawn_mob(w::Mob::scorpion,
+          vector(samples.front().at("target").at("position")) + translation,
+          test.at("targetRadius").as_number(), 1e9);
+      // Restore observed target endpoints instead of substituting local AI.
+      world->profile(target)->map_object = w::MapObjectKind::target_dummy;
+      world->profile(target)->status.shock_until = world->elapsed() + 100;
+      world->profile(target)->damage = 0;
+    }
+    for (std::size_t i = 1; i < samples.size(); ++i) {
+      const auto& before = samples[i - 1];
+      const auto& after = samples[i];
+      world->bodies().find(flower)->position = vector(before.at("ownerPoint")) + translation;
+      if (target.valid()) {
+        world->bodies().find(target)->position = vector(before.at("target").at("position")) + translation;
+      }
+      const auto control = test.at("angularSpeed").as_number() < 1 ? 0 : 255;
+      world->enqueue_input(core::ConnectionId(1), life,
+          {static_cast<std::uint32_t>(i), static_cast<std::uint8_t>(
+              sim::input_baseline_bit | before.at("actions").as_integer()), 0, 0,
+           static_cast<std::uint8_t>(control), 1});
+      const double dt = (after.at("serverTimeMs").as_number() -
+                         before.at("serverTimeMs").as_number()) / 1000;
+      world->step(dt);
+      const auto actual = world->bodies().find(petal)->position;
+      const auto expected = vector(after.at("position")) + translation;
+      const double error = (actual - expected).length();
+      check(error < .05, test.at("name").as_string() + " Desert tick " +
+          std::to_string(after.at("tick").as_integer()) + " error=" + std::to_string(error));
+      check(near(world->profile(petal)->orbit_radius, before.at("orbitRadius").as_number()),
+            "Desert fixture uses the measured stance, Reach, Third Eye and Light radii");
+      check(world->profile(petal)->attraction_target.valid() ==
+                !before.at("expectedTarget").is_null(),
+            "Desert native motion distinguishes free flight, held pursuit and timed release");
     }
   }
 }
@@ -1054,6 +1132,68 @@ void petal_projection_preserves_swept_path() {
   }
 }
 
+void desert_stick_sequential_summons_and_lifetime() {
+  const auto summons = [](const w::WorldInstance& world) {
+    std::vector<core::EntityId> result;
+    for (const auto& body : world.bodies().snapshot()) {
+      const auto* value = world.profile(body.id);
+      if (value && value->kind == w::EntityKind::mob && value->mob == w::Mob::sandstorm &&
+          value->owner == core::AccountId(1)) result.push_back(body.id);
+    }
+    return result;
+  };
+  auto world = make_world();
+  const auto stick = spawn(*world, w::Petal::stick, w::Rarity::legendary);
+  steps(*world, 99);
+  check(summons(*world).empty(), "Stick waits five seconds before its first summon");
+  world->step(.05);
+  auto active = summons(*world);
+  check(active.size() == 1 && world->profile(stick),
+        "Desert Stick summons one Sandstorm and keeps its physical petal in orbit");
+  if (active.empty()) return;
+  const auto first = active.front();
+  const auto* value = world->profile(first);
+  check(near(value->health, attribute(w::Petal::stick, w::Rarity::legendary, "mob_health")) &&
+            near(value->damage, attribute(w::Petal::stick, w::Rarity::legendary, "mob_damage")),
+        "allied Sandstorm health and damage use Stick attributes rather than wild mob stats");
+  check(value->radius >= 72 && value->radius <= 108,
+        "Legendary allied Sandstorm uses Desert's observed72..108 radius range");
+  steps(*world, 99);
+  check(summons(*world).size() == 1, "Stick never emits a second summon before the next five-second cycle");
+  world->step(.05);
+  check(summons(*world).size() == 2, "Stick repeats activation without a four-second reload");
+  steps(*world, 200);
+  check(summons(*world).size() == 4 && world->profile(first),
+        "one intact Stick accumulates four living Sandstorms over twenty seconds");
+  steps(*world, 100);
+  check(summons(*world).size() == 4 && !world->profile(first) && world->profile(stick),
+        "the first Sandstorm expires twenty seconds after birth while the Stick replaces it");
+  check(world->drops().empty(), "expiration of an allied summon grants no wild-mob loot");
+  bool native_death = false;
+  for (const auto& event : world->events()) {
+    if (event.entity == first && event.type == "death" && event.cause == "summon-expired") {
+      native_death = true;
+    }
+  }
+  check(native_death, "summon expiration uses the existing native death projection");
+
+  auto talented = make_world();
+  talented->enqueue_talents(core::AccountId(1), {27, 32, 33, 34, 35, 36, 37});
+  talented->step(.05);
+  spawn(*talented, w::Petal::stick, w::Rarity::legendary);
+  steps(*talented, 99);
+  check(summons(*talented).empty(), "Reload talents do not shorten Stick's five-second activation");
+  talented->step(.05);
+  active = summons(*talented);
+  check(active.size() == 1, "Stick still summons sequentially with Reload and Summoner talents");
+  if (!active.empty()) {
+    value = talented->profile(active.front());
+    const double multiplier = talented->talent_stats(core::AccountId(1)).summoner;
+    check(near(value->health, 2430 * multiplier) && near(value->damage, 2430 * multiplier),
+          "Summoner increases both Sandstorm health and damage");
+  }
+}
+
 void honey_ground_lure() {
   auto world = make_world();
   const auto honey = spawn(*world, w::Petal::honey, w::Rarity::rare);
@@ -1109,8 +1249,10 @@ int main() {
   recorded_attraction_motion();
   sewers_moving_orbit();
   sewers_attraction_motion();
+  desert_recorded_physics_motion();
   sewers_bubble_trajectory();
   petal_projection_preserves_swept_path();
+  desert_stick_sequential_summons_and_lifetime();
   honey_ground_lure();
   if (failures) return 1;
   std::cout << "petal recording behavior tests passed\n";

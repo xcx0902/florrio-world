@@ -3,7 +3,7 @@
 2026-12-05。原始数据为 `data/local/recording/Sewers`，客户端 build
 `367f7f58cf1d58cdab9c5375804f83d84adb471f`。数值证据见
 [`evidence/sewers-mob-audit.json`](evidence/sewers-mob-audit.json)，复现工具为
-[`tools/recording/sewers_mob_audit.py`](../../tools/recording/sewers_mob_audit.py)。
+[`tools/recording/audit/sewers_mob.py`](../../tools/recording/audit/sewers_mob.py)。
 
 本文将「原客户端已恢复字段」「录像测量」「英文 wiki 机制」「重建拟合/本地选择」分别标明。
 服务器 AI 不在客户端 wasm 中；画面和帧能约束它，却不能把所有相关变量唯一确定。
@@ -217,7 +217,7 @@ field44附件投影、携带实体碰撞固定、Moth真实受伤仇恨分支。
 满血750/四分之一血500和远目标保留。测试使用空地图隔离墙、其他mob及花瓣干扰。
 
 ```sh
-python3 tools/recording/sewers_mob_audit.py
+python3 tools/recording/audit/sewers_mob.py
 cmake --build build/world/native --target world_sewers_behavior_test --parallel 4
 ctest --test-dir build/world/native -R '^world_sewers_behavior$' --output-on-failure
 ```

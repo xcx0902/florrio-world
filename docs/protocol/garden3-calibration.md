@@ -20,10 +20,10 @@ Soldier Ant、Spider 的警戒距离采用跨四档样本支持的本地拟合�
 四个审计工具均可从录像直接重跑，不依赖临时缓存：
 
 ```sh
-python3 tools/recording/garden3_hornet_audit.py
-python3 tools/recording/garden3_mob_audit.py
-python3 tools/recording/garden3_web_audit.py
-python3 tools/recording/garden3_petal_audit.py
+python3 tools/recording/audit/garden3_hornet.py
+python3 tools/recording/audit/garden3_mob.py
+python3 tools/recording/audit/garden3_web.py
+python3 tools/recording/audit/garden3_petal.py
 ```
 
 五条物理连接 `.72/.73/.74/.75/.76` 分别提供 3513/3421/3321/3242/3150 帧，共 16647 帧。

@@ -5,11 +5,11 @@
 可复现入口：
 
 ```sh
-python3 tools/recording/spider_dandelion_audit.py \
+python3 tools/recording/audit/spider_dandelion.py \
   --output docs/protocol/evidence/garden-spider-dandelion-audit.json
 ```
 
-- [审计脚本](../../tools/recording/spider_dandelion_audit.py)
+- [审计脚本](../../tools/recording/audit/spider_dandelion.py)
 - [完整机器可读证据](evidence/garden-spider-dandelion-audit.json)，包含 `sequence`、物理连接、epoch/tick、记录偏移和原始 `recordHex`。
 - 英文维基本地快照：[Spider](../../reference/wiki/en/mobs/Spider.md)、[Dandelion (Mob)](../../reference/wiki/en/mobs/Dandelion_(Mob).md)。均抓取于 2026-12-01；采用其现行本体行为段落，未采用过时行为。
 

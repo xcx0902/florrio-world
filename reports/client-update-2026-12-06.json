@@ -1,0 +1,1784 @@
+{
+  "schema": "world.client-migration/1",
+  "snapshotDate": "2026-12-06",
+  "status": "completed",
+  "generatedAtUtc": "2026-12-06T09:56:37.504545+00:00",
+  "scope": "Selected original client and existing application features migrated; local compatibility acceptance, not official server parity.",
+  "previousBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "manifest": "reference/client-manifest.json",
+  "manifestSha256": "ed1c6308b112bae2a07abf65c2c8f03f9b64047326232bb5f6afabd3f80c089f",
+  "originals": [
+    {
+      "path": "reference/2026-12-06/client.js",
+      "bytes": 132767,
+      "sha256": "7a5545a5a0f5cbe56f62d7a4b74a1077a3d5ed2a5c5fc8de3b6cb69984af5018",
+      "contentType": "text/javascript; charset=utf-8",
+      "role": "required-original",
+      "url": "https://static.florr.io/8446a53529c8f53465a40f7f69c48cf565c97db0/client.js",
+      "serveAt": "/client.js"
+    },
+    {
+      "path": "reference/2026-12-06/client.wasm",
+      "bytes": 9922009,
+      "sha256": "939a7deaf140663c709800868710cceb4e168a6f8e602c131cbc440097a3fead",
+      "contentType": "application/wasm",
+      "role": "required-original",
+      "url": "https://static.florr.io/8446a53529c8f53465a40f7f69c48cf565c97db0/client.wasm",
+      "serveAt": "/client.wasm"
+    }
+  ],
+  "snapshot": "reference/2026-12-06",
+  "compatibilityAnalysis": "reference/2026-12-06/analysis/compatibility-report.md",
+  "protocol": {
+    "documentation": "protocol/README.md",
+    "source": "protocol/builds/*.json",
+    "selection": "data/client.json.build",
+    "registeredBuilds": 3,
+    "nativeBinding": "server/wire/protocol.hpp",
+    "semanticEntityEncoder": "server/wire/entity_record.hpp",
+    "reliableEnvelope": "server/wire/reliable.hpp",
+    "javascript": "tools/client/protocol.mjs",
+    "recording": "tools/recording/versions.py",
+    "confirmedChanges": {
+      "codec": {
+        "client_permutation_seed": {
+          "old": 2108451519,
+          "new": 3197302595
+        },
+        "client_rounds_modulus": {
+          "old": 11,
+          "new": 7
+        },
+        "client_rx_initial": {
+          "old": 2753352897,
+          "new": 3842203973
+        },
+        "client_tx_initial": {
+          "old": 3075803586,
+          "new": 4164654662
+        },
+        "increment": {
+          "old": 1365,
+          "new": 497
+        },
+        "modulus": {
+          "old": 2147483456,
+          "new": 2147483580
+        },
+        "multiplier": {
+          "old": 128380,
+          "new": 80392
+        },
+        "server_permutation_seed": {
+          "old": 2430902208,
+          "new": 3519753284
+        },
+        "server_rounds_modulus": {
+          "old": 1,
+          "new": 3
+        }
+      },
+      "clientCommands": {
+        "assign_secondary": {
+          "old": 27,
+          "new": 24
+        },
+        "buy_talent": {
+          "old": 8,
+          "new": 3
+        },
+        "chat": {
+          "old": 74,
+          "new": 81
+        },
+        "client_environment": {
+          "old": 28,
+          "new": 72
+        },
+        "continue_after_death": {
+          "old": 57,
+          "new": 98
+        },
+        "craft": {
+          "old": 44,
+          "new": 52
+        },
+        "equip_from_inventory": {
+          "old": 32,
+          "new": 33
+        },
+        "exit_status": {
+          "old": 41,
+          "new": 88
+        },
+        "fingerprint": {
+          "old": 100,
+          "new": 61
+        },
+        "initialize": {
+          "old": 17,
+          "new": 27
+        },
+        "initialize_reply": {
+          "old": 70,
+          "new": 4
+        },
+        "input": {
+          "old": 2,
+          "new": 97
+        },
+        "leave_run": {
+          "old": 43,
+          "new": 58
+        },
+        "nickname": {
+          "old": 6,
+          "new": 65
+        },
+        "passkey_challenge": {
+          "old": 3,
+          "new": 90
+        },
+        "passkey_create": {
+          "old": 89,
+          "new": 25
+        },
+        "passkey_get": {
+          "old": 51,
+          "new": 93
+        },
+        "ready": {
+          "old": 45,
+          "new": 96
+        },
+        "refund_talent": {
+          "old": 39,
+          "new": 95
+        },
+        "renderer_scale": {
+          "old": 37,
+          "new": 94
+        },
+        "renderer_state": {
+          "old": 9,
+          "new": 32
+        },
+        "reset_talents": {
+          "old": 13,
+          "new": 80
+        },
+        "select_loadout": {
+          "old": 53,
+          "new": 54
+        },
+        "select_map": {
+          "old": 25,
+          "new": 10
+        },
+        "settings": {
+          "old": 22,
+          "new": 35
+        },
+        "swap_equipment": {
+          "old": 42,
+          "new": 0
+        },
+        "unequip_to_inventory": {
+          "old": 88,
+          "new": 42
+        },
+        "world_loaded": {
+          "old": 72,
+          "new": 73
+        }
+      },
+      "serverCommands": {
+        "combat_number": {
+          "old": 99,
+          "new": 66
+        },
+        "craft_result": {
+          "old": 95,
+          "new": 26
+        },
+        "hit_flash": {
+          "old": 58,
+          "new": 69
+        },
+        "identity": {
+          "old": 92,
+          "new": 45
+        },
+        "initialize": {
+          "old": 70,
+          "new": 4
+        },
+        "lightning_arc": {
+          "old": 75,
+          "new": 87
+        },
+        "notice": {
+          "old": 46,
+          "new": 31
+        },
+        "passkey_challenge": {
+          "old": 11,
+          "new": 18
+        },
+        "passkey_failed": {
+          "old": 84,
+          "new": 50
+        },
+        "passkey_unknown": {
+          "old": 34,
+          "new": 68
+        },
+        "pickup_notice": {
+          "old": 79,
+          "new": 64
+        },
+        "profile": {
+          "old": 24,
+          "new": 48
+        },
+        "settings": {
+          "old": 22,
+          "new": 35
+        },
+        "warp_end": {
+          "old": 14,
+          "new": 62
+        },
+        "warp_start": {
+          "old": 96,
+          "new": 13
+        }
+      },
+      "entityFields": {
+        "angle": {
+          "old": {
+            "id": 32,
+            "type": "H"
+          },
+          "new": {
+            "id": 16,
+            "type": "H"
+          }
+        },
+        "attached_source": {
+          "old": {
+            "id": 44,
+            "type": "I"
+          },
+          "new": {
+            "id": 81,
+            "type": "I"
+          }
+        },
+        "camera_x": {
+          "old": {
+            "id": 62,
+            "type": "f"
+          },
+          "new": {
+            "id": 70,
+            "type": "f"
+          }
+        },
+        "camera_y": {
+          "old": {
+            "id": 68,
+            "type": "f"
+          },
+          "new": {
+            "id": 75,
+            "type": "f"
+          }
+        },
+        "death_source": {
+          "old": {
+            "id": 65,
+            "type": "death_source"
+          },
+          "new": {
+            "id": 73,
+            "type": "death_source"
+          }
+        },
+        "effect_flags": {
+          "old": {
+            "id": 50,
+            "type": "H"
+          },
+          "new": {
+            "id": 98,
+            "type": "H"
+          }
+        },
+        "equipment": {
+          "old": {
+            "id": 22,
+            "type": "equipment"
+          },
+          "new": {
+            "id": 27,
+            "type": "equipment"
+          }
+        },
+        "flower_flags": {
+          "old": {
+            "id": 15,
+            "type": "varuint"
+          },
+          "new": {
+            "id": 21,
+            "type": "varuint"
+          }
+        },
+        "gaze": {
+          "old": {
+            "id": 14,
+            "type": "B"
+          },
+          "new": {
+            "id": 20,
+            "type": "B"
+          }
+        },
+        "health": {
+          "old": {
+            "id": 11,
+            "type": "B"
+          },
+          "new": {
+            "id": 4,
+            "type": "B"
+          }
+        },
+        "health_flags": {
+          "old": {
+            "id": 13,
+            "type": "B"
+          },
+          "new": {
+            "id": 5,
+            "type": "B"
+          }
+        },
+        "loot_count": {
+          "old": {
+            "id": 102,
+            "type": "varuint"
+          },
+          "new": {
+            "id": 64,
+            "type": "varuint"
+          }
+        },
+        "loot_descriptor": {
+          "old": {
+            "id": 100,
+            "type": "loot_descriptor"
+          },
+          "new": {
+            "id": 65,
+            "type": "loot_descriptor"
+          }
+        },
+        "loot_flags": {
+          "old": {
+            "id": 101,
+            "type": "B"
+          },
+          "new": {
+            "id": 66,
+            "type": "B"
+          }
+        },
+        "map_resource": {
+          "old": {
+            "id": 70,
+            "type": "pair"
+          },
+          "new": {
+            "id": 61,
+            "type": "pair"
+          }
+        },
+        "mob_descriptor": {
+          "old": {
+            "id": 57,
+            "type": "descriptor"
+          },
+          "new": {
+            "id": 68,
+            "type": "descriptor"
+          }
+        },
+        "mob_flags": {
+          "old": {
+            "id": 58,
+            "type": "B"
+          },
+          "new": {
+            "id": 67,
+            "type": "B"
+          }
+        },
+        "mob_state": {
+          "old": {
+            "id": 35,
+            "type": "B"
+          },
+          "new": {
+            "id": 78,
+            "type": "B"
+          }
+        },
+        "monotonic_milliseconds": {
+          "old": {
+            "id": 85,
+            "type": "d"
+          },
+          "new": {
+            "id": 52,
+            "type": "d"
+          }
+        },
+        "name": {
+          "old": {
+            "id": 80,
+            "type": "string"
+          },
+          "new": {
+            "id": 48,
+            "type": "string"
+          }
+        },
+        "name_metadata": {
+          "old": {
+            "id": 81,
+            "type": "string"
+          },
+          "new": {
+            "id": 49,
+            "type": "string"
+          }
+        },
+        "petal_descriptor": {
+          "old": {
+            "id": 9,
+            "type": "descriptor"
+          },
+          "new": {
+            "id": 19,
+            "type": "descriptor"
+          }
+        },
+        "petal_flags": {
+          "old": {
+            "id": 10,
+            "type": "B"
+          },
+          "new": {
+            "id": 18,
+            "type": "B"
+          }
+        },
+        "petal_owner": {
+          "old": {
+            "id": 43,
+            "type": "I"
+          },
+          "new": {
+            "id": 82,
+            "type": "I"
+          }
+        },
+        "portal_color": {
+          "old": {
+            "id": 99,
+            "type": "rgb"
+          },
+          "new": {
+            "id": 97,
+            "type": "rgb"
+          }
+        },
+        "position_x": {
+          "old": {
+            "id": 29,
+            "type": "f"
+          },
+          "new": {
+            "id": 17,
+            "type": "f"
+          }
+        },
+        "position_y": {
+          "old": {
+            "id": 31,
+            "type": "f"
+          },
+          "new": {
+            "id": 15,
+            "type": "f"
+          }
+        },
+        "projectile_flags": {
+          "old": {
+            "id": 33,
+            "type": "B"
+          },
+          "new": {
+            "id": 79,
+            "type": "B"
+          }
+        },
+        "projectile_type": {
+          "old": {
+            "id": 34,
+            "type": "B"
+          },
+          "new": {
+            "id": 80,
+            "type": "B"
+          }
+        },
+        "radius": {
+          "old": {
+            "id": 8,
+            "type": "f"
+          },
+          "new": {
+            "id": 7,
+            "type": "f"
+          }
+        },
+        "render_flags": {
+          "old": {
+            "id": 28,
+            "type": "B"
+          },
+          "new": {
+            "id": 2,
+            "type": "B"
+          }
+        },
+        "render_layer": {
+          "old": {
+            "id": 27,
+            "type": "B"
+          },
+          "new": {
+            "id": 1,
+            "type": "B"
+          }
+        },
+        "segment_leader": {
+          "old": null,
+          "new": {
+            "id": 60,
+            "type": "I"
+          }
+        },
+        "shield": {
+          "old": {
+            "id": 12,
+            "type": "B"
+          },
+          "new": {
+            "id": 3,
+            "type": "B"
+          }
+        },
+        "slot_counter": {
+          "old": {
+            "id": 1,
+            "type": "varuint"
+          },
+          "new": {
+            "id": 8,
+            "type": "varuint"
+          }
+        },
+        "slot_flags": {
+          "old": {
+            "id": 2,
+            "type": "B"
+          },
+          "new": {
+            "id": 13,
+            "type": "B"
+          }
+        },
+        "slot_health": {
+          "old": {
+            "id": 4,
+            "type": "B"
+          },
+          "new": {
+            "id": 11,
+            "type": "B"
+          }
+        },
+        "slot_index": {
+          "old": {
+            "id": 5,
+            "type": "B"
+          },
+          "new": {
+            "id": 10,
+            "type": "B"
+          }
+        },
+        "slot_recharge": {
+          "old": {
+            "id": 3,
+            "type": "varuint"
+          },
+          "new": {
+            "id": 9,
+            "type": "varuint"
+          }
+        },
+        "status_labels": {
+          "old": null,
+          "new": {
+            "id": 100,
+            "type": "status_labels"
+          }
+        },
+        "talents": {
+          "old": {
+            "id": 25,
+            "type": "bytes14"
+          },
+          "new": {
+            "id": 26,
+            "type": "bytes14"
+          }
+        },
+        "unix_seconds": {
+          "old": {
+            "id": 83,
+            "type": "d"
+          },
+          "new": {
+            "id": 53,
+            "type": "d"
+          }
+        },
+        "view_flags": {
+          "old": {
+            "id": 63,
+            "type": "B"
+          },
+          "new": {
+            "id": 77,
+            "type": "B"
+          }
+        },
+        "view_follow": {
+          "old": {
+            "id": 67,
+            "type": "I"
+          },
+          "new": {
+            "id": 71,
+            "type": "I"
+          }
+        },
+        "view_zoom": {
+          "old": {
+            "id": 61,
+            "type": "f"
+          },
+          "new": {
+            "id": 72,
+            "type": "f"
+          }
+        },
+        "web_flags": {
+          "old": {
+            "id": 59,
+            "type": "B"
+          },
+          "new": {
+            "id": 33,
+            "type": "B"
+          }
+        }
+      },
+      "entityHeader": {
+        "arriving": {
+          "old": 2,
+          "new": 8
+        },
+        "component_bitmask": {
+          "old": 64,
+          "new": 4
+        },
+        "extended": {
+          "old": 128,
+          "new": 0
+        },
+        "full": {
+          "old": 1,
+          "new": 64
+        },
+        "skip_component_list": {
+          "old": 8,
+          "new": 128
+        },
+        "xor_mask": {
+          "old": 68,
+          "new": 87
+        }
+      },
+      "entityComponents": {
+        "radius": {
+          "old": 2,
+          "new": 3
+        },
+        "transform": {
+          "old": 7,
+          "new": 5
+        }
+      },
+      "fullGeometry": {
+        "acceptedMasks": {
+          "old": [
+            66,
+            1134,
+            1258,
+            21610,
+            21866,
+            8410218,
+            8410474,
+            134239338
+          ],
+          "new": [
+            20
+          ]
+        },
+        "componentMask": {
+          "old": 66,
+          "new": 20
+        },
+        "components": {
+          "old": [
+            2,
+            7
+          ],
+          "new": [
+            3,
+            5
+          ]
+        },
+        "layout": {
+          "old": "dec04",
+          "new": "dec06-minimal"
+        },
+        "members": {
+          "old": [
+            {
+              "name": "radius_flags",
+              "type": "B"
+            },
+            {
+              "name": "radius",
+              "type": "f"
+            },
+            {
+              "name": "x",
+              "type": "f"
+            },
+            {
+              "name": "parent",
+              "type": "I"
+            },
+            {
+              "name": "y",
+              "type": "f"
+            },
+            {
+              "name": "angle",
+              "type": "H"
+            }
+          ],
+          "new": [
+            {
+              "name": "radius_flags",
+              "type": "B"
+            },
+            {
+              "name": "radius",
+              "type": "f"
+            },
+            {
+              "name": "parent",
+              "type": "I"
+            },
+            {
+              "name": "y",
+              "type": "f"
+            },
+            {
+              "name": "angle",
+              "type": "H"
+            },
+            {
+              "name": "x",
+              "type": "f"
+            }
+          ]
+        }
+      },
+      "reliableKeySha256": {
+        "old": "9ad57ca5846c83a63096d9b4f33df6a23435e71a00a7f252c0060539bdde9ff4",
+        "new": "3ad99091cc392b92b3735ee5d9fcb1c8f463a27aae809744c8f83cf97442d5e7"
+      }
+    }
+  },
+  "verification": {
+    "referenceFiles": 289,
+    "unit": {
+      "passed": 31,
+      "failed": 0,
+      "protocolTestsIncluded": 10
+    },
+    "nativeStandalone": {
+      "passed": 24,
+      "failed": 0,
+      "total": 24,
+      "source": "reports/local/w2-g0g1/standalone.json"
+    },
+    "recording": {
+      "command": "python3 -m unittest discover -s tests/recording -p '*_test.py'",
+      "tests": 62,
+      "result": "passed",
+      "originalWasmGoldenSamples": {
+        "builds": 3,
+        "acceptedPerBuild": 476,
+        "acceptedTotal": 1428,
+        "explicitlyRejectedPerBuild": 24
+      },
+      "auditImports": 35,
+      "directAndModuleHelpInvocations": 70,
+      "newClientEntityCliEntryPoints": 2,
+      "finalSharedRegistryRetest": "62/62 passed after shared JSON loading and owner/attachment correction"
+    },
+    "recordingAuditScripts": 35,
+    "maps": {
+      "passed": 11,
+      "failed": 0
+    },
+    "recorder": {
+      "passed": 5,
+      "failed": 0
+    },
+    "currentOriginalCodec": {
+      "samples": 500,
+      "acceptedGoldenSamples": 476,
+      "excludedPolicyObservations": 24
+    },
+    "baseStatsAndExperience": {
+      "source": "reference/2026-12-06/evidence/player-level-stats.json",
+      "baseEntries": 56,
+      "thresholds": 200,
+      "boundaries": 398
+    },
+    "browser": {
+      "passed": 42,
+      "failed": 0,
+      "total": 42,
+      "staticEdgesPassed": 21,
+      "scope": "Latest observed result per case, combining the initial complete browser run and targeted reruns after the corresponding fixes. This is not a single uninterrupted suite. Earlier failures remain in their original reports.",
+      "initialRun": {
+        "failed": 15,
+        "passed": 27
+      },
+      "cases": [
+        {
+          "name": "W3-map-training_grounds",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W3-map-garden",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W3-map-desert",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W3-map-ocean",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W3-map-jungle",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W3-map-ant_hell",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W3-map-sewers",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W3-map-factory",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W3-rescue",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W3-checkpoint",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W3-static-edges",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/static-edges-camera/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/report.json",
+          "sha256": "377cdbfbed20b4b7316247b6fbc33f9968857d5ea7132cfd63288a830fd552b9"
+        },
+        {
+          "name": "W3-portals",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/portals-named-arrival/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-named-arrival/report.json",
+          "sha256": "35e63b507227dda99a740b8d0370f0f76abc693546db905ea928598a9d8b15c5"
+        },
+        {
+          "name": "W3-transfer-reconnect",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W2-recorded-dandelion",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/dandelion-first-hit/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/dandelion-first-hit/report.json",
+          "sha256": "aece096aea2acc50996783261dc0a742d0569f301d97e560a9ff03c924b589c4"
+        },
+        {
+          "name": "W2-recorded-poison",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/report.json",
+          "sha256": "17f83ea6b06ae49f93150776d79d937d62c1351a264dfaeaef20a1a3e197a32f"
+        },
+        {
+          "name": "W2-recorded-shovel",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/report.json",
+          "sha256": "17f83ea6b06ae49f93150776d79d937d62c1351a264dfaeaef20a1a3e197a32f"
+        },
+        {
+          "name": "W2-recorded-native",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/report.json",
+          "sha256": "17f83ea6b06ae49f93150776d79d937d62c1351a264dfaeaef20a1a3e197a32f"
+        },
+        {
+          "name": "W2-flower-mobs",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W3-gallery",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/w3-final/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+          "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+        },
+        {
+          "name": "W2-abandon",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W2-01",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W2-02",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W2-03",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W2-04",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W2-drop-flight",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/drop-flight-stepped/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/drop-flight-stepped/report.json",
+          "sha256": "01b2b27a5f27bb6b6c329ad6ad81db194b8b3c82a9a942e6c8fd1083a63ab509"
+        },
+        {
+          "name": "W2-05",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W2-06",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W2-07",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W2-08",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-boot",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-start",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-chat",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-idle",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-identity",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-discovery-failure",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-reconnect",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-world",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-unconfirmed",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-rebuild",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W1-wrong-build",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W2-G2",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        },
+        {
+          "name": "W2-G3",
+          "status": "passed",
+          "sourceReport": "reports/local/client-update-2026-12-06/browser/report.json",
+          "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+          "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+        }
+      ]
+    },
+    "features": [
+      {
+        "name": "faces",
+        "status": "passed",
+        "source": "reports/local/faces/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/faces/report.json",
+        "bytes": 25176,
+        "sha256": "c3527a2e4d74ec9ac93e9d728579a387ab90ad6e37aa139b64d8975a5abf8cfd",
+        "recordedBuildHash": null,
+        "buildAttribution": "current migration session; original format has no build field"
+      },
+      {
+        "name": "wearables",
+        "status": "passed",
+        "source": "reports/local/wearables/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/wearables/report.json",
+        "bytes": 2307,
+        "sha256": "e89ffcddcdf9b061f93ed24b147035c1f0963bd4707ce6ffe29fa04879652d42",
+        "recordedBuildHash": null,
+        "buildAttribution": "current migration session; original format has no build field"
+      },
+      {
+        "name": "economy",
+        "status": "passed",
+        "source": "reports/local/economy/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/economy/report.json",
+        "bytes": 802,
+        "sha256": "45e0408b7fefc4bf943218590311e2c310f91eab107d27fcf84bdba663edf3f1",
+        "recordedBuildHash": null,
+        "buildAttribution": "current migration session; original format has no build field"
+      },
+      {
+        "name": "talents",
+        "status": "passed",
+        "source": "reports/local/talents/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/talents/report.json",
+        "bytes": 411,
+        "sha256": "5572773bb2306aea7d466c9b94b9e4d78c67cd064195a90f99dc1648d9b3ee00",
+        "recordedBuildHash": null,
+        "buildAttribution": "current migration session; original format has no build field"
+      },
+      {
+        "name": "name",
+        "status": "passed",
+        "source": "reports/local/name/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/name/report.json",
+        "bytes": 409,
+        "sha256": "f0346c44d123b469c8c467ad4798f1fb84aaa22d7719ec492602205cc752cd8d",
+        "recordedBuildHash": null,
+        "buildAttribution": "current migration session; original format has no build field"
+      },
+      {
+        "name": "passkey",
+        "status": "passed",
+        "source": "reports/local/passkey/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/passkey/report.json",
+        "bytes": 29490,
+        "sha256": "8c51e7edd8ed45b13658fcf4168ca1a891722f4018925a80424a995842112670",
+        "recordedBuildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+        "buildAttribution": "report"
+      }
+    ],
+    "oceanJungle": {
+      "status": "passed",
+      "source": "reports/local/client-update-2026-12-06/ocean-jungle-linkfix/summary.json"
+    },
+    "flyRenderCombinations": {
+      "passed": 45,
+      "source": "reference/2026-12-06/evidence/client-update/observer-runtime-layout-fly.json"
+    },
+    "finalChecks": [
+      {
+        "name": "protocol",
+        "command": "npm run protocol:check",
+        "exitCode": 0,
+        "output": "\n> florrio-world@0.0.0 protocol:check\n> node tools/protocol/generate.mjs --check\n\nVerified 3 protocol builds; selected 8446a53529c8f53465a40f7f69c48cf565c97db0\n"
+      },
+      {
+        "name": "reference",
+        "command": "npm run verify:reference",
+        "exitCode": 0,
+        "output": "\n> florrio-world@0.0.0 verify:reference\n> node tools/client/verify.mjs\n\nVerified 289 files; build 8446a53529c8f53465a40f7f69c48cf565c97db0\n"
+      },
+      {
+        "name": "catalog",
+        "command": "npm run catalog:check",
+        "exitCode": 0,
+        "output": "\n> florrio-world@0.0.0 catalog:check\n> python3 tools/catalog/generate.py --check\n\ncatalog output is current: data/catalog/catalog.json\ncatalog output is current: server/world/catalog_registry.hpp\n"
+      },
+      {
+        "name": "behaviors",
+        "command": "npm run behaviors:check",
+        "exitCode": 0,
+        "output": "\n> florrio-world@0.0.0 behaviors:check\n> python3 tools/behaviors/merge.py --check\n\n/Users/xcx0902/Documents/Github/florrio-world/data/behaviors/behaviors.json is up to date\n"
+      },
+      {
+        "name": "maps",
+        "command": "npm run test:maps",
+        "exitCode": 0,
+        "output": "\n> florrio-world@0.0.0 test:maps\n> python3 tests/tiled_import_test.py && python3 tests/world_maps_test.py\n\n....\n----------------------------------------------------------------------\nRan 4 tests in 0.345s\n\nOK\n.......\n----------------------------------------------------------------------\nRan 7 tests in 8.581s\n\nOK\n"
+      },
+      {
+        "name": "recorder",
+        "command": "npm run test:recorder",
+        "exitCode": 0,
+        "output": "\n> florrio-world@0.0.0 test:recorder\n> node --test tests/recorder/protocol.test.mjs\n\n✔ capture is restricted to HTTPS florr.io hosts (0.551708ms)\n✔ preserves text, binary bytes, CDP metadata and per-worker connection identity (0.512583ms)\n✔ rejects invalid recorder configuration (0.212125ms)\n✔ USTAR headers contain exact sizes and a valid checksum (0.559834ms)\n✔ API observer preserves native calls and snapshots subviews and immutable Blob bytes (3.856709ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 111.203833\n"
+      },
+      {
+        "name": "recording",
+        "command": "npm run test:recording",
+        "exitCode": 0,
+        "output": "\n> florrio-world@0.0.0 test:recording\n> python3 -m unittest discover -s tests/recording -p '*_test.py'\n\n..............................................................\n----------------------------------------------------------------------\nRan 62 tests in 4.071s\n\nOK\n"
+      }
+    ]
+  },
+  "fixes": [
+    "Owner and attachment use verified semantic IDs 82 and 81. The common encoder orders fields; original client projectile and Web coordinate checks pass.",
+    "Physical world receipts retire pending projections independently of the authorization receipt floor, preventing a 32-frame transfer stall; 64-receipt native regression passes.",
+    "Manual-clock browser fixtures advance the required activation/fade intervals and settle the camera before real pointer input; original Canvas and gameplay assertions are retained."
+  ],
+  "evidence": {
+    "browserSummary": "reference/2026-12-06/evidence/client-update/browser-verification.json",
+    "recording": "reference/2026-12-06/evidence/client-update/recording-migration.json",
+    "archiveInventory": "reference/2026-12-06/evidence/archive-inventory.json",
+    "frozenReportsAndScreenshots": [
+      {
+        "source": "reports/local/client-update-2026-12-06/browser/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/browser/report.json",
+        "bytes": 315644,
+        "sha256": "91c0a9e327fcde9347b30b4fd031569b2cd2940035f1a89d83fb42743aed0986"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/dandelion-first-hit/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/dandelion-first-hit/report.json",
+        "bytes": 7079,
+        "sha256": "aece096aea2acc50996783261dc0a742d0569f301d97e560a9ff03c924b589c4"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/drop-flight-stepped/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/drop-flight-stepped/report.json",
+        "bytes": 6845,
+        "sha256": "01b2b27a5f27bb6b6c329ad6ad81db194b8b3c82a9a942e6c8fd1083a63ab509"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/poison-fixed/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/poison-fixed/report.json",
+        "bytes": 27534,
+        "sha256": "3e81ed4bef1d9c4c741da45825dff53f00b4de8fa03f45100beb97d361a23a71"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/poison-stepped/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/poison-stepped/report.json",
+        "bytes": 6962,
+        "sha256": "a094d5a64a0b6e5818b031f73d52618d2f055fb0d90e5d8c4983ee1e6c5fb531"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-named-arrival/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-named-arrival/report.json",
+        "bytes": 8081,
+        "sha256": "35e63b507227dda99a740b8d0370f0f76abc693546db905ea928598a9d8b15c5"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-pointer/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-pointer/report.json",
+        "bytes": 10859,
+        "sha256": "91f183e478056c8784a14ce9bb278a9b86b1b513533cd3ee4bf066968596d395"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-reattach/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-reattach/report.json",
+        "bytes": 10229,
+        "sha256": "63b8c6e8c7b863bffebb952af2355a43ce09c07a8e181f86bee3b15cd862f411"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-stepped/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-stepped/report.json",
+        "bytes": 9133,
+        "sha256": "0f49ae3bc5b34c6b8cc96b13a50e39e4cdcf3d58f629a4d4769e4bf2c977839c"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/smoke/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/smoke/report.json",
+        "bytes": 6839,
+        "sha256": "16e5448734e865e34bff52ed6946473b97df9e9983acccf6299b56768df83624"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/report.json",
+        "bytes": 7299,
+        "sha256": "377cdbfbed20b4b7316247b6fbc33f9968857d5ea7132cfd63288a830fd552b9"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-stepped/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-stepped/report.json",
+        "bytes": 10193,
+        "sha256": "fc750131c7c983d895706b5f5beb70502706215e8d1e57291e4318875afa0269"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/transfer-diagnostics/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/transfer-diagnostics/report.json",
+        "bytes": 9409,
+        "sha256": "01c6a617eccd6dc765cf21ad4d1f2dd5f092e04facbf1eedc26d953be68b799c"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-final/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-final/report.json",
+        "bytes": 96284,
+        "sha256": "0e7acad49522831cfb93ef8ec3f060fb9b9776458fbc3862da2ee2342dce01cd"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/report.json",
+        "bytes": 24567,
+        "sha256": "17f83ea6b06ae49f93150776d79d937d62c1351a264dfaeaef20a1a3e197a32f"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w3-final/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w3-final/report.json",
+        "bytes": 89921,
+        "sha256": "539ec770e982efaf62320c6aac9f2c1801c55bd1282ddd0a2f6a694dd1bbc6ea"
+      },
+      {
+        "source": "reports/local/faces/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/faces/report.json",
+        "bytes": 25176,
+        "sha256": "c3527a2e4d74ec9ac93e9d728579a387ab90ad6e37aa139b64d8975a5abf8cfd"
+      },
+      {
+        "source": "reports/local/wearables/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/wearables/report.json",
+        "bytes": 2307,
+        "sha256": "e89ffcddcdf9b061f93ed24b147035c1f0963bd4707ce6ffe29fa04879652d42"
+      },
+      {
+        "source": "reports/local/economy/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/economy/report.json",
+        "bytes": 802,
+        "sha256": "45e0408b7fefc4bf943218590311e2c310f91eab107d27fcf84bdba663edf3f1"
+      },
+      {
+        "source": "reports/local/talents/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/talents/report.json",
+        "bytes": 411,
+        "sha256": "5572773bb2306aea7d466c9b94b9e4d78c67cd064195a90f99dc1648d9b3ee00"
+      },
+      {
+        "source": "reports/local/name/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/name/report.json",
+        "bytes": 409,
+        "sha256": "f0346c44d123b469c8c467ad4798f1fb84aaa22d7719ec492602205cc752cd8d"
+      },
+      {
+        "source": "reports/local/passkey/report.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/passkey/report.json",
+        "bytes": 29490,
+        "sha256": "8c51e7edd8ed45b13658fcf4168ca1a891722f4018925a80424a995842112670"
+      },
+      {
+        "source": "reports/local/w2-g0g1/standalone.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/w2-g0g1/standalone.json",
+        "bytes": 9723,
+        "sha256": "59fba00e0c00d7af55e01bf9f3c90f937759869e7c74d7e7b0c874a0e5389773"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/unit-final.log",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/unit-final.log",
+        "bytes": 3249,
+        "sha256": "15657b5f7a5a95aebf864db85a9e3010c637710f6d8a3cbd6c75b93746164978"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/native-final.log",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/native-final.log",
+        "bytes": 2853,
+        "sha256": "2e770626e4fabf80b96f454021c3be5f0dfcfe32a7a5359f5698e8e795f5d94a"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/native-route-final.log",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/native-route-final.log",
+        "bytes": 263,
+        "sha256": "ddc6e86106c19962b9327236570ec1c63fc9a36d5a6ec4a5a9790bd9e905811a"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/recording-entry-points.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/recording-entry-points.json",
+        "bytes": 14576,
+        "sha256": "2cb7f66b7c8ea5f950f958a8cae8a2576d42848d421b6437e2fe6c1cfa101c54"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/final-checks.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/final-checks.json",
+        "bytes": 2808,
+        "sha256": "d038b927bfa79ce2e6523b40750d90328fb34f98171e46f106cc307b9c4fc126"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/ocean-jungle-linkfix/summary.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/ocean-jungle-linkfix/summary.json",
+        "bytes": 4963249,
+        "sha256": "68c3cea481325f4cab6f2bbb70abe0d7d4db348a2a72185fa3da97d169b4a579"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-arrival.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-arrival.png",
+        "bytes": 109110,
+        "sha256": "a4e6476c45d17196a3fdaf02f1acd3f08800b978eefb13623f6a567b183a3892"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-departure.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-departure.png",
+        "bytes": 124134,
+        "sha256": "539deb8ed715d8f785a448dc515de97c23f09d94236f7e40886079cf4c40bb12"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-fade.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-fade.png",
+        "bytes": 27271,
+        "sha256": "3d9b9a6000e63b8a6ee2c00399ade38685b6ea61a844aa91dbf8bc687c142e5d"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-gate.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-gate.png",
+        "bytes": 125224,
+        "sha256": "6eedf9624516e3b0f22ef6b4b0870f9b26bcde60026a9eef9d1265c12340b165"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-reconnected.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-reconnected.png",
+        "bytes": 125892,
+        "sha256": "1408a393ea8c0e87510b9285776ad64443744222f7534831dad77fb206768a44"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-spin-0.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-spin-0.png",
+        "bytes": 121231,
+        "sha256": "91327695b8ec53ea9646ff8fad4ca667aca5936cb02d448f9b9f450671fff6de"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-spin-3.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/portals-named-arrival/W3-portals-spin-3.png",
+        "bytes": 124147,
+        "sha256": "3e52423ece80c225c5994549df6955c9ca363cb233c2b31133dc408fdad8dd27"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-ant_hell-47-desert.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-ant_hell-47-desert.png",
+        "bytes": 20458,
+        "sha256": "318f89593895e7b869b357bbea9bb5b7977c35cd3322318673a9413401c15646"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-ant_hell-48-garden.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-ant_hell-48-garden.png",
+        "bytes": 20300,
+        "sha256": "c50c2918934308815808742ff2d0d5a70e308a75173de14ebac2e5d53549e1e2"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-ant_hell-49-jungle.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-ant_hell-49-jungle.png",
+        "bytes": 20382,
+        "sha256": "545e088d9adaff527ff7793f7de2fef20c6236b3a7c020e55d3d9ffbe3cbcfbd"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-desert-137-garden.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-desert-137-garden.png",
+        "bytes": 20720,
+        "sha256": "31a68d04a46902e708c54df50352b884d3d6fc27bea84256c60331042497549f"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-desert-138-ant_hell.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-desert-138-ant_hell.png",
+        "bytes": 21367,
+        "sha256": "42fe2d91063af2b8b1680757313cdfa22728a03fc195d3e2af908096e87ac6b8"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-desert-150-jungle.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-desert-150-jungle.png",
+        "bytes": 20620,
+        "sha256": "a0492c549449da7db8c8074892ac740019dfd2f2f872b01aff16863fe1c8e38f"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-factory-28-garden.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-factory-28-garden.png",
+        "bytes": 20633,
+        "sha256": "00768540a7b6e7a799d5274c051e928b9e60138fed3cca7baf701c922885040e"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-111-desert.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-111-desert.png",
+        "bytes": 21327,
+        "sha256": "9e11e2de09a7ad7db3394436319040a705ff31c434b70021bdbba4723fb60800"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-113-sewers.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-113-sewers.png",
+        "bytes": 20197,
+        "sha256": "f3baffb375a87f1317d03b64a81e759c44e25a17c1968b900088ed66ef33fa90"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-115-ant_hell.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-115-ant_hell.png",
+        "bytes": 21837,
+        "sha256": "904b19ac2bfc4ab5bef3bedbc47fe372e0a7a761562235f16df7c7fe761e0f25"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-118-jungle.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-118-jungle.png",
+        "bytes": 22861,
+        "sha256": "8e9eae9d76fd4bbf4974eb22b3ed96aa8ca1b7b8d01654a637b4ede057c7c107"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-119-ocean.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-119-ocean.png",
+        "bytes": 22634,
+        "sha256": "ab82a1c88f17b07f171dc656b44d2579906624a24c2d713937af72c28ffd22c7"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-264-factory.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-garden-264-factory.png",
+        "bytes": 28593,
+        "sha256": "3e1c58909e08f928dbc70aeda8c8261e1d15af488c22af90bc3edb4c72d2f704"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-jungle-137-garden.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-jungle-137-garden.png",
+        "bytes": 24420,
+        "sha256": "76805e03489bd544da9b8d6be0ebaef68f93ec94ab58ba36ee35ed17fc521b33"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-jungle-150-desert.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-jungle-150-desert.png",
+        "bytes": 28552,
+        "sha256": "dd24e51f0c4d1415530308f70f8436fd438aca9046ec6507826e62b12cd67edb"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-jungle-153-ocean.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-jungle-153-ocean.png",
+        "bytes": 24343,
+        "sha256": "4e9aef6a71d6321bd9f2666e8dd0868d69268c3012e6ef226bed42c64894d4f7"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-jungle-154-ant_hell.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-jungle-154-ant_hell.png",
+        "bytes": 23062,
+        "sha256": "5e4fcbde250faebdf43ba2fd24e70539d90b1dd0d0fcfd7800a9867f2435cded"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-ocean-151-garden.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-ocean-151-garden.png",
+        "bytes": 23306,
+        "sha256": "7f94cb10e6c6e44c66b3472deaa88f51fd5b3835c6dfb2827a2b8989ad1363f5"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-ocean-191-jungle.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-ocean-191-jungle.png",
+        "bytes": 23539,
+        "sha256": "9920be0f29bccb04d8a2c7ae9127a49e4239bcf6eb8594d4608501c7d0068533"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-sewers-12-garden.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-sewers-12-garden.png",
+        "bytes": 24144,
+        "sha256": "e417fe1e25fcb387c3737c13c81fab637232d818760a93a699c7668e3e5afc06"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-training_grounds-270-garden.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/static-edges-camera/W3-edge-training_grounds-270-garden.png",
+        "bytes": 25628,
+        "sha256": "de5e80d822b134a89e1d2ab4105e2d93ead12b0b4fdfe5aeb31fd9d8560ddd86"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/dandelion-first-hit/W2-recorded-dandelion-attached.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/dandelion-first-hit/W2-recorded-dandelion-attached.png",
+        "bytes": 116054,
+        "sha256": "0681ec7280434bf416fac0c9780ce334be4f4dd425e4090cda8ff679e4ed253f"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/dandelion-first-hit/W2-recorded-dandelion-death-attached.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/dandelion-first-hit/W2-recorded-dandelion-death-attached.png",
+        "bytes": 115825,
+        "sha256": "168ae893375ba9e019f0c4cb51f278b80eeb05229d4d2470df8fbf182448810a"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/dandelion-first-hit/W2-recorded-dandelion-death-released.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/dandelion-first-hit/W2-recorded-dandelion-death-released.png",
+        "bytes": 275556,
+        "sha256": "d8abc91bb158947553813f167c31063b94d52d4cbe0dc56568b840772cfcb4e3"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/dandelion-first-hit/W2-recorded-dandelion-released.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/dandelion-first-hit/W2-recorded-dandelion-released.png",
+        "bytes": 117947,
+        "sha256": "554ddcb216bc37f9b11c4739615150b1dcf885d9e87991cfdbbdbb349d255e30"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-dandelion-attached.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-dandelion-attached.png",
+        "bytes": 116791,
+        "sha256": "bb3e0af98d95d25682bfcb2bdb32db03a0f59d7db06122dcdfabef88efcc7208"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-dandelion-failure.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-dandelion-failure.png",
+        "bytes": 118985,
+        "sha256": "da7f70eed7628987f6c3d82f1fb303ddf3aa80e0c0b6f7e6a782a5076c8d0da4"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-native-faded.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-native-faded.png",
+        "bytes": 149431,
+        "sha256": "858c8be299874b56c620719f3cc73335f67a367c828c10a53d917bd91b7791d2"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-native.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-native.png",
+        "bytes": 156591,
+        "sha256": "84485082b3843af13adb3ae7fb9003abb9f298c98eb758ea00d3e3ac84664026"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-poison-before.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-poison-before.png",
+        "bytes": 122163,
+        "sha256": "e426e748a80e524e8f110093fa043c6215b7d13351a3c752ecaa13e9c8e33b2b"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-poison-cleared.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-poison-cleared.png",
+        "bytes": 101360,
+        "sha256": "cc0184345aede5b4146af8617e1a6215e4bfc849a841ea64cbe216273097c360"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-poison-tinted.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-poison-tinted.png",
+        "bytes": 101555,
+        "sha256": "e42ec96db1a3ee253c440cdbef8ca35f0fbe8d01747fc8875974f127db323737"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-shovel-emerged.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-shovel-emerged.png",
+        "bytes": 101306,
+        "sha256": "64baa91f771f765169b976e0f6ffef23c599b4161752fe21639cb0dcefb62f82"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-shovel-underground.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/w2-recorded-linkfix/W2-recorded-shovel-underground.png",
+        "bytes": 98491,
+        "sha256": "a5fa4253c5e9b43656b510bd547e1d8dd4b0435c9e747d97674c6a980962844c"
+      },
+      {
+        "source": "reports/local/client-update-2026-12-06/ocean-jungle-linkfix/original-ocean-jungle.png",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/reports/local/client-update-2026-12-06/ocean-jungle-linkfix/original-ocean-jungle.png",
+        "bytes": 124566,
+        "sha256": "6821fef42a5c6c7f5c36c50791747ed146acde75dbf511935b47d19b53aa3c15"
+      },
+      {
+        "source": "docs/protocol/fixtures/codec-original.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/docs/protocol/fixtures/codec-original.json",
+        "bytes": 246098,
+        "sha256": "7e7fd65bc76c10670551eef1113233c56604509e6ca2863bb1341c4673ac619e"
+      },
+      {
+        "source": "protocol/builds/2026-11-30.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/protocol/builds/2026-11-30.json",
+        "bytes": 6740,
+        "sha256": "aa02cbca95f2080250761cd9e10cc2e3d10237377945a8cf145899a019f32fe5"
+      },
+      {
+        "source": "protocol/builds/2026-12-04.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/protocol/builds/2026-12-04.json",
+        "bytes": 9317,
+        "sha256": "e02e1dcb5760403e53c1a7cfa972d4f423d5769d9def3d26001e457d47f25655"
+      },
+      {
+        "source": "protocol/builds/2026-12-06.json",
+        "archive": "reference/2026-12-06/evidence/client-update/validation/protocol/builds/2026-12-06.json",
+        "bytes": 9608,
+        "sha256": "8901a3e520962dbac62d840f697a66fd3bf42da67e07b22fc440585b4a45415b"
+      }
+    ]
+  },
+  "limitations": [
+    "42/42 combines the latest actual result for each case from the full initial run and targeted reruns. It is not one uninterrupted passing suite; raw failures are retained.",
+    "Five dedicated feature tools omit buildHash from their report format. They were rerun in this migration session; raw reports are preserved without adding identity fields.",
+    "There is no official Dec06 gameplay recording. Original Wasm/static evidence and local original-client execution validate this build; historical recordings use their original build.",
+    "Command tables cover the confirmed supported host subset. Unknown payload boundaries retain an opaque tail and stop; Dec06 full decoding accepts only verified radius+transform mask 0x14.",
+    "Local compatibility does not establish complete official server gameplay, external account/payment integrations or every unused full component schema."
+  ]
+}

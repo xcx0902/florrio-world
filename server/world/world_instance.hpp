@@ -59,12 +59,12 @@ enum class EntityKind : std::uint8_t {
   return kind == EntityKind::mob ? client_mob(mob) : client_petal(petal);
 }
 
-// Orbit speed and the neutral/defend target radii are measured from Sewers
-// trajectories. Other defaults remain local until separately calibrated.
+// Orbit speed and stance radii are measured from Sewers and Desert trajectories.
+// Other defaults remain local until separately calibrated.
 struct CombatRules {
   double orbit_speed{2.5};
   double neutral_radius{65};
-  double attack_radius{110};
+  double attack_radius{130};
   double defend_radius{40};
   double pickup_radius{65};
   double mob_speed{65};
@@ -106,6 +106,7 @@ struct EntityProfile {
   // Orbit spring velocity uses units/millisecond in the recorded motion fit.
   core::Vec2 orbit_velocity;
   core::EntityId attraction_target;
+  double attraction_until{};
   core::Vec2 knockback;
   // Travel already integrated from knockback this tick, excluded from control
   // velocity when calculating the next contact impulse.
@@ -199,6 +200,7 @@ struct MobBrain {
   core::Vec2 dash_direction{1, 0};
   bool underground{};
   double burrow_until{};
+  double burrow_state_changed_at{};
   double surface_at{};
   double trail_timer{};
   double summon_timer{};
@@ -215,6 +217,7 @@ struct MobBrain {
   double follow_distance{};
   double undead_until{};
   bool fled{};
+  bool mitigation_initialized{};
   int mitigation_charges{};
   double mitigation_timer{};
   double last_damage_time{};

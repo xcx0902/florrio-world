@@ -33,7 +33,7 @@
     "move": "",
     "attack": "",
     "summary": "Basic-like contact petal with low damage and health but a 0.8 s reload, holding several Light copies per slot at higher rarities.",
-    "notes": "Function is Basic-like, trading damage and durability for a shorter respawn of 0.8 s. Higher rarities put more Lights in one petal: 1 at Common, 2 at Unusual-Rare, 3 at Epic-Legendary and 5 at Mythic+, with the listed damage and health applying per copy. The copies do not occupy the same spot, so they compress the surrounding petals.",
+    "notes": "Function is Basic-like, trading damage and durability for a shorter respawn of 0.8 s. Higher rarities put more Lights in one petal: 1 at Common, 2 at Unusual-Rare, 3 at Epic-Legendary and 5 at Mythic+, with the listed damage and health applying per copy. The copies do not occupy the same spot, so they compress the surrounding petals. Desert native trajectory fitting measures an attack-only orbit-distance bonus of 15 world units for Ultra Light; this is not present in the client tooltip. Applying the same bonus to unobserved rarities is an explicit extrapolation.",
     "rarityGates": [
       {
         "minRarity": "unusual",
@@ -49,10 +49,11 @@
       }
     ],
     "unknowns": [
-      "differs from Basic only in stat spread and copy count; no separate mechanic is documented"
+      "The +15 attack-only orbit-distance bonus is measured for Ultra; other rarities were not independently measured."
     ],
     "evidence": [
-      "reference/wiki/en/petals/Light.md#Function"
+      "reference/wiki/en/petals/Light.md#Function",
+      "docs/recording/desert-physics.md"
     ],
     "ability": "contact",
     "activation": "always",
@@ -69,7 +70,9 @@
         "eternal": 5,
         "unique": 5
       },
-      "copiesShareSlot": false
+      "copiesShareSlot": false,
+      "attackRangeBonus": 15,
+      "attackRangeBonusSource": "Desert native trajectory fit (Ultra); not a client tooltip attribute."
     },
     "buff": null,
     "stackable": true,

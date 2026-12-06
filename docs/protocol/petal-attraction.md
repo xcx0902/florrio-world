@@ -4,9 +4,10 @@
 录像中花瓣会掠过、弹跳甚至翻到 Target Dummy 远侧，不能用固定在近侧接触点并清零速度的模型解释。
 以下将原件直接确认、帧数据拟合和本地工程选择分别标明；没有获得官方服务端源码。
 
-2026-12-05补充：[Sewers无Lentil对照](../recording/sewers-attraction.md)独立给出防御
-首次锁定阈值`(26.552265,27.467004]`、普通阈值`(34.350734,34.738118]`，当前分别取
-27和34.5；并增加旧目标保持、约200的owner-to-mob-edge释放拟合。
+2026-12-06补充：[Desert运动校准](../recording/desert-physics.md)加入攻击/Third Eye
+轨道，当前采用基础范围`27*sqrt(orbitRadius/40)`与Lentil导出值相加；其中精确边界仍有微小反例，
+属于局部拟合。[Sewers无Lentil对照](../recording/sewers-attraction.md)原防御/普通边界继续保留。
+旧的约200单位owner-edge释放解释已被约200毫秒目标保持解释取代，未声称恢复唯一原服计时器。
 本文下面的171边界和异常是Petal-Attraction这段固定配装的原始证据，继续保留。
 
 ## 原始材料与解码边界
@@ -147,7 +148,8 @@ Rare 场景 Bone **1474695** 的连续弹跳进一步约束了速度保留；不
 `27 + sum(Lentil.PetalAttractionRange)`，使本配装得到 `27 + 144 = 171`。
 同一录像没有独立的无 Lentil 对照，也没有隔离其他配装因素；
 它只能确定有效阈值，不能单独证明官方基础值必为 27，或证明其他配装仍服从这个完整公式。
-后续Sewers防御对照与27相容，普通姿态则需34.5；两者都仍是测量区间内的简洁拟合。
+后续Sewers防御/普通对照与27/约34.4相容；Desert进一步支持以当前理想轨道半径为输入的
+`27*sqrt(R/40)`局部拟合。公式的筛选条件、精确反例和非唯一性见Desert专项。
 
 逐 tick 的 171 gate 对全部样本有五个例外，详见审计 JSON：
 
@@ -158,7 +160,7 @@ Rare 场景 Bone **1474695** 的连续弹跳进一步约束了速度保留；不
 * **1249423，tick 154140**：对应距离约 **173.6741**，同样仍受吸引。
 
 后两条离开范围时的样本尚未解释。锁定释放的时序、是否有迟滞或其他门槛没有被本段完整恢复；
-后续Sewers确认首次锁定之外另有保持距离，生产实现已增加目标记忆，详见上方补充。
+后续Sewers确认首次锁定之外另有目标保持，Desert将旧保持距离解释修正为约200毫秒计时，详见上方补充。
 这不等于已解释本段所有异常。多目标优先级也未被隔离，
 实现保留原有的「符合范围的目标中，当前花瓣到怪物边缘最近者」排序，并将其标为本地策略。
 本次没有声称最近中心、最近轨道点或该本地策略就是官方的完整优先级。
@@ -169,13 +171,12 @@ Rare 场景 Bone **1474695** 的连续弹跳进一步约束了速度保留；不
   朝怪物中心推进共享 spring；保留速度，去除旧的固定接触点与清速度逻辑。
 * [`combat.cpp`](../../server/world/combat.cpp)：轨道花瓣的重叠端点径向推出，普通回轨也适用。
 * [`entities.py`](../../tools/recording/entities.py)：上述当前 build 完整布局、扩展头和 entity block 边界。
-* [`petal_attraction_audit.py`](../../tools/recording/petal_attraction_audit.py)：合并连接、重放坐标与时钟，
+* [`petal_attraction.py`](../../tools/recording/audit/petal_attraction.py)：合并连接、重放坐标与时钟，
   复算相位、范围界限及例外，输出带原始 sequence / tick / offset 的运动 fixture。
 
-共享 spring 另保留两个**本地工程选择**：大于 **400** 的目标间距使用原有向 160 收敛的快速恢复，
-用于重建版本的传送；时间步大于 **45 ms** 时切为等长子步，避免本地默认 50 ms 步长下的数值振荡。
-它们不是从官方服务端代码恢复的规则。五段回归中的时间步约 35–44 ms，不触发这两个分支。
-原先从 160 间距就开始的快速恢复会污染正常吸附和回轨，已移出该区间。
+2026-12-06：[Desert真实端点](../recording/desert-physics.md)分别覆盖45.358ms单步和419.392单位回轨，
+因此移除旧实现大于400距离的快速复位及大于45ms的等长子步。旧分支在这两条见证产生约109.409/1.239单位误差，
+原样单步弹簧分别小于0.0004/0.0001单位。本文五段旧回归不触发旧分支，仍保留作为独立验证。
 
 [`petal-attraction-motion.json`](../../tests/recording/fixtures/petal-attraction-motion.json)
 包含五段 **52 个观测点、47 步**：
@@ -201,7 +202,7 @@ Glass 冷却与原生伤害反馈的独立验证，不再依赖花瓣永久停�
 复算与检查命令（从仓库根目录运行）：
 
 ```bash
-python3 tools/recording/petal_attraction_audit.py \
+python3 tools/recording/audit/petal_attraction.py \
   --output docs/protocol/evidence/petal-attraction.json \
   --fixture-output tests/recording/fixtures/petal-attraction-motion.json
 npm run test:recording
@@ -212,5 +213,8 @@ ctest --test-dir build/world/native --output-on-failure
 2026-12-04 验证结果：构建成功，录像解码测试 **33/33**，原生 CTest **19/19**；
 五段轨迹的全部 47 步均满足 0.2 的位置容差。审计与运动 fixture 重跑后与保存结果逐字节一致。
 
-未恢复的内容包括无 Lentil 基础距离的独立测量、上述两条释放例外、完整多目标优先级、
-移动怪物的碰撞/击退响应和死亡后的精确漂移常数。它们不能从固定 Dummy 的单一配装录像推广得出。
+本段仍未独立隔离无 Lentil 基础距离、上述两条释放例外、完整多目标优先级和移动怪物的碰撞/击退响应。
+后续无 Lentil 对照见 [Sewers](../recording/sewers-attraction.md)，跨姿态范围与计时见
+[Desert](../recording/desert-physics.md)。[长期接触补充](../recording/desert-prolonged-attraction.md)
+给出活 Bone 连续809.390ms绕行及HP0后的无受力阻尼漂移；单一死亡样本不证明所有退场都使用相同常数。
+这些结论不能从固定 Dummy 的单一配装无条件推广到全部移动目标。

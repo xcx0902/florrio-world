@@ -2,7 +2,7 @@
 
 2026-12-05。数据为 `data/local/recording/Sewers`，原客户端 build
 `367f7f58cf1d58cdab9c5375804f83d84adb471f`。
-可复现工具：[`sewers_collision_audit.py`](../../tools/recording/sewers_collision_audit.py)；
+可复现工具：[`sewers_collision.py`](../../tools/recording/audit/sewers_collision.py)；
 所有端点、事件定位、候选及残差：[`evidence/sewers-collision.json`](evidence/sewers-collision.json)。
 
 本次能直接支持的是：碰撞后的花朵自由尾迹与每毫秒约 `0.992` 的速度保留率高度相容，
@@ -154,13 +154,13 @@ Rubber的正面状态证据是48205325：3220仍health255/flags0，3221变为hea
 mob，并分别装备0/1/2枚Rubber，记录双方接触前后原生位置、控制输入及全部近邻实体。
 
 ```sh
-python3 tools/recording/sewers_collision_audit.py
+python3 tools/recording/audit/sewers_collision.py
 ```
 
 若已有首生命的可信物理提取缓存，可快速复现同一结果：
 
 ```sh
-python3 tools/recording/sewers_collision_audit.py --history-cache /tmp/sewers-physics-life1.pkl
+python3 tools/recording/audit/sewers_collision.py --history-cache /tmp/sewers-physics-life1.pkl
 ```
 
 也可用`--decoded-cache /tmp/sewers-all-world-frames.pkl`重新执行实体提取。

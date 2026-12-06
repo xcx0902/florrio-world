@@ -7,12 +7,12 @@ import { startWorldHost } from './serve.mjs';
 import { readCombatScene, installNativeCanvasProbe, readNativeCanvasProbe } from './w2-observation.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
 
-// Frozen 367f7f58 f1450 constructor stores. Only read these addresses; all
+// Original f1582 constructor stores. Only read these addresses; all
 // entities and links enter the unmodified client through ordinary socket data.
 const expectedProjectiles = [
-  { type: 6, source: 44, radius: 10.5, vtable: 4489608 },
-  { type: 7, source: 56, radius: 16.5, vtable: 4456012 },
-  { type: 8, source: 28, radius: 16.5, vtable: 4489628 },
+  { type: 6, source: 44, radius: 10.5, vtable: runtimeLayout.projectile.vtables.mantis },
+  { type: 7, source: 56, radius: 16.5, vtable: runtimeLayout.projectile.vtables.hornet },
+  { type: 8, source: 28, radius: 16.5, vtable: runtimeLayout.projectile.vtables.shell },
 ];
 const output = path.resolve(process.env.WORLD_OCEAN_JUNGLE_OUTPUT || 'reports/local/ocean-jungle');
 await mkdir(output, { recursive: true });
@@ -31,18 +31,19 @@ async function until(read, predicate, description, timeout = 12000) {
   throw new Error(`${description}: ${JSON.stringify(value)}`);
 }
 
-// f1429 installs entity+104; f1434 field87 and full bit23 resolve the leader
-// into component+12. f1971 registers these predecessors for Leech drawing.
+// f1549 installs the segment component; f1554 resolves the predecessor
+// into component+12. f2360 registers these predecessors for Leech drawing.
 async function readSegments(page, entities) {
   return page.evaluate(({ entities, layout }) => {
     const u32 = offset => Module.HEAPU32[offset >>> 2];
     const handle = entity => entity ? u32(entity + layout.entity.handle) : 0;
     return entities.filter(entity => entity.mob && [34, 35].includes(entity.mob.type)).map(entity => {
-      const component = u32(entity.entity + 104);
+      const component = u32(entity.entity + layout.entity.segment);
       const leader = component ? u32(component + 12) : 0;
       const linked = Module.HEAPU8[entity.entity + layout.entity.linkedFlags] & layout.entity.linkedMask;
       return { ...entity, segment: { component, leader: handle(leader), leaderPointer: leader },
-        animationStatePresent: Boolean(Module.HEAPU8[entity.entity + 58] & 1),
+        animationStatePresent: Boolean(Module.HEAPU8[entity.entity + layout.entity.animationFlags] &
+          layout.entity.animationMask),
         owner: linked ? handle(u32(entity.entity + layout.entity.petalOwner)) : 0,
         rendererVtable: entity.mob.renderer ? u32(entity.mob.renderer) : 0 };
     });
@@ -89,7 +90,7 @@ function assertNativeDraws(scene, segments, canvas) {
     'Original Leech renderer draws inner and outer paths through all eleven linked entities');
   const head = segments.find(entity => entity.mob.type === 34);
   const headPosition = screen(head);
-  // f6380/f1636: two native mandibles, translated -3 in head-local space.
+  // Original Leech drawing: two native mandibles, translated -3 in head-local space.
   // A complete predecessor stroke alone does not prove that the head is drawn.
   const mandibles = [-7, 7].map(y => canvas.draws.findLast(draw =>
     draw.method === 'stroke' && draw.style === '#292929' && !draw.path &&
@@ -135,7 +136,12 @@ try {
   await post('clock?mode=manual');
   await post('fixture?name=empty');
   await step(12);
-  await until(scene, value => !value.entities.some(entity => entity.mob), 'retired initial ecology');
+  // Delayed entity retirement uses simulation time while this test has paused
+  // the world. Continue stepping until the ordinary deletion reaches the client.
+  await until(async () => {
+    await step(2);
+    return scene();
+  }, value => !value.entities.some(entity => entity.mob), 'retired initial ecology');
   await installNativeCanvasProbe(page);
   await post('fixture?name=recorded-ocean-jungle');
   await step(2);
@@ -153,7 +159,7 @@ try {
       assert.equal(entity.petal, null, 'Native mob projectile uses its own component');
       assert.equal(entity.nativeProjectile.flags, 0);
       assert.equal(entity.nativeProjectile.vtable, expected.vtable,
-        `Original f1450 selects native${expected.type} renderer`);
+        `Original f1582 selects native${expected.type} renderer`);
       assert.ok(Math.abs(entity.radius - expected.radius) < 0.0001);
       assert.equal(early.entities.find(source => source.handle === entity.nativeProjectile.source)?.mob?.type,
         expected.source, 'Original source link reaches the correct mob');
@@ -163,6 +169,8 @@ try {
   const mounted = missiles.find(entity => entity.transformFollow);
   const free = missiles.find(entity => !entity.transformFollow);
   assert.ok(mounted && free, 'Both mounted and free Wasp missile states reach the original consumer');
+  assert.ok(Math.hypot(free.worldTransform.x - free.x, free.worldTransform.y - free.y) < 0.1,
+    'Free Wasp missile keeps absolute coordinates independently of its source');
   const wasp = early.entities.find(entity => entity.handle === mounted.nativeProjectile.source);
   assert.equal(mounted.transformFollow, wasp.handle);
   assert.ok(Math.abs(mounted.x + 70.5) < 0.001 && Math.abs(mounted.y) < 0.001,
@@ -188,10 +196,10 @@ try {
     'Leech bodies must not become head markers in the original renderer');
   assert.ok(segments.every(entity => entity.mob.renderer && entity.segment.component),
     'Original client installs renderers and predecessor components for the entire Leech');
-  assert.ok(segments.every(entity => entity.rendererVtable === 4456780),
+  assert.ok(segments.every(entity => entity.rendererVtable === runtimeLayout.mob.vtables.leech),
     'Original mob34/35 factories install the native Leech renderer');
   assert.ok(segments.every(entity => entity.owner === 0),
-    'Fixture verifies native Leech drawing using field87 without an owner link');
+    'Fixture verifies native Leech drawing using its predecessor without an owner link');
   const byHandle = new Map(segments.map(entity => [entity.handle, entity]));
   const successors = new Map();
   for (const entity of bodies) {
@@ -206,7 +214,7 @@ try {
     assert.ok(!chain.includes(next), 'Native predecessor graph must be acyclic');
     chain.push(next);
   }
-  assert.equal(chain.length, 11, 'Native field87 reaches all ten Leech body links');
+  assert.equal(chain.length, 11, 'Native predecessor field reaches all ten Leech body links');
   report.chain = chain;
   report.drawEvidence = assertNativeDraws(visible, segments, canvas);
   await page.screenshot({ path: path.join(output, 'original-ocean-jungle.png') });

@@ -1,17 +1,19 @@
 {
   "schemaVersion": 1,
-  "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
-  "snapshotDate": "2026-12-04",
-  "wasmSha256": "0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10",
-  "watSha256": "df14f91b1937086128667bbadd429515517a94d669e0c34226c1a8708b130b8a",
+  "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "snapshotDate": "2026-12-06",
+  "wasmSha256": "939a7deaf140663c709800868710cceb4e168a6f8e602c131cbc440097a3fead",
+  "watSha256": "f8e11369f751a36fdee12f112538dc5b76b83f237c8749d314213d495537964b",
   "evidence": {
-    "static": "ev_9202cbadd9bab99ac8509cdd79842c5b403e615a2a47906b5efcecc3abd613c3",
+    "static": "ev_950471efe516a24ba4b679d292c754e297be0e492f585cda14f7f6fa045c96d6",
     "codecFixture": "fixtures/codec-original.json",
-    "browserReport": "../../reference/2026-12-04/evidence/client-update/browser-acceptance.json",
-    "scope": "Frozen original-client static analysis, original function replay and local-server frame consumption; no official-server gameplay capture.",
-    "comparison": "../../reports/client-update-2026-12-04.json",
-    "semanticCorrections": "../../reference/2026-12-04/evidence/client-update/semantic-field-corrections.json",
-    "passkeys": "docs/protocol/passkey-evidence.md"
+    "comparison": "../../reports/client-update-2026-12-06.json",
+    "protocol": "../../reference/2026-12-06/evidence/client-update/protocol-summary.json",
+    "sparseFields": "../../reference/2026-12-06/evidence/client-update/sparse-field-audit.json",
+    "scope": "Frozen original Wasm and original function probes; actual local UI acceptance is recorded separately.",
+    "previousBuildDocumentation": "../../reference/2026-12-06/evidence/client-update/baseline-docs/docs/protocol/messages.json",
+    "passkeys": "passkey-evidence.md",
+    "specification": "../../protocol/builds/2026-12-06.json"
   },
   "types": {
     "varuint": "Unsigned base-128, at most five bytes and 32 bits; local parser rejects truncation/overflow without committing its cursor.",
@@ -19,7 +21,7 @@
     "u32le": "Four bytes, little endian.",
     "f32le": "IEEE-754 binary32, little endian. Projection rejects non-finite authoritative values.",
     "f64le": "IEEE-754 binary64, little endian.",
-    "reliableBody": "Repeating 256-byte XOR at original linear-memory442688, starting after epoch; recovered key in server/wire/identity.hpp."
+    "reliableBody": "Repeating 256-byte XOR at original linear-memory4411216, starting after epoch; recovered key in protocol/builds/2026-12-06.json; server/wire/reliable.hpp applies it in both directions."
   },
   "outerFraming": {
     "transport": "One WebSocket binary message per codec frame; independent codec state for every physical socket.",
@@ -40,7 +42,7 @@
           "name": "protocolBuild",
           "type": "cstring",
           "maxBytes": 40,
-          "value": "367f7f58cf1d58cdab9c5375804f83d84adb471f"
+          "value": "8446a53529c8f53465a40f7f69c48cf565c97db0"
         },
         {
           "name": "playerId",
@@ -52,20 +54,17 @@
           "name": "resourceBuild",
           "type": "cstring",
           "maxBytes": 40,
-          "value": "367f7f58cf1d58cdab9c5375804f83d84adb471f"
+          "value": "8446a53529c8f53465a40f7f69c48cf565c97db0"
         }
       ],
       "trailingBytes": "rejected",
       "source": {
-        "writer": "f3402",
-        "localReader": "identity.hpp:parse_guest_hello"
+        "localReader": "identity.hpp:parse_guest_hello",
+        "artifact": "reference/2026-12-06/client.wasm",
+        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
       },
-      "evidenceLevel": "static-and-original-browser",
-      "consumer": "Guest lookup/create followed by identity92 and profile24.",
-      "verification": [
-        "W1-identity-new",
-        "W1-identity-restored"
-      ],
+      "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
+      "consumer": "Guest lookup/create followed by identity45 and profile48.",
       "unknown": [
         "OAuth and other identification variants are outside this guest path."
       ]
@@ -83,19 +82,16 @@
         }
       ],
       "source": {
-        "reader": "f3393",
-        "localWriter": "requests.hpp:connection_token_frame"
+        "localWriter": "requests.hpp:connection_token_frame",
+        "artifact": "reference/2026-12-06/client.wasm",
+        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
       },
-      "evidenceLevel": "static-and-original-browser",
+      "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Group+120 connection recovery token, separate from cp6_player_id.",
       "unknown": [
         "Official token issuance/expiry policy."
       ],
-      "localImplementation": "Issued after initial identity/profile and world baseline; a separate random 64-character token indexes shared logical state.",
-      "verification": [
-        "world_session:physical_resume",
-        "W1-reconnect"
-      ]
+      "localImplementation": "Issued after initial identity/profile and world baseline; a separate random 64-character token indexes shared logical state."
     },
     {
       "id": "connection-resume",
@@ -112,20 +108,16 @@
       ],
       "trailingBytes": "rejected by local parser",
       "source": {
-        "writer": "f3402",
         "localReader": "requests.hpp:parse_resume_hello",
-        "tokenCopy": "f3393 group+120 -> f1210 new physical socket+108 -> f3402"
+        "artifact": "reference/2026-12-06/client.wasm",
+        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
       },
-      "evidenceLevel": "static-and-original-browser",
+      "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Must resolve to the same logical session rather than independently creating a world.",
       "unknown": [
         "Official cross-process session/baseline retention and expiry policy."
       ],
-      "localImplementation": "At most five physical sockets join one logical state with separate Codecs; epoch/tick/request ACK/reliable sequence are retained, and one socket publishes the ordered world stream.",
-      "verification": [
-        "world_session:physical_resume",
-        "W1-reconnect"
-      ]
+      "localImplementation": "At most five physical sockets join one logical state with separate Codecs; epoch/tick/request ACK/reliable sequence are retained, and one socket publishes the ordered world stream."
     },
     {
       "id": "disconnect",
@@ -142,10 +134,11 @@
         }
       ],
       "source": {
-        "reader": "f4246",
-        "localWriter": "identity.hpp:rejection_frame"
+        "localWriter": "identity.hpp:rejection_frame",
+        "artifact": "reference/2026-12-06/client.wasm",
+        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
       },
-      "evidenceLevel": "static",
+      "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Original disconnect UI; local protocol rejection uses reason 4 then closes socket.",
       "constraints": [
         "Reason 0/1 may trigger original version/reload handling and are excluded from the local rejection writer."
@@ -175,10 +168,11 @@
         }
       ],
       "source": {
-        "writer": "f1972",
-        "localReader": "requests.hpp:parse_client_requests"
+        "localReader": "requests.hpp:parse_client_requests",
+        "artifact": "reference/2026-12-06/client.wasm",
+        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
       },
-      "evidenceLevel": "original-Wasm-static-and-runtime-codec; original-UI validation recorded separately",
+      "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "constraints": [
         "No generic command length.",
         "Sequence 0 cannot advance cumulative ACK.",
@@ -186,19 +180,20 @@
       ],
       "variants": [
         {
-          "command": 9,
+          "command": 32,
           "fields": [
             "u32 value",
             "u8 state"
           ],
           "meaning": "u32 + u8 renderer/client state",
           "localReader": "requests.hpp:parse_client_requests (boundary only)",
-          "previousCommand": 1,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f1971"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2360",
+          "previousBuildCommand": 9,
+          "name": "renderer_state"
         },
         {
-          "command": 42,
+          "command": 0,
           "fields": [
             "u8 firstSlot",
             "varuint firstType",
@@ -208,139 +203,156 @@
             "u8 secondRarity (when secondType != 0)"
           ],
           "meaning": "two slot bytes, each with descriptor; swap equipment",
-          "previousCommand": 2,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f2034, also f2389"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2053",
+          "previousBuildCommand": 42,
+          "name": "swap_equipment"
         },
         {
-          "command": 44,
-          "previousCommand": 7,
+          "command": 52,
           "meaning": "selected count varuint, observed owned count varuint, descriptor; craft",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f6099"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f6511",
+          "previousBuildCommand": 44,
+          "name": "craft"
         },
         {
-          "command": 53,
-          "previousCommand": 10,
+          "command": 54,
           "meaning": "u8 loadout index + 20 descriptors",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f2389 / helper f1463"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2055",
+          "previousBuildCommand": 53,
+          "name": "select_loadout"
         },
         {
-          "command": 32,
-          "previousCommand": 12,
+          "command": 33,
           "meaning": "u8 slot + descriptor; inventory to equipment",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f2389"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2055",
+          "previousBuildCommand": 32,
+          "name": "equip_from_inventory"
         },
         {
-          "command": 27,
-          "previousCommand": 14,
+          "command": 24,
           "meaning": "u8 slot + descriptor; secondary assignment path",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f2389"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2055",
+          "previousBuildCommand": 27,
+          "name": "assign_secondary"
         },
         {
-          "command": 88,
-          "previousCommand": 23,
+          "command": 42,
           "meaning": "u8 slot + descriptor; equipment to inventory",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f2389"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2055",
+          "previousBuildCommand": 88,
+          "name": "unequip_to_inventory"
         },
         {
-          "command": 43,
+          "command": 58,
           "fields": [],
           "meaning": "empty; leave active run",
-          "previousCommand": 16,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f1492"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f1454",
+          "previousBuildCommand": 43,
+          "name": "leave_run"
         },
         {
-          "command": 57,
+          "command": 98,
           "fields": [],
           "meaning": "empty; death-screen Continue",
-          "previousCommand": 91,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f2379"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2064",
+          "previousBuildCommand": 57,
+          "name": "continue_after_death"
         },
         {
-          "command": 45,
+          "command": 96,
           "fields": [
             "u8 requested"
           ],
           "meaning": "one u8; Ready/start state",
-          "previousCommand": 25,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f1574"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f1479",
+          "previousBuildCommand": 45,
+          "name": "ready"
         },
         {
-          "command": 17,
+          "command": 27,
           "fields": [],
           "meaning": "empty; guest initialization",
-          "previousCommand": 26,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f1421"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f1521",
+          "previousBuildCommand": 17,
+          "name": "initialize"
         },
         {
-          "command": 8,
-          "previousCommand": 44,
+          "command": 3,
           "meaning": "varuint talent ID; purchase",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f2225"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2018",
+          "previousBuildCommand": 8,
+          "name": "buy_talent"
         },
         {
-          "command": 39,
-          "previousCommand": 56,
+          "command": 95,
           "meaning": "varuint talent ID; refund",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f2224"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2017",
+          "previousBuildCommand": 39,
+          "name": "refund_talent"
         },
         {
-          "command": 13,
-          "previousCommand": 95,
+          "command": 80,
           "meaning": "empty; reset all talents",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f4945"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f3473",
+          "previousBuildCommand": 13,
+          "name": "reset_talents"
         },
         {
-          "command": 28,
+          "command": 72,
           "fields": [
             "u8 flags",
             "cstring userAgent",
             "cstring referrer",
             "cstring language"
           ],
-          "previousCommand": 51,
           "meaning": "u8 flags + user agent / referrer / language C strings",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f1421"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f1521",
+          "previousBuildCommand": 28,
+          "name": "client_environment"
         },
         {
-          "command": 37,
+          "command": 94,
           "fields": [
             "f32le rendererScale"
           ],
           "meaning": "one f32; renderer scale telemetry",
-          "previousCommand": 53,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f1971"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2360",
+          "previousBuildCommand": 37,
+          "name": "renderer_scale"
         },
         {
-          "command": 25,
-          "previousCommand": 54,
+          "command": 10,
           "meaning": "varuint main map ID",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f4587"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f3728",
+          "previousBuildCommand": 25,
+          "name": "select_map"
         },
         {
-          "command": 22,
-          "previousCommand": 62,
+          "command": 35,
           "meaning": "length-prefixed tagged settings blob",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f1971"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2360",
+          "previousBuildCommand": 22,
+          "name": "settings"
         },
         {
-          "command": 2,
+          "command": 97,
           "fields": [
             "varuint buttons",
             "f32le angle",
@@ -350,33 +362,36 @@
           ],
           "meaning": "varuint buttons, f32 angle, f32 distance, u8 field3, f32 zoom; normally 14 bytes; wide buttons are consumed then rejected by the local 8-bit simulation",
           "localReader": "requests.hpp:parse_client_requests (boundary); app/session.cpp (semantics)",
-          "previousCommand": 65,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f1976"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2355",
+          "previousBuildCommand": 2,
+          "name": "input"
         },
         {
-          "command": 6,
+          "command": 65,
           "fields": [
             "cstring nickname"
           ],
           "meaning": "C string; permanent nickname",
           "localReader": "requests.hpp:parse_client_requests; app/session.cpp",
-          "previousCommand": 68,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f4578"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f3718",
+          "previousBuildCommand": 6,
+          "name": "nickname"
         },
         {
-          "command": 41,
+          "command": 88,
           "fields": [
             "u8 exitStatus"
           ],
           "meaning": "one u8; exit/ad-status telemetry",
-          "previousCommand": 74,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f2101"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2280",
+          "previousBuildCommand": 41,
+          "name": "exit_status"
         },
         {
-          "command": 100,
+          "command": 61,
           "fields": [
             "varuint blobBytes",
             "bytes[blobBytes] fingerprint",
@@ -384,13 +399,14 @@
             "varuint zigzagSigned16",
             "f64le timeSeconds"
           ],
-          "previousCommand": 87,
           "meaning": "length blob, packed bool byte, signed16 varint, f64; fingerprint",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f1421"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2356",
+          "previousBuildCommand": 100,
+          "name": "fingerprint"
         },
         {
-          "command": 74,
+          "command": 81,
           "fields": [
             "cstring message",
             "varuint numericField",
@@ -398,56 +414,69 @@
           ],
           "meaning": "C string message, varuint selector, C string target; chat",
           "localReader": "requests.hpp:parse_client_requests (boundary only)",
-          "previousCommand": 93,
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-c2s-report.md",
-          "writer": "f2028"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2046",
+          "previousBuildCommand": 74,
+          "name": "chat"
         },
         {
-          "command": 3,
-          "meaning": "Empty native Passkey challenge request; local server emits command11 with a single-use 32-byte random challenge",
+          "command": 90,
+          "meaning": "Empty native Passkey challenge request; local server emits command18 with a single-use 32-byte random challenge",
           "fields": [],
-          "source": "docs/protocol/passkey-evidence.md",
-          "writer": "f2130/f1421"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f2153",
+          "previousBuildCommand": 3,
+          "name": "passkey_challenge"
         },
         {
-          "command": 72,
+          "command": 73,
           "meaning": "Automatic original world-loaded resource acknowledgement",
           "fields": [
             "cstring resource"
-          ]
+          ],
+          "previousBuildCommand": 72,
+          "name": "world_loaded",
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f1554"
         },
         {
-          "command": 89,
+          "command": 25,
           "meaning": "Enroll a discoverable Passkey on the current authenticated guest/account session",
           "fields": [
             "varuint blobBytes",
             "blob { varuint idBytes, bytes[idBytes] rawId, ZigZag varint32 algorithm, varuint spkiBytes, bytes[spkiBytes] SPKI DER, cstring clientDataJSON }"
           ],
-          "writer": "f4252",
-          "source": "docs/protocol/passkey-evidence.md",
-          "localReader": "wire/passkey.hpp:parse_passkey_create; app/session.cpp"
+          "writer": "f4975",
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "localReader": "wire/passkey.hpp:parse_passkey_create; app/session.cpp",
+          "previousBuildCommand": 89,
+          "name": "passkey_create"
         },
         {
-          "command": 51,
+          "command": 93,
           "meaning": "Signed discoverable Passkey assertion; verify before switching account",
           "fields": [
             "varuint blobBytes",
             "blob { cstring clientDataJSON, varuint authDataBytes, bytes[authDataBytes] authenticatorData, varuint signatureBytes, bytes[signatureBytes] signature, cstring userHandle, varuint idBytes, bytes[idBytes] rawId }"
           ],
-          "writer": "f4249",
-          "source": "docs/protocol/passkey-evidence.md",
-          "localReader": "wire/passkey.hpp:parse_passkey_get; app/session.cpp"
+          "writer": "f4972",
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "localReader": "wire/passkey.hpp:parse_passkey_get; app/session.cpp",
+          "previousBuildCommand": 51,
+          "name": "passkey_get"
         },
         {
-          "command": 70,
+          "command": 4,
           "meaning": "Native initialization reply; local server acknowledges the bounded opaque blob without changing authoritative account data",
           "fields": [
             "varuint blobBytes",
             "bytes[blobBytes] initialization"
           ],
-          "writer": "f1969",
-          "source": "docs/protocol/passkey-evidence.md",
-          "localReader": "requests.hpp:parse_client_requests"
+          "writer": "f2357",
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "localReader": "requests.hpp:parse_client_requests",
+          "previousBuildCommand": 70,
+          "name": "initialize_reply"
         }
       ],
       "unknown": [
@@ -474,129 +503,163 @@
         }
       ],
       "source": {
-        "reader": "f4246 -> f1969",
-        "localWriter": "identity.hpp:reliable_frame"
+        "localWriter": "identity.hpp:reliable_frame",
+        "artifact": "reference/2026-12-06/client.wasm",
+        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
       },
-      "evidenceLevel": "original-Wasm-static-and-runtime-codec; original-UI validation recorded separately",
+      "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Older epochs discarded; higher epoch resets world. Repeated reliable sequence can still invoke command consumer.",
       "variants": [
         {
-          "command": 92,
+          "command": 45,
           "fields": [
             "cstring accountToken"
           ],
-          "previousCommand": 8,
           "meaning": "identity",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 92,
+          "name": "identity",
+          "reader": "f2357"
         },
         {
-          "command": 24,
+          "command": 48,
           "fields": [
             "varuint profileBytes",
             "bytes[profileBytes] profile"
           ],
           "profileVersion": 12,
-          "previousCommand": 59,
           "meaning": "full profile",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md",
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
           "packedFlags": "Four bits after progress; fourth is hasPasskey (mask8), reflecting stored credentials. No extra byte is appended.",
-          "accountHandle": "First profile C string is the public resident user.id (64 ASCII hex bytes); secret bearer is sent only in identity command92."
+          "accountHandle": "First profile C string is the public resident user.id (64 ASCII hex bytes); secret bearer is sent only in identity command92.",
+          "previousBuildCommand": 24,
+          "name": "profile",
+          "reader": "f2357"
         },
         {
-          "command": 46,
+          "command": 31,
           "fields": [
             "cstring message",
             "u8 red",
             "u8 green",
             "u8 blue"
           ],
-          "previousCommand": 52,
           "meaning": "notice",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 46,
+          "name": "notice",
+          "reader": "f2357"
         },
         {
-          "command": 79,
+          "command": 64,
           "fields": [
             "varuint petalType",
             "u8 rarity (when type != 0)",
             "varuint count"
           ],
-          "previousCommand": 24,
           "meaning": "collected petal",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 79,
+          "name": "pickup_notice",
+          "reader": "f2357"
         },
         {
-          "command": 22,
-          "previousCommand": 62,
+          "command": 35,
           "meaning": "settings",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 22,
+          "name": "settings",
+          "reader": "f2357"
         },
         {
-          "command": 70,
-          "previousCommand": 72,
+          "command": 4,
           "meaning": "initialization",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 70,
+          "name": "initialize",
+          "reader": "f2357"
         },
         {
-          "command": 95,
-          "previousCommand": 34,
+          "command": 26,
           "meaning": "craft result",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 95,
+          "name": "craft_result",
+          "reader": "f2357"
         },
         {
-          "command": 96,
-          "previousCommand": 89,
+          "command": 13,
           "meaning": "warp start",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 96,
+          "name": "warp_start",
+          "reader": "f2357"
         },
         {
-          "command": 14,
-          "previousCommand": 67,
+          "command": 62,
           "meaning": "warp end",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 14,
+          "name": "warp_end",
+          "reader": "f2357"
         },
         {
-          "command": 75,
-          "previousCommand": 73,
+          "command": 87,
           "meaning": "lightning arc",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 75,
+          "name": "lightning_arc",
+          "reader": "f2357"
         },
         {
-          "command": 58,
-          "previousCommand": 86,
+          "command": 69,
           "meaning": "hit flash",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 58,
+          "name": "hit_flash",
+          "reader": "f2357"
         },
         {
-          "command": 99,
-          "previousCommand": 17,
+          "command": 66,
           "meaning": "combat number",
-          "source": "reference/2026-12-04/evidence/client-update/agent-auth-report.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 99,
+          "name": "combat_number",
+          "reader": "f2357"
         },
         {
-          "command": 11,
+          "command": 18,
           "meaning": "Invoke the original Passkey create/get bridge with the pending challenge",
           "fields": [
             "varuint challengeBytes",
             "bytes[challengeBytes] challenge"
           ],
-          "source": "docs/protocol/passkey-evidence.md",
-          "localWriter": "wire/passkey.hpp:passkey_challenge_command"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "localWriter": "wire/passkey.hpp:passkey_challenge_command",
+          "previousBuildCommand": 11,
+          "name": "passkey_challenge",
+          "reader": "f2357"
         },
         {
-          "command": 84,
+          "command": 50,
           "meaning": "Reset original authentication/profile state after a rejected assertion or registration; return to native login for retry",
           "fields": [],
-          "source": "docs/protocol/passkey-evidence.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 84,
+          "name": "passkey_failed",
+          "reader": "f2357"
         },
         {
-          "command": 34,
+          "command": 68,
           "meaning": "Native signalUnknownCredential; known from original Wasm, not emitted locally",
           "fields": [
             "varuint credentialIdBytes",
             "bytes[credentialIdBytes] rawId"
           ],
-          "source": "docs/protocol/passkey-evidence.md"
+          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "previousBuildCommand": 34,
+          "name": "passkey_unknown",
+          "reader": "f2357"
         }
       ],
       "unknown": [
@@ -619,7 +682,7 @@
         {
           "name": "clientReliableAck",
           "type": "varuint",
-          "consumer": "STATE+1436; prunes queued C->S reliable requests <= ACK."
+          "consumer": "Original world request ACK; prunes queued C->S reliable requests <= ACK."
         },
         {
           "name": "deletionSectionBytes",
@@ -654,11 +717,11 @@
         }
       ],
       "source": {
-        "reader": "f4246 -> f1434 -> f1968",
         "localWriter": "projection.hpp:snapshot_frame",
-        "combatProjection": "combat_projection.hpp; combat-projection.md"
+        "artifact": "reference/2026-12-06/client.wasm",
+        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
       },
-      "evidenceLevel": "static-and-original-browser-partial",
+      "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Original entity registry, interpolation and view components.",
       "unknown": [
         "Skip-byte semantics.",
@@ -677,22 +740,20 @@
         {
           "name": "worldTick",
           "type": "varuint",
-          "meaning": "World epoch/tick copied by f1615 before application parsing."
+          "meaning": "World epoch/tick copied by original physical_receive f1614 before application parsing."
         }
       ],
       "source": {
-        "writer": "f1615",
-        "localReader": "requests.hpp:parse_client_receipt"
+        "localReader": "requests.hpp:parse_client_receipt",
+        "artifact": "reference/2026-12-06/client.wasm",
+        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
       },
-      "evidenceLevel": "static-and-original-browser",
+      "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Physical frame receipt; no movement meaning.",
       "unknown": [
         "Official receipt-driven baseline retention/retry policy is not established by this observation."
       ],
-      "localImplementation": "Matching-epoch receipt advances confirmedTick monotonically only when worldTick <= queuedTick; older/future receipts cannot roll back/advance the baseline. It never advances client request ACK.",
-      "verification": [
-        "world_session:world_receipts"
-      ]
+      "localImplementation": "Matching-epoch receipt advances confirmedTick monotonically only when worldTick <= queuedTick; older/future receipts cannot roll back/advance the baseline. It never advances client request ACK."
     },
     {
       "id": "reliable-physical-receipt",
@@ -710,10 +771,11 @@
         }
       ],
       "source": {
-        "writer": "f1615",
-        "localReader": "requests.hpp:parse_client_receipt"
+        "localReader": "requests.hpp:parse_client_receipt",
+        "artifact": "reference/2026-12-06/client.wasm",
+        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
       },
-      "evidenceLevel": "static-and-original-browser",
+      "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "constraints": [
         "Do not acknowledge or discard reliable commands by comparing their plaintext sequence with this opaque value."
       ]
@@ -734,10 +796,11 @@
         }
       ],
       "source": {
-        "reader": "f1615"
+        "artifact": "reference/2026-12-06/client.wasm",
+        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
       },
-      "evidenceLevel": "static",
-      "consumer": "Decompressed frame recursively enters f1615.",
+      "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
+      "consumer": "Decompressed frame recursively enters f1614.",
       "localImplementation": "Not emitted; W1 uses uncompressed server frames.",
       "unknown": [
         "Compressed block edge cases and exact decompression limits."
@@ -745,10 +808,11 @@
     }
   ],
   "releaseStatus": {
-    "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
-    "status": "local-acceptance-passed",
+    "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+    "status": "migration-validated",
     "rule": "Only actual reports for this build establish current acceptance.",
-    "previousBuildEvidence": "../../reference/2026-12-04/evidence/client-update/baseline-docs/messages.json",
+    "previousBuildEvidence": "../../reference/2026-12-06/evidence/client-update/baseline-docs/docs/protocol/messages.json",
+    "report": "../../reports/client-update-2026-12-06.json",
     "confirmedBrowserCases": [
       "W3-map-training_grounds",
       "W3-map-garden",
@@ -793,27 +857,11 @@
       "W2-G2",
       "W2-G3"
     ],
-    "notWiredToUi": [],
-    "readOutButUnverified": [
-      "Official-server behavior is not established by local tests",
-      "Complete full-component schema outside radius2/transform7"
-    ],
-    "report": "../../reference/2026-12-04/evidence/client-update/browser-acceptance.json",
     "passkeyAuthenticationSupported": true,
-    "passkeyReport": "../../reports/local/passkey/report.json",
-    "passkeyChecks": [
-      "native enrollment",
-      "existing progress retained",
-      "native Ready enters world",
-      "empty browser login",
-      "Ready after account switch",
-      "reload identity",
-      "unknown credential rejection",
-      "retry after failure",
-      "server restart",
-      "native account menu enrollment",
-      "no external requests",
-      "no runtime errors"
-    ]
+    "readOutButUnverified": [
+      "Complete original full-component schema outside the server-emitted radius3/transform5 baseline",
+      "Official-server behavior cannot be established by local compatibility tests"
+    ],
+    "acceptanceScope": "Latest observed result per case, combining the initial complete browser run and targeted reruns after the corresponding fixes. This is not a single uninterrupted suite. Earlier failures remain in their original reports."
   }
 }

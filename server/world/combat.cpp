@@ -214,6 +214,11 @@ void WorldInstance::recompute_player_stats(core::LifeId life) {
       case Petal::faster:
         result.orbit_speed_multiplier += attribute("rotation_speed", 0);
         break;
+      case Petal::third_eye:
+        // Client AttackRange is an additive distance, shared with Reach only
+        // by extending offensive petals. petal_enabled selects the best tier.
+        result.attack_range_bonus = std::max(result.attack_range_bonus, attribute("attack_range", 0));
+        break;
       case Petal::powder:
         if (const auto* active = profile(slot.entity); active && active->health > 0) {
           powder_speed = std::max(powder_speed, attribute("movement_speed", 0));
@@ -604,7 +609,7 @@ void WorldInstance::update_projectiles(double dt) {
     if (!value.owner_life.valid() && !value.hostile) {
       continue;  // display fixture
     }
-    if (value.native_projectile_type == 2) {
+    if (value.native_projectile_type == 2 || value.native_projectile_type == 3) {
       // Release is observed at this step's time; the three-second TTL starts
       // there even though the launch interval already advances its position.
       if (value.projectile_age > 0) value.lifetime -= dt;
@@ -1399,6 +1404,11 @@ void WorldInstance::apply_health_changes() {
           change.cause != "sponge-repayment") || map_->shortcut(target->position))) continue;
     double damage_multiplier = 1;
     if (value->kind == EntityKind::mob) {
+      if (value->mob == Mob::fire_ant_burrow && change.amount <= 0) {
+        record("damage-blocked", target->id, target->life, target->position, 0,
+               "fire-ant-swarm", change.attacker, change.owner, change.attacker_life);
+        continue;
+      }
       // Read the catalog directly: effects can arrive before the first AI tick.
       if (catalog_ && change.amount <= 0 &&
           behavior(value->mob).mechanic("invulnerable", 0) != 0) {
@@ -1424,10 +1434,27 @@ void WorldInstance::apply_health_changes() {
         }
         if (defense.defends(MobDefenseKind::damage_mitigation)) {
           auto& state = brain->second;
-          const int maximum = static_cast<int>(defense.mechanic("charges", 3.0));
-          if (elapsed_ >= state.mitigation_timer && state.mitigation_charges < maximum) {
-            state.mitigation_charges = std::min(maximum, state.mitigation_charges + 1);
-            state.mitigation_timer = elapsed_ + 1.0;
+          const auto& rarity_rules = mob_definition(value->mob).rarities[value->rarity];
+          const auto attribute = [&](std::string_view key, double fallback) {
+            if (rarity_rules) {
+              const auto found = rarity_rules->attributes.find(std::string(key));
+              if (found != rarity_rules->attributes.end()) return found->second;
+            }
+            return fallback;
+          };
+          const int maximum = std::max(0, static_cast<int>(
+              attribute("charges", defense.mechanic("charges", 3.0))));
+          const double interval = std::max(0.001,
+              attribute("interval", defense.mechanic("chargeReloadSeconds", 1.0)));
+          if (!state.mitigation_initialized) {
+            state.mitigation_initialized = true;
+            state.mitigation_charges = maximum;
+          } else if (state.mitigation_charges < maximum &&
+                     elapsed_ + 1e-9 >= state.mitigation_timer) {
+            const int due = 1 + static_cast<int>(
+                std::floor((elapsed_ - state.mitigation_timer + 1e-9) / interval));
+            state.mitigation_charges = std::min(maximum, state.mitigation_charges + due);
+            state.mitigation_timer += due * interval;
           }
           if (state.mitigation_charges > 0 && change.amount < 0) {
             const double keep =
@@ -1435,6 +1462,9 @@ void WorldInstance::apply_health_changes() {
             record("damage-mitigated", target->id, target->life, target->position,
                    -change.amount * (1 - keep), "charges", change.attacker, change.owner,
                    change.attacker_life);
+            if (state.mitigation_charges == maximum) {
+              state.mitigation_timer = elapsed_ + interval;
+            }
             --state.mitigation_charges;
             damage_multiplier = keep;
           }
@@ -1909,6 +1939,14 @@ void WorldInstance::apply_health_changes() {
     }
     if (value->kind == EntityKind::mob && change.owner.valid()) {
       contributions_[change.target][change.owner] += -applied;
+      if (const auto ant = mob_brains_.find(change.target);
+          ant != mob_brains_.end() && ant->second.summoner_kind == Mob::fire_ant_burrow &&
+          profile(ant->second.summoner)) {
+        // The burrow has no damageable body. Hits on its own swarm carry the
+        // contribution and killer attribution through to its eventual reward.
+        contributions_[ant->second.summoner][change.owner] += -applied;
+        last_damage_[ant->second.summoner] = change;
+      }
       const auto* attacking_petal = profile(change.attacker);
       const auto* flower = players_.find_life(change.attacker_life);
       if (attacking_petal && attacking_petal->petal == Petal::fang && flower &&

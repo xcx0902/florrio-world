@@ -194,6 +194,7 @@ struct PlayerStats {
   double orbit_speed_multiplier{1};
   double collision_resistance{};
   double petal_attraction{};
+  double attack_range_bonus{};
 };
 
 }  // namespace florr::world

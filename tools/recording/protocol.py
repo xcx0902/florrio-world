@@ -3,9 +3,9 @@
 import struct
 
 if __package__:
-    from .versions import LEGACY, LEGACY_BUILD, get_version
+    from .versions import LEGACY, get_version
 else:
-    from versions import LEGACY, LEGACY_BUILD, get_version
+    from versions import LEGACY, get_version
 
 
 class DecodeError(ValueError):
@@ -54,12 +54,12 @@ class Reader:
             raise DecodeError(str(error)) from error
 
 
-def next_state(state, build=LEGACY_BUILD):
+def next_state(state, build=None):
     spec = get_version(build)
     return (state * spec.multiplier + spec.increment) % spec.modulus
 
 
-def permutation(state, reserved, build=LEGACY_BUILD):
+def permutation(state, reserved, build=None):
     table = list(range(100))
     for index in range(99, 0, -1):
         state = next_state(state, build)
@@ -80,7 +80,7 @@ CLIENT_TABLE, SERVER_TABLE = (
 class Codec:
     """Create one instance for each physical connection, never each game session."""
 
-    def __init__(self, states=None, build=LEGACY_BUILD):
+    def __init__(self, states=None, build=None):
         try:
             self.spec = get_version(build)
         except ValueError as error:

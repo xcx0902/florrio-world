@@ -3,7 +3,7 @@
 本报告对应当前客户端 build `367f7f58cf1d58cdab9c5375804f83d84adb471f`。可重跑：
 
 ```sh
-python3 tools/recording/ant_hole_audit.py
+python3 tools/recording/audit/ant_hole.py
 ```
 
 完整定位、各批实体 handle、稀有度、full 记录偏移、health sparse 和运动样本保存在

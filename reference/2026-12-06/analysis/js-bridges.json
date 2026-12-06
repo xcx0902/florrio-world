@@ -1,0 +1,26 @@
+{
+  "jsSha256": "7a5545a5a0f5cbe56f62d7a4b74a1077a3d5ed2a5c5fc8de3b6cb69984af5018",
+  "bridges": [
+    {
+      "label": "wasm-location",
+      "needle": "function Gh(",
+      "utf8Offset": 9232,
+      "line": 20,
+      "excerpt": "i, sans-serif\";return Va.measureText(a)}function Gh(a){return k.locateFile?\r\nk.locateFile(a,va):va+a}function ya(a,b,c){var d=b+c;for(c=b;a[c]&&!(c>=d);)++c;if(16<c-b&&a.buffer&&rc)return rc.decode(a.subarray(b,c));for(d=\"\";b<c;){var e=a[b++];if(e&128){var f=a[b++]&63;if(192==(e&224))d+=String.fromCharCode((e&31)<<6|f);else{var h=a[b++]&63;e=224==(e&240)?(e&15)<<12|f<<6|h:(e&7)<<18|f<<12|h<<6|a[b++]&63;65536>e?d+=String.fromCharCode(e):(e-=65536,d+=String.fromCharCode(55296|e>>10,56320|e&1023))}}else d+=String.fromCharCode(e)}return d}function x(a,b){return a?ya(O,a,b):\"\"}\r\nfunction Fa(a,b,c,d){if(!(0<d))return 0;var e=c;d=c+d-1;for(var f=0;f<a.length;++f){var h=a.charCodeAt(f);if(55296<=h&&57343>=h){var n=a.charCodeAt(++f);h=65536+((h&1023)<<10)|n&1023}if(127>=h){if(c>=d)break;b[c++]=h}else{if(2047>=h){if(c+1>=d)break;b[c++]=192|h>>6}else{if(65535>=h){if(c+2>=d)break;b[c++]=224|h>>12}else{if(c+3>=d)break;b[c++]=240|h>>18;b[c+"
+    },
+    {
+      "label": "http-xhr-construction",
+      "needle": "new XMLHttpRequest",
+      "utf8Offset": 26625,
+      "line": 54,
+      "excerpt": ";v=!!(v&64);r=r?x(r):H;F=F?x(F):H;var B=new XMLHttpRequest;B.withCredentials=C;B.open(t,n,!v,r,F);v||(B.timeout=A);B.In=n;B.responseType=\"arraybuffer\";\r\nL&&(n=x(L),B.overrideMimeType(n));if(h)for(;;){t=D[h>>2];if(!t)break;n=D[h+4>>2];if(!n)break;h+=8;t=x(t);n=x(n);B.setRequestHeader(t,n)}T.bk.push(B);D[a+0>>2]=T.bk.length;h=E&&q?O.slice(E,E+q):null;B.onload=P=>{f(G&&!S);var W=B.response?B.response.byteLength:0;T.dh(a+24,0);W&&T.dh(a+32,W);U[a+40>>1]=B.readyState;U[a+42>>1]=B.status;B.statusText&&Q(B.statusText,a+44,64);200<=B.status&&300>B.status?b&&b(a,B,P):c&&c(a,B,P)};B.onerror=P=>{f(G);var W=B.status;T.dh(a+24,0);T.dh(a+32,B.response?B.response.byteLength:\r\n0);U[a+40>>1]=B.readyState;U[a+42>>1]=W;c&&c(a,B,P)};B.ontimeout=P=>{c&&c(a,B,P)};B.onprogress=P=>{var W=G&&S&&B.response?B.response.byteLength:0,fa=0;G&&S&&(fa=ba(W),O.set(new Uint8Array(B.response),fa));D[a+12>>2]=fa;T.dh(a+16,W);T.dh(a+24,P.loaded-W);T.dh(a+32,P.tota"
+    },
+    {
+      "label": "websocket-construction",
+      "needle": "4591276:",
+      "utf8Offset": 41955,
+      "line": 84,
+      "excerpt": "a}else b=kb.length,kb.push(a);return b},4591276:a=>{a=x(a);var b=new WebSocket(a);(new URL(a)).hostname!=(new URL(b.url)).hostname&&(document.getElementById(\"loading\").style.display=\"none\",document.getElementById(\"unsupported\").style.display=\"none\",document.getElementById(\"errorDialog\").style.display=\r\n\"block\",document.getElementById(\"canvas\").style.display=\"none\");b.binaryType=\"arraybuffer\";b.zh=[];b.onopen=function(){b.zh.push([2,0,0]);Sa()};b.onerror=function(){b.zh.push([3,0,0]);Sa()};b.onclose=function(){b.zh.push([4,0,0]);Sa()};b.onmessage=function(c){c=new Uint8Array(c.data);var d=ba(c.length);X.set(c,d);b.zh.push([1,d,c.length]);Sa()};for(a=0;a<na.length;++a)if(null==na[a])return na[a]=b,a;na.push(b);return na.length-1},4592029:a=>{var b=na[a];b.onopen=b.onclose=b.onmessage=b.onerror=function(){};\r\nfor(var c=0;c<b.zh.length;++c)pa(b.zh[c][1]);b.zh=null;try{b.close()}catch(d){}na[a]=null},4592255:a=>1==na[a].readyState,"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 本报告先检查原 canvas 录像，再用相同录像的 WebSocket 帧量化行动，补充
 [Garden-2 的 Hornet/Bee 报告](garden-hornet-bee-evidence.md)。
 客户端 build 为 `367f7f58cf1d58cdab9c5375804f83d84adb471f`。
-[复跑脚本](../../tools/recording/superhornet_bee_audit.py)只用 Python 标准库；
+[复跑脚本](../../tools/recording/audit/superhornet_bee.py)只用 Python 标准库；
 [完整结果与帧定位](evidence/garden-superhornet-bee-audit.json)包含输入 SHA-256、handle、
 sequence、tick、服务端时钟、HP、state、头朝向、中心差分速度、拟合误差及分段视频秒数。
 不新增客户端画面；身体转向、实体位置和 Pollen 都走原客户端的原生投影。
@@ -187,7 +187,7 @@ Epic0.3167、Legendary0.3031s。约0.32s的配置得到支持，但snapshot采�
 ## 复跑
 
 ```sh
-python3 tools/recording/superhornet_bee_audit.py \
+python3 tools/recording/audit/superhornet_bee.py \
   --output docs/protocol/evidence/garden-superhornet-bee-audit.json
 ```
 

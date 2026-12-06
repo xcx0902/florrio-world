@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / 'tools/recording'))
 from analyze import api_frames, cdp_frames, decoded_frames, entity_rows, radii_report, read_events
 from entities import full_record, scan_records, sparse_record, world_header
 from protocol import Codec, DecodeError, Reader, decompress_lz4, unpack_server
-from versions import CURRENT, LEGACY, LEGACY_BUILD
+from versions import DEC04, DEC06, LEGACY, LEGACY_BUILD
 
 
 def vu(value):
@@ -47,10 +47,11 @@ def api_part(sequence, ordinal, part, pieces, data, size):
 
 
 class CodecTests(unittest.TestCase):
-    def test_all_952_original_wasm_golden_samples_from_both_builds(self):
+    def test_all_1428_original_wasm_golden_samples_from_three_builds(self):
         fixtures = ((LEGACY, 'reference/2026-12-04/evidence/client-update/'
                              'baseline-fixtures/codec-original.json'),
-                    (CURRENT, 'docs/protocol/fixtures/codec-original.json'))
+                    (DEC04, 'reference/2026-12-06/evidence/client-update/protocol-old-codec-fixture.json'),
+                    (DEC06, 'reference/2026-12-06/evidence/client-update/protocol-codec-samples.json'))
         for spec, path in fixtures:
             fixture = json.loads((ROOT / path).read_text())
             count = 0
@@ -68,7 +69,7 @@ class CodecTests(unittest.TestCase):
             self.assertEqual(count, 476)
 
     def test_invalid_frame_does_not_advance_state(self):
-        codec = Codec()
+        codec = Codec(build=LEGACY)
         before = codec.states.copy()
         for data in (b'', b'\xff'):
             with self.assertRaises(DecodeError):
@@ -100,7 +101,7 @@ class CodecTests(unittest.TestCase):
 
 class RecordingTests(unittest.TestCase):
     def test_connection_isolation_and_text_not_decoded(self):
-        a, b = Codec(), Codec()
+        a, b = Codec(build=LEGACY), Codec(build=LEGACY)
         logical = [b'\x01\0\x01', b'\x05\0\x02']
         events = [created('a'), created('b')]
         events.extend([frame_event(3, 'a', a.transform(logical[0], 'server-to-client', False)),
@@ -116,7 +117,7 @@ class RecordingTests(unittest.TestCase):
         self.assertEqual(result['data'], '你好'.encode())
 
     def test_missing_payload_stops_only_affected_codec_direction(self):
-        codec = Codec()
+        codec = Codec(build=LEGACY)
         encoded = codec.transform(b'\x03x\0', 'server-to-client', False)
         events = [created('a'), frame_event(2, 'a', b'', 'client-to-server'),
                   frame_event(3, 'a', b'\x01xx', 'client-to-server'), frame_event(4, 'a', encoded)]
@@ -147,7 +148,7 @@ class RecordingTests(unittest.TestCase):
         self.assertEqual(list(cdp_frames(events))[0]['wallTimeMs'], 1001000)
 
     def test_cli_window_decodes_preceding_frames(self):
-        codec = Codec()
+        codec = Codec(build=LEGACY)
         events = [created('a')]
         for sequence in (2, 3):
             data = codec.transform(b'\x03x\0', 'server-to-client', False)
@@ -194,7 +195,7 @@ class EntityTests(unittest.TestCase):
                           for endpoint in (interval['begin'], interval['end'])
                           if endpoint['handle'] == 0x3daeb424 and endpoint['tick'] == tick)
             data = bytes.fromhex(sample['recordHex'])
-            record = sparse_record(data, 0)
+            record = sparse_record(data, 0, build=LEGACY)
             self.assertNotIn('error', record)
             self.assertEqual(record['fields']['96'], expected)
             self.assertEqual(record['endOffset'], len(data))
@@ -203,7 +204,7 @@ class EntityTests(unittest.TestCase):
         fixture = json.loads((ROOT / 'tests/fixtures/target-dummy-records.json').read_text())
         self.assertEqual(len(fixture['samples']), 8)
         for sample in fixture['samples']:
-            record = full_record(bytes.fromhex(sample['recordAndFollowingHex']), 0)
+            record = full_record(bytes.fromhex(sample['recordAndFollowingHex']), 0, build=LEGACY)
             self.assertEqual(record['mob']['type'], 57)
             self.assertEqual(record['mob']['rarity'], sample['rarity'])
             self.assertEqual(record['radius'], sample['expectedRadius'])
@@ -217,16 +218,16 @@ class EntityTests(unittest.TestCase):
                      + struct.pack('<BfIffH', 0, 25, 32771, 2, 3, 0))
         frame = b'\x01\0\x01\0' + vu(len(transform) + 7) + b'\0\x21\x37' + transform + b'\0' * 9
         self.assertEqual(world_header(frame)['entityOffset'], 8)
-        _, records = scan_records(frame)
+        _, records = scan_records(frame, build=LEGACY)
         self.assertEqual(len(records), 1)
         self.assertEqual((records[0]['radius'], records[0]['x'], records[0]['y']), (25, 3, 2))
 
     def test_sparse_unknown_field_retains_prefix_without_guessing(self):
         record = struct.pack('<IB', 32769, 26) + vu(15 ^ 1) + struct.pack('<f', 25) + vu(1 ^ 1) + b'\x99'
-        result = sparse_record(record, 0)
+        result = sparse_record(record, 0, build=LEGACY)
         self.assertEqual(result['fields'], {'15': 25})
         self.assertIn('unknown sparse field 16', result['error'])
-        result = sparse_record(record + b'\x01', 0, {16: 'B'})
+        result = sparse_record(record + b'\x01', 0, {16: 'B'}, build=LEGACY)
         self.assertEqual(result['fields']['16'], 153)
         self.assertNotIn('error', result)
 

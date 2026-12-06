@@ -6,12 +6,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { runtimeLayout } from './runtime-layout.mjs';
 
 const rootPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const source = 'reference/2026-12-04/client.wasm';
+const source = runtimeLayout.source;
 const wasm = fs.readFileSync(path.join(rootPath, source));
 const sha256 = createHash('sha256').update(wasm).digest('hex');
-assert.equal(sha256, '0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10');
+assert.equal(sha256, runtimeLayout.wasmSha256);
 
 function readLeb(bytes, cursor) {
   let value = 0, shift = 0;
@@ -50,7 +51,10 @@ function addExports(binary, exports) {
   throw new Error('Frozen module has no export section');
 }
 
-const module = await WebAssembly.compile(addExports(wasm, { auditMobDef: 490, auditDrawEntity: 1450 }));
+const module = await WebAssembly.compile(addExports(wasm, {
+  auditMobDef: runtimeLayout.functions.mobDefinition, auditDrawEntity: runtimeLayout.functions.drawEntity,
+}));
+assert.equal(WebAssembly.Module.imports(module).length, runtimeLayout.importFunctionCount);
 let instance;
 const imports = {}, observedImports = new Set();
 for (const entry of WebAssembly.Module.imports(module)) {
@@ -58,44 +62,57 @@ for (const entry of WebAssembly.Module.imports(module)) {
   imports[entry.module] ??= {};
   imports[entry.module][entry.name] = (...args) => {
     observedImports.add(entry.name);
-    const memory = instance && new DataView(instance.exports.Nf.buffer);
-    if (entry.name === 'Ia') {
+    const memory = instance && new DataView(instance.exports[runtimeLayout.exports.memory].buffer);
+    if (entry.name === 'Ja') {
       memory.setUint32(args[0], 0, true); memory.setUint32(args[1], 0, true); return 0;
     }
-    if (entry.name === 'Ha') { memory.setUint32(args[0], 0, true); return 0; }
-    if (entry.name === 'Pa') {
-      new Uint8Array(instance.exports.Nf.buffer).copyWithin(args[0], args[1], args[1] + args[2]); return;
+    if (entry.name === 'Ia') { memory.setUint32(args[0], 0, true); return 0; }
+    if (entry.name === 'Qa') {
+      new Uint8Array(memory.buffer).copyWithin(args[0], args[1], args[1] + args[2]); return;
     }
-    if (entry.name === 'Fa') {
-      new Uint8Array(instance.exports.Nf.buffer).fill(7, args[0], args[0] + args[1]); return 0;
+    if (entry.name === 'Ga') {
+      new Uint8Array(memory.buffer).fill(7, args[0], args[0] + args[1]); return 0;
     }
-    if (entry.name === 'c') return 1700000000000;
-    if (entry.name === 'a') return 0;
+    if (entry.name === 'c' && args[0] === 4590974) return 1796515200000;
+    if (entry.name === 'a') {
+      if ([4606279, 4597504, 4606490, 4606563, 4590880].includes(args[0])) return 0;
+      if (args[0] === 4606424) {
+        const bytes = Buffer.from('en-US\0');
+        const pointer = instance.exports[runtimeLayout.exports.allocate](bytes.length);
+        new Uint8Array(memory.buffer).set(bytes, pointer);
+        return pointer;
+      }
+    }
     throw new Error(`Unstubbed import ${entry.module}.${entry.name}`);
   };
 }
 instance = await WebAssembly.instantiate(module, imports);
-instance.exports.Of(); // Original global constructors; do not invoke main/startup.
-const memory = new DataView(instance.exports.Nf.buffer);
+instance.exports[runtimeLayout.exports.constructors](); // Original global constructors; do not invoke main/startup.
+const memory = new DataView(instance.exports[runtimeLayout.exports.memory].buffer);
 const u32 = address => memory.getUint32(address, true);
 const put = (address, value) => memory.setUint32(address, value, true);
 const f32 = (address, value) => memory.setFloat32(address, value, true);
 const alloc = size => {
-  const pointer = instance.exports.Qf(size);
-  new Uint8Array(instance.exports.Nf.buffer).fill(0, pointer, pointer + size);
+  const pointer = instance.exports[runtimeLayout.exports.allocate](size);
+  new Uint8Array(memory.buffer).fill(0, pointer, pointer + size);
   return pointer;
 };
-const world = alloc(31000), system = world + 28296, context = alloc(200);
-const entity = alloc(128), effects = alloc(96), transform = alloc(400);
+const world = alloc(runtimeLayout.renderer.ownerOffset + 1024);
+const system = world + runtimeLayout.renderer.ownerOffset, context = alloc(200);
+const entity = alloc(runtimeLayout.entity.bytes), style = alloc(96), transform = alloc(400);
 const radiusComponent = alloc(96), mob = alloc(48), control = alloc(16);
 const animationEntries = alloc(16), animation = alloc(24), handle = 45135868;
-put(world + 1388, world);
-put(entity, world); put(entity + 28, handle); put(entity + 64, radiusComponent);
-put(entity + 80, effects); put(entity + 84, transform); put(entity + 96, mob);
-for (const component of [radiusComponent, effects, transform, mob]) put(component, entity);
-memory.setUint8(transform + 352, 1); // Cached world transform: origin, angle zero.
-memory.setUint8(mob + 12, 42);
-put(world + 416, control); put(world + 420, animationEntries); put(world + 428, 0);
+put(world + runtimeLayout.world.componentOwner, world);
+put(entity, world); put(entity + runtimeLayout.entity.handle, handle);
+put(entity + runtimeLayout.entity.radius, radiusComponent);
+put(entity + runtimeLayout.entity.style, style);
+put(entity + runtimeLayout.entity.transform, transform); put(entity + runtimeLayout.entity.mob, mob);
+for (const component of [radiusComponent, style, transform, mob]) put(component, entity);
+memory.setUint8(transform + runtimeLayout.transform.worldValid, 1); // Cached world transform: origin, angle zero.
+memory.setUint8(mob + runtimeLayout.mob.type, 42);
+put(world + runtimeLayout.ecs.animationControl, control);
+put(world + runtimeLayout.ecs.animationEntries, animationEntries);
+put(world + runtimeLayout.ecs.animationMask, 0);
 put(animationEntries, handle); put(animationEntries + 4, animation);
 const product = BigInt((handle & 32767) ^ (handle >>> 15)) * 3432918353n;
 const fingerprint = Number((product ^ (product >> 32n)) & 127n);
@@ -129,15 +146,17 @@ const rarityResults = [];
 for (let rarity = 0; rarity <= 8; ++rarity) {
   const variants = [];
   for (const radius of [7, 14, 28, 70, 140]) {
-    new Uint8Array(instance.exports.Nf.buffer).fill(0, context, context + 200);
+    new Uint8Array(memory.buffer).fill(0, context, context + 200);
     f32(context, 1); f32(context + 12, 1); f32(context + 24, 1); f32(context + 36, 1);
     memory.setFloat64(context + 96, 1, true);
-    f32(radiusComponent + 16, radius); f32(radiusComponent + 20, radius);
+    f32(radiusComponent + runtimeLayout.radius.value, radius); f32(radiusComponent + 20, radius);
     memory.setUint8(radiusComponent + 48, 0); // Recompute bounds for each changed radius.
-    memory.setUint8(mob + 13, rarity); put(mob + 32, 0); // Fresh original factory instance.
-    put(5044328, 0);
+    memory.setUint8(mob + runtimeLayout.mob.rarity, rarity);
+    put(mob + runtimeLayout.mob.renderer, 0); // Fresh original factory instance.
+    put(runtimeLayout.globals.canvasCommandBytes, 0);
     instance.exports.auditDrawEntity(system, context, entity, 0);
-    const bytes = Buffer.from(instance.exports.Nf.buffer, u32(5044336), u32(5044328));
+    const bytes = Buffer.from(memory.buffer, u32(runtimeLayout.globals.canvasCommands),
+      u32(runtimeLayout.globals.canvasCommandBytes));
     variants.push({ radius, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
       primitives: primitives(bytes) });
   }
@@ -153,10 +172,10 @@ for (let rarity = 0; rarity <= 8; ++rarity) {
 }
 const definition = instance.exports.auditMobDef(42);
 const output = { schema: 'world.sewers-fly-native-render/1', source, sha256,
-  probe: 'Original f1450 outer renderer, original mob factory, original f6385 drawing; memory-only extra exports',
-  javascriptConsumer: 'reference/2026-12-04/client.js:5 (setTransform), :9 (arc/ellipse), :10 (lineWidth)',
-  definition, factoryTableSlot: u32(definition + 144), rendererFunction: 6385,
-  rarityScaleTable: Array.from({ length: 10 }, (_, i) => memory.getFloat32(4456564 + i * 4, true)),
+  probe: `Original f${runtimeLayout.functions.drawEntity} outer renderer, original mob factory, original f${runtimeLayout.functions.drawFly} drawing; memory-only extra exports`,
+  javascriptConsumer: source.replace(/wasm$/, 'js') + ' (native canvas command consumer)',
+  definition, factoryTableSlot: u32(definition + 144), rendererFunction: runtimeLayout.functions.drawFly,
+  rarityScaleTable: Array.from({ length: 10 }, (_, i) => memory.getFloat32(runtimeLayout.globals.mobRarityScale + i * 4, true)),
   observedImports: [...observedImports].sort(), rarityResults };
 const encoded = JSON.stringify(output, null, 2) + '\n';
 if (process.argv[2]) fs.writeFileSync(process.argv[2], encoded);

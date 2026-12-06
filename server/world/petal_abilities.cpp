@@ -25,20 +25,11 @@ core::Vec2 advance_orbit_spring(core::Vec2 position, core::Vec2 target, core::Ve
   constexpr double acceleration = 0.007;
   constexpr double damping_base = 0.992;
   constexpr double drag_scale = 124.99999999999989;
-  // LOCAL: retain rapid recovery from teleports, outside the recorded flight
-  // envelope. The former 160-unit trigger also altered ordinary attraction
-  // and return paths, which the recording reproduces without a position snap.
-  const auto offset = target - position;
-  const double gap = offset.length();
-  if (gap > 400) {
-    position += offset * ((gap - 160) * -std::expm1(-20 * dt) / gap);
-  }
-  // LOCAL numerical guard for the reconstruction's longer ticks. Recorded
-  // 35-44 ms steps remain single updates; longer intervals use bounded steps
-  // so the stronger nonlinear spring cannot develop an artificial oscillation.
-  const int steps = std::max(1, static_cast<int>(std::ceil(dt / .045)));
-  const double milliseconds = dt * 1000 / steps;
-  for (int step = 0; step < steps; ++step) {
+  // One native simulation interval is one nonlinear spring update. Desert
+  // includes >45 ms intervals and stretched returns; subdividing or snapping
+  // changes their observed acceleration and retained momentum.
+  const double milliseconds = dt * 1000;
+  {
     const auto delta = target - position;
     const double distance_squared = delta.squared_length();
     const double distance = std::sqrt(distance_squared);
@@ -164,7 +155,7 @@ void WorldInstance::update_petals(double dt) {
         // Cog changes the shared orbit into one-radian steps. Keep the
         // fractional progress on one equipped Cog so every slot steps together.
         const double before = std::floor(slot.ability_timer);
-        slot.ability_timer += dt * speed;
+        slot.ability_timer += dt * speed * player->orbit_speed_control;
         cog_advances[slot.owner_life] = std::floor(slot.ability_timer) - before;
       }
     }
@@ -235,7 +226,7 @@ void WorldInstance::update_petals(double dt) {
       const double advance = cog_advances.count(slot.owner_life) > 0
           ? cog_advances[slot.owner_life]
           : dt * (combat_rules_.orbit_speed + talents.rotation - 2.5 +
-                  life_stats.orbit_speed_multiplier - 1);
+                  life_stats.orbit_speed_multiplier - 1) * player->orbit_speed_control;
       slot.phase = std::fmod(slot.phase + advance * orbit_direction, tau);
     }
     slot.active_seconds += dt;
@@ -313,8 +304,12 @@ void WorldInstance::update_petals(double dt) {
     };
     value->previous_position = body->position;
     value->orbit_radius = player->defend   ? combat_rules_.defend_radius
-                          : player->attack ? combat_rules_.attack_radius + talents.reach
+                          : player->attack ? combat_rules_.attack_radius + talents.reach +
+                                                 life_stats.attack_range_bonus
                                            : combat_rules_.neutral_radius;
+    if (player->attack && !player->defend) {
+      value->orbit_radius += behavior_value.param("attackRangeBonus", 0.0);
+    }
     // Defensive petals and unlaunched projectiles keep their neutral target
     // when attacking; they still retract normally in the defensive stance.
     if ((slot.kind == Petal::magnet || slot.kind == Petal::rose ||
@@ -444,14 +439,16 @@ void WorldInstance::update_petals(double dt) {
         behavior_value.ability != PetalAbility::knockback &&
         behavior_value.ability != PetalAbility::debuff_aura;
     if (attracted) {
-      // Sewers no-Lentil acquisitions bracket defend at (26.55,27.47] and
-      // neutral at (34.35,34.74]. Attack uses the neutral base as a LOCAL
-      // fallback; no isolated attack boundary was recovered from this capture.
-      const double base_range = player->defend ? 27.0 : 34.5;
+      // LOCAL-FIT: 27*sqrt(radius/40) approximates Desert's acquisition
+      // cutoffs at radii40/65/280/295/370/385 and the no-Lentil Sewers
+      // controls. Marginal counterexamples and force ambiguity are retained
+      // in docs/recording/desert-physics.md; this is not recovered server code.
+      const double base_range = 27.0 * std::sqrt(std::max(0.0, value->orbit_radius) / 40.0);
       const double range = behavior_value.param("baseAttractionRange", base_range) +
                            life_stats.petal_attraction;
       double best = std::numeric_limits<double>::max();
       core::Vec2 best_point{};
+      core::EntityId best_target;
       bool found = false;
       attraction_index.query(core::aabb_around(orbit_target, range), nearby_mobs);
       for (const auto entity_slot : nearby_mobs) {
@@ -461,7 +458,7 @@ void WorldInstance::update_petals(double dt) {
         }
         const auto* other_profile = profile(other->id);
         if (!other_profile || other_profile->health <= 0 ||
-            !is_hostile_mob_body(*other_profile)) {
+            !is_hostile_mob_body(*other_profile) || mob_underground(other->id)) {
           continue;
         }
         const auto orbit_offset = orbit_target - other->position;
@@ -476,31 +473,38 @@ void WorldInstance::update_petals(double dt) {
         // The measured acceleration points from the current petal to the mob
         // centre, not toward a projected contact point. Preserve its inertia.
         best_point = other->position;
-        value->attraction_target = other->id;
+        best_target = other->id;
         found = true;
       }
-      // A recorded Talisman keeps following its Fly at owner-edge191.70,
-      // then releases by203.80 even though the orbit point is already far
-      // outside acquisition. 200 is a fit inside that bracket. Adding Lentil
-      // to the release limit remains LOCAL; only its acquisition bonus is
-      // independently measured. Multi-target selection above also stays local.
+      if (found) {
+        // Merely staying eligible does not renew the same hold every tick.
+        // A new target, or a new acquisition after expiry, starts another hold.
+        if (value->attraction_target != best_target || value->attraction_until <= elapsed_) {
+          value->attraction_until = elapsed_ + 0.2;
+        }
+        value->attraction_target = best_target;
+      }
+      // Desert's live Scorpions are released about 200 ms after acquisition,
+      // including after retracting at owner-edge >550. Sewers independently
+      // shows the same timed release at both owner-edge79 and204. A fixed
+      // owner-distance limit cannot explain those trajectories.
       const auto* tracked = store_.find(value->attraction_target);
       const auto* tracked_profile = profile(value->attraction_target);
       if (!found && tracked && tracked->alive && tracked_profile &&
           tracked_profile->health > 0 && is_hostile_mob_body(*tracked_profile) &&
-          !mob_underground(tracked->id) &&
-          (tracked->position - owner_profile->previous_position).length() -
-                  tracked_profile->radius < 200 + life_stats.petal_attraction) {
+          !mob_underground(tracked->id) && value->attraction_until > elapsed_) {
         best_point = tracked->position;
         found = true;
       } else if (!found) {
         value->attraction_target = {};
+        value->attraction_until = 0;
       }
       if (found) {
         orbit_target = best_point;
       }
     } else {
       value->attraction_target = {};
+      value->attraction_until = 0;
     }
     auto spend_mana = [&]() -> bool {
       const double cost = mana_cost(slot);
@@ -759,7 +763,16 @@ void WorldInstance::update_petals(double dt) {
           break;
         }
         if (behavior_value.summon_kind != Mob::none) {
-          const int count = std::max(1, static_cast<int>(behavior_value.param("count", 1)));
+          const bool continuous = slot.kind == Petal::stick;
+          // Desert: one allied Sandstorm every 5 s, each alive for 20 s. The
+          // exported count of four is the steady-state population of one Stick,
+          // not a four-mob volley followed by a reload.
+          const int count = continuous ? 1 :
+              std::max(1, static_cast<int>(behavior_value.param("count", 1)));
+          if (continuous) {
+            body->position =
+                advance_orbit_spring(body->position, orbit_target, value->orbit_velocity, dt);
+          }
           for (int index = 0; index < count; ++index) {
             const double angle = tau * static_cast<double>(index) / static_cast<double>(count);
             const auto spawn_position =
@@ -773,10 +786,20 @@ void WorldInstance::update_petals(double dt) {
             auto& summoned_profile = profiles_.at(summoned);
             summoned_profile.owner = player->account;
             summoned_profile.owner_life = slot.owner_life;
+            summoned_profile.max_health = attribute("mob_health", summoned_profile.max_health);
+            summoned_profile.damage = attribute("mob_damage", summoned_profile.damage);
             summoned_profile.max_health *= talents.summoner;
+            summoned_profile.damage *= talents.summoner;
             summoned_profile.health = summoned_profile.max_health;
+            if (const double duration = attribute("duration", 0); duration > 0) {
+              summoned_profile.lifetime = elapsed_ + duration;
+            }
             record("petal-summon", summoned, slot.owner_life, spawn_position, 1,
                    std::string(mob_sid(behavior_value.summon_kind)));
+          }
+          if (continuous) {
+            slot.active_seconds = std::max(0.0, slot.active_seconds - slot.activation_seconds);
+            break;
           }
         }
         consume("petal-summon");

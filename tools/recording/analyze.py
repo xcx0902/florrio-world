@@ -11,11 +11,13 @@ import re
 import sys
 
 if __package__:
+    from .commands import command_records
     from .entities import RARITIES, scan_records, world_header
     from .protocol import Codec, DecodeError, Reader, reliable_body, unpack_server
     from .versions import (BUILDS, CLIENT_RELIABLE, GUEST_HELLO, LEGACY_BUILD,
                            SERVER_RELIABLE, WORLD_SNAPSHOT, get_version)
 else:
+    from commands import command_records
     from entities import RARITIES, scan_records, world_header
     from protocol import Codec, DecodeError, Reader, reliable_body, unpack_server
     from versions import (BUILDS, CLIENT_RELIABLE, GUEST_HELLO, LEGACY_BUILD,
@@ -186,7 +188,7 @@ def decoded_frames(events, source='cdp', build=None):
         if spec:
             frame['buildHash'] = spec.build_hash
         try:
-            # Guest hello is reserved in both codecs, so its two NUL-terminated
+            # Guest hello is reserved in every frozen codec, so its two NUL-terminated
             # build strings can be verified before consuming any PRNG state.
             if (direction == 'client-to-server' and frame.get('data')
                     and frame['data'][0] == GUEST_HELLO):
@@ -211,7 +213,7 @@ def decoded_frames(events, source='cdp', build=None):
             if spec is None:
                 if (connection, direction) in broken:
                     raise DecodeError('codec state unavailable after an earlier missing/invalid frame')
-                # The unchanged reserved opcodes consume no state in either
+                # The unchanged reserved opcodes consume no state in any
                 # supported build; an earlier encoded frame does consume state.
                 slot = 0 if direction == 'client-to-server' else 1
                 reserved = set.intersection(*(set(item.reserved_opcodes[slot])
@@ -245,10 +247,14 @@ def decoded_frames(events, source='cdp', build=None):
                     direction == 'server-to-client' and data[0] == SERVER_RELIABLE):
                 epoch, body = reliable_body(data, spec.reliable_key)
                 reader = Reader(body)
-                # Commands have no generic length. Expose only the first header
-                # and complete opaque body; never scan for guessed next commands.
-                frame['reliable'] = {'epoch': epoch, 'sequence': reader.varuint(),
-                                     'command': reader.varuint(), 'bodyHex': body.hex()}
+                # Retain the first-header compatibility fields and every complete
+                # verified boundary. Unknown payloads stop the command walk.
+                sequence, command = reader.varuint(), reader.varuint()
+                frame['reliable'] = {'epoch': epoch, 'sequence': sequence,
+                                     'command': command,
+                                     'commandName': spec.command_names(direction).get(command),
+                                     'bodyHex': body.hex(),
+                                     **command_records(body, spec, direction)}
         except DecodeError as error:
             frame['error'] = str(error)
         yield frame
@@ -262,7 +268,7 @@ def public_frame(frame, include_hex=False):
         if 'logical' in frame:
             result['logicalHex'] = frame['logical'].hex()
     elif 'reliable' in result:
-        result['reliable'] = {key: value for key, value in result['reliable'].items() if key != 'bodyHex'}
+        result['reliable'] = {key: value for key, value in result['reliable'].items() if not key.endswith('Hex')}
     return result
 
 
@@ -323,8 +329,13 @@ def entity_rows(frames, handles=(), field_types=None):
                    | {'diagnostic': frame.get('warning', frame.get('error'))})
         if 'world' not in frame:
             continue
-        header, records = scan_records(frame['logical'], handles, field_types,
-                                       frame.get('buildHash', LEGACY_BUILD))
+        try:
+            spec = get_version(frame.get('buildHash'))
+        except ValueError as error:
+            yield ({key: frame[key] for key in RECORD_PROVENANCE if key in frame}
+                   | {'diagnostic': str(error)})
+            continue
+        header, records = scan_records(frame['logical'], handles, field_types, spec)
         for record in records:
             yield ({key: frame[key] for key in RECORD_PROVENANCE if key in frame}
                    | {'epoch': header['epoch'], 'tick': header['tick']} | record)

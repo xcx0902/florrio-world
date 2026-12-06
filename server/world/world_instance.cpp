@@ -1669,7 +1669,9 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
                          value->name,
                          body->position,
                          attached
-                             ? core::normalized_or(value->projectile_offset, {1, 0}, 1e-9)
+                             ? value->native_projectile_type == 3
+                                   ? core::Vec2{1, 0}
+                                   : core::normalized_or(value->projectile_offset, {1, 0}, 1e-9)
                              : body->facing,
                          value->display_radius,
                          value->health,

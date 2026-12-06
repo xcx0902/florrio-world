@@ -8,8 +8,8 @@ import unittest
 
 from tools.recording.entities import full_record
 from tools.recording.protocol import Reader
-from tools.recording.sewers_wire_audit import sparse_with_extra
-from tools.recording.versions import CURRENT, CURRENT_BUILD
+from tools.recording.audit.sewers_wire import sparse_with_extra
+from tools.recording.versions import DEC04, BUILD_2026_12_04
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -32,16 +32,16 @@ class SewersBatteryMotionTests(unittest.TestCase):
                 self.assertEqual(next(row['position'] for row in example['trace']
                                       if row['tick'] == example['tick']), arc['target'])
                 for row in example['trace']:
-                    clock = sparse_with_extra(bytes.fromhex(row['clock']['recordHex']), 0)
+                    clock = sparse_with_extra(bytes.fromhex(row['clock']['recordHex']), 0, build=DEC04)
                     self.assertEqual(clock['handle'], 32776)
                     self.assertEqual(clock['fields']['85'], row['serverTimeMs'])
                     raw = bytes.fromhex(row['recordHex'])
-                    if (raw[4] ^ CURRENT.header_xor) & CURRENT.full_flag:
-                        decoded = full_record(raw + bytes.fromhex(row['followingHex']), 0, CURRENT_BUILD)
+                    if (raw[4] ^ DEC04.header_xor) & DEC04.full_flag:
+                        decoded = full_record(raw + bytes.fromhex(row['followingHex']), 0, BUILD_2026_12_04)
                         self.assertEqual(decoded['mob'], example['mob'])
                         position = [decoded['x'], decoded['y']]
                     else:
-                        decoded = sparse_with_extra(raw, 0)
+                        decoded = sparse_with_extra(raw, 0, build=DEC04)
                         self.assertIn('29', decoded['fields'])
                         self.assertIn('31', decoded['fields'])
                         position = [decoded['fields']['29'], decoded['fields']['31']]

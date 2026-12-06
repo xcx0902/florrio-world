@@ -134,10 +134,10 @@ tick1148431中心距127.59，径向约−2.57、切向约−49.56。
 Hornet近距测试改为无主动退移，既有发射预测、前摇与后坐测试继续覆盖。
 
 ```sh
-python3 tools/recording/superhornet_bee_audit.py --output docs/protocol/evidence/garden-superhornet-bee-audit.json
-python3 tools/recording/superhornet_ladybug_centipede_audit.py --output docs/protocol/evidence/garden-superhornet-ladybug-centipede-audit.json
-python3 tools/recording/superhornet_hornet_audit.py --output docs/protocol/evidence/garden-superhornet-hornet-audit.json
-python3 tools/recording/ant_hole_layer_audit.py --output docs/protocol/evidence/garden-superhornet-ant-hole-layer-audit.json
+python3 tools/recording/audit/superhornet_bee.py --output docs/protocol/evidence/garden-superhornet-bee-audit.json
+python3 tools/recording/audit/superhornet_ladybug_centipede.py --output docs/protocol/evidence/garden-superhornet-ladybug-centipede-audit.json
+python3 tools/recording/audit/superhornet_hornet.py --output docs/protocol/evidence/garden-superhornet-hornet-audit.json
+python3 tools/recording/audit/ant_hole_layer.py --output docs/protocol/evidence/garden-superhornet-ant-hole-layer-audit.json
 python3 tools/behaviors/merge.py --check
 python3 -m unittest discover -s tests/recording -p '*_test.py'
 cmake --build build/world/native --parallel 4

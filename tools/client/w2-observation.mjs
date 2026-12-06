@@ -309,9 +309,11 @@ export async function installNativeCanvasProbe(page) {
 }
 
 export async function readNativeCanvasProbe(page) {
-  return page.evaluate(() => ({ now: performance.now(),
-    strokes: window.__nativeCanvasProbe.strokes, dots: window.__nativeCanvasProbe.dots,
-    discs: window.__nativeCanvasProbe.discs, draws: window.__nativeCanvasProbe.draws,
-    images: window.__nativeCanvasProbe.images,
-    stats: window.__nativeCanvasProbe.stats }));
+  return page.evaluate(() => {
+    // Failure captures may run before the case reaches probe installation.
+    // Preserve that case's original error instead of masking it with a read.
+    const probe = window.__nativeCanvasProbe;
+    return probe ? { now: performance.now(), strokes: probe.strokes, dots: probe.dots,
+      discs: probe.discs, draws: probe.draws, images: probe.images, stats: probe.stats } : null;
+  });
 }

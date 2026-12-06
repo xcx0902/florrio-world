@@ -13,7 +13,7 @@ from tools.recording.analyze import decoded_frames, entity_rows, public_frame, s
 from tools.recording.entities import full_record, scan_records, sparse_record
 from tools.recording.protocol import Codec, DecodeError
 from tools.recording.versions import (
-    CURRENT, CURRENT_BUILD, CURRENT_ENTITY_FIELDS, LEGACY, LEGACY_BUILD, get_version,
+    DEC04, BUILD_2026_12_04, DEC04_ENTITY_FIELDS, LEGACY, LEGACY_BUILD, get_version,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,7 +46,7 @@ def hello(build, resource_build=None):
 
 
 def field(name):
-    return CURRENT_ENTITY_FIELDS[name][0]
+    return DEC04_ENTITY_FIELDS[name][0]
 
 
 def tags(values):
@@ -59,9 +59,9 @@ def tags(values):
 
 
 def sparse(fields, flags=None, components=b'\x01'):
-    flags = CURRENT.skip_components_flag if flags is None else flags
-    result = bytearray(struct.pack('<IB', 32769, CURRENT.header_xor ^ flags))
-    if not flags & CURRENT.skip_components_flag:
+    flags = DEC04.skip_components_flag if flags is None else flags
+    result = bytearray(struct.pack('<IB', 32769, DEC04.header_xor ^ flags))
+    if not flags & DEC04.skip_components_flag:
         result.extend(components)
     previous = 0
     for identity, payload in sorted(fields):
@@ -72,12 +72,12 @@ def sparse(fields, flags=None, components=b'\x01'):
 
 
 def full(arriving=False, bitmask=False, components=None):
-    flags = CURRENT.full_flag | (CURRENT.arriving_flag if arriving else 0)
-    flags |= CURRENT.component_bitmask_flag if bitmask else 0
+    flags = DEC04.full_flag | (DEC04.arriving_flag if arriving else 0)
+    flags |= DEC04.component_bitmask_flag if bitmask else 0
     if components is None:
-        components = (struct.pack('<I', CURRENT.full_geometry_mask) if bitmask
-                      else tags(CURRENT.full_components))
-    return (struct.pack('<IB', 32769, CURRENT.header_xor ^ flags) + components
+        components = (struct.pack('<I', DEC04.full_geometry_mask) if bitmask
+                      else tags(DEC04.full_components))
+    return (struct.pack('<IB', 32769, DEC04.header_xor ^ flags) + components
             + struct.pack('<BffIfH', 3, 25.0, 123.5, 0x12348002, -17.25, 54321))
 
 
@@ -89,7 +89,7 @@ class VersionSelectionTests(unittest.TestCase):
     def test_auto_selects_both_builds_and_their_frozen_reliable_keys(self):
         events = [created('legacy'), created('current')]
         expected = {}
-        for index, (connection, spec) in enumerate((('legacy', LEGACY), ('current', CURRENT))):
+        for index, (connection, spec) in enumerate((('legacy', LEGACY), ('current', DEC04))):
             body = vu(17) + vu(12345) + b'opaque-command-body'
             logical = b'\x05' + vu(3) + bytes(value ^ spec.reliable_key[i & 255]
                                              for i, value in enumerate(body))
@@ -114,29 +114,29 @@ class VersionSelectionTests(unittest.TestCase):
             self.assertNotIn('secret-account-token', json.dumps(public_frame(frame)))
         report = summarize(frames)
         self.assertIsNone(report['buildHash'])
-        self.assertEqual(set(report['buildHashes']), {LEGACY_BUILD, CURRENT_BUILD})
+        self.assertEqual(set(report['buildHashes']), {LEGACY_BUILD, BUILD_2026_12_04})
         self.assertEqual(report['connections']['legacy']['buildHashes'], [LEGACY_BUILD])
-        self.assertEqual(report['connections']['current']['buildHashes'], [CURRENT_BUILD])
+        self.assertEqual(report['connections']['current']['buildHashes'], [BUILD_2026_12_04])
 
     def test_auto_requires_hello_or_explicit_build(self):
         logical = b'\x03token\0'
-        wire = Codec(build=CURRENT).transform(logical, 'server-to-client', False)
+        wire = Codec(build=DEC04).transform(logical, 'server-to-client', False)
         events = [created('a'), event(2, 'a', wire)]
         automatic = list(decoded_frames(events))[0]
         self.assertFalse(automatic['decoded'])
         self.assertIn('specify --build', automatic['error'])
         self.assertNotIn('logical', automatic)
-        explicit = list(decoded_frames(events, build=CURRENT_BUILD))[0]
+        explicit = list(decoded_frames(events, build=BUILD_2026_12_04))[0]
         self.assertEqual(explicit['logical'], logical)
-        self.assertEqual(explicit['buildHash'], CURRENT_BUILD)
+        self.assertEqual(explicit['buildHash'], BUILD_2026_12_04)
         with self.assertRaisesRegex(DecodeError, 'unsupported recording build'):
             list(decoded_frames(events, build='unknown'))
         with self.assertRaisesRegex(ValueError, 'unsupported recording build'):
             get_version('unknown')
 
     def test_mismatched_unknown_or_truncated_hello_stops_both_directions(self):
-        cases = ((hello(CURRENT_BUILD, LEGACY_BUILD), None),
-                 (hello(CURRENT_BUILD), LEGACY),
+        cases = ((hello(BUILD_2026_12_04, LEGACY_BUILD), None),
+                 (hello(BUILD_2026_12_04), LEGACY),
                  (hello('unsupported-build'), None),
                  (b'\x30missing-resource\0credential\0', None))
         for data, selected in cases:
@@ -151,29 +151,29 @@ class VersionSelectionTests(unittest.TestCase):
                 self.assertTrue(all('codec state unavailable' in item['error'] for item in frames[1:]))
 
     def test_late_hello_does_not_restore_lost_direction_state(self):
-        encoder = Codec(build=CURRENT)
+        encoder = Codec(build=DEC04)
         first = encoder.transform(b'\x03first\0', 'server-to-client', False)
         second = encoder.transform(b'\x03second\0', 'server-to-client', False)
         frames = list(decoded_frames([
             created('a'), event(2, 'a', first),
-            event(3, 'a', hello(CURRENT_BUILD), 'client-to-server'), event(4, 'a', second),
+            event(3, 'a', hello(BUILD_2026_12_04), 'client-to-server'), event(4, 'a', second),
         ]))
         self.assertIn('specify --build', frames[0]['error'])
         self.assertTrue(frames[1]['decoded'])
         self.assertIn('codec state unavailable', frames[2]['error'])
 
     def test_reserved_prehello_frame_does_not_consume_codec_state(self):
-        wire = Codec(build=CURRENT).transform(b'\x03token\0', 'server-to-client', False)
+        wire = Codec(build=DEC04).transform(b'\x03token\0', 'server-to-client', False)
         frames = list(decoded_frames([
             created('a'), event(2, 'a', b'\x00'),
-            event(3, 'a', hello(CURRENT_BUILD), 'client-to-server'), event(4, 'a', wire),
+            event(3, 'a', hello(BUILD_2026_12_04), 'client-to-server'), event(4, 'a', wire),
         ]))
         self.assertIn('specify --build', frames[0]['error'])
         self.assertEqual(frames[2]['logical'], b'\x03token\0')
 
     def test_cli_automatic_version_selection_precedes_output_filtering(self):
-        encoder = Codec(build=CURRENT)
-        events = [created('a'), event(2, 'a', hello(CURRENT_BUILD), 'client-to-server')]
+        encoder = Codec(build=DEC04)
+        events = [created('a'), event(2, 'a', hello(BUILD_2026_12_04), 'client-to-server')]
         for sequence in (3, 4):
             events.append(event(sequence, 'a', encoder.transform(b'\x03token\0', 'server-to-client', False)))
         with tempfile.TemporaryDirectory() as directory:
@@ -185,17 +185,17 @@ class VersionSelectionTests(unittest.TestCase):
             ], check=True, capture_output=True, text=True)
             rows = [json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual(len(rows), 1)
-            self.assertEqual(rows[0]['buildHash'], CURRENT_BUILD)
+            self.assertEqual(rows[0]['buildHash'], BUILD_2026_12_04)
             self.assertEqual(rows[0]['logicalHex'], '03746f6b656e00')
 
 
-class CurrentEntityTests(unittest.TestCase):
+class December04EntityTests(unittest.TestCase):
     def test_full_geometry_component_lists_bitmasks_and_arrival_flag(self):
         for arriving in (False, True):
             for bitmask in (False, True):
                 with self.subTest(arriving=arriving, bitmask=bitmask):
                     data = full(arriving, bitmask)
-                    record = full_record(data, 0, build=CURRENT)
+                    record = full_record(data, 0, build=DEC04)
                     self.assertEqual(record['componentMask'], 0x42)
                     self.assertEqual((record['radiusByte'], record['radius'], record['x'],
                                       record['parent'], record['y'], record['angle']),
@@ -207,11 +207,11 @@ class CurrentEntityTests(unittest.TestCase):
     def test_recorded_full_petals_mobs_and_extended_sparse_header(self):
         fixture = json.loads((ROOT / 'tests/recording/fixtures/'
                               'petal-attraction-records.json').read_text())
-        self.assertEqual(fixture['clientBuild'], CURRENT_BUILD)
+        self.assertEqual(fixture['clientBuild'], BUILD_2026_12_04)
         for sample in fixture['samples']:
             with self.subTest(sample=sample['name']):
                 data = bytes.fromhex(sample['recordAndFollowingHex'])
-                record = full_record(data, 0, build=CURRENT)
+                record = full_record(data, 0, build=DEC04)
                 for key, expected in sample['expected'].items():
                     self.assertEqual(record[key], expected, key)
                 self.assertEqual(record['endOffset'], sample['recordBytes'])
@@ -222,29 +222,29 @@ class CurrentEntityTests(unittest.TestCase):
                 # The fixture is only one entity record and its next header.
                 # Neither a missing next header nor a random byte is a boundary.
                 with self.assertRaises(DecodeError):
-                    full_record(data[:sample['recordBytes']], 0, build=CURRENT)
+                    full_record(data[:sample['recordBytes']], 0, build=DEC04)
                 invalid = bytearray(data)
-                invalid[sample['recordBytes'] + 4] = CURRENT.header_xor ^ 4
+                invalid[sample['recordBytes'] + 4] = DEC04.header_xor ^ 4
                 with self.assertRaises(DecodeError):
-                    full_record(invalid, 0, build=CURRENT)
+                    full_record(invalid, 0, build=DEC04)
                 terminal = data[:sample['recordBytes']] + b'\0' * 4
-                self.assertEqual(full_record(terminal, 0, build=CURRENT)['following']['handle'], 0)
+                self.assertEqual(full_record(terminal, 0, build=DEC04)['following']['handle'], 0)
                 if record['componentMask'] & 0x1000:
                     # The same extended-header bit has a component-specific
                     # payload on effects; do not parse it as this basic layout.
                     extended = bytearray(data)
                     extended[4] ^= 128
                     with self.assertRaisesRegex(DecodeError, 'extended full effect-component'):
-                        full_record(extended, 0, build=CURRENT)
+                        full_record(extended, 0, build=DEC04)
         for sample in fixture['sparseSamples']:
             with self.subTest(sample=sample['name']):
                 data = bytes.fromhex(sample['recordHex'])
-                record = sparse_record(data, 0, build=CURRENT)
+                record = sparse_record(data, 0, build=DEC04)
                 self.assertNotIn('error', record)
                 for key, expected in sample['expected'].items():
                     self.assertEqual(record[key], expected, key)
                 self.assertEqual(record['endOffset'], len(data))
-                _, scanned = scan_records(snapshot(data), handles=(record['handle'],), build=CURRENT)
+                _, scanned = scan_records(snapshot(data), handles=(record['handle'],), build=DEC04)
                 self.assertEqual(len(scanned), 1)
                 self.assertEqual(scanned[0]['fields'], record['fields'])
 
@@ -256,32 +256,32 @@ class CurrentEntityTests(unittest.TestCase):
         # A valid-looking duplicate in the footer must never be scanned, nor
         # may footer bytes complete a truncated record in the entity block.
         data = snapshot(record)
-        header, scanned = scan_records(data + record + b'\0' * 4, build=CURRENT)
+        header, scanned = scan_records(data + record + b'\0' * 4, build=DEC04)
         self.assertEqual(len(scanned), 1)
         self.assertEqual(header['entityEndOffset'], len(data) - 5)
         self.assertEqual(scanned[0]['petal'], sample['expected']['petal'])
         _, truncated = scan_records(snapshot(record[:-10]) + record[34:] + b'\0' * 4,
-                                    build=CURRENT)
+                                    build=DEC04)
         self.assertFalse(any(row['handle'] == sample['expected']['handle'] for row in truncated))
 
     def test_unknown_full_schemas_are_rejected(self):
         for data in (full(bitmask=True, components=struct.pack('<I', 0x43)),
                      full(bitmask=True, components=struct.pack('<I', 0x1000556a)),
                      full(components=tags((2, 4))),
-                     struct.pack('<IB', 32769, CURRENT.header_xor ^ (
-                         CURRENT.full_flag | CURRENT.skip_components_flag)) + b'\0' * 30):
+                     struct.pack('<IB', 32769, DEC04.header_xor ^ (
+                         DEC04.full_flag | DEC04.skip_components_flag)) + b'\0' * 30):
             with self.assertRaises(DecodeError):
-                full_record(data, 0, build=CURRENT)
+                full_record(data, 0, build=DEC04)
 
     def test_recorded_native_projectiles_and_segment_links(self):
         for name in ('jungle-native-projectile-records.json',
                      'ocean2-native-projectile-segment-records.json'):
             fixture = json.loads((ROOT / 'tests/recording/fixtures' / name).read_text())
-            self.assertEqual(fixture['clientBuild'], CURRENT_BUILD)
+            self.assertEqual(fixture['clientBuild'], BUILD_2026_12_04)
             for sample in fixture['samples']:
                 with self.subTest(sample=sample['name']):
                     data = bytes.fromhex(sample['recordAndFollowingHex'])
-                    record = full_record(data, 0, build=CURRENT)
+                    record = full_record(data, 0, build=DEC04)
                     for key, expected in sample['expected'].items():
                         self.assertEqual(record[key], expected, key)
                     self.assertEqual(record['endOffset'], sample['recordBytes'])
@@ -292,19 +292,19 @@ class CurrentEntityTests(unittest.TestCase):
                     # Without the native projectile discriminator or final segment
                     # handle, the following real entity is no longer a boundary.
                     with self.assertRaises(DecodeError):
-                        full_record(data[:sample['recordBytes']], 0, build=CURRENT)
+                        full_record(data[:sample['recordBytes']], 0, build=DEC04)
                     terminal = data[:sample['recordBytes']] + b'\0' * 4
-                    self.assertEqual(full_record(terminal, 0, build=CURRENT)
+                    self.assertEqual(full_record(terminal, 0, build=DEC04)
                                      ['following']['handle'], 0)
 
     def test_recorded_wasp_projectile_detaches_without_changing_identity(self):
         fixture = json.loads((ROOT / 'tests/recording/fixtures/'
                               'jungle-native-projectile-records.json').read_text())
         attached = full_record(bytes.fromhex(fixture['samples'][1]['recordAndFollowingHex']),
-                               0, build=CURRENT)
+                               0, build=DEC04)
         sample = fixture['sparseSamples'][0]
         data = bytes.fromhex(sample['recordHex'])
-        detached = sparse_record(data, 0, build=CURRENT)
+        detached = sparse_record(data, 0, build=DEC04)
         self.assertEqual(attached['petalOwner'], attached['attachedSource'])
         self.assertEqual(detached['handle'], attached['handle'])
         for key, expected in sample['expected'].items():
@@ -314,10 +314,10 @@ class CurrentEntityTests(unittest.TestCase):
 
     def test_arrival_reads_component_list_and_skip_bit_omits_it(self):
         fields = [(field('radius'), struct.pack('<f', 25)), (field('flower_flags'), vu(0x1234))]
-        for flags, components in ((CURRENT.arriving_flag, tags(CURRENT.full_components)),
-                                  (CURRENT.skip_components_flag, b'')):
+        for flags, components in ((DEC04.arriving_flag, tags(DEC04.full_components)),
+                                  (DEC04.skip_components_flag, b'')):
             data = sparse(fields, flags, components)
-            record = sparse_record(data, 0, build=CURRENT)
+            record = sparse_record(data, 0, build=DEC04)
             self.assertNotIn('error', record)
             self.assertEqual(record['fields'], {'8': 25.0, '15': 0x1234})
             self.assertEqual(record['endOffset'], len(data))
@@ -331,9 +331,9 @@ class CurrentEntityTests(unittest.TestCase):
                     'equipment': vu(1 ^ 1) + vu(7) + b'\x02' + vu(19 ^ 1) + vu(0) + b'\x01',
                     'death_source': vu(0) + b'Flower\0',
                     'loot_descriptor': vu(0) + vu(7) + b'\x02'}
-        self.assertEqual(len(CURRENT_ENTITY_FIELDS), 44)
-        data = sparse([(identity, payloads[kind]) for identity, kind in CURRENT_ENTITY_FIELDS.values()])
-        record = sparse_record(data, 0, build=CURRENT)
+        self.assertEqual(len(DEC04_ENTITY_FIELDS), 44)
+        data = sparse([(identity, payloads[kind]) for identity, kind in DEC04_ENTITY_FIELDS.values()])
+        record = sparse_record(data, 0, build=DEC04)
         self.assertNotIn('error', record)
         self.assertEqual(len(record['fields']), 44)
         self.assertEqual(record['fields'][str(field('equipment'))],
@@ -347,7 +347,7 @@ class CurrentEntityTests(unittest.TestCase):
         self.assertEqual(field('camera_x'), 62)
         self.assertEqual(field('camera_y'), 68)
         data = sparse([(62, struct.pack('<f', 20736)), (68, struct.pack('<f', 24320))])
-        record = sparse_record(data, 0, build=CURRENT)
+        record = sparse_record(data, 0, build=DEC04)
         self.assertNotIn('error', record)
         self.assertEqual(record['fields'][str(field('camera_x'))], 20736)
         self.assertEqual(record['fields'][str(field('camera_y'))], 24320)
@@ -361,7 +361,7 @@ class CurrentEntityTests(unittest.TestCase):
                 ('loot_descriptor', vu(0) + vu(0), {'variant': 0, 'type': 0}),
                 ('loot_descriptor', vu(1) + vu(999), {'variant': 1, 'value': 999})):
             data = sparse([(field(name), payload), (field('loot_count'), vu(321))])
-            record = sparse_record(data, 0, build=CURRENT)
+            record = sparse_record(data, 0, build=DEC04)
             self.assertNotIn('error', record)
             self.assertEqual(record['fields'][str(field(name))], expected)
             self.assertEqual(record['fields'][str(field('loot_count'))], 321)
@@ -370,27 +370,27 @@ class CurrentEntityTests(unittest.TestCase):
                               ('loot_descriptor', vu(2) + b'unknown'),
                               ('equipment', vu(21 ^ 1) + b'unknown')):
             data = sparse([(field(name), payload), (field('loot_count'), vu(321))])
-            record = sparse_record(data, 0, build=CURRENT)
+            record = sparse_record(data, 0, build=DEC04)
             self.assertIn('error', record)
             self.assertNotIn(str(field('loot_count')), record['fields'])
             self.assertLess(record['endOffset'], len(data))
         data = sparse([(1, vu(159)), (6, b'unknown')])
-        record = sparse_record(data, 0, build=CURRENT)
+        record = sparse_record(data, 0, build=DEC04)
         self.assertEqual(record['fields'], {'1': 159})
         self.assertIn('unknown sparse field 6', record['error'])
 
     def test_entity_scanning_uses_the_selected_frame_version(self):
         logical = snapshot(full(arriving=True))
-        wire = Codec(build=CURRENT).transform(logical, 'server-to-client', False)
+        wire = Codec(build=DEC04).transform(logical, 'server-to-client', False)
         frames = list(decoded_frames([
-            created('a'), event(2, 'a', hello(CURRENT_BUILD), 'client-to-server'), event(3, 'a', wire),
+            created('a'), event(2, 'a', hello(BUILD_2026_12_04), 'client-to-server'), event(3, 'a', wire),
         ]))
         rows = list(entity_rows(frames, handles=(32769,)))
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]['buildHash'], CURRENT_BUILD)
+        self.assertEqual(rows[0]['buildHash'], BUILD_2026_12_04)
         self.assertEqual((rows[0]['x'], rows[0]['y']), (123.5, -17.25))
         data = sparse([(field('radius'), struct.pack('<f', 25))])
-        _, records = scan_records(snapshot(data), handles=(32769,), build=CURRENT)
+        _, records = scan_records(snapshot(data), handles=(32769,), build=DEC04)
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0]['fields'], {'8': 25.0})
 

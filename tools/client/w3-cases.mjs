@@ -293,7 +293,7 @@ export function w3Cases({
           await capture(observed, `${name}-returned`);
           await save(name, { map, mapType, stages, final, navigations, native: await state() });
         } catch (error) {
-          await save(`${name}-failure`, {
+          await save(`${name}-failure-diagnostics`, {
             message: error.message,
             stages,
             stackErrors: observed.stackErrors,
@@ -492,8 +492,20 @@ export function w3Cases({
         const before = await session(observed.group);
         await fixture(observed, 'warp', `&object=${edge.sourceId}`);
         await advance();
+        // The original cursor is relative to the interpolated camera. Settle
+        // the fixture's long teleport while simulation is paused, then let the
+        // native centered input reach the socket before advancing the charge.
+        await observed.page.waitForTimeout(1200);
+        await observed.page.mouse.move(641, 450);
+        await observed.page.mouse.move(640, 450);
+        await observed.page.waitForTimeout(100);
         const arrived = await until(
-          () => session(observed.group),
+          async () => {
+            // A connection reattach can be queued at the same paused boundary
+            // as the fixture. Give the authority and publisher their next tick.
+            await advance();
+            return session(observed.group);
+          },
           (value) => value?.mapId === edge.targetMap,
           `static edge ${edge.sourceMap}/${edge.sourceName} -> ${edge.targetMap}/${edge.targetName}`,
         );
@@ -584,6 +596,7 @@ export function w3Cases({
       // Advance simulation explicitly while inspecting this one-second phase.
       // Screenshots must not consume the physical entrance timer on a busy host.
       await post('clock?mode=manual');
+      let entrancePointer = 0;
       const spinning = await until(
         async () => {
           const scene = await readPortalScene(observed.page);
@@ -592,7 +605,8 @@ export function w3Cases({
           const length = Math.max(1, Math.hypot(dx, dy));
           // Aim at the actual gate. A straight horizontal return can miss a
           // 100-unit entrance after a Bee's vertical contact impulse.
-          await observed.page.mouse.move(640 + 350 * dx / length, 450 + 350 * dy / length);
+          await observed.page.mouse.move(640 + 350 * dx / length + (entrancePointer++ % 2),
+            450 + 350 * dy / length);
           await observed.page.evaluate(() => new Promise(resolve =>
             requestAnimationFrame(() => requestAnimationFrame(resolve))));
           await post('clock?mode=step&steps=1');
@@ -603,11 +617,13 @@ export function w3Cases({
       );
       await observed.page.mouse.move(640, 450);
       assert.equal((await readWorld(observed.page)).mapType, 0);
-      const motionSamples = samplePortalMotion(observed.page, spinning, 1200);
+      // Sample for the entire controlled entrance. Screenshot latency must not
+      // end this observation before all planned simulation steps have run.
+      const motionSamples = samplePortalMotion(observed.page, spinning, 3000);
       const visibleSpin = [];
       const sourceMotion = [];
       for (let index = 0; index < 4; ++index) {
-        await post('clock?mode=step&steps=4');
+        await post('clock?mode=step&steps=6');
         await observed.page.waitForTimeout(170);
         const frame = await readPortalScene(observed.page);
         visibleSpin.push(frame);
@@ -702,16 +718,28 @@ export function w3Cases({
       assert.ok(Math.hypot(moving.bodyX - standing.bodyX, moving.bodyY - standing.bodyY) > 5,
         'Original movement remained locked after the destination baseline');
       stages.push({ stage: 'arrival-input', standing, moving, fading, closing, opened });
+      const beforeDisconnect = await session(observed.group);
       await post('disconnect');
-      await until(
-        () => session(observed.group),
-        (value) => value?.physicalConnections > 0,
-        'Portal projection survives reconnect',
+      let reconnectPointer = 0;
+      const reattached = await until(
+        async () => {
+          await observed.page.mouse.move(700 + (reconnectPointer++ % 2), 450);
+          return session(observed.group);
+        },
+        (value) => value?.physicalConnections > 0 &&
+          value.inputRequests > beforeDisconnect.inputRequests &&
+          Math.hypot(value.bodyX - beforeDisconnect.bodyX, value.bodyY - beforeDisconnect.bodyY) > 1,
+        'Original input controls the reconnected portal life',
         20000,
       );
+      await observed.page.mouse.move(640, 450);
       await waitMapScene(observed.page, 1);
       assert.equal((await readPortalScene(observed.page)).portals.length, 6);
-      await post(`transfer?group=${observed.group}&map=training_grounds&operation=portal-fade-reconnect`);
+      // Reuse the named arrival gate already exercised above. The generic map
+      // spawn is in live ecology and can kill this transition-test life while
+      // the disconnect/curtain observations are still in progress.
+      const fadeTransfer = await post(`transfer?group=${observed.group}&map=training_grounds&warp=to_garden&operation=portal-fade-reconnect`);
+      assert.equal(fadeTransfer.status, 'active', `Reconnect transfer was rejected: ${JSON.stringify(fadeTransfer)}`);
       const interrupted = await until(
         () => readPortalScene(observed.page),
         (scene) => scene.transition === 1 && scene.iris < 0.9,
@@ -731,7 +759,7 @@ export function w3Cases({
         'Reconnect cleared the native curtain onto a visible destination flower',
       );
       assert.equal(resumed.portals.length, 1);
-      stages.push({ stage: 'reconnect-during-fade', interrupted, resumed });
+      stages.push({ stage: 'reconnect-during-fade', beforeDisconnect, reattached, fadeTransfer, interrupted, resumed });
       await capture(observed, 'W3-portals-reconnected');
       const abandon = await toolbarButton(observed, 'Abandon game');
       stages.push({ stage: 'abandon-control', abandon });

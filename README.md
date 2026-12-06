@@ -20,8 +20,10 @@ npm start
 
 - [实施计划与进度](goals/README.md)：阶段目标、任务与验收记录。
 - [版本与证据边界](goals/00-current-version-and-evidence.md)：当前客户端基线、已确认信息与待解问题。
-- [原版资源与提取结果](reference/2026-12-04/README.md)：客户端快照和研究材料。
+- [原版资源与提取结果](reference/2026-12-06/README.md)：客户端快照和研究材料。
 - [协议说明](docs/protocol/transport.md)：传输、消息与客户端对接。
+- [协议版本层](protocol/README.md)：共享 build 定义、生成绑定与后续升级步骤。
+- [2026-12-06 迁移验收](reports/client-update-2026-12-06.md)：本次变化、迁移范围及实际验证报告。
 - [内容目录](docs/catalog.md)、[世界地图](docs/world-maps.md)、[经济与配装](docs/economy.md)：主要玩法说明。
 - [编码规范](docs/conventions.md)：开发约定。
 - [录像分析工具](tools/recording/README.md)：录制数据与 WebSocket 分析。

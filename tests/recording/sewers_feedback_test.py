@@ -4,12 +4,15 @@ import json
 from pathlib import Path
 import unittest
 
-from tools.recording.sewers_feedback_audit import second_chance_progress
-from tools.recording.sewers_wire_audit import sparse_with_extra, world_commands
+from tools.recording.audit.sewers_feedback import second_chance_progress
+from tools.recording.audit.sewers_wire import sparse_with_extra, world_commands
 
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = json.loads((ROOT / 'docs/protocol/evidence/sewers-native-feedback.json').read_text())
+
+
+from tools.recording.versions import DEC04
 
 
 class SewersFeedbackTest(unittest.TestCase):
@@ -21,7 +24,7 @@ class SewersFeedbackTest(unittest.TestCase):
         for sample in samples:
             with self.subTest(tick=sample['tick'], sequence=sample['sequence']):
                 data = bytes.fromhex(sample['recordHex'])
-                row = sparse_with_extra(data, 0)
+                row = sparse_with_extra(data, 0, build=DEC04)
                 self.assertNotIn('error', row)
                 self.assertEqual(row['endOffset'], len(data))
                 self.assertEqual(row['fields'], sample['fields'])
@@ -44,13 +47,13 @@ class SewersFeedbackTest(unittest.TestCase):
             with self.subTest(tick=sample['tick'], sequence=sample['sequence']):
                 self.assertTrue(sample['commandTailComplete'])
                 record = bytes.fromhex(sample['recordHex'])
-                entity = sparse_with_extra(record, 0)
+                entity = sparse_with_extra(record, 0, build=DEC04)
                 self.assertNotIn('error', entity)
                 self.assertEqual(entity['endOffset'], len(record))
                 self.assertEqual(entity['fields'], sample['fields'])
                 health.append(entity['fields']['11'])
                 frame = {key: sample[key] for key in ('sequence', 'connection', 'relativeMs')}
-                frame.update(logical=b'\0' + bytes.fromhex(sample['commandTailHex']),
+                frame.update(buildHash=DEC04.build_hash, logical=b'\0' + bytes.fromhex(sample['commandTailHex']),
                              world={'entityEndOffset': 0, 'epoch': sample['epoch'],
                                     'tick': sample['tick']})
                 commands = world_commands(frame)
@@ -83,7 +86,7 @@ class SewersFeedbackTest(unittest.TestCase):
         sample, = FIXTURE['recordings']['Sewers-Battery']['selectedCommands']
         frame = {key: sample[key] for key in ('sequence', 'connection', 'relativeMs')}
         # Transient/reliable sequence is irrelevant to the command's payload.
-        frame.update(logical=b'\0\x01' + bytes.fromhex(sample['commandHex']) + b'\0',
+        frame.update(buildHash=DEC04.build_hash, logical=b'\0\x01' + bytes.fromhex(sample['commandHex']) + b'\0',
                      world={'entityEndOffset': 0, 'epoch': sample['epoch'], 'tick': sample['tick']})
         command, = world_commands(frame)
         self.assertEqual((command['handle'], command['kind'], command['amount']),

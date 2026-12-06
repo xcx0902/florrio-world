@@ -1,0 +1,2466 @@
+{
+  "schemaVersion": 1,
+  "status": "client-static-candidate",
+  "numericWireIds": "unresolved",
+  "limitation": "A localized key does not prove live availability, spawn rules, or server values.",
+  "maps": [
+    {
+      "key": "ant_hell",
+      "name": "Ant Hell",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 112,
+      "wasmFileOffset": 5863552
+    },
+    {
+      "key": "ant_hole1",
+      "name": "Termite Mound",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 114,
+      "wasmFileOffset": 5863581
+    },
+    {
+      "key": "ant_hole2",
+      "name": "Termite Mound",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 115,
+      "wasmFileOffset": 5863615
+    },
+    {
+      "key": "ant_hole3",
+      "name": "Termite Mound",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 116,
+      "wasmFileOffset": 5863649
+    },
+    {
+      "key": "ant_hole4",
+      "name": "Termite Mound",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 117,
+      "wasmFileOffset": 5863683
+    },
+    {
+      "key": "ant_hole5",
+      "name": "Termite Mound",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 118,
+      "wasmFileOffset": 5863717
+    },
+    {
+      "key": "br/main",
+      "name": "Rift",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 120,
+      "wasmFileOffset": 5863752
+    },
+    {
+      "key": "br/ant_hell",
+      "name": "Rift",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 121,
+      "wasmFileOffset": 5863775
+    },
+    {
+      "key": "br/factory",
+      "name": "Rift",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 122,
+      "wasmFileOffset": 5863802
+    },
+    {
+      "key": "br/hel",
+      "name": "Rift",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 123,
+      "wasmFileOffset": 5863828
+    },
+    {
+      "key": "br/ocean",
+      "name": "Rift",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 124,
+      "wasmFileOffset": 5863850
+    },
+    {
+      "key": "br/victory",
+      "name": "Rift",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 125,
+      "wasmFileOffset": 5863874
+    },
+    {
+      "key": "crystal_room",
+      "name": "Crystal Room",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 127,
+      "wasmFileOffset": 5863901
+    },
+    {
+      "key": "desert",
+      "name": "Desert",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 129,
+      "wasmFileOffset": 5863938
+    },
+    {
+      "key": "factory",
+      "name": "Factory",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 131,
+      "wasmFileOffset": 5863963
+    },
+    {
+      "key": "garden",
+      "name": "Garden",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 133,
+      "wasmFileOffset": 5863990
+    },
+    {
+      "key": "hel",
+      "name": "Hel",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 135,
+      "wasmFileOffset": 5864015
+    },
+    {
+      "key": "jungle",
+      "name": "Jungle",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 137,
+      "wasmFileOffset": 5864034
+    },
+    {
+      "key": "ocean",
+      "name": "Ocean",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 139,
+      "wasmFileOffset": 5864059
+    },
+    {
+      "key": "pyramid",
+      "name": "Pyramid",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 141,
+      "wasmFileOffset": 5864082
+    },
+    {
+      "key": "sewers",
+      "name": "Sewers",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 144,
+      "wasmFileOffset": 5864176
+    },
+    {
+      "key": "training_grounds",
+      "name": "Training Grounds",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 146,
+      "wasmFileOffset": 5864201
+    },
+    {
+      "key": "worm",
+      "name": "Worm",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 148,
+      "wasmFileOffset": 5864246
+    }
+  ],
+  "mobs": [
+    {
+      "key": "rock",
+      "name": "Rock",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 149,
+      "wasmFileOffset": 5864272
+    },
+    {
+      "key": "cactus",
+      "name": "Cactus",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 153,
+      "wasmFileOffset": 5864410
+    },
+    {
+      "key": "ladybug",
+      "name": "Ladybug",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 157,
+      "wasmFileOffset": 5864548
+    },
+    {
+      "key": "bee",
+      "name": "Bee",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 160,
+      "wasmFileOffset": 5864619
+    },
+    {
+      "key": "ant_baby",
+      "name": "Baby Ant",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 163,
+      "wasmFileOffset": 5864686
+    },
+    {
+      "key": "ant_worker",
+      "name": "Worker Ant",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 166,
+      "wasmFileOffset": 5864779
+    },
+    {
+      "key": "ant_soldier",
+      "name": "Soldier Ant",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 169,
+      "wasmFileOffset": 5864902
+    },
+    {
+      "key": "ant_queen",
+      "name": "Queen Ant",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 172,
+      "wasmFileOffset": 5865009
+    },
+    {
+      "key": "ant_hole",
+      "name": "Ant Hole",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 175,
+      "wasmFileOffset": 5865129
+    },
+    {
+      "key": "beetle",
+      "name": "Beetle",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 178,
+      "wasmFileOffset": 5865230
+    },
+    {
+      "key": "hornet",
+      "name": "Hornet",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 181,
+      "wasmFileOffset": 5865326
+    },
+    {
+      "key": "centipede",
+      "name": "Centipede",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 185,
+      "wasmFileOffset": 5865486
+    },
+    {
+      "key": "centipede_body",
+      "name": "Centipede",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 188,
+      "wasmFileOffset": 5865577
+    },
+    {
+      "key": "centipede_evil",
+      "name": "Centipede",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 191,
+      "wasmFileOffset": 5865678
+    },
+    {
+      "key": "centipede_evil_body",
+      "name": "Centipede",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 194,
+      "wasmFileOffset": 5865770
+    },
+    {
+      "key": "centipede_desert",
+      "name": "Centipede",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 197,
+      "wasmFileOffset": 5865872
+    },
+    {
+      "key": "centipede_desert_body",
+      "name": "Centipede",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 200,
+      "wasmFileOffset": 5865959
+    },
+    {
+      "key": "square",
+      "name": "Square",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 203,
+      "wasmFileOffset": 5866056
+    },
+    {
+      "key": "ladybug_dark",
+      "name": "Ladybug",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 206,
+      "wasmFileOffset": 5866140
+    },
+    {
+      "key": "ladybug_shiny",
+      "name": "Ladybug",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 209,
+      "wasmFileOffset": 5866243
+    },
+    {
+      "key": "spider",
+      "name": "Spider",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 212,
+      "wasmFileOffset": 5866340
+    },
+    {
+      "key": "scorpion",
+      "name": "Scorpion",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 215,
+      "wasmFileOffset": 5866397
+    },
+    {
+      "key": "fire_ant_soldier",
+      "name": "Soldier Fire Ant",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 218,
+      "wasmFileOffset": 5866463
+    },
+    {
+      "key": "fire_ant_burrow",
+      "name": "Fire Ant Burrow",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 221,
+      "wasmFileOffset": 5866576
+    },
+    {
+      "key": "sandstorm",
+      "name": "Sandstorm",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 224,
+      "wasmFileOffset": 5866675
+    },
+    {
+      "key": "bubble",
+      "name": "Bubble",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 227,
+      "wasmFileOffset": 5866747
+    },
+    {
+      "key": "bumble_bee",
+      "name": "Bumble Bee",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 230,
+      "wasmFileOffset": 5866800
+    },
+    {
+      "key": "shell",
+      "name": "Shell",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 233,
+      "wasmFileOffset": 5866872
+    },
+    {
+      "key": "starfish",
+      "name": "Starfish",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 236,
+      "wasmFileOffset": 5866940
+    },
+    {
+      "key": "crab",
+      "name": "Crab",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 239,
+      "wasmFileOffset": 5867016
+    },
+    {
+      "key": "jellyfish",
+      "name": "Jellyfish",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 242,
+      "wasmFileOffset": 5867069
+    },
+    {
+      "key": "digger",
+      "name": "Digger",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 246,
+      "wasmFileOffset": 5867235
+    },
+    {
+      "key": "sponge",
+      "name": "Sponge",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 249,
+      "wasmFileOffset": 5867301
+    },
+    {
+      "key": "leech",
+      "name": "Leech",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 252,
+      "wasmFileOffset": 5867355
+    },
+    {
+      "key": "leech_body",
+      "name": "Leech",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 255,
+      "wasmFileOffset": 5867414
+    },
+    {
+      "key": "dandelion",
+      "name": "Dandelion",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 258,
+      "wasmFileOffset": 5867483
+    },
+    {
+      "key": "fire_ant_baby",
+      "name": "Baby Fire Ant",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 261,
+      "wasmFileOffset": 5867548
+    },
+    {
+      "key": "fire_ant_worker",
+      "name": "Worker Fire Ant",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 264,
+      "wasmFileOffset": 5867652
+    },
+    {
+      "key": "fire_ant_queen",
+      "name": "Queen Fire Ant",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 267,
+      "wasmFileOffset": 5867762
+    },
+    {
+      "key": "ant_egg",
+      "name": "Ant Egg",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 270,
+      "wasmFileOffset": 5867869
+    },
+    {
+      "key": "fire_ant_egg",
+      "name": "Fire Ant Egg",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 273,
+      "wasmFileOffset": 5867954
+    },
+    {
+      "key": "fly",
+      "name": "Fly",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 276,
+      "wasmFileOffset": 5868050
+    },
+    {
+      "key": "leafbug",
+      "name": "Leafbug",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 279,
+      "wasmFileOffset": 5868105
+    },
+    {
+      "key": "mantis",
+      "name": "Mantis",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 282,
+      "wasmFileOffset": 5868191
+    },
+    {
+      "key": "termite_baby",
+      "name": "Baby Termite",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 285,
+      "wasmFileOffset": 5868281
+    },
+    {
+      "key": "termite_worker",
+      "name": "Worker Termite",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 288,
+      "wasmFileOffset": 5868437
+    },
+    {
+      "key": "termite_soldier",
+      "name": "Soldier Termite",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 291,
+      "wasmFileOffset": 5868623
+    },
+    {
+      "key": "termite_overmind",
+      "name": "Termite Overmind",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 294,
+      "wasmFileOffset": 5868793
+    },
+    {
+      "key": "termite_mound",
+      "name": "Termite Mound",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 297,
+      "wasmFileOffset": 5868898
+    },
+    {
+      "key": "termite_egg",
+      "name": "Termite Egg",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 300,
+      "wasmFileOffset": 5869018
+    },
+    {
+      "key": "bush",
+      "name": "Bush",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 303,
+      "wasmFileOffset": 5869118
+    },
+    {
+      "key": "roach",
+      "name": "Roach",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 306,
+      "wasmFileOffset": 5869188
+    },
+    {
+      "key": "moth",
+      "name": "Moth",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 309,
+      "wasmFileOffset": 5869273
+    },
+    {
+      "key": "firefly",
+      "name": "Firefly",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 312,
+      "wasmFileOffset": 5869340
+    },
+    {
+      "key": "beetle_hel",
+      "name": "Beetle",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 316,
+      "wasmFileOffset": 5869466
+    },
+    {
+      "key": "wasp",
+      "name": "Wasp",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 320,
+      "wasmFileOffset": 5869647
+    },
+    {
+      "key": "dummy",
+      "name": "Target Dummy",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 323,
+      "wasmFileOffset": 5869706
+    },
+    {
+      "key": "spider_hel",
+      "name": "Spider",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 326,
+      "wasmFileOffset": 5869797
+    },
+    {
+      "key": "centipede_hel",
+      "name": "Centipede",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 330,
+      "wasmFileOffset": 5869978
+    },
+    {
+      "key": "centipede_hel_body",
+      "name": "Centipede",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 334,
+      "wasmFileOffset": 5870171
+    },
+    {
+      "key": "wasp_hel",
+      "name": "Wasp",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 338,
+      "wasmFileOffset": 5870379
+    },
+    {
+      "key": "trader",
+      "name": "Trader",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 342,
+      "wasmFileOffset": 5870552
+    },
+    {
+      "key": "gambler",
+      "name": "Gambler",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 345,
+      "wasmFileOffset": 5870603
+    },
+    {
+      "key": "oracle",
+      "name": "Oracle",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 349,
+      "wasmFileOffset": 5870761
+    },
+    {
+      "key": "firefly_magic",
+      "name": "Firefly",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 352,
+      "wasmFileOffset": 5870812
+    },
+    {
+      "key": "titan",
+      "name": "Titan",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 355,
+      "wasmFileOffset": 5870918
+    },
+    {
+      "key": "beetle_nazar",
+      "name": "Beetle",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 358,
+      "wasmFileOffset": 5870966
+    },
+    {
+      "key": "worm",
+      "name": "Worm",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 361,
+      "wasmFileOffset": 5871084
+    },
+    {
+      "key": "worm_guts",
+      "name": "Worm guts",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 364,
+      "wasmFileOffset": 5871184
+    },
+    {
+      "key": "mecha_flower",
+      "name": "Mecha Flower",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 367,
+      "wasmFileOffset": 5871304
+    },
+    {
+      "key": "wasp_mecha",
+      "name": "Wasp",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 370,
+      "wasmFileOffset": 5871445
+    },
+    {
+      "key": "spider_mecha",
+      "name": "Spider",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 373,
+      "wasmFileOffset": 5871521
+    },
+    {
+      "key": "leafbug_shiny",
+      "name": "Leafbug",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 376,
+      "wasmFileOffset": 5871596
+    },
+    {
+      "key": "crab_mecha",
+      "name": "Crab",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 379,
+      "wasmFileOffset": 5871698
+    },
+    {
+      "key": "assembler",
+      "name": "Assembler",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 382,
+      "wasmFileOffset": 5871763
+    },
+    {
+      "key": "barrel",
+      "name": "Barrel",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 385,
+      "wasmFileOffset": 5871823
+    },
+    {
+      "key": "beetle_mummy",
+      "name": "Beetle",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 388,
+      "wasmFileOffset": 5871969
+    },
+    {
+      "key": "beetle_pharaoh",
+      "name": "Beetle",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 391,
+      "wasmFileOffset": 5872075
+    },
+    {
+      "key": "tomb",
+      "name": "Tomb",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 394,
+      "wasmFileOffset": 5872201
+    },
+    {
+      "key": "silverfish",
+      "name": "Silverfish",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 397,
+      "wasmFileOffset": 5872272
+    },
+    {
+      "key": "garbage",
+      "name": "Garbage",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 400,
+      "wasmFileOffset": 5872406
+    },
+    {
+      "key": "ant_soldier_diver",
+      "name": "Soldier Ant",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 403,
+      "wasmFileOffset": 5872480
+    },
+    {
+      "key": "ghost",
+      "name": "Ghost",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 406,
+      "wasmFileOffset": 5872582
+    },
+    {
+      "key": "crystal",
+      "name": "Crystal",
+      "evidenceFile": "en-maps-mobs-commands.txt",
+      "line": 409,
+      "wasmFileOffset": 5872688
+    }
+  ],
+  "petals": [
+    {
+      "key": "basic",
+      "name": "Basic",
+      "evidenceFile": "en-petals.txt",
+      "line": 1,
+      "wasmFileOffset": 5872750
+    },
+    {
+      "key": "light",
+      "name": "Light",
+      "evidenceFile": "en-petals.txt",
+      "line": 5,
+      "wasmFileOffset": 5872875
+    },
+    {
+      "key": "rock",
+      "name": "Rock",
+      "evidenceFile": "en-petals.txt",
+      "line": 9,
+      "wasmFileOffset": 5873006
+    },
+    {
+      "key": "square",
+      "name": "Square",
+      "evidenceFile": "en-petals.txt",
+      "line": 13,
+      "wasmFileOffset": 5873134
+    },
+    {
+      "key": "rose",
+      "name": "Rose",
+      "evidenceFile": "en-petals.txt",
+      "line": 17,
+      "wasmFileOffset": 5873252
+    },
+    {
+      "key": "stinger",
+      "name": "Stinger",
+      "evidenceFile": "en-petals.txt",
+      "line": 21,
+      "wasmFileOffset": 5873391
+    },
+    {
+      "key": "iris",
+      "name": "Iris",
+      "evidenceFile": "en-petals.txt",
+      "line": 25,
+      "wasmFileOffset": 5873519
+    },
+    {
+      "key": "wing",
+      "name": "Wing",
+      "evidenceFile": "en-petals.txt",
+      "line": 29,
+      "wasmFileOffset": 5873682
+    },
+    {
+      "key": "missile",
+      "name": "Missile",
+      "evidenceFile": "en-petals.txt",
+      "line": 33,
+      "wasmFileOffset": 5873774
+    },
+    {
+      "key": "grapes",
+      "name": "Grapes",
+      "evidenceFile": "en-petals.txt",
+      "line": 37,
+      "wasmFileOffset": 5873895
+    },
+    {
+      "key": "cactus",
+      "name": "Cactus",
+      "evidenceFile": "en-petals.txt",
+      "line": 41,
+      "wasmFileOffset": 5874030
+    },
+    {
+      "key": "faster",
+      "name": "Faster",
+      "evidenceFile": "en-petals.txt",
+      "line": 45,
+      "wasmFileOffset": 5874173
+    },
+    {
+      "key": "bubble",
+      "name": "Bubble",
+      "evidenceFile": "en-petals.txt",
+      "line": 49,
+      "wasmFileOffset": 5874310
+    },
+    {
+      "key": "pollen",
+      "name": "Pollen",
+      "evidenceFile": "en-petals.txt",
+      "line": 53,
+      "wasmFileOffset": 5874419
+    },
+    {
+      "key": "dandelion",
+      "name": "Dandelion",
+      "evidenceFile": "en-petals.txt",
+      "line": 57,
+      "wasmFileOffset": 5874521
+    },
+    {
+      "key": "beetle_egg",
+      "name": "Egg",
+      "evidenceFile": "en-petals.txt",
+      "line": 61,
+      "wasmFileOffset": 5874763
+    },
+    {
+      "key": "antennae",
+      "name": "Antennae",
+      "evidenceFile": "en-petals.txt",
+      "line": 65,
+      "wasmFileOffset": 5874904
+    },
+    {
+      "key": "heavy",
+      "name": "Heavy",
+      "evidenceFile": "en-petals.txt",
+      "line": 69,
+      "wasmFileOffset": 5875044
+    },
+    {
+      "key": "yin_yang",
+      "name": "Yin Yang",
+      "evidenceFile": "en-petals.txt",
+      "line": 73,
+      "wasmFileOffset": 5875225
+    },
+    {
+      "key": "web",
+      "name": "Web",
+      "evidenceFile": "en-petals.txt",
+      "line": 77,
+      "wasmFileOffset": 5875399
+    },
+    {
+      "key": "honey",
+      "name": "Honey",
+      "evidenceFile": "en-petals.txt",
+      "line": 81,
+      "wasmFileOffset": 5875487
+    },
+    {
+      "key": "leaf",
+      "name": "Leaf",
+      "evidenceFile": "en-petals.txt",
+      "line": 85,
+      "wasmFileOffset": 5875724
+    },
+    {
+      "key": "salt",
+      "name": "Salt",
+      "evidenceFile": "en-petals.txt",
+      "line": 89,
+      "wasmFileOffset": 5875856
+    },
+    {
+      "key": "rice",
+      "name": "Rice",
+      "evidenceFile": "en-petals.txt",
+      "line": 93,
+      "wasmFileOffset": 5876066
+    },
+    {
+      "key": "corn",
+      "name": "Corn",
+      "evidenceFile": "en-petals.txt",
+      "line": 97,
+      "wasmFileOffset": 5876181
+    },
+    {
+      "key": "sand",
+      "name": "Sand",
+      "evidenceFile": "en-petals.txt",
+      "line": 101,
+      "wasmFileOffset": 5876307
+    },
+    {
+      "key": "pincer",
+      "name": "Pincer",
+      "evidenceFile": "en-petals.txt",
+      "line": 105,
+      "wasmFileOffset": 5876407
+    },
+    {
+      "key": "yucca",
+      "name": "Yucca",
+      "evidenceFile": "en-petals.txt",
+      "line": 109,
+      "wasmFileOffset": 5876554
+    },
+    {
+      "key": "magnet",
+      "name": "Magnet",
+      "evidenceFile": "en-petals.txt",
+      "line": 113,
+      "wasmFileOffset": 5876692
+    },
+    {
+      "key": "yggdrasil",
+      "name": "Yggdrasil",
+      "evidenceFile": "en-petals.txt",
+      "line": 117,
+      "wasmFileOffset": 5876805
+    },
+    {
+      "key": "starfish",
+      "name": "Starfish",
+      "evidenceFile": "en-petals.txt",
+      "line": 121,
+      "wasmFileOffset": 5876997
+    },
+    {
+      "key": "pearl",
+      "name": "Pearl",
+      "evidenceFile": "en-petals.txt",
+      "line": 125,
+      "wasmFileOffset": 5877137
+    },
+    {
+      "key": "lightning",
+      "name": "Lightning",
+      "evidenceFile": "en-petals.txt",
+      "line": 129,
+      "wasmFileOffset": 5877292
+    },
+    {
+      "key": "jelly",
+      "name": "Jelly",
+      "evidenceFile": "en-petals.txt",
+      "line": 133,
+      "wasmFileOffset": 5877422
+    },
+    {
+      "key": "claw",
+      "name": "Claw",
+      "evidenceFile": "en-petals.txt",
+      "line": 137,
+      "wasmFileOffset": 5877528
+    },
+    {
+      "key": "shell",
+      "name": "Shell",
+      "evidenceFile": "en-petals.txt",
+      "line": 141,
+      "wasmFileOffset": 5877688
+    },
+    {
+      "key": "cutter",
+      "name": "Cutter",
+      "evidenceFile": "en-petals.txt",
+      "line": 145,
+      "wasmFileOffset": 5877813
+    },
+    {
+      "key": "dahlia",
+      "name": "Dahlia",
+      "evidenceFile": "en-petals.txt",
+      "line": 149,
+      "wasmFileOffset": 5877978
+    },
+    {
+      "key": "uranium",
+      "name": "Uranium",
+      "evidenceFile": "en-petals.txt",
+      "line": 153,
+      "wasmFileOffset": 5878107
+    },
+    {
+      "key": "sponge",
+      "name": "Sponge",
+      "evidenceFile": "en-petals.txt",
+      "line": 157,
+      "wasmFileOffset": 5878314
+    },
+    {
+      "key": "soil",
+      "name": "Soil",
+      "evidenceFile": "en-petals.txt",
+      "line": 161,
+      "wasmFileOffset": 5878561
+    },
+    {
+      "key": "fang",
+      "name": "Fang",
+      "evidenceFile": "en-petals.txt",
+      "line": 165,
+      "wasmFileOffset": 5878713
+    },
+    {
+      "key": "third_eye",
+      "name": "Third Eye",
+      "evidenceFile": "en-petals.txt",
+      "line": 169,
+      "wasmFileOffset": 5878829
+    },
+    {
+      "key": "peas",
+      "name": "Peas",
+      "evidenceFile": "en-petals.txt",
+      "line": 173,
+      "wasmFileOffset": 5878981
+    },
+    {
+      "key": "stick",
+      "name": "Stick",
+      "evidenceFile": "en-petals.txt",
+      "line": 177,
+      "wasmFileOffset": 5879068
+    },
+    {
+      "key": "clover",
+      "name": "Clover",
+      "evidenceFile": "en-petals.txt",
+      "line": 181,
+      "wasmFileOffset": 5879213
+    },
+    {
+      "key": "powder",
+      "name": "Powder",
+      "evidenceFile": "en-petals.txt",
+      "line": 185,
+      "wasmFileOffset": 5879336
+    },
+    {
+      "key": "air",
+      "name": "Air",
+      "evidenceFile": "en-petals.txt",
+      "line": 189,
+      "wasmFileOffset": 5879538
+    },
+    {
+      "key": "basil",
+      "name": "Basil",
+      "evidenceFile": "en-petals.txt",
+      "line": 193,
+      "wasmFileOffset": 5879630
+    },
+    {
+      "key": "orange",
+      "name": "Orange",
+      "evidenceFile": "en-petals.txt",
+      "line": 197,
+      "wasmFileOffset": 5879740
+    },
+    {
+      "key": "ant_egg",
+      "name": "Egg",
+      "evidenceFile": "en-petals.txt",
+      "line": 201,
+      "wasmFileOffset": 5879845
+    },
+    {
+      "key": "poo",
+      "name": "Poo",
+      "evidenceFile": "en-petals.txt",
+      "line": 205,
+      "wasmFileOffset": 5879974
+    },
+    {
+      "key": "relic",
+      "name": "Relic",
+      "evidenceFile": "en-petals.txt",
+      "line": 209,
+      "wasmFileOffset": 5880088
+    },
+    {
+      "key": "lotus",
+      "name": "Lotus",
+      "evidenceFile": "en-petals.txt",
+      "line": 213,
+      "wasmFileOffset": 5880281
+    },
+    {
+      "key": "bulb",
+      "name": "Bulb",
+      "evidenceFile": "en-petals.txt",
+      "line": 217,
+      "wasmFileOffset": 5880402
+    },
+    {
+      "key": "cotton",
+      "name": "Cotton",
+      "evidenceFile": "en-petals.txt",
+      "line": 221,
+      "wasmFileOffset": 5880523
+    },
+    {
+      "key": "carrot",
+      "name": "Carrot",
+      "evidenceFile": "en-petals.txt",
+      "line": 225,
+      "wasmFileOffset": 5880642
+    },
+    {
+      "key": "bone",
+      "name": "Bone",
+      "evidenceFile": "en-petals.txt",
+      "line": 229,
+      "wasmFileOffset": 5880781
+    },
+    {
+      "key": "plank",
+      "name": "Plank",
+      "evidenceFile": "en-petals.txt",
+      "line": 233,
+      "wasmFileOffset": 5880896
+    },
+    {
+      "key": "tomato",
+      "name": "Tomato",
+      "evidenceFile": "en-petals.txt",
+      "line": 237,
+      "wasmFileOffset": 5881017
+    },
+    {
+      "key": "mark",
+      "name": "Mark",
+      "evidenceFile": "en-petals.txt",
+      "line": 241,
+      "wasmFileOffset": 5881125
+    },
+    {
+      "key": "rubber",
+      "name": "Rubber",
+      "evidenceFile": "en-petals.txt",
+      "line": 245,
+      "wasmFileOffset": 5881251
+    },
+    {
+      "key": "blood_stinger",
+      "name": "Stinger",
+      "evidenceFile": "en-petals.txt",
+      "line": 249,
+      "wasmFileOffset": 5881415
+    },
+    {
+      "key": "bur",
+      "name": "Bur",
+      "evidenceFile": "en-petals.txt",
+      "line": 253,
+      "wasmFileOffset": 5881605
+    },
+    {
+      "key": "root",
+      "name": "Root",
+      "evidenceFile": "en-petals.txt",
+      "line": 257,
+      "wasmFileOffset": 5881735
+    },
+    {
+      "key": "ankh",
+      "name": "Ankh",
+      "evidenceFile": "en-petals.txt",
+      "line": 261,
+      "wasmFileOffset": 5881907
+    },
+    {
+      "key": "dice",
+      "name": "Dice",
+      "evidenceFile": "en-petals.txt",
+      "line": 265,
+      "wasmFileOffset": 5882074
+    },
+    {
+      "key": "talisman",
+      "name": "Talisman",
+      "evidenceFile": "en-petals.txt",
+      "line": 269,
+      "wasmFileOffset": 5882231
+    },
+    {
+      "key": "battery",
+      "name": "Battery",
+      "evidenceFile": "en-petals.txt",
+      "line": 273,
+      "wasmFileOffset": 5882398
+    },
+    {
+      "key": "amulet",
+      "name": "Amulet",
+      "evidenceFile": "en-petals.txt",
+      "line": 277,
+      "wasmFileOffset": 5882539
+    },
+    {
+      "key": "compass",
+      "name": "Compass",
+      "evidenceFile": "en-petals.txt",
+      "line": 281,
+      "wasmFileOffset": 5882670
+    },
+    {
+      "key": "disc",
+      "name": "Disc",
+      "evidenceFile": "en-petals.txt",
+      "line": 285,
+      "wasmFileOffset": 5882823
+    },
+    {
+      "key": "shovel",
+      "name": "Shovel",
+      "evidenceFile": "en-petals.txt",
+      "line": 289,
+      "wasmFileOffset": 5882956
+    },
+    {
+      "key": "coin",
+      "name": "Coin",
+      "evidenceFile": "en-petals.txt",
+      "line": 293,
+      "wasmFileOffset": 5883105
+    },
+    {
+      "key": "chip",
+      "name": "Chip",
+      "evidenceFile": "en-petals.txt",
+      "line": 297,
+      "wasmFileOffset": 5883215
+    },
+    {
+      "key": "card",
+      "name": "Card",
+      "evidenceFile": "en-petals.txt",
+      "line": 301,
+      "wasmFileOffset": 5883302
+    },
+    {
+      "key": "moon",
+      "name": "Moon",
+      "evidenceFile": "en-petals.txt",
+      "line": 305,
+      "wasmFileOffset": 5883406
+    },
+    {
+      "key": "privet",
+      "name": "Privet",
+      "evidenceFile": "en-petals.txt",
+      "line": 309,
+      "wasmFileOffset": 5883570
+    },
+    {
+      "key": "glass",
+      "name": "Glass",
+      "evidenceFile": "en-petals.txt",
+      "line": 313,
+      "wasmFileOffset": 5883773
+    },
+    {
+      "key": "corruption",
+      "name": "Corruption",
+      "evidenceFile": "en-petals.txt",
+      "line": 317,
+      "wasmFileOffset": 5883936
+    },
+    {
+      "key": "orb",
+      "name": "Orb",
+      "evidenceFile": "en-petals.txt",
+      "line": 321,
+      "wasmFileOffset": 5884097
+    },
+    {
+      "key": "blueberries",
+      "name": "Blueberries",
+      "evidenceFile": "en-petals.txt",
+      "line": 325,
+      "wasmFileOffset": 5884184
+    },
+    {
+      "key": "magic_cotton",
+      "name": "Cotton",
+      "evidenceFile": "en-petals.txt",
+      "line": 329,
+      "wasmFileOffset": 5884355
+    },
+    {
+      "key": "magic_stinger",
+      "name": "Stinger",
+      "evidenceFile": "en-petals.txt",
+      "line": 333,
+      "wasmFileOffset": 5884498
+    },
+    {
+      "key": "magic_leaf",
+      "name": "Leaf",
+      "evidenceFile": "en-petals.txt",
+      "line": 337,
+      "wasmFileOffset": 5884650
+    },
+    {
+      "key": "magic_cactus",
+      "name": "Cactus",
+      "evidenceFile": "en-petals.txt",
+      "line": 341,
+      "wasmFileOffset": 5884792
+    },
+    {
+      "key": "magic_eye",
+      "name": "Magic Eye",
+      "evidenceFile": "en-petals.txt",
+      "line": 345,
+      "wasmFileOffset": 5884932
+    },
+    {
+      "key": "magic_missile",
+      "name": "Missile",
+      "evidenceFile": "en-petals.txt",
+      "line": 349,
+      "wasmFileOffset": 5885099
+    },
+    {
+      "key": "magic_stick",
+      "name": "Stick",
+      "evidenceFile": "en-petals.txt",
+      "line": 353,
+      "wasmFileOffset": 5885258
+    },
+    {
+      "key": "coral",
+      "name": "Coral",
+      "evidenceFile": "en-petals.txt",
+      "line": 357,
+      "wasmFileOffset": 5885430
+    },
+    {
+      "key": "magic_bubble",
+      "name": "Bubble",
+      "evidenceFile": "en-petals.txt",
+      "line": 361,
+      "wasmFileOffset": 5885587
+    },
+    {
+      "key": "nazar",
+      "name": "Nazar",
+      "evidenceFile": "en-petals.txt",
+      "line": 365,
+      "wasmFileOffset": 5885725
+    },
+    {
+      "key": "mimic",
+      "name": "Mimic",
+      "evidenceFile": "en-petals.txt",
+      "line": 369,
+      "wasmFileOffset": 5885884
+    },
+    {
+      "key": "mjolnir",
+      "name": "{#Petals/mjolnir/{0:rarity}/Name#Petals/mjolnir/default/Name}",
+      "evidenceFile": "en-petals.txt",
+      "line": 373,
+      "wasmFileOffset": 5886030
+    },
+    {
+      "key": "mjolnir/default",
+      "name": "Fragment",
+      "evidenceFile": "en-petals.txt",
+      "line": 377,
+      "wasmFileOffset": 5886310
+    },
+    {
+      "key": "mjolnir/unique",
+      "name": "Mjölnir",
+      "evidenceFile": "en-petals.txt",
+      "line": 381,
+      "wasmFileOffset": 5886477
+    },
+    {
+      "key": "mecha_missile",
+      "name": "Missile",
+      "evidenceFile": "en-petals.txt",
+      "line": 385,
+      "wasmFileOffset": 5886635
+    },
+    {
+      "key": "wax",
+      "name": "Wax",
+      "evidenceFile": "en-petals.txt",
+      "line": 389,
+      "wasmFileOffset": 5886758
+    },
+    {
+      "key": "golden_leaf",
+      "name": "Leaf",
+      "evidenceFile": "en-petals.txt",
+      "line": 393,
+      "wasmFileOffset": 5886856
+    },
+    {
+      "key": "cog",
+      "name": "Cog",
+      "evidenceFile": "en-petals.txt",
+      "line": 397,
+      "wasmFileOffset": 5887033
+    },
+    {
+      "key": "monstera",
+      "name": "Monstera",
+      "evidenceFile": "en-petals.txt",
+      "line": 401,
+      "wasmFileOffset": 5887133
+    },
+    {
+      "key": "mecha_antennae",
+      "name": "Antennae",
+      "evidenceFile": "en-petals.txt",
+      "line": 405,
+      "wasmFileOffset": 5887295
+    },
+    {
+      "key": "laser",
+      "name": "Laser",
+      "evidenceFile": "en-petals.txt",
+      "line": 409,
+      "wasmFileOffset": 5887502
+    },
+    {
+      "key": "domino",
+      "name": "Domino",
+      "evidenceFile": "en-petals.txt",
+      "line": 413,
+      "wasmFileOffset": 5887589
+    },
+    {
+      "key": "bandage",
+      "name": "Bandage",
+      "evidenceFile": "en-petals.txt",
+      "line": 417,
+      "wasmFileOffset": 5887712
+    },
+    {
+      "key": "pharaoh_crown",
+      "name": "Crown",
+      "evidenceFile": "en-petals.txt",
+      "line": 421,
+      "wasmFileOffset": 5888046
+    },
+    {
+      "key": "totem",
+      "name": "Totem",
+      "evidenceFile": "en-petals.txt",
+      "line": 425,
+      "wasmFileOffset": 5888233
+    },
+    {
+      "key": "triangle",
+      "name": "Triangle",
+      "evidenceFile": "en-petals.txt",
+      "line": 429,
+      "wasmFileOffset": 5888375
+    },
+    {
+      "key": "electric_web",
+      "name": "Web",
+      "evidenceFile": "en-petals.txt",
+      "line": 433,
+      "wasmFileOffset": 5888533
+    },
+    {
+      "key": "sacrifice",
+      "name": "Sacrifice",
+      "evidenceFile": "en-petals.txt",
+      "line": 437,
+      "wasmFileOffset": 5888689
+    },
+    {
+      "key": "sawblade",
+      "name": "Sawblade",
+      "evidenceFile": "en-petals.txt",
+      "line": 441,
+      "wasmFileOffset": 5888928
+    },
+    {
+      "key": "clay",
+      "name": "Clay",
+      "evidenceFile": "en-petals.txt",
+      "line": 445,
+      "wasmFileOffset": 5889048
+    },
+    {
+      "key": "dust",
+      "name": "Dust",
+      "evidenceFile": "en-petals.txt",
+      "line": 449,
+      "wasmFileOffset": 5889178
+    },
+    {
+      "key": "broccoli",
+      "name": "Broccoli",
+      "evidenceFile": "en-petals.txt",
+      "line": 453,
+      "wasmFileOffset": 5889303
+    },
+    {
+      "key": "lentil",
+      "name": "Lentil",
+      "evidenceFile": "en-petals.txt",
+      "line": 457,
+      "wasmFileOffset": 5889450
+    },
+    {
+      "key": "dead_leaf",
+      "name": "Leaf",
+      "evidenceFile": "en-petals.txt",
+      "line": 461,
+      "wasmFileOffset": 5889572
+    },
+    {
+      "key": "splitter",
+      "name": "Splitter",
+      "evidenceFile": "en-petals.txt",
+      "line": 465,
+      "wasmFileOffset": 5889718
+    },
+    {
+      "key": "goggles",
+      "name": "Goggles",
+      "evidenceFile": "en-petals.txt",
+      "line": 472,
+      "wasmFileOffset": 5890283
+    },
+    {
+      "key": "bean",
+      "name": "Bean",
+      "evidenceFile": "en-petals.txt",
+      "line": 476,
+      "wasmFileOffset": 5890423
+    },
+    {
+      "key": "champion_crown",
+      "name": "Crown",
+      "evidenceFile": "en-petals.txt",
+      "line": 480,
+      "wasmFileOffset": 5890557
+    }
+  ],
+  "rarities": [
+    {
+      "key": "common",
+      "name": "Common",
+      "evidenceFile": "en-rarities.txt",
+      "line": 1,
+      "wasmFileOffset": 5890812
+    },
+    {
+      "key": "unusual",
+      "name": "Unusual",
+      "evidenceFile": "en-rarities.txt",
+      "line": 6,
+      "wasmFileOffset": 5890980
+    },
+    {
+      "key": "rare",
+      "name": "Rare",
+      "evidenceFile": "en-rarities.txt",
+      "line": 11,
+      "wasmFileOffset": 5891157
+    },
+    {
+      "key": "epic",
+      "name": "Epic",
+      "evidenceFile": "en-rarities.txt",
+      "line": 16,
+      "wasmFileOffset": 5891311
+    },
+    {
+      "key": "legendary",
+      "name": "Legendary",
+      "evidenceFile": "en-rarities.txt",
+      "line": 21,
+      "wasmFileOffset": 5891467
+    },
+    {
+      "key": "mythic",
+      "name": "Mythic",
+      "evidenceFile": "en-rarities.txt",
+      "line": 26,
+      "wasmFileOffset": 5891656
+    },
+    {
+      "key": "ultra",
+      "name": "Ultra",
+      "evidenceFile": "en-rarities.txt",
+      "line": 31,
+      "wasmFileOffset": 5891824
+    },
+    {
+      "key": "super",
+      "name": "Super",
+      "evidenceFile": "en-rarities.txt",
+      "line": 36,
+      "wasmFileOffset": 5891987
+    },
+    {
+      "key": "eternal",
+      "name": "Eternal",
+      "evidenceFile": "en-rarities.txt",
+      "line": 41,
+      "wasmFileOffset": 5892148
+    },
+    {
+      "key": "unique",
+      "name": "Unique",
+      "evidenceFile": "en-rarities.txt",
+      "line": 46,
+      "wasmFileOffset": 5892325
+    }
+  ],
+  "talents": [
+    {
+      "key": "crafting",
+      "name": "Crafting",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 1,
+      "wasmFileOffset": 5892500
+    },
+    {
+      "key": "crafting_unusual",
+      "name": "{#Talents/crafting/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 4,
+      "wasmFileOffset": 5892659
+    },
+    {
+      "key": "crafting_rare",
+      "name": "{#Talents/crafting/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 7,
+      "wasmFileOffset": 5892784
+    },
+    {
+      "key": "crafting_epic",
+      "name": "{#Talents/crafting/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 10,
+      "wasmFileOffset": 5892903
+    },
+    {
+      "key": "crafting_legendary",
+      "name": "{#Talents/crafting/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 13,
+      "wasmFileOffset": 5893022
+    },
+    {
+      "key": "crafting_mythic",
+      "name": "{#Talents/crafting/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 16,
+      "wasmFileOffset": 5893151
+    },
+    {
+      "key": "crafting_ultra",
+      "name": "{#Talents/crafting/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 19,
+      "wasmFileOffset": 5893274
+    },
+    {
+      "key": "crafting_super",
+      "name": "{#Talents/crafting/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 22,
+      "wasmFileOffset": 5893395
+    },
+    {
+      "key": "inventory6",
+      "name": "Loadout",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 25,
+      "wasmFileOffset": 5893516
+    },
+    {
+      "key": "inventory7",
+      "name": "Loadout",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 28,
+      "wasmFileOffset": 5893624
+    },
+    {
+      "key": "inventory8",
+      "name": "Loadout",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 31,
+      "wasmFileOffset": 5893732
+    },
+    {
+      "key": "inventory9",
+      "name": "Loadout",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 34,
+      "wasmFileOffset": 5893840
+    },
+    {
+      "key": "inventory10",
+      "name": "Loadout",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 37,
+      "wasmFileOffset": 5893948
+    },
+    {
+      "key": "health",
+      "name": "Health",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 40,
+      "wasmFileOffset": 5894059
+    },
+    {
+      "key": "health1",
+      "name": "{#Talents/health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 43,
+      "wasmFileOffset": 5894192
+    },
+    {
+      "key": "health2",
+      "name": "{#Talents/health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 46,
+      "wasmFileOffset": 5894328
+    },
+    {
+      "key": "health3",
+      "name": "{#Talents/health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 49,
+      "wasmFileOffset": 5894431
+    },
+    {
+      "key": "health4",
+      "name": "{#Talents/health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 52,
+      "wasmFileOffset": 5894534
+    },
+    {
+      "key": "health5",
+      "name": "{#Talents/health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 55,
+      "wasmFileOffset": 5894637
+    },
+    {
+      "key": "health6",
+      "name": "{#Talents/health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 58,
+      "wasmFileOffset": 5894740
+    },
+    {
+      "key": "health7",
+      "name": "{#Talents/health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 61,
+      "wasmFileOffset": 5894843
+    },
+    {
+      "key": "health8",
+      "name": "{#Talents/health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 64,
+      "wasmFileOffset": 5894946
+    },
+    {
+      "key": "health9",
+      "name": "{#Talents/health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 67,
+      "wasmFileOffset": 5895049
+    },
+    {
+      "key": "luck",
+      "name": "Luck",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 70,
+      "wasmFileOffset": 5895152
+    },
+    {
+      "key": "luck1",
+      "name": "{#Talents/luck/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 73,
+      "wasmFileOffset": 5895278
+    },
+    {
+      "key": "luck2",
+      "name": "{#Talents/luck/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 76,
+      "wasmFileOffset": 5895373
+    },
+    {
+      "key": "luck3",
+      "name": "{#Talents/luck/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 79,
+      "wasmFileOffset": 5895468
+    },
+    {
+      "key": "luck4",
+      "name": "{#Talents/luck/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 82,
+      "wasmFileOffset": 5895563
+    },
+    {
+      "key": "luck5",
+      "name": "{#Talents/luck/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 85,
+      "wasmFileOffset": 5895658
+    },
+    {
+      "key": "luck6",
+      "name": "{#Talents/luck/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 88,
+      "wasmFileOffset": 5895753
+    },
+    {
+      "key": "luck7",
+      "name": "{#Talents/luck/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 91,
+      "wasmFileOffset": 5895848
+    },
+    {
+      "key": "luck8",
+      "name": "{#Talents/luck/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 94,
+      "wasmFileOffset": 5895943
+    },
+    {
+      "key": "luck9",
+      "name": "{#Talents/luck/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 97,
+      "wasmFileOffset": 5896038
+    },
+    {
+      "key": "medic",
+      "name": "Medic",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 100,
+      "wasmFileOffset": 5896133
+    },
+    {
+      "key": "medic1",
+      "name": "{#Talents/medic/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 103,
+      "wasmFileOffset": 5896317
+    },
+    {
+      "key": "medic2",
+      "name": "{#Talents/medic/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 106,
+      "wasmFileOffset": 5896416
+    },
+    {
+      "key": "medic3",
+      "name": "{#Talents/medic/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 109,
+      "wasmFileOffset": 5896515
+    },
+    {
+      "key": "medic4",
+      "name": "{#Talents/medic/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 112,
+      "wasmFileOffset": 5896614
+    },
+    {
+      "key": "medic5",
+      "name": "{#Talents/medic/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 115,
+      "wasmFileOffset": 5896713
+    },
+    {
+      "key": "medic6",
+      "name": "{#Talents/medic/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 118,
+      "wasmFileOffset": 5896812
+    },
+    {
+      "key": "medic7",
+      "name": "{#Talents/medic/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 121,
+      "wasmFileOffset": 5896911
+    },
+    {
+      "key": "medic8",
+      "name": "{#Talents/medic/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 124,
+      "wasmFileOffset": 5897010
+    },
+    {
+      "key": "medic9",
+      "name": "{#Talents/medic/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 127,
+      "wasmFileOffset": 5897109
+    },
+    {
+      "key": "summoner",
+      "name": "Summoner",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 130,
+      "wasmFileOffset": 5897208
+    },
+    {
+      "key": "summoner1",
+      "name": "{#Talents/summoner/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 133,
+      "wasmFileOffset": 5897356
+    },
+    {
+      "key": "summoner2",
+      "name": "{#Talents/summoner/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 136,
+      "wasmFileOffset": 5897467
+    },
+    {
+      "key": "summoner3",
+      "name": "{#Talents/summoner/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 139,
+      "wasmFileOffset": 5897578
+    },
+    {
+      "key": "summoner4",
+      "name": "{#Talents/summoner/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 142,
+      "wasmFileOffset": 5897689
+    },
+    {
+      "key": "summoner5",
+      "name": "{#Talents/summoner/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 145,
+      "wasmFileOffset": 5897800
+    },
+    {
+      "key": "summoner6",
+      "name": "{#Talents/summoner/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 148,
+      "wasmFileOffset": 5897911
+    },
+    {
+      "key": "summoner7",
+      "name": "{#Talents/summoner/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 151,
+      "wasmFileOffset": 5898022
+    },
+    {
+      "key": "summoner8",
+      "name": "{#Talents/summoner/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 154,
+      "wasmFileOffset": 5898133
+    },
+    {
+      "key": "summoner9",
+      "name": "{#Talents/summoner/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 157,
+      "wasmFileOffset": 5898244
+    },
+    {
+      "key": "reload1",
+      "name": "Reload",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 160,
+      "wasmFileOffset": 5898355
+    },
+    {
+      "key": "reload2",
+      "name": "Reload",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 163,
+      "wasmFileOffset": 5898537
+    },
+    {
+      "key": "reload3",
+      "name": "Reload",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 166,
+      "wasmFileOffset": 5898735
+    },
+    {
+      "key": "reload4",
+      "name": "Reload",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 169,
+      "wasmFileOffset": 5898933
+    },
+    {
+      "key": "reload5",
+      "name": "Reload",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 172,
+      "wasmFileOffset": 5899131
+    },
+    {
+      "key": "reload6",
+      "name": "Reload",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 175,
+      "wasmFileOffset": 5899329
+    },
+    {
+      "key": "reload7",
+      "name": "Reload",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 178,
+      "wasmFileOffset": 5899454
+    },
+    {
+      "key": "reload8",
+      "name": "Reload",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 181,
+      "wasmFileOffset": 5899579
+    },
+    {
+      "key": "reload9",
+      "name": "Reload",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 184,
+      "wasmFileOffset": 5899704
+    },
+    {
+      "key": "body_damage",
+      "name": "Sharp Edges",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 187,
+      "wasmFileOffset": 5899829
+    },
+    {
+      "key": "body_damage1",
+      "name": "{#Talents/body_damage/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 190,
+      "wasmFileOffset": 5899961
+    },
+    {
+      "key": "body_damage2",
+      "name": "{#Talents/body_damage/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 193,
+      "wasmFileOffset": 5900084
+    },
+    {
+      "key": "body_damage3",
+      "name": "{#Talents/body_damage/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 196,
+      "wasmFileOffset": 5900207
+    },
+    {
+      "key": "body_damage4",
+      "name": "{#Talents/body_damage/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 199,
+      "wasmFileOffset": 5900330
+    },
+    {
+      "key": "body_damage5",
+      "name": "{#Talents/body_damage/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 202,
+      "wasmFileOffset": 5900453
+    },
+    {
+      "key": "body_damage6",
+      "name": "{#Talents/body_damage/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 205,
+      "wasmFileOffset": 5900576
+    },
+    {
+      "key": "body_damage7",
+      "name": "{#Talents/body_damage/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 208,
+      "wasmFileOffset": 5900699
+    },
+    {
+      "key": "body_damage8",
+      "name": "{#Talents/body_damage/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 211,
+      "wasmFileOffset": 5900822
+    },
+    {
+      "key": "petal_rotation",
+      "name": "Petal Rotation",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 214,
+      "wasmFileOffset": 5900945
+    },
+    {
+      "key": "petal_rotation1",
+      "name": "{#Talents/petal_rotation/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 217,
+      "wasmFileOffset": 5901120
+    },
+    {
+      "key": "petal_rotation2",
+      "name": "{#Talents/petal_rotation/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 220,
+      "wasmFileOffset": 5901255
+    },
+    {
+      "key": "petal_rotation3",
+      "name": "{#Talents/petal_rotation/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 223,
+      "wasmFileOffset": 5901390
+    },
+    {
+      "key": "petal_rotation4",
+      "name": "{#Talents/petal_rotation/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 226,
+      "wasmFileOffset": 5901525
+    },
+    {
+      "key": "petal_rotation5",
+      "name": "{#Talents/petal_rotation/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 229,
+      "wasmFileOffset": 5901660
+    },
+    {
+      "key": "reach",
+      "name": "Reach",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 232,
+      "wasmFileOffset": 5901795
+    },
+    {
+      "key": "reach1",
+      "name": "{#Talents/reach/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 235,
+      "wasmFileOffset": 5901918
+    },
+    {
+      "key": "reach2",
+      "name": "{#Talents/reach/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 238,
+      "wasmFileOffset": 5902017
+    },
+    {
+      "key": "reach3",
+      "name": "{#Talents/reach/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 241,
+      "wasmFileOffset": 5902116
+    },
+    {
+      "key": "second_chance1",
+      "name": "Second Chance",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 244,
+      "wasmFileOffset": 5902215
+    },
+    {
+      "key": "second_chance2",
+      "name": "Second Chance",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 247,
+      "wasmFileOffset": 5902380
+    },
+    {
+      "key": "magnetism",
+      "name": "Magnetism",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 250,
+      "wasmFileOffset": 5902530
+    },
+    {
+      "key": "body_toxicity",
+      "name": "Body Toxicity",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 253,
+      "wasmFileOffset": 5902644
+    },
+    {
+      "key": "poison",
+      "name": "Poison",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 256,
+      "wasmFileOffset": 5902886
+    },
+    {
+      "key": "poison1",
+      "name": "{#Talents/poison/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 259,
+      "wasmFileOffset": 5903003
+    },
+    {
+      "key": "poison2",
+      "name": "{#Talents/poison/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 262,
+      "wasmFileOffset": 5903106
+    },
+    {
+      "key": "poison3",
+      "name": "{#Talents/poison/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 265,
+      "wasmFileOffset": 5903209
+    },
+    {
+      "key": "poison4",
+      "name": "{#Talents/poison/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 268,
+      "wasmFileOffset": 5903312
+    },
+    {
+      "key": "poison5",
+      "name": "{#Talents/poison/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 271,
+      "wasmFileOffset": 5903415
+    },
+    {
+      "key": "poison6",
+      "name": "{#Talents/poison/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 274,
+      "wasmFileOffset": 5903518
+    },
+    {
+      "key": "poison7",
+      "name": "{#Talents/poison/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 277,
+      "wasmFileOffset": 5903621
+    },
+    {
+      "key": "poison8",
+      "name": "{#Talents/poison/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 280,
+      "wasmFileOffset": 5903724
+    },
+    {
+      "key": "poison9",
+      "name": "{#Talents/poison/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 283,
+      "wasmFileOffset": 5903827
+    },
+    {
+      "key": "concentrated_poison",
+      "name": "Concentrated Poison",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 286,
+      "wasmFileOffset": 5903930
+    },
+    {
+      "key": "duplicator",
+      "name": "Duplicator",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 289,
+      "wasmFileOffset": 5904156
+    },
+    {
+      "key": "duplicator2",
+      "name": "Duplicator",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 292,
+      "wasmFileOffset": 5904292
+    },
+    {
+      "key": "duplicator3",
+      "name": "Duplicator",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 295,
+      "wasmFileOffset": 5904430
+    },
+    {
+      "key": "duplicator4",
+      "name": "Duplicator",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 298,
+      "wasmFileOffset": 5904715
+    },
+    {
+      "key": "antennae1",
+      "name": "Antennae",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 301,
+      "wasmFileOffset": 5904889
+    },
+    {
+      "key": "antennae2",
+      "name": "Antennae",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 304,
+      "wasmFileOffset": 5904989
+    },
+    {
+      "key": "antennae3",
+      "name": "Antennae",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 307,
+      "wasmFileOffset": 5905110
+    },
+    {
+      "key": "petal_health",
+      "name": "Petal Health",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 310,
+      "wasmFileOffset": 5905231
+    },
+    {
+      "key": "petal_health1",
+      "name": "{#Talents/petal_health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 313,
+      "wasmFileOffset": 5905382
+    },
+    {
+      "key": "petal_health2",
+      "name": "{#Talents/petal_health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 316,
+      "wasmFileOffset": 5905509
+    },
+    {
+      "key": "petal_health3",
+      "name": "{#Talents/petal_health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 319,
+      "wasmFileOffset": 5905636
+    },
+    {
+      "key": "petal_health4",
+      "name": "{#Talents/petal_health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 322,
+      "wasmFileOffset": 5905763
+    },
+    {
+      "key": "petal_health5",
+      "name": "{#Talents/petal_health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 325,
+      "wasmFileOffset": 5905890
+    },
+    {
+      "key": "petal_health6",
+      "name": "{#Talents/petal_health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 328,
+      "wasmFileOffset": 5906017
+    },
+    {
+      "key": "petal_health7",
+      "name": "{#Talents/petal_health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 331,
+      "wasmFileOffset": 5906144
+    },
+    {
+      "key": "petal_health8",
+      "name": "{#Talents/petal_health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 334,
+      "wasmFileOffset": 5906271
+    },
+    {
+      "key": "petal_health9",
+      "name": "{#Talents/petal_health/Name}",
+      "evidenceFile": "en-talents-tutorial.txt",
+      "line": 337,
+      "wasmFileOffset": 5906398
+    }
+  ]
+}

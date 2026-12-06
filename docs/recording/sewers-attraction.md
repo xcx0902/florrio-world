@@ -6,7 +6,7 @@
 - client build：`367f7f58cf1d58cdab9c5375804f83d84adb471f`。
 - events SHA-256：`b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b`。
 - 分析范围：主角 `51941168` 的第一次生命，tick `[3679411,3691610)`；合并 `page:28257.38` 至 `.42` 的已确认实体记录。
-- 测量程序：[`sewers_attraction_audit.py`](../../tools/recording/sewers_attraction_audit.py)。
+- 测量程序：[`sewers_attraction.py`](../../tools/recording/audit/sewers_attraction.py)。
 - 数值、原帧 sequence/connection/offset 和例外：[`evidence/sewers-attraction.json`](evidence/sewers-attraction.json)。
 - 小段逐步回放：[`sewers-attraction-motion.json`](../../tests/recording/fixtures/sewers-attraction-motion.json)。
 - 轨道弹簧和移动中心的独立校准：[`evidence/sewers-physics.json`](evidence/sewers-physics.json)。
@@ -52,6 +52,9 @@
 
 ## 保持目标需要独立状态
 
+2026-12-06校正：[Desert计时见证](desert-physics.md)否定固定owner距离释放。
+本节保留原始距离和力测量，将其解释修正为约200ms的目标保持。
+
 花瓣45027361持续朝 Fly38576173运动时，owner到 mob 边缘的距离依次为：
 
 | tick | 实测弹簧目标 | owner边缘距离 | mob目标加速度误差 | 自由轨道加速度误差 |
@@ -62,14 +65,15 @@
 
 Fly始终HP255、renderFlags0；这几步没有死亡或接触端点。
 首次吸附距离已经不满足，花瓣仍追踪旧目标，说明每帧重新用首次吸附条件选择目标会提前松开。
-若按 `ownerEdge ≥ C` 释放，则这段样本只给出
-`191.697383 < C ≤203.798369`。200是该区间内的可用常数，不能标为唯一恢复的精确值。
+原先按 `ownerEdge ≥ C` 解释得到`191.697383 < C ≤203.798369`，
+现在可知这只是该条轨迹上的距离巧合，不能作为通用释放规则。
+实际获取发生于tick3684487；约206ms后在4495首次恢复自由轨道，与Desert三条约200ms释放链一致。
 
 目标死亡的直接 `mob→free` 记录也存在。它们支持及时清除死目标，不能与距离释放混在一起拟合。
-Lentil是否等量增加保持距离，以及多个候选目标如何排序，均未由这段录像隔离。
+本次没有证据把Lentil加成延伸为保持时间加成；多个候选目标如何排序也未由这段录像隔离。
 生产查询同时检查实体alive与HP大于0，避免一个已归零、尚待本tick死亡结算的目标抢走吸附。
 
-## 必须保留的一帧例外
+## 原一帧例外与计时解释
 
 Talisman45856638在下列三步使用的目标为：
 
@@ -84,8 +88,10 @@ Talisman45856638在下列三步使用的目标为：
 更早的2255确实出现约0.001单位的接触间隙，但目前没有证据证明它如何导致2257松开。
 该段相位由2250之前的局部自由运动外推，距离锚点8 tick；它未被纳入上述4 tick的首次吸附边界统计。
 
-“一旦锁定且目标存活，距离不足200就绝不松开”并不能解释这个例外。
-报告保留原端点与向量误差，暂不杜撰额外计时器、随机概率或精确保持公式。
+“一旦锁定且目标存活，距离不足200就绝不松开”不能解释该现象。
+进一步向前追踪可见首次获取在2250；2257距该次获取约221ms，2258重新进入首次获取条件。
+它与Desert独立给出的约200ms短暂保持相容，因此不再视为不可解释的距离异常。
+精确开始/到期在tick中的调度及其他等价计时规则仍未唯一恢复。
 
 ## 短回放同时约束弹簧与状态切换
 
@@ -116,7 +122,7 @@ fixture 的 `expectedTarget` 表示从本端点到下一端点这一段使用的
 | held-target-release | 3684493–3684496 | hold、release | 0.001529 |
 
 这些误差均远小于一个世界单位。fixture在下一步出现模糊加速度或接触之前结束；
-2257例外保存在审计JSON中，没有人为塞进应当通过的状态机测试。
+2257原始见证继续保存在审计JSON中；held-target-release fixture记录初始剩余保持时间，不能在截段处给旧锁定续满200ms。
 生产回归以每步已录的owner/mob端点隔离吸附阶段；若固定替身mob在步内造成额外接触投影，
 则校验未被该投影改变的弹簧速度，其余步骤同时校验位置，详见[物理报告](sewers-physics.md)。
 
@@ -136,7 +142,7 @@ Lentil 的加成值与叠加规则参考
 完整复现命令默认直接读取原始事件：
 
 ```sh
-python3 tools/recording/sewers_attraction_audit.py
+python3 tools/recording/audit/sewers_attraction.py
 ```
 
 `--history-cache` 和 `--decoded-cache` 仅供本地缩短解码时间，不是生成报告所必需的数据来源。

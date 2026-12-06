@@ -12,6 +12,14 @@ endif()
 
 include(cmake/Dependencies.cmake)
 include(cmake/BuildIdentity.cmake)
+include(cmake/ProtocolCheck.cmake)
+
+add_custom_target(
+  world_protocol_check
+  COMMAND "${CMAKE_COMMAND}" -DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ProtocolCheck.cmake"
+  COMMENT "Checking shared protocol specifications and generated binding"
+)
 
 find_package(Threads REQUIRED)
 find_package(SQLite3 REQUIRED)
@@ -43,6 +51,7 @@ add_library(
   server/world/spatial_constraints.cpp
 )
 target_include_directories(world_core PUBLIC server)
+add_dependencies(world_core world_protocol_check)
 target_compile_features(world_core PUBLIC cxx_std_20)
 if(MSVC)
   target_compile_options(world_core PRIVATE /W4 /permissive-)
@@ -169,6 +178,13 @@ if(BUILD_TESTING)
     world_petal_recording_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
   )
   add_test(NAME world_petal_recording COMMAND world_petal_recording_test)
+
+  add_executable(world_desert_physics_test tests/native/desert_physics_test.cpp)
+  target_link_libraries(world_desert_physics_test PRIVATE world_core)
+  target_compile_definitions(
+    world_desert_physics_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  add_test(NAME world_desert_physics COMMAND world_desert_physics_test)
 
   add_executable(world_recording_combat_test tests/native/recording_combat_test.cpp)
   target_link_libraries(world_recording_combat_test PRIVATE world_core)

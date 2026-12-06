@@ -41,7 +41,7 @@ sequence/ticks, owner links and raw-radius byte witnesses are in
   summoned mobs use the frozen client's existing effect/ownership layouts.
 - [Petal motion samples](evidence/petal-motion-samples.json) retain selected
   same-snapshot owner/petal coordinate pairs. They are reproduced directly from
-  the recording by `tools/recording/petal_motion_audit.py`; they do not reuse the
+  the recording by `tools/recording/audit/petal_motion.py`; they do not reuse the
   earlier stale-owner-centre tracks.
 
 ## All observed petal kinds
@@ -306,5 +306,5 @@ do not establish complete official parity for every recorded petal state.
 Recreate the selected motion witnesses with:
 
 ```sh
-python3 tools/recording/petal_motion_audit.py --output docs/protocol/evidence/petal-motion-samples.json
+python3 tools/recording/audit/petal_motion.py --output docs/protocol/evidence/petal-motion-samples.json
 ```

@@ -699,6 +699,71 @@ void held_input_moves_until_release() {
   world.step(.05);
   check(world.bodies().find(body)->position == dead, "death cancels held movement");
 }
+
+void rotation_control_lifecycle() {
+  check(sim::PlayerInput{}.orbit_speed_multiplier() == 1,
+        "an input without an explicit rotation setting uses native full speed");
+  w::WorldInstance world(core::WorldInstanceId(1), garden());
+  const core::AccountId account(1);
+  const core::ConnectionId connection(1), replacement(2);
+  world.enqueue_join(account, connection);
+  world.step(.05);
+  const auto* player = world.players().find_account(account);
+  const auto life = player->life;
+  check(player->orbit_speed_control == 1, "a new life starts at native full rotation speed");
+
+  auto slow = input(10, 0, 0);
+  slow.field3 = 0;
+  world.enqueue_input(connection, life, slow);
+  world.step(.05);
+  for (int tick = 0; tick < 3; ++tick) world.step(.05);
+  check(std::abs(player->orbit_speed_control - .3) < 1e-12,
+        "zero rotation control retains 30 percent speed across ticks without new input");
+
+  world.enqueue_input(connection, life, input(9, 0, 0));
+  world.enqueue_input(replacement, life, input(11, 0, 0));
+  world.step(.05);
+  check(std::abs(player->orbit_speed_control - .3) < 1e-12 &&
+            player->lastInputSequence == 10,
+        "stale and unauthorized inputs cannot replace the held rotation setting");
+
+  auto middle = input(11, 0, 0);
+  middle.field3 = 128;
+  world.enqueue_input(connection, life, middle);
+  world.step(.05);
+  check(std::abs(player->orbit_speed_control - (.3 + .7 * 128 / 255)) < 1e-12,
+        "the rotation byte preserves intermediate native speed settings");
+  world.enqueue_input(connection, life, input(12, 0, 0));
+  world.step(.05);
+  check(player->orbit_speed_control == 1, "255 restores full rotation speed");
+
+  slow.sequence = 13;
+  world.enqueue_input(connection, life, slow);
+  world.step(.05);
+  world.enqueue_join(account, connection);
+  world.step(.05);
+  check(std::abs(player->orbit_speed_control - .3) < 1e-12,
+        "an idempotent join preserves the current controller's rotation setting");
+  world.enqueue_join(account, replacement);
+  world.step(.05);
+  check(player->life == life && player->orbit_speed_control == 1,
+        "a replacement controller starts with its native rotation default");
+
+  slow.sequence = 1;
+  world.enqueue_input(replacement, life, slow);
+  world.step(.05);
+  world.enqueue_kill(life);
+  world.step(.05);
+  world.enqueue_respawn(replacement, life);
+  world.step(.05);
+  check(player->life != life && player->orbit_speed_control == 1,
+        "respawn clears the prior life's held rotation setting");
+  slow.sequence = 20;
+  world.enqueue_input(replacement, life, slow);
+  world.step(.05);
+  check(player->orbit_speed_control == 1,
+        "a delayed input for the old life cannot change the respawned rotation setting");
+}
 }  // namespace
 
 int main() {
@@ -717,6 +782,7 @@ int main() {
     deterministic_world();
     attack_defend_and_stop();
     held_input_moves_until_release();
+    rotation_control_lifecycle();
   } catch (const std::exception& error) {
     std::cerr << "world test threw: " << error.what() << '\n';
     return 1;

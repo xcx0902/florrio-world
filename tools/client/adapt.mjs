@@ -7,16 +7,16 @@ import { fileURLToPath } from 'node:url';
 
 export { buildHash } from './protocol.mjs';
 import { buildHash } from './protocol.mjs';
-export const bridgeIds = Object.freeze({ websocketConstruct: 4553018, websocketClose: 4553771 });
-const originalSha256 = '06712fc2a2932173f2da075dd9d3e1a7a4c6ee3ced158b39973a08672d8886bf';
-const originalBytes = 129015;
-const snapshot = new URL('../../reference/2026-12-04/client.js', import.meta.url);
+export const bridgeIds = Object.freeze({ websocketConstruct: 4591276, websocketClose: 4592029 });
+const originalSha256 = '7a5545a5a0f5cbe56f62d7a4b74a1077a3d5ed2a5c5fc8de3b6cb69984af5018';
+const originalBytes = 132767;
+const snapshot = new URL('../../reference/2026-12-06/client.js', import.meta.url);
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 const edits = [
   {
     id: 'http-discovery-url',
-    before: 'var n=x(h),q=a+112,u=x(q);',
-    after: 'var n=window.__worldLocal.http(x(h)),q=a+112,u=x(q);',
+    before: 'var n=x(h),q=a+112,t=x(q);',
+    after: 'var n=window.__worldLocal.http(x(h)),q=a+112,t=x(q);',
     purpose: 'Rewrite only recovered discovery URLs before the original XMLHttpRequest.open.',
   },
   {
@@ -51,14 +51,14 @@ export function adaptClient({ source = readFileSync(snapshot) } = {}) {
       buildHash,
       kind: 'network-compatibility-only',
       original: {
-        path: 'reference/2026-12-04/client.js',
+        path: 'reference/2026-12-06/client.js',
         bytes: bytes.length,
         sha256: originalSha256,
       },
       derived: { bytes: Buffer.byteLength(derived), sha256: sha256(derived) },
       wasm: {
         changed: false,
-        sha256: '0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10',
+        sha256: '939a7deaf140663c709800868710cceb4e168a6f8e602c131cbc440097a3fead',
       },
       changes,
       requiredCompanion: 'web/local.js',

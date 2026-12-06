@@ -1,0 +1,1841 @@
+{
+  "schema": "world.prolonged-petal-attraction/1",
+  "recording": "data/local/recording/Petal-Attraction",
+  "eventsSha256": "53d6fd2a7cc38fb94571e0c3fce80125bac9c3f12807fe2d9d2f55d0241c21e0",
+  "clientBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "epoch": 1,
+  "owner": 369005,
+  "timeBase": {
+    "entity": 32776,
+    "sparseField": 85,
+    "units": "native monotonic milliseconds"
+  },
+  "extraction": {
+    "method": "Existing bounded known-layout cache; source entity blocks and following headers rechecked for all 356 records of this handle. No raw transport retained.",
+    "checkedPetalRecords": 356,
+    "sameTickConflictCount": 0,
+    "fields": "healthByte and renderFlags are carried forward until a full record or explicit sparse write; writtenFields distinguishes writes from carried state."
+  },
+  "petal": {
+    "handle": 731021,
+    "type": 58,
+    "rarity": 6,
+    "name": "Ultra Bone",
+    "radius": 14.0,
+    "lastAliveFull": {
+      "tick": 154412,
+      "sequence": 14966,
+      "connection": "page:61425.21",
+      "relativeMs": 197631,
+      "offset": 403,
+      "endOffset": 447,
+      "kind": "full",
+      "healthByte": 255,
+      "renderFlags": 0
+    }
+  },
+  "target": {
+    "handle": 885050,
+    "type": 57,
+    "rarity": 1,
+    "name": "Unusual Target Dummy",
+    "radius": 30.000001907348633,
+    "center": [
+      15462.7998046875,
+      12201.2001953125
+    ],
+    "firstReference": {
+      "tick": 154662,
+      "sequence": 15803,
+      "connection": "page:61425.21",
+      "relativeMs": 207966,
+      "offset": 27,
+      "endOffset": 73
+    }
+  },
+  "contact": {
+    "firstTick": 154717,
+    "lastAliveTick": 154737,
+    "consecutiveEndpoints": 21,
+    "nativeDurationMs": 809.3900000015274,
+    "radiusSum": 44.00000190734863,
+    "maxRadiusResidual": 0.0005788299062885471,
+    "allHealthBytes": [
+      255
+    ],
+    "allRenderFlags": [
+      0
+    ],
+    "summedUnwrappedAngleRadians": 15.91986120782007,
+    "summedUnwrappedTurns": 2.5337246045614754,
+    "circleArcLengthFromEndpoints": 700.4739235088085,
+    "summedChordDisplacement": 678.4955629821147,
+    "perIntervalChordMin": 27.41973484306204,
+    "perIntervalChordMax": 61.852738385034655,
+    "angularSpeedMin": 15.648096328280442,
+    "angularSpeedMedian": 18.97943035502651,
+    "angularSpeedMax": 38.28606620822145
+  },
+  "normalOrbitEligibility": {
+    "defendRadius": 40,
+    "lentils": 3,
+    "perMythicLentilBonus": 48,
+    "totalBonus": 144,
+    "fittedBaseRange": 27,
+    "effectiveEdgeCutoff": 171,
+    "anyPhaseOrbitEdgeUpperBoundMin": 154.79974067267304,
+    "anyPhaseOrbitEdgeUpperBoundMax": 156.1634011054684,
+    "explanation": "Triangle inequality: every possible normal orbit point is at most owner-center distance +40 from the Dummy center. Subtract Dummy radius; the result remains below171 during the entire contact run."
+  },
+  "model": {
+    "initialTick": 154713,
+    "initialVelocity": [
+      -0.09652839369489517,
+      0.2964082299546414
+    ],
+    "initialVelocitySourceTicks": [
+      154712,
+      154713
+    ],
+    "springAcceleration": 0.007,
+    "distanceSquaredScale": 900,
+    "minSpringFactor": 0.01,
+    "maxSpringFactor": 5,
+    "velocityDampingPerMillisecond": 0.992,
+    "integratedDampingScale": 125,
+    "targetRule": "Dummy center through tick154738 inclusive; no attraction or contact projection after the first observed HP0/renderFlags1 endpoint.",
+    "stepRule": "One update per native clock interval; accelerate, integrate damped displacement, damp velocity, radially project penetrated endpoint without changing velocity.",
+    "aliveReplayFirstTick": 154714,
+    "aliveReplayLastTick": 154737,
+    "aliveReplayEndpoints": 24,
+    "aliveReplayMaxPositionError": 0.005686001506744542,
+    "aliveReplayRmsPositionError": 0.00263568861080368,
+    "clearVelocityOnCollisionCounterfactualMaxError": 111.89541410586386,
+    "continueAttractionAfterHP0CounterfactualMaxError": 134.93172337871988
+  },
+  "retiring": {
+    "firstHP0Tick": 154738,
+    "firstHP0Reference": {
+      "tick": 154738,
+      "sequence": 16047,
+      "connection": "page:61425.22",
+      "relativeMs": 211114,
+      "offset": 465,
+      "endOffset": 485
+    },
+    "lastPositionTick": 154763,
+    "firstHP0ToLastPositionMs": 1006.5959999989718,
+    "firstHP0ToFirstDeleteMs": 1045.5259999986738,
+    "radiusAtFirstFollowingEndpoint": 49.2186300221752,
+    "radiusAtLastEndpoint": 91.38991190644691,
+    "displacementAfterHP0": 80.42245722134334,
+    "retainedModelThenForceOffMaxPositionError": 0.008938106666924087,
+    "independentNoForceFitInitialTicks": [
+      154738,
+      154739
+    ],
+    "independentNoForceFitComparedTicks": [
+      154740,
+      154763
+    ],
+    "independentNoForceFitMaxPositionError": 0.0021200663962971087,
+    "deletions": [
+      {
+        "sequence": 16129,
+        "connection": "page:61425.23",
+        "relativeMs": 212154,
+        "epoch": 1,
+        "tick": 154764,
+        "serverTimeMs": 6862889.343000024
+      },
+      {
+        "sequence": 16132,
+        "connection": "page:61425.19",
+        "relativeMs": 212207,
+        "epoch": 1,
+        "tick": 154765,
+        "serverTimeMs": 6862928.792000024
+      },
+      {
+        "sequence": 16135,
+        "connection": "page:61425.20",
+        "relativeMs": 212249,
+        "epoch": 1,
+        "tick": 154766,
+        "serverTimeMs": 6862967.094000024
+      },
+      {
+        "sequence": 16138,
+        "connection": "page:61425.21",
+        "relativeMs": 212292,
+        "epoch": 1,
+        "tick": 154767,
+        "serverTimeMs": 6863005.088000024
+      },
+      {
+        "sequence": 16141,
+        "connection": "page:61425.22",
+        "relativeMs": 212314,
+        "epoch": 1,
+        "tick": 154768,
+        "serverTimeMs": 6863044.836000023
+      }
+    ]
+  },
+  "healthAndStyleWrites": [
+    {
+      "tick": 154408,
+      "sequence": 14950,
+      "connection": "page:61425.22",
+      "relativeMs": 197460,
+      "offset": 406,
+      "endOffset": 450,
+      "kind": "full",
+      "healthByte": 255,
+      "renderFlags": 0
+    },
+    {
+      "tick": 154409,
+      "sequence": 14954,
+      "connection": "page:61425.23",
+      "relativeMs": 197514,
+      "offset": 413,
+      "endOffset": 457,
+      "kind": "full",
+      "healthByte": 255,
+      "renderFlags": 0
+    },
+    {
+      "tick": 154410,
+      "sequence": 14957,
+      "connection": "page:61425.19",
+      "relativeMs": 197562,
+      "offset": 390,
+      "endOffset": 434,
+      "kind": "full",
+      "healthByte": 255,
+      "renderFlags": 0
+    },
+    {
+      "tick": 154411,
+      "sequence": 14962,
+      "connection": "page:61425.20",
+      "relativeMs": 197590,
+      "offset": 390,
+      "endOffset": 434,
+      "kind": "full",
+      "healthByte": 255,
+      "renderFlags": 0
+    },
+    {
+      "tick": 154412,
+      "sequence": 14966,
+      "connection": "page:61425.21",
+      "relativeMs": 197631,
+      "offset": 403,
+      "endOffset": 447,
+      "kind": "full",
+      "healthByte": 255,
+      "renderFlags": 0
+    },
+    {
+      "tick": 154738,
+      "sequence": 16047,
+      "connection": "page:61425.22",
+      "relativeMs": 211114,
+      "offset": 465,
+      "endOffset": 485,
+      "kind": "sparse",
+      "healthByte": 0,
+      "renderFlags": 1
+    },
+    {
+      "tick": 154739,
+      "sequence": 16050,
+      "connection": "page:61425.23",
+      "relativeMs": 211156,
+      "offset": 466,
+      "endOffset": 486,
+      "kind": "sparse",
+      "healthByte": 0,
+      "renderFlags": 1
+    },
+    {
+      "tick": 154740,
+      "sequence": 16053,
+      "connection": "page:61425.19",
+      "relativeMs": 211213,
+      "offset": 466,
+      "endOffset": 486,
+      "kind": "sparse",
+      "healthByte": 0,
+      "renderFlags": 1
+    },
+    {
+      "tick": 154741,
+      "sequence": 16056,
+      "connection": "page:61425.20",
+      "relativeMs": 211248,
+      "offset": 454,
+      "endOffset": 474,
+      "kind": "sparse",
+      "healthByte": 0,
+      "renderFlags": 1
+    },
+    {
+      "tick": 154742,
+      "sequence": 16059,
+      "connection": "page:61425.21",
+      "relativeMs": 211283,
+      "offset": 427,
+      "endOffset": 447,
+      "kind": "sparse",
+      "healthByte": 0,
+      "renderFlags": 1
+    }
+  ],
+  "longestKnownContactRuns": [
+    {
+      "durationMs": 809.3900000015274,
+      "petalHandle": 731021,
+      "targetHandle": 885050,
+      "firstTick": 154717,
+      "lastTick": 154737,
+      "endpoints": 21
+    },
+    {
+      "durationMs": 402.4879999998957,
+      "petalHandle": 1284874,
+      "targetHandle": 885050,
+      "firstTick": 154784,
+      "lastTick": 154794,
+      "endpoints": 11
+    },
+    {
+      "durationMs": 212.68900000024587,
+      "petalHandle": 992733,
+      "targetHandle": 885050,
+      "firstTick": 154826,
+      "lastTick": 154831,
+      "endpoints": 6
+    }
+  ],
+  "samples": [
+    {
+      "tick": 154712,
+      "sequence": 15966,
+      "connection": "page:61425.21",
+      "relativeMs": 210054,
+      "offset": 379,
+      "endOffset": 395,
+      "serverTimeMs": 6860783.682000024,
+      "position": [
+        15514.263671875,
+        12121.2646484375
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12279.97265625
+      ],
+      "centerDistance": 95.06956021828418,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ]
+    },
+    {
+      "tick": 154713,
+      "sequence": 15969,
+      "connection": "page:61425.22",
+      "relativeMs": 210080,
+      "offset": 389,
+      "endOffset": 405,
+      "serverTimeMs": 6860825.232000024,
+      "position": [
+        15509.4833984375,
+        12135.943359375
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12275.1708984375
+      ],
+      "centerDistance": 80.23598047004118,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ]
+    },
+    {
+      "tick": 154714,
+      "sequence": 15972,
+      "connection": "page:61425.23",
+      "relativeMs": 210126,
+      "offset": 385,
+      "endOffset": 401,
+      "serverTimeMs": 6860867.279000024,
+      "position": [
+        15494.9091796875,
+        12171.1171875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12271.697265625
+      ],
+      "centerDistance": 43.99999229474434,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15494.909714846879,
+        12171.117744657618
+      ],
+      "positionError": 0.0007725413728811007
+    },
+    {
+      "tick": 154715,
+      "sequence": 15975,
+      "connection": "page:61425.19",
+      "relativeMs": 210181,
+      "offset": 386,
+      "endOffset": 402,
+      "serverTimeMs": 6860909.266000024,
+      "position": [
+        15447.494140625,
+        12242.4521484375
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12269.22265625
+      ],
+      "centerDistance": 43.99985214772092,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15447.493069878776,
+        12242.45191088097
+      ],
+      "positionError": 0.0010967819205938473
+    },
+    {
+      "tick": 154716,
+      "sequence": 15978,
+      "connection": "page:61425.20",
+      "relativeMs": 210222,
+      "offset": 396,
+      "endOffset": 412,
+      "serverTimeMs": 6860950.230000024,
+      "position": [
+        15426.4716796875,
+        12259.6435546875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12267.4921875
+      ],
+      "centerDistance": 68.81394423407966,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15426.470104270065,
+        12259.644775888339
+      ],
+      "positionError": 0.0019933066953791772
+    },
+    {
+      "tick": 154717,
+      "sequence": 15981,
+      "connection": "page:61425.21",
+      "relativeMs": 210264,
+      "offset": 400,
+      "endOffset": 416,
+      "serverTimeMs": 6860992.713000024,
+      "position": [
+        15432.9814453125,
+        12233.5556640625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12266.2080078125
+      ],
+      "centerDistance": 44.00012402083518,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15432.981522839282,
+        12233.555569448288
+      ],
+      "positionError": 0.0001223202802427478
+    },
+    {
+      "tick": 154718,
+      "sequence": 15984,
+      "connection": "page:61425.22",
+      "relativeMs": 210366,
+      "offset": 391,
+      "endOffset": 407,
+      "serverTimeMs": 6861033.429000024,
+      "position": [
+        15430.0908203125,
+        12171.7705078125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12265.3271484375
+      ],
+      "centerDistance": 43.99982005862808,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15430.09448659816,
+        12171.766161669084
+      ],
+      "positionError": 0.005686001506744542
+    },
+    {
+      "tick": 154719,
+      "sequence": 15987,
+      "connection": "page:61425.23",
+      "relativeMs": 210366,
+      "offset": 392,
+      "endOffset": 408,
+      "serverTimeMs": 6861075.176000024,
+      "position": [
+        15463.8828125,
+        12157.2138671875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12264.6787109375
+      ],
+      "centerDistance": 43.99965872415492,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15463.885308511635,
+        12157.213585426143
+      ],
+      "positionError": 0.0025118645555365316
+    },
+    {
+      "tick": 154720,
+      "sequence": 15990,
+      "connection": "page:61425.19",
+      "relativeMs": 210393,
+      "offset": 392,
+      "endOffset": 408,
+      "serverTimeMs": 6861117.956000024,
+      "position": [
+        15490.9443359375,
+        12167.37890625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12264.205078125
+      ],
+      "centerDistance": 43.99993446735357,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15490.945269332036,
+        12167.379595261795
+      ],
+      "positionError": 0.0011601562885045422
+    },
+    {
+      "tick": 154721,
+      "sequence": 15993,
+      "connection": "page:61425.20",
+      "relativeMs": 210437,
+      "offset": 393,
+      "endOffset": 409,
+      "serverTimeMs": 6861160.863000024,
+      "position": [
+        15505.97265625,
+        12192.7109375
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.8681640625
+      ],
+      "centerDistance": 43.99957511436617,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15505.973303658559,
+        12192.712017979129
+      ],
+      "positionError": 0.0012595923904262336
+    },
+    {
+      "tick": 154722,
+      "sequence": 15996,
+      "connection": "page:61425.21",
+      "relativeMs": 210498,
+      "offset": 393,
+      "endOffset": 409,
+      "serverTimeMs": 6861201.6210000245,
+      "position": [
+        15500.22265625,
+        12224.341796875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.6396484375
+      ],
+      "centerDistance": 44.000040249372624,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15500.221357059263,
+        12224.343824801717
+      ],
+      "positionError": 0.0024083985014864643
+    },
+    {
+      "tick": 154723,
+      "sequence": 15999,
+      "connection": "page:61425.22",
+      "relativeMs": 210508,
+      "offset": 441,
+      "endOffset": 457,
+      "serverTimeMs": 6861242.938000024,
+      "position": [
+        15469.587890625,
+        12244.673828125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.4736328125
+      ],
+      "centerDistance": 44.00039614152311,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15469.584479474532,
+        12244.6739616076
+      ],
+      "positionError": 0.0034137611401145527
+    },
+    {
+      "tick": 154724,
+      "sequence": 16002,
+      "connection": "page:61425.23",
+      "relativeMs": 210556,
+      "offset": 441,
+      "endOffset": 457,
+      "serverTimeMs": 6861283.219000025,
+      "position": [
+        15436.595703125,
+        12236.546875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.3564453125
+      ],
+      "centerDistance": 44.00048526583019,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15436.593924549772,
+        12236.5449546702
+      ],
+      "positionError": 0.0026174408076025755
+    },
+    {
+      "tick": 154725,
+      "sequence": 16005,
+      "connection": "page:61425.19",
+      "relativeMs": 210598,
+      "offset": 488,
+      "endOffset": 504,
+      "serverTimeMs": 6861324.799000025,
+      "position": [
+        15419.279296875,
+        12207.67578125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.26953125
+      ],
+      "centerDistance": 43.999634242705035,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15419.278587993336,
+        12207.6735148092
+      ],
+      "positionError": 0.0023747141125025047
+    },
+    {
+      "tick": 154726,
+      "sequence": 16008,
+      "connection": "page:61425.20",
+      "relativeMs": 210631,
+      "offset": 490,
+      "endOffset": 506,
+      "serverTimeMs": 6861364.9450000245,
+      "position": [
+        15425.9111328125,
+        12177.2158203125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.208984375
+      ],
+      "centerDistance": 44.00027678142538,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15425.912173363222,
+        12177.214724228304
+      ],
+      "positionError": 0.0015113392631988434
+    },
+    {
+      "tick": 154727,
+      "sequence": 16011,
+      "connection": "page:61425.21",
+      "relativeMs": 210676,
+      "offset": 493,
+      "endOffset": 509,
+      "serverTimeMs": 6861405.459000025,
+      "position": [
+        15452.400390625,
+        12158.4462890625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.1650390625
+      ],
+      "centerDistance": 44.0005035479949,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15452.402199948932,
+        12158.446365267144
+      ],
+      "positionError": 0.001810928005143282
+    },
+    {
+      "tick": 154728,
+      "sequence": 16014,
+      "connection": "page:61425.22",
+      "relativeMs": 210713,
+      "offset": 510,
+      "endOffset": 526,
+      "serverTimeMs": 6861446.433000025,
+      "position": [
+        15485.98046875,
+        12163.8017578125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.1328125
+      ],
+      "centerDistance": 43.999844474951104,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15485.983293633137,
+        12163.80332367657
+      ],
+      "positionError": 0.0032298444267208322
+    },
+    {
+      "tick": 154729,
+      "sequence": 16018,
+      "connection": "page:61425.23",
+      "relativeMs": 210760,
+      "offset": 515,
+      "endOffset": 531,
+      "serverTimeMs": 6861487.246000025,
+      "position": [
+        15505.626953125,
+        12191.109375
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.109375
+      ],
+      "centerDistance": 43.99987838468217,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15505.62760797455,
+        12191.111615955002
+      ],
+      "positionError": 0.0023346749780726343
+    },
+    {
+      "tick": 154730,
+      "sequence": 16022,
+      "connection": "page:61425.19",
+      "relativeMs": 210890,
+      "offset": 476,
+      "endOffset": 492,
+      "serverTimeMs": 6861528.458000026,
+      "position": [
+        15500.251953125,
+        12224.2939453125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0927734375
+      ],
+      "centerDistance": 43.999826268373305,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15500.251167342663,
+        12224.295554221124
+      ],
+      "positionError": 0.001790542052162393
+    },
+    {
+      "tick": 154731,
+      "sequence": 16028,
+      "connection": "page:61425.20",
+      "relativeMs": 210891,
+      "offset": 467,
+      "endOffset": 483,
+      "serverTimeMs": 6861570.011000026,
+      "position": [
+        15472.8896484375,
+        12244.02734375
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 43.999654432587,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15472.88731091359,
+        12244.028251373747
+      ],
+      "positionError": 0.0025075483843792377
+    },
+    {
+      "tick": 154732,
+      "sequence": 16025,
+      "connection": "page:61425.21",
+      "relativeMs": 210890,
+      "offset": 513,
+      "endOffset": 529,
+      "serverTimeMs": 6861607.898000026,
+      "position": [
+        15443.8759765625,
+        12240.9228515625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 44.000007846138,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15443.873581576358,
+        12240.921703926775
+      ],
+      "positionError": 0.0026557534485902585
+    },
+    {
+      "tick": 154733,
+      "sequence": 16031,
+      "connection": "page:61425.22",
+      "relativeMs": 210914,
+      "offset": 544,
+      "endOffset": 560,
+      "serverTimeMs": 6861644.607000026,
+      "position": [
+        15423.4677734375,
+        12220.9228515625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 43.99990740679622,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15423.46635872577,
+        12220.92024086575
+      ],
+      "positionError": 0.0029693680818494803
+    },
+    {
+      "tick": 154734,
+      "sequence": 16034,
+      "connection": "page:61425.23",
+      "relativeMs": 210963,
+      "offset": 530,
+      "endOffset": 546,
+      "serverTimeMs": 6861684.617000026,
+      "position": [
+        15421.1728515625,
+        12186.947265625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 43.999423077442344,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15421.173326510536,
+        12186.944091972897
+      ],
+      "positionError": 0.0032089941272912047
+    },
+    {
+      "tick": 154735,
+      "sequence": 16038,
+      "connection": "page:61425.19",
+      "relativeMs": 211020,
+      "offset": 530,
+      "endOffset": 546,
+      "serverTimeMs": 6861724.399000025,
+      "position": [
+        15442.99609375,
+        12161.9091796875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 43.999669041255885,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15442.999000600073,
+        12161.907341950367
+      ],
+      "positionError": 0.003439048577436323
+    },
+    {
+      "tick": 154736,
+      "sequence": 16041,
+      "connection": "page:61425.20",
+      "relativeMs": 211071,
+      "offset": 527,
+      "endOffset": 543,
+      "serverTimeMs": 6861765.628000026,
+      "position": [
+        15476.7568359375,
+        12159.47265625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 43.99984360797138,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15476.759805525873,
+        12159.473482712065
+      ],
+      "positionError": 0.003082449456248495
+    },
+    {
+      "tick": 154737,
+      "sequence": 16044,
+      "connection": "page:61425.21",
+      "relativeMs": 211083,
+      "offset": 538,
+      "endOffset": 554,
+      "serverTimeMs": 6861802.103000025,
+      "position": [
+        15498.755859375,
+        12175.83984375
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 43.999832954956624,
+      "healthByte": 255,
+      "renderFlags": 0,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15498.757905003838,
+        12175.842451140614
+      ],
+      "positionError": 0.0033140734991156232
+    },
+    {
+      "tick": 154738,
+      "sequence": 16047,
+      "connection": "page:61425.22",
+      "relativeMs": 211114,
+      "offset": 465,
+      "endOffset": 485,
+      "serverTimeMs": 6861843.817000025,
+      "position": [
+        15505.9169921875,
+        12209.970703125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 44.00015528608143,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        11,
+        28,
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15505.91619778428,
+        12209.973838465186
+      ],
+      "positionError": 0.0032344140985949062
+    },
+    {
+      "tick": 154739,
+      "sequence": 16050,
+      "connection": "page:61425.23",
+      "relativeMs": 211156,
+      "offset": 466,
+      "endOffset": 486,
+      "serverTimeMs": 6861884.403000025,
+      "position": [
+        15501.2958984375,
+        12231.8681640625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 49.2186300221752,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        11,
+        28,
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15501.293377804655,
+        12231.870939455612
+      ],
+      "positionError": 0.003749186159951204
+    },
+    {
+      "tick": 154740,
+      "sequence": 16053,
+      "connection": "page:61425.19",
+      "relativeMs": 211213,
+      "offset": 466,
+      "endOffset": 486,
+      "serverTimeMs": 6861920.678000025,
+      "position": [
+        15498.265625,
+        12246.228515625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 57.31818246074833,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        11,
+        28,
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15498.261625260906,
+        12246.231566069036
+      ],
+      "positionError": 0.005030220834156671
+    },
+    {
+      "tick": 154741,
+      "sequence": 16056,
+      "connection": "page:61425.20",
+      "relativeMs": 211248,
+      "offset": 454,
+      "endOffset": 474,
+      "serverTimeMs": 6861958.603000025,
+      "position": [
+        15495.9130859375,
+        12257.376953125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0810546875
+      ],
+      "centerDistance": 65.2097961464831,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        11,
+        28,
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15495.907998053031,
+        12257.380088592472
+      ],
+      "positionError": 0.005976430760400286
+    },
+    {
+      "tick": 154742,
+      "sequence": 16059,
+      "connection": "page:61425.21",
+      "relativeMs": 211283,
+      "offset": 427,
+      "endOffset": 447,
+      "serverTimeMs": 6861997.240000025,
+      "position": [
+        15494.150390625,
+        12265.7294921875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 71.74182457818074,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        11,
+        28,
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15494.144632525973,
+        12265.73269440434
+      ],
+      "positionError": 0.006588618754561791
+    },
+    {
+      "tick": 154743,
+      "sequence": 16062,
+      "connection": "page:61425.22",
+      "relativeMs": 211297,
+      "offset": 419,
+      "endOffset": 435,
+      "serverTimeMs": 6862036.331000025,
+      "position": [
+        15492.8447265625,
+        12271.9150390625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 76.83284751368888,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15492.83880299368,
+        12271.918070705156
+      ],
+      "positionError": 0.006654286195128939
+    },
+    {
+      "tick": 154744,
+      "sequence": 16066,
+      "connection": "page:61425.23",
+      "relativeMs": 211424,
+      "offset": 420,
+      "endOffset": 436,
+      "serverTimeMs": 6862076.666000025,
+      "position": [
+        15491.865234375,
+        12276.5556640625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 80.76661360643539,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15491.859143933307,
+        12276.558461954593
+      ],
+      "positionError": 0.006702363775951734
+    },
+    {
+      "tick": 154745,
+      "sequence": 16069,
+      "connection": "page:61425.19",
+      "relativeMs": 211425,
+      "offset": 406,
+      "endOffset": 422,
+      "serverTimeMs": 6862118.401000026,
+      "position": [
+        15491.13671875,
+        12280.009765625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 83.74920340771243,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15491.129881775067,
+        12280.01278792832
+      ],
+      "positionError": 0.007475195221692451
+    },
+    {
+      "tick": 154746,
+      "sequence": 16072,
+      "connection": "page:61425.20",
+      "relativeMs": 211435,
+      "offset": 401,
+      "endOffset": 417,
+      "serverTimeMs": 6862157.888000025,
+      "position": [
+        15490.6396484375,
+        12282.3671875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 85.80872636736953,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15490.63219037784,
+        12282.370223181082
+      ],
+      "positionError": 0.008052205506152772
+    },
+    {
+      "tick": 154747,
+      "sequence": 16075,
+      "connection": "page:61425.21",
+      "relativeMs": 211469,
+      "offset": 402,
+      "endOffset": 418,
+      "serverTimeMs": 6862197.864000025,
+      "position": [
+        15490.2734375,
+        12284.1015625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 87.3352001284292,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15490.265960206547,
+        12284.104960653427
+      ],
+      "positionError": 0.008213243214334254
+    },
+    {
+      "tick": 154748,
+      "sequence": 16078,
+      "connection": "page:61425.22",
+      "relativeMs": 211498,
+      "offset": 398,
+      "endOffset": 414,
+      "serverTimeMs": 6862237.655000025,
+      "position": [
+        15490.0087890625,
+        12285.3544921875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 88.44362336112553,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15490.001356626923,
+        12285.35831928106
+      ],
+      "positionError": 0.00835988897832387
+    },
+    {
+      "tick": 154749,
+      "sequence": 16082,
+      "connection": "page:61425.23",
+      "relativeMs": 211547,
+      "offset": 393,
+      "endOffset": 409,
+      "serverTimeMs": 6862277.3260000255,
+      "position": [
+        15489.8173828125,
+        12286.2626953125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 89.25008926600846,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.809631893533,
+        12286.266469688799
+      ],
+      "positionError": 0.00862105917359875
+    },
+    {
+      "tick": 154750,
+      "sequence": 16085,
+      "connection": "page:61425.19",
+      "relativeMs": 211593,
+      "offset": 403,
+      "endOffset": 419,
+      "serverTimeMs": 6862316.193000025,
+      "position": [
+        15489.6806640625,
+        12286.912109375
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 89.82824062061947,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.672629147406,
+        12286.91541621519
+      ],
+      "positionError": 0.008688788903449318
+    },
+    {
+      "tick": 154751,
+      "sequence": 16088,
+      "connection": "page:61425.20",
+      "relativeMs": 211639,
+      "offset": 413,
+      "endOffset": 429,
+      "serverTimeMs": 6862356.181000025,
+      "position": [
+        15489.578125,
+        12287.3984375
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 90.26192660792121,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.569911535036,
+        12287.401962942395
+      ],
+      "positionError": 0.008938106666924087
+    },
+    {
+      "tick": 154752,
+      "sequence": 16092,
+      "connection": "page:61425.21",
+      "relativeMs": 211664,
+      "offset": 417,
+      "endOffset": 433,
+      "serverTimeMs": 6862394.148000025,
+      "position": [
+        15489.5068359375,
+        12287.736328125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 90.56361189976423,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.498630895525,
+        12287.739600870955
+      ],
+      "positionError": 0.008833661749086305
+    },
+    {
+      "tick": 154753,
+      "sequence": 16095,
+      "connection": "page:61425.22",
+      "relativeMs": 211701,
+      "offset": 428,
+      "endOffset": 444,
+      "serverTimeMs": 6862434.693000025,
+      "position": [
+        15489.451171875,
+        12288.0
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 90.79923714850857,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.443065972402,
+        12288.002797521158
+      ],
+      "positionError": 0.008575067437348486
+    },
+    {
+      "tick": 154754,
+      "sequence": 16098,
+      "connection": "page:61425.23",
+      "relativeMs": 211738,
+      "offset": 424,
+      "endOffset": 440,
+      "serverTimeMs": 6862474.515000025,
+      "position": [
+        15489.412109375,
+        12288.1875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 90.96705962916629,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.403552468639,
+        12288.189962754974
+      ],
+      "positionError": 0.008904257888008516
+    },
+    {
+      "tick": 154755,
+      "sequence": 16102,
+      "connection": "page:61425.19",
+      "relativeMs": 211796,
+      "offset": 467,
+      "endOffset": 483,
+      "serverTimeMs": 6862515.005000025,
+      "position": [
+        15489.3828125,
+        12288.3251953125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 91.09018569176065,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.374448281062,
+        12288.327821753905
+      ],
+      "positionError": 0.008766889579583515
+    },
+    {
+      "tick": 154756,
+      "sequence": 16105,
+      "connection": "page:61425.20",
+      "relativeMs": 211831,
+      "offset": 460,
+      "endOffset": 476,
+      "serverTimeMs": 6862555.775000025,
+      "position": [
+        15489.361328125,
+        12288.42578125
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 91.1801369238995,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.353301504776,
+        12288.427988556414
+      ],
+      "positionError": 0.008324592111577555
+    },
+    {
+      "tick": 154757,
+      "sequence": 16111,
+      "connection": "page:61425.21",
+      "relativeMs": 211944,
+      "offset": 527,
+      "endOffset": 543,
+      "serverTimeMs": 6862596.876000024,
+      "position": [
+        15489.345703125,
+        12288.498046875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 91.24472374489578,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.337955653546,
+        12288.50067787931
+      ],
+      "positionError": 0.008182022831694336
+    },
+    {
+      "tick": 154758,
+      "sequence": 16108,
+      "connection": "page:61425.22",
+      "relativeMs": 211942,
+      "offset": 522,
+      "endOffset": 538,
+      "serverTimeMs": 6862637.335000024,
+      "position": [
+        15489.3349609375,
+        12288.5498046875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 91.29112100953193,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.327070395986,
+        12288.552238525219
+      ],
+      "positionError": 0.008257373155220179
+    },
+    {
+      "tick": 154759,
+      "sequence": 16114,
+      "connection": "page:61425.23",
+      "relativeMs": 211953,
+      "offset": 510,
+      "endOffset": 526,
+      "serverTimeMs": 6862680.801000024,
+      "position": [
+        15489.326171875,
+        12288.58984375
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 91.32687890317901,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.318716513773,
+        12288.591808701709
+      ],
+      "positionError": 0.007709957602911288
+    },
+    {
+      "tick": 154760,
+      "sequence": 16117,
+      "connection": "page:61425.19",
+      "relativeMs": 212012,
+      "offset": 468,
+      "endOffset": 484,
+      "serverTimeMs": 6862722.342000024,
+      "position": [
+        15489.3203125,
+        12288.6171875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 91.35134294438319,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.31304421881,
+        12288.618676893897
+      ],
+      "positionError": 0.007419313016206387
+    },
+    {
+      "tick": 154761,
+      "sequence": 16120,
+      "connection": "page:61425.20",
+      "relativeMs": 212057,
+      "offset": 470,
+      "endOffset": 486,
+      "serverTimeMs": 6862765.391000024,
+      "position": [
+        15489.31640625,
+        12288.63671875
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 91.36889946399083,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.308857683705,
+        12288.638507426427
+      ],
+      "positionError": 0.007757590893167446
+    },
+    {
+      "tick": 154762,
+      "sequence": 16123,
+      "connection": "page:61425.21",
+      "relativeMs": 212086,
+      "offset": 473,
+      "endOffset": 489,
+      "serverTimeMs": 6862808.750000024,
+      "position": [
+        15489.3134765625,
+        12288.650390625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 91.38113293502967,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.3058771611,
+        12288.652625390094
+      ],
+      "positionError": 0.007921178994988407
+    },
+    {
+      "tick": 154763,
+      "sequence": 16126,
+      "connection": "page:61425.22",
+      "relativeMs": 212121,
+      "offset": 453,
+      "endOffset": 469,
+      "serverTimeMs": 6862850.413000024,
+      "position": [
+        15489.3115234375,
+        12288.66015625
+      ],
+      "ownerPoint": [
+        15331.888671875,
+        12263.0517578125
+      ],
+      "centerDistance": 91.38991190644691,
+      "healthByte": 0,
+      "renderFlags": 1,
+      "writtenFields": [
+        29,
+        31
+      ],
+      "predictedPosition": [
+        15489.30384244707,
+        12288.66226330348
+      ],
+      "positionError": 0.007964752874142634
+    }
+  ],
+  "limitations": [
+    "This is the longest uninterrupted contact-circle run among the bounded cache's known Bone/Lentil histories and four known fixed Dummies, not a maximum duration for all petals or mobs.",
+    "Sustained endpoints and a close model replay establish continued contact motion; they do not expose a server-side target handle or exact hold timer.",
+    "This case remains eligible at every normal orbit phase, so it neither isolates the hold duration nor proves a maximum total attraction lifetime. A 0.2s renewable hold must not be described as such a maximum.",
+    "HP0/renderFlags1 identifies the native retiring/dead state, not its cause. Damage, an unequip or another removal trigger are not distinguished here.",
+    "HP255 is carried-forward wire state; Bone armor means a full health byte alone cannot count damaging contacts or establish that no hits occurred.",
+    "Entity deletion follows the HP0 state and arrives separately on five sockets; deletion alone is not a death-cause or attraction-release observation."
+  ]
+}

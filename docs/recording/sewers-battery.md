@@ -79,7 +79,7 @@
 复现：
 
 ```sh
-python3 tools/recording/sewers_battery_audit.py \
+python3 tools/recording/audit/sewers_battery.py \
   --output docs/protocol/evidence/sewers-battery.json
 python3 -m unittest tests.recording.sewers_battery_test
 node tools/client/sewers-feedback-test.mjs

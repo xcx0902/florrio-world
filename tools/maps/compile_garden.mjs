@@ -211,7 +211,7 @@ const text = JSON.stringify(compiled) + '\n';
 const compiledSha = createHash('sha256').update(text).digest('hex');
 await writeFile(outputPath, text);
 pkg.status = 'compiled';
-pkg.version = '2026.12.04-w2g2';
+pkg.version = '2026.12.06-w2g2';
 pkg.compiled = {
   path: 'garden.compiled.json',
   sha256: compiledSha,

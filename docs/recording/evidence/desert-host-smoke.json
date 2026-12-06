@@ -1,0 +1,53 @@
+{
+  "schema": "world.desert-host-smoke/1",
+  "date": "2026-12-06",
+  "binary": "build/world/native/world_host",
+  "clientBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "rulesVersion": "2026.12.06-desert",
+  "rulesSha256": "9f9207e53c560e6a801d8df1cd8404d068ce1200365fd6874bbf6b41efa3b7b2",
+  "parameters": {
+    "combat.attack_radius": {
+      "value": 130,
+      "unit": "simulation-units",
+      "status": "MEASURED"
+    },
+    "combat.neutral_radius": {
+      "value": 65,
+      "unit": "simulation-units",
+      "status": "MEASURED"
+    },
+    "combat.defend_radius": {
+      "value": 40,
+      "unit": "simulation-units",
+      "status": "MEASURED"
+    },
+    "simulation.stepMs": {
+      "value": 30,
+      "unit": "ms",
+      "status": "LOCAL-CHOICE"
+    },
+    "publish.intervalMs": {
+      "value": 30,
+      "unit": "ms",
+      "status": "LOCAL-CHOICE"
+    }
+  },
+  "simulation": {
+    "stepMs": 30,
+    "publishMs": 30,
+    "aiMs": 100,
+    "saveBatchMs": 5000,
+    "maxCatchUpSteps": 8
+  },
+  "checks": {
+    "temporaryDatabase": true,
+    "startupRulesMatchOnDisk": true,
+    "loopbackListenerReady": true,
+    "healthStatus": 200,
+    "healthRulesMatchStartup": true
+  },
+  "limitations": [
+    "Startup and HTTP health smoke only; no browser gameplay is observed here.",
+    "Fixed 30 ms is a local scheduling approximation, not a recovered original-server tick constant."
+  ]
+}

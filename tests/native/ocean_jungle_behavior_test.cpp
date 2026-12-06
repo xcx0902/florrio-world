@@ -514,7 +514,7 @@ void firefly_lightning_requires_body_contact() {
 void move_up(w::WorldInstance& world, std::uint32_t sequence) {
   // Pointer distance 32 gives a 100 units/s flower, comfortably below projectile speed.
   world.enqueue_input(core::ConnectionId(1), player(world).life,
-      {sequence, sim::input_baseline_bit, std::acos(-1.0) / 2, 32, 0, 1});
+      {sequence, sim::input_baseline_bit, std::acos(-1.0) / 2, 32, 255, 1});
 }
 
 struct PeaSample {

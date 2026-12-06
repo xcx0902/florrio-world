@@ -197,12 +197,29 @@ void petals_follow_all_movement() {
     std::uint32_t sequence = 1;
     for (const auto displacement : {core::Vec2{460, 0}, core::Vec2{3000, -2000},
                                     core::Vec2{-2500, 1500}}) {
+      std::vector<core::Vec2> before;
+      for (const auto petal : petals) before.push_back(instance->bodies().find(petal)->position);
       instance->bodies().find(flower)->position += displacement;
-      for (int index = 0; index < static_cast<int>(0.5 / dt); ++index) instance->step(dt);
+      const auto destination = instance->bodies().find(flower)->position;
+      instance->step(dt);
+      for (std::size_t index = 0; index < petals.size(); ++index) {
+        const auto position = instance->bodies().find(petals[index])->position;
+        check(position.finite() && (position - before[index]).length() < displacement.length() / 2,
+              "teleporting the owner preserves continuous spring motion instead of snapping petals");
+      }
+      for (int index = 1; index < static_cast<int>(0.5 / dt); ++index) instance->step(dt);
+      for (std::size_t index = 0; index < petals.size(); ++index) {
+        check((instance->bodies().find(petals[index])->position - destination).length() <
+                  (before[index] - destination).length(),
+              "every orbiting petal makes progress toward a teleported owner within half a second");
+      }
+      // Saturated spring acceleration retains inertia. Crossing several thousand
+      // units takes travel time, followed by settling back onto the moving orbit.
+      for (int index = 0; index < static_cast<int>(1.5 / dt); ++index) instance->step(dt);
       const auto position = instance->bodies().find(flower)->position;
       for (const auto petal : petals) {
         check((instance->bodies().find(petal)->position - position).length() < 180,
-              "all orbiting petal abilities catch up within half a second of any teleport");
+              "all orbiting petal abilities settle near the owner after sufficient travel time");
       }
     }
     for (const auto stance : {static_cast<int>(sim::input_baseline_bit),
@@ -323,7 +340,7 @@ void orbit_rose_and_projectile() {
   auto instance = make_world();
   auto basic = entity_named(*instance, w::EntityKind::petal, "Basic");
   action(*instance, 1, sim::input_baseline_bit | sim::input_attack_bit);
-  check(std::abs(instance->profile(basic)->orbit_radius - 110) < 1e-9,
+  check(std::abs(instance->profile(basic)->orbit_radius - 130) < 1e-9,
         "attack expands the same authoritative orbit");
   action(*instance, 2, sim::input_baseline_bit | sim::input_defend_bit);
   check(std::abs(instance->profile(basic)->orbit_radius - 40) < 1e-9,
@@ -446,6 +463,10 @@ void continuous_contacts_knockback_and_death_life() {
 
   auto rebound = make_world();
   // Use a nonlethal contact with both bodies free to move in the spawn clearing.
+  // Orbiting petals have independent contact impulses; exclude them from this
+  // body-rebound fixture so a later petal hit cannot reverse the pushed mob.
+  rebound->enqueue_loadout(core::AccountId(1), {});
+  rebound->step(0.05);
   const auto rebound_body = player(*rebound).body;
   const auto center = rebound->bodies().find(rebound_body)->position;
   const auto pushed = rebound->spawn_mob(w::Mob::ant_soldier, center + core::Vec2{45, 0}, 35, 10000);
@@ -639,13 +660,17 @@ void retaliation_targets_current_owner() {
       }
       instance->enqueue_join(core::AccountId(2), core::ConnectionId(2));
       instance->enqueue_fixture("empty");
+      instance->enqueue_loadout(core::AccountId(1), {});
+      instance->enqueue_loadout(core::AccountId(2), {});
       instance->step(0.05);
       const auto origin = instance->spawn_point();
       const auto mob_position = origin + core::Vec2{300, 0};
       const auto bystander = instance->players().find_account(core::AccountId(2))->body;
       instance->bodies().find(bystander)->position = mob_position + core::Vec2{0, 150};
+      instance->profile(bystander)->knockback = {};
       if (owner_state == OwnerState::alive || owner_state == OwnerState::respawned) {
         instance->bodies().find(player(*instance).body)->position = origin;
+        instance->profile(player(*instance).body)->knockback = {};
       }
       const auto mob = instance->spawn_mob_from_catalog(
           w::Mob::ant_worker, w::Rarity::common, mob_position);
@@ -682,9 +707,13 @@ void pursuit_determinism_and_event_bounds() {
   auto second = make_world();
   const auto start = first->bodies().find(player(*first).body)->position;
   // Beetles are aggressive at every rarity, so an idle flower is a valid target
-  // without a provocation step.
+  // without a provocation step. Start both facing the target: the calibrated
+  // 1.4 rad/s turn limit otherwise needs over two seconds to reverse a beetle
+  // spawned facing away, independently of whether target acquisition succeeded.
   const auto mob = first->spawn_mob(w::Mob::beetle, start + core::Vec2{300, 0}, 30, 60);
-  second->spawn_mob(w::Mob::beetle, start + core::Vec2{300, 0}, 30, 60);
+  const auto second_mob = second->spawn_mob(w::Mob::beetle, start + core::Vec2{300, 0}, 30, 60);
+  first->bodies().find(mob)->facing = {-1, 0};
+  second->bodies().find(second_mob)->facing = {-1, 0};
   const auto before = first->bodies().find(mob)->position;
   step(*first, 10);
   step(*second, 10);

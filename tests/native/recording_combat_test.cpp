@@ -532,7 +532,7 @@ void equipped_web_ground_lifecycle() {
     const auto original = equipped(*world, 0);
     const auto input = [&](std::uint32_t sequence, std::uint8_t flags) {
       world->enqueue_input(core::ConnectionId(1), life,
-          {sequence, static_cast<std::uint8_t>(sim::input_baseline_bit | flags), 0, 0, 0, 1});
+          {sequence, static_cast<std::uint8_t>(sim::input_baseline_bit | flags), 0, 0, 255, 1});
     };
     input(1, sim::input_attack_bit);
     core::EntityId shot;
@@ -590,7 +590,7 @@ void web_radial_launch_break_and_slow_channels() {
     // Aim upward while the Web is to the right of its flower.
     world->enqueue_input(core::ConnectionId(1), life,
         {1, static_cast<std::uint8_t>(sim::input_baseline_bit | flags),
-         1.5707963267948966, 0, 0, 1});
+         1.5707963267948966, 0, 255, 1});
     world->step(.025);
     value = world->profile(petal);
     const double decay = std::pow(.992, 25);

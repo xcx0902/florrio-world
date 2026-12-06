@@ -1,7 +1,7 @@
 {
   "schema": "world.rules/1",
   "packageId": "world-rules",
-  "version": "2026.12.01-economy",
+  "version": "2026.12.06-desert",
   "description": "Local development rules package. Every numeric value states its evidence status; UNKNOWN values are intentionally null and must not be replaced by a guess.",
   "parameters": {
     "craft.materialCount": {
@@ -29,16 +29,18 @@
       "note": "Upper loss bound of the implemented local normal-craft policy; no official server algorithm is claimed."
     },
     "simulation.stepMs": {
-      "value": 50,
+      "value": 30,
       "unit": "ms",
       "status": "LOCAL-CHOICE",
-      "note": "W1 host timer cadence kept as the development default. The original server tick rate is not recovered."
+      "note": "Fixed 30 ms reconstruction cadence approximates Desert's native field85 intervals (median 28.650 ms, observed 24.270–52.318 ms). This replaces the W1 50 ms default; the original variable scheduling policy is not recovered. The nonlinear petal spring executes once per simulation step.",
+      "evidence": "docs/recording/desert-physics.md; docs/recording/evidence/desert-physics.json#clocks"
     },
     "publish.intervalMs": {
-      "value": 100,
+      "value": 30,
       "unit": "ms",
       "status": "LOCAL-CHOICE",
-      "note": "W1 projection cadence. It is an engineering value, not a measurement of the original server."
+      "note": "Publish each 30 ms reconstruction step, approximating the consecutive native world snapshots in Desert. This replaces the W1 100 ms projection interval, and does not claim an exact original scheduling policy.",
+      "evidence": "docs/recording/desert-physics.md; docs/recording/evidence/desert-physics.json#clocks"
     },
     "ai.intervalMs": {
       "value": 100,
@@ -136,10 +138,11 @@
       "evidence": "docs/recording/evidence/sewers-physics.json"
     },
     "combat.attack_radius": {
-      "value": 110,
+      "value": 130,
       "unit": "simulation-units",
-      "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
+      "status": "MEASURED",
+      "note": "Desert inverse-spring and continuous trajectory fits use base 130, with Reach, Third Eye and per-petal offsets added separately. This is a calibrated distance, not recovered official server source.",
+      "evidence": "docs/recording/desert-physics.md; docs/recording/evidence/desert-physics.json"
     },
     "combat.defend_radius": {
       "value": 40,
@@ -204,7 +207,7 @@
     }
   },
   "unknowns": [
-    "official simulation tick rate and publish cadence",
+    "the original variable simulation and publish scheduling policy; fixed 30 ms is a local approximation to observed Desert intervals",
     "camera and screen projection semantics, including zoom",
     "movement stop threshold and the unit of a client input distance",
     "session expiry and wall-clock rotation rules",

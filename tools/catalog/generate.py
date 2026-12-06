@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCE = ROOT / "reference" / "2026-12-04"
+REFERENCE = ROOT / "reference" / "2026-12-06"
 PETALS_SOURCE = REFERENCE / "exports" / "petals.jsonl"
 MOBS_SOURCE = REFERENCE / "exports" / "mobs.jsonl"
 CANDIDATES_SOURCE = REFERENCE / "analysis" / "catalog-candidates.json"
@@ -170,7 +170,12 @@ MOB_RADIUS = {"default": 30.0, "rock": 37.5, "bee": 25.0, "ant_baby": 17.5,
               # Fly rendering is fixed by descriptor rarity, not wire radius;
               # original f6385's body arc independently confirms common 14.
               "fly": 14.0, "roach": 30.0, "moth": 15.0,
-              "silverfish": 30.0, "garbage": 40.0}
+              "silverfish": 30.0, "garbage": 40.0,
+              # Desert boundary-checked full records; see desert-mob-audit.json.
+              "cactus": 50.0, "centipede_desert": 35.0,
+              "centipede_desert_body": 35.0, "scorpion": 40.0,
+              "fire_ant_soldier": 20.0, "fire_ant_burrow": 20.0,
+              "sandstorm": 62.5, "beetle_nazar": 40.0}
 STATIONARY_MOBS = {
     "rock", "cactus", "ant_hole", "fire_ant_burrow", "termite_mound", "tomb", "barrel",
     "sponge", "assembler", "dummy",
@@ -234,6 +239,11 @@ def runtime_attributes(attributes: dict[str, Any]) -> dict[str, Any]:
     if poison is not None and poison[1] > 0:
         result.update(poison_total=poison[0], poison_per_second=poison[1],
                       poison_duration_seconds=poison[0] / poison[1])
+    missile_poison = first_pair(attributes, "missile_poison")
+    if missile_poison is not None and missile_poison[1] > 0:
+        result.update(missile_poison_total=missile_poison[0],
+                      missile_poison_per_second=missile_poison[1],
+                      missile_poison_duration_seconds=missile_poison[0] / missile_poison[1])
     rarity_keys = [entry["key"] for entry in RARITIES]
     maximum = attributes.get("max_mob_rarity")
     if isinstance(maximum, list) and len(maximum) == 2 and maximum[0] == "mr":
@@ -371,10 +381,14 @@ def mob_simulation(sid: str) -> dict[str, Any]:
         # The sample proves variable radii. These rounded bounds and uniform
         # sampling are a local fit, not measured official distribution endpoints.
         result.update(radiusMin=25.0, radiusMax=50.0)
-    if sid in ("bubble", "sponge"):
+    if sid in ("bubble", "sponge", "sandstorm"):
         # Both recordings show instance-dependent radii. Rounded endpoints and
         # uniform sampling are a local fit, not the recovered distribution.
         result.update(radiusMin=50.0, radiusMax=75.0)
+    if sid == "cactus":
+        # Desert Common wire radii span 40.16..59.59. Rounded bounds and
+        # uniform sampling are a local fit, not recovered official endpoints.
+        result.update(radiusMin=40.0, radiusMax=60.0)
     if sid == "bush":
         # Jungle Common full records span 41.07..79.61; endpoints/distribution
         # remain local. The recording does not establish an HP/size formula.
@@ -509,8 +523,8 @@ def build_catalog() -> dict[str, Any]:
 
     catalog = {
         "schema": "world.content-catalog/1",
-        "version": "2026-12-04-w4.1",
-        "clientBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+        "version": "2026-12-06-w4.1",
+        "clientBuild": "8446a53529c8f53465a40f7f69c48cf565c97db0",
         "sources": {
             "petals": {
                 "path": str(PETALS_SOURCE.relative_to(ROOT)),

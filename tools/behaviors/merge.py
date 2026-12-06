@@ -133,6 +133,20 @@ SEGMENTS = {
 # Mechanics numeric fields copied into the runtime `mechanics` map. Keys are
 # raw mechanic names, values are runtime names.
 MOB_MECHANIC_COPY = {
+    "pursuitTurnRate": "pursuitTurnRate",
+    "turnCosineSpeed": "turnCosineSpeed",
+    "idleContinuousSine": "idleContinuousSine",
+    "reverseAtWall": "reverseAtWall",
+    "surfaceMinSeconds": "surfaceMinSeconds",
+    "surfaceMaxSeconds": "surfaceMaxSeconds",
+    "segmentBurrowDelaySeconds": "segmentBurrowDelaySeconds",
+    "retreatSpeed": "retreatSpeed",
+    "maxSpawnedSoldiers": "maxSpawnedSoldiers",
+    "triggerRadius": "triggerRadius",
+    "triggeredRadiusScale": "triggeredRadiusScale",
+    "soldierReleaseInterval": "soldierReleaseInterval",
+    "diggerSpawnChance": "diggerSpawnChance",
+    "sightAggroMinRarity": "sightAggroMinRarity",
     "highRarityChaseSpeed": "highRarityChaseSpeed",
     "aggroRadiusRarityScale": "aggroRadiusRarityScale",
     "holeHomeSurfaceDistance": "holeHomeSurfaceDistance",
@@ -502,7 +516,8 @@ def petal_record(record: dict, sid: str) -> dict:
     activation = record.get("activation") or "passive"
     params = dict(PETAL_PARAMS.get(sid, {}))
     record_params = record.get("params") or {}
-    # Copy a few wiki-stated numbers that the engine reads with the same name.
+    # Copy explicit numbers that the engine reads with the same name. Sources
+    # remain in each record's notes/evidence (including recording-derived fits).
     for key in (
         "healPerSecond",
         "damageMultiplier",
@@ -514,6 +529,7 @@ def petal_record(record: dict, sid: str) -> dict:
         "propel",
         "slowFactor",
         "searchRadius",
+        "attackRangeBonus",
     ):
         if key in record_params and isinstance(record_params[key], (int, float)):
             params.setdefault(key, record_params[key])

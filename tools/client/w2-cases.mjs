@@ -106,6 +106,12 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
     assert.ok(scene.now - scene.lastDraw < 500, 'Frozen renderer stopped drawing');
     return scene;
   };
+  // Retirement uses simulation time. A paused world must keep stepping while
+  // waiting for its delayed delete, even after the native fade has completed.
+  const advanceScene = async observed => {
+    await post('clock?mode=step&steps=2');
+    return liveScene(observed);
+  };
   return {
     async 'W2-recorded-dandelion'() {
       await start('recorded-dandelion');
@@ -188,15 +194,20 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           });
           await capture(observed, `W2-recorded-dandelion${death ? '-death' : ''}-attached`);
           const before = await session(observed.group);
-          await observed.page.mouse.down({ button: 'left' });
+          // Retract the petal while approaching. Holding attack throughout the
+          // camera's stop interpolation can hit twice before the first release
+          // is inspected, even though each hit correctly fires just one seed.
+          await observed.page.keyboard.down('Shift');
           pointer = 940;
           await observed.page.mouse.move(940, 450);
-          await advance(() => session(observed.group), current => current.attack &&
-            current.bodyX >= before.bodyX + 80, 'Real attack input approaches the Dandelion', 100);
+          const approached = await advance(() => session(observed.group), current => current.defend &&
+            current.bodyX >= before.bodyX + 80, 'Real input approaches the Dandelion with a retracted petal', 100);
           pointer = undefined;
           await observed.page.mouse.move(640, 450);
           await advance(() => session(observed.group), current => current.aimDistance < 1,
             'Original centered movement input');
+          await observed.page.keyboard.up('Shift');
+          await observed.page.mouse.down({ button: 'left' });
           const released = await advance(() => liveScene(observed), scene => death
             ? !scene.entities.some(entity => entity.handle === plant.handle && !(entity.style.flags & 1)) &&
               seeds(scene).some(entity => handles.includes(entity.handle) && !entity.transformFollow)
@@ -212,6 +223,9 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
             'Firing never spawns replacement seed entities');
           const launched = survivors.filter(seed => !seed.transformFollow);
           if (!death) assert.equal(launched.length, 1, 'One native seed detaches for a normal shot');
+          const attacking = await session(observed.group);
+          assert.ok(attacking.attack && attacking.bodyX >= before.bodyX + 80,
+            'Original attack input hits after approaching the Dandelion');
           for (const seed of launched) {
             assert.ok(Math.abs(seed.x) > 1000 && Math.abs(seed.y) > 1000,
               'Detached native transform uses global coordinates');
@@ -225,7 +239,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
             'Original attack release');
           assert.deepEqual(observed.errors, []);
           await capture(observed, `W2-recorded-dandelion${death ? '-death' : ''}-released`);
-          stages.push({ death, ready, attached, handles, attachedCanvas, canvasSeedMeasurements, released, later,
+          stages.push({ death, ready, attached, handles, attachedCanvas, canvasSeedMeasurements, approached, attacking, released, later,
             canvas: await readNativeCanvasProbe(observed.page), native: await state() });
         }
         await save('W2-recorded-dandelion', { stages });
@@ -291,8 +305,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
             disc.pixel[2] > disc.pixel[0] && disc.pixel[0] > disc.pixel[1]),
         'Original poisoned flower draws purple after the contact flash fades');
         await capture(observed, 'W2-recorded-poison-tinted');
-        await post('clock?mode=step&steps=200');
-        const cleared = await until(() => liveScene(observed), scene =>
+        const cleared = await until(() => advanceScene(observed), scene =>
           scene.entities.some(entity => entity.player && entity.effectFlags === 0 &&
             entity.faceRender.poison < 0.01), 'Poison expiry clears native status and tint');
         const clearCanvas = await until(() => readNativeCanvasProbe(observed.page), probe =>
@@ -335,7 +348,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         await post('clock?mode=manual');
         await post(`fixture?name=empty&group=${observed.group}`);
         await post('clock?mode=step&steps=12');
-        const before = await until(() => liveScene(observed), scene =>
+        const before = await until(() => advanceScene(observed), scene =>
           !scene.entities.some(entity => entity.mob) && scene.entities.some(entity =>
             entity.player && entity.equipment[0].type === 73 && entity.effectFlags === 0),
         'Real Shovel loadout before underground activation');
@@ -345,8 +358,9 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           await post('clock?mode=step&steps=2');
           return session(observed.group);
         }, current => current.defend, 'Original right-click defense input');
-        await post('clock?mode=step&steps=44');
-        const underground = await until(() => liveScene(observed), scene =>
+        // Activation and expiry use simulation time, including the current
+        // Shovel's two-second activation delay. Keep the paused world advancing.
+        const underground = await until(() => advanceScene(observed), scene =>
           scene.entities.some(entity => entity.player && (entity.effectFlags & 8)),
         'Shovel native underground flag');
         assert.ok(underground.recharge.filter(slot => slot.slot < 5).length === 5 &&
@@ -368,8 +382,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           await post('clock?mode=step&steps=2');
           return session(observed.group);
         }, current => !current.defend, 'Original right-click release');
-        await post('clock?mode=step&steps=44');
-        const emerged = await until(() => liveScene(observed), scene =>
+        const emerged = await until(() => advanceScene(observed), scene =>
           scene.entities.some(entity => entity.player && entity.effectFlags === 0),
         'Shovel expiry clears native underground flag');
         assert.ok(emerged.recharge.every(slot => !(slot.flags & 2)) &&
@@ -401,7 +414,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         await post('clock?mode=manual');
         await post(`fixture?name=empty&group=${observed.group}`);
         await post('clock?mode=step&steps=12');
-        await until(() => liveScene(observed), scene => !scene.entities.some(entity => entity.mob),
+        await until(() => advanceScene(observed), scene => !scene.entities.some(entity => entity.mob),
           'Initial ecology retired before native visual observation');
         await installNativeCanvasProbe(observed.page);
         assert.equal((await post(`fixture?name=recorded-native&group=${observed.group}`)).queued, true);
@@ -410,7 +423,8 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         await post('clock?mode=step&steps=2');
         const early = await until(() => liveScene(observed), scene =>
           [1, 2, 5].every(type => scene.entities.some(entity =>
-            entity.nativeProjectile?.type === type && entity.nativeProjectile.renderer)) &&
+            entity.nativeProjectile?.type === type && entity.nativeProjectile.renderer &&
+            !entity.transformFollow)) &&
           [0, 3].every(flags => scene.entities.some(entity =>
             entity.nativeWeb?.flags === flags && entity.style?.type === 2)) &&
           scene.entities.some(entity => entity.player && entity.secondaryHealth > 0),
@@ -421,12 +435,16 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           { type: 5, source: 27, radius: 10.5, layer: 11, vtable: runtimeLayout.projectile.vtables.bumble },
         ];
         for (const expected of descriptors) {
-          const entity = early.entities.find(entity => entity.nativeProjectile?.type === expected.type);
+          const entity = early.entities.find(entity => entity.nativeProjectile?.type === expected.type &&
+            !entity.transformFollow);
           assert.equal(entity.petal, null, 'Native effects must install their original component');
           assert.equal(entity.nativeProjectile.flags, 0);
           assert.equal(entity.nativeProjectile.vtable, expected.vtable);
           assert.equal(entity.style.type, expected.layer);
           assert.ok(Math.abs(entity.radius - expected.radius) < 0.0001);
+          assert.ok(Math.hypot(entity.worldTransform.x - entity.x,
+            entity.worldTransform.y - entity.y) < 0.1,
+          'Free native projectile keeps absolute coordinates independently of its source');
           assert.equal(early.entities.find(source => source.handle === entity.nativeProjectile.source)?.mob?.type,
             expected.source, 'Native effect keeps its original mob source');
         }
@@ -435,6 +453,9 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         assert.equal(web.nativeWeb.flags, 0);
         assert.equal(web.style.flags, 8);
         assert.equal(early.entities.find(source => source.handle === web.nativeWeb.source)?.mob?.type, 21);
+        assert.ok(!web.transformFollow && Math.hypot(web.worldTransform.x - web.x,
+          web.worldTransform.y - web.y) < 0.1,
+        'Free Spider Web does not inherit its source transform');
         assert.ok(early.nativeWebPathReady && web.nativeWeb.opacity > 0,
           'Original Web renderer initialized its cached path and opacity');
         assert.ok(early.lightningEffects.length >= 3, 'Original Lightning effect vector received the chain');
@@ -445,6 +466,9 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         assert.equal(electric.nativeWeb.source, player.handle);
         assert.ok(Math.abs(electric.radius - 70) < 0.0001);
         assert.ok(electric.nativeWeb.opacity > 0);
+        assert.ok(!electric.transformFollow && Math.hypot(electric.worldTransform.x - electric.x,
+          electric.worldTransform.y - electric.y) < 0.1,
+        'Free Electric Web does not inherit the flower transform');
         const source = type => early.entities.find(entity => entity.mob?.type === type);
         const dandelion = source(36), hornet = source(11), bumble = source(27);
         const expectedArcs = [
@@ -926,7 +950,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           'The original drop animation flies toward the flower');
         await capture(observed, 'W2-drop-flight-collected');
         await post('clock?mode=step&steps=10');
-        const gone = await until(() => liveScene(observed), scene =>
+        const gone = await until(() => advanceScene(observed), scene =>
           !scene.entities.some(entity => entity.handle === drop.handle), 'Completed drop retirement');
         assert.equal(gone.inventory[11], 1, 'Collection commits the inventory exactly once');
         await save('W2-drop-flight', { ground, groundCanvas, card, collected,

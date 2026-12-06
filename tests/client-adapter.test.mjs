@@ -26,7 +26,7 @@ test('only the frozen JS can produce an auditable network adaptation', () => {
   const { source, audit } = adaptClient();
   assert.equal(audit.changes.length, 2);
   assert.match(source, /new URL\(a\)\)\.hostname!=\(new URL\(b.url\)\)\.hostname/);
-  const original = readFileSync(new URL('../reference/2026-12-04/client.js', import.meta.url));
+  const original = readFileSync(new URL('../reference/2026-12-06/client.js', import.meta.url));
   original[0] ^= 1;
   assert.throws(() => adaptClient({ source: original }), /Unsupported client build/);
 });
@@ -108,8 +108,8 @@ test('the actual adapted socket bridge retains hostname validation and message q
     document,
     na: [],
     x: (v) => v,
-    aa: () => 8,
-    W: buffers,
+    ba: () => 8,
+    X: buffers,
     Sa: () => signals++,
   };
   const methods = vm.runInNewContext('({' + bridge + '})', context);
@@ -123,7 +123,7 @@ test('the actual adapted socket bridge retains hostname validation and message q
   input.fill(0);
   assert.deepEqual([...buffers.subarray(8, 11)], [1, 128, 255]);
   assert.deepEqual(
-    Array.from(socket.yh, (row) => Array.from(row)),
+    Array.from(socket.zh, (row) => Array.from(row)),
     [
       [2, 0, 0],
       [1, 8, 3],

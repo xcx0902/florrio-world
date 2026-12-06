@@ -4,11 +4,14 @@ import json
 from pathlib import Path
 import unittest
 
-from tools.recording.sewers_wire_audit import sparse_with_extra, world_commands
+from tools.recording.audit.sewers_wire import sparse_with_extra, world_commands
 
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = json.loads((ROOT / 'docs/protocol/evidence/sewers-native-display.json').read_text())
+
+
+from tools.recording.versions import DEC04
 
 
 class SewersNativeDisplayTest(unittest.TestCase):
@@ -16,7 +19,7 @@ class SewersNativeDisplayTest(unittest.TestCase):
         for sample in FIXTURE['records']:
             with self.subTest(purpose=sample['purpose'], sequence=sample['sequence']):
                 data = bytes.fromhex(sample['recordHex'])
-                row = sparse_with_extra(data, 0)
+                row = sparse_with_extra(data, 0, build=DEC04)
                 self.assertNotIn('error', row)
                 self.assertEqual(row['endOffset'], len(data))
                 self.assertEqual(row['handle'], sample['handle'])
@@ -47,7 +50,7 @@ class SewersNativeDisplayTest(unittest.TestCase):
                 data = b'\0' + varuint(sample['commandSequence']) + bytes.fromhex(
                     sample['commandHex']) + b'\0'
                 frame = {key: sample[key] for key in ('sequence', 'connection', 'relativeMs')}
-                frame.update(logical=data, world={'entityEndOffset': 0,
+                frame.update(buildHash=DEC04.build_hash, logical=data, world={'entityEndOffset': 0,
                              'epoch': sample['epoch'], 'tick': sample['tick']})
                 rows = world_commands(frame)
                 self.assertEqual(len(rows), 1)

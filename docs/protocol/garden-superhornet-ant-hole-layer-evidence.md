@@ -61,8 +61,8 @@ Ant Hole 应通过原协议 `render_layer`（sparse field27）设为 **4**，活
 
 ```sh
 wasm2wat reference/2026-12-04/client.wasm -o /tmp/garden-superhornet-native-client.wat
-python3 tools/recording/ant_hole_layer_audit.py --wat /tmp/garden-superhornet-native-client.wat
-python3 -m py_compile tools/recording/ant_hole_layer_audit.py
+python3 tools/recording/audit/ant_hole_layer.py --wat /tmp/garden-superhornet-native-client.wat
+python3 -m py_compile tools/recording/audit/ant_hole_layer.py
 ```
 
 已知full布局扫描并非所有实体的完整语法树；没有扫描结果不代表实体从未出现。录像采集与原生插值存在短延迟，483.6秒截图与483.473秒出生帧应理解为同一短窗口。7个已识别蚁穴、全部38条full的一致layer4，以及直接排序消费者，已经足以确定这个修复。
