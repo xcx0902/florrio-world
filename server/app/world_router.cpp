@@ -272,7 +272,10 @@ void WorldRouter::step(double dt) {
       // active instance's entrance timer when those maps advance together.
       if (world_for(account) != instance) continue;
       auto* profile = instance->profile(player.body);
-      if (profile) profile->portal_charging = false;
+      if (profile) {
+        profile->portal_charging = false;
+        profile->portal_center.reset();
+      }
       if (player.phase != sim::PlayerPhase::alive || !player.controller.valid()) {
         warp_ingress_.erase(account);
         continue;
@@ -312,7 +315,10 @@ void WorldRouter::step(double dt) {
       if (ingress->second.life != player.life || ingress->second.portal != entered->id) {
         ingress->second = {player.life, entered->id, instance->elapsed()};
       }
-      if (profile) profile->portal_charging = true;
+      if (profile) {
+        profile->portal_charging = true;
+        profile->portal_center = entered->position;
+      }
       if (instance->elapsed() - ingress->second.started + 1e-9 < 1.0) {
         continue;
       }

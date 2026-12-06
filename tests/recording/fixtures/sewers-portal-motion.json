@@ -1,0 +1,591 @@
+{
+  "schema": "recording.sewers-portal-motion/1",
+  "clientBuild": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+  "source": "data/local/recording/Sewers-Battery",
+  "eventsSha256": "01a6c5f760b4b1a6fe07fbee7c6587971eab30d166fe5d5816914452c620b2ad",
+  "portalCenter": [
+    17408,
+    38600
+  ],
+  "initialVelocityUnitsPerSecond": [
+    -239.51665037016636,
+    390.28634222847074
+  ],
+  "samples": [
+    {
+      "tick": 4055092,
+      "sequence": 8153,
+      "connection": "page:68090.55",
+      "offset": 262,
+      "endOffset": 287,
+      "serverTimeMs": 128907053.23500548,
+      "position": [
+        17356.060546875,
+        38589.40625
+      ],
+      "recordHex": "bb3e0f01cc1c1f9887460368bd1647160001000f00b00a0101",
+      "clockWitness": {
+        "sequence": 8153,
+        "connection": "page:68090.55",
+        "relativeMs": 334019,
+        "epoch": 1,
+        "tick": 4055092,
+        "offset": 17,
+        "handle": 32776,
+        "fields": {
+          "85": 128907053.23500548
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 32,
+        "recordHex": "088000004c5447a5f0b4dcbb9e4101"
+      },
+      "distanceFromMapPortal": 53.008813700992896
+    },
+    {
+      "tick": 4055093,
+      "sequence": 8162,
+      "connection": "page:68090.56",
+      "offset": 258,
+      "endOffset": 285,
+      "serverTimeMs": 128907082.53800549,
+      "position": [
+        17353.599609375,
+        38603.80859375
+      ],
+      "recordHex": "bb3e0f01cc0f9f0e3393874603cfcb1647160001000f00b00a0101",
+      "clockWitness": {
+        "sequence": 8162,
+        "connection": "page:68090.56",
+        "relativeMs": 334104,
+        "epoch": 1,
+        "tick": 4055093,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907082.53800549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c54e9ea262addbb9e4101"
+      },
+      "distanceFromMapPortal": 54.53354826622899
+    },
+    {
+      "tick": 4055094,
+      "sequence": 8329,
+      "connection": "page:68090.52",
+      "offset": 253,
+      "endOffset": 280,
+      "serverTimeMs": 128907113.59700549,
+      "position": [
+        17356.486328125,
+        38618.875
+      ],
+      "recordHex": "bb3e0f01cc0f9f0ef998874603e0da1647160001000f00b00a0101",
+      "clockWitness": {
+        "sequence": 8329,
+        "connection": "page:68090.52",
+        "relativeMs": 335147,
+        "epoch": 1,
+        "tick": 4055094,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907113.59700549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c54685563a6ddbb9e4101"
+      },
+      "distanceFromMapPortal": 54.86277440163928
+    },
+    {
+      "tick": 4055095,
+      "sequence": 8196,
+      "connection": "page:68090.53",
+      "offset": 253,
+      "endOffset": 280,
+      "serverTimeMs": 128907139.41800548,
+      "position": [
+        17363.1171875,
+        38630.17578125
+      ],
+      "recordHex": "bb3e0f01cc0f9f0e3ca68746032de61647160001000f00b00a0101",
+      "clockWitness": {
+        "sequence": 8196,
+        "connection": "page:68090.53",
+        "relativeMs": 334343,
+        "epoch": 1,
+        "tick": 4055095,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907139.41800548
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c54a109ac0ddebb9e4101"
+      },
+      "distanceFromMapPortal": 54.083681752983566
+    },
+    {
+      "tick": 4055096,
+      "sequence": 8297,
+      "connection": "page:68090.54",
+      "offset": 253,
+      "endOffset": 280,
+      "serverTimeMs": 128907165.52400549,
+      "position": [
+        17373.57421875,
+        38639.6328125
+      ],
+      "recordHex": "bb3e0f01cc0f9f0e26bb874603a2ef1647160001000f00b00a0101",
+      "clockWitness": {
+        "sequence": 8297,
+        "connection": "page:68090.54",
+        "relativeMs": 335034,
+        "epoch": 1,
+        "tick": 4055096,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907165.52400549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c54e5941876debb9e4101"
+      },
+      "distanceFromMapPortal": 52.496611712881126
+    },
+    {
+      "tick": 4055097,
+      "sequence": 8176,
+      "connection": "page:68090.55",
+      "offset": 253,
+      "endOffset": 280,
+      "serverTimeMs": 128907196.37200549,
+      "position": [
+        17389.220703125,
+        38647.1875
+      ],
+      "recordHex": "bb3e0f01cc0f9f0e71da87460330f71647160001000f00b00a0101",
+      "clockWitness": {
+        "sequence": 8176,
+        "connection": "page:68090.55",
+        "relativeMs": 334162,
+        "epoch": 1,
+        "tick": 4055097,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907196.37200549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c5402ef7cf1debb9e4101"
+      },
+      "distanceFromMapPortal": 50.78702735314782
+    },
+    {
+      "tick": 4055098,
+      "sequence": 8181,
+      "connection": "page:68090.56",
+      "offset": 253,
+      "endOffset": 278,
+      "serverTimeMs": 128907224.77400549,
+      "position": [
+        17405.369140625,
+        38649.63671875
+      ],
+      "recordHex": "bb3e0f01cc1cbdfa874603a3f91647160001000f00b00a0101",
+      "clockWitness": {
+        "sequence": 8181,
+        "connection": "page:68090.56",
+        "relativeMs": 334182,
+        "epoch": 1,
+        "tick": 4055098,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907224.77400549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c54e5941863dfbb9e4101"
+      },
+      "distanceFromMapPortal": 49.70639062854622
+    },
+    {
+      "tick": 4055099,
+      "sequence": 8332,
+      "connection": "page:68090.52",
+      "offset": 300,
+      "endOffset": 325,
+      "serverTimeMs": 128907251.38600549,
+      "position": [
+        17420.919921875,
+        38647.25390625
+      ],
+      "recordHex": "bb3e0f01cc1cd71988460341f71647160001000f00b00a0101",
+      "clockWitness": {
+        "sequence": 8332,
+        "connection": "page:68090.52",
+        "relativeMs": 335147,
+        "epoch": 1,
+        "tick": 4055099,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907251.38600549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c5406458bcddfbb9e4101"
+      },
+      "distanceFromMapPortal": 48.98832551884063
+    },
+    {
+      "tick": 4055100,
+      "sequence": 8199,
+      "connection": "page:68090.53",
+      "offset": 305,
+      "endOffset": 330,
+      "serverTimeMs": 128907278.46000549,
+      "position": [
+        17435.642578125,
+        38640.08984375
+      ],
+      "recordHex": "bb3e0f01cc1c493788460317f01647160001000f00af0a0101",
+      "clockWitness": {
+        "sequence": 8199,
+        "connection": "page:68090.53",
+        "relativeMs": 334343,
+        "epoch": 1,
+        "tick": 4055100,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907278.46000549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c54ae0bd739e0bb9e4101"
+      },
+      "distanceFromMapPortal": 48.696074762717195
+    },
+    {
+      "tick": 4055101,
+      "sequence": 8300,
+      "connection": "page:68090.54",
+      "offset": 305,
+      "endOffset": 330,
+      "serverTimeMs": 128907307.98800549,
+      "position": [
+        17448.587890625,
+        38627.82421875
+      ],
+      "recordHex": "bb3e0f01cc1c2d51884603d3e31647160001000f00af0a0101",
+      "clockWitness": {
+        "sequence": 8300,
+        "connection": "page:68090.54",
+        "relativeMs": 335035,
+        "epoch": 1,
+        "tick": 4055101,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907307.98800549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c54b6b7f3afe0bb9e4101"
+      },
+      "distanceFromMapPortal": 49.20938949463623
+    },
+    {
+      "tick": 4055102,
+      "sequence": 8239,
+      "connection": "page:68090.55",
+      "offset": 305,
+      "endOffset": 330,
+      "serverTimeMs": 128907336.40000549,
+      "position": [
+        17456.513671875,
+        38613.01171875
+      ],
+      "recordHex": "bb3e0f01cc1c076188460303d51647160001000f00af0a0101",
+      "clockWitness": {
+        "sequence": 8239,
+        "connection": "page:68090.55",
+        "relativeMs": 334849,
+        "epoch": 1,
+        "tick": 4055102,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907336.40000549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c540a9b9921e1bb9e4101"
+      },
+      "distanceFromMapPortal": 50.228290669942844
+    },
+    {
+      "tick": 4055103,
+      "sequence": 8190,
+      "connection": "page:68090.56",
+      "offset": 305,
+      "endOffset": 330,
+      "serverTimeMs": 128907363.20100549,
+      "position": [
+        17459.0859375,
+        38597.59765625
+      ],
+      "recordHex": "bb3e0f01cc1c2c6688460399c51647160001000f00af0a0101",
+      "clockWitness": {
+        "sequence": 8190,
+        "connection": "page:68090.56",
+        "relativeMs": 334316,
+        "epoch": 1,
+        "tick": 4055103,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907363.20100549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c5462d4cd8ce1bb9e4101"
+      },
+      "distanceFromMapPortal": 51.142392061254526
+    },
+    {
+      "tick": 4055104,
+      "sequence": 8335,
+      "connection": "page:68090.52",
+      "offset": 274,
+      "endOffset": 299,
+      "serverTimeMs": 128907392.89300549,
+      "position": [
+        17456.447265625,
+        38580.75390625
+      ],
+      "recordHex": "bb3e0f01cc1ce560884603c1b41647160001000f00af0a0101",
+      "clockWitness": {
+        "sequence": 8335,
+        "connection": "page:68090.52",
+        "relativeMs": 335148,
+        "epoch": 1,
+        "tick": 4055104,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907392.89300549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c5408709203e2bb9e4101"
+      },
+      "distanceFromMapPortal": 52.13012249336362
+    },
+    {
+      "tick": 4055105,
+      "sequence": 8252,
+      "connection": "page:68090.53",
+      "offset": 274,
+      "endOffset": 299,
+      "serverTimeMs": 128907422.5050055,
+      "position": [
+        17448.7734375,
+        38566.0859375
+      ],
+      "recordHex": "bb3e0f01cc1c8c5188460316a61647160001000f00af0a0101",
+      "clockWitness": {
+        "sequence": 8252,
+        "connection": "page:68090.53",
+        "relativeMs": 334901,
+        "epoch": 1,
+        "tick": 4055105,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907422.5050055
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c542920057ae2bb9e4101"
+      },
+      "distanceFromMapPortal": 53.03429872092505
+    },
+    {
+      "tick": 4055106,
+      "sequence": 8303,
+      "connection": "page:68090.54",
+      "offset": 274,
+      "endOffset": 299,
+      "serverTimeMs": 128907452.5710055,
+      "position": [
+        17436.87109375,
+        38554.74609375
+      ],
+      "recordHex": "bb3e0f01cc1cbe39884603bf9a1647160001000f00af0a0101",
+      "clockWitness": {
+        "sequence": 8303,
+        "connection": "page:68090.54",
+        "relativeMs": 335035,
+        "epoch": 1,
+        "tick": 4055106,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "85": 128907452.5710055
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 28,
+        "recordHex": "088000004c54aab548f2e2bb9e4101"
+      },
+      "distanceFromMapPortal": 53.67919601861673
+    },
+    {
+      "tick": 4055107,
+      "sequence": 8242,
+      "connection": "page:68090.55",
+      "offset": 283,
+      "endOffset": 308,
+      "serverTimeMs": 128907480.06900549,
+      "position": [
+        17423.3125,
+        38548.453125
+      ],
+      "recordHex": "bb3e0f01cc1ca01e88460374941647160001000f00af0a0101",
+      "clockWitness": {
+        "sequence": 8242,
+        "connection": "page:68090.55",
+        "relativeMs": 334849,
+        "epoch": 1,
+        "tick": 4055107,
+        "offset": 13,
+        "handle": 32776,
+        "fields": {
+          "83": 1796478734.0,
+          "85": 128907480.06900549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 37,
+        "recordHex": "088000004c52000080c305c5da410360a94660e3bb9e4101"
+      },
+      "distanceFromMapPortal": 53.773162251402184
+    },
+    {
+      "tick": 4055108,
+      "sequence": 8210,
+      "connection": "page:68090.56",
+      "offset": 271,
+      "endOffset": 296,
+      "serverTimeMs": 128907510.42100549,
+      "position": [
+        17406.865234375,
+        38546.453125
+      ],
+      "recordHex": "bb3e0f01cc1cbbfd87460374921647160001000f00ae0a0101",
+      "clockWitness": {
+        "sequence": 8210,
+        "connection": "page:68090.56",
+        "relativeMs": 334475,
+        "epoch": 1,
+        "tick": 4055108,
+        "offset": 17,
+        "handle": 32776,
+        "fields": {
+          "83": 1796478734.0,
+          "85": 128907510.42100549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 41,
+        "recordHex": "088000004c52000080c305c5da4103101cafd9e3bb9e4101"
+      },
+      "distanceFromMapPortal": 53.5588976295191
+    },
+    {
+      "tick": 4055109,
+      "sequence": 8338,
+      "connection": "page:68090.52",
+      "offset": 271,
+      "endOffset": 296,
+      "serverTimeMs": 128907537.54800549,
+      "position": [
+        17392.21484375,
+        38549.3359375
+      ],
+      "recordHex": "bb3e0f01cc1c6ee087460356951647160001000f00ae0a0101",
+      "clockWitness": {
+        "sequence": 8338,
+        "connection": "page:68090.52",
+        "relativeMs": 335148,
+        "epoch": 1,
+        "tick": 4055109,
+        "offset": 17,
+        "handle": 32776,
+        "fields": {
+          "83": 1796478734.0,
+          "85": 128907537.54800549
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 41,
+        "recordHex": "088000004c52000080c305c5da41035a283146e4bb9e4101"
+      },
+      "distanceFromMapPortal": 53.06616989043792
+    },
+    {
+      "tick": 4055110,
+      "sequence": 8255,
+      "connection": "page:68090.53",
+      "offset": 365,
+      "endOffset": 400,
+      "serverTimeMs": 128907566.0430055,
+      "position": [
+        17378.13671875,
+        38556.9765625
+      ],
+      "recordHex": "bb3e0f014c0a00000002e4020d0600010046c4874603fa9c16470d0a80000006000001",
+      "clockWitness": {
+        "sequence": 8255,
+        "connection": "page:68090.53",
+        "relativeMs": 334902,
+        "epoch": 1,
+        "tick": 4055110,
+        "offset": 57,
+        "handle": 32776,
+        "fields": {
+          "83": 1796478734.0,
+          "85": 128907566.0430055
+        },
+        "header": 76,
+        "flags": 8,
+        "endOffset": 81,
+        "recordHex": "088000004c52000080c305c5da4103a2092cb8e4bb9e4101"
+      },
+      "distanceFromMapPortal": 52.37205114689521
+    }
+  ],
+  "limitation": "Initial velocity is inferred from the preceding interval. This is a continuous 18-update validation of the isolated tail, not a full replay of every input/collision."
+}

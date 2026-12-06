@@ -387,6 +387,65 @@ bool portal_charging(const world::WorldInstance& instance, core::EntityId body) 
   return view && (view->appearance_flags & 32u) != 0;
 }
 
+void recorded_portal_vortex_matches_battery_tail() {
+  const auto recording = core::load_json(root / "tests/recording/fixtures/sewers-portal-motion.json");
+  const auto point = [](const core::JsonValue& value) {
+    return core::Vec2{value.items()[0].as_number(), value.items()[1].as_number()};
+  };
+  Fixture fixture;
+  auto& source = fixture.join("garden");
+  source.enqueue_fixture("empty");
+  source.step(.0001);
+  const auto flower = source.players().find_account(fixture.account)->body;
+  const auto& samples = recording.at("samples").items();
+  auto* body = source.bodies().find(flower);
+  body->position = point(samples.front().at("position"));
+  auto* profile = source.profile(flower);
+  profile->knockback = point(recording.at("initialVelocityUnitsPerSecond"));
+  profile->portal_center = point(recording.at("portalCenter"));
+  profile->portal_charging = true;
+  profile->status.invulnerable_until = source.elapsed() + 60;
+  // Seed once, then run the actual movement/contact/petal pipeline. Resetting
+  // to recorded endpoints per tick would hide integration or velocity errors.
+  double previous_time = samples.front().at("serverTimeMs").as_number();
+  for (std::size_t index = 1; index < samples.size(); ++index) {
+    const auto& sample = samples[index];
+    const double time = sample.at("serverTimeMs").as_number();
+    source.step((time - previous_time) / 1000);
+    const double error = (source.bodies().find(flower)->position - point(sample.at("position"))).length();
+    check(error < .01, "Recorded portal vortex diverged at tick " +
+          std::to_string(static_cast<unsigned>(sample.at("tick").as_number())) +
+          ": error=" + std::to_string(error));
+    previous_time = time;
+  }
+}
+
+void portal_vortex_moves_without_input_and_stops_pulling_after_exit() {
+  Fixture fixture;
+  auto& source = fixture.join("garden");
+  source.enqueue_fixture("empty");
+  fixture.router.step(.0001);
+  const auto player = *source.players().find_account(fixture.account);
+  const auto& entrance = portal_to(source, "sewers");
+  const auto initial = entrance.position + core::Vec2{60, 0};
+  source.bodies().find(player.body)->position = initial;
+  source.profile(player.body)->status.invulnerable_until = source.elapsed() + 60;
+  fixture.router.step(.0001);
+  fixture.advance(.6);
+  const auto offset = source.bodies().find(player.body)->position - entrance.position;
+  check((source.bodies().find(player.body)->position - initial).length() > 30 &&
+            portal_charging(source, player.body) && source.profile(player.body)->portal_center &&
+            offset.length() < 100 && !source.players().find_account(fixture.account)->lastInputSequence,
+        "An armed entrance must orbit the real body with no movement requests");
+  const auto outside = outside_portal(source, entrance);
+  source.bodies().find(player.body)->position = outside;
+  source.profile(player.body)->knockback = {};
+  fixture.router.step(.05);
+  check(!portal_charging(source, player.body) && !source.profile(player.body)->portal_center &&
+            source.profile(player.body)->knockback == core::Vec2{},
+        "An exited portal kept its force, center, or native spin");
+}
+
 void portal_charge_keeps_movement_and_cancels_on_exit() {
   Fixture fixture;
   auto& source = fixture.join("garden");
@@ -592,6 +651,8 @@ int main() {
     all_enabled_spatial_indices_match_exhaustive_geometry();
     every_static_edge_commits_once_and_changes_life();
     every_static_source_warp_triggers_and_arrival_is_debounced();
+    recorded_portal_vortex_matches_battery_tail();
+    portal_vortex_moves_without_input_and_stops_pulling_after_exit();
     portal_charge_keeps_movement_and_cancels_on_exit();
     portal_charge_cancels_on_controller_loss_and_new_life();
     failure_and_reconnect_keep_one_authoritative_source();

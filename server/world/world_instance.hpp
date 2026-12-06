@@ -171,6 +171,9 @@ struct EntityProfile {
   // Source portal charge keeps this flower authoritative and movable until
   // the cancelable one-second entrance completes. The native renderer owns spin.
   bool portal_charging{};
+  // Set by the router only for an armed source entrance. Arrival portals must
+  // not pull a new life back into another transfer.
+  std::optional<core::Vec2> portal_center;
 };
 
 // Per-mob decision state. Kept outside EntityProfile so projection code never

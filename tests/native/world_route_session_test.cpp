@@ -148,10 +148,19 @@ void automatic_portal_projection(florr::store::Guests& guests, app::WorldRouter&
   check(router.world_for(account) == &garden,
         "Automatic entrance committed before its fresh one-second charge");
   receipt();
-  const auto final_source_position = entrance->position + core::Vec2{3, 4};
+  const auto before_final_step = entrance->position + core::Vec2{3, 4};
   const auto source_radius = static_cast<float>(garden.view(before.body)->radius);
-  garden.bodies().find(before.body)->position = final_source_position;
+  garden.bodies().find(before.body)->position = before_final_step;
   router.step(0.05);
+  const auto operation = std::find_if(router.operations().begin(), router.operations().end(),
+      [&](const auto& entry) {
+        return entry.second.account == account && entry.second.source_life == before.life &&
+               entry.second.committed();
+      });
+  check(operation != router.operations().end(), "Completed entrance has no transfer operation");
+  const auto final_source_position = operation->second.source_position;
+  check((final_source_position - before_final_step).length() > .001,
+        "Final entrance tick did not integrate the real source vortex");
   client.tick();
   check(router.world_for(account)->map().map_id() == "sewers" &&
             client.contains_record(wire::warp_departure_delta(handle, flags)) &&

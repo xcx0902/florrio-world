@@ -1145,12 +1145,16 @@ void WorldInstance::update_knockback(double dt) {
   const double retention = std::pow(0.992, dt * 1000);
   for (auto& [entity, value] : profiles_) {
     value.knockback_displacement = {};
-    if (value.knockback == core::Vec2{} ||
+    auto* body = store_.find(entity);
+    const auto* player = value.kind == EntityKind::player && body
+        ? players_.find_life(body->life) : nullptr;
+    const bool portal_pull = value.portal_charging && value.portal_center && player &&
+                             player->phase == sim::PlayerPhase::alive && player->controller.valid();
+    if ((value.knockback == core::Vec2{} && !portal_pull) ||
         (value.kind != EntityKind::player && value.kind != EntityKind::mob &&
          value.petal != Petal::moon)) {
       continue;
     }
-    auto* body = store_.find(entity);
     if (!body || !body->alive) {
       continue;
     }
@@ -1164,14 +1168,42 @@ void WorldInstance::update_knockback(double dt) {
       value.knockback = {};
       continue;
     }
-    const auto travel = value.knockback * ((drag_scale - retention * drag_scale) / 1000);
     const auto before = body->position;
-    body->position = value.petal == Petal::moon ? before + travel
+    if (portal_pull) {
+      // Sewers-Battery t4055092..5110: an inward kick, rotated +pi/5,
+      // is 300*(1-r^2/100^2) units/s per source tick. It shares the usual
+      // .992/ms inertia; a fixed-radius presentation orbit loses the overshoot.
+      // Preserve recorded 25..32ms updates. Outside that cadence, substep and
+      // scale by a local 30ms reference rather than making a 50ms host slower.
+      const bool resample = dt > .045 || dt < .015;
+      const int steps = resample ? std::max(1, static_cast<int>(std::ceil(dt / .03))) : 1;
+      const double seconds = dt / steps;
+      const double weight = resample ? seconds / .03 : 1;
+      const double damping = std::pow(.992, seconds * 1000);
+      auto force_position = value.previous_position;
+      for (int step = 0; step < steps; ++step) {
+        const auto inward = *value.portal_center - force_position;
+        const double distance = inward.length();
+        const auto direction = core::normalized_or(inward, {1, 0}, 1e-9);
+        constexpr double cosine = 0.8090169943749474241;  // cos(pi/5)
+        constexpr double sine = 0.5877852522924731292;    // sin(pi/5)
+        const core::Vec2 pull{direction.x * cosine - direction.y * sine,
+                              direction.x * sine + direction.y * cosine};
+        value.knockback += pull * (300 * weight * std::max(0.0, 1 - distance * distance / 10000));
+        const auto travel = value.knockback * (drag_scale * (1 - damping) / 1000);
+        body->position = map_->resolve_move(body->position, travel, value.radius);
+        value.knockback = value.knockback * damping;
+        force_position = body->position;
+      }
+    } else {
+      const auto travel = value.knockback * ((drag_scale - retention * drag_scale) / 1000);
+      body->position = value.petal == Petal::moon ? before + travel
                          : value.kind == EntityKind::mob
                          ? map_->resolve_mob_move(before, travel, value.radius)
                          : map_->resolve_move(before, travel, value.radius);
+      value.knockback = value.knockback * retention;
+    }
     value.knockback_displacement = body->position - before;
-    value.knockback = value.knockback * retention;
     if (std::abs(value.knockback.x) < velocity_epsilon_seconds) value.knockback.x = 0;
     if (std::abs(value.knockback.y) < velocity_epsilon_seconds) value.knockback.y = 0;
   }

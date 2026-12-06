@@ -132,6 +132,131 @@ def native_evidence():
         originalDrawingOnly=True)
 
 
+def vortex_evidence(trajectory, center):
+    """Invert adjacent endpoints; do not fit a circle to a moving flower."""
+    def sub(a, b):
+        return [x-y for x, y in zip(a, b)]
+
+    def scaled(a, factor):
+        return [x*factor for x in a]
+
+    samples = []
+    for a, b, c in zip(trajectory, trajectory[1:], trajectory[2:]):
+        if not a['tick'] + 1 == b['tick'] == c['tick'] - 1:
+            continue
+        h0, h1 = b['serverTimeMs']-a['serverTimeMs'], c['serverTimeMs']-b['serverTimeMs']
+        q0, q1 = .992**h0, .992**h1
+        velocity = scaled(sub(b['position'], a['position']), q0/(125*(1-q0)))
+        impulse = sub(scaled(sub(c['position'], b['position']), 1/(125*(1-q1))), velocity)
+        inward = sub(center, b['position'])
+        radius = math.hypot(*inward)
+        angle = math.atan2(impulse[1], impulse[0])-math.atan2(inward[1], inward[0])
+        angle = (angle+math.pi) % math.tau-math.pi
+        heading = math.atan2(inward[1], inward[0])+math.pi/5
+        strength = .3*max(0, 1-radius*radius/10000)
+        expected = [strength*math.cos(heading), strength*math.sin(heading)]
+        samples.append(dict(tick=b['tick'], nextTick=c['tick'], dtMs=[h0, h1],
+            radius=radius, impulseUnitsPerMs=impulse,
+            angleFromInwardDegrees=math.degrees(angle),
+            hypothesisImpulseUnitsPerMs=expected,
+            residualUnitsPerMs=sub(impulse, expected)))
+    result = dict(samples=samples,
+        method='v_b=(p_b-p_a)*q0/[125*(1-q0)]; kick=(p_c-p_b)/[125*(1-q1)]-v_b; '
+               'q=.992^h, h in server-clock milliseconds. Includes control/collision unless isolated.',
+        hypothesis=dict(radius=100, maximumKickUnitsPerSecondPerTick=300,
+            directionOffsetFromInwardRadians=math.pi/5, dampingPerMs=.992,
+            strength='300*max(0, 1-distanceSquared/10000)',
+            source='Recording fit, not recovered server source.'))
+    if trajectory[0]['tick'] != 4055074:
+        return result
+    clean = [row for row in samples if 4055092 <= row['tick'] <= 4055109]
+    assert len(clean) == 18
+    # Free slope/intercept of kick magnitude versus r^2: recover the convenient
+    # 0.3 and 100 values from the observations, not from the hypothesis above.
+    xs = [row['radius']**2 for row in clean]
+    ys = [math.hypot(*row['impulseUnitsPerMs']) for row in clean]
+    mx, my = sum(xs)/len(xs), sum(ys)/len(ys)
+    slope = sum((x-mx)*(y-my) for x, y in zip(xs, ys))/sum((x-mx)**2 for x in xs)
+    intercept = my-slope*mx
+    angles = [math.radians(row['angleFromInwardDegrees']) for row in clean]
+    average_angle = math.atan2(sum(map(math.sin, angles)), sum(map(math.cos, angles)))
+    initial = next(i for i, row in enumerate(trajectory) if row['tick'] == 4055092)
+    previous, first = trajectory[initial-1:initial+1]
+    h0 = first['serverTimeMs']-previous['serverTimeMs']
+    velocity = scaled(sub(first['position'], previous['position']), .992**h0/(125*(1-.992**h0)))
+    initial_velocity = velocity[:]
+    position, errors = first['position'][:], []
+    for before, after in zip(trajectory[initial:], trajectory[initial+1:]):
+        inward = sub(center, position)
+        radius = math.hypot(*inward)
+        heading = math.atan2(inward[1], inward[0])+math.pi/5
+        magnitude = .3*max(0, 1-radius*radius/10000)
+        velocity = [v+magnitude*f(heading) for v, f in zip(velocity, (math.cos, math.sin))]
+        q = .992**(after['serverTimeMs']-before['serverTimeMs'])
+        position = [p+v*125*(1-q) for p, v in zip(position, velocity)]
+        velocity = scaled(velocity, q)
+        errors.append(dict(tick=after['tick'], distance=math.dist(position, after['position'])))
+    result['isolatedTail'] = dict(ticks=[4055092, 4055110], impulseSamples=len(clean),
+        reason='After t4055092 the additional impulse residual vanishes; zero-distance inputs '
+               'also persist in the video/command stream. Earlier endpoints retain a small external component.',
+        fittedMaximumKickUnitsPerSecondPerTick=intercept*1000,
+        fittedZeroForceRadius=math.sqrt(-intercept/slope),
+        fittedDirectionOffsetDegrees=math.degrees(average_angle),
+        largestImpulseResidualUnitsPerSecond=max(math.hypot(*s['residualUnitsPerMs'])*1000 for s in clean),
+        initialVelocityUnitsPerSecond=scaled(initial_velocity, 1000),
+        continuousPrediction=dict(updates=len(errors), maximumPositionError=max(s['distance'] for s in errors),
+            rmsPositionError=math.sqrt(sum(s['distance']**2 for s in errors)/len(errors)), errors=errors),
+        limitation='Initial velocity is inferred from the preceding interval. This is a continuous '
+                   '18-update validation of the isolated tail, not a full replay of every input/collision.')
+    return result
+
+
+def input_evidence(recording, case):
+    """Retain only complete native cmd2 slices, never authentication bodies."""
+    seen, inputs = set(), []
+    low, high = case['relativeMs']
+    for frame in decoded_frames(read_events(recording), build=CURRENT_BUILD):
+        if frame.get('relativeMs', 0) > high:
+            break
+        reliable = frame.get('reliable')
+        if (frame.get('relativeMs', -1) < low or not reliable or
+                frame['connection'] not in case['sourceSockets'] or
+                frame['direction'] != 'client-to-server'):
+            continue
+        reader = Reader(bytes.fromhex(reliable['bodyHex']))
+        while reader.offset < len(reader.data):
+            start = reader.offset
+            try:
+                sequence, command = reader.varuint(), reader.varuint()
+                if command != 2:
+                    break
+                payload = dict(buttons=reader.varuint(), angle=reader.number('f'),
+                    distance=reader.number('f'), control=reader.number('B'), zoom=reader.number('f'))
+            except DecodeError:
+                break
+            key = reliable['epoch'], sequence
+            if key in seen:
+                continue
+            seen.add(key)
+            inputs.append({k: frame[k] for k in ('sequence', 'connection', 'relativeMs', 'wallTimeMs')} |
+                dict(reliableSequence=sequence, payload=payload,
+                     recordHex=reader.data[start:reader.offset].hex()))
+    # Keep the complete last stationary run's bounds and witnesses. Sending a
+    # zero-distance request cannot produce a sustained orbit by user steering.
+    stationary = []
+    for row in reversed(inputs):
+        if row['payload']['distance'] != 0:
+            break
+        stationary.append(row)
+    stationary.reverse()
+    return dict(totalInputCommands=len(inputs),
+        lastStationaryRun=dict(count=len(stationary),
+            first=stationary[0] if stationary else None, last=stationary[-1] if stationary else None),
+        nearbyInputs=inputs[-5:],
+        limitation='Recorded send/arrival times do not uniquely assign an input to a server tick. '
+                   'This only establishes whether sustained movement requests were being sent.')
+
+
 def audit(frames, case, recording):
     source, destination, clocks, by_tick = [], [], {}, {}
     commands = []
@@ -203,6 +328,7 @@ def audit(frames, case, recording):
             trajectory.append(dict(tick=row['tick'], sequence=row['sequence'],
                 connection=row['connection'], offset=row['offset'], endOffset=row['endOffset'],
                 serverTimeMs=clocks[row['tick']]['fields']['85'], position=[f['29'], f['31']],
+                recordHex=row['recordHex'], clockWitness=clocks[row['tick']],
                 distanceFromMapPortal=math.dist([f['29'], f['31']], [portal['x'], portal['y']])))
     metadata = json.loads((recording / 'metadata.json').read_text())
     video = next(v for v in metadata['videos'].values() if v['file'] == case['video'])
@@ -222,6 +348,8 @@ def audit(frames, case, recording):
                            'outside100.6149 then inside99.1293; bit32 appears at the next endpoint. '
                            'Pre-step sampling and the exact continuous boundary are not uniquely recovered.'),
         sourceTrajectory=trajectory,
+        vortex=vortex_evidence(trajectory, [portal['x'], portal['y']]),
+        inputEvidence=input_evidence(recording, case),
         video=dict(file=case['video'], wallTimeMs=video['wallTimeMs'],
                    inspectedSeconds=case['videoSamples'],
                    observation='White flower rotates at the mouth of the sewer pipe, then the '
@@ -246,6 +374,8 @@ def main():
     parser.add_argument('--battery-cache', type=Path, help='Optional trusted decoded frame cache')
     parser.add_argument('--output', type=Path,
                         default=ROOT / 'docs/recording/evidence/sewers-portals.json')
+    parser.add_argument('--motion-fixture-output', type=Path,
+                        default=ROOT / 'tests/recording/fixtures/sewers-portal-motion.json')
     args = parser.parse_args()
     cases = []
     for case, cache in zip(CASES, (args.sewers_cache, args.battery_cache)):
@@ -258,11 +388,21 @@ def main():
             'The destination reader proves only a native full flower prefix, not its unsupported full suffix.',
             '1000ms lies inside both current recordings\' uninterrupted spin brackets; exact server scheduling is quantized.',
             'The 1040ms local closing wait is retained from earlier acceptance, not recovered from cross-shard network latency.',
-            'The local router now keeps source authority for a cancelable one-second charge; exact original portal force remains unresolved.',
-            'A single circular presentation trajectory does not fit all Sewers endpoints; portal spring forces remain unresolved.',
+            'The portal kick is a recording fit, not decompiled official server code. The isolated Battery tail validates 18 updates.',
+            'Control and collision still perturb the Sewers trajectory; the isolated model is not claimed to replay that whole run.',
+            'The native kick is per source tick. Local intervals outside15..45ms use a30ms reference and bounded substeps; this cadence conversion is an engineering choice.',
         ])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + '\n')
+    battery = cases[1]
+    tail = battery['vortex']['isolatedTail']
+    args.motion_fixture_output.parent.mkdir(parents=True, exist_ok=True)
+    args.motion_fixture_output.write_text(json.dumps(dict(
+        schema='recording.sewers-portal-motion/1', clientBuild=CURRENT_BUILD,
+        source=battery['recording'], eventsSha256=battery['eventsSha256'],
+        portalCenter=[17408, 38600], initialVelocityUnitsPerSecond=tail['initialVelocityUnitsPerSecond'],
+        samples=[row for row in battery['sourceTrajectory'] if 4055092 <= row['tick'] <= 4055110],
+        limitation=tail['limitation']), indent=2) + '\n')
     print(json.dumps([dict(recording=r['recording'], threshold=r['thresholdBracketMs'])
                       for r in cases], indent=2))
 

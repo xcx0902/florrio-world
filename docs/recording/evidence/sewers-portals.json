@@ -835,6 +835,23 @@
             17356.671875,
             38526.12109375
           ],
+          "recordHex": "6dc3c400cc0ff400a4020f58998746031f7e164701",
+          "clockWitness": {
+            "sequence": 6390,
+            "connection": "page:28257.32",
+            "relativeMs": 132475,
+            "epoch": 1,
+            "tick": 3755203,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120176762.79400608
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54ee0f2deb01a79c4101"
+          },
           "distanceFromMapPortal": 89.95926414056484
         },
         {
@@ -848,6 +865,23 @@
             17364.447265625,
             38530.79296875
           ],
+          "recordHex": "6dc3c400cc0f0300a4020fe5a8874603cb82164701",
+          "clockWitness": {
+            "sequence": 6387,
+            "connection": "page:28257.33",
+            "relativeMs": 132475,
+            "epoch": 1,
+            "tick": 3755204,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120176790.96500608
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c548e2adc5b02a79c4101"
+          },
           "distanceFromMapPortal": 81.77073954647703
         },
         {
@@ -861,6 +895,23 @@
             17374.46875,
             38537.53125
           ],
+          "recordHex": "6dc3c400cc0f0500a4020ff0bc8746038889164701",
+          "clockWitness": {
+            "sequence": 6393,
+            "connection": "page:28257.34",
+            "relativeMs": 132475,
+            "epoch": 1,
+            "tick": 3755205,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120176818.86400609
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c5403be74cb02a79c4101"
+          },
           "distanceFromMapPortal": 70.89914987589766
         },
         {
@@ -874,6 +925,23 @@
             17387.08984375,
             38547.86328125
           ],
+          "recordHex": "6dc3c400cc0f0500a4020f2ed6874603dd93164701",
+          "clockWitness": {
+            "sequence": 6419,
+            "connection": "page:28257.35",
+            "relativeMs": 132617,
+            "epoch": 1,
+            "tick": 3755206,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120176848.8300061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c541eed514303a79c4101"
+          },
           "distanceFromMapPortal": 56.17358877992411
         },
         {
@@ -887,6 +955,23 @@
             17400.376953125,
             38562.296875
           ],
+          "recordHex": "6dc3c400cc0f0600a4020fc1f08746034ca2164701",
+          "clockWitness": {
+            "sequence": 6445,
+            "connection": "page:28257.36",
+            "relativeMs": 132768,
+            "epoch": 1,
+            "tick": 3755207,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120176879.4140061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c5437f1a7bd03a79c4101"
+          },
           "distanceFromMapPortal": 38.46604318647906
         },
         {
@@ -900,6 +985,23 @@
             17411.67578125,
             38579.80859375
           ],
+          "recordHex": "6dc3c400cc0f060e5a07884603cfb3164701",
+          "clockWitness": {
+            "sequence": 6400,
+            "connection": "page:28257.32",
+            "relativeMs": 132547,
+            "epoch": 1,
+            "tick": 3755208,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120176908.4680061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54fe3cdf3104a79c4101"
+          },
           "distanceFromMapPortal": 20.523261294209327
         },
         {
@@ -913,6 +1015,23 @@
             17418.43359375,
             38599.44921875
           ],
+          "recordHex": "6dc3c400cc0f0b0ede1488460373c7164701",
+          "clockWitness": {
+            "sequence": 6405,
+            "connection": "page:28257.33",
+            "relativeMs": 132579,
+            "epoch": 1,
+            "tick": 3755209,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 120176936.8510061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c54256e67a304a79c4101"
+          },
           "distanceFromMapPortal": 10.448121291667254
         },
         {
@@ -926,6 +1045,23 @@
             17420.373046875,
             38613.0546875
           ],
+          "recordHex": "6dc3c400cc0f120ebf188846030ed5164701",
+          "clockWitness": {
+            "sequence": 6410,
+            "connection": "page:28257.34",
+            "relativeMs": 132605,
+            "epoch": 1,
+            "tick": 3755210,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 120176967.02900611
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c54c7b31d1c05a79c4101"
+          },
           "distanceFromMapPortal": 17.986582629660465
         },
         {
@@ -939,6 +1075,23 @@
             17423.744140625,
             38617.56640625
           ],
+          "recordHex": "6dc3c400cc0f130e7d1f88460391d9164701",
+          "clockWitness": {
+            "sequence": 6439,
+            "connection": "page:28257.35",
+            "relativeMs": 132760,
+            "epoch": 1,
+            "tick": 3755211,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 120176998.0330061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c545acc219805a79c4101"
+          },
           "distanceFromMapPortal": 23.589332177062886
         },
         {
@@ -952,6 +1105,23 @@
             17428.49609375,
             38614.81640625
           ],
+          "recordHex": "6dc3c400cc0f130efe28884603d1d6164701",
+          "clockWitness": {
+            "sequence": 6476,
+            "connection": "page:28257.36",
+            "relativeMs": 133041,
+            "epoch": 1,
+            "tick": 3755212,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 120177029.3550061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c54b8866b1506a79c4101"
+          },
           "distanceFromMapPortal": 25.29062579640583
         },
         {
@@ -965,6 +1135,23 @@
             17432.3359375,
             38607.0859375
           ],
+          "recordHex": "6dc3c400cc0f130eac3088460316cf164701",
+          "clockWitness": {
+            "sequence": 6426,
+            "connection": "page:28257.32",
+            "relativeMs": 132696,
+            "epoch": 1,
+            "tick": 3755213,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 120177059.0770061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c54b0da4e8c06a79c4101"
+          },
           "distanceFromMapPortal": 25.346565137268847
         },
         {
@@ -978,6 +1165,23 @@
             17433.455078125,
             38596.4375
           ],
+          "recordHex": "6dc3c400cc0f130ee93288460370c4164701",
+          "clockWitness": {
+            "sequence": 6431,
+            "connection": "page:28257.33",
+            "relativeMs": 132730,
+            "epoch": 1,
+            "tick": 3755214,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177089.0210061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54a082150407a79c4101"
+          },
           "distanceFromMapPortal": 25.703159506174597
         },
         {
@@ -991,6 +1195,23 @@
             17429.94140625,
             38586.0
           ],
+          "recordHex": "6dc3c400cc0f130ee22b88460300ba164701",
+          "clockWitness": {
+            "sequence": 6436,
+            "connection": "page:28257.34",
+            "relativeMs": 132757,
+            "epoch": 1,
+            "tick": 3755215,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177117.9450061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54aeafc77707a79c4101"
+          },
           "distanceFromMapPortal": 26.02739534082385
         },
         {
@@ -1004,6 +1225,23 @@
             17421.962890625,
             38578.3828125
           ],
+          "recordHex": "6dc3c400cc1ced1b88460362b2164701",
+          "clockWitness": {
+            "sequence": 6510,
+            "connection": "page:28257.35",
+            "relativeMs": 133299,
+            "epoch": 1,
+            "tick": 3755216,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177146.8660061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c544eca76eb07a79c4101"
+          },
           "distanceFromMapPortal": 25.73451204153421
         },
         {
@@ -1017,6 +1255,23 @@
             17410.806640625,
             38576.15625
           ],
+          "recordHex": "6dc3c400cc0f190e9d0588460328b0164701",
+          "clockWitness": {
+            "sequence": 6479,
+            "connection": "page:28257.36",
+            "relativeMs": 133041,
+            "epoch": 1,
+            "tick": 3755217,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177174.63300611
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54c132885a08a79c4101"
+          },
           "distanceFromMapPortal": 24.00836615974524
         },
         {
@@ -1030,6 +1285,23 @@
             17398.171875,
             38580.796875
           ],
+          "recordHex": "6dc3c400cc0f1d0e58ec874603ccb4164701",
+          "clockWitness": {
+            "sequence": 6452,
+            "connection": "page:28257.32",
+            "relativeMs": 132838,
+            "epoch": 1,
+            "tick": 3755218,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177202.92200612
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c545f22b0cb08a79c4101"
+          },
           "distanceFromMapPortal": 21.572020090414576
         },
         {
@@ -1043,6 +1315,23 @@
             17387.775390625,
             38593.5546875
           ],
+          "recordHex": "6dc3c400cc0f1e0e8dd78746038ec1164701",
+          "clockWitness": {
+            "sequence": 6457,
+            "connection": "page:28257.33",
+            "relativeMs": 132871,
+            "epoch": 1,
+            "tick": 3755219,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177232.89500612
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c547c7c944309a79c4101"
+          },
           "distanceFromMapPortal": 21.226796215962363
         },
         {
@@ -1056,6 +1345,23 @@
             17385.544921875,
             38610.5546875
           ],
+          "recordHex": "6dc3c400cc0f1e0e17d38746038ed2164701",
+          "clockWitness": {
+            "sequence": 6462,
+            "connection": "page:28257.34",
+            "relativeMs": 132900,
+            "epoch": 1,
+            "tick": 3755220,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177261.96600612
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54b530ddb709a79c4101"
+          },
           "distanceFromMapPortal": 24.811931843822837
         },
         {
@@ -1069,6 +1375,23 @@
             17392.49609375,
             38627.3203125
           ],
+          "recordHex": "6dc3c400cc0f210efee087460352e3164701",
+          "clockWitness": {
+            "sequence": 6513,
+            "connection": "page:28257.35",
+            "relativeMs": 133299,
+            "epoch": 1,
+            "tick": 3755221,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177292.19800611
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c541dc2ca300aa79c4101"
+          },
           "distanceFromMapPortal": 31.412904738442215
         },
         {
@@ -1082,6 +1405,23 @@
             17404.78515625,
             38637.875
           ],
+          "recordHex": "6dc3c400cc0f210e92f9874603e0ed164701",
+          "clockWitness": {
+            "sequence": 6482,
+            "connection": "page:28257.36",
+            "relativeMs": 133041,
+            "epoch": 1,
+            "tick": 3755222,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177319.85300611
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c546f7a699f0aa79c4101"
+          },
           "distanceFromMapPortal": 38.011193684714954
         },
         {
@@ -1095,6 +1435,23 @@
             17420.71875,
             38642.98046875
           ],
+          "recordHex": "6dc3c400cc0f210e7019884603fbf2164701",
+          "clockWitness": {
+            "sequence": 6574,
+            "connection": "page:28257.32",
+            "relativeMs": 133854,
+            "epoch": 1,
+            "tick": 3755223,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177349.00200611
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54e40d02140ba79c4101"
+          },
           "distanceFromMapPortal": 44.82284345657052
         },
         {
@@ -1108,6 +1465,23 @@
             17437.1953125,
             38642.46875
           ],
+          "recordHex": "6dc3c400cc0f210e643a88460378f2164701",
+          "clockWitness": {
+            "sequence": 6471,
+            "connection": "page:28257.33",
+            "relativeMs": 133017,
+            "epoch": 1,
+            "tick": 3755224,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177379.1750061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54cd34b38c0ba79c4101"
+          },
           "distanceFromMapPortal": 51.536016517918384
         },
         {
@@ -1121,6 +1495,23 @@
             17451.404296875,
             38637.50390625
           ],
+          "recordHex": "6dc3c400cc0f1f0ecf5688460381ed164701",
+          "clockWitness": {
+            "sequence": 6485,
+            "connection": "page:28257.34",
+            "relativeMs": 133046,
+            "epoch": 1,
+            "tick": 3755225,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177408.92700611
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c541741b5030ca79c4101"
+          },
           "distanceFromMapPortal": 57.362670537745394
         },
         {
@@ -1134,6 +1525,23 @@
             17462.72265625,
             38629.64453125
           ],
+          "recordHex": "6dc3c400cc0f1f0e726d884603a5e5164701",
+          "clockWitness": {
+            "sequence": 6516,
+            "connection": "page:28257.35",
+            "relativeMs": 133300,
+            "epoch": 1,
+            "tick": 3755226,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177438.8430061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54fe3c5f7b0ca79c4101"
+          },
           "distanceFromMapPortal": 62.23638276834452
         },
         {
@@ -1147,6 +1555,23 @@
             17471.0234375,
             38620.0859375
           ],
+          "recordHex": "6dc3c400cc0f210e0c7e88460316dc164701",
+          "clockWitness": {
+            "sequence": 6492,
+            "connection": "page:28257.36",
+            "relativeMs": 133108,
+            "epoch": 1,
+            "tick": 3755227,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177469.8290061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54fae650f70ca79c4101"
+          },
           "distanceFromMapPortal": 66.14679553516038
         },
         {
@@ -1160,6 +1585,23 @@
             17475.869140625,
             38610.5
           ],
+          "recordHex": "6dc3c400cc0f210ebd8788460380d2164701",
+          "clockWitness": {
+            "sequence": 6577,
+            "connection": "page:28257.32",
+            "relativeMs": 133855,
+            "epoch": 1,
+            "tick": 3755228,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177499.8550061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54b8866b6f0da79c4101"
+          },
           "distanceFromMapPortal": 68.67656258998426
         },
         {
@@ -1173,6 +1615,23 @@
             17477.8828125,
             38601.1171875
           ],
+          "recordHex": "6dc3c400cc0f220ec48b8846031ec9164701",
+          "clockWitness": {
+            "sequence": 6554,
+            "connection": "page:28257.33",
+            "relativeMs": 133563,
+            "epoch": 1,
+            "tick": 3755229,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 120177530.6070061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c5402936dea0da79c4101"
+          },
           "distanceFromMapPortal": 69.89174193579892
         },
         {
@@ -1186,6 +1645,23 @@
             17477.2734375,
             38592.91015625
           ],
+          "recordHex": "6dc3c400cc0f220e8c8a884603e9c0164701",
+          "clockWitness": {
+            "sequence": 6500,
+            "connection": "page:28257.34",
+            "relativeMs": 133210,
+            "epoch": 1,
+            "tick": 3755230,
+            "offset": 21,
+            "handle": 32776,
+            "fields": {
+              "85": 120177559.9610061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 36,
+            "recordHex": "088000004c54fc11d85f0ea79c4101"
+          },
           "distanceFromMapPortal": 69.63530015348408
         },
         {
@@ -1199,6 +1675,24 @@
             17474.408203125,
             38585.71875
           ],
+          "recordHex": "6dc3c400cc0f220ed184884603b8b9164701",
+          "clockWitness": {
+            "sequence": 6519,
+            "connection": "page:28257.35",
+            "relativeMs": 133300,
+            "epoch": 1,
+            "tick": 3755231,
+            "offset": 21,
+            "handle": 32776,
+            "fields": {
+              "83": 1796470003.0,
+              "85": 120177588.8560061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 45,
+            "recordHex": "088000004c520000c03cfdc4da4103dd8c6cd30ea79c4101"
+          },
           "distanceFromMapPortal": 67.92645687693242
         },
         {
@@ -1212,6 +1706,24 @@
             17469.2421875,
             38579.28515625
           ],
+          "recordHex": "6dc3c400cc0f210e7c7a88460349b3164701",
+          "clockWitness": {
+            "sequence": 6597,
+            "connection": "page:28257.36",
+            "relativeMs": 134131,
+            "epoch": 1,
+            "tick": 3755232,
+            "offset": 21,
+            "handle": 32776,
+            "fields": {
+              "83": 1796470003.0,
+              "85": 120177618.9290061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 45,
+            "recordHex": "088000004c520000c03cfdc4da4103604db74b0fa79c4101"
+          },
           "distanceFromMapPortal": 64.65067889335788
         },
         {
@@ -1225,6 +1737,24 @@
             17461.87109375,
             38574.0703125
           ],
+          "recordHex": "6dc3c400cc0f210ebe6b88460312ae164701",
+          "clockWitness": {
+            "sequence": 6580,
+            "connection": "page:28257.32",
+            "relativeMs": 133855,
+            "epoch": 1,
+            "tick": 3755233,
+            "offset": 21,
+            "handle": 32776,
+            "fields": {
+              "83": 1796470003.0,
+              "85": 120177648.9520061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 45,
+            "recordHex": "088000004c520000c03cfdc4da4103b0dacec30fa79c4101"
+          },
           "distanceFromMapPortal": 59.78664930959876
         },
         {
@@ -1238,6 +1768,24 @@
             17452.408203125,
             38570.3515625
           ],
+          "recordHex": "6dc3c400cc0f210ed1588846035aaa164701",
+          "clockWitness": {
+            "sequence": 6557,
+            "connection": "page:28257.33",
+            "relativeMs": 133565,
+            "epoch": 1,
+            "tick": 3755234,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "83": 1796470003.0,
+              "85": 120177677.93300611
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 41,
+            "recordHex": "088000004c520000c03cfdc4da4103f465bb3710a79c4101"
+          },
           "distanceFromMapPortal": 53.395864549444894
         },
         {
@@ -1251,6 +1799,24 @@
             17440.1328125,
             38568.30859375
           ],
+          "recordHex": "6dc3c400cc0f210e44408846034fa8164701",
+          "clockWitness": {
+            "sequence": 6524,
+            "connection": "page:28257.34",
+            "relativeMs": 133347,
+            "epoch": 1,
+            "tick": 3755235,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "83": 1796470003.0,
+              "85": 120177707.7920061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 37,
+            "recordHex": "088000004c520000c03cfdc4da4103a6032baf10a79c4101"
+          },
           "distanceFromMapPortal": 45.131617179785344
         },
         {
@@ -1264,6 +1830,23 @@
             17424.83203125,
             38568.93359375
           ],
+          "recordHex": "6dc3c400cc0f210eaa21884603efa8164701",
+          "clockWitness": {
+            "sequence": 6529,
+            "connection": "page:28257.35",
+            "relativeMs": 133378,
+            "epoch": 1,
+            "tick": 3755236,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 120177738.8620061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54bab1722b11a79c4101"
+          },
           "distanceFromMapPortal": 35.33325449616856
         },
         {
@@ -1277,9 +1860,851 @@
             17406.265625,
             38572.5703125
           ],
+          "recordHex": "6dc3c4004c0a0005e4020d0600010088fc87460392ac16470d0a80000001",
+          "clockWitness": {
+            "sequence": 6600,
+            "connection": "page:28257.36",
+            "relativeMs": 134131,
+            "epoch": 1,
+            "tick": 3755237,
+            "offset": 53,
+            "handle": 32776,
+            "fields": {
+              "85": 120177770.1340061
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 68,
+            "recordHex": "088000004c54e53889a811a79c4101"
+          },
           "distanceFromMapPortal": 27.48446493909389
         }
       ],
+      "vortex": {
+        "samples": [
+          {
+            "tick": 3755204,
+            "nextTick": 3755205,
+            "dtMs": [
+              28.171000003814697,
+              27.899000003933907
+            ],
+            "radius": 81.77073954647703,
+            "impulseUnitsPerMs": [
+              0.15437718713701332,
+              0.12132338700218268
+            ],
+            "angleFromInwardDegrees": -19.653920471399605,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.006618081051115185,
+              0.09918583722766451
+            ],
+            "residualUnitsPerMs": [
+              0.1609952681881285,
+              0.022137549774518164
+            ]
+          },
+          {
+            "tick": 3755205,
+            "nextTick": 3755206,
+            "dtMs": [
+              27.899000003933907,
+              29.966000005602837
+            ],
+            "radius": 70.89914987589766,
+            "impulseUnitsPerMs": [
+              0.1528240387532514,
+              0.17178580069738866
+            ],
+            "angleFromInwardDegrees": -13.431425644604229,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.020182887836044792,
+              0.14782789674039856
+            ],
+            "residualUnitsPerMs": [
+              0.1730069265892962,
+              0.0239579039569901
+            ]
+          },
+          {
+            "tick": 3755206,
+            "nextTick": 3755207,
+            "dtMs": [
+              29.966000005602837,
+              30.584000006318092
+            ],
+            "radius": 56.17358877992411,
+            "impulseUnitsPerMs": [
+              0.11699624436498918,
+              0.22639941315547057
+            ],
+            "angleFromInwardDegrees": -5.474588393102503,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.050182973074780306,
+              0.19910920486111305
+            ],
+            "residualUnitsPerMs": [
+              0.1671792174397695,
+              0.02729020829435752
+            ]
+          },
+          {
+            "tick": 3755207,
+            "nextTick": 3755208,
+            "dtMs": [
+              30.584000006318092,
+              29.054000005126
+            ],
+            "radius": 38.46604318647906,
+            "impulseUnitsPerMs": [
+              0.0525528175161889,
+              0.2584151145571903
+            ],
+            "angleFromInwardDegrees": -0.0649281688528403,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.1062829189624161,
+              0.23246693576216398
+            ],
+            "residualUnitsPerMs": [
+              0.158835736478605,
+              0.02594817879502631
+            ]
+          },
+          {
+            "tick": 3755208,
+            "nextTick": 3755209,
+            "dtMs": [
+              29.054000005126,
+              28.383000001311302
+            ],
+            "radius": 20.523261294209327,
+            "impulseUnitsPerMs": [
+              -0.07869645628200606,
+              0.2377678767494673
+            ],
+            "angleFromInwardDegrees": 7.9959938328726885,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.2078153601459819,
+              0.1984710841257027
+            ],
+            "residualUnitsPerMs": [
+              0.12911890386397584,
+              0.03929679262376462
+            ]
+          },
+          {
+            "tick": 3755209,
+            "nextTick": 3755210,
+            "dtMs": [
+              28.383000001311302,
+              30.17800000309944
+            ],
+            "radius": 10.448121291667254,
+            "impulseUnitsPerMs": [
+              -0.1390543398242294,
+              -0.10798068216381185
+            ],
+            "angleFromInwardDegrees": 40.85241560564138,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.24891606594645657,
+              -0.1615134012138406
+            ],
+            "residualUnitsPerMs": [
+              0.10986172612222717,
+              0.053532719050028765
+            ]
+          },
+          {
+            "tick": 3755210,
+            "nextTick": 3755211,
+            "dtMs": [
+              30.17800000309944,
+              31.00399999320507
+            ],
+            "radius": 17.986582629660465,
+            "impulseUnitsPerMs": [
+              0.06577389242623016,
+              -0.2330766206178707
+            ],
+            "angleFromInwardDegrees": 59.223432496459765,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.037712406091422616,
+              -0.2878344361898932
+            ],
+            "residualUnitsPerMs": [
+              0.10348629851765279,
+              0.05475781557202247
+            ]
+          },
+          {
+            "tick": 3755211,
+            "nextTick": 3755212,
+            "dtMs": [
+              31.00399999320507,
+              31.32199999690056
+            ],
+            "radius": 23.589332177062886,
+            "impulseUnitsPerMs": [
+              0.0755391323167959,
+              -0.2265458661672775
+            ],
+            "angleFromInwardDegrees": 60.30911051483293,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.028967992332432056,
+              -0.2818214262606987
+            ],
+            "residualUnitsPerMs": [
+              0.10450712464922796,
+              0.05527556009342122
+            ]
+          },
+          {
+            "tick": 3755212,
+            "nextTick": 3755213,
+            "dtMs": [
+              31.32199999690056,
+              29.722000002861023
+            ],
+            "radius": 25.29062579640583,
+            "impulseUnitsPerMs": [
+              0.011750789366298836,
+              -0.2142949644536754
+            ],
+            "angleFromInwardDegrees": 57.275888149735295,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.08741497702937513,
+              -0.266859018424265
+            ],
+            "residualUnitsPerMs": [
+              0.09916576639567397,
+              0.05256405397058961
+            ]
+          },
+          {
+            "tick": 3755213,
+            "nextTick": 3755214,
+            "dtMs": [
+              29.722000002861023,
+              29.944000005722046
+            ],
+            "radius": 25.346565137268847,
+            "impulseUnitsPerMs": [
+              -0.07204509385055496,
+              -0.16912887012287098
+            ],
+            "angleFromInwardDegrees": 50.693018672379566,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.17192736028260336,
+              -0.22191975608376796
+            ],
+            "residualUnitsPerMs": [
+              0.0998822664320484,
+              0.05279088596089698
+            ]
+          },
+          {
+            "tick": 3755214,
+            "nextTick": 3755215,
+            "dtMs": [
+              29.944000005722046,
+              28.92399999499321
+            ],
+            "radius": 25.703159506174597,
+            "impulseUnitsPerMs": [
+              -0.16851875972979066,
+              -0.08947986031840915
+            ],
+            "angleFromInwardDegrees": 35.934284128385706,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.2473086889825725,
+              -0.131679476166234
+            ],
+            "residualUnitsPerMs": [
+              0.07878992925278183,
+              0.042199615847824834
+            ]
+          },
+          {
+            "tick": 3755215,
+            "nextTick": 3755216,
+            "dtMs": [
+              28.92399999499321,
+              28.921000003814697
+            ],
+            "radius": 26.02739534082385,
+            "impulseUnitsPerMs": [
+              -0.20043440826602593,
+              0.025307725840489792
+            ],
+            "angleFromInwardDegrees": 25.344107624911548,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.2791675682675817,
+              -0.016876842799346554
+            ],
+            "residualUnitsPerMs": [
+              0.07873316000155578,
+              0.04218456863983634
+            ]
+          },
+          {
+            "tick": 3755216,
+            "nextTick": 3755217,
+            "dtMs": [
+              28.921000003814697,
+              27.767000004649162
+            ],
+            "radius": 25.73451204153421,
+            "impulseUnitsPerMs": [
+              -0.20236582177901105,
+              0.14393080421070015
+            ],
+            "angleFromInwardDegrees": 21.71894418417439,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.261278076130688,
+              0.10103331391927449
+            ],
+            "residualUnitsPerMs": [
+              0.058912254351676935,
+              0.04289749029142566
+            ]
+          },
+          {
+            "tick": 3755217,
+            "nextTick": 3755218,
+            "dtMs": [
+              27.767000004649162,
+              28.289000004529953
+            ],
+            "radius": 24.00836615974524,
+            "impulseUnitsPerMs": [
+              -0.14009015981301648,
+              0.25394197530298224
+            ],
+            "angleFromInwardDegrees": 22.170479283918887,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.19176963217197593,
+              0.20772143251514968
+            ],
+            "residualUnitsPerMs": [
+              0.05167947235895945,
+              0.04622054278783255
+            ]
+          },
+          {
+            "tick": 3755218,
+            "nextTick": 3755219,
+            "dtMs": [
+              28.289000004529953,
+              29.97300000488758
+            ],
+            "radius": 21.572020090414576,
+            "impulseUnitsPerMs": [
+              0.007490755376803715,
+              0.331489275115312
+            ],
+            "angleFromInwardDegrees": 25.80877693820108,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.04423706813573927,
+              0.2825980222272285
+            ],
+            "residualUnitsPerMs": [
+              0.051727823512542986,
+              0.04889125288808349
+            ]
+          },
+          {
+            "tick": 3755219,
+            "nextTick": 3755220,
+            "dtMs": [
+              29.97300000488758,
+              29.070999994874
+            ],
+            "radius": 21.226796215962363,
+            "impulseUnitsPerMs": [
+              0.21986709136957716,
+              0.27812391050138113
+            ],
+            "angleFromInwardDegrees": 33.9959592239514,
+            "hypothesisImpulseUnitsPerMs": [
+              0.16969667824109974,
+              0.23081458179154293
+            ],
+            "residualUnitsPerMs": [
+              0.05017041312847742,
+              0.0473093287098382
+            ]
+          },
+          {
+            "tick": 3755220,
+            "nextTick": 3755221,
+            "dtMs": [
+              29.070999994874,
+              30.23199999332428
+            ],
+            "radius": 24.811931843822837,
+            "impulseUnitsPerMs": [
+              0.325778145269229,
+              0.1050413050342095
+            ],
+            "angleFromInwardDegrees": 43.04618126464119,
+            "hypothesisImpulseUnitsPerMs": [
+              0.2765214907298143,
+              0.05287336090066291
+            ],
+            "residualUnitsPerMs": [
+              0.04925665453941469,
+              0.05216794413354659
+            ]
+          },
+          {
+            "tick": 3755221,
+            "nextTick": 3755222,
+            "dtMs": [
+              30.23199999332428,
+              27.655000001192093
+            ],
+            "radius": 31.412904738442215,
+            "impulseUnitsPerMs": [
+              0.2912389207834834,
+              -0.06408577283224587
+            ],
+            "angleFromInwardDegrees": 48.01578077907628,
+            "hypothesisImpulseUnitsPerMs": [
+              0.24619593666968964,
+              -0.11181249849864786
+            ],
+            "residualUnitsPerMs": [
+              0.04504298411379376,
+              0.04772672566640199
+            ]
+          },
+          {
+            "tick": 3755222,
+            "nextTick": 3755223,
+            "dtMs": [
+              27.655000001192093,
+              29.149000003933907
+            ],
+            "radius": 38.011193684714954,
+            "impulseUnitsPerMs": [
+              0.21540283155925966,
+              -0.1438027382472905
+            ],
+            "angleFromInwardDegrees": 51.421304549677174,
+            "hypothesisImpulseUnitsPerMs": [
+              0.16787842020446206,
+              -0.19413488965750939
+            ],
+            "residualUnitsPerMs": [
+              0.0475244113547976,
+              0.05033215141021888
+            ]
+          },
+          {
+            "tick": 3755223,
+            "nextTick": 3755224,
+            "dtMs": [
+              29.149000003933907,
+              30.172999992966652
+            ],
+            "radius": 44.82284345657052,
+            "impulseUnitsPerMs": [
+              0.12926162085469517,
+              -0.17384452165787678
+            ],
+            "angleFromInwardDegrees": 53.117049102868876,
+            "hypothesisImpulseUnitsPerMs": [
+              0.08008376582300351,
+              -0.2259553223913709
+            ],
+            "residualUnitsPerMs": [
+              0.049177855031691656,
+              0.05211080073349411
+            ]
+          },
+          {
+            "tick": 3755224,
+            "nextTick": 3755225,
+            "dtMs": [
+              30.172999992966652,
+              29.752000004053116
+            ],
+            "radius": 51.536016517918384,
+            "impulseUnitsPerMs": [
+              0.05412962222355633,
+              -0.1719282088681204
+            ],
+            "angleFromInwardDegrees": 51.98274345529636,
+            "hypothesisImpulseUnitsPerMs": [
+              0.005741451588752022,
+              -0.22024634776356017
+            ],
+            "residualUnitsPerMs": [
+              0.04838817063480431,
+              0.04831813889543976
+            ]
+          },
+          {
+            "tick": 3755225,
+            "nextTick": 3755226,
+            "dtMs": [
+              29.752000004053116,
+              29.915999993681908
+            ],
+            "radius": 57.362670537745394,
+            "impulseUnitsPerMs": [
+              0.0028138838127265697,
+              -0.1472210696271998
+            ],
+            "angleFromInwardDegrees": 50.26600350563708,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.04586465800226406,
+              -0.19599075123538537
+            ],
+            "residualUnitsPerMs": [
+              0.04867854181499063,
+              0.04876968160818557
+            ]
+          },
+          {
+            "tick": 3755226,
+            "nextTick": 3755227,
+            "dtMs": [
+              29.915999993681908,
+              30.98600000143051
+            ],
+            "radius": 62.23638276834452,
+            "impulseUnitsPerMs": [
+              -0.031966433951954365,
+              -0.11558139067774909
+            ],
+            "angleFromInwardDegrees": 46.094679710156626,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.07928546091777461,
+              -0.16581881878003954
+            ],
+            "residualUnitsPerMs": [
+              0.04731902696582024,
+              0.050237428102290455
+            ]
+          },
+          {
+            "tick": 3755227,
+            "nextTick": 3755228,
+            "dtMs": [
+              30.98600000143051,
+              30.02599999308586
+            ],
+            "radius": 66.14679553516038,
+            "impulseUnitsPerMs": [
+              -0.054089543018114083,
+              -0.08726389066065987
+            ],
+            "angleFromInwardDegrees": 40.53037621113925,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.09994881620583973,
+              -0.135951319840473
+            ],
+            "residualUnitsPerMs": [
+              0.04585927318772565,
+              0.04868742917981314
+            ]
+          },
+          {
+            "tick": 3755228,
+            "nextTick": 3755229,
+            "dtMs": [
+              30.02599999308586,
+              30.752000004053116
+            ],
+            "radius": 68.67656258998426,
+            "impulseUnitsPerMs": [
+              -0.0685280383623903,
+              -0.06179309177708964
+            ],
+            "angleFromInwardDegrees": 33.24713003159529,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.11248190723557798,
+              -0.11167783356469928
+            ],
+            "residualUnitsPerMs": [
+              0.04395386887318768,
+              0.04988474178760964
+            ]
+          },
+          {
+            "tick": 3755229,
+            "nextTick": 3755230,
+            "dtMs": [
+              30.752000004053116,
+              29.354000002145767
+            ],
+            "radius": 69.89174193579892,
+            "impulseUnitsPerMs": [
+              -0.08070486622227095,
+              -0.04468283396788725
+            ],
+            "angleFromInwardDegrees": 28.05553833657032,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.12268952467999028,
+              -0.09217110516796481
+            ],
+            "residualUnitsPerMs": [
+              0.04198465845771933,
+              0.047488271200077564
+            ]
+          },
+          {
+            "tick": 3755230,
+            "nextTick": 3755231,
+            "dtMs": [
+              29.354000002145767,
+              28.894999995827675
+            ],
+            "radius": 69.63530015348408,
+            "impulseUnitsPerMs": [
+              -0.09233234132232117,
+              -0.030832096732843123
+            ],
+            "angleFromInwardDegrees": 24.309098749008324,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.13361359781233145,
+              -0.07762880744319825
+            ],
+            "residualUnitsPerMs": [
+              0.041281256490010285,
+              0.04679671071035513
+            ]
+          },
+          {
+            "tick": 3755231,
+            "nextTick": 3755232,
+            "dtMs": [
+              28.894999995827675,
+              30.072999998927116
+            ],
+            "radius": 67.92645687693242,
+            "impulseUnitsPerMs": [
+              -0.10484459301160085,
+              -0.019615210449383302
+            ],
+            "angleFromInwardDegrees": 22.73362848615715,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.14776702076205514,
+              -0.06536795559113225
+            ],
+            "residualUnitsPerMs": [
+              0.042922427750454295,
+              0.04575274514174894
+            ]
+          },
+          {
+            "tick": 3755232,
+            "nextTick": 3755233,
+            "dtMs": [
+              30.072999998927116,
+              30.02300000190735
+            ],
+            "radius": 64.65067889335788,
+            "impulseUnitsPerMs": [
+              -0.12393827399812177,
+              -0.006319856752133729
+            ],
+            "angleFromInwardDegrees": 21.606930126800627,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.16669850455583335,
+              -0.05195963574485689
+            ],
+            "residualUnitsPerMs": [
+              0.04276023055771158,
+              0.04563977899272316
+            ]
+          },
+          {
+            "tick": 3755233,
+            "nextTick": 3755234,
+            "dtMs": [
+              30.02300000190735,
+              28.981000006198883
+            ],
+            "radius": 59.78664930959876,
+            "impulseUnitsPerMs": [
+              -0.1483003984299091,
+              0.009722980511185308
+            ],
+            "angleFromInwardDegrees": 21.951733411111288,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.18966197304490998,
+              -0.03445773390674354
+            ],
+            "residualUnitsPerMs": [
+              0.04136157461500087,
+              0.04418071441792885
+            ]
+          },
+          {
+            "tick": 3755234,
+            "nextTick": 3755235,
+            "dtMs": [
+              28.981000006198883,
+              29.858999997377396
+            ],
+            "radius": 53.395864549444894,
+            "impulseUnitsPerMs": [
+              -0.17169934093181483,
+              0.036859758986025004
+            ],
+            "angleFromInwardDegrees": 21.61228561579646,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.21429791874105278,
+              -0.008500586552952915
+            ],
+            "residualUnitsPerMs": [
+              0.04259857780923795,
+              0.04536034553897792
+            ]
+          },
+          {
+            "tick": 3755235,
+            "nextTick": 3755236,
+            "dtMs": [
+              29.858999997377396,
+              31.069999992847443
+            ],
+            "radius": 45.131617179785344,
+            "impulseUnitsPerMs": [
+              -0.19191070398549942,
+              0.08294011724283007
+            ],
+            "angleFromInwardDegrees": 21.23067785975284,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.23620574061756508,
+              0.03573857532054119
+            ],
+            "residualUnitsPerMs": [
+              0.04429503663206566,
+              0.04720154192228888
+            ]
+          },
+          {
+            "tick": 3755236,
+            "nextTick": 3755237,
+            "dtMs": [
+              31.069999992847443,
+              31.27199999988079
+            ],
+            "radius": 35.33325449616856,
+            "impulseUnitsPerMs": [
+              -0.23687144622024997,
+              0.11334338408944981
+            ],
+            "angleFromInwardDegrees": 35.97961253206496,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.23687058984341017,
+              0.11323940836257669
+            ],
+            "residualUnitsPerMs": [
+              -8.563768398028859e-07,
+              0.0001039757268731234
+            ]
+          }
+        ],
+        "method": "v_b=(p_b-p_a)*q0/[125*(1-q0)]; kick=(p_c-p_b)/[125*(1-q1)]-v_b; q=.992^h, h in server-clock milliseconds. Includes control/collision unless isolated.",
+        "hypothesis": {
+          "radius": 100,
+          "maximumKickUnitsPerSecondPerTick": 300,
+          "directionOffsetFromInwardRadians": 0.6283185307179586,
+          "dampingPerMs": 0.992,
+          "strength": "300*max(0, 1-distanceSquared/10000)",
+          "source": "Recording fit, not recovered server source."
+        }
+      },
+      "inputEvidence": {
+        "totalInputCommands": 243,
+        "lastStationaryRun": {
+          "count": 0,
+          "first": null,
+          "last": null
+        },
+        "nearbyInputs": [
+          {
+            "sequence": 6532,
+            "connection": "page:28257.35",
+            "relativeMs": 133389,
+            "wallTimeMs": 1796470003232.614,
+            "reliableSequence": 841,
+            "payload": {
+              "buttons": 0,
+              "angle": 0.8176599740982056,
+              "distance": 66.71612548828125,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "c90602002a52513fa86e8542ff0000803f"
+          },
+          {
+            "sequence": 6534,
+            "connection": "page:28257.36",
+            "relativeMs": 133420,
+            "wallTimeMs": 1796470003263.106,
+            "reliableSequence": 842,
+            "payload": {
+              "buttons": 0,
+              "angle": 0.817622721195221,
+              "distance": 66.71327209472656,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "ca060200b94f513f326d8542ff0000803f"
+          },
+          {
+            "sequence": 6536,
+            "connection": "page:28257.32",
+            "relativeMs": 133455,
+            "wallTimeMs": 1796470003298.936,
+            "reliableSequence": 843,
+            "payload": {
+              "buttons": 0,
+              "angle": 0.8176400661468506,
+              "distance": 66.71746063232422,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "cb060200dc50513f576f8542ff0000803f"
+          },
+          {
+            "sequence": 6538,
+            "connection": "page:28257.33",
+            "relativeMs": 133492,
+            "wallTimeMs": 1796470003335.3198,
+            "reliableSequence": 844,
+            "payload": {
+              "buttons": 0,
+              "angle": 0.8176599740982056,
+              "distance": 66.71612548828125,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "cc0602002a52513fa86e8542ff0000803f"
+          },
+          {
+            "sequence": 6540,
+            "connection": "page:28257.34",
+            "relativeMs": 133522,
+            "wallTimeMs": 1796470003366.185,
+            "reliableSequence": 845,
+            "payload": {
+              "buttons": 0,
+              "angle": 0.817622721195221,
+              "distance": 66.71327209472656,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "cd060200b94f513f326d8542ff0000803f"
+          }
+        ],
+        "limitation": "Recorded send/arrival times do not uniquely assign an input to a server tick. This only establishes whether sustained movement requests were being sent."
+      },
       "video": {
         "file": "canvas/358d207c-021e-4425-962a-ae14ce3859d9.webm",
         "wallTimeMs": 1796470002019.6,
@@ -1995,6 +3420,24 @@
             17481.40625,
             38664.6796875
           ],
+          "recordHex": "bb3e0f01cc0fa700a4020fd092884603ae081747160001000f00b30a0101",
+          "clockWitness": {
+            "sequence": 8215,
+            "connection": "page:68090.52",
+            "relativeMs": 334522,
+            "epoch": 1,
+            "tick": 4055074,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "83": 1796478733.0,
+              "85": 128906543.38900548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 37,
+            "recordHex": "088000004c52000040c305c5da410374578ebdd4bb9e4101"
+          },
           "distanceFromMapPortal": 97.83628935195854
         },
         {
@@ -2008,6 +3451,24 @@
             17480.85546875,
             38663.20703125
           ],
+          "recordHex": "bb3e0f01cc0fac00a4020fb69188460335071747160001000f00b20a0101",
+          "clockWitness": {
+            "sequence": 8093,
+            "connection": "page:68090.53",
+            "relativeMs": 333680,
+            "epoch": 1,
+            "tick": 4055075,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "83": 1796478733.0,
+              "85": 128906571.41200548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 37,
+            "recordHex": "088000004c52000040c305c5da4103c4e4a52dd5bb9e4101"
+          },
           "distanceFromMapPortal": 96.4523101134478
         },
         {
@@ -2021,6 +3482,23 @@
             17480.24609375,
             38661.390625
           ],
+          "recordHex": "bb3e0f01cc0fac00a4020f7e9088460364051747160001000f00b20a0101",
+          "clockWitness": {
+            "sequence": 8285,
+            "connection": "page:68090.54",
+            "relativeMs": 335034,
+            "epoch": 1,
+            "tick": 4055076,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906600.86100549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c546cab71a3d5bb9e4101"
+          },
           "distanceFromMapPortal": 94.80668172668219
         },
         {
@@ -2034,6 +3512,23 @@
             17479.5703125,
             38659.1875
           ],
+          "recordHex": "bb3e0f01cc0fac00a4020f248f88460330031747160001000f00b20a0101",
+          "clockWitness": {
+            "sequence": 8141,
+            "connection": "page:68090.55",
+            "relativeMs": 333952,
+            "epoch": 1,
+            "tick": 4055077,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906629.49800548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c5426f5fd15d6bb9e4101"
+          },
           "distanceFromMapPortal": 92.87340732199749
         },
         {
@@ -2047,6 +3542,23 @@
             17478.783203125,
             38656.4921875
           ],
+          "recordHex": "bb3e0f01cc0fac00a4020f918d8846037e001747160001000f00b20a0101",
+          "clockWitness": {
+            "sequence": 8116,
+            "connection": "page:68090.56",
+            "relativeMs": 333857,
+            "epoch": 1,
+            "tick": 4055078,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906656.72000548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c541e49e182d6bb9e4101"
+          },
           "distanceFromMapPortal": 90.56284609689652
         },
         {
@@ -2060,6 +3572,23 @@
             17477.7265625,
             38652.83203125
           ],
+          "recordHex": "bb3e0f01cc0fac0e748b884603d5fc1647160001000f00b20a0101",
+          "clockWitness": {
+            "sequence": 8218,
+            "connection": "page:68090.52",
+            "relativeMs": 334522,
+            "epoch": 1,
+            "tick": 4055079,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906685.45200548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c5486dacef5d6bb9e4101"
+          },
           "distanceFromMapPortal": 87.4815240154593
         },
         {
@@ -2073,6 +3602,23 @@
             17476.326171875,
             38648.1015625
           ],
+          "recordHex": "bb3e0f01cc1ca7888846031af81647160001000f00b20a0101",
+          "clockWitness": {
+            "sequence": 8096,
+            "connection": "page:68090.53",
+            "relativeMs": 333680,
+            "epoch": 1,
+            "tick": 4055080,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906714.45200548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c5486dace69d7bb9e4101"
+          },
           "distanceFromMapPortal": 83.55971564117154
         },
         {
@@ -2086,6 +3632,23 @@
             17474.421875,
             38642.046875
           ],
+          "recordHex": "bb3e0f01cc1cd8848846030cf21647160001000f00b20a0101",
+          "clockWitness": {
+            "sequence": 8288,
+            "connection": "page:68090.54",
+            "relativeMs": 335034,
+            "epoch": 1,
+            "tick": 4055081,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906743.63900548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c5474578eded7bb9e4101"
+          },
           "distanceFromMapPortal": 78.61173688312229
         },
         {
@@ -2099,6 +3662,23 @@
             17472.03515625,
             38635.14453125
           ],
+          "recordHex": "bb3e0f01cc1c128088460325eb1647160001000f00b20a0101",
+          "clockWitness": {
+            "sequence": 8144,
+            "connection": "page:68090.55",
+            "relativeMs": 333952,
+            "epoch": 1,
+            "tick": 4055082,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906769.77600548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c542ea11a47d8bb9e4101"
+          },
           "distanceFromMapPortal": 73.04546058958175
         },
         {
@@ -2112,6 +3692,23 @@
             17468.263671875,
             38625.4765625
           ],
+          "recordHex": "bb3e0f01cc1c87788846037ae11647160001000f00b10a0101",
+          "clockWitness": {
+            "sequence": 8119,
+            "connection": "page:68090.56",
+            "relativeMs": 333858,
+            "epoch": 1,
+            "tick": 4055083,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906799.43100548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c548059b9bdd8bb9e4101"
+          },
           "distanceFromMapPortal": 65.42755829674581
         },
         {
@@ -2125,6 +3722,23 @@
             17463.0234375,
             38614.140625
           ],
+          "recordHex": "bb3e0f01cc1c0c6e88460324d61647160001000f00b10a0101",
+          "clockWitness": {
+            "sequence": 8221,
+            "connection": "page:68090.52",
+            "relativeMs": 334522,
+            "epoch": 1,
+            "tick": 4055084,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906828.44100548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54f196c331d9bb9e4101"
+          },
           "distanceFromMapPortal": 56.81140686259258
         },
         {
@@ -2138,6 +3752,23 @@
             17456.169921875,
             38602.234375
           ],
+          "recordHex": "bb3e0f01cc1c57608846033cca1647160001000f00b10a0101",
+          "clockWitness": {
+            "sequence": 8106,
+            "connection": "page:68090.53",
+            "relativeMs": 333813,
+            "epoch": 1,
+            "tick": 4055085,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906854.52500549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c540a9b199ad9bb9e4101"
+          },
           "distanceFromMapPortal": 48.22171507821169
         },
         {
@@ -2151,6 +3782,23 @@
             17445.314453125,
             38587.76953125
           ],
+          "recordHex": "bb3e0f01cc1ca14a884603c5bb1647160001000f00b10a0101",
+          "clockWitness": {
+            "sequence": 8291,
+            "connection": "page:68090.54",
+            "relativeMs": 335034,
+            "epoch": 1,
+            "tick": 4055086,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906883.67600548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54c83ab40edabb9e4101"
+          },
           "distanceFromMapPortal": 39.26770655210906
         },
         {
@@ -2164,6 +3812,23 @@
             17430.595703125,
             38574.42578125
           ],
+          "recordHex": "bb3e0f01cc1c312d8846036dae1647160001000f00b10a0101",
+          "clockWitness": {
+            "sequence": 8147,
+            "connection": "page:68090.55",
+            "relativeMs": 333952,
+            "epoch": 1,
+            "tick": 4055087,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128906912.39200549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54e3699181dabb9e4101"
+          },
           "distanceFromMapPortal": 34.126330954059306
         },
         {
@@ -2177,6 +3842,23 @@
             17412.61328125,
             38565.4609375
           ],
+          "recordHex": "bb3e0f01cc1c3a0988460376a51647160001000f00b10a0101",
+          "clockWitness": {
+            "sequence": 8150,
+            "connection": "page:68090.56",
+            "relativeMs": 334002,
+            "epoch": 1,
+            "tick": 4055088,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 128906940.4250055
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c54a434b3f1dabb9e4101"
+          },
           "distanceFromMapPortal": 34.84579174406154
         },
         {
@@ -2190,6 +3872,23 @@
             17394.634765625,
             38563.19140625
           ],
+          "recordHex": "bb3e0f01cc1c45e587460331a31647160001000f00b10a0101",
+          "clockWitness": {
+            "sequence": 8233,
+            "connection": "page:68090.52",
+            "relativeMs": 334762,
+            "epoch": 1,
+            "tick": 4055089,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 128906966.84100549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c548b305d5bdbbb9e4101"
+          },
           "distanceFromMapPortal": 39.15995484868721
         },
         {
@@ -2203,6 +3902,23 @@
             17377.056640625,
             38567.47265625
           ],
+          "recordHex": "bb3e0f01cc1c1dc287460379a71647160001000f00b10a0101",
+          "clockWitness": {
+            "sequence": 8193,
+            "connection": "page:68090.53",
+            "relativeMs": 334343,
+            "epoch": 1,
+            "tick": 4055090,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 128906995.7040055
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c54d1e6d0cedbbb9e4101"
+          },
           "distanceFromMapPortal": 44.89453842998126
         },
         {
@@ -2216,6 +3932,23 @@
             17363.53515625,
             38577.2265625
           ],
+          "recordHex": "bb3e0f01cc1c12a78746033ab11647160001000f00b00a0101",
+          "clockWitness": {
+            "sequence": 8294,
+            "connection": "page:68090.54",
+            "relativeMs": 335034,
+            "epoch": 1,
+            "tick": 4055091,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 128907025.48800549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c54b6b7f345dcbb9e4101"
+          },
           "distanceFromMapPortal": 49.95749979010479
         },
         {
@@ -2229,6 +3962,23 @@
             17356.060546875,
             38589.40625
           ],
+          "recordHex": "bb3e0f01cc1c1f9887460368bd1647160001000f00b00a0101",
+          "clockWitness": {
+            "sequence": 8153,
+            "connection": "page:68090.55",
+            "relativeMs": 334019,
+            "epoch": 1,
+            "tick": 4055092,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "85": 128907053.23500548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 32,
+            "recordHex": "088000004c5447a5f0b4dcbb9e4101"
+          },
           "distanceFromMapPortal": 53.008813700992896
         },
         {
@@ -2242,6 +3992,23 @@
             17353.599609375,
             38603.80859375
           ],
+          "recordHex": "bb3e0f01cc0f9f0e3393874603cfcb1647160001000f00b00a0101",
+          "clockWitness": {
+            "sequence": 8162,
+            "connection": "page:68090.56",
+            "relativeMs": 334104,
+            "epoch": 1,
+            "tick": 4055093,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907082.53800549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54e9ea262addbb9e4101"
+          },
           "distanceFromMapPortal": 54.53354826622899
         },
         {
@@ -2255,6 +4022,23 @@
             17356.486328125,
             38618.875
           ],
+          "recordHex": "bb3e0f01cc0f9f0ef998874603e0da1647160001000f00b00a0101",
+          "clockWitness": {
+            "sequence": 8329,
+            "connection": "page:68090.52",
+            "relativeMs": 335147,
+            "epoch": 1,
+            "tick": 4055094,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907113.59700549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54685563a6ddbb9e4101"
+          },
           "distanceFromMapPortal": 54.86277440163928
         },
         {
@@ -2268,6 +4052,23 @@
             17363.1171875,
             38630.17578125
           ],
+          "recordHex": "bb3e0f01cc0f9f0e3ca68746032de61647160001000f00b00a0101",
+          "clockWitness": {
+            "sequence": 8196,
+            "connection": "page:68090.53",
+            "relativeMs": 334343,
+            "epoch": 1,
+            "tick": 4055095,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907139.41800548
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54a109ac0ddebb9e4101"
+          },
           "distanceFromMapPortal": 54.083681752983566
         },
         {
@@ -2281,6 +4082,23 @@
             17373.57421875,
             38639.6328125
           ],
+          "recordHex": "bb3e0f01cc0f9f0e26bb874603a2ef1647160001000f00b00a0101",
+          "clockWitness": {
+            "sequence": 8297,
+            "connection": "page:68090.54",
+            "relativeMs": 335034,
+            "epoch": 1,
+            "tick": 4055096,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907165.52400549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54e5941876debb9e4101"
+          },
           "distanceFromMapPortal": 52.496611712881126
         },
         {
@@ -2294,6 +4112,23 @@
             17389.220703125,
             38647.1875
           ],
+          "recordHex": "bb3e0f01cc0f9f0e71da87460330f71647160001000f00b00a0101",
+          "clockWitness": {
+            "sequence": 8176,
+            "connection": "page:68090.55",
+            "relativeMs": 334162,
+            "epoch": 1,
+            "tick": 4055097,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907196.37200549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c5402ef7cf1debb9e4101"
+          },
           "distanceFromMapPortal": 50.78702735314782
         },
         {
@@ -2307,6 +4142,23 @@
             17405.369140625,
             38649.63671875
           ],
+          "recordHex": "bb3e0f01cc1cbdfa874603a3f91647160001000f00b00a0101",
+          "clockWitness": {
+            "sequence": 8181,
+            "connection": "page:68090.56",
+            "relativeMs": 334182,
+            "epoch": 1,
+            "tick": 4055098,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907224.77400549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54e5941863dfbb9e4101"
+          },
           "distanceFromMapPortal": 49.70639062854622
         },
         {
@@ -2320,6 +4172,23 @@
             17420.919921875,
             38647.25390625
           ],
+          "recordHex": "bb3e0f01cc1cd71988460341f71647160001000f00b00a0101",
+          "clockWitness": {
+            "sequence": 8332,
+            "connection": "page:68090.52",
+            "relativeMs": 335147,
+            "epoch": 1,
+            "tick": 4055099,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907251.38600549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c5406458bcddfbb9e4101"
+          },
           "distanceFromMapPortal": 48.98832551884063
         },
         {
@@ -2333,6 +4202,23 @@
             17435.642578125,
             38640.08984375
           ],
+          "recordHex": "bb3e0f01cc1c493788460317f01647160001000f00af0a0101",
+          "clockWitness": {
+            "sequence": 8199,
+            "connection": "page:68090.53",
+            "relativeMs": 334343,
+            "epoch": 1,
+            "tick": 4055100,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907278.46000549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54ae0bd739e0bb9e4101"
+          },
           "distanceFromMapPortal": 48.696074762717195
         },
         {
@@ -2346,6 +4232,23 @@
             17448.587890625,
             38627.82421875
           ],
+          "recordHex": "bb3e0f01cc1c2d51884603d3e31647160001000f00af0a0101",
+          "clockWitness": {
+            "sequence": 8300,
+            "connection": "page:68090.54",
+            "relativeMs": 335035,
+            "epoch": 1,
+            "tick": 4055101,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907307.98800549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54b6b7f3afe0bb9e4101"
+          },
           "distanceFromMapPortal": 49.20938949463623
         },
         {
@@ -2359,6 +4262,23 @@
             17456.513671875,
             38613.01171875
           ],
+          "recordHex": "bb3e0f01cc1c076188460303d51647160001000f00af0a0101",
+          "clockWitness": {
+            "sequence": 8239,
+            "connection": "page:68090.55",
+            "relativeMs": 334849,
+            "epoch": 1,
+            "tick": 4055102,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907336.40000549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c540a9b9921e1bb9e4101"
+          },
           "distanceFromMapPortal": 50.228290669942844
         },
         {
@@ -2372,6 +4292,23 @@
             17459.0859375,
             38597.59765625
           ],
+          "recordHex": "bb3e0f01cc1c2c6688460399c51647160001000f00af0a0101",
+          "clockWitness": {
+            "sequence": 8190,
+            "connection": "page:68090.56",
+            "relativeMs": 334316,
+            "epoch": 1,
+            "tick": 4055103,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907363.20100549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c5462d4cd8ce1bb9e4101"
+          },
           "distanceFromMapPortal": 51.142392061254526
         },
         {
@@ -2385,6 +4322,23 @@
             17456.447265625,
             38580.75390625
           ],
+          "recordHex": "bb3e0f01cc1ce560884603c1b41647160001000f00af0a0101",
+          "clockWitness": {
+            "sequence": 8335,
+            "connection": "page:68090.52",
+            "relativeMs": 335148,
+            "epoch": 1,
+            "tick": 4055104,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907392.89300549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c5408709203e2bb9e4101"
+          },
           "distanceFromMapPortal": 52.13012249336362
         },
         {
@@ -2398,6 +4352,23 @@
             17448.7734375,
             38566.0859375
           ],
+          "recordHex": "bb3e0f01cc1c8c5188460316a61647160001000f00af0a0101",
+          "clockWitness": {
+            "sequence": 8252,
+            "connection": "page:68090.53",
+            "relativeMs": 334901,
+            "epoch": 1,
+            "tick": 4055105,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907422.5050055
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c542920057ae2bb9e4101"
+          },
           "distanceFromMapPortal": 53.03429872092505
         },
         {
@@ -2411,6 +4382,23 @@
             17436.87109375,
             38554.74609375
           ],
+          "recordHex": "bb3e0f01cc1cbe39884603bf9a1647160001000f00af0a0101",
+          "clockWitness": {
+            "sequence": 8303,
+            "connection": "page:68090.54",
+            "relativeMs": 335035,
+            "epoch": 1,
+            "tick": 4055106,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "85": 128907452.5710055
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 28,
+            "recordHex": "088000004c54aab548f2e2bb9e4101"
+          },
           "distanceFromMapPortal": 53.67919601861673
         },
         {
@@ -2424,6 +4412,24 @@
             17423.3125,
             38548.453125
           ],
+          "recordHex": "bb3e0f01cc1ca01e88460374941647160001000f00af0a0101",
+          "clockWitness": {
+            "sequence": 8242,
+            "connection": "page:68090.55",
+            "relativeMs": 334849,
+            "epoch": 1,
+            "tick": 4055107,
+            "offset": 13,
+            "handle": 32776,
+            "fields": {
+              "83": 1796478734.0,
+              "85": 128907480.06900549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 37,
+            "recordHex": "088000004c52000080c305c5da410360a94660e3bb9e4101"
+          },
           "distanceFromMapPortal": 53.773162251402184
         },
         {
@@ -2437,6 +4443,24 @@
             17406.865234375,
             38546.453125
           ],
+          "recordHex": "bb3e0f01cc1cbbfd87460374921647160001000f00ae0a0101",
+          "clockWitness": {
+            "sequence": 8210,
+            "connection": "page:68090.56",
+            "relativeMs": 334475,
+            "epoch": 1,
+            "tick": 4055108,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "83": 1796478734.0,
+              "85": 128907510.42100549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 41,
+            "recordHex": "088000004c52000080c305c5da4103101cafd9e3bb9e4101"
+          },
           "distanceFromMapPortal": 53.5588976295191
         },
         {
@@ -2450,6 +4474,24 @@
             17392.21484375,
             38549.3359375
           ],
+          "recordHex": "bb3e0f01cc1c6ee087460356951647160001000f00ae0a0101",
+          "clockWitness": {
+            "sequence": 8338,
+            "connection": "page:68090.52",
+            "relativeMs": 335148,
+            "epoch": 1,
+            "tick": 4055109,
+            "offset": 17,
+            "handle": 32776,
+            "fields": {
+              "83": 1796478734.0,
+              "85": 128907537.54800549
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 41,
+            "recordHex": "088000004c52000080c305c5da41035a283146e4bb9e4101"
+          },
           "distanceFromMapPortal": 53.06616989043792
         },
         {
@@ -2463,9 +4505,1020 @@
             17378.13671875,
             38556.9765625
           ],
+          "recordHex": "bb3e0f014c0a00000002e4020d0600010046c4874603fa9c16470d0a80000006000001",
+          "clockWitness": {
+            "sequence": 8255,
+            "connection": "page:68090.53",
+            "relativeMs": 334902,
+            "epoch": 1,
+            "tick": 4055110,
+            "offset": 57,
+            "handle": 32776,
+            "fields": {
+              "83": 1796478734.0,
+              "85": 128907566.0430055
+            },
+            "header": 76,
+            "flags": 8,
+            "endOffset": 81,
+            "recordHex": "088000004c52000080c305c5da4103a2092cb8e4bb9e4101"
+          },
           "distanceFromMapPortal": 52.37205114689521
         }
       ],
+      "vortex": {
+        "samples": [
+          {
+            "tick": 4055075,
+            "nextTick": 4055076,
+            "dtMs": [
+              28.02300000190735,
+              29.449000000953674
+            ],
+            "radius": 96.4523101134478,
+            "impulseUnitsPerMs": [
+              -0.005687832602048672,
+              -0.022313088031241275
+            ],
+            "angleFromInwardDegrees": 34.75543948294739,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.004723367427085138,
+              -0.020368051528724503
+            ],
+            "residualUnitsPerMs": [
+              -0.0009644651749635335,
+              -0.001945036502516772
+            ]
+          },
+          {
+            "tick": 4055076,
+            "nextTick": 4055077,
+            "dtMs": [
+              29.449000000953674,
+              28.636999994516373
+            ],
+            "radius": 94.80668172668219,
+            "impulseUnitsPerMs": [
+              -0.008042151272304305,
+              -0.03132149188153254
+            ],
+            "angleFromInwardDegrees": 35.24373446422066,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.007159405491257272,
+              -0.02949429688424772
+            ],
+            "residualUnitsPerMs": [
+              -0.0008827457810470334,
+              -0.0018271949972848214
+            ]
+          },
+          {
+            "tick": 4055077,
+            "nextTick": 4055078,
+            "dtMs": [
+              28.636999994516373,
+              27.222000002861023
+            ],
+            "radius": 92.87340732199749,
+            "impulseUnitsPerMs": [
+              -0.01115764860095329,
+              -0.04163982434434843
+            ],
+            "angleFromInwardDegrees": 35.40942375425243,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.01026178266176576,
+              -0.03993865033934964
+            ],
+            "residualUnitsPerMs": [
+              -0.000895865939187529,
+              -0.0017011740049987928
+            ]
+          },
+          {
+            "tick": 4055078,
+            "nextTick": 4055079,
+            "dtMs": [
+              27.222000002861023,
+              28.73199999332428
+            ],
+            "radius": 90.56284609689652,
+            "impulseUnitsPerMs": [
+              -0.015252576894888386,
+              -0.05385551742889666
+            ],
+            "angleFromInwardDegrees": 35.593770802477934,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.014333022153714488,
+              -0.05201238893398276
+            ],
+            "residualUnitsPerMs": [
+              -0.0009195547411738978,
+              -0.001843128494913901
+            ]
+          },
+          {
+            "tick": 4055079,
+            "nextTick": 4055080,
+            "dtMs": [
+              28.73199999332428,
+              29.0
+            ],
+            "radius": 87.4815240154593,
+            "impulseUnitsPerMs": [
+              -0.021350443235821748,
+              -0.06932075669810328
+            ],
+            "angleFromInwardDegrees": 35.73011035135854,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.020407840560762475,
+              -0.0673870621079513
+            ],
+            "residualUnitsPerMs": [
+              -0.0009426026750592731,
+              -0.0019336945901519825
+            ]
+          },
+          {
+            "tick": 4055080,
+            "nextTick": 4055081,
+            "dtMs": [
+              29.0,
+              29.1870000064373
+            ],
+            "radius": 83.55971564117154,
+            "impulseUnitsPerMs": [
+              -0.030186281462179748,
+              -0.0874996391977953
+            ],
+            "angleFromInwardDegrees": 35.82069539411595,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.029257242750199912,
+              -0.08567541798174738
+            ],
+            "residualUnitsPerMs": [
+              -0.0009290387119798363,
+              -0.0018242212160479165
+            ]
+          },
+          {
+            "tick": 4055081,
+            "nextTick": 4055082,
+            "dtMs": [
+              29.1870000064373,
+              26.136999994516373
+            ],
+            "radius": 78.61173688312229,
+            "impulseUnitsPerMs": [
+              -0.043167101378194045,
+              -0.10825975176067054
+            ],
+            "angleFromInwardDegrees": 35.926095397954015,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.04231020269772096,
+              -0.1065098417666965
+            ],
+            "residualUnitsPerMs": [
+              -0.0008568986804730824,
+              -0.001749909993974036
+            ]
+          },
+          {
+            "tick": 4055082,
+            "nextTick": 4055083,
+            "dtMs": [
+              26.136999994516373,
+              29.655000001192093
+            ],
+            "radius": 73.04546058958175,
+            "impulseUnitsPerMs": [
+              -0.060616694071943075,
+              -0.12853319974155758
+            ],
+            "angleFromInwardDegrees": 35.99189457802763,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.05966939089292036,
+              -0.126570922210451
+            ],
+            "residualUnitsPerMs": [
+              -0.0009473031790227168,
+              -0.0019622775311065876
+            ]
+          },
+          {
+            "tick": 4055083,
+            "nextTick": 4055084,
+            "dtMs": [
+              29.655000001192093,
+              29.010000005364418
+            ],
+            "radius": 65.42755829674581,
+            "impulseUnitsPerMs": [
+              -0.08950447247334609,
+              -0.14872672820833405
+            ],
+            "angleFromInwardDegrees": 36.04397746757838,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.08858349056915261,
+              -0.14694095863717824
+            ],
+            "residualUnitsPerMs": [
+              -0.0009209819041934714,
+              -0.0017857695711558097
+            ]
+          },
+          {
+            "tick": 4055084,
+            "nextTick": 4055085,
+            "dtMs": [
+              29.010000005364418,
+              26.084000006318092
+            ],
+            "radius": 56.81140686259258,
+            "impulseUnitsPerMs": [
+              -0.13030180389315074,
+              -0.15830635642329194
+            ],
+            "angleFromInwardDegrees": 36.129531762543046,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.12947321151618793,
+              -0.15657691362695858
+            ],
+            "residualUnitsPerMs": [
+              -0.0008285923769628112,
+              -0.001729442796333358
+            ]
+          },
+          {
+            "tick": 4055085,
+            "nextTick": 4055086,
+            "dtMs": [
+              26.084000006318092,
+              29.15099999308586
+            ],
+            "radius": 48.22171507821169,
+            "impulseUnitsPerMs": [
+              -0.1807728433172523,
+              -0.14566531070951244
+            ],
+            "angleFromInwardDegrees": 36.205812411066276,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.17979734342088627,
+              -0.14381712826307064
+            ],
+            "residualUnitsPerMs": [
+              -0.0009754998963660277,
+              -0.001848182446441804
+            ]
+          },
+          {
+            "tick": 4055086,
+            "nextTick": 4055087,
+            "dtMs": [
+              29.15099999308586,
+              28.716000005602837
+            ],
+            "radius": 39.26770655210906,
+            "impulseUnitsPerMs": [
+              -0.24247888584047195,
+              -0.07963073858899555
+            ],
+            "angleFromInwardDegrees": 36.32779110993526,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.2415234404324027,
+              -0.07778903683946704
+            ],
+            "residualUnitsPerMs": [
+              -0.0009554454080692443,
+              -0.0018417017495285098
+            ]
+          },
+          {
+            "tick": 4055087,
+            "nextTick": 4055088,
+            "dtMs": [
+              28.716000005602837,
+              28.033000007271767
+            ],
+            "radius": 34.126330954059306,
+            "impulseUnitsPerMs": [
+              -0.2596348088848672,
+              0.055774635670394646
+            ],
+            "angleFromInwardDegrees": 36.414296466558966,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.25874038092764945,
+              0.05754282156505509
+            ],
+            "residualUnitsPerMs": [
+              -0.0008944279572177249,
+              -0.0017681858946604415
+            ]
+          },
+          {
+            "tick": 4055088,
+            "nextTick": 4055089,
+            "dtMs": [
+              28.033000007271767,
+              26.415999993681908
+            ],
+            "radius": 34.84579174406154,
+            "impulseUnitsPerMs": [
+              -0.18264975131739025,
+              0.18903058195274997
+            ],
+            "angleFromInwardDegrees": 36.40866905171127,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.18179116349164484,
+              0.1908474902522083
+            ],
+            "residualUnitsPerMs": [
+              -0.0008585878257454105,
+              -0.0018169082994583252
+            ]
+          },
+          {
+            "tick": 4055089,
+            "nextTick": 4055090,
+            "dtMs": [
+              26.415999993681908,
+              28.863000005483627
+            ],
+            "radius": 39.15995484868721,
+            "impulseUnitsPerMs": [
+              -0.07111383703458563,
+              0.24233559113575287
+            ],
+            "angleFromInwardDegrees": 36.3104322030138,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.07019794376103196,
+              0.2441017764494502
+            ],
+            "residualUnitsPerMs": [
+              -0.0009158932735536668,
+              -0.0017661853136973216
+            ]
+          },
+          {
+            "tick": 4055090,
+            "nextTick": 4055091,
+            "dtMs": [
+              28.863000005483627,
+              29.783999994397163
+            ],
+            "radius": 44.89453842998126,
+            "impulseUnitsPerMs": [
+              0.030575003519508703,
+              0.23547415497272436
+            ],
+            "angleFromInwardDegrees": 36.172269032458885,
+            "hypothesisImpulseUnitsPerMs": [
+              0.031557352764658625,
+              0.23744655881698118
+            ],
+            "residualUnitsPerMs": [
+              -0.0009823492451499216,
+              -0.001972403844256815
+            ]
+          },
+          {
+            "tick": 4055091,
+            "nextTick": 4055092,
+            "dtMs": [
+              29.783999994397163,
+              27.746999993920326
+            ],
+            "radius": 49.95749979010479,
+            "impulseUnitsPerMs": [
+              0.10092144764884586,
+              0.19900891296991996
+            ],
+            "angleFromInwardDegrees": 35.98947236519129,
+            "hypothesisImpulseUnitsPerMs": [
+              0.10178524627490242,
+              0.20080371207250033
+            ],
+            "residualUnitsPerMs": [
+              -0.0008637986260565528,
+              -0.0017947991025803745
+            ]
+          },
+          {
+            "tick": 4055092,
+            "nextTick": 4055093,
+            "dtMs": [
+              27.746999993920326,
+              29.30300000309944
+            ],
+            "radius": 53.008813700992896,
+            "impulseUnitsPerMs": [
+              0.14564104530480187,
+              0.15910946074930526
+            ],
+            "angleFromInwardDegrees": 36.002414231034145,
+            "hypothesisImpulseUnitsPerMs": [
+              0.1456480708333155,
+              0.15910367490327998
+            ],
+            "residualUnitsPerMs": [
+              -7.025528513615598e-06,
+              5.785846025285757e-06
+            ]
+          },
+          {
+            "tick": 4055093,
+            "nextTick": 4055094,
+            "dtMs": [
+              29.30300000309944,
+              31.059000000357628
+            ],
+            "radius": 54.53354826622899,
+            "impulseUnitsPerMs": [
+              0.1787853830454318,
+              0.11173864549193924
+            ],
+            "angleFromInwardDegrees": 36.009638436419266,
+            "hypothesisImpulseUnitsPerMs": [
+              0.17876321302189233,
+              0.11168297550957756
+            ],
+            "residualUnitsPerMs": [
+              2.2170023539463957e-05,
+              5.566998236167242e-05
+            ]
+          },
+          {
+            "tick": 4055094,
+            "nextTick": 4055095,
+            "dtMs": [
+              31.059000000357628,
+              25.820999994874
+            ],
+            "radius": 54.86277440163928,
+            "impulseUnitsPerMs": [
+              0.20170852404292192,
+              0.057285634889641335
+            ],
+            "angleFromInwardDegrees": 35.977872426672384,
+            "hypothesisImpulseUnitsPerMs": [
+              0.20170260798862127,
+              0.0573681442831004
+            ],
+            "residualUnitsPerMs": [
+              5.916054300642015e-06,
+              -8.250939345906538e-05
+            ]
+          },
+          {
+            "tick": 4055095,
+            "nextTick": 4055096,
+            "dtMs": [
+              25.820999994874,
+              26.106000006198883
+            ],
+            "radius": 54.083681752983566,
+            "impulseUnitsPerMs": [
+              0.21207975491934244,
+              0.007689465195886203
+            ],
+            "angleFromInwardDegrees": 35.990365690900184,
+            "hypothesisImpulseUnitsPerMs": [
+              0.21210799116157442,
+              0.007726202120644532
+            ],
+            "residualUnitsPerMs": [
+              -2.823624223197152e-05,
+              -3.6736924758329695e-05
+            ]
+          },
+          {
+            "tick": 4055096,
+            "nextTick": 4055097,
+            "dtMs": [
+              26.106000006198883,
+              30.84800000488758
+            ],
+            "radius": 52.496611712881126,
+            "impulseUnitsPerMs": [
+              0.21175988179040478,
+              -0.0489121721954594
+            ],
+            "angleFromInwardDegrees": 36.01577604898175,
+            "hypothesisImpulseUnitsPerMs": [
+              0.21173455597155466,
+              -0.048967736582423704
+            ],
+            "residualUnitsPerMs": [
+              2.5325818850119308e-05,
+              5.556438696430188e-05
+            ]
+          },
+          {
+            "tick": 4055097,
+            "nextTick": 4055098,
+            "dtMs": [
+              30.84800000488758,
+              28.40199999511242
+            ],
+            "radius": 50.78702735314782,
+            "impulseUnitsPerMs": [
+              0.18816049506965965,
+              -0.11888970479613983
+            ],
+            "angleFromInwardDegrees": 36.011983884147895,
+            "hypothesisImpulseUnitsPerMs": [
+              0.18817488849615582,
+              -0.11895387825846446
+            ],
+            "residualUnitsPerMs": [
+              -1.4393426496173145e-05,
+              6.417346232462373e-05
+            ]
+          },
+          {
+            "tick": 4055098,
+            "nextTick": 4055099,
+            "dtMs": [
+              28.40199999511242,
+              26.61200000345707
+            ],
+            "radius": 49.70639062854622,
+            "impulseUnitsPerMs": [
+              0.14227944509003565,
+              -0.1755148556566813
+            ],
+            "angleFromInwardDegrees": 35.99565568353891,
+            "hypothesisImpulseUnitsPerMs": [
+              0.1422538287157166,
+              -0.17545605828469557
+            ],
+            "residualUnitsPerMs": [
+              2.5616374319054058e-05,
+              -5.879737198571933e-05
+            ]
+          },
+          {
+            "tick": 4055099,
+            "nextTick": 4055100,
+            "dtMs": [
+              26.61200000345707,
+              27.074000000953674
+            ],
+            "radius": 48.98832551884063,
+            "impulseUnitsPerMs": [
+              0.08061557201154834,
+              -0.21325617162675514
+            ],
+            "angleFromInwardDegrees": 35.99948888889813,
+            "hypothesisImpulseUnitsPerMs": [
+              0.0806243794095792,
+              -0.21327371820128063
+            ],
+            "residualUnitsPerMs": [
+              -8.807398030857838e-06,
+              1.754657452548991e-05
+            ]
+          },
+          {
+            "tick": 4055100,
+            "nextTick": 4055101,
+            "dtMs": [
+              27.074000000953674,
+              29.527999997138977
+            ],
+            "radius": 48.696074762717195,
+            "impulseUnitsPerMs": [
+              0.0056210501763125365,
+              -0.2287938171504904
+            ],
+            "angleFromInwardDegrees": 35.99424481354715,
+            "hypothesisImpulseUnitsPerMs": [
+              0.005643980317532418,
+              -0.22879116484378298
+            ],
+            "residualUnitsPerMs": [
+              -2.2930141219881274e-05,
+              -2.6523067074291085e-06
+            ]
+          },
+          {
+            "tick": 4055101,
+            "nextTick": 4055102,
+            "dtMs": [
+              29.527999997138977,
+              28.412000000476837
+            ],
+            "radius": 49.20938949463623,
+            "impulseUnitsPerMs": [
+              -0.07616623765210506,
+              -0.2141591337683008
+            ],
+            "angleFromInwardDegrees": 35.99013285762187,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.07614702976426964,
+              -0.2142219705040962
+            ],
+            "residualUnitsPerMs": [
+              -1.9207887835423487e-05,
+              6.283673579537963e-05
+            ]
+          },
+          {
+            "tick": 4055102,
+            "nextTick": 4055103,
+            "dtMs": [
+              28.412000000476837,
+              26.800999999046326
+            ],
+            "radius": 50.228290669942844,
+            "impulseUnitsPerMs": [
+              -0.14109327134199626,
+              -0.17443313815581346
+            ],
+            "angleFromInwardDegrees": 36.01794049267687,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.14112312571962796,
+              -0.17435836258092732
+            ],
+            "residualUnitsPerMs": [
+              2.9854377631699514e-05,
+              -7.477557488613784e-05
+            ]
+          },
+          {
+            "tick": 4055103,
+            "nextTick": 4055104,
+            "dtMs": [
+              26.800999999046326,
+              29.69200000166893
+            ],
+            "radius": 51.142392061254526,
+            "impulseUnitsPerMs": [
+              -0.18515785094734644,
+              -0.12168009337629215
+            ],
+            "angleFromInwardDegrees": 36.0040786093959,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.18514329961819678,
+              -0.12165166027849149
+            ],
+            "residualUnitsPerMs": [
+              -1.4551329149653514e-05,
+              -2.843309780066472e-05
+            ]
+          },
+          {
+            "tick": 4055104,
+            "nextTick": 4055105,
+            "dtMs": [
+              29.69200000166893,
+              29.61200000345707
+            ],
+            "radius": 52.13012249336362,
+            "impulseUnitsPerMs": [
+              -0.21164228419121753,
+              -0.05403939936387836
+            ],
+            "angleFromInwardDegrees": 35.989377337162615,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.21167209218328123,
+              -0.054088814956518065
+            ],
+            "residualUnitsPerMs": [
+              2.980799206370177e-05,
+              4.941559263970524e-05
+            ]
+          },
+          {
+            "tick": 4055105,
+            "nextTick": 4055106,
+            "dtMs": [
+              29.61200000345707,
+              30.065999999642372
+            ],
+            "radius": 53.03429872092505,
+            "impulseUnitsPerMs": [
+              -0.21518374065844567,
+              0.014168806655833255
+            ],
+            "angleFromInwardDegrees": 35.985407138695344,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.21515858916389594,
+              0.014112114396571401
+            ],
+            "residualUnitsPerMs": [
+              -2.515149454973553e-05,
+              5.669225926185385e-05
+            ]
+          },
+          {
+            "tick": 4055106,
+            "nextTick": 4055107,
+            "dtMs": [
+              30.065999999642372,
+              27.497999995946884
+            ],
+            "radius": 53.67919601861673,
+            "impulseUnitsPerMs": [
+              -0.1987366305662981,
+              0.07808590720387631
+            ],
+            "angleFromInwardDegrees": 36.01249867441586,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.19874714330200735,
+              0.07814009053916424
+            ],
+            "residualUnitsPerMs": [
+              1.051273570926159e-05,
+              -5.418333528792174e-05
+            ]
+          },
+          {
+            "tick": 4055107,
+            "nextTick": 4055108,
+            "dtMs": [
+              27.497999995946884,
+              30.35199999809265
+            ],
+            "radius": 53.773162251402184,
+            "impulseUnitsPerMs": [
+              -0.1693120683927209,
+              0.12973489940767982
+            ],
+            "angleFromInwardDegrees": 35.99439640001666,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.16928622630881812,
+              0.1296888227012825
+            ],
+            "residualUnitsPerMs": [
+              -2.5842083902771762e-05,
+              4.6076706397307765e-05
+            ]
+          },
+          {
+            "tick": 4055108,
+            "nextTick": 4055109,
+            "dtMs": [
+              30.35199999809265,
+              27.127000004053116
+            ],
+            "radius": 53.5588976295191,
+            "impulseUnitsPerMs": [
+              -0.12203648833811359,
+              0.17574931144325345
+            ],
+            "angleFromInwardDegrees": 35.98930086527688,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.12205733934639891,
+              0.1757092948774695
+            ],
+            "residualUnitsPerMs": [
+              2.085100828531916e-05,
+              4.00165657839513e-05
+            ]
+          },
+          {
+            "tick": 4055109,
+            "nextTick": 4055110,
+            "dtMs": [
+              27.127000004053116,
+              28.49500000476837
+            ],
+            "radius": 53.06616989043792,
+            "impulseUnitsPerMs": [
+              -0.06910738956326373,
+              0.2040599918409331
+            ],
+            "angleFromInwardDegrees": 36.01450756677228,
+            "hypothesisImpulseUnitsPerMs": [
+              -0.06907975698074537,
+              0.2041485239032343
+            ],
+            "residualUnitsPerMs": [
+              -2.7632582518366533e-05,
+              -8.853206230119426e-05
+            ]
+          }
+        ],
+        "method": "v_b=(p_b-p_a)*q0/[125*(1-q0)]; kick=(p_c-p_b)/[125*(1-q1)]-v_b; q=.992^h, h in server-clock milliseconds. Includes control/collision unless isolated.",
+        "hypothesis": {
+          "radius": 100,
+          "maximumKickUnitsPerSecondPerTick": 300,
+          "directionOffsetFromInwardRadians": 0.6283185307179586,
+          "dampingPerMs": 0.992,
+          "strength": "300*max(0, 1-distanceSquared/10000)",
+          "source": "Recording fit, not recovered server source."
+        },
+        "isolatedTail": {
+          "ticks": [
+            4055092,
+            4055110
+          ],
+          "impulseSamples": 18,
+          "reason": "After t4055092 the additional impulse residual vanishes; zero-distance inputs also persist in the video/command stream. Earlier endpoints retain a small external component.",
+          "fittedMaximumKickUnitsPerSecondPerTick": 299.9784596024835,
+          "fittedZeroForceRadius": 100.00890674142441,
+          "fittedDirectionOffsetDegrees": 35.99972666922991,
+          "largestImpulseResidualUnitsPerSecond": 0.09274419481529222,
+          "initialVelocityUnitsPerSecond": [
+            -239.51665037016636,
+            390.28634222847074
+          ],
+          "continuousPrediction": {
+            "updates": 18,
+            "maximumPositionError": 0.004808432781369108,
+            "rmsPositionError": 0.002087108447374782,
+            "errors": [
+              {
+                "tick": 4055093,
+                "distance": 0.00023859004802704434
+              },
+              {
+                "tick": 4055094,
+                "distance": 0.0018122837723910264
+              },
+              {
+                "tick": 4055095,
+                "distance": 0.0010655473228230255
+              },
+              {
+                "tick": 4055096,
+                "distance": 0.001100446707626504
+              },
+              {
+                "tick": 4055097,
+                "distance": 0.001507779472311241
+              },
+              {
+                "tick": 4055098,
+                "distance": 0.0010860484647494172
+              },
+              {
+                "tick": 4055099,
+                "distance": 0.001634957451783033
+              },
+              {
+                "tick": 4055100,
+                "distance": 0.0017115367149957818
+              },
+              {
+                "tick": 4055101,
+                "distance": 0.0009928703186058985
+              },
+              {
+                "tick": 4055102,
+                "distance": 0.0016745975919715776
+              },
+              {
+                "tick": 4055103,
+                "distance": 0.0010649860604610266
+              },
+              {
+                "tick": 4055104,
+                "distance": 0.0004515721874869438
+              },
+              {
+                "tick": 4055105,
+                "distance": 0.00025628188563730044
+              },
+              {
+                "tick": 4055106,
+                "distance": 0.0016301583253031514
+              },
+              {
+                "tick": 4055107,
+                "distance": 0.0014855617669365074
+              },
+              {
+                "tick": 4055108,
+                "distance": 0.0027791663286280146
+              },
+              {
+                "tick": 4055109,
+                "distance": 0.004770996897900516
+              },
+              {
+                "tick": 4055110,
+                "distance": 0.004808432781369108
+              }
+            ]
+          },
+          "limitation": "Initial velocity is inferred from the preceding interval. This is a continuous 18-update validation of the isolated tail, not a full replay of every input/collision."
+        }
+      },
+      "inputEvidence": {
+        "totalInputCommands": 155,
+        "lastStationaryRun": {
+          "count": 22,
+          "first": {
+            "sequence": 8104,
+            "connection": "page:68090.56",
+            "relativeMs": 333757,
+            "wallTimeMs": 1796478733052.045,
+            "reliableSequence": 892,
+            "payload": {
+              "buttons": 0,
+              "angle": -2.356194496154785,
+              "distance": 0.0,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "fc060200e4cb16c000000000ff0000803f"
+          },
+          "last": {
+            "sequence": 8230,
+            "connection": "page:68090.52",
+            "relativeMs": 334636,
+            "wallTimeMs": 1796478733931.007,
+            "reliableSequence": 913,
+            "payload": {
+              "buttons": 0,
+              "angle": -2.356194496154785,
+              "distance": 0.0,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "91070200e4cb16c000000000ff0000803f"
+          }
+        },
+        "nearbyInputs": [
+          {
+            "sequence": 8213,
+            "connection": "page:68090.53",
+            "relativeMs": 334490,
+            "wallTimeMs": 1796478733784.962,
+            "reliableSequence": 909,
+            "payload": {
+              "buttons": 0,
+              "angle": -2.356194496154785,
+              "distance": 0.0,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "8d070200e4cb16c000000000ff0000803f"
+          },
+          {
+            "sequence": 8224,
+            "connection": "page:68090.54",
+            "relativeMs": 334532,
+            "wallTimeMs": 1796478733827.472,
+            "reliableSequence": 910,
+            "payload": {
+              "buttons": 0,
+              "angle": -2.3552987575531006,
+              "distance": 0.0,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "8e07020037bd16c000000000ff0000803f"
+          },
+          {
+            "sequence": 8226,
+            "connection": "page:68090.55",
+            "relativeMs": 334569,
+            "wallTimeMs": 1796478733863.314,
+            "reliableSequence": 911,
+            "payload": {
+              "buttons": 0,
+              "angle": -2.356194496154785,
+              "distance": 0.0,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "8f070200e4cb16c000000000ff0000803f"
+          },
+          {
+            "sequence": 8228,
+            "connection": "page:68090.56",
+            "relativeMs": 334605,
+            "wallTimeMs": 1796478733899.469,
+            "reliableSequence": 912,
+            "payload": {
+              "buttons": 0,
+              "angle": -2.355895757675171,
+              "distance": 0.0,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "90070200ffc616c000000000ff0000803f"
+          },
+          {
+            "sequence": 8230,
+            "connection": "page:68090.52",
+            "relativeMs": 334636,
+            "wallTimeMs": 1796478733931.007,
+            "reliableSequence": 913,
+            "payload": {
+              "buttons": 0,
+              "angle": -2.356194496154785,
+              "distance": 0.0,
+              "control": 255,
+              "zoom": 1.0
+            },
+            "recordHex": "91070200e4cb16c000000000ff0000803f"
+          }
+        ],
+        "limitation": "Recorded send/arrival times do not uniquely assign an input to a server tick. This only establishes whether sustained movement requests were being sent."
+      },
       "video": {
         "file": "canvas/a3f5160c-d9e2-4aa6-8d49-45337cac95b8.webm",
         "wallTimeMs": 1796478724816.9001,
@@ -2486,7 +5539,8 @@
     "The destination reader proves only a native full flower prefix, not its unsupported full suffix.",
     "1000ms lies inside both current recordings' uninterrupted spin brackets; exact server scheduling is quantized.",
     "The 1040ms local closing wait is retained from earlier acceptance, not recovered from cross-shard network latency.",
-    "The local router now keeps source authority for a cancelable one-second charge; exact original portal force remains unresolved.",
-    "A single circular presentation trajectory does not fit all Sewers endpoints; portal spring forces remain unresolved."
+    "The portal kick is a recording fit, not decompiled official server code. The isolated Battery tail validates 18 updates.",
+    "Control and collision still perturb the Sewers trajectory; the isolated model is not claimed to replay that whole run.",
+    "The native kick is per source tick. Local intervals outside15..45ms use a30ms reference and bounded substeps; this cadence conversion is an engineering choice."
   ]
 }

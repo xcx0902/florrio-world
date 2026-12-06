@@ -17,7 +17,7 @@
 | [原生显示与生命周期](../protocol/sewers-native-display.md) | 黄色血条消费者链、Miss/Evade、闪电、slot数字、layer、Poison死亡和退出时序 |
 | [Battery逐次充能和连锁范围](sewers-battery.md) | Sewers-Battery槽位原始字节、首跳/后续范围正反例和表面距离排序 |
 | [伤害反馈与Second Chance底部状态](../protocol/sewers-native-feedback.md) | 电伤青蓝字、field54活动/冷却、花朵受伤数字和连续毒伤震屏 |
-| [进入传送门的原生旋转](sewers-portals.md) | 约1秒源世界旋转、离开范围取消、外观位和跨图时序 |
+| [进入传送门的原生旋转](sewers-portals.md) | 约1秒源世界充能、自转与逆时针绕门牵引、离开范围取消、外观位和跨图时序 |
 
 数据来自`data/local/recording/Sewers`，约54分钟，445498个事件、267406个双向websocket帧。
 client build为`367f7f58cf1d58cdab9c5375804f83d84adb471f`；
@@ -81,7 +81,7 @@ wiki内部也存在矛盾：Roach/Moth血量表以原client tooltip覆盖错字�
 | 怪物重叠 | Fly与其活着的Garbage母体允许重叠；其他关系保留普通碰撞。附件局部坐标、死亡动画与出生同点须分别核对，不能据视觉重叠关闭所有mob碰撞。逐帧审计见重叠报告。 |
 | 花朵受伤字 | 不再对flower发送负伤数值，普通受击反馈、Evade和已有治疗路径继续使用原生命令。 |
 | 连续毒伤震屏 | poison扣血不逐tick发cmd58；血量与紫色毒状态照常更新，瞬间接触仍能触发受击反馈。 |
-| 传送门旋转 | 在源世界计时约1000ms，用appearance bit32触发原生旋转；走出门、死亡或断线取消。完整进入后不重复旋转，并保留装饰外观位。 |
+| 传送门旋转 | 在源世界计时约1000ms，用appearance bit32触发原生自转；真实身体受向内偏转36°、随距离平方变化的牵引，先吸入再逆时针绕门，花瓣和相机随动。Battery连续18次更新最大误差0.004808。走出门、死亡或断线取消；到达防重触发，完成后不重复旋转。参数为录像拟合。 |
 
 额外修复包括：Roach速度按`250+500√(HP/maxHP)`拟合且保留受激目标；Moth首次真实
 受伤即锁存正弦逃跑，诱饵不覆盖受惊状态；Garbage孵化并发/终生预算分开，Fly母体牵引
