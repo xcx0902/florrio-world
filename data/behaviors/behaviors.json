@@ -3487,11 +3487,12 @@
    "notes": "Sewers-Battery slot field4 is 255/170/85 for three/two/one charges. Each successful body-hit discharge consumes one charge; the third starts the exported 2.5-second reload. With no initial target, no charge is spent. Initial selection measures flower-center to target-edge (600-unit fit); subsequent jumps choose nearest edge-to-edge distance (300-unit fit). Multiple Batteries resolve in loadout order, excluding enemies killed by earlier chains. Only mob/flower ram damage triggers it, including before Sponge/Cotton absorption. Projectiles, petals, lightning, poison, reflection and Sponge repayment do not. The English wiki prose saying three discharges at once is contradicted by the recording.",
    "evidence": [
     "reference/wiki/en/petals/Battery.md#Function",
-    "docs/recording/sewers-battery.md"
+    "docs/recording/sewers-battery.md",
+    "docs/recording/sewers-battery-motion.md"
    ],
    "unknowns": [
     "600 and 300 are recording-calibrated constants, not recovered original server source; measured bounds are documented in docs/recording/sewers-battery.md.",
-    "Exact paralysis duration remains unisolated."
+    "Sewers and Sewers-Battery survivors keep moving on the next server update; a fixed 0.4-second AI freeze is contradicted by the recordings. Any instantaneous change to a hidden movement input remains unresolved; see docs/recording/sewers-battery-motion.md."
    ]
   },
   "amulet": {

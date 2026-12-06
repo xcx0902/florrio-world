@@ -857,6 +857,51 @@ void battery_surface_ranges_and_electric_evasion() {
         "later Batteries preserve charges when an earlier chain has killed every candidate");
 }
 
+void battery_preserves_moving_target_inertia() {
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::battery, w::Rarity::common};
+  auto charged = make_world(loadout);
+  auto control = make_world();
+  const auto prepare = [](w::WorldInstance& world) {
+    world.profile(player(world).body)->damage = 0;
+    world.profile(player(world).body)->radius = 0;
+    const auto spider = world.spawn_mob(w::Mob::spider,
+        center(world) + core::Vec2{450, 0}, 17, 100000);
+    world.profile(spider)->damage = 0;
+    for (int tick = 0; tick < 8; ++tick) world.step(.03);
+    world.profile(spider)->knockback = {80, 40};
+    const auto impact = dummy(world, center(world));
+    // This body triggers Battery but is immune to its arcs, leaving the
+    // already pursuing Spider as the sole electric target.
+    world.profile(impact)->mob = w::Mob::oracle;
+    world.profile(impact)->damage = 1;
+    return std::pair{spider, impact};
+  };
+  const auto [target, impact] = prepare(*charged);
+  const auto [reference, reference_impact] = prepare(*control);
+  charged->step(.03);
+  control->step(.03);
+  check(near(charged->profile(target)->health, control->profile(reference)->health - 12),
+        "motion regression activates a real Battery and damages a surviving moving target");
+  const auto recoil = charged->profile(target)->knockback;
+  check((recoil - control->profile(reference)->knockback).length() < 1e-9 && recoil.length() > 1,
+        "Battery preserves an electric target's existing collision inertia");
+  check(!charged->profile(target)->status.shocked(charged->elapsed()),
+        "recorded Battery arcs do not impose a fixed AI paralysis timer");
+  charged->erase_entity(impact);
+  control->erase_entity(reference_impact);
+  for (int tick = 0; tick < 17; ++tick) {
+    const auto before = charged->bodies().find(target)->position;
+    charged->step(.03);
+    control->step(.03);
+    check((charged->bodies().find(target)->position - before).length() > 5,
+          "an already pursuing Spider keeps moving throughout the first half-second after Battery");
+    check((charged->bodies().find(target)->position -
+           control->bodies().find(reference)->position).length() < 1e-6,
+          "Battery does not erase the target's ongoing pursuit or recoil trajectory");
+  }
+}
+
 void sewers_totem_last_hit_and_independent_stacks() {
   w::Loadout loadout{};
   loadout[0] = {w::Petal::totem, w::Rarity::unusual};
@@ -1062,6 +1107,7 @@ int main() {
   sewers_sponge_debt_and_release();
   sewers_battery_contacts_and_charges();
   battery_surface_ranges_and_electric_evasion();
+  battery_preserves_moving_target_inertia();
   sewers_totem_last_hit_and_independent_stacks();
   sewers_talisman_equipped_evasion();
   sewers_nazar_three_charges();

@@ -758,10 +758,12 @@ bool WorldInstance::spawn_lightning(core::EntityId source, core::AccountId owner
       event.kind = DamageKind::lightning;
       event.cause = "lightning";
       apply_damage(event);
-      if (auto* head = profile(target->health_owner)) target = head;
-      target->status.shock_until = std::max(target->status.shock_until, elapsed_ + shock_seconds);
-      target->knockback = {};
-      target->velocity = {};
+      if (shock_seconds > 0) {
+        if (auto* head = profile(target->health_owner)) target = head;
+        target->status.shock_until = std::max(target->status.shock_until, elapsed_ + shock_seconds);
+        target->knockback = {};
+        target->velocity = {};
+      }
     }
     record("lightning-arc", best, body->life, body->position, missile ? 0 : damage,
            "chain", last, owner, life);
@@ -1313,7 +1315,10 @@ void WorldInstance::apply_petal_on_hit(core::LifeId life, core::EntityId attacke
       }
       if (spawn_lightning(slot.entity, player->account, life, owner->position, damage,
                           std::max(1, bounces), behavior_value.param("range", 600),
-                          behavior_value.param("shockSeconds", 0.4))) {
+                          // Captured survivors keep moving on the next tick.
+                          // A fixed AI stun and erased inertia contradict those
+                          // traces; any instantaneous input change is unresolved.
+                          0)) {
         --slot.charges;
         // Resolve this discharge before the next Battery chooses a target.
         // The recording preserves the charges of later slots once the earlier

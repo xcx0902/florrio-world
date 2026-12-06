@@ -130,7 +130,7 @@ projectile、petal、地图物件、Leech独立段、己方召唤物和 Mummy Be
 
 Battery 的三充能、每条最多7个目标和2916 lightning使用导出值；Sewers-Battery槽原始字节确认每次成功触发只消耗一发，不是三发同时。触发点位于物理 body damage已经通过evasion/Disc、尚未进入Sponge之前。因此闪避的碰撞不触发，进入Sponge的原始身体命中会触发；后续分期不触发。
 
-原生cmd75只给source/target两组f32坐标，原client绘制闪电。`sequence13791 / .38 / tick3680930` 的第一段source为 `[24060.984375,34234.76171875]`，与同tick flower51941168中心精确相同；最近Battery实体49064306距该点20.57。已修第一段视觉起点为花朵；后续段沿上一被击目标连接。Sewers-Battery进一步将首击中心到边缘校准为600，后续边缘间距300，按边缘距离选最近者；详见[正反例与证据限制](../recording/sewers-battery.md)。shock duration0.4仍为未孤立恢复的本地参数。
+原生cmd75只给source/target两组f32坐标，原client绘制闪电。`sequence13791 / .38 / tick3680930` 的第一段source为 `[24060.984375,34234.76171875]`，与同tick flower51941168中心精确相同；最近Battery实体49064306距该点20.57。已修第一段视觉起点为花朵；后续段沿上一被击目标连接。Sewers-Battery进一步将首击中心到边缘校准为600，后续边缘间距300，按边缘距离选最近者；详见[正反例与证据限制](../recording/sewers-battery.md)。后续[电击移动核验](../recording/sewers-battery-motion.md)用58例连续存活样本否定了固定0.4秒AI冻结；已取消该本地默认及强制清空惯性，瞬时内部控制量仍未唯一恢复。
 
 Talisman的叠加公式为 `1−∏(1−evasion_i)`。例如Mythic18%与Ultra21%组合约35.22%，不直接相加。伤害事件应保持victim作为目标：
 
@@ -174,7 +174,7 @@ Second Chance 是独立于普通shield的临时免伤状态。原版`exports/tal
 - Ultra Bulb导出2100距离与0.5秒activation。
 - Second Chance两档时长、cooldown与Sponge免疫内换出。
 
-弹簧、吸附、实体碰撞、Bubble推进及mob状态机由对应Sewers运动/生物报告提供测量。此文明确未恢复的量包括Faster jitter、Dust弧宽、Powder检测边界、Battery shock时长、Sponge最大存储值/当前HP换算/原生取整，以及Cog暂停细节。Battery600/300是录像边界约束下的校准值，仍不等同于取得原服务端常数。
+弹簧、吸附、实体碰撞、Bubble推进及mob状态机由对应Sewers运动/生物报告提供测量。此文明确未恢复的量包括Faster jitter、Dust弧宽、Powder检测边界、Battery电击瞬时控制量、Sponge最大存储值/当前HP换算/原生取整，以及Cog暂停细节。Battery600/300是录像边界约束下的校准值，仍不等同于取得原服务端常数。
 
 复现数字和半径证据：
 

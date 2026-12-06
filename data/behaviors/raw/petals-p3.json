@@ -864,11 +864,12 @@
     "activationSeconds": 0,
     "unknowns": [
       "600 and 300 are recording-calibrated constants, not recovered original server source; measured bounds are documented in docs/recording/sewers-battery.md.",
-      "Exact paralysis duration remains unisolated."
+      "Sewers and Sewers-Battery survivors keep moving on the next server update; a fixed 0.4-second AI freeze is contradicted by the recordings. Any instantaneous change to a hidden movement input remains unresolved; see docs/recording/sewers-battery-motion.md."
     ],
     "evidence": [
       "reference/wiki/en/petals/Battery.md#Function",
-      "docs/recording/sewers-battery.md"
+      "docs/recording/sewers-battery.md",
+      "docs/recording/sewers-battery-motion.md"
     ]
   },
   {
