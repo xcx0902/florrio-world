@@ -73,10 +73,10 @@ for (const entry of WebAssembly.Module.imports(module)) {
     if (entry.name === 'Ga') {
       new Uint8Array(memory.buffer).fill(7, args[0], args[0] + args[1]); return 0;
     }
-    if (entry.name === 'c' && args[0] === 4590974) return 1796515200000;
+    if (entry.name === 'c' && args[0] === 4580949) return 1796515200000;
     if (entry.name === 'a') {
-      if ([4606279, 4597504, 4606490, 4606563, 4590880].includes(args[0])) return 0;
-      if (args[0] === 4606424) {
+      if ([4586828, 4572990, 4587235, 4587308, 4580855].includes(args[0])) return 0;
+      if (args[0] === 4587169) {
         const bytes = Buffer.from('en-US\0');
         const pointer = instance.exports[runtimeLayout.exports.allocate](bytes.length);
         new Uint8Array(memory.buffer).set(bytes, pointer);

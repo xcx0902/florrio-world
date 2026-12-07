@@ -14,7 +14,7 @@ const functions = runtimeLayout.functions;
 const globals = runtimeLayout.globals;
 const headerPath = path.join(root, 'server/core/level_stats.hpp');
 const wrapperPath = path.join(root, 'server/world/level_stats.hpp');
-const evidencePath = path.join(root, 'reference/2026-12-06/evidence/player-level-stats.json');
+const evidencePath = path.join(root, 'reference/4b854d78/evidence/migration/player-level-stats.json');
 const wasm = await fs.readFile(path.join(root, source));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 assert.equal(sha(wasm), expectedSha, 'Function indices and memory addresses belong to one frozen build');
@@ -75,7 +75,7 @@ const pow = instance.exports.level_pow;
 const round = instance.exports.level_round;
 const memory = new DataView(instance.exports[runtimeLayout.exports.memory].buffer);
 const levels = [];
-const step = pow(243, 0.0136986301369863); // Literal f64 0x1.c0e070381c0ep-7, f1300/f4945.
+const step = pow(243, 0.0136986301369863); // Literal f64 0x1.c0e070381c0ep-7, original f1299/f4609.
 for (let level = 0; level <= 55; ++level) {
   const growth = pow(step, Math.max(0, Math.min(level, 55) - 1));
   levels.push({ level, growth, health: round(growth * 200), bodyDamage: growth * 25 });

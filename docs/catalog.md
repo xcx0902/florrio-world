@@ -11,6 +11,8 @@ npm run catalog:check
 
 生成器同时生成 JSON 和 C++ 枚举注册表，`--check` 同时校验两份产物。注册表随源码提交，正常 C++ 构建无需运行 Python。
 
+导出来源由 `data/client.json.build` 选择对应的 `reference/<build前8字符>/`。升级客户端后重新生成，目录身份及每条证据路径随所选 build 更新；历史导出保留在原快照。
+
 ## 运行时枚举
 
 运行时通过 `florr::world::Petal`、`Mob`、`Rarity` 管理内容身份；`PetalEffect`、`MobAI`、`MobRole`、`CatalogStatus` 管理行为族和分类。Catalog 查询、起始装备、生态、生成接口、掉落与花瓣重生状态均使用枚举，不接受显示名、字符串 sid 或裸 ID。

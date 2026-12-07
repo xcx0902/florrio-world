@@ -1402,10 +1402,10 @@
     }
   },
   "evidence": {
-    "directory": "reference/2026-12-04/evidence/client-update",
+    "directory": "reference/367f7f58/evidence/client-update",
     "gitIgnored": false,
-    "originalOldWasm": "reference/2026-11-30/client.wasm",
-    "originalNewWasm": "reference/2026-12-04/client.wasm",
+    "originalOldWasm": "reference/b7216fcf/client.wasm",
+    "originalNewWasm": "reference/367f7f58/client.wasm",
     "reaNewEvidenceId": "ev_9202cbadd9bab99ac8509cdd79842c5b403e615a2a47906b5efcecc3abd613c3",
     "reaValidation": "valid",
     "newWatSha256": "df14f91b1937086128667bbadd429515517a94d669e0c34226c1a8708b130b8a",
@@ -1427,11 +1427,11 @@
       "rea-new.json",
       "rea-new-authorized.json"
     ],
-    "archiveInventory": "reference/2026-12-04/evidence/archive-inventory.json",
-    "validationDirectory": "reference/2026-12-04/evidence/validation",
-    "validationArchiveInventory": "reference/2026-12-04/evidence/validation/archive-inventory.json",
-    "snapshotIntegrityManifest": "reference/2026-12-04/evidence/integrity-manifest.json",
-    "archiveVerification": "reference/2026-12-04/evidence/archive-verification.json",
+    "archiveInventory": "reference/367f7f58/evidence/archive-inventory.json",
+    "validationDirectory": "reference/367f7f58/evidence/validation",
+    "validationArchiveInventory": "reference/367f7f58/evidence/validation/archive-inventory.json",
+    "snapshotIntegrityManifest": "reference/367f7f58/evidence/integrity-manifest.json",
+    "archiveVerification": "reference/367f7f58/evidence/archive-verification.json",
     "snapshotIntegritySha256": "6267a23ae47d0fa8d85761059f53743f838ef25dae48fc0fc2ad3386cb15c679"
   },
   "limitations": [
@@ -1454,17 +1454,17 @@
     "nativeTests": {
       "passed": 19,
       "total": 19,
-      "evidence": "reference/2026-12-04/evidence/validation/tmp/florrio-update-native-verified.log"
+      "evidence": "reference/367f7f58/evidence/validation/tmp/florrio-update-native-verified.log"
     },
     "javascriptTests": {
       "passed": 21,
       "total": 21,
-      "evidence": "reference/2026-12-04/evidence/validation/tmp/florrio-update-unit.log"
+      "evidence": "reference/367f7f58/evidence/validation/tmp/florrio-update-unit.log"
     },
     "browserTests": {
       "passed": 42,
       "total": 42,
-      "evidence": "reference/2026-12-04/evidence/client-update/browser-acceptance.json",
+      "evidence": "reference/367f7f58/evidence/client-update/browser-acceptance.json",
       "method": "39 cases from the full run; three corrected harness cases passed separate reruns, with all raw reports preserved."
     },
     "browserPassed": [
@@ -1516,28 +1516,28 @@
       "nativePassed": 19,
       "nativeTotal": 19,
       "productionDevelopmentRoutes": 0,
-      "evidence": "reference/2026-12-04/evidence/validation/reports/local/w2-g0g1/standalone.json"
+      "evidence": "reference/367f7f58/evidence/validation/reports/local/w2-g0g1/standalone.json"
     },
     "reference": {
       "status": "passed",
       "files": 289
     },
     "additionalOriginalUiEvidence": [
-      "reference/2026-12-04/evidence/client-update/passkey-skip/report.json",
-      "reference/2026-12-04/evidence/validation/reports/local/faces/report.json",
-      "reference/2026-12-04/evidence/validation/reports/local/wearables/report.json",
-      "reference/2026-12-04/evidence/client-update/browser-economy.json",
-      "reference/2026-12-04/evidence/client-update/browser-name.json",
-      "reference/2026-12-04/evidence/client-update/browser-talents.json",
-      "reference/2026-12-04/evidence/client-update/browser-feedback.json",
-      "reference/2026-12-04/evidence/client-update/browser-worm.json",
-      "reference/2026-12-04/evidence/client-update/browser-world-features.json"
+      "reference/367f7f58/evidence/client-update/passkey-skip/report.json",
+      "reference/367f7f58/evidence/validation/reports/local/faces/report.json",
+      "reference/367f7f58/evidence/validation/reports/local/wearables/report.json",
+      "reference/367f7f58/evidence/client-update/browser-economy.json",
+      "reference/367f7f58/evidence/client-update/browser-name.json",
+      "reference/367f7f58/evidence/client-update/browser-talents.json",
+      "reference/367f7f58/evidence/client-update/browser-feedback.json",
+      "reference/367f7f58/evidence/client-update/browser-worm.json",
+      "reference/367f7f58/evidence/client-update/browser-world-features.json"
     ],
     "evidenceArchive": {
       "status": "passed",
       "originalFilesVerified": 1909,
       "snapshotFilesExcludingIntegrityManifest": 1963,
-      "evidence": "reference/2026-12-04/evidence/archive-verification.json"
+      "evidence": "reference/367f7f58/evidence/archive-verification.json"
     },
     "legacySnapshotUnchanged": true,
     "gitDiffCheck": "passed"

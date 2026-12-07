@@ -1,0 +1,5461 @@
+{
+  "schemaVersion": 1,
+  "wasmSha256": "7d6966e957e9aab1ad1a084cac416002f1ec402a361933017fad4f2c6615203d",
+  "method": "Validated static four-u32 table candidates; no execution",
+  "limitation": "Embedded files can include inactive/historical content; live enablement is unresolved.",
+  "files": [
+    {
+      "path": "i18n/base.txt",
+      "registryMemoryOffset": 4407312,
+      "contentMemoryOffset": 444848,
+      "bytes": 512,
+      "sha256": "f332913fb45672479b2c68f7848a598660a1c250245c497834441e853cda3973",
+      "wasmFragments": [
+        {
+          "segment": 509,
+          "fileOffset": 5773962,
+          "bytes": 512
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/achievements.txt",
+      "registryMemoryOffset": 4407328,
+      "contentMemoryOffset": 445376,
+      "bytes": 16331,
+      "sha256": "deaba26f035938521bbf9f0f4280728bd6d927f42a4a4f0e25851969102c8c47",
+      "wasmFragments": [
+        {
+          "segment": 510,
+          "fileOffset": 5774483,
+          "bytes": 16331
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/attributes.txt",
+      "registryMemoryOffset": 4407344,
+      "contentMemoryOffset": 461712,
+      "bytes": 13227,
+      "sha256": "844ac8a438a75be114cfe05f451a8877f5330d75cbb76a5f9a5bc20133399acd",
+      "wasmFragments": [
+        {
+          "segment": 510,
+          "fileOffset": 5790819,
+          "bytes": 13227
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/changelog.txt",
+      "registryMemoryOffset": 4407360,
+      "contentMemoryOffset": 474944,
+      "bytes": 21206,
+      "sha256": "94e24a4c15bc1e98737fc7e63a30999d8eec1ed87bbca84fed1df9d11b4ee2d8",
+      "wasmFragments": [
+        {
+          "segment": 510,
+          "fileOffset": 5804051,
+          "bytes": 21206
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/chat.txt",
+      "registryMemoryOffset": 4407376,
+      "contentMemoryOffset": 496160,
+      "bytes": 13522,
+      "sha256": "708611a28087530eed41bb4ed3304f49524970cc55f774f9215e887d568f2053",
+      "wasmFragments": [
+        {
+          "segment": 511,
+          "fileOffset": 5825265,
+          "bytes": 13522
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/commands.txt",
+      "registryMemoryOffset": 4407392,
+      "contentMemoryOffset": 509696,
+      "bytes": 2685,
+      "sha256": "d2fd4a3bc4dfcf0e853e44f851323ef18a65da371d3e1c594d33437293cc6b71",
+      "wasmFragments": [
+        {
+          "segment": 512,
+          "fileOffset": 5838795,
+          "bytes": 2685
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/drops.txt",
+      "registryMemoryOffset": 4407408,
+      "contentMemoryOffset": 512382,
+      "bytes": 14,
+      "sha256": "94b4e883e256928b2578323dff801deb256eab53d2b4ae978442b9cc992e593e",
+      "wasmFragments": [
+        {
+          "segment": 512,
+          "fileOffset": 5841481,
+          "bytes": 14
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/format.txt",
+      "registryMemoryOffset": 4407424,
+      "contentMemoryOffset": 512400,
+      "bytes": 1100,
+      "sha256": "b1f937293de69f30e9ea5b47dbebe76f5a1656be8c49c3a4ea53b5b7c39e0eb9",
+      "wasmFragments": [
+        {
+          "segment": 512,
+          "fileOffset": 5841499,
+          "bytes": 1100
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/maps.txt",
+      "registryMemoryOffset": 4407440,
+      "contentMemoryOffset": 513504,
+      "bytes": 714,
+      "sha256": "945e8f4854fed61b4beca040ab837715a820b6c34e378a12c276e0f6acd52013",
+      "wasmFragments": [
+        {
+          "segment": 512,
+          "fileOffset": 5842603,
+          "bytes": 714
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/mobs.txt",
+      "registryMemoryOffset": 4407456,
+      "contentMemoryOffset": 514224,
+      "bytes": 8469,
+      "sha256": "2a283a3932c0a82c19197d6b5ff3c44b096e869ee8e72d6de6e830f0a9a98c9a",
+      "wasmFragments": [
+        {
+          "segment": 512,
+          "fileOffset": 5843323,
+          "bytes": 8469
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/petals.txt",
+      "registryMemoryOffset": 4407472,
+      "contentMemoryOffset": 522704,
+      "bytes": 18054,
+      "sha256": "c2e6ce47ba8a12bf730358a590b1a412e051c4e2af4b4cfa9cd17bb78cc97105",
+      "wasmFragments": [
+        {
+          "segment": 513,
+          "fileOffset": 5851801,
+          "bytes": 18054
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/rarities.txt",
+      "registryMemoryOffset": 4407488,
+      "contentMemoryOffset": 540768,
+      "bytes": 1680,
+      "sha256": "4d568a37dc3cef63bb81f13563faaa7d9b688cb0d2d11f84b52ec8da8cbdba04",
+      "wasmFragments": [
+        {
+          "segment": 514,
+          "fileOffset": 5869863,
+          "bytes": 1680
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/talents.txt",
+      "registryMemoryOffset": 4407504,
+      "contentMemoryOffset": 542464,
+      "bytes": 14024,
+      "sha256": "4943655430e9abd93b1ba5e4c20b81f66459965e939475f008cf3e005d153b30",
+      "wasmFragments": [
+        {
+          "segment": 515,
+          "fileOffset": 5871551,
+          "bytes": 14024
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/tutorial.txt",
+      "registryMemoryOffset": 4407520,
+      "contentMemoryOffset": 556496,
+      "bytes": 695,
+      "sha256": "6824e0de893c02609a2b26ac196cbfb233432a667a277f3c39897116642ee0f3",
+      "wasmFragments": [
+        {
+          "segment": 515,
+          "fileOffset": 5885583,
+          "bytes": 695
+        }
+      ]
+    },
+    {
+      "path": "i18n/en_US/ui.txt",
+      "registryMemoryOffset": 4407536,
+      "contentMemoryOffset": 557200,
+      "bytes": 13258,
+      "sha256": "d8740a7e2c745b62fd983120ec7057b08dcf35f1514046ce8d8087b6191f3604",
+      "wasmFragments": [
+        {
+          "segment": 516,
+          "fileOffset": 5886287,
+          "bytes": 13258
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/achievements.txt",
+      "registryMemoryOffset": 4407552,
+      "contentMemoryOffset": 570464,
+      "bytes": 18730,
+      "sha256": "c5bb2100a56724f11e54e528c2833021645cc697c9641741a026ae7d19390a86",
+      "wasmFragments": [
+        {
+          "segment": 516,
+          "fileOffset": 5899551,
+          "bytes": 18730
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/attributes.txt",
+      "registryMemoryOffset": 4407568,
+      "contentMemoryOffset": 589200,
+      "bytes": 13922,
+      "sha256": "ca50439c808d84050952d168fa3b154d8c071776c2df93e4d99ce384cb64b19b",
+      "wasmFragments": [
+        {
+          "segment": 516,
+          "fileOffset": 5918287,
+          "bytes": 13922
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/changelog.txt",
+      "registryMemoryOffset": 4407584,
+      "contentMemoryOffset": 603136,
+      "bytes": 29460,
+      "sha256": "c0bb75fcf1cb7fc4bff5bb96ea23471b0a81fd7de107f0e47929c672579722f9",
+      "wasmFragments": [
+        {
+          "segment": 517,
+          "fileOffset": 5932218,
+          "bytes": 29460
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/chat.txt",
+      "registryMemoryOffset": 4407600,
+      "contentMemoryOffset": 632608,
+      "bytes": 16333,
+      "sha256": "d1028e830303ab1678ad3bdf65bb49868acf48f2f180ddeeffc5572587e75758",
+      "wasmFragments": [
+        {
+          "segment": 518,
+          "fileOffset": 5961687,
+          "bytes": 16333
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/commands.txt",
+      "registryMemoryOffset": 4407616,
+      "contentMemoryOffset": 648944,
+      "bytes": 3341,
+      "sha256": "b328c0e786700162d55d819aed87d842de74b16120396d602586032aab786363",
+      "wasmFragments": [
+        {
+          "segment": 518,
+          "fileOffset": 5978023,
+          "bytes": 3341
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/drops.txt",
+      "registryMemoryOffset": 4407632,
+      "contentMemoryOffset": 652288,
+      "bytes": 17,
+      "sha256": "ea2e7b7784bef81c0f711a6675c6e6101231a6365a4a2fc30ae14d5a2a0f9781",
+      "wasmFragments": [
+        {
+          "segment": 518,
+          "fileOffset": 5981367,
+          "bytes": 17
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/format.txt",
+      "registryMemoryOffset": 4407648,
+      "contentMemoryOffset": 652320,
+      "bytes": 447,
+      "sha256": "5d7f84e82d9a802e262bdf3cab791437b64e6c08ca2aa86ce6ce9c33c67b8288",
+      "wasmFragments": [
+        {
+          "segment": 519,
+          "fileOffset": 5981392,
+          "bytes": 447
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/maps.txt",
+      "registryMemoryOffset": 4407664,
+      "contentMemoryOffset": 652768,
+      "bytes": 795,
+      "sha256": "13217b49e023a09f0751f9a966a59a3446a64bb2a088280e70aae2c317459846",
+      "wasmFragments": [
+        {
+          "segment": 519,
+          "fileOffset": 5981840,
+          "bytes": 795
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/mobs.txt",
+      "registryMemoryOffset": 4407680,
+      "contentMemoryOffset": 653568,
+      "bytes": 12535,
+      "sha256": "9282f42d68b817b92c5acf638154cb69272325d9e8b4a37fb622304f5e2f4f05",
+      "wasmFragments": [
+        {
+          "segment": 519,
+          "fileOffset": 5982640,
+          "bytes": 12535
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/petals.txt",
+      "registryMemoryOffset": 4407696,
+      "contentMemoryOffset": 666112,
+      "bytes": 24376,
+      "sha256": "03b8d7e2c10906830e47fa1ab40f31774e3f44c3f98909658eb7046ed8c01387",
+      "wasmFragments": [
+        {
+          "segment": 520,
+          "fileOffset": 5995184,
+          "bytes": 24376
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/rarities.txt",
+      "registryMemoryOffset": 4407712,
+      "contentMemoryOffset": 690496,
+      "bytes": 1719,
+      "sha256": "22a90b97f021ca2a7fa5b0961ac1a9835eb9784183a8a827a3a67b3ddc740111",
+      "wasmFragments": [
+        {
+          "segment": 520,
+          "fileOffset": 6019568,
+          "bytes": 1719
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/talents.txt",
+      "registryMemoryOffset": 4407728,
+      "contentMemoryOffset": 692224,
+      "bytes": 14614,
+      "sha256": "8bf0b08444b8ae117a0adc9170045f546fc64ea43655868680a5288a92b6c365",
+      "wasmFragments": [
+        {
+          "segment": 521,
+          "fileOffset": 6021295,
+          "bytes": 14614
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/tutorial.txt",
+      "registryMemoryOffset": 4407744,
+      "contentMemoryOffset": 706848,
+      "bytes": 972,
+      "sha256": "86fe4999fea3992cb1a832e6f69180d5044dea4d5a3d8feec6143775254a6235",
+      "wasmFragments": [
+        {
+          "segment": 522,
+          "fileOffset": 6035918,
+          "bytes": 972
+        }
+      ]
+    },
+    {
+      "path": "i18n/ja_JP/ui.txt",
+      "registryMemoryOffset": 4407760,
+      "contentMemoryOffset": 707824,
+      "bytes": 15870,
+      "sha256": "9b58687f7e9800c1bddaf6b035cf5bfd90a637c867869d6e60f433c96352cab8",
+      "wasmFragments": [
+        {
+          "segment": 522,
+          "fileOffset": 6036894,
+          "bytes": 15870
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/achievements.txt",
+      "registryMemoryOffset": 4407776,
+      "contentMemoryOffset": 723696,
+      "bytes": 16953,
+      "sha256": "f41eb67aadbd0d779234b55d2ee0c646e07189dced41e09a2ca42ccfd48a2345",
+      "wasmFragments": [
+        {
+          "segment": 522,
+          "fileOffset": 6052766,
+          "bytes": 16953
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/attributes.txt",
+      "registryMemoryOffset": 4407792,
+      "contentMemoryOffset": 740656,
+      "bytes": 13428,
+      "sha256": "23dd98d23bb9cdd73bb3d6403e412b0035ea5e34e035c6a3341c0b0bd511ff8d",
+      "wasmFragments": [
+        {
+          "segment": 522,
+          "fileOffset": 6069726,
+          "bytes": 13428
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/changelog.txt",
+      "registryMemoryOffset": 4407808,
+      "contentMemoryOffset": 754096,
+      "bytes": 21252,
+      "sha256": "ac817c5687f52d40fbf9350d7076dab009b90b6a1b9966ce5efb8ddab5c6f956",
+      "wasmFragments": [
+        {
+          "segment": 523,
+          "fileOffset": 6083163,
+          "bytes": 21252
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/chat.txt",
+      "registryMemoryOffset": 4407824,
+      "contentMemoryOffset": 775360,
+      "bytes": 14943,
+      "sha256": "8bd6a7cc9a35896699a32122e2ada3036c852f4f098f81d91f4b9bf435a3a8d4",
+      "wasmFragments": [
+        {
+          "segment": 524,
+          "fileOffset": 6104424,
+          "bytes": 14943
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/commands.txt",
+      "registryMemoryOffset": 4407840,
+      "contentMemoryOffset": 790304,
+      "bytes": 2814,
+      "sha256": "2de818d3b13a6de6ff7516786aeff1957015abb87e146e4d40b3288bc6b4965e",
+      "wasmFragments": [
+        {
+          "segment": 524,
+          "fileOffset": 6119368,
+          "bytes": 2814
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/drops.txt",
+      "registryMemoryOffset": 4407856,
+      "contentMemoryOffset": 793120,
+      "bytes": 15,
+      "sha256": "c9427495cdaa2902e5d8d10c730318dd3df43cb24edf809500b38d37352d8753",
+      "wasmFragments": [
+        {
+          "segment": 524,
+          "fileOffset": 6122184,
+          "bytes": 15
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/format.txt",
+      "registryMemoryOffset": 4407872,
+      "contentMemoryOffset": 793136,
+      "bytes": 1106,
+      "sha256": "4f7f246f2ef04333882a29e9a9857f73ee7b82dff5914b2cbef5a4faef08db47",
+      "wasmFragments": [
+        {
+          "segment": 524,
+          "fileOffset": 6122200,
+          "bytes": 1106
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/maps.txt",
+      "registryMemoryOffset": 4407888,
+      "contentMemoryOffset": 794256,
+      "bytes": 745,
+      "sha256": "b06b77315da7c02da6342a7bc955287ed8269c9a52c1beb5ee3fbc3c6699f430",
+      "wasmFragments": [
+        {
+          "segment": 525,
+          "fileOffset": 6123315,
+          "bytes": 745
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/mobs.txt",
+      "registryMemoryOffset": 4407904,
+      "contentMemoryOffset": 795008,
+      "bytes": 11339,
+      "sha256": "8716e75c25054047265b1c1c232f09356396fe77b843f222d60e511de94eed81",
+      "wasmFragments": [
+        {
+          "segment": 525,
+          "fileOffset": 6124067,
+          "bytes": 11339
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/petals.txt",
+      "registryMemoryOffset": 4407920,
+      "contentMemoryOffset": 806352,
+      "bytes": 21734,
+      "sha256": "7e40b3a04333aabeb54f36fb28c9568f3b8374117d449245130e8a0c9ae0ecc2",
+      "wasmFragments": [
+        {
+          "segment": 525,
+          "fileOffset": 6135411,
+          "bytes": 21734
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/rarities.txt",
+      "registryMemoryOffset": 4407936,
+      "contentMemoryOffset": 828096,
+      "bytes": 3071,
+      "sha256": "b485343d41f385d0d953627f1b5556f15ba22fd93145d06e51f826e52b5247bb",
+      "wasmFragments": [
+        {
+          "segment": 526,
+          "fileOffset": 6157154,
+          "bytes": 3071
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/talents.txt",
+      "registryMemoryOffset": 4407952,
+      "contentMemoryOffset": 831168,
+      "bytes": 14192,
+      "sha256": "17c6916dabb73ff1a0c488b6434821e42e0e310c849b6b9e9579f452895d93de",
+      "wasmFragments": [
+        {
+          "segment": 526,
+          "fileOffset": 6160226,
+          "bytes": 14192
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/tutorial.txt",
+      "registryMemoryOffset": 4407968,
+      "contentMemoryOffset": 845376,
+      "bytes": 773,
+      "sha256": "53dcf956e5e6ab1bedf1d52479fbf1128cc51c25e97afa8fcaed77604598bcc6",
+      "wasmFragments": [
+        {
+          "segment": 527,
+          "fileOffset": 6174426,
+          "bytes": 773
+        }
+      ]
+    },
+    {
+      "path": "i18n/pt_BR/ui.txt",
+      "registryMemoryOffset": 4407984,
+      "contentMemoryOffset": 846160,
+      "bytes": 14096,
+      "sha256": "92e846cb553934cd90c6e71642bc50978dd8b29a9993d9f36d762e1882791837",
+      "wasmFragments": [
+        {
+          "segment": 528,
+          "fileOffset": 6175207,
+          "bytes": 14096
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/achievements.txt",
+      "registryMemoryOffset": 4408000,
+      "contentMemoryOffset": 860272,
+      "bytes": 23920,
+      "sha256": "2e33a0792defecabd5f10d09f5a281acb5562806270c06c6d09f82deffd82bcf",
+      "wasmFragments": [
+        {
+          "segment": 529,
+          "fileOffset": 6189312,
+          "bytes": 23920
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/attributes.txt",
+      "registryMemoryOffset": 4408016,
+      "contentMemoryOffset": 884208,
+      "bytes": 16527,
+      "sha256": "9a889bb921d65dcda4fa005ca6bc80cb766c0321076e8e4f714857030523ec5d",
+      "wasmFragments": [
+        {
+          "segment": 530,
+          "fileOffset": 6213241,
+          "bytes": 16527
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/changelog.txt",
+      "registryMemoryOffset": 4408032,
+      "contentMemoryOffset": 900736,
+      "bytes": 32534,
+      "sha256": "bb164ac360b0d5c38a0130c947671345d9825cd7f7c940de8b2d32c7236f5de9",
+      "wasmFragments": [
+        {
+          "segment": 530,
+          "fileOffset": 6229769,
+          "bytes": 32534
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/chat.txt",
+      "registryMemoryOffset": 4408048,
+      "contentMemoryOffset": 933280,
+      "bytes": 24103,
+      "sha256": "4b3c284f9f2f8b449031bed08eb1f5dc44ef1c52246a3de5667345e0304683fc",
+      "wasmFragments": [
+        {
+          "segment": 531,
+          "fileOffset": 6262312,
+          "bytes": 24103
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/commands.txt",
+      "registryMemoryOffset": 4408064,
+      "contentMemoryOffset": 957392,
+      "bytes": 3725,
+      "sha256": "3297d34316121b8dcfdcc8cbc70d3e711581ed7d0a036b7c89f86378ca1b0523",
+      "wasmFragments": [
+        {
+          "segment": 532,
+          "fileOffset": 6286423,
+          "bytes": 3725
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/drops.txt",
+      "registryMemoryOffset": 4408080,
+      "contentMemoryOffset": 961120,
+      "bytes": 21,
+      "sha256": "97e36f96e6e135b3b8755b29ad870a526af52f5dc2e260cb3eb2fbfb6e11b8d2",
+      "wasmFragments": [
+        {
+          "segment": 532,
+          "fileOffset": 6290151,
+          "bytes": 21
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/format.txt",
+      "registryMemoryOffset": 4408096,
+      "contentMemoryOffset": 961152,
+      "bytes": 4636,
+      "sha256": "ba855cef5b27a8b55046204ba1bbe742877207c855afbfdc3fb5ae6a2f8600e7",
+      "wasmFragments": [
+        {
+          "segment": 533,
+          "fileOffset": 6290180,
+          "bytes": 4636
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/maps.txt",
+      "registryMemoryOffset": 4408112,
+      "contentMemoryOffset": 965792,
+      "bytes": 933,
+      "sha256": "fcea648919c12a4daed3d30419abeefb91e83edbc62528063f90a354694b4d98",
+      "wasmFragments": [
+        {
+          "segment": 533,
+          "fileOffset": 6294820,
+          "bytes": 933
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/mobs.txt",
+      "registryMemoryOffset": 4408128,
+      "contentMemoryOffset": 966736,
+      "bytes": 19241,
+      "sha256": "be356559182e5a770e7499d769e9622dc2536551e1f463b111eed94d6b089928",
+      "wasmFragments": [
+        {
+          "segment": 534,
+          "fileOffset": 6295762,
+          "bytes": 19241
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/petals.txt",
+      "registryMemoryOffset": 4408144,
+      "contentMemoryOffset": 985984,
+      "bytes": 37102,
+      "sha256": "9b9e4029ed6958f692016c88ef572cc3eab16ab6f66fcc70bb82a02b9f8ec5a6",
+      "wasmFragments": [
+        {
+          "segment": 534,
+          "fileOffset": 6315010,
+          "bytes": 37102
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/rarities.txt",
+      "registryMemoryOffset": 4408160,
+      "contentMemoryOffset": 1023088,
+      "bytes": 34170,
+      "sha256": "6dff840664ccbaa47a787581f169d51dc003eb61ad30a4ace31c729885033516",
+      "wasmFragments": [
+        {
+          "segment": 534,
+          "fileOffset": 6352114,
+          "bytes": 34170
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/talents.txt",
+      "registryMemoryOffset": 4408176,
+      "contentMemoryOffset": 1057264,
+      "bytes": 22966,
+      "sha256": "9aa67a03825af9276de1237c9d4ae06c6004317064890c30abc9cee0138f2ac3",
+      "wasmFragments": [
+        {
+          "segment": 534,
+          "fileOffset": 6386290,
+          "bytes": 22966
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/tutorial.txt",
+      "registryMemoryOffset": 4408192,
+      "contentMemoryOffset": 1080240,
+      "bytes": 1160,
+      "sha256": "58b01285b60d4387ac6817b592ef4fee3e3b007a93d375a97e316d4b8ce597da",
+      "wasmFragments": [
+        {
+          "segment": 535,
+          "fileOffset": 6409266,
+          "bytes": 1160
+        }
+      ]
+    },
+    {
+      "path": "i18n/ru_RU/ui.txt",
+      "registryMemoryOffset": 4408208,
+      "contentMemoryOffset": 1081408,
+      "bytes": 19427,
+      "sha256": "e3bc301828b449dbd497c20da89ba6fb295c6ff4661955dcc09fab1c38b11db1",
+      "wasmFragments": [
+        {
+          "segment": 535,
+          "fileOffset": 6410434,
+          "bytes": 19427
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/achievements.txt",
+      "registryMemoryOffset": 4408224,
+      "contentMemoryOffset": 1100848,
+      "bytes": 19525,
+      "sha256": "75d24f1bf8019b42c4fffc0fae2b39edb7c8cf152f0d0a8783fe4f27b0113674",
+      "wasmFragments": [
+        {
+          "segment": 536,
+          "fileOffset": 6429871,
+          "bytes": 19525
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/attributes.txt",
+      "registryMemoryOffset": 4408240,
+      "contentMemoryOffset": 1120384,
+      "bytes": 13793,
+      "sha256": "b925d63afbaef7a8061c41999d1f8372f65fbd7675186a6cac296a1c62ac4575",
+      "wasmFragments": [
+        {
+          "segment": 537,
+          "fileOffset": 6449405,
+          "bytes": 13793
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/changelog.txt",
+      "registryMemoryOffset": 4408256,
+      "contentMemoryOffset": 1134192,
+      "bytes": 31745,
+      "sha256": "e8c74b9cddb107d00a5e3c2f0c4c20d6b8f1e876fe10c53d039eff8f922f9af5",
+      "wasmFragments": [
+        {
+          "segment": 538,
+          "fileOffset": 6463208,
+          "bytes": 31745
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/chat.txt",
+      "registryMemoryOffset": 4408272,
+      "contentMemoryOffset": 1165952,
+      "bytes": 16694,
+      "sha256": "c257449ce764c9b9dd60afbf74d90dd4dfb6ea9e0c6bb9f17dd0e8621bd25a82",
+      "wasmFragments": [
+        {
+          "segment": 539,
+          "fileOffset": 6494963,
+          "bytes": 16694
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/commands.txt",
+      "registryMemoryOffset": 4408288,
+      "contentMemoryOffset": 1182656,
+      "bytes": 3048,
+      "sha256": "407a35fb7307661e4e7e567b7cab61d4da243d384b76a68407bbc6024a94a79c",
+      "wasmFragments": [
+        {
+          "segment": 540,
+          "fileOffset": 6511666,
+          "bytes": 3048
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/drops.txt",
+      "registryMemoryOffset": 4408304,
+      "contentMemoryOffset": 1185712,
+      "bytes": 21,
+      "sha256": "e2bd7762e3357b043da2111d8c2da4e380309eda31d27637b22a413e4a0373ef",
+      "wasmFragments": [
+        {
+          "segment": 540,
+          "fileOffset": 6514722,
+          "bytes": 21
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/format.txt",
+      "registryMemoryOffset": 4408320,
+      "contentMemoryOffset": 1185744,
+      "bytes": 464,
+      "sha256": "dd02f03be61e06fcc8e1705c3fca6f9232d10f6956b822987321af86c7d25f39",
+      "wasmFragments": [
+        {
+          "segment": 541,
+          "fileOffset": 6514752,
+          "bytes": 464
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/maps.txt",
+      "registryMemoryOffset": 4408336,
+      "contentMemoryOffset": 1186224,
+      "bytes": 813,
+      "sha256": "4ad16e9a4ddf43abe3e21cc2df4e882ce7ba2d0ba76a4749b4923bdd9938ecbc",
+      "wasmFragments": [
+        {
+          "segment": 542,
+          "fileOffset": 6515225,
+          "bytes": 813
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/mobs.txt",
+      "registryMemoryOffset": 4408352,
+      "contentMemoryOffset": 1187040,
+      "bytes": 15492,
+      "sha256": "2a482ac31af4c8aba5969b9342197139bc54f77670c2619f2ec388af952bb5d9",
+      "wasmFragments": [
+        {
+          "segment": 542,
+          "fileOffset": 6516041,
+          "bytes": 15492
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/petals.txt",
+      "registryMemoryOffset": 4408368,
+      "contentMemoryOffset": 1202544,
+      "bytes": 29958,
+      "sha256": "da508bceecb0807eae201fa0ec97bf2102b8f5cb136ef7fbd8f38acdc9d522d3",
+      "wasmFragments": [
+        {
+          "segment": 543,
+          "fileOffset": 6531543,
+          "bytes": 29958
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/rarities.txt",
+      "registryMemoryOffset": 4408384,
+      "contentMemoryOffset": 1232512,
+      "bytes": 1173,
+      "sha256": "9692bb0ec1908bf614c8638b0f3a83c4a94264aea23209336c300de096517b29",
+      "wasmFragments": [
+        {
+          "segment": 544,
+          "fileOffset": 6561510,
+          "bytes": 1173
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/talents.txt",
+      "registryMemoryOffset": 4408400,
+      "contentMemoryOffset": 1233696,
+      "bytes": 14900,
+      "sha256": "ef92574f4785880ae0c0e3145a248b26444e0213267ac6a8fd75b22677574d61",
+      "wasmFragments": [
+        {
+          "segment": 545,
+          "fileOffset": 6562692,
+          "bytes": 14900
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/tutorial.txt",
+      "registryMemoryOffset": 4408416,
+      "contentMemoryOffset": 1248608,
+      "bytes": 894,
+      "sha256": "686dfaa05d3f5e19597dbc76d7acb69adaf7a8b442c8c709c25055b6d804f4e5",
+      "wasmFragments": [
+        {
+          "segment": 546,
+          "fileOffset": 6577602,
+          "bytes": 894
+        }
+      ]
+    },
+    {
+      "path": "i18n/vi_VN/ui.txt",
+      "registryMemoryOffset": 4408432,
+      "contentMemoryOffset": 1249504,
+      "bytes": 15726,
+      "sha256": "498f1a3948b2d845f76c6ae302d19bfa9f8e8a1bc804dad195e922da0fdc517b",
+      "wasmFragments": [
+        {
+          "segment": 546,
+          "fileOffset": 6578498,
+          "bytes": 15726
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/achievements.txt",
+      "registryMemoryOffset": 4408448,
+      "contentMemoryOffset": 1265232,
+      "bytes": 21715,
+      "sha256": "d7e84ff0486a3a2d1f99d2a74efee6307e1a54656c478a56ae195ff7a4a3793d",
+      "wasmFragments": [
+        {
+          "segment": 546,
+          "fileOffset": 6594226,
+          "bytes": 21715
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/attributes.txt",
+      "registryMemoryOffset": 4408464,
+      "contentMemoryOffset": 1286960,
+      "bytes": 13469,
+      "sha256": "ae7bcf590788d109d2d3b1a6e584a18dc0cc2b0899c4245af018f6040f0a55ac",
+      "wasmFragments": [
+        {
+          "segment": 547,
+          "fileOffset": 6615951,
+          "bytes": 13469
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/changelog.txt",
+      "registryMemoryOffset": 4408480,
+      "contentMemoryOffset": 1300432,
+      "bytes": 21315,
+      "sha256": "c87c7334207fcc605713a0156ca190d67994d24c5d8db57c3c59e680edf3113e",
+      "wasmFragments": [
+        {
+          "segment": 547,
+          "fileOffset": 6629423,
+          "bytes": 21315
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/chat.txt",
+      "registryMemoryOffset": 4408496,
+      "contentMemoryOffset": 1321760,
+      "bytes": 13425,
+      "sha256": "b5bc1eb7621611cf3e3f74075a6fd9c2263bf536cf651b51aebd9c9e329d5a28",
+      "wasmFragments": [
+        {
+          "segment": 548,
+          "fileOffset": 6650747,
+          "bytes": 13425
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/commands.txt",
+      "registryMemoryOffset": 4408512,
+      "contentMemoryOffset": 1335200,
+      "bytes": 6239,
+      "sha256": "739820abc1bc3d7abbb72f0a186c0d7275b93489bd31bf452e341d893ca6b49c",
+      "wasmFragments": [
+        {
+          "segment": 549,
+          "fileOffset": 6664181,
+          "bytes": 6239
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/drops.txt",
+      "registryMemoryOffset": 4408528,
+      "contentMemoryOffset": 1341440,
+      "bytes": 17,
+      "sha256": "ef450d07a247b4c0accf038ea28f73b314d79cf2737ddd08eb5c356beb906f4d",
+      "wasmFragments": [
+        {
+          "segment": 549,
+          "fileOffset": 6670421,
+          "bytes": 17
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/format.txt",
+      "registryMemoryOffset": 4408544,
+      "contentMemoryOffset": 1341472,
+      "bytes": 1489,
+      "sha256": "cc6004a53425f214194c2affd5085e3685f130e1ca029a22c4cb08065824c2f6",
+      "wasmFragments": [
+        {
+          "segment": 550,
+          "fileOffset": 6670447,
+          "bytes": 1489
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/maps.txt",
+      "registryMemoryOffset": 4408560,
+      "contentMemoryOffset": 1342976,
+      "bytes": 702,
+      "sha256": "de02541d596078b98710028b9614968b352bef73aee8ded01d088a815d445c37",
+      "wasmFragments": [
+        {
+          "segment": 551,
+          "fileOffset": 6671946,
+          "bytes": 702
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/mobs.txt",
+      "registryMemoryOffset": 4408576,
+      "contentMemoryOffset": 1343680,
+      "bytes": 10941,
+      "sha256": "820d1b006609d04acce73f4ade56d27d8957ce5bcd5dc8b112b88663da27409c",
+      "wasmFragments": [
+        {
+          "segment": 551,
+          "fileOffset": 6672650,
+          "bytes": 10941
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/petals.txt",
+      "registryMemoryOffset": 4408592,
+      "contentMemoryOffset": 1354624,
+      "bytes": 21274,
+      "sha256": "3eb831a5d8d31f1551e5bde6e9b388ad1e553374a944ea4b44148b859bee14c9",
+      "wasmFragments": [
+        {
+          "segment": 551,
+          "fileOffset": 6683594,
+          "bytes": 21274
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/rarities.txt",
+      "registryMemoryOffset": 4408608,
+      "contentMemoryOffset": 1375904,
+      "bytes": 1773,
+      "sha256": "72139e4d78779f9367e694dbe4e90fec39ea37d9f40f633ea58cebe303c6047d",
+      "wasmFragments": [
+        {
+          "segment": 551,
+          "fileOffset": 6704874,
+          "bytes": 1773
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/talents.txt",
+      "registryMemoryOffset": 4408624,
+      "contentMemoryOffset": 1377680,
+      "bytes": 13876,
+      "sha256": "4f963f5a660e16ccc52ae84af14d592c799739a192b3966ce6844eb3be73bc01",
+      "wasmFragments": [
+        {
+          "segment": 551,
+          "fileOffset": 6706650,
+          "bytes": 13876
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/tutorial.txt",
+      "registryMemoryOffset": 4408640,
+      "contentMemoryOffset": 1391568,
+      "bytes": 787,
+      "sha256": "58dbaa3b88016ebe387fa24a2c31f63de2ccc5c2b94dd99f4851c236ee6d4b9d",
+      "wasmFragments": [
+        {
+          "segment": 552,
+          "fileOffset": 6720535,
+          "bytes": 787
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_CN/ui.txt",
+      "registryMemoryOffset": 4408656,
+      "contentMemoryOffset": 1392368,
+      "bytes": 13847,
+      "sha256": "ff0cadbc629b6cb9686bfb5ff69fd9f6d5089f6ab2bfbb2bae12a73a983128de",
+      "wasmFragments": [
+        {
+          "segment": 553,
+          "fileOffset": 6721331,
+          "bytes": 13847
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/achievements.txt",
+      "registryMemoryOffset": 4408672,
+      "contentMemoryOffset": 1406224,
+      "bytes": 21796,
+      "sha256": "45a3c4a0bf2119868e6b4a6544bf77a385d11e90bd2c4aadc983d72c883c1046",
+      "wasmFragments": [
+        {
+          "segment": 554,
+          "fileOffset": 6735188,
+          "bytes": 21796
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/attributes.txt",
+      "registryMemoryOffset": 4408688,
+      "contentMemoryOffset": 1428032,
+      "bytes": 13469,
+      "sha256": "97fa5a511d7da6599ff4505c0c1f989cea3faae8d9b4f8ccd3ec6f5a0df418b3",
+      "wasmFragments": [
+        {
+          "segment": 555,
+          "fileOffset": 6756994,
+          "bytes": 13469
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/changelog.txt",
+      "registryMemoryOffset": 4408704,
+      "contentMemoryOffset": 1441504,
+      "bytes": 21429,
+      "sha256": "70ed10833ddefe39e1a1c45338778cd2f0ca0652eef7b13fe83b25a808231d5e",
+      "wasmFragments": [
+        {
+          "segment": 555,
+          "fileOffset": 6770466,
+          "bytes": 21429
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/chat.txt",
+      "registryMemoryOffset": 4408720,
+      "contentMemoryOffset": 1462944,
+      "bytes": 13537,
+      "sha256": "a532552d0f6652d081ca5c9d0709dcd3ee4937986a34609a2dce216894375ef9",
+      "wasmFragments": [
+        {
+          "segment": 556,
+          "fileOffset": 6791904,
+          "bytes": 13537
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/commands.txt",
+      "registryMemoryOffset": 4408736,
+      "contentMemoryOffset": 1476496,
+      "bytes": 6236,
+      "sha256": "e54ad3e0091b445eeeb557714a81c3f24f3d9404a3ced84c1e69b97781c8b735",
+      "wasmFragments": [
+        {
+          "segment": 557,
+          "fileOffset": 6805450,
+          "bytes": 6236
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/drops.txt",
+      "registryMemoryOffset": 4408752,
+      "contentMemoryOffset": 1482736,
+      "bytes": 16,
+      "sha256": "d75b962894d236525dd15b8c783098357b1768cc2ff8bc6337bed61cd61a87fa",
+      "wasmFragments": [
+        {
+          "segment": 557,
+          "fileOffset": 6811690,
+          "bytes": 16
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/format.txt",
+      "registryMemoryOffset": 4408768,
+      "contentMemoryOffset": 1482768,
+      "bytes": 1489,
+      "sha256": "5229e3abf607480a51807b38e3e2cfc1dfe8a1635614999135f647a419e43b4b",
+      "wasmFragments": [
+        {
+          "segment": 558,
+          "fileOffset": 6811715,
+          "bytes": 1489
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/maps.txt",
+      "registryMemoryOffset": 4408784,
+      "contentMemoryOffset": 1484272,
+      "bytes": 717,
+      "sha256": "cbf8c06471aed0bc49f2e1671b7b336c0963ebd89314181c02ce058c48122c03",
+      "wasmFragments": [
+        {
+          "segment": 559,
+          "fileOffset": 6813214,
+          "bytes": 717
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/mobs.txt",
+      "registryMemoryOffset": 4408800,
+      "contentMemoryOffset": 1484992,
+      "bytes": 8766,
+      "sha256": "00d74a6699465685be2db1e346659ab2d7db17c5145c0b796285ba155bd940e3",
+      "wasmFragments": [
+        {
+          "segment": 559,
+          "fileOffset": 6813934,
+          "bytes": 8766
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/petals.txt",
+      "registryMemoryOffset": 4408816,
+      "contentMemoryOffset": 1493760,
+      "bytes": 18648,
+      "sha256": "d0ef2eb0a328da4059d04c3ca4242f4a21b51e27030beebdc4dac0a3c3f351f7",
+      "wasmFragments": [
+        {
+          "segment": 559,
+          "fileOffset": 6822702,
+          "bytes": 18648
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/rarities.txt",
+      "registryMemoryOffset": 4408832,
+      "contentMemoryOffset": 1512416,
+      "bytes": 1773,
+      "sha256": "258169d013a0b46064260a8256d5a7790c89c5882508a25e150e4755dbd3af43",
+      "wasmFragments": [
+        {
+          "segment": 559,
+          "fileOffset": 6841358,
+          "bytes": 1773
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/talents.txt",
+      "registryMemoryOffset": 4408848,
+      "contentMemoryOffset": 1514192,
+      "bytes": 13923,
+      "sha256": "8eb03b49deba98f804172e521bad37d2fdb9e80a05accf89c2fc51a71bb18856",
+      "wasmFragments": [
+        {
+          "segment": 559,
+          "fileOffset": 6843134,
+          "bytes": 13923
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/tutorial.txt",
+      "registryMemoryOffset": 4408864,
+      "contentMemoryOffset": 1528128,
+      "bytes": 814,
+      "sha256": "133645e74e7a3fc95ea7e804a857cfd892d49d36836a5155be44a20efa8e95e5",
+      "wasmFragments": [
+        {
+          "segment": 560,
+          "fileOffset": 6857066,
+          "bytes": 814
+        }
+      ]
+    },
+    {
+      "path": "i18n/zh_TW/ui.txt",
+      "registryMemoryOffset": 4408880,
+      "contentMemoryOffset": 1528944,
+      "bytes": 13533,
+      "sha256": "5e428c4951236c10805273a4771d5c8476498b1fe42f3eaa9f1f082bae55312f",
+      "wasmFragments": [
+        {
+          "segment": 560,
+          "fileOffset": 6857882,
+          "bytes": 13533
+        }
+      ]
+    },
+    {
+      "path": "m28n.json",
+      "registryMemoryOffset": 4408896,
+      "contentMemoryOffset": 1542480,
+      "bytes": 1344,
+      "sha256": "b51f197c70fa7b91f4602d3eff17b05360958646cad408647f8880f23841b3fb",
+      "wasmFragments": [
+        {
+          "segment": 560,
+          "fileOffset": 6871418,
+          "bytes": 1344
+        }
+      ]
+    },
+    {
+      "path": "maps/a.tmj",
+      "registryMemoryOffset": 4408912,
+      "contentMemoryOffset": 1543840,
+      "bytes": 4784,
+      "sha256": "53be3c2865f9c5199e1809583c0150186085e20962974ee80262439b43d481f2",
+      "wasmFragments": [
+        {
+          "segment": 561,
+          "fileOffset": 6872771,
+          "bytes": 4784
+        }
+      ],
+      "map": {
+        "width": 30,
+        "height": 30,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "factions",
+            "type": "int",
+            "value": 2
+          },
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": false
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 4,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 5,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "respawn",
+            "type": "objectgroup"
+          },
+          {
+            "id": 3,
+            "name": "mobs",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/ant_hell.tmj",
+      "registryMemoryOffset": 4408928,
+      "contentMemoryOffset": 1548640,
+      "bytes": 741702,
+      "sha256": "7e094a6b48ffa1f344202dbaea0b7a97260f9c0cf2f0efd37691dea7b79a27e9",
+      "wasmFragments": [
+        {
+          "segment": 562,
+          "fileOffset": 6877565,
+          "bytes": 741702
+        }
+      ],
+      "map": {
+        "width": 123,
+        "height": 123,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "ghosts",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 2,
+            "name": "background",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 9,
+            "name": "*entities",
+            "type": "imagelayer"
+          },
+          {
+            "id": 7,
+            "name": "shortcut",
+            "type": "tilelayer"
+          },
+          {
+            "id": 8,
+            "name": "shortcut",
+            "type": "objectgroup"
+          },
+          {
+            "id": 4,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 6,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 5,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/ant_hole1.tmj",
+      "registryMemoryOffset": 4408944,
+      "contentMemoryOffset": 2290352,
+      "bytes": 1732,
+      "sha256": "83a16f84bcea66338d0807b11d5ea8c3296a45e1c213a3d5edbafcde648c6d85",
+      "wasmFragments": [
+        {
+          "segment": 563,
+          "fileOffset": 7619276,
+          "bytes": 1732
+        }
+      ],
+      "map": {
+        "width": 17,
+        "height": 17,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "background",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "dirt",
+            "type": "tilelayer"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/ant_hole2.tmj",
+      "registryMemoryOffset": 4408960,
+      "contentMemoryOffset": 2292096,
+      "bytes": 1732,
+      "sha256": "83a16f84bcea66338d0807b11d5ea8c3296a45e1c213a3d5edbafcde648c6d85",
+      "wasmFragments": [
+        {
+          "segment": 564,
+          "fileOffset": 7621017,
+          "bytes": 1732
+        }
+      ],
+      "map": {
+        "width": 17,
+        "height": 17,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "background",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "dirt",
+            "type": "tilelayer"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/ant_hole3.tmj",
+      "registryMemoryOffset": 4408976,
+      "contentMemoryOffset": 2293840,
+      "bytes": 1418,
+      "sha256": "89f23f35020306fea9d00de35493238d89ad4e2d13536169aac034ae1924314b",
+      "wasmFragments": [
+        {
+          "segment": 565,
+          "fileOffset": 7622758,
+          "bytes": 1418
+        }
+      ],
+      "map": {
+        "width": 10,
+        "height": 10,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "background",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "dirt",
+            "type": "tilelayer"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/ant_hole4.tmj",
+      "registryMemoryOffset": 4408992,
+      "contentMemoryOffset": 2295264,
+      "bytes": 1312,
+      "sha256": "fc7027180dff359bee65923821a7e019350222770373095d62c6f007881eccbf",
+      "wasmFragments": [
+        {
+          "segment": 565,
+          "fileOffset": 7624182,
+          "bytes": 1312
+        }
+      ],
+      "map": {
+        "width": 7,
+        "height": 7,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "background",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "dirt",
+            "type": "tilelayer"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/ant_hole5.tmj",
+      "registryMemoryOffset": 4409008,
+      "contentMemoryOffset": 2296592,
+      "bytes": 1280,
+      "sha256": "190dd92604ea4ad55a4ed5b0b05a0347b55d1c944abf2883d9d91ae466c8442e",
+      "wasmFragments": [
+        {
+          "segment": 566,
+          "fileOffset": 7625503,
+          "bytes": 1280
+        }
+      ],
+      "map": {
+        "width": 6,
+        "height": 6,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "background",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "dirt",
+            "type": "tilelayer"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/b.tmj",
+      "registryMemoryOffset": 4409024,
+      "contentMemoryOffset": 2297888,
+      "bytes": 5759,
+      "sha256": "c1271744b229ba9c29ec702ecf0725edfe8f3623ca36b99b9fada17f29e979e1",
+      "wasmFragments": [
+        {
+          "segment": 567,
+          "fileOffset": 7626792,
+          "bytes": 5759
+        }
+      ],
+      "map": {
+        "width": 30,
+        "height": 30,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": false
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 6,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "respawn",
+            "type": "objectgroup"
+          },
+          {
+            "id": 3,
+            "name": "mobs",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/battle_royale.tmj",
+      "registryMemoryOffset": 4409040,
+      "contentMemoryOffset": 2303648,
+      "bytes": 2677,
+      "sha256": "8a9f70c43724b1dc975d30d3f9d965e9cd96626c70f1ddad4b5c1fc54d0d302e",
+      "wasmFragments": [
+        {
+          "segment": 567,
+          "fileOffset": 7632552,
+          "bytes": 2677
+        }
+      ],
+      "map": {
+        "width": 30,
+        "height": 30,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "disable_levels",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "disable_talents",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "force_loadout",
+            "type": "string",
+            "value": "6:0,6:0,13:0,5:0,15:1"
+          },
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 3,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "castle",
+            "type": "tilelayer"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/br/ant_hell.tmj",
+      "registryMemoryOffset": 4409056,
+      "contentMemoryOffset": 2306336,
+      "bytes": 51320,
+      "sha256": "6d8854de14e7c81e7507c41df73c37c81e339ac22756e56023093aa349d34d57",
+      "wasmFragments": [
+        {
+          "segment": 568,
+          "fileOffset": 7635239,
+          "bytes": 51320
+        }
+      ],
+      "map": {
+        "width": 30,
+        "height": 30,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "disable_levels",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "disable_talents",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 6,
+            "name": "holes",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 4,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 5,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/br/factory.tmj",
+      "registryMemoryOffset": 4409072,
+      "contentMemoryOffset": 2357664,
+      "bytes": 5281,
+      "sha256": "80049099ed25589076e239dd803867a6b6455235ee14ea2f60b7c836a2779d98",
+      "wasmFragments": [
+        {
+          "segment": 568,
+          "fileOffset": 7686567,
+          "bytes": 5281
+        }
+      ],
+      "map": {
+        "width": 20,
+        "height": 20,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "disable_levels",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "disable_talents",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "walls",
+            "type": "tilelayer"
+          },
+          {
+            "id": 6,
+            "name": "img",
+            "type": "objectgroup"
+          },
+          {
+            "id": 5,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 4,
+            "name": "assemblers",
+            "type": "objectgroup"
+          },
+          {
+            "id": 3,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/br/hel.tmj",
+      "registryMemoryOffset": 4409088,
+      "contentMemoryOffset": 2362960,
+      "bytes": 23580,
+      "sha256": "d02ff1bf886c2db0d66699c92521bc21cebf50b0c1c1de82a8be903efaf4646a",
+      "wasmFragments": [
+        {
+          "segment": 569,
+          "fileOffset": 7691858,
+          "bytes": 23580
+        }
+      ],
+      "map": {
+        "width": 40,
+        "height": 40,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "disable_levels",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "disable_talents",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "minimap",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "overlay",
+            "propertytype": "overlay",
+            "type": "string",
+            "value": "hel"
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 4,
+            "name": "gamblers",
+            "type": "objectgroup"
+          },
+          {
+            "id": 5,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/br/main.tmj",
+      "registryMemoryOffset": 4409104,
+      "contentMemoryOffset": 2386544,
+      "bytes": 105990,
+      "sha256": "52ddd5e1e805b6c5797ecc8535a26f6886e6e1e98ac2c63716e80ad988f2b18e",
+      "wasmFragments": [
+        {
+          "segment": 569,
+          "fileOffset": 7715442,
+          "bytes": 105990
+        }
+      ],
+      "map": {
+        "width": 50,
+        "height": 51,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "disable_levels",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "disable_talents",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "force_loadout",
+            "type": "string",
+            "value": "1:0,1:0,1:0,1:0,5:0,1:0"
+          },
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 13,
+            "name": "transitions",
+            "type": "tilelayer"
+          },
+          {
+            "id": 12,
+            "name": "holes",
+            "type": "tilelayer"
+          },
+          {
+            "id": 4,
+            "name": "water",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "bush",
+            "type": "tilelayer"
+          },
+          {
+            "id": 10,
+            "name": "cliff",
+            "type": "tilelayer"
+          },
+          {
+            "id": 9,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 14,
+            "name": "overlays",
+            "type": "objectgroup"
+          },
+          {
+            "id": 8,
+            "name": "img",
+            "type": "objectgroup"
+          },
+          {
+            "id": 11,
+            "name": "collision",
+            "type": "objectgroup"
+          },
+          {
+            "id": 7,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 6,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 5,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/br/ocean.tmj",
+      "registryMemoryOffset": 4409120,
+      "contentMemoryOffset": 2492544,
+      "bytes": 16765,
+      "sha256": "5de4eb4cadd4a2e4cfb7a451a3c7a6bac40ec1f342a16b234b2144fd73b1012a",
+      "wasmFragments": [
+        {
+          "segment": 570,
+          "fileOffset": 7821442,
+          "bytes": 16765
+        }
+      ],
+      "map": {
+        "width": 20,
+        "height": 20,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "disable_levels",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "disable_talents",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "overlay",
+            "propertytype": "overlay",
+            "type": "string",
+            "value": "ocean"
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "sand",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 4,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 5,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 6,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 7,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/br/sewers.tmj",
+      "registryMemoryOffset": 4409136,
+      "contentMemoryOffset": 2509312,
+      "bytes": 11161,
+      "sha256": "dcd0fa5636cbcb3b31aa3d52ffb36357bcf70201517c3e67586eb6ef7a91c5bc",
+      "wasmFragments": [
+        {
+          "segment": 570,
+          "fileOffset": 7838210,
+          "bytes": 11161
+        }
+      ],
+      "map": {
+        "width": 30,
+        "height": 30,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "disable_levels",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "disable_talents",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "grate_bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "grate",
+            "type": "tilelayer"
+          },
+          {
+            "id": 4,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 5,
+            "name": "img",
+            "type": "objectgroup"
+          },
+          {
+            "id": 6,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 7,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 8,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/br/victory.tmj",
+      "registryMemoryOffset": 4409152,
+      "contentMemoryOffset": 2520480,
+      "bytes": 4101,
+      "sha256": "7eed3b52c3f2a7496f3cc98337cba3c2362cf5c3988a692b519a8a0166ada9f6",
+      "wasmFragments": [
+        {
+          "segment": 570,
+          "fileOffset": 7849378,
+          "bytes": 4101
+        }
+      ],
+      "map": {
+        "width": 8,
+        "height": 8,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "force_player_collisions",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "instanced",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "drops",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/crystal_room.tmj",
+      "registryMemoryOffset": 4409168,
+      "contentMemoryOffset": 2524592,
+      "bytes": 4031,
+      "sha256": "59c370393decf11e84ac98e92ce1d7a2051ccc8872857f1ebf157af6914442a3",
+      "wasmFragments": [
+        {
+          "segment": 571,
+          "fileOffset": 7853489,
+          "bytes": 4031
+        }
+      ],
+      "map": {
+        "width": 6,
+        "height": 7,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "force_player_collisions",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "instanced",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/desert.tmj",
+      "registryMemoryOffset": 4409184,
+      "contentMemoryOffset": 2528624,
+      "bytes": 214345,
+      "sha256": "89f1de88efed2636a9e0ec8268ef69461054fed963634f717bc0917ac122e664",
+      "wasmFragments": [
+        {
+          "segment": 571,
+          "fileOffset": 7857521,
+          "bytes": 214345
+        }
+      ],
+      "map": {
+        "width": 121,
+        "height": 121,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "ghosts",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "overlay",
+            "propertytype": "overlay",
+            "type": "string",
+            "value": "desert"
+          }
+        ],
+        "layers": [
+          {
+            "id": 3,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "water",
+            "type": "tilelayer"
+          },
+          {
+            "id": 1,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 6,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 9,
+            "name": "img",
+            "type": "objectgroup"
+          },
+          {
+            "id": 14,
+            "name": "*entities",
+            "type": "imagelayer"
+          },
+          {
+            "id": 12,
+            "name": "shortcut",
+            "type": "tilelayer"
+          },
+          {
+            "id": 13,
+            "name": "shortcut",
+            "type": "objectgroup"
+          },
+          {
+            "id": 10,
+            "name": "collision",
+            "type": "objectgroup"
+          },
+          {
+            "id": 8,
+            "name": "trader",
+            "type": "objectgroup"
+          },
+          {
+            "id": 5,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 7,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 4,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/factory.tmj",
+      "registryMemoryOffset": 4409200,
+      "contentMemoryOffset": 2742976,
+      "bytes": 40820,
+      "sha256": "1f39216a83b09b5613ae6619c022014e29b512b46a1bed835cc7e7d8e35b1058",
+      "wasmFragments": [
+        {
+          "segment": 571,
+          "fileOffset": 8071873,
+          "bytes": 40820
+        }
+      ],
+      "map": {
+        "width": 90,
+        "height": 90,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "ghosts",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "walls",
+            "type": "tilelayer"
+          },
+          {
+            "id": 5,
+            "name": "img",
+            "type": "objectgroup"
+          },
+          {
+            "id": 10,
+            "name": "*entities",
+            "type": "imagelayer"
+          },
+          {
+            "id": 8,
+            "name": "shortcut",
+            "type": "tilelayer"
+          },
+          {
+            "id": 9,
+            "name": "shortcut",
+            "type": "objectgroup"
+          },
+          {
+            "id": 3,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 6,
+            "name": "assemblers",
+            "type": "objectgroup"
+          },
+          {
+            "id": 7,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/garden.tmj",
+      "registryMemoryOffset": 4409216,
+      "contentMemoryOffset": 2783808,
+      "bytes": 282755,
+      "sha256": "798fd4992eb4b2889904cc51da754e9f7c573966803e0142c882fa4f9d163184",
+      "wasmFragments": [
+        {
+          "segment": 572,
+          "fileOffset": 8112703,
+          "bytes": 282755
+        }
+      ],
+      "map": {
+        "width": 121,
+        "height": 121,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "ghosts",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 3,
+            "name": "grass",
+            "type": "tilelayer"
+          },
+          {
+            "id": 8,
+            "name": "sand",
+            "type": "tilelayer"
+          },
+          {
+            "id": 9,
+            "name": "pavement",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "water",
+            "type": "tilelayer"
+          },
+          {
+            "id": 1,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 6,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 7,
+            "name": "img",
+            "type": "objectgroup"
+          },
+          {
+            "id": 20,
+            "name": "*entities",
+            "type": "imagelayer"
+          },
+          {
+            "id": 17,
+            "name": "shortcut",
+            "type": "tilelayer"
+          },
+          {
+            "id": 21,
+            "name": "shortcut",
+            "type": "objectgroup"
+          },
+          {
+            "id": 5,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 15,
+            "name": "mobs2",
+            "type": "objectgroup"
+          },
+          {
+            "id": 10,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 4,
+            "name": "warps",
+            "type": "objectgroup"
+          },
+          {
+            "id": 13,
+            "name": "collisions",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/hel.tmj",
+      "registryMemoryOffset": 4409232,
+      "contentMemoryOffset": 3066576,
+      "bytes": 60246,
+      "sha256": "83e5524c303b69b026279d15e7734a770ad43ce4ae0d8aaddf29d1f0071ae588",
+      "wasmFragments": [
+        {
+          "segment": 573,
+          "fileOffset": 8395468,
+          "bytes": 60246
+        }
+      ],
+      "map": {
+        "width": 90,
+        "height": 90,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "minimap",
+            "type": "bool",
+            "value": false
+          },
+          {
+            "name": "overlay",
+            "propertytype": "overlay",
+            "type": "string",
+            "value": "hel"
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 6,
+            "name": "gamblers",
+            "type": "objectgroup"
+          },
+          {
+            "id": 7,
+            "name": "drops",
+            "type": "objectgroup"
+          },
+          {
+            "id": 5,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 4,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/jungle.tmj",
+      "registryMemoryOffset": 4409248,
+      "contentMemoryOffset": 3126832,
+      "bytes": 322087,
+      "sha256": "feb6f69782c4611f9b6e62e2fc616f560745d6b59e62afebc4fb59ed59f08588",
+      "wasmFragments": [
+        {
+          "segment": 574,
+          "fileOffset": 8455724,
+          "bytes": 322087
+        }
+      ],
+      "map": {
+        "width": 121,
+        "height": 121,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "ghosts",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 3,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 7,
+            "name": "transitionBot",
+            "type": "tilelayer"
+          },
+          {
+            "id": 8,
+            "name": "transitionTop",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "water",
+            "type": "tilelayer"
+          },
+          {
+            "id": 1,
+            "name": "bush",
+            "type": "tilelayer"
+          },
+          {
+            "id": 11,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 9,
+            "name": "hut",
+            "type": "tilelayer"
+          },
+          {
+            "id": 13,
+            "name": "*entities",
+            "type": "imagelayer"
+          },
+          {
+            "id": 5,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 12,
+            "name": "npcs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 10,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 4,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/ocean.tmj",
+      "registryMemoryOffset": 4409264,
+      "contentMemoryOffset": 3448928,
+      "bytes": 376856,
+      "sha256": "5f48b8672b32933e4d536db388b3ccfac0728c3fd64ebd0d8f09c86a1af6d276",
+      "wasmFragments": [
+        {
+          "segment": 575,
+          "fileOffset": 8777821,
+          "bytes": 376856
+        }
+      ],
+      "map": {
+        "width": 121,
+        "height": 121,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "ghosts",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "overlay",
+            "type": "string",
+            "value": "ocean"
+          }
+        ],
+        "layers": [
+          {
+            "id": 3,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "sand",
+            "type": "tilelayer"
+          },
+          {
+            "id": 1,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 6,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 10,
+            "name": "*entities",
+            "type": "imagelayer"
+          },
+          {
+            "id": 8,
+            "name": "shortcut",
+            "type": "tilelayer"
+          },
+          {
+            "id": 9,
+            "name": "shortcut",
+            "type": "objectgroup"
+          },
+          {
+            "id": 5,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 7,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 4,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/pvp1.tmj",
+      "registryMemoryOffset": 4409280,
+      "contentMemoryOffset": 3825792,
+      "bytes": 3803,
+      "sha256": "9f1dc1ad1528f76b68b1b897880513a44a338c6d18a4ecf7fe30bd63f9e04c95",
+      "wasmFragments": [
+        {
+          "segment": 575,
+          "fileOffset": 9154685,
+          "bytes": 3803
+        }
+      ],
+      "map": {
+        "width": 30,
+        "height": 30,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "mobs",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/pvp2.tmj",
+      "registryMemoryOffset": 4409296,
+      "contentMemoryOffset": 3829600,
+      "bytes": 3748,
+      "sha256": "befff48633bc31f80a2bcfb9353773c666b4e850afd1705a29969b524c942347",
+      "wasmFragments": [
+        {
+          "segment": 575,
+          "fileOffset": 9158493,
+          "bytes": 3748
+        }
+      ],
+      "map": {
+        "width": 30,
+        "height": 30,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "mobs",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/pvp3.tmj",
+      "registryMemoryOffset": 4409312,
+      "contentMemoryOffset": 3833360,
+      "bytes": 3747,
+      "sha256": "436d8c04a4eb9f498ca5638155bcc06ec30b300517462b8a357c451d2efd659e",
+      "wasmFragments": [
+        {
+          "segment": 576,
+          "fileOffset": 9162250,
+          "bytes": 3747
+        }
+      ],
+      "map": {
+        "width": 30,
+        "height": 30,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "lock_loadout",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "pvp",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 1,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "mobs",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/sewers.tmj",
+      "registryMemoryOffset": 4409328,
+      "contentMemoryOffset": 3837120,
+      "bytes": 71680,
+      "sha256": "a447b7a09ff5acd70227456a17f65bcff51f7ff7451a627ecb213cf557aa652c",
+      "wasmFragments": [
+        {
+          "segment": 577,
+          "fileOffset": 9166007,
+          "bytes": 71680
+        }
+      ],
+      "map": {
+        "width": 90,
+        "height": 90,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "ghosts",
+            "type": "bool",
+            "value": true
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 5,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 3,
+            "name": "grate_bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 4,
+            "name": "grate",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 6,
+            "name": "pipes",
+            "type": "objectgroup"
+          },
+          {
+            "id": 7,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 9,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 8,
+            "name": "warps",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/training_grounds.tmj",
+      "registryMemoryOffset": 4409344,
+      "contentMemoryOffset": 3908816,
+      "bytes": 15910,
+      "sha256": "b09d578f40044caa8c2880cb15f5c815dfe1cf03647280c0344cf3af6e83ee4f",
+      "wasmFragments": [
+        {
+          "segment": 578,
+          "fileOffset": 9237696,
+          "bytes": 15910
+        }
+      ],
+      "map": {
+        "width": 30,
+        "height": 45,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "ghosts",
+            "type": "bool",
+            "value": false
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 3,
+            "name": "grass",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "water",
+            "type": "tilelayer"
+          },
+          {
+            "id": 1,
+            "name": "dirt",
+            "type": "tilelayer"
+          },
+          {
+            "id": 6,
+            "name": "castle",
+            "type": "tilelayer"
+          },
+          {
+            "id": 5,
+            "name": "mobs",
+            "type": "objectgroup"
+          },
+          {
+            "id": 10,
+            "name": "checkpoints",
+            "type": "objectgroup"
+          },
+          {
+            "id": 4,
+            "name": "warps",
+            "type": "objectgroup"
+          },
+          {
+            "id": 13,
+            "name": "collisions",
+            "type": "objectgroup"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "maps/worm.tmj",
+      "registryMemoryOffset": 4409360,
+      "contentMemoryOffset": 3924736,
+      "bytes": 1705,
+      "sha256": "f4d7b74e558069d984fbdf137f4a8fd8cbadf1e9fe0e376e6ffbc9c32a1ba08f",
+      "wasmFragments": [
+        {
+          "segment": 579,
+          "fileOffset": 9253615,
+          "bytes": 1705
+        }
+      ],
+      "map": {
+        "width": 12,
+        "height": 12,
+        "tilewidth": 512,
+        "tileheight": 512,
+        "properties": [
+          {
+            "name": "minimap",
+            "type": "bool",
+            "value": false
+          },
+          {
+            "name": "overlay",
+            "propertytype": "overlay",
+            "type": "string",
+            "value": "worm"
+          },
+          {
+            "name": "repeat_border",
+            "type": "bool",
+            "value": true
+          }
+        ],
+        "layers": [
+          {
+            "id": 3,
+            "name": "bg",
+            "type": "tilelayer"
+          },
+          {
+            "id": 2,
+            "name": "walls",
+            "type": "tilelayer"
+          }
+        ],
+        "tilesets": [
+          {
+            "firstgid": 1,
+            "source": "../tiles/tileset.tsj"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tiles/anthole.svg",
+      "registryMemoryOffset": 4409456,
+      "contentMemoryOffset": 3941040,
+      "bytes": 215,
+      "sha256": "1e43a22ba231ddc96d3aad5b02a3ff1db5d22c613ed20354641c34029454aefa",
+      "wasmFragments": [
+        {
+          "segment": 580,
+          "fileOffset": 9269918,
+          "bytes": 215
+        }
+      ]
+    },
+    {
+      "path": "tiles/bridge_c_0.svg",
+      "registryMemoryOffset": 4409472,
+      "contentMemoryOffset": 3941264,
+      "bytes": 1652,
+      "sha256": "8912a7a281187d61ae0b6f9f69a542383bd50c61d67ac37a38df5d7f0aa51933",
+      "wasmFragments": [
+        {
+          "segment": 581,
+          "fileOffset": 9270142,
+          "bytes": 1652
+        }
+      ]
+    },
+    {
+      "path": "tiles/bridge_c_1.svg",
+      "registryMemoryOffset": 4409488,
+      "contentMemoryOffset": 3942928,
+      "bytes": 1528,
+      "sha256": "b790d53f28f8a52daa41b88e238da055b5e4d9bb04c5db96dd6e37e4f8650067",
+      "wasmFragments": [
+        {
+          "segment": 582,
+          "fileOffset": 9271803,
+          "bytes": 1528
+        }
+      ]
+    },
+    {
+      "path": "tiles/bridge_r_0.svg",
+      "registryMemoryOffset": 4409504,
+      "contentMemoryOffset": 3944464,
+      "bytes": 1256,
+      "sha256": "a60e4029bdb1cbdef6944bf5b7ebbbec4ddc95df33b79deebc3b7edd29772c2b",
+      "wasmFragments": [
+        {
+          "segment": 582,
+          "fileOffset": 9273339,
+          "bytes": 1256
+        }
+      ]
+    },
+    {
+      "path": "tiles/bush_c_0.svg",
+      "registryMemoryOffset": 4409520,
+      "contentMemoryOffset": 3945728,
+      "bytes": 1866,
+      "sha256": "df12f2d646c0c7803eb8d43d76ae153f759db99836db7395217871d183ad0a3d",
+      "wasmFragments": [
+        {
+          "segment": 582,
+          "fileOffset": 9274603,
+          "bytes": 1866
+        }
+      ]
+    },
+    {
+      "path": "tiles/bush_t_0.svg",
+      "registryMemoryOffset": 4409536,
+      "contentMemoryOffset": 3947600,
+      "bytes": 2724,
+      "sha256": "4b4420940130bbe722b28f44109f73d6b6290183a25d7881d91f979312844062",
+      "wasmFragments": [
+        {
+          "segment": 582,
+          "fileOffset": 9276475,
+          "bytes": 2724
+        }
+      ]
+    },
+    {
+      "path": "tiles/bush_tl_0.svg",
+      "registryMemoryOffset": 4409552,
+      "contentMemoryOffset": 3950336,
+      "bytes": 2061,
+      "sha256": "4c8b564366c76818b170b720281f63421a1d3255b955075bc0693729452e7618",
+      "wasmFragments": [
+        {
+          "segment": 583,
+          "fileOffset": 9279208,
+          "bytes": 2061
+        }
+      ]
+    },
+    {
+      "path": "tiles/bush_tri_0.svg",
+      "registryMemoryOffset": 4409568,
+      "contentMemoryOffset": 3952400,
+      "bytes": 2939,
+      "sha256": "1ef05feb70e7c700a9b1de45c3fc0b0ce9a6a6a6a303c4fea5bd290e76f7855e",
+      "wasmFragments": [
+        {
+          "segment": 583,
+          "fileOffset": 9281272,
+          "bytes": 2939
+        }
+      ]
+    },
+    {
+      "path": "tiles/castle_c_0.svg",
+      "registryMemoryOffset": 4409584,
+      "contentMemoryOffset": 3955344,
+      "bytes": 2513,
+      "sha256": "ca1de620b5e89411af7787f4a6a6385ba7d68364f15bb7f98e6e8cf15763acc8",
+      "wasmFragments": [
+        {
+          "segment": 583,
+          "fileOffset": 9284216,
+          "bytes": 2513
+        }
+      ]
+    },
+    {
+      "path": "tiles/castle_l_0.svg",
+      "registryMemoryOffset": 4409600,
+      "contentMemoryOffset": 3957872,
+      "bytes": 1687,
+      "sha256": "2901c4545ce61acd5b536c5fefe229c6a774a81f7d0a628208c471fd878f9ef8",
+      "wasmFragments": [
+        {
+          "segment": 584,
+          "fileOffset": 9286738,
+          "bytes": 1687
+        }
+      ]
+    },
+    {
+      "path": "tiles/castle_tl_0.svg",
+      "registryMemoryOffset": 4409616,
+      "contentMemoryOffset": 3959568,
+      "bytes": 1331,
+      "sha256": "c92e70071f09cba778c70b4a964e2dcf06c99a53d6883cee0960651b87161a1a",
+      "wasmFragments": [
+        {
+          "segment": 585,
+          "fileOffset": 9288434,
+          "bytes": 1331
+        }
+      ]
+    },
+    {
+      "path": "tiles/castle_tri_0.svg",
+      "registryMemoryOffset": 4409632,
+      "contentMemoryOffset": 3960912,
+      "bytes": 2846,
+      "sha256": "d1889bbc7b439443f41902e824c68ae29960f7a4b3bc65fa0faec620766eed3d",
+      "wasmFragments": [
+        {
+          "segment": 586,
+          "fileOffset": 9289774,
+          "bytes": 2846
+        }
+      ]
+    },
+    {
+      "path": "tiles/cellar_door.svg",
+      "registryMemoryOffset": 4409648,
+      "contentMemoryOffset": 3963760,
+      "bytes": 690,
+      "sha256": "56a437e3797b79e0d168a710a28b06f6b417c72548d69f19af34a29ca8d4fd7b",
+      "wasmFragments": [
+        {
+          "segment": 586,
+          "fileOffset": 9292622,
+          "bytes": 690
+        }
+      ]
+    },
+    {
+      "path": "tiles/cobblestone_c_0.svg",
+      "registryMemoryOffset": 4409664,
+      "contentMemoryOffset": 3964464,
+      "bytes": 1700,
+      "sha256": "2b6e877b178c789c535c7d4d5377a213475c4575389e943f5a7d6b6ce4a0cee0",
+      "wasmFragments": [
+        {
+          "segment": 587,
+          "fileOffset": 9293321,
+          "bytes": 1700
+        }
+      ]
+    },
+    {
+      "path": "tiles/coral_c_0.svg",
+      "registryMemoryOffset": 4409680,
+      "contentMemoryOffset": 3966176,
+      "bytes": 2822,
+      "sha256": "5bdb61489b9214c3a8f0d51fc1b41929ed0e801c43d0bca5394432843c2d0aaa",
+      "wasmFragments": [
+        {
+          "segment": 588,
+          "fileOffset": 9295030,
+          "bytes": 2822
+        }
+      ]
+    },
+    {
+      "path": "tiles/coral_t_0.svg",
+      "registryMemoryOffset": 4409696,
+      "contentMemoryOffset": 3969008,
+      "bytes": 3603,
+      "sha256": "e8a64d51797a5534f96c6499e402609f0d1519e5d0d542113993adb38b57d927",
+      "wasmFragments": [
+        {
+          "segment": 589,
+          "fileOffset": 9297861,
+          "bytes": 3603
+        }
+      ]
+    },
+    {
+      "path": "tiles/coral_tl_0.svg",
+      "registryMemoryOffset": 4409712,
+      "contentMemoryOffset": 3972624,
+      "bytes": 2321,
+      "sha256": "991b6f73fbc42fba1275d6c788c73c09ca90c91d2aae73dc5644545904bb0d06",
+      "wasmFragments": [
+        {
+          "segment": 590,
+          "fileOffset": 9301473,
+          "bytes": 2321
+        }
+      ]
+    },
+    {
+      "path": "tiles/coral_tri_0.svg",
+      "registryMemoryOffset": 4409728,
+      "contentMemoryOffset": 3974960,
+      "bytes": 3714,
+      "sha256": "640245a5b7c451fd7ad6b829e256c3a63635bf82a33cafeb0f7eb0a7da80b861",
+      "wasmFragments": [
+        {
+          "segment": 591,
+          "fileOffset": 9303803,
+          "bytes": 3714
+        }
+      ]
+    },
+    {
+      "path": "tiles/desert_b_0.svg",
+      "registryMemoryOffset": 4409744,
+      "contentMemoryOffset": 3978688,
+      "bytes": 1186,
+      "sha256": "22a5a4072bd4be647e02aec382ea9d577bb570ca509a63d281e195fca0977e3f",
+      "wasmFragments": [
+        {
+          "segment": 592,
+          "fileOffset": 9307526,
+          "bytes": 1186
+        }
+      ]
+    },
+    {
+      "path": "tiles/desert_c_0.svg",
+      "registryMemoryOffset": 4409760,
+      "contentMemoryOffset": 3979888,
+      "bytes": 1285,
+      "sha256": "12e86d6b38acb72e37e53038568ab59c6da2989cd4ee4778b73bdbfece26e45d",
+      "wasmFragments": [
+        {
+          "segment": 593,
+          "fileOffset": 9308721,
+          "bytes": 1285
+        }
+      ]
+    },
+    {
+      "path": "tiles/desert_c_1.svg",
+      "registryMemoryOffset": 4409776,
+      "contentMemoryOffset": 3981184,
+      "bytes": 1300,
+      "sha256": "d59bfabd2c8517d70a5f31925c6db611465528ba024ad269a086ff938def3aa1",
+      "wasmFragments": [
+        {
+          "segment": 594,
+          "fileOffset": 9310015,
+          "bytes": 1300
+        }
+      ]
+    },
+    {
+      "path": "tiles/desert_c_2.svg",
+      "registryMemoryOffset": 4409792,
+      "contentMemoryOffset": 3982496,
+      "bytes": 1497,
+      "sha256": "8568a4e4b8451399b7a4f6ff0d40481da54b12ec3db19237a7bc30e035b5104e",
+      "wasmFragments": [
+        {
+          "segment": 595,
+          "fileOffset": 9311324,
+          "bytes": 1497
+        }
+      ]
+    },
+    {
+      "path": "tiles/desert_c_3.svg",
+      "registryMemoryOffset": 4409808,
+      "contentMemoryOffset": 3984000,
+      "bytes": 1508,
+      "sha256": "fdc45a85f186326e6cf25b61438ddc5b3f1b2ce7f89bd9b1e4b98fc7d7278a83",
+      "wasmFragments": [
+        {
+          "segment": 595,
+          "fileOffset": 9312828,
+          "bytes": 1508
+        }
+      ]
+    },
+    {
+      "path": "tiles/desert_c_4.svg",
+      "registryMemoryOffset": 4409824,
+      "contentMemoryOffset": 3985520,
+      "bytes": 1417,
+      "sha256": "1de2a791c3d14cf6d9d71d51dc26108e3f221e984e69b01830b2762a1d1170cc",
+      "wasmFragments": [
+        {
+          "segment": 596,
+          "fileOffset": 9314345,
+          "bytes": 1417
+        }
+      ]
+    },
+    {
+      "path": "tiles/desert_l_0.svg",
+      "registryMemoryOffset": 4409840,
+      "contentMemoryOffset": 3986944,
+      "bytes": 1114,
+      "sha256": "8c22dcc19919aea53d3f4a1d0219addfdac477df353e37e27387ec5ed35a3405",
+      "wasmFragments": [
+        {
+          "segment": 596,
+          "fileOffset": 9315769,
+          "bytes": 1114
+        }
+      ]
+    },
+    {
+      "path": "tiles/desert_r_0.svg",
+      "registryMemoryOffset": 4409856,
+      "contentMemoryOffset": 3988064,
+      "bytes": 984,
+      "sha256": "0a147947fab5b991e9c31fcafcb6df9a1827908ab158bad78a391fde89c03963",
+      "wasmFragments": [
+        {
+          "segment": 596,
+          "fileOffset": 9316889,
+          "bytes": 984
+        }
+      ]
+    },
+    {
+      "path": "tiles/desert_t_0.svg",
+      "registryMemoryOffset": 4409872,
+      "contentMemoryOffset": 3989056,
+      "bytes": 935,
+      "sha256": "3142bb7e38824530b1743bca7e87932a9ad3d354a94048ad51316837785d3d03",
+      "wasmFragments": [
+        {
+          "segment": 596,
+          "fileOffset": 9317881,
+          "bytes": 935
+        }
+      ]
+    },
+    {
+      "path": "tiles/dirt2_c_0.svg",
+      "registryMemoryOffset": 4409888,
+      "contentMemoryOffset": 3990000,
+      "bytes": 5581,
+      "sha256": "8b88fb1e89300c833c7516eab67c6eae367f5a91233a30765bce4d9d840ac787",
+      "wasmFragments": [
+        {
+          "segment": 597,
+          "fileOffset": 9318825,
+          "bytes": 5581
+        }
+      ]
+    },
+    {
+      "path": "tiles/dirt2_c_1.svg",
+      "registryMemoryOffset": 4409904,
+      "contentMemoryOffset": 3995584,
+      "bytes": 4038,
+      "sha256": "447a16e014f50de38aa06bf4d0ad5f7ca04681149e9b9e64d444f65bf01cc911",
+      "wasmFragments": [
+        {
+          "segment": 597,
+          "fileOffset": 9324409,
+          "bytes": 4038
+        }
+      ]
+    },
+    {
+      "path": "tiles/dirt_c_0.svg",
+      "registryMemoryOffset": 4409920,
+      "contentMemoryOffset": 3999632,
+      "bytes": 3470,
+      "sha256": "cf431d4e180c7dd6facc098bfde3dfbc43c8a114caa91b70f5fad91bf55d1565",
+      "wasmFragments": [
+        {
+          "segment": 598,
+          "fileOffset": 9328456,
+          "bytes": 3470
+        }
+      ]
+    },
+    {
+      "path": "tiles/dirt_l_0.svg",
+      "registryMemoryOffset": 4409936,
+      "contentMemoryOffset": 4003104,
+      "bytes": 2271,
+      "sha256": "5b9be80a150b31253e197d4032434b065dcc497e6eeb18f7bd79f856c8240bc8",
+      "wasmFragments": [
+        {
+          "segment": 598,
+          "fileOffset": 9331928,
+          "bytes": 2271
+        }
+      ]
+    },
+    {
+      "path": "tiles/dirt_tl_0.svg",
+      "registryMemoryOffset": 4409952,
+      "contentMemoryOffset": 4005376,
+      "bytes": 1469,
+      "sha256": "30244bab5cd43d833e094c4c9302e474c92aa8444a804613d87f61a4e6dcdf4d",
+      "wasmFragments": [
+        {
+          "segment": 598,
+          "fileOffset": 9334200,
+          "bytes": 1469
+        }
+      ]
+    },
+    {
+      "path": "tiles/dirt_tri_0.svg",
+      "registryMemoryOffset": 4409968,
+      "contentMemoryOffset": 4006848,
+      "bytes": 3462,
+      "sha256": "5fc8773835da13af66b03384f1b1f610dadd9cc2f25f6fd67bf373d15bbddddf",
+      "wasmFragments": [
+        {
+          "segment": 598,
+          "fileOffset": 9335672,
+          "bytes": 3462
+        }
+      ]
+    },
+    {
+      "path": "tiles/factory_entrance.svg",
+      "registryMemoryOffset": 4409984,
+      "contentMemoryOffset": 4010320,
+      "bytes": 5286,
+      "sha256": "34d076be714b0b29c4f09ae07855887a9b951430ba612952315787f0825fdd22",
+      "wasmFragments": [
+        {
+          "segment": 599,
+          "fileOffset": 9339143,
+          "bytes": 5286
+        }
+      ]
+    },
+    {
+      "path": "tiles/factory_exit.svg",
+      "registryMemoryOffset": 4410000,
+      "contentMemoryOffset": 4015616,
+      "bytes": 1088,
+      "sha256": "09b77fe6d2e8e195abad1955337c64699c665aa8c6c56fcb92d21aefe42fef5c",
+      "wasmFragments": [
+        {
+          "segment": 600,
+          "fileOffset": 9344438,
+          "bytes": 1088
+        }
+      ]
+    },
+    {
+      "path": "tiles/factory_floor_c_0.svg",
+      "registryMemoryOffset": 4410016,
+      "contentMemoryOffset": 4016720,
+      "bytes": 5023,
+      "sha256": "c45b6b15163b3cb7c0c8d09ea36bbdf3cfd3910c8bb18ffb508dd9524aeea35f",
+      "wasmFragments": [
+        {
+          "segment": 601,
+          "fileOffset": 9345535,
+          "bytes": 5023
+        }
+      ]
+    },
+    {
+      "path": "tiles/factory_floor_c_1.svg",
+      "registryMemoryOffset": 4410032,
+      "contentMemoryOffset": 4021744,
+      "bytes": 5265,
+      "sha256": "5cc021da1c6f8b3e85297434a6cdec8cbf5aae07af2723e572f153b218593c65",
+      "wasmFragments": [
+        {
+          "segment": 601,
+          "fileOffset": 9350559,
+          "bytes": 5265
+        }
+      ]
+    },
+    {
+      "path": "tiles/factory_floor_c_2.svg",
+      "registryMemoryOffset": 4410048,
+      "contentMemoryOffset": 4027024,
+      "bytes": 5264,
+      "sha256": "f99049db2f51d3aa8b40287a47c3e5bf16d8fb297117e2a1dc592ba37db6eb73",
+      "wasmFragments": [
+        {
+          "segment": 602,
+          "fileOffset": 9355833,
+          "bytes": 5264
+        }
+      ]
+    },
+    {
+      "path": "tiles/factory_floor_c_3.svg",
+      "registryMemoryOffset": 4410064,
+      "contentMemoryOffset": 4032304,
+      "bytes": 5137,
+      "sha256": "96afdc9dab7052a431484859def51c50b6e48798800d52b3be20aa003eddc113",
+      "wasmFragments": [
+        {
+          "segment": 603,
+          "fileOffset": 9361106,
+          "bytes": 5137
+        }
+      ]
+    },
+    {
+      "path": "tiles/factory_wall_c_0.svg",
+      "registryMemoryOffset": 4410080,
+      "contentMemoryOffset": 4037456,
+      "bytes": 1381,
+      "sha256": "4d4007f4f8dd2bd8c531a513af50a69cd64df96c0aa384b7d8aece8e7de859e1",
+      "wasmFragments": [
+        {
+          "segment": 604,
+          "fileOffset": 9366252,
+          "bytes": 1381
+        }
+      ]
+    },
+    {
+      "path": "tiles/factory_wall_l_0.svg",
+      "registryMemoryOffset": 4410096,
+      "contentMemoryOffset": 4038848,
+      "bytes": 1388,
+      "sha256": "d0533e5547149f6c817690783162b69685234c042681aed4b4128b61afe85659",
+      "wasmFragments": [
+        {
+          "segment": 605,
+          "fileOffset": 9367642,
+          "bytes": 1388
+        }
+      ]
+    },
+    {
+      "path": "tiles/factory_wall_tl_0.svg",
+      "registryMemoryOffset": 4410112,
+      "contentMemoryOffset": 4040240,
+      "bytes": 1242,
+      "sha256": "47f30ce0b7e8594603459b9f0f5afaece24ea16cef06a7ec7f1bbdb252573a99",
+      "wasmFragments": [
+        {
+          "segment": 605,
+          "fileOffset": 9369034,
+          "bytes": 1242
+        }
+      ]
+    },
+    {
+      "path": "tiles/factory_wall_tli.svg",
+      "registryMemoryOffset": 4410128,
+      "contentMemoryOffset": 4041488,
+      "bytes": 1679,
+      "sha256": "843a7cfa0d79db6434d4bc0c9bf1377871015969ec085a28dd0fefc8f7a5d3ba",
+      "wasmFragments": [
+        {
+          "segment": 605,
+          "fileOffset": 9370282,
+          "bytes": 1679
+        }
+      ]
+    },
+    {
+      "path": "tiles/fire_anthole.svg",
+      "registryMemoryOffset": 4410144,
+      "contentMemoryOffset": 4043168,
+      "bytes": 215,
+      "sha256": "d6c2f4e39c6d988dcbea3798b95adc90ca692514b50f900b7253902ee0fcc4c1",
+      "wasmFragments": [
+        {
+          "segment": 605,
+          "fileOffset": 9371962,
+          "bytes": 215
+        }
+      ]
+    },
+    {
+      "path": "tiles/foliage_bri_0.svg",
+      "registryMemoryOffset": 4410160,
+      "contentMemoryOffset": 4043392,
+      "bytes": 2175,
+      "sha256": "707f5cf3b98e081d6e61b2637d857eebe0b425cbfcb1dd738e53a34c1422b0e3",
+      "wasmFragments": [
+        {
+          "segment": 606,
+          "fileOffset": 9372186,
+          "bytes": 2175
+        }
+      ]
+    },
+    {
+      "path": "tiles/foliage_t_0.svg",
+      "registryMemoryOffset": 4410176,
+      "contentMemoryOffset": 4045568,
+      "bytes": 1940,
+      "sha256": "46ea2208919e6628e03d7ff816e2e2479c98cd84945505fd1975a49ba9dbf0a4",
+      "wasmFragments": [
+        {
+          "segment": 606,
+          "fileOffset": 9374362,
+          "bytes": 1940
+        }
+      ]
+    },
+    {
+      "path": "tiles/foliage_tl_0.svg",
+      "registryMemoryOffset": 4410192,
+      "contentMemoryOffset": 4047520,
+      "bytes": 1303,
+      "sha256": "3f3e1e43e9e216e43acac7ca55075c393f2cf11fb25d8125929191d70ce6be85",
+      "wasmFragments": [
+        {
+          "segment": 607,
+          "fileOffset": 9376311,
+          "bytes": 1303
+        }
+      ]
+    },
+    {
+      "path": "tiles/grass2_b_0.svg",
+      "registryMemoryOffset": 4410208,
+      "contentMemoryOffset": 4048832,
+      "bytes": 1308,
+      "sha256": "b4a9245313807f9bb0fd441d69fe7499516a7d3599bd8cf5fe1f50b46da4ba35",
+      "wasmFragments": [
+        {
+          "segment": 608,
+          "fileOffset": 9377623,
+          "bytes": 1308
+        }
+      ]
+    },
+    {
+      "path": "tiles/grass2_c_0.svg",
+      "registryMemoryOffset": 4410224,
+      "contentMemoryOffset": 4050144,
+      "bytes": 1955,
+      "sha256": "b8708134d1d2a68d6988dafc525d2e7b788059914f2bb839dbe7e5c62aef1bf4",
+      "wasmFragments": [
+        {
+          "segment": 608,
+          "fileOffset": 9378935,
+          "bytes": 1955
+        }
+      ]
+    },
+    {
+      "path": "tiles/grass2_c_1.svg",
+      "registryMemoryOffset": 4410240,
+      "contentMemoryOffset": 4052112,
+      "bytes": 2097,
+      "sha256": "411540eba194cf8a57376457b0c7ee2a53126987533772ebfb530e5a03baf7b2",
+      "wasmFragments": [
+        {
+          "segment": 609,
+          "fileOffset": 9380899,
+          "bytes": 2097
+        }
+      ]
+    },
+    {
+      "path": "tiles/grass2_c_2.svg",
+      "registryMemoryOffset": 4410256,
+      "contentMemoryOffset": 4054224,
+      "bytes": 2183,
+      "sha256": "7517fd575bfd38b527c116843b717b1e9ae62db4a484f254e3ab66208fdf53b2",
+      "wasmFragments": [
+        {
+          "segment": 610,
+          "fileOffset": 9383005,
+          "bytes": 2183
+        }
+      ]
+    },
+    {
+      "path": "tiles/grass2_c_3.svg",
+      "registryMemoryOffset": 4410272,
+      "contentMemoryOffset": 4056416,
+      "bytes": 1947,
+      "sha256": "352058038f424b5017e9d1a35c9258f9078c5cf7611220d37ac782dc36da7918",
+      "wasmFragments": [
+        {
+          "segment": 611,
+          "fileOffset": 9385197,
+          "bytes": 1947
+        }
+      ]
+    },
+    {
+      "path": "tiles/grass2_t_0.svg",
+      "registryMemoryOffset": 4410288,
+      "contentMemoryOffset": 4058368,
+      "bytes": 1687,
+      "sha256": "9280da9f737e531d0f6ba456872485a64bca9106013f30a5d7b9f2af4d3b9168",
+      "wasmFragments": [
+        {
+          "segment": 611,
+          "fileOffset": 9387149,
+          "bytes": 1687
+        }
+      ]
+    },
+    {
+      "path": "tiles/grass_c_0.svg",
+      "registryMemoryOffset": 4410304,
+      "contentMemoryOffset": 4060064,
+      "bytes": 2038,
+      "sha256": "87a582c5511d6258e1d5a3c7f8a9f475bf3cdfe7d2bbfc4197404b984975926d",
+      "wasmFragments": [
+        {
+          "segment": 612,
+          "fileOffset": 9388845,
+          "bytes": 2038
+        }
+      ]
+    },
+    {
+      "path": "tiles/grass_c_1.svg",
+      "registryMemoryOffset": 4410320,
+      "contentMemoryOffset": 4062112,
+      "bytes": 2036,
+      "sha256": "05cb85d0f3c7ead72ff46a52125424020a87d3a297da2e59ffd49a48e48f9e37",
+      "wasmFragments": [
+        {
+          "segment": 613,
+          "fileOffset": 9390892,
+          "bytes": 2036
+        }
+      ]
+    },
+    {
+      "path": "tiles/grass_c_2.svg",
+      "registryMemoryOffset": 4410336,
+      "contentMemoryOffset": 4064160,
+      "bytes": 2048,
+      "sha256": "c5ae2f90434e25fe26722fac784943346c3b63ffef812a4101d422d5807f30b1",
+      "wasmFragments": [
+        {
+          "segment": 614,
+          "fileOffset": 9392937,
+          "bytes": 2048
+        }
+      ]
+    },
+    {
+      "path": "tiles/grass_c_3.svg",
+      "registryMemoryOffset": 4410352,
+      "contentMemoryOffset": 4066224,
+      "bytes": 2039,
+      "sha256": "87f7092df5c9140d0cba7bfe4f4bf9a4fe1dd0bd6bf77f8938401d1329da0b0c",
+      "wasmFragments": [
+        {
+          "segment": 615,
+          "fileOffset": 9394994,
+          "bytes": 2039
+        }
+      ]
+    },
+    {
+      "path": "tiles/grate_c_0.svg",
+      "registryMemoryOffset": 4410368,
+      "contentMemoryOffset": 4068272,
+      "bytes": 2228,
+      "sha256": "05e7c2dffdb7f495073cb2a56ffd1db2bd2b7314737a90d57a4ec483ae3cf212",
+      "wasmFragments": [
+        {
+          "segment": 616,
+          "fileOffset": 9397042,
+          "bytes": 2228
+        }
+      ]
+    },
+    {
+      "path": "tiles/grate_l_0.svg",
+      "registryMemoryOffset": 4410384,
+      "contentMemoryOffset": 4070512,
+      "bytes": 104,
+      "sha256": "8371a0621d06aa00dc139b43811ce93f602a099478362e5c307d2a88e55221c3",
+      "wasmFragments": [
+        {
+          "segment": 617,
+          "fileOffset": 9399279,
+          "bytes": 104
+        }
+      ]
+    },
+    {
+      "path": "tiles/grate_tli_0.svg",
+      "registryMemoryOffset": 4410400,
+      "contentMemoryOffset": 4070624,
+      "bytes": 150,
+      "sha256": "6c9b14c46f3418499417a9e3b13196cc414b9c514780febbd712a09fb33b7872",
+      "wasmFragments": [
+        {
+          "segment": 617,
+          "fileOffset": 9399391,
+          "bytes": 150
+        }
+      ]
+    },
+    {
+      "path": "tiles/grate_tr_0.svg",
+      "registryMemoryOffset": 4410416,
+      "contentMemoryOffset": 4070784,
+      "bytes": 111,
+      "sha256": "337c4c8094413ddf7846b69a7cc84d2519e6040118ddf28bf23c170465435d53",
+      "wasmFragments": [
+        {
+          "segment": 618,
+          "fileOffset": 9399550,
+          "bytes": 111
+        }
+      ]
+    },
+    {
+      "path": "tiles/hel_c_0.svg",
+      "registryMemoryOffset": 4410432,
+      "contentMemoryOffset": 4070896,
+      "bytes": 1285,
+      "sha256": "00a8df9b40f33b7a83aa346e2230a2816b2dc51ae9a2f9dde491b2e3660d39fd",
+      "wasmFragments": [
+        {
+          "segment": 618,
+          "fileOffset": 9399662,
+          "bytes": 1285
+        }
+      ]
+    },
+    {
+      "path": "tiles/hel_c_1.svg",
+      "registryMemoryOffset": 4410448,
+      "contentMemoryOffset": 4072192,
+      "bytes": 1300,
+      "sha256": "de05aaf58b1293a1e5de8934c1bc5e27df907eef33d8d187e7130219f2d60bf1",
+      "wasmFragments": [
+        {
+          "segment": 619,
+          "fileOffset": 9400956,
+          "bytes": 1300
+        }
+      ]
+    },
+    {
+      "path": "tiles/hel_c_2.svg",
+      "registryMemoryOffset": 4410464,
+      "contentMemoryOffset": 4073504,
+      "bytes": 1497,
+      "sha256": "bdb85b19a6e5846cb1952d3ca1e97104c01f65453f56e6ef8cdf40959c372ea6",
+      "wasmFragments": [
+        {
+          "segment": 620,
+          "fileOffset": 9402265,
+          "bytes": 1497
+        }
+      ]
+    },
+    {
+      "path": "tiles/hel_c_3.svg",
+      "registryMemoryOffset": 4410480,
+      "contentMemoryOffset": 4075008,
+      "bytes": 1508,
+      "sha256": "85ecb93771ea1b851282583e3961947d18bc73e7b7dba8ced95b05c235107bd5",
+      "wasmFragments": [
+        {
+          "segment": 620,
+          "fileOffset": 9403769,
+          "bytes": 1508
+        }
+      ]
+    },
+    {
+      "path": "tiles/hel_c_4.svg",
+      "registryMemoryOffset": 4410496,
+      "contentMemoryOffset": 4076528,
+      "bytes": 1417,
+      "sha256": "36f69d4f758477ec08f4c4eb6eae116ae6b0a27e30bb62793b362fd35b7dd684",
+      "wasmFragments": [
+        {
+          "segment": 621,
+          "fileOffset": 9405286,
+          "bytes": 1417
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_b_0.svg",
+      "registryMemoryOffset": 4410512,
+      "contentMemoryOffset": 4077952,
+      "bytes": 2782,
+      "sha256": "ae86b9918ade7f11b9a26c0f27c48e582341283037a1839424790db8951b3fca",
+      "wasmFragments": [
+        {
+          "segment": 621,
+          "fileOffset": 9406710,
+          "bytes": 2782
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_bl_0.svg",
+      "registryMemoryOffset": 4410528,
+      "contentMemoryOffset": 4080736,
+      "bytes": 1679,
+      "sha256": "e5c4380ef44f38491b23d671280c53092afa161c0216264d8993b3a9008cd142",
+      "wasmFragments": [
+        {
+          "segment": 621,
+          "fileOffset": 9409494,
+          "bytes": 1679
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_bli_0.svg",
+      "registryMemoryOffset": 4410544,
+      "contentMemoryOffset": 4082416,
+      "bytes": 4292,
+      "sha256": "8fdc4a1d36541c29daf15e9bf7a6f57abd2fd57bf32859383ec6636a3a942a03",
+      "wasmFragments": [
+        {
+          "segment": 621,
+          "fileOffset": 9411174,
+          "bytes": 4292
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_br_0.svg",
+      "registryMemoryOffset": 4410560,
+      "contentMemoryOffset": 4086720,
+      "bytes": 1712,
+      "sha256": "d0ad56f261408ee49c38bcc3da8c70c8291ddb2c6a0eb15cfa42e2baf61d68d2",
+      "wasmFragments": [
+        {
+          "segment": 622,
+          "fileOffset": 9415475,
+          "bytes": 1712
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_bri_0.svg",
+      "registryMemoryOffset": 4410576,
+      "contentMemoryOffset": 4088448,
+      "bytes": 4354,
+      "sha256": "ea9e211f45028b2fe7ad815896ef037393b9fdc50c78eaa86dfd037163e2d500",
+      "wasmFragments": [
+        {
+          "segment": 623,
+          "fileOffset": 9417196,
+          "bytes": 4354
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_c_0.svg",
+      "registryMemoryOffset": 4410592,
+      "contentMemoryOffset": 4092816,
+      "bytes": 3108,
+      "sha256": "1bd465da195502f06eff2b22a9ef282ddfb2bcbabdeb3227ae15966fff630d7f",
+      "wasmFragments": [
+        {
+          "segment": 624,
+          "fileOffset": 9421559,
+          "bytes": 3108
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_l_0.svg",
+      "registryMemoryOffset": 4410608,
+      "contentMemoryOffset": 4095936,
+      "bytes": 2776,
+      "sha256": "4d8511b9557a8334cfff69fcb2c5a0bb8c469f283761162eedf4dfddf34fa448",
+      "wasmFragments": [
+        {
+          "segment": 625,
+          "fileOffset": 9424676,
+          "bytes": 2776
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_r_0.svg",
+      "registryMemoryOffset": 4410624,
+      "contentMemoryOffset": 4098720,
+      "bytes": 2928,
+      "sha256": "67329a33b68e93a5aa6f1c9e82a9443e9b090be9958febb63075ed4f37983d9f",
+      "wasmFragments": [
+        {
+          "segment": 625,
+          "fileOffset": 9427460,
+          "bytes": 2928
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_t_0.svg",
+      "registryMemoryOffset": 4410640,
+      "contentMemoryOffset": 4101664,
+      "bytes": 2557,
+      "sha256": "000694fd16f13f8d8f9afe2374e2270a739939fce90c9501c78a6e59f9b990ba",
+      "wasmFragments": [
+        {
+          "segment": 626,
+          "fileOffset": 9430397,
+          "bytes": 2557
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_tl_0.svg",
+      "registryMemoryOffset": 4410656,
+      "contentMemoryOffset": 4104224,
+      "bytes": 1697,
+      "sha256": "3328f47077c486e670704c4391a2fc2c125a039bb8f2c87f97033d9d0cb9e93c",
+      "wasmFragments": [
+        {
+          "segment": 626,
+          "fileOffset": 9432957,
+          "bytes": 1697
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_tli_0.svg",
+      "registryMemoryOffset": 4410672,
+      "contentMemoryOffset": 4105936,
+      "bytes": 4432,
+      "sha256": "857477be98a91e7acaf08dc7815ca2cc7667c69c479b789fb9ee226b115b8bbd",
+      "wasmFragments": [
+        {
+          "segment": 627,
+          "fileOffset": 9434663,
+          "bytes": 4432
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_tr_0.svg",
+      "registryMemoryOffset": 4410688,
+      "contentMemoryOffset": 4110384,
+      "bytes": 1695,
+      "sha256": "afa2b0b2fd209bf896493379e71ed05a80ff769d50b1f3b49f4ca1b7524aed09",
+      "wasmFragments": [
+        {
+          "segment": 628,
+          "fileOffset": 9439104,
+          "bytes": 1695
+        }
+      ]
+    },
+    {
+      "path": "tiles/hut_tri_0.svg",
+      "registryMemoryOffset": 4410704,
+      "contentMemoryOffset": 4112080,
+      "bytes": 3451,
+      "sha256": "b34820e05c7eb645d5ddcef9a9f0a87c97585026aac945e5c4dc826c6515704b",
+      "wasmFragments": [
+        {
+          "segment": 628,
+          "fileOffset": 9440800,
+          "bytes": 3451
+        }
+      ]
+    },
+    {
+      "path": "tiles/ocean_c_0.svg",
+      "registryMemoryOffset": 4410720,
+      "contentMemoryOffset": 4115536,
+      "bytes": 1521,
+      "sha256": "4612db94f8bdf4e12ded405a05436aed548f432661b71d486903b1952c653032",
+      "wasmFragments": [
+        {
+          "segment": 628,
+          "fileOffset": 9444256,
+          "bytes": 1521
+        }
+      ]
+    },
+    {
+      "path": "tiles/ocean_c_1.svg",
+      "registryMemoryOffset": 4410736,
+      "contentMemoryOffset": 4117072,
+      "bytes": 1492,
+      "sha256": "27d5de448e8dd71c5b60c430e1ed63608f471f762c71887dbb55a7d059112588",
+      "wasmFragments": [
+        {
+          "segment": 629,
+          "fileOffset": 9445786,
+          "bytes": 1492
+        }
+      ]
+    },
+    {
+      "path": "tiles/ocean_c_2.svg",
+      "registryMemoryOffset": 4410752,
+      "contentMemoryOffset": 4118576,
+      "bytes": 1416,
+      "sha256": "40163149c595c3f86a67bb756354f4a0d4c4dc2ed0f8c838fa7f8c98cc21d34a",
+      "wasmFragments": [
+        {
+          "segment": 630,
+          "fileOffset": 9447287,
+          "bytes": 1416
+        }
+      ]
+    },
+    {
+      "path": "tiles/ocean_c_3.svg",
+      "registryMemoryOffset": 4410768,
+      "contentMemoryOffset": 4120000,
+      "bytes": 1296,
+      "sha256": "360f0162daaf5d9ff7ae42a207561e254dd40307d9770dbc635ba4400e853a29",
+      "wasmFragments": [
+        {
+          "segment": 630,
+          "fileOffset": 9448711,
+          "bytes": 1296
+        }
+      ]
+    },
+    {
+      "path": "tiles/ocean_overlay_0.svg",
+      "registryMemoryOffset": 4410784,
+      "contentMemoryOffset": 4121312,
+      "bytes": 1970,
+      "sha256": "6b9fb4c3a133d8e8fcbe42fdea7eaf8e4f4db94199b72e24d89a4c0770cfb736",
+      "wasmFragments": [
+        {
+          "segment": 631,
+          "fileOffset": 9450016,
+          "bytes": 1970
+        }
+      ]
+    },
+    {
+      "path": "tiles/organic_wall_c_0.svg",
+      "registryMemoryOffset": 4410800,
+      "contentMemoryOffset": 4123296,
+      "bytes": 3211,
+      "sha256": "965333f77c1fab9d06c1b3275705a4130686b5595224d64eba54601d92c43c8f",
+      "wasmFragments": [
+        {
+          "segment": 632,
+          "fileOffset": 9451996,
+          "bytes": 3211
+        }
+      ]
+    },
+    {
+      "path": "tiles/organic_wall_l_0.svg",
+      "registryMemoryOffset": 4410816,
+      "contentMemoryOffset": 4126512,
+      "bytes": 6059,
+      "sha256": "b33b242a486422cffadca4f639882822888c6fb24b88dedb9362039743a07528",
+      "wasmFragments": [
+        {
+          "segment": 632,
+          "fileOffset": 9455212,
+          "bytes": 6059
+        }
+      ]
+    },
+    {
+      "path": "tiles/organic_wall_tl_0.svg",
+      "registryMemoryOffset": 4410832,
+      "contentMemoryOffset": 4132576,
+      "bytes": 5451,
+      "sha256": "156768f34bb5a61dccbfdfe92e30cfa3f43117b4919aaa616c2b5158c00fea69",
+      "wasmFragments": [
+        {
+          "segment": 632,
+          "fileOffset": 9461276,
+          "bytes": 5451
+        }
+      ]
+    },
+    {
+      "path": "tiles/organic_wall_tli_0.svg",
+      "registryMemoryOffset": 4410848,
+      "contentMemoryOffset": 4138032,
+      "bytes": 6927,
+      "sha256": "007f0b71818b555080f01440948bdb15cec8be8d25681c0d06352943c9c7a812",
+      "wasmFragments": [
+        {
+          "segment": 632,
+          "fileOffset": 9466732,
+          "bytes": 6927
+        }
+      ]
+    },
+    {
+      "path": "tiles/pvp_c_0.svg",
+      "registryMemoryOffset": 4410864,
+      "contentMemoryOffset": 4144960,
+      "bytes": 1158,
+      "sha256": "ac67e2505ae3a91b28e8dbfdbcdd1e27492d5278839fad07ae363b4e43544d17",
+      "wasmFragments": [
+        {
+          "segment": 632,
+          "fileOffset": 9473660,
+          "bytes": 1158
+        }
+      ]
+    },
+    {
+      "path": "tiles/pvp_c_1.svg",
+      "registryMemoryOffset": 4410880,
+      "contentMemoryOffset": 4146128,
+      "bytes": 1168,
+      "sha256": "9e55af525108e3c6840cc7a7bfbc272190254084f1f74d05eafba06eb07a7b4b",
+      "wasmFragments": [
+        {
+          "segment": 633,
+          "fileOffset": 9474827,
+          "bytes": 1168
+        }
+      ]
+    },
+    {
+      "path": "tiles/pvp_c_2.svg",
+      "registryMemoryOffset": 4410896,
+      "contentMemoryOffset": 4147312,
+      "bytes": 1148,
+      "sha256": "56bf31f3cffc5f3ecd97b634828ca9e86dadb64922467617f825eae908f79964",
+      "wasmFragments": [
+        {
+          "segment": 634,
+          "fileOffset": 9476004,
+          "bytes": 1148
+        }
+      ]
+    },
+    {
+      "path": "tiles/pvp_c_3.svg",
+      "registryMemoryOffset": 4410912,
+      "contentMemoryOffset": 4148464,
+      "bytes": 1167,
+      "sha256": "a68537df67d8ff1ab0cbf9b4f5ff72d172cb04aa6b0376aab79ce2b0c8be89ca",
+      "wasmFragments": [
+        {
+          "segment": 634,
+          "fileOffset": 9477156,
+          "bytes": 1167
+        }
+      ]
+    },
+    {
+      "path": "tiles/pyramid.svg",
+      "registryMemoryOffset": 4410928,
+      "contentMemoryOffset": 4149632,
+      "bytes": 4698,
+      "sha256": "2c9b09580f279fae9e5d8bc71c9ea281537f0c7c7620cd02adacbab8f9cde82f",
+      "wasmFragments": [
+        {
+          "segment": 634,
+          "fileOffset": 9478324,
+          "bytes": 4698
+        }
+      ]
+    },
+    {
+      "path": "tiles/pyramid_floor_c_0.svg",
+      "registryMemoryOffset": 4410944,
+      "contentMemoryOffset": 4154336,
+      "bytes": 1912,
+      "sha256": "63c65937783c843dd5281f770b1e63fe02c5e17c9692cb58a54b470416660286",
+      "wasmFragments": [
+        {
+          "segment": 634,
+          "fileOffset": 9483028,
+          "bytes": 1912
+        }
+      ]
+    },
+    {
+      "path": "tiles/pyramid_floor_c_1.svg",
+      "registryMemoryOffset": 4410960,
+      "contentMemoryOffset": 4156256,
+      "bytes": 1889,
+      "sha256": "7a4e99d7d0c5fab217ece928a08a088ef70c5784c7fc5453322a771e183a43fe",
+      "wasmFragments": [
+        {
+          "segment": 634,
+          "fileOffset": 9484948,
+          "bytes": 1889
+        }
+      ]
+    },
+    {
+      "path": "tiles/pyramid_floor_c_2.svg",
+      "registryMemoryOffset": 4410976,
+      "contentMemoryOffset": 4158160,
+      "bytes": 1882,
+      "sha256": "02c2ee433424335e2cb14a843d77f9a373433afbd389656992de6d14741e97b5",
+      "wasmFragments": [
+        {
+          "segment": 635,
+          "fileOffset": 9486846,
+          "bytes": 1882
+        }
+      ]
+    },
+    {
+      "path": "tiles/pyramid_floor_c_3.svg",
+      "registryMemoryOffset": 4410992,
+      "contentMemoryOffset": 4160048,
+      "bytes": 1909,
+      "sha256": "9f98f030976a9193c8afe13aead201b18c8ff31ffb5d79fb6eefbb815af42fbd",
+      "wasmFragments": [
+        {
+          "segment": 635,
+          "fileOffset": 9488734,
+          "bytes": 1909
+        }
+      ]
+    },
+    {
+      "path": "tiles/pyramid_wall_bri_0.svg",
+      "registryMemoryOffset": 4411008,
+      "contentMemoryOffset": 4161968,
+      "bytes": 1438,
+      "sha256": "23bd274f73f2bd995617d176a609ca848f72dbdbaabe0418d152960a55a41ed6",
+      "wasmFragments": [
+        {
+          "segment": 636,
+          "fileOffset": 9490652,
+          "bytes": 1438
+        }
+      ]
+    },
+    {
+      "path": "tiles/pyramid_wall_c_0.svg",
+      "registryMemoryOffset": 4411024,
+      "contentMemoryOffset": 4163408,
+      "bytes": 1128,
+      "sha256": "68ac54bed62b465814eb4eaee7449a4b9ceba8f0689f140a7322215a253b9394",
+      "wasmFragments": [
+        {
+          "segment": 636,
+          "fileOffset": 9492092,
+          "bytes": 1128
+        }
+      ]
+    },
+    {
+      "path": "tiles/pyramid_wall_l_0.svg",
+      "registryMemoryOffset": 4411040,
+      "contentMemoryOffset": 4164544,
+      "bytes": 1030,
+      "sha256": "eae76fbac0e18b4d020bcabbd008fe60d1ebad2595c323181eb07e9ca2dc7f57",
+      "wasmFragments": [
+        {
+          "segment": 636,
+          "fileOffset": 9493228,
+          "bytes": 1030
+        }
+      ]
+    },
+    {
+      "path": "tiles/pyramid_wall_tl_0.svg",
+      "registryMemoryOffset": 4411056,
+      "contentMemoryOffset": 4165584,
+      "bytes": 1133,
+      "sha256": "8a2ba6dd55a647e6c975750f68a69f0ad3e8cd98f9fbe4ee66f9e77d5d295da4",
+      "wasmFragments": [
+        {
+          "segment": 637,
+          "fileOffset": 9494267,
+          "bytes": 1133
+        }
+      ]
+    },
+    {
+      "path": "tiles/root_bri_0.svg",
+      "registryMemoryOffset": 4411072,
+      "contentMemoryOffset": 4166720,
+      "bytes": 3727,
+      "sha256": "03fde926949301a0d583d984a872c477c1c8014f98ffccf80e7ed1cc0df3b7b5",
+      "wasmFragments": [
+        {
+          "segment": 637,
+          "fileOffset": 9495403,
+          "bytes": 3727
+        }
+      ]
+    },
+    {
+      "path": "tiles/root_t_0.svg",
+      "registryMemoryOffset": 4411088,
+      "contentMemoryOffset": 4170448,
+      "bytes": 2685,
+      "sha256": "1c0b9e4950afd7a0b3e22b625a6a08c567502b8be3e7f15128e547ececbba1fa",
+      "wasmFragments": [
+        {
+          "segment": 637,
+          "fileOffset": 9499131,
+          "bytes": 2685
+        }
+      ]
+    },
+    {
+      "path": "tiles/root_tl_0.svg",
+      "registryMemoryOffset": 4411104,
+      "contentMemoryOffset": 4173136,
+      "bytes": 1493,
+      "sha256": "53f7411ac07e2a1c53aa3d79951bbe2f9a74110f60e1f7aa6c4b824d4f5f772b",
+      "wasmFragments": [
+        {
+          "segment": 637,
+          "fileOffset": 9501819,
+          "bytes": 1493
+        }
+      ]
+    },
+    {
+      "path": "tiles/scliff_c_0.svg",
+      "registryMemoryOffset": 4411120,
+      "contentMemoryOffset": 4174640,
+      "bytes": 905,
+      "sha256": "e0ada022046f1b1f230e2ff9a73a9d2cc90d7526592be05cce8eb63db85780b0",
+      "wasmFragments": [
+        {
+          "segment": 638,
+          "fileOffset": 9503322,
+          "bytes": 905
+        }
+      ]
+    },
+    {
+      "path": "tiles/scliff_l_0.svg",
+      "registryMemoryOffset": 4411136,
+      "contentMemoryOffset": 4175552,
+      "bytes": 1528,
+      "sha256": "7d4558c5d48d35127d8699c2df3174f466de43743398e0d6bec64787a1e46fcc",
+      "wasmFragments": [
+        {
+          "segment": 638,
+          "fileOffset": 9504234,
+          "bytes": 1528
+        }
+      ]
+    },
+    {
+      "path": "tiles/scliff_tl_0.svg",
+      "registryMemoryOffset": 4411152,
+      "contentMemoryOffset": 4177088,
+      "bytes": 1375,
+      "sha256": "2b69346edaed7b823c01f3ca7bac99915bd3e1087469a2e324e310a13d298d2e",
+      "wasmFragments": [
+        {
+          "segment": 638,
+          "fileOffset": 9505770,
+          "bytes": 1375
+        }
+      ]
+    },
+    {
+      "path": "tiles/scliff_tli_0.svg",
+      "registryMemoryOffset": 4411168,
+      "contentMemoryOffset": 4178464,
+      "bytes": 1594,
+      "sha256": "dfe7e8cdd8fd28e7b04ba4928932933569b89c979110522eed9885eb4d0120ee",
+      "wasmFragments": [
+        {
+          "segment": 638,
+          "fileOffset": 9507146,
+          "bytes": 1594
+        }
+      ]
+    },
+    {
+      "path": "tiles/seaweed_bri_0.svg",
+      "registryMemoryOffset": 4411184,
+      "contentMemoryOffset": 4180064,
+      "bytes": 11928,
+      "sha256": "9e3be2f7ece63f322178d9bf21cde84d9c729fe26fd5d58ccc827710a5625644",
+      "wasmFragments": [
+        {
+          "segment": 638,
+          "fileOffset": 9508746,
+          "bytes": 11928
+        }
+      ]
+    },
+    {
+      "path": "tiles/seaweed_t_0.svg",
+      "registryMemoryOffset": 4411200,
+      "contentMemoryOffset": 4192000,
+      "bytes": 7127,
+      "sha256": "5fd1ae7a9837edfd811a78fe0b3aa6708856319119cb6003847a91445359f621",
+      "wasmFragments": [
+        {
+          "segment": 638,
+          "fileOffset": 9520682,
+          "bytes": 7127
+        }
+      ]
+    },
+    {
+      "path": "tiles/seaweed_tl_0.svg",
+      "registryMemoryOffset": 4411216,
+      "contentMemoryOffset": 4199136,
+      "bytes": 4491,
+      "sha256": "b97d6d4e233baa22427dfa36b758c5179bf6c9e16b250a47d6c91caaee823020",
+      "wasmFragments": [
+        {
+          "segment": 639,
+          "fileOffset": 9527818,
+          "bytes": 4491
+        }
+      ]
+    },
+    {
+      "path": "tiles/sewage_c_0.svg",
+      "registryMemoryOffset": 4411232,
+      "contentMemoryOffset": 4203632,
+      "bytes": 105,
+      "sha256": "603ff1ab4872b80ade9d6364ec7c10ce02aca62bd52c47d3690f03162bcd142d",
+      "wasmFragments": [
+        {
+          "segment": 639,
+          "fileOffset": 9532314,
+          "bytes": 105
+        }
+      ]
+    },
+    {
+      "path": "tiles/sewage_l_0.svg",
+      "registryMemoryOffset": 4411248,
+      "contentMemoryOffset": 4203744,
+      "bytes": 277,
+      "sha256": "39ed2490ac64cba2f95e40f868808317f1ec55dd0cac0fcf3b40d7f003fe572a",
+      "wasmFragments": [
+        {
+          "segment": 639,
+          "fileOffset": 9532426,
+          "bytes": 277
+        }
+      ]
+    },
+    {
+      "path": "tiles/sewage_tl_0.svg",
+      "registryMemoryOffset": 4411264,
+      "contentMemoryOffset": 4204032,
+      "bytes": 253,
+      "sha256": "b0b5407ae2791103763e8e99ec1a0f5bb779d773a0cdf2ed5529a1547fdca1fa",
+      "wasmFragments": [
+        {
+          "segment": 640,
+          "fileOffset": 9532712,
+          "bytes": 253
+        }
+      ]
+    },
+    {
+      "path": "tiles/sewage_tri_0.svg",
+      "registryMemoryOffset": 4411280,
+      "contentMemoryOffset": 4204288,
+      "bytes": 262,
+      "sha256": "70e12a77d4ee1f49fa4ed9d993d358229e587e823c43b587f02903ec0a8667a7",
+      "wasmFragments": [
+        {
+          "segment": 640,
+          "fileOffset": 9532968,
+          "bytes": 262
+        }
+      ]
+    },
+    {
+      "path": "tiles/sewer_entrance.svg",
+      "registryMemoryOffset": 4411296,
+      "contentMemoryOffset": 4204560,
+      "bytes": 638,
+      "sha256": "2257dabbe5cc5a39f42fd5d4f4b123d173b1ca97481d6f5e93a2aa2611f7716e",
+      "wasmFragments": [
+        {
+          "segment": 641,
+          "fileOffset": 9533239,
+          "bytes": 638
+        }
+      ]
+    },
+    {
+      "path": "tiles/sewer_entrance2.svg",
+      "registryMemoryOffset": 4411312,
+      "contentMemoryOffset": 4205200,
+      "bytes": 551,
+      "sha256": "d22645f514f16828904135598204085802263def1a9adb124b54f7d73a10a46e",
+      "wasmFragments": [
+        {
+          "segment": 641,
+          "fileOffset": 9533879,
+          "bytes": 551
+        }
+      ]
+    },
+    {
+      "path": "tiles/termite_mound.svg",
+      "registryMemoryOffset": 4411328,
+      "contentMemoryOffset": 4205760,
+      "bytes": 215,
+      "sha256": "ec28d8d72e786d19f6d150baa2515412d06955976a8214df0c47a385c4a53193",
+      "wasmFragments": [
+        {
+          "segment": 642,
+          "fileOffset": 9534439,
+          "bytes": 215
+        }
+      ]
+    },
+    {
+      "path": "tiles/tileset.tsj",
+      "registryMemoryOffset": 4411344,
+      "contentMemoryOffset": 4205984,
+      "bytes": 135089,
+      "sha256": "1778cd9f9ac5cb0992d5f3245a760c8b0678677bb398f3e3b9c264b49bfbfeae",
+      "wasmFragments": [
+        {
+          "segment": 643,
+          "fileOffset": 9534664,
+          "bytes": 135089
+        }
+      ]
+    },
+    {
+      "path": "tiles/tileset_diagonal.tsj",
+      "registryMemoryOffset": 4411360,
+      "contentMemoryOffset": 4341088,
+      "bytes": 183,
+      "sha256": "0141390773f8c369a3d9acd269f1d791c59042a435988f72954ecbe9b30d862e",
+      "wasmFragments": [
+        {
+          "segment": 644,
+          "fileOffset": 9669762,
+          "bytes": 183
+        }
+      ]
+    },
+    {
+      "path": "tiles/tumbleweed_bri_0.svg",
+      "registryMemoryOffset": 4411376,
+      "contentMemoryOffset": 4341280,
+      "bytes": 13177,
+      "sha256": "3349a22b42636b11b88e8f0de207350198342350326da4fa4d4de0d61ec5ed35",
+      "wasmFragments": [
+        {
+          "segment": 645,
+          "fileOffset": 9669955,
+          "bytes": 13177
+        }
+      ]
+    },
+    {
+      "path": "tiles/tumbleweed_t_0.svg",
+      "registryMemoryOffset": 4411392,
+      "contentMemoryOffset": 4354464,
+      "bytes": 8431,
+      "sha256": "26a36cd34cdac3bc4447345a2c159294534754b88aaf98241533ed675825548f",
+      "wasmFragments": [
+        {
+          "segment": 645,
+          "fileOffset": 9683139,
+          "bytes": 8431
+        }
+      ]
+    },
+    {
+      "path": "tiles/tumbleweed_tl_0.svg",
+      "registryMemoryOffset": 4411408,
+      "contentMemoryOffset": 4362896,
+      "bytes": 3595,
+      "sha256": "511e9079c612dd7eab97f61516cbf1ca0976dbc8801d0bdf645d6c3c1c39a89d",
+      "wasmFragments": [
+        {
+          "segment": 645,
+          "fileOffset": 9691571,
+          "bytes": 3595
+        }
+      ]
+    },
+    {
+      "path": "tiles/vent_bri_0.svg",
+      "registryMemoryOffset": 4411424,
+      "contentMemoryOffset": 4366496,
+      "bytes": 972,
+      "sha256": "7b12d413bcc170b817f8874d725049971fa266938ce07a09b70a7adf43bfdbdb",
+      "wasmFragments": [
+        {
+          "segment": 645,
+          "fileOffset": 9695171,
+          "bytes": 972
+        }
+      ]
+    },
+    {
+      "path": "tiles/vent_l_0.svg",
+      "registryMemoryOffset": 4411440,
+      "contentMemoryOffset": 4367472,
+      "bytes": 619,
+      "sha256": "33027c6a9ba82ee4c5a2a78da01c931003432ad1a96bf8f5c96cb201ca5b1c6e",
+      "wasmFragments": [
+        {
+          "segment": 645,
+          "fileOffset": 9696147,
+          "bytes": 619
+        }
+      ]
+    },
+    {
+      "path": "tiles/vent_tl_0.svg",
+      "registryMemoryOffset": 4411456,
+      "contentMemoryOffset": 4368096,
+      "bytes": 350,
+      "sha256": "e13fd5fda2a3fc44674d3c37f9b926a94077cd6283e245b7d546c74888e911b2",
+      "wasmFragments": [
+        {
+          "segment": 645,
+          "fileOffset": 9696771,
+          "bytes": 350
+        }
+      ]
+    },
+    {
+      "path": "tiles/vine_bri_0.svg",
+      "registryMemoryOffset": 4411472,
+      "contentMemoryOffset": 4368448,
+      "bytes": 8754,
+      "sha256": "0f1f35ab307d035f7183dcb4dd9ce5e6216c259c83d35cdc908daeb2186b2d89",
+      "wasmFragments": [
+        {
+          "segment": 645,
+          "fileOffset": 9697123,
+          "bytes": 8754
+        }
+      ]
+    },
+    {
+      "path": "tiles/vine_t_0.svg",
+      "registryMemoryOffset": 4411488,
+      "contentMemoryOffset": 4377216,
+      "bytes": 7709,
+      "sha256": "e6d895919d6f85fe650b87fd3f663455262c84fd1eb77be252b191174b0ccd9f",
+      "wasmFragments": [
+        {
+          "segment": 646,
+          "fileOffset": 9705886,
+          "bytes": 7709
+        }
+      ]
+    },
+    {
+      "path": "tiles/vine_tl_0.svg",
+      "registryMemoryOffset": 4411504,
+      "contentMemoryOffset": 4384928,
+      "bytes": 5179,
+      "sha256": "16b5f3cfdc30de8909a2f467dc0acc8e9f8bbbfdaf4453fc492509deec8ec4f9",
+      "wasmFragments": [
+        {
+          "segment": 646,
+          "fileOffset": 9713598,
+          "bytes": 5179
+        }
+      ]
+    },
+    {
+      "path": "tiles/water_c_0.svg",
+      "registryMemoryOffset": 4411520,
+      "contentMemoryOffset": 4390112,
+      "bytes": 108,
+      "sha256": "c370d63c98287cc9e3ae5e51c27de5054f3042e7fff5683502a611319d0ec88c",
+      "wasmFragments": [
+        {
+          "segment": 646,
+          "fileOffset": 9718782,
+          "bytes": 108
+        }
+      ]
+    },
+    {
+      "path": "tiles/water_l_0.svg",
+      "registryMemoryOffset": 4411536,
+      "contentMemoryOffset": 4390224,
+      "bytes": 280,
+      "sha256": "ab7113492b5e03f1f87dbbf6f8d7964306d95cf11e0cc1b7a5a279704861c513",
+      "wasmFragments": [
+        {
+          "segment": 646,
+          "fileOffset": 9718894,
+          "bytes": 280
+        }
+      ]
+    },
+    {
+      "path": "tiles/water_tl_0.svg",
+      "registryMemoryOffset": 4411552,
+      "contentMemoryOffset": 4390512,
+      "bytes": 256,
+      "sha256": "52c881f544d59a76b5ef85d31c2b5582da44a58fb5abfbbae8667c31d41365b0",
+      "wasmFragments": [
+        {
+          "segment": 646,
+          "fileOffset": 9719182,
+          "bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "tiles/water_tri_0.svg",
+      "registryMemoryOffset": 4411568,
+      "contentMemoryOffset": 4390784,
+      "bytes": 265,
+      "sha256": "b29f21a372a672a143ebfcba591722be1f699260600f0c9fd1648d9a5f5c8267",
+      "wasmFragments": [
+        {
+          "segment": 647,
+          "fileOffset": 9719447,
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "path": "tiles/wood_c_0.svg",
+      "registryMemoryOffset": 4411584,
+      "contentMemoryOffset": 4391056,
+      "bytes": 3970,
+      "sha256": "8027299f793cc7a356f9105e009ed10137df278c999425ac17c486aaab65c6b6",
+      "wasmFragments": [
+        {
+          "segment": 647,
+          "fileOffset": 9719719,
+          "bytes": 3970
+        }
+      ]
+    },
+    {
+      "path": "tiles/worm_c_0.svg",
+      "registryMemoryOffset": 4411600,
+      "contentMemoryOffset": 4395040,
+      "bytes": 4984,
+      "sha256": "8e384b5f7b6e75775ad819bf8dd8f33316c21cc31e5db69ececbd5b6ca5dae26",
+      "wasmFragments": [
+        {
+          "segment": 648,
+          "fileOffset": 9723698,
+          "bytes": 4984
+        }
+      ]
+    },
+    {
+      "path": "tiles/worm_c_1.svg",
+      "registryMemoryOffset": 4411616,
+      "contentMemoryOffset": 4400032,
+      "bytes": 4971,
+      "sha256": "1b9d3280299fd476fd96aed04bcdd137247a340bc3ada36191a9539a6513001c",
+      "wasmFragments": [
+        {
+          "segment": 648,
+          "fileOffset": 9728690,
+          "bytes": 4971
+        }
+      ]
+    },
+    {
+      "path": "tiles/worm_overlay_0.svg",
+      "registryMemoryOffset": 4411632,
+      "contentMemoryOffset": 4405008,
+      "bytes": 2279,
+      "sha256": "c7e60662ac6e80eef24f86faa1a3a249d020cc51f090f309a8f80c99e4c6a26a",
+      "wasmFragments": [
+        {
+          "segment": 648,
+          "fileOffset": 9733666,
+          "bytes": 2279
+        }
+      ]
+    }
+  ]
+}

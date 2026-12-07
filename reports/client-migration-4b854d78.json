@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "kind": "client-build-migration",
+  "status": "complete",
+  "baselineBuildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "targetBuildHash": "4b854d78ea869acd61008ade02181ecdd4f72866",
+  "originalWasmSha256": "7d6966e957e9aab1ad1a084cac416002f1ec402a361933017fad4f2c6615203d",
+  "originalJsSha256": "065303d3261732b675886e5c435c662cc2ac10171f18a7e6c2edc358628fe6de",
+  "archive": "reference/4b854d78",
+  "previousAudit": "reports/client-update-4b854d78.json",
+  "protocolSpecification": "protocol/builds/4b854d78.json",
+  "evidenceDirectory": "reference/4b854d78/evidence/migration",
+  "baselineValidation": {
+    "build": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+    "tests": 25,
+    "passed": 25,
+    "failed": 0,
+    "command": "npm run test:wire",
+    "log": "baseline-native.log",
+    "scope": "Current shared workspace before new-build selection; baseline only."
+  },
+  "validation": {
+    "reference": {
+      "command": "npm run verify:reference",
+      "passed": true,
+      "files": 289,
+      "log": "reference/4b854d78/evidence/migration/validation/reference-final.log"
+    },
+    "maps": {
+      "command": "npm run test:maps",
+      "passed": true,
+      "tests": 11,
+      "log": "reference/4b854d78/evidence/migration/validation/maps.log"
+    },
+    "unit": {
+      "command": "npm run test:unit",
+      "passed": true,
+      "tests": 38,
+      "passedTests": 38,
+      "failedTests": 0,
+      "log": "reference/4b854d78/evidence/migration/validation/unit-final.log"
+    },
+    "native": {
+      "passed": true,
+      "tests": 25,
+      "passedTests": 25,
+      "failedTests": 0,
+      "commands": [
+        "ctest --test-dir build/world/native --output-on-failure",
+        "ctest --test-dir build/world/native -R ^world_wire$ --output-on-failure"
+      ],
+      "logs": [
+        "reference/4b854d78/evidence/migration/validation/native-nickname.log",
+        "reference/4b854d78/evidence/migration/validation/native-wire-nickname.log"
+      ],
+      "scope": "The full run passed 24 tests. After correcting only the wire golden nickname order to the original consumer evidence, the remaining world_wire test passed; no production code changed between these runs."
+    },
+    "recording": {
+      "command": "npm run test:recording",
+      "passed": true,
+      "tests": 77,
+      "passedTests": 77,
+      "failedTests": 0,
+      "log": "reference/4b854d78/evidence/migration/validation/recording-final.log"
+    },
+    "recorder": {
+      "command": "npm run test:recorder",
+      "passed": true,
+      "tests": 5,
+      "passedTests": 5,
+      "failedTests": 0,
+      "log": "reference/4b854d78/evidence/migration/validation/recorder.log"
+    },
+    "protocol": {
+      "command": "npm run protocol:check",
+      "passed": true,
+      "builds": 4,
+      "log": "reference/4b854d78/evidence/migration/validation/protocol-final.log"
+    },
+    "build": {
+      "command": "npm run build:dev",
+      "passed": true,
+      "log": "reference/4b854d78/evidence/migration/validation/build-dev-nickname.log"
+    },
+    "additionalBrowser": {
+      "talents": {
+        "passed": true,
+        "report": "reference/4b854d78/evidence/migration/validation/talents-report.json",
+        "log": "reference/4b854d78/evidence/migration/validation/talents.log",
+        "localReport": "reports/local/migration-4b854d78/talents/report.json"
+      },
+      "wearables": {
+        "passed": true,
+        "report": "reference/4b854d78/evidence/migration/validation/wearables-report.json",
+        "log": "reference/4b854d78/evidence/migration/validation/wearables.log",
+        "localReport": "reports/local/migration-4b854d78/wearables/report.json"
+      },
+      "name": {
+        "passed": true,
+        "command": "WORLD_NAME_OUTPUT=build/migration-4b854d78/name-hud-after node tools/client/name-test.mjs",
+        "report": "reference/4b854d78/evidence/migration/nickname-hud-browser.json",
+        "evidence": "reference/4b854d78/evidence/migration/nickname-hud.json",
+        "screenshots": {
+          "before": "reference/4b854d78/evidence/migration/nickname-hud-before.png",
+          "after": "reference/4b854d78/evidence/migration/nickname-hud-after.png",
+          "restored": "reference/4b854d78/evidence/migration/nickname-hud-restored.png"
+        },
+        "scope": "Actual current upper-left original HUD after naming and after reopen/Ready; duplicate NOCASE rejection and subsequent prompt."
+      },
+      "passkey": {
+        "passed": true,
+        "report": "reference/4b854d78/evidence/migration/validation/passkey-report.json",
+        "log": "reference/4b854d78/evidence/migration/validation/passkey.log",
+        "localReport": "reports/local/migration-4b854d78/passkey/report.json"
+      },
+      "faces": {
+        "passed": true,
+        "states": 10,
+        "report": "reference/4b854d78/evidence/migration/validation/faces-report.json",
+        "log": "reference/4b854d78/evidence/migration/validation/faces-final.log",
+        "localReport": "reports/local/migration-4b854d78/faces-final/report.json"
+      },
+      "economy": {
+        "passed": true,
+        "report": "reference/4b854d78/evidence/migration/validation/economy-report.json",
+        "log": "reference/4b854d78/evidence/migration/validation/economy-controls.log",
+        "scope": "equipment, recharge, partial/all crafting, Alt shortcuts, profile persistence; original runtime errors=[]",
+        "localReport": "reports/local/migration-4b854d78/economy/report.json"
+      }
+    },
+    "catalog": {
+      "command": "npm run catalog:check",
+      "passed": true,
+      "log": "reference/4b854d78/evidence/migration/validation/catalog-final.log"
+    },
+    "behaviors": {
+      "command": "npm run behaviors:check",
+      "passed": true,
+      "log": "reference/4b854d78/evidence/migration/validation/behaviors-final.log"
+    },
+    "browser": {
+      "command": "node tools/client/browser-test.mjs --case '*' --output reports/local/migration-4b854d78/browser-nickname-final",
+      "passed": true,
+      "tests": 43,
+      "passedTests": 43,
+      "failedTests": 0,
+      "report": "reference/4b854d78/evidence/migration/validation/browser-report.json",
+      "log": "reference/4b854d78/evidence/migration/validation/browser.log",
+      "rawReportSha256": "b2bf9c8e78fe171f2158455bd1f8b1e9330a09453b1c754be3f568f5381419f5",
+      "scope": "A single complete run after the snapshot trailer and primary nickname fixes. Raw release metadata was snapshotted before acceptance; final acceptance is recorded here and in docs/protocol/messages.json."
+    },
+    "protocolSemanticEvidence": {
+      "command": "node --test tests/protocol-spec.test.mjs",
+      "passed": true,
+      "tests": 17,
+      "passedTests": 17,
+      "failedTests": 0,
+      "log": "reference/4b854d78/evidence/migration/validation/protocol-semantic-final.log",
+      "scope": "Relevant unit subset rerun after final audit evidence wording was narrowed; all current evidence assertions pass."
+    },
+    "archive": {
+      "command": "python3 reference/4b854d78/evidence/client-update/archive.py",
+      "passed": true,
+      "standaloneManifestFiles": 296,
+      "inventoryFiles": 530,
+      "embeddedAssetsVerifiedAgainstOriginalWasm": 266,
+      "originalExportsIdenticalToPrevious": 4,
+      "inventory": "reference/4b854d78/evidence/archive-inventory.json",
+      "selectedApplicationManifestUnchanged": true
+    }
+  },
+  "boundary": "This migration targets the archived 4b854d78 originals. Historical protocol definitions and recordings retain their original build identities; gameplay simulation changes outside this migration are preserved.",
+  "selection": {
+    "manifest": "reference/client-manifest.json",
+    "manifestSha256": "04b5ba46d51b654cd8fff41bd2dcc42e8b0c53484ce65ae2203c958a2066002d",
+    "manifestFiles": 289,
+    "webBuildMatches": true
+  },
+  "protocolChanges": {
+    "clientCommands": 28,
+    "implementedServerCommands": 15,
+    "entityFields": 47,
+    "namedEntityComponents": 21,
+    "fullGeometryComponents": [
+      1,
+      4
+    ],
+    "fullGeometryMembers": [
+      "radius_flags",
+      "radius",
+      "parent",
+      "x",
+      "y",
+      "angle"
+    ],
+    "profileVersion": 12,
+    "projectileType": "varuint (previously u8)",
+    "specification": "protocol/builds/4b854d78.json",
+    "newlyDocumentedInventory": "protocol/inventory/4b854d78.json",
+    "serverConsumerBranches": {
+      "total": 38,
+      "implemented": 15,
+      "knownBoundary": 15,
+      "opaque": 8
+    },
+    "entityComponentInventory": "docs/protocol/entity-components.json",
+    "newlyDocumentedPayloads": [
+      "initialize: blob",
+      "craft_result: byte + descriptor + varuint + varuint"
+    ],
+    "entityComponentsWithoutSemanticName": 9,
+    "structuralOnlyNames": [
+      "marker"
+    ],
+    "specificationSha256": "fe4b147d3a53958601c59e3ecd19082b219cf63719d33395269b2510f314e7d8",
+    "fullGeometryAcceptedMasks": [
+      32,
+      9,
+      134217821,
+      134225997,
+      134220877,
+      134483021,
+      134221133
+    ],
+    "correctedFieldSemantics": {
+      "mob_state": {
+        "field": 36,
+        "component": 9
+      },
+      "web_flags": {
+        "field": 55,
+        "component": 14
+      }
+    },
+    "snapshotTrailerBytes": {
+      "previous": 1,
+      "current": 2,
+      "excludedFromProjectionBytes": true,
+      "evidence": "reference/4b854d78/evidence/migration/snapshot-command-trap.json"
+    },
+    "nicknameDisplay": {
+      "nameField": 54,
+      "metadataField": 53,
+      "previousHudComponentOffset": 12,
+      "currentHudComponentOffset": 24,
+      "evidence": "reference/4b854d78/evidence/migration/nickname-hud.json"
+    }
+  },
+  "pendingValidation": [],
+  "runtimeCorrections": [
+    {
+      "area": "mob_state/web semantics",
+      "discoveredBy": "Original renderer hang and incorrect web rendering for normal mobs",
+      "cause": "Two u8 fields and their components were reversed in the initial migration mapping; corrected mob_state=36/component9 and web_flags=55/component14.",
+      "protocolBoundary": "The required mob-state lookup already exists in 8446a535; this is a corrected migration mapping rather than a newly added official dependency.",
+      "evidence": "reference/4b854d78/evidence/migration/runtime-render-hang.json"
+    },
+    {
+      "area": "flower face observation",
+      "change": "Derived face render caches move by -8; original flower rendering remains unchanged.",
+      "validation": "10 original face states passed."
+    },
+    {
+      "area": "snapshot command boundary",
+      "change": "New f1437 advances two bytes after the entity terminator; old f1554 advances one. The framing constant is versioned, the writer and recording decoder use it, and historical specifications are unchanged.",
+      "evidence": "reference/4b854d78/evidence/migration/snapshot-command-trap.json",
+      "validation": "Garden complete flow, original Lightning effect vector, and portal transition browser cases all passed after correction."
+    },
+    {
+      "area": "HUD nickname",
+      "change": "The new original HUD reads the name component at offset24, whereas the previous original HUD reads offset12. Current semantic fields are name54 and name_metadata53; writer uses those aliases and does not duplicate the name.",
+      "evidence": "reference/4b854d78/evidence/migration/nickname-hud.json",
+      "validation": "Passed: actual original-canvas upper-left name after naming and after reopen/Ready; screenshots visually inspected, duplicate rejection verified."
+    }
+  ],
+  "protocolRuntimeValidation": {
+    "source": "reference/4b854d78/evidence/migration/protocol-runtime-samples.json",
+    "implementedServerPayloads": 15,
+    "knownBoundarySamples": 60,
+    "continuousCommands": 303,
+    "profileVersion": 12,
+    "profilePayloadBytes": 1476,
+    "codecObservedSamples": 500,
+    "codecValidSamples": 476,
+    "limits": "Dispatch probes validate consumption with skip-effects; browser tests validate actual UI application."
+  },
+  "preservationValidation": {
+    "historicalSpecs": 3,
+    "originalJsAndWasmPairs": 4,
+    "passed": true,
+    "source": "reference/4b854d78/evidence/migration/validation/immutable-identities.json"
+  },
+  "updatedAtUtc": "2026-12-06T15:00:35.298189+00:00",
+  "historicalDirectoryRenames": [
+    {
+      "previous": "reference/2026-11-30",
+      "current": "reference/b7216fcf"
+    },
+    {
+      "previous": "reference/2026-12-04",
+      "current": "reference/367f7f58"
+    },
+    {
+      "previous": "reference/2026-12-06",
+      "current": "reference/8446a535"
+    }
+  ],
+  "historicalDirectoryMap": "reference/build-directory-map.json",
+  "contentComparison": {
+    "embeddedAssets": 266,
+    "changedEmbeddedAssets": 0,
+    "changedExports": [],
+    "scope": "Embedded resource bytes and the original exported petal, mob, and talent data are unchanged relative to 8446a535."
+  },
+  "entitySemanticAudit": {
+    "command": "python3 reference/4b854d78/evidence/migration/entity-semantic-audit.py",
+    "passed": true,
+    "fields": 47,
+    "decoderMappingsReviewed": 47,
+    "getterBoundFields": 43,
+    "inlineComponentFields": 4,
+    "verifiedComponents": 20,
+    "exactSharedHelperPairs": 8,
+    "boundedConsumerWitnesses": 30,
+    "fieldsWithIndependentConsumers": 32,
+    "fieldsWithComponentDestinationOrHelperEvidence": 15,
+    "productionMappingIssuesRemaining": 0,
+    "report": "reference/4b854d78/evidence/migration/entity-semantic-audit.json",
+    "slices": "reference/4b854d78/evidence/migration/entity-semantic-slices.json.gz",
+    "slicesSha256": "c219f09aaa8386f40a4016269f8eca4f6df3bd0db0002351d622520a1ba176f7",
+    "limitations": [
+      "This proves bounded protocol correspondences, not whole-program equivalence or every call graph.",
+      "The business meaning of the secondary name string and every bit of the various flags is not fully established.",
+      "Nine unnamed component boundaries and structural marker19 remain unnamed; no speculative animation alias is assigned to component21.",
+      "Getter binding, full destination slices and exact shared helpers cover named members without independent consumer witnesses; those rows are explicitly labelled with their narrower basis.",
+      "The slot list globals5203724/5203732 equal world-wrapper+292/+300 and component-root+284/+292; the two offset coordinate systems refer to the same addresses."
+    ]
+  },
+  "completedAtUtc": "2026-12-06T15:00:35.298189+00:00"
+}

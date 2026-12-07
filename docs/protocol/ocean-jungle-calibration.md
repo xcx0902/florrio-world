@@ -14,7 +14,7 @@
 
 Ocean 使用历史 client build `b7216fcfdce20df7d438dec9bec4a7284e66f6f3`；Ocean-2/Jungle 使用 `367f7f58cf1d58cdab9c5375804f83d84adb471f`。恢复连接没有新 hello 时仍须显式选对 build。没有把不同版本、预览世界、连接 epoch 或 handle generation 拼成同一条轨迹。
 
-来源优先级为原 `client.wasm` 提取物、有效英文 wiki、有效中文 wiki，并用录像及实体流校验服务端实际发送的行为。当前属性读取 [mobs.jsonl](../../reference/2026-12-04/exports/mobs.jsonl)、[petals.jsonl](../../reference/2026-12-04/exports/petals.jsonl)；wiki 使用 `reference/wiki/en` 的当前 Behavior / Function / 数值表，没有采用 history 或非本体条目。未以同级重建项目的常数证明原版行为。
+来源优先级为原 `client.wasm` 提取物、有效英文 wiki、有效中文 wiki，并用录像及实体流校验服务端实际发送的行为。当前属性读取 [mobs.jsonl](../../reference/367f7f58/exports/mobs.jsonl)、[petals.jsonl](../../reference/367f7f58/exports/petals.jsonl)；wiki 使用 `reference/wiki/en` 的当前 Behavior / Function / 数值表，没有采用 history 或非本体条目。未以同级重建项目的常数证明原版行为。
 
 **计时方法：** 新版优先使用快照 field85 的服务器单调毫秒；历史 Ocean 在局部窗口对 tick 与 packet wallTime 拟合，并保留误差。Jungle 有严重接收批处理，录像中约 21 秒的接收间隔可能只对应约 0.423 秒服务器时间。不能把视频时间、CDP 收包时间直接当模拟时间，也没有假定全部录像恒为 25/30 Hz。
 

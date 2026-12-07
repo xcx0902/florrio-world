@@ -1,6 +1,6 @@
 # 受击闪色与伤害数字
 
-依据：当前客户端 build `367f7f58cf1d58cdab9c5375804f83d84adb471f` 的 Jungle、Ocean-2 原录像 WebSocket 指令，以及同 build 的 `reference/2026-12-04/exports/mobs.jsonl`。
+依据：当前客户端 build `367f7f58cf1d58cdab9c5375804f83d84adb471f` 的 Jungle、Ocean-2 原录像 WebSocket 指令，以及同 build 的 `reference/367f7f58/exports/mobs.jsonl`。
 
 ## 闪色 amount
 

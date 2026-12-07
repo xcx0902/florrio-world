@@ -214,10 +214,10 @@ void scorpion_projectile_projection(florr::store::Guests& guests,
   constexpr auto first_link = std::min(entity_field::petal_owner, entity_field::attached_source);
   constexpr auto second_link = std::max(entity_field::petal_owner, entity_field::attached_source);
   const auto prefix = wire::Writer{}.u8(entity_header::xor_mask).varuint(tags::end)
-      .varuint(entity_field::projectile_flags ^ tags::xor_mask).u8(0)
-      .varuint((entity_field::projectile_type - entity_field::projectile_flags) ^ tags::xor_mask)
-      .u8(3)
-      .varuint((first_link - entity_field::projectile_type) ^ tags::xor_mask).bytes;
+      .varuint(entity_field::projectile_type ^ tags::xor_mask).varuint(3)
+      .varuint((entity_field::projectile_flags - entity_field::projectile_type) ^ tags::xor_mask)
+      .u8(0)
+      .varuint((first_link - entity_field::projectile_flags) ^ tags::xor_mask).bytes;
   std::uint32_t tail_handle{}, source_handle{};
   for (const auto& frame : client.decoded) {
     if (frame.empty() || frame.front() != transport::world_snapshot) continue;

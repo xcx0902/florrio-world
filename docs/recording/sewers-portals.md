@@ -1,6 +1,6 @@
 # Sewers 传送入口、取消与原生离场状态
 
-2026-12-05 校准，2026-12-06 补充身体绕门牵引，适用于当前 `367f7f58cf1d58cdab9c5375804f83d84adb471f` 客户端。依据为 `Sewers`、`Sewers-Battery` 的原始 websocket 帧、对应 canvas 录像，以及 `reference/2026-12-04/client.wasm` 的当前 WAT 提取物。这里记录传送状态；战斗、死亡与装饰显示另见 [原生显示分析](../protocol/sewers-native-display.md)。
+2026-12-05 校准，2026-12-06 补充身体绕门牵引，适用于当前 `367f7f58cf1d58cdab9c5375804f83d84adb471f` 客户端。依据为 `Sewers`、`Sewers-Battery` 的原始 websocket 帧、对应 canvas 录像，以及 `reference/367f7f58/client.wasm` 的当前 WAT 提取物。这里记录传送状态；战斗、死亡与装饰显示另见 [原生显示分析](../protocol/sewers-native-display.md)。
 
 可复跑审计为 [sewers_portal.py](../../tools/recording/audit/sewers_portal.py)，完整帧位置、socket、tick、序号、原始十六进制、文件哈希、原件消费函数和参数在 [sewers-portals.json](evidence/sewers-portals.json)。脚本从原始 `events.ndjson` 开始解码，保留每个物理 socket 的独立解密状态；可选缓存仅用于加速。原始解码和可信完整帧缓存的输出已逐字节比较一致。
 

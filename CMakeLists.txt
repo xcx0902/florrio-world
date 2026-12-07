@@ -186,6 +186,13 @@ if(BUILD_TESTING)
   )
   add_test(NAME world_desert_physics COMMAND world_desert_physics_test)
 
+  add_executable(world_attraction2_test tests/native/attraction2_test.cpp)
+  target_link_libraries(world_attraction2_test PRIVATE world_core)
+  target_compile_definitions(
+    world_attraction2_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  add_test(NAME world_attraction2 COMMAND world_attraction2_test)
+
   add_executable(world_recording_combat_test tests/native/recording_combat_test.cpp)
   target_link_libraries(world_recording_combat_test PRIVATE world_core)
   target_compile_definitions(

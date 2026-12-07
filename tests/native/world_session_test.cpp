@@ -245,7 +245,7 @@ struct Client {
           require(reader.u8() == 0, "Unexpected native projectile flags");
           break;
         case entity_field::projectile_type:
-          entity.projectile_type = reader.u8();
+          entity.projectile_type = static_cast<std::uint8_t>(reader.varuint());
           break;
         case entity_field::mob_flags:
           entity.mob_flags = reader.u8();
@@ -391,9 +391,9 @@ struct Client {
           entity.radius = reader.f32();
         } else if (component_id == entity_component::transform) {
           (void)reader.u32();
+          entity.x = reader.f32();
           entity.y = reader.f32();
           entity.angle = reader.u16();
-          entity.x = reader.f32();
         } else {
           throw std::runtime_error("Unexpected full component " +
                                    std::to_string(component_id) + " for handle " +
@@ -403,7 +403,9 @@ struct Client {
       }
     }
     require(reader.position() == projection_end, "World projection block length mismatch");
-    require(reader.u8() == 0, "World command prefix changed");
+    for (std::uint32_t byte = 0; byte < transport::snapshot_trailer_bytes; ++byte) {
+      require(reader.u8() == 0, "World command prefix changed");
+    }
     while (const auto tag = reader.varuint()) {
       require(tag == tick + 1, "Embedded command must belong to this projection");
       const auto command = reader.varuint();
@@ -829,7 +831,7 @@ void petal_damage_feedback(const std::filesystem::path& path) {
   }
   require(petal_handle && mob_handle, "Combat targets were not projected before their collision");
 
-  for (const double expected : {7.0, 2.0}) {
+  for (const double expected : {9.0}) {
     client.hit_flashes.clear();
     client.damage_numbers.clear();
     // The slotless contact fixture is pushed out on each hit. Force a new
@@ -838,7 +840,7 @@ void petal_damage_feedback(const std::filesystem::path& path) {
     advance(world, client);
     require(client.damage_numbers.size() == 1 && client.damage_numbers.contains(mob_handle) &&
                 std::abs(client.damage_numbers.at(mob_handle) - expected) < 1e-6,
-            "Only the mob must receive a damage number, using scaled damage after armor");
+            "The mob damage number sums both health-scaled hits before the petal breaks");
     require(std::ranges::find(client.hit_flashes, petal_handle) != client.hit_flashes.end() &&
                 std::ranges::find(client.hit_flashes, mob_handle) != client.hit_flashes.end(),
             "Petal and mob damage must retain their native hit flash");
@@ -883,11 +885,14 @@ void recorded_damage_feedback(const std::filesystem::path& directory) {
     std::vector<core::EntityId> sources;
     for (const double damage : {sample.damage, sample.second_damage}) {
       if (damage <= 0) continue;
-      const auto petal = world.spawn_entity(w::EntityKind::petal, "Basic", point, 3, 100,
+      // Reproduce the recorded individual hits for the projection/rounding
+      // assertions. A one-shot source avoids generating a fresh ten-hit petal
+      // volley when the historical target has zero retaliation damage.
+      const auto petal = world.spawn_entity(w::EntityKind::projectile, "recorded hit", point, 3, 100,
                                            player.account, player.life);
       auto* source = world.profile(petal);
       source->petal = w::Petal::basic;
-      source->orbit = true;
+      source->lifetime = 1;
       sources.push_back(petal);
     }
     // Freed equipment slots may be reused in reverse order. Assign the

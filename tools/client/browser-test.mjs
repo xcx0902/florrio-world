@@ -28,6 +28,8 @@ const temporary = await mkdtemp(path.join(tmpdir(), 'world-browser-'));
 const protocolRegistry = JSON.parse(
   await readFile(path.join(root, 'docs/protocol/messages.json'), 'utf8'),
 );
+assert.equal(protocolRegistry.buildHash, manifest.buildHash,
+  'Browser acceptance registry must match the selected frozen client');
 const report = {
   schemaVersion: 1,
   status: 'failed',

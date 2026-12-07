@@ -100,8 +100,11 @@ void petal_reload_contract(const w::WorldCatalog& catalog) {
         "missing tooltips inherit while present tooltips replace the entire attribute set");
   check(catalog.petal(w::Petal::rose).rarities[w::Rarity::ultra]->activation_seconds == 1.5,
         "unchanged activationTime survives the client export delta compression");
+  const auto selected = core::parse_json(core::read_text_file(
+      std::string(WORLD_SOURCE_ROOT) + "/data/client.json", 64 * 1024));
   const auto source = core::read_text_file(
-      std::string(WORLD_SOURCE_ROOT) + "/reference/2026-12-06/exports/petals.jsonl",
+      std::string(WORLD_SOURCE_ROOT) + "/reference/" +
+          selected.at("build").as_string().substr(0, 8) + "/exports/petals.jsonl",
       8 * 1024 * 1024);
   std::size_t offset{};
   std::size_t checked{};

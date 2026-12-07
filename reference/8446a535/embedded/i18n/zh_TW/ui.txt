@@ -1,0 +1,351 @@
+UI/Language/Name=中文 (繁體)
+# These are the translators that worked on this translation. Separate with <n/>
+UI/Language/Credits=SEALxSUMMONR<n/>Elvees
+
+UI/Title/Loading=讀取中...
+UI/Title/Connecting=連線中...
+UI/Title/LoggingIn=登入中...
+UI/Title/Ready=開始
+UI/Title/GuestName=訪客
+UI/Title/GuestLimitation=你需要達到{0}級或連接帳戶才能修改用戶名稱。
+UI/Title/LockedInHel=你目前被困在地獄，剩餘時間為{0:time}。
+UI/Title/Name/Title=這朵美麗的小花的名字是⋯⋯
+UI/Title/Name/Rules1=帳戶名稱只能由字母、數字或{2}組合而成，並且長度應在{0}至{1}之間。
+UI/Title/Name/Rules2=必須包含至少 {0} 個字母或數字。
+UI/Title/Name/Rules3=不可包含連續的 {0} 個字符。
+UI/Title/Name/Rules4=該帳戶的名稱將永久使用並不可更改。
+UI/Title/Name/Button=好
+UI/Title/Name/Bad=你的帳戶名稱已被重置，請再取一個新的名稱。
+UI/Title/Name/AlreadyTaken=該暱稱已被別人使用
+UI/Title/Name/InternalError=發生內部錯誤，請稍後再試。
+
+UI/Title/Biome={#UI/Title/Biome/{0}}
+UI/Title/Biome/0=花園
+UI/Title/Biome/1=沙漠
+UI/Title/Biome/2=海洋
+UI/Title/Biome/3=叢林
+UI/Title/Biome/4=冥界
+
+UI/Login/Title=帳戶
+UI/Login/PlayAsGuest=以訪客身分遊玩
+UI/Login/SignInApple=使用Apple帳戶登入
+UI/Login/SignInDiscord=以Discord帳戶登入
+UI/Login/SignInPasskey=以Passkey登入
+UI/Login/LinkPasskey=新增Passkey
+UI/Login/PasskeyRequired/Title=新增Passkey以繼續遊玩
+UI/Login/PasskeyRequired/Info=Passkey可以防止你遺失帳戶：<n/>你可以在自己的任何裝置上重新登入。
+UI/Login/PasskeyRequired/Warning=<c val="{#Colors/danger}">切勿從瀏覽器中刪除你的Passkey。<n/>否則你將無法再登入帳戶。</c>
+UI/Login/PasskeyRequired/Skip=跳過
+UI/Login/PasskeyRequired/SkipN=跳過（{0}）
+UI/Login/Logout=登出
+UI/Login/AccountID=帳號代碼:
+UI/Login/Connecting=(連接中)
+UI/Login/GuestName=訪客
+UI/Login/GuestInfo=假如你正在使用訪客帳戶遊玩，<n/>你將在登入之後連接並保留現有進度。
+UI/Login/LinkInfo=登入以在不同裝置使用同一帳戶。
+UI/Login/Linked=連接成功!
+UI/Login/SupportPIN=支援代碼: {0}
+UI/Login/SupportPINHidden=支援代碼: (點擊我來查看)
+UI/Login/SupportPINInstructions1=請記下支援代碼以防丟失帳戶
+UI/Login/SupportPINInstructions2=請勿將支援代碼分享給其他人
+UI/Login/Reminder=連結你的帳戶以保存遊玩進度!
+UI/Login/SupportWebsite=如果你丟失帳戶，請到:
+
+UI/Social/Discord=加入我們的Discord社群!
+UI/Social/QQ=加入我們的QQ群!
+
+UI/AbandonGame=退出遊戲
+UI/Reconnecting=失去連線，正在重新連線...
+
+UI/LevelBar/Level=等級 {0}
+UI/LevelBar/LevelLong=花朵等級 {0} 
+UI/LevelBar/XP={0}/{1} 點經驗值
+UI/LevelBar/LevelAndXP=等級 {0} - {1}/{2} 點經驗值
+UI/LevelBar/NextLevelTP=下一等: +{0} 天賦點
+
+UI/Scoreboard/Title={#UI/Scoreboard/Title/{0:1orN}}
+UI/Scoreboard/Title/1=存活花朵 (1)
+UI/Scoreboard/Title/N=存活花朵 ({0})
+UI/Scoreboard/HiddenName=玩家 #{0}
+
+UI/Chat/PromptTap=點擊此處開始聊天
+UI/Chat/PromptClick=點擊此處開始聊天
+UI/Chat/PromptKeyboardOrClick=按下 [ENTER] 或點擊這裡開始聊天
+UI/Chat/Player/Block=封鎖
+UI/Chat/Player/ReportMessage=檢舉訊息內容
+UI/Chat/Player/Whisper=密語
+UI/Chat/Player/InviteToSquad=邀請到小隊
+UI/Chat/Player/InviteToGuild=邀請至公會
+
+UI/Flower/Level=等級 {0}
+
+# When you evade damage
+UI/Damage/Evade=迴避
+
+# When the target evades damage
+UI/Damage/Miss=未命中
+
+UI/Dummy/Last=上一次攻擊傷害: {0:tooltip}
+UI/Dummy/Total=總傷害: {0:tooltip}
+UI/Dummy/DPS=每秒傷害: {0:tooltip}
+
+UI/Death/Title=消滅你的是:
+UI/Death/NoSource=一個神秘的實體
+UI/Death/Continue=繼續
+UI/Death/Revive=復活
+UI/Death/Close=關閉
+UI/Death/CollectedThisRun=這一輪的收穫
+UI/Death/RevivingSoon=你很快就會復活。
+
+UI/AFKCheck/Title=掛機檢測
+UI/AFKCheck/Instructions=把這圓圈移到終點
+UI/AFKCheck/Flap/Instructions=拍打翅膀直到結束
+
+UI/Achievements/Title=成就
+UI/Achievements/Reward=獎勵
+UI/Achievements/RewardTP={0} 天賦點
+UI/Achievements/Done=已達成!
+UI/Achievements/Track=追蹤
+UI/Achievements/TrackAutomatically=自動追蹤
+UI/Achievements/Hidden=？？？
+UI/Achievements/TotalProgress={0}/{1} 已達成
+UI/Achievements/UnlockedNotification={#UI/Achievements/UnlockedNotification/{0:1orN}}
+UI/Achievements/UnlockedNotification/1=已解鎖成就
+UI/Achievements/UnlockedNotification/N=已解鎖成就
+
+UI/MobGallery/Title=生物圖鑑
+
+UI/Changelog/Title=更新日誌
+UI/Changelog/Bottom=更久遠的更改已無法顯示
+
+UI/Inventory/Title=庫存
+UI/Inventory/Stack=堆疊
+UI/Inventory/Instructions=將欲裝備的花瓣移出背包
+UI/Inventory/Speed=轉速
+UI/Inventory/Rarity={#UI/Petal/Rarity}
+
+UI/Guild/Title=公會
+UI/Guild/NoGuild=你目前尚未加入任何公會
+UI/Guild/Invite=你已被邀請至:
+UI/Guild/Invite/Button=接受
+UI/Guild/Invite/Expiration=此邀請不久將會失效
+UI/Guild/ChatSetting=公會
+UI/Guild/SquadButton=小隊
+UI/Guild/KickButton=踢出
+UI/Guild/Leader=(公會會長)
+UI/Guild/Members={#UI/Guild/Members/{0:1orN}}
+UI/Guild/Members/1=成員數量 (1)
+UI/Guild/Members/N=成員數量 ({0})
+UI/Guild/LeaveButton=退出
+UI/Guild/Leave/Title=退出公會
+UI/Guild/Leave/Instructions=你確定嗎?
+UI/Guild/Leave/Confirm=退出
+UI/Guild/Leave/Cancel=取消
+
+UI/Squad/Title=小隊
+UI/Squad/Invited1=小隊邀請
+UI/Squad/Invited2=來自: {0} 的小隊邀請
+UI/Squad/Invited/Join=加入
+UI/Squad/Invited/Ignore=忽略
+
+UI/Shop/Title=商店
+UI/Shop/Button=商店
+UI/Shop/Instructions=今日的商品:
+UI/Shop/TimeLeft=新品將於 {0:time} 內上架
+UI/Shop/Lock=鎖定
+UI/Shop/LockedChanged=商品將於解鎖後立即更換。
+UI/Shop/LockedNoChange=商品鎖定後將停止更換。
+UI/Shop/StarsHelp1=你可以通過完成挑戰獲取星星，
+UI/Shop/StarsHelp2=或者按下右方星星圖示直接購買。
+UI/Shop/MustLink1=欲進行遊戲內購買, 你必須先
+UI/Shop/MustLink2=以Apple或Discord登錄至帳戶。
+UI/Shop/MustLinkCancel=取消
+UI/Shop/BuyStars/Instructions=如果你對遊戲內購買有任何問題，<n/>請電郵聯絡支付處理商 support@xsolla.com<n/>或在 xsolla.com 進行線上對話。
+UI/Shop/BuyStars/Extra=我嫌錢太多了
+UI/Shop/BuyStars/Cancel=取消
+UI/Shop/BuyPetal/Title=確認
+UI/Shop/BuyPetal/Instructions=你確定要進行購買？<n/><c val="{#Colors/danger}">已購買的花瓣恕不能退款</c>
+UI/Shop/BuyPetal/Cancel=取消
+UI/Shop/MagicPetalError/Title=錯誤
+UI/Shop/MagicPetalError/Instructions=你得先擁有{#Petals/{0}/FullName}<n/>才能購買附靈的花瓣。
+UI/Shop/MagicPetalError/Cancel=取消
+UI/Shop/Loyalty/Title=謝謝你!
+UI/Shop/Loyalty/Instructions=為感謝你的支持，<n/>我們依你過往投入本遊戲的金額，免費回饋加倍數量的星星包裹。
+UI/Shop/Price/USD=${0}
+
+UI/Banned/Title=封禁
+UI/Banned/Instructions=你的帳戶已被封禁
+UI/Banned/TimeLeft=此禁令將會在 {0:time} 內撤銷.
+UI/Banned/Permanent=此禁令是永久的
+UI/Banned/Account=帳戶: {0}
+
+UI/DailyChallenge/Title=挑戰
+UI/DailyChallenge/Button=挑戰
+UI/DailyChallenge/Instructions=擊敗以下目標:
+UI/DailyChallenge/TimeLeft=新的目標將於 {0:time} 內推出
+UI/DailyChallenge/Claimed=已領取
+UI/DailyChallenge/SupportersOnly=遊戲支持者限定
+
+UI/Bonus/Title=加成
+UI/Bonus/Button=加成
+UI/Bonus/Instructions=獲得加倍掉落物
+UI/Bonus/Instructions2=你將於每天首小時的遊玩中獲得加倍掉落物。
+UI/Bonus/Pill/Label={0}倍
+UI/Bonus/Delay=你可於 {0:time} 後再次啟用加成。
+UI/Bonus/CurrentlyActive=此次加成的剩餘時間為 {0:time}。
+UI/Bonus/Available=加成已準備就緒。它會維持 {0:time}.
+UI/Bonus/AvailableExpiration=請在 {0:time} 內使用你今天的加成機會，否則目前的加成進度條將會重置。
+UI/Bonus/AutoDelay=下一次加成將於 {0:time} 後自動啟用。
+UI/Bonus/Activate=啟用
+UI/Bonus/Activate/Setting=自動啟用加成
+
+UI/Petal/Name={#Petals/{0:base}/Name}
+UI/Petal/SortName={#Petals/{0:base}/Name}
+UI/Petal/FullName={#Petals/{0:base}/FullName}
+UI/Petal/Description={#Petals/{0:base}/Description}
+UI/Petal/Rarity={#Rarities/{0:rarity}/Name}
+UI/Petal/Reload1={0}秒
+UI/Petal/Reload2={0}秒 + {1}秒
+
+UI/Mob/Name={#Mobs/{0:base}/Name}
+UI/Mob/SortName={#Mobs/{0:base}/Name}
+UI/Mob/Description={#Mobs/{0:base}/Description}
+UI/Mob/Rarity={#Rarities/{0:rarity}/Name}
+UI/Mob/Summon=Summon
+
+UI/Map/Name={#Maps/{0}/Name}
+UI/Map/Changing={#Maps/{0}/Changing#UI/Map/Changing/generic}
+UI/Map/Changing/generic=Something is happening...
+UI/Map/Instance=(instance)
+
+UI/Achievements/Name={#Achievements/{0}/Name:1-}
+UI/Achievements/SortName={#Achievements/{0}/Name:1-}
+UI/Achievements/Description={#Achievements/{0}/Description:1-}
+UI/Achievements/ExtraDescription={#Achievements/{0}/ExtraDescription:1-}
+UI/Achievements/Rarity={#UI/Petal/Rarity}
+
+UI/Talent/Title=天賦
+UI/Talent/Name={#Talents/{0}/Name:1-}
+UI/Talent/Description={#Talents/{0}/Description:1-}
+UI/Talent/Rarity={#Rarities/{1}/Name}
+UI/Talent/TP=天賦點
+UI/Talent/Tooltip=通過提升等級獲得更多天賦點
+UI/Talent/Reset=重置
+UI/Talent/HoldToUpgrade=長按以升級
+UI/Talent/HoldToRemove=長按以降級
+
+UI/Craft/Title=合成
+UI/Craft/Button=合成
+UI/Craft/Chance={0:perc}% 成功機率
+UI/Craft/UnknownChance=?% 成功機率
+UI/Craft/CombineInstructions=組合{0}個相同的花瓣來嘗試升級
+UI/Craft/FailureInstructions=失敗將會消耗 {0}-{1} 個花瓣
+
+
+UI/Absorb/Title=吸收
+UI/Absorb/Button=吸收
+UI/Absorb/Instructions=回收花瓣以換取經驗值<n/><c val="{#Colors/danger}">警告：所選的花瓣會被消耗</c>
+UI/Absorb/Crystal/Title=水晶剩餘能量
+UI/Absorb/Crystal/1={0:perc}%
+UI/Absorb/Crystal/2=+{0:perc}%/hr
+
+UI/CoinCraft/Title=交易
+UI/CoinCraft/Button=交易
+UI/CoinCraft/Instructions=你可以用任何花瓣換入一枚相同等級的金幣花瓣
+UI/CoinCraft/Delay=你需等待 {0:time} 才能進行下一次交易
+
+UI/OracleCraft/Title=神諭
+UI/OracleCraft/Button=合成
+UI/OracleCraft/Instructions=獻出適當的代價，換取一次命定的合成。
+UI/OracleCraft/Delay=你需等待 {0:time} 才能進行下一次合成
+
+UI/Plinko/Title=彈珠機
+UI/Plinko/Auto=自動
+
+UI/UniqueCraft/Title=鍛造
+UI/UniqueCraft/Button=鍛造
+UI/UniqueCraft/Instructions=你鍛造出的獨特稀有度的花瓣會一直存在，直到其他玩家鍛造出相同的花瓣。<n/>如果真的有人鍛造出相同的花瓣，原本用於鍛造的超級稀有度花瓣會送還給你<n/>但他們的其中一個會被永久銷毀。
+UI/UniqueCraft/NoSupers=你沒有任何超級稀有度的花瓣可供進行鍛造。
+UI/UniqueCraft/Cooldown=在 {0:time} 內無法再次鍛造。
+UI/UniqueCraft/OwnerNamed="啊，我記得我為一朵花鍛造了那片花瓣，那朵花的名字叫做 {0}..."
+UI/UniqueCraft/OwnerUnnamed="啊，我記得我鍛造過那片花瓣……但我記不起它們的名字了……"
+
+UI/AssemblerCraft/Title=組裝
+UI/AssemblerCraft/Button=組裝
+UI/AssemblerCraft/Instructions=將特定的花瓣組合起來形成新的花瓣。
+
+UI/Death/Poison=劇毒
+
+UI/Luck/Help=某些花瓣會利用幸運值來改變自身的屬性。<n/>運氣值越高，你周遭生成的怪物的稀有度也會越高。
+
+UI/Settings/Title=設定
+UI/Settings/Game=遊戲
+UI/Settings/Graphics=圖像
+UI/Settings/Controls=控制
+UI/Settings/Credits=銘謝
+
+UI/Settings/Language=語言
+UI/Settings/Language/Warning=注意：語言設定只在重啟遊戲後才生效
+UI/Settings/Language/Automatic=自動
+
+UI/Settings/Realm=伺服器
+UI/Settings/Realms={#UI/Settings/Realms/{0}}
+UI/Settings/Realms/0=自動
+UI/Settings/Realms/1=茱麗葉 (美洲)
+UI/Settings/Realms/2=羅密歐 (歐洲)
+UI/Settings/Realms/3=西耶拉 (亞洲)
+
+UI/Settings/Chat=聊天
+UI/Settings/ChatWhispers=密語
+
+UI/Settings/AutoJoinSquads=自動加入小隊
+UI/Settings/ReceiveSquadInvites=收到小隊邀請
+
+UI/Settings/HideOtherPetals=隱藏其他玩家的花瓣
+
+UI/Settings/EquipDrops=裝備掉落物
+
+UI/Settings/Quality=畫質
+UI/Settings/Quality/Low=低
+UI/Settings/Quality/Medium=中等
+UI/Settings/Quality/High=高
+
+UI/Settings/ShowDamageNumbers=顯示傷害數值
+
+UI/Settings/ScreenShake=畫面震動效果
+
+UI/Settings/LiveIcons=有生命的花瓣圖標
+
+UI/Settings/TouchControls=觸屏控制
+
+UI/Settings/KeyboardMovement=鍵盤移動
+
+UI/Settings/MovementHelper=鼠標移動輔助
+
+UI/Settings/AutoSearchPetals=背包開啟時預設搜索花瓣
+
+UI/Settings/FixedJoystick=固定搖桿
+
+UI/Settings/InvertAttack=自動攻擊
+UI/Settings/InvertDefend=自動防禦
+
+UI/Settings/AutoSaveLoadout=自動儲存花瓣配置
+UI/Settings/AutoSaveLoadout/Help=關閉時，請使用【O】按鍵儲存現有花瓣配置
+
+UI/Settings/Fullscreen=全螢幕
+
+UI/Settings/PrivacyPolicy=隱私政策
+UI/Settings/TermsOfService=服務條款
+
+UI/Credits/MadeBy=由 {0} 製作
+UI/Credits/SomeIcons=部分圖示來自 {0}
+UI/Credits/SomeTiles=部分背景來自 {0}
+UI/Credits/SpecialThanks=特別鳴謝
+UI/Credits/Translators=編譯者
+
+# The little arrows around dead flowers
+UI/HelperText/Guild=公會成員
+UI/HelperText/Squad=小隊成員
+UI/HelperText/You=你
+
+UI/ChromeBug=您目前使用的 Chrome 版本存在嚴重的效能問題。 <n/>在問題修復之前，為了獲得最佳體驗，請使用<n/>Google Chrome Canary 版本，該版本已修復此問題。

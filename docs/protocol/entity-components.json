@@ -1,0 +1,2389 @@
+{
+  "schemaVersion": 1,
+  "kind": "entity-component-inventory",
+  "buildHash": "4b854d78ea869acd61008ade02181ecdd4f72866",
+  "previousBuildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "wasmSha256": "7d6966e957e9aab1ad1a084cac416002f1ec402a361933017fad4f2c6615203d",
+  "source": {
+    "wat": "reference/4b854d78/evidence/client-update/protocol-new.wat.gz",
+    "watSha256": "082db3be701226dd5387f9d62efbd035398fc7cc1de9c8b8a182a7fb60a561c7",
+    "lineConvention": "one-based within named WAT function",
+    "script": "reference/4b854d78/evidence/migration/entity-inventory.py",
+    "slices": "reference/4b854d78/evidence/migration/entity-inventory-slices.json.gz"
+  },
+  "encoding": {
+    "indexed": "positive index delta XOR1 varuint, raw1 terminates; value then follows according to member wireType",
+    "bitBool": "The original reader uses its bit cursor; do not substitute an aligned byte.",
+    "optional": "Presence is consumed before the variant value; helper and bit alignment remain part of the schema."
+  },
+  "components": [
+    {
+      "id": 1,
+      "previousBuildId": 3,
+      "name": "radius",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1680,
+          1684
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1690,
+          1694
+        ]
+      },
+      "members": [
+        {
+          "id": 1,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              28198,
+              28244
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              28245,
+              28358
+            ]
+          },
+          "name": "radius"
+        }
+      ],
+      "getter": 1214,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          2830,
+          2998
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 2,
+      "previousBuildId": 7,
+      "name": "player",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1685,
+          1689
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1710,
+          1714
+        ]
+      },
+      "members": [
+        {
+          "id": 3,
+          "wireType": "varuint32-to-u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              28359,
+              28642
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "wireType": "varuint",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              28643,
+              29036
+            ]
+          },
+          "name": "flower_flags"
+        },
+        {
+          "id": 5,
+          "wireType": "varuint32-to-u16",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              29037,
+              29364
+            ]
+          }
+        },
+        {
+          "id": 6,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              29365,
+              29411
+            ]
+          },
+          "name": "gaze"
+        },
+        {
+          "id": 7,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              29412,
+              29458
+            ]
+          }
+        },
+        {
+          "id": 8,
+          "wireType": "bytes[14]",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              29459,
+              29549
+            ]
+          },
+          "name": "talents"
+        },
+        {
+          "id": 9,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              29550,
+              29596
+            ]
+          }
+        },
+        {
+          "id": 10,
+          "wireType": "equipment",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              29597,
+              30019
+            ]
+          },
+          "name": "equipment"
+        },
+        {
+          "id": 11,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              30020,
+              30085
+            ]
+          }
+        },
+        {
+          "id": 12,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              30086,
+              30132
+            ]
+          }
+        },
+        {
+          "id": 13,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              30133,
+              30246
+            ]
+          }
+        },
+        {
+          "id": 14,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              30247,
+              30293
+            ]
+          }
+        },
+        {
+          "id": 15,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              30294,
+              30687
+            ]
+          }
+        }
+      ],
+      "getter": 651,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          2999,
+          4714
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 3,
+      "previousBuildId": 2,
+      "name": "health",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1690,
+          1694
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1685,
+          1689
+        ]
+      },
+      "members": [
+        {
+          "id": 16,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              30688,
+              30734
+            ]
+          },
+          "name": "health_flags"
+        },
+        {
+          "id": 17,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              30735,
+              30781
+            ]
+          },
+          "name": "health"
+        },
+        {
+          "id": 18,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              30782,
+              30828
+            ]
+          },
+          "name": "shield"
+        }
+      ],
+      "getter": 1063,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          4715,
+          4845
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 4,
+      "previousBuildId": 5,
+      "name": "transform",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1695,
+          1699
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1700,
+          1704
+        ]
+      },
+      "members": [
+        {
+          "id": 19,
+          "wireType": "u32le-handle",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              30829,
+              31095
+            ]
+          }
+        },
+        {
+          "id": 20,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              31096,
+              31177
+            ]
+          },
+          "name": "position_x"
+        },
+        {
+          "id": 21,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              31178,
+              31259
+            ]
+          },
+          "name": "position_y"
+        },
+        {
+          "id": 22,
+          "wireType": "u16le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              31260,
+              31340
+            ]
+          },
+          "name": "angle"
+        }
+      ],
+      "getter": 969,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          4846,
+          5315
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 5,
+      "previousBuildId": 6,
+      "name": "petal",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1700,
+          1704
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1705,
+          1709
+        ]
+      },
+      "members": [
+        {
+          "id": 23,
+          "wireType": "descriptor",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              31341,
+              31354
+            ]
+          },
+          "name": "petal_descriptor"
+        },
+        {
+          "id": 24,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              31355,
+              31401
+            ]
+          },
+          "name": "petal_flags"
+        }
+      ],
+      "getter": 1213,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          5316,
+          5371
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 6,
+      "previousBuildId": 4,
+      "name": "recharge",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1705,
+          1709
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1695,
+          1699
+        ]
+      },
+      "members": [
+        {
+          "id": 25,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              31402,
+              31448
+            ]
+          },
+          "name": "slot_index"
+        },
+        {
+          "id": 26,
+          "wireType": "varuint",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              31449,
+              31776
+            ]
+          },
+          "name": "slot_recharge"
+        },
+        {
+          "id": 27,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              31777,
+              31823
+            ]
+          },
+          "name": "slot_health"
+        },
+        {
+          "id": 28,
+          "wireType": "indexed_handles8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              31824,
+              32466
+            ]
+          },
+          "name": "slot_petals"
+        },
+        {
+          "id": 29,
+          "wireType": "varuint",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              32467,
+              32860
+            ]
+          },
+          "name": "slot_counter"
+        },
+        {
+          "id": 30,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              32861,
+              32914
+            ]
+          },
+          "name": "slot_flags"
+        }
+      ],
+      "getter": 837,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          5372,
+          6610
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 7,
+      "previousBuildId": 1,
+      "name": "style",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1710,
+          1714
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1680,
+          1684
+        ]
+      },
+      "members": [
+        {
+          "id": 31,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              32915,
+              32961
+            ]
+          },
+          "name": "render_flags"
+        },
+        {
+          "id": 32,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              32962,
+              33008
+            ]
+          },
+          "name": "render_layer"
+        }
+      ],
+      "getter": 1212,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          6611,
+          6699
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 8,
+      "previousBuildId": 17,
+      "name": "region",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1715,
+          1719
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2122,
+          2126
+        ]
+      },
+      "members": [
+        {
+          "id": 33,
+          "wireType": "u32le-handle",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33009,
+              33199
+            ]
+          }
+        },
+        {
+          "id": 34,
+          "wireType": "pair",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33200,
+              33267
+            ]
+          },
+          "name": "map_resource"
+        },
+        {
+          "id": 35,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33268,
+              33321
+            ]
+          }
+        }
+      ],
+      "getter": 1062,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          6700,
+          7117
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 9,
+      "previousBuildId": 21,
+      "name": "mob_state",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1720,
+          1724
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2142,
+          2146
+        ]
+      },
+      "members": [
+        {
+          "id": 36,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33322,
+              33368
+            ]
+          },
+          "name": "mob_state"
+        }
+      ],
+      "getter": 1419,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          7118,
+          7277
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 10,
+      "previousBuildId": 20,
+      "name": "view",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1725,
+          1729
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2137,
+          2141
+        ]
+      },
+      "members": [
+        {
+          "id": 37,
+          "wireType": "death_source",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33369,
+              33376
+            ]
+          },
+          "name": "death_source"
+        },
+        {
+          "id": 38,
+          "wireType": "opaque-optional-cstring:f970",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33377,
+              33384
+            ]
+          },
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 39,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33385,
+              33431
+            ]
+          },
+          "name": "view_flags"
+        },
+        {
+          "id": 40,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33432,
+              33547
+            ]
+          },
+          "name": "camera_y"
+        },
+        {
+          "id": 41,
+          "wireType": "opaque-variant:f1946",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33548,
+              33555
+            ]
+          },
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 42,
+          "wireType": "u32le-handle",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33556,
+              33746
+            ]
+          },
+          "name": "view_follow"
+        },
+        {
+          "id": 43,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33747,
+              33860
+            ]
+          },
+          "name": "camera_x"
+        },
+        {
+          "id": 44,
+          "wireType": "indexed-opaque-variant:f1945",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              33861,
+              34386
+            ]
+          },
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 45,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              34387,
+              34452
+            ]
+          },
+          "name": "view_zoom"
+        }
+      ],
+      "getter": 735,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          7278,
+          8682
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 11,
+      "previousBuildId": 19,
+      "name": "mob",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1730,
+          1734
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2132,
+          2136
+        ]
+      },
+      "members": [
+        {
+          "id": 46,
+          "wireType": "descriptor",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              34453,
+              34466
+            ]
+          },
+          "name": "mob_descriptor"
+        },
+        {
+          "id": 47,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              34467,
+              34520
+            ]
+          },
+          "name": "mob_flags"
+        }
+      ],
+      "getter": 1211,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          8683,
+          8745
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 12,
+      "previousBuildId": 28,
+      "name": "effects",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1735,
+          1739
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2558,
+          2562
+        ]
+      },
+      "members": [
+        {
+          "id": 48,
+          "wireType": "u16le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              34521,
+              34612
+            ]
+          },
+          "name": "effect_flags"
+        },
+        {
+          "id": 49,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              34613,
+              34678
+            ]
+          }
+        },
+        {
+          "id": 50,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              34679,
+              34744
+            ]
+          }
+        },
+        {
+          "id": 51,
+          "wireType": "status_labels",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              34745,
+              35265
+            ]
+          },
+          "name": "status_labels"
+        },
+        {
+          "id": 52,
+          "wireType": "opaque-optional:f1420",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              35266,
+              35334
+            ]
+          },
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        }
+      ],
+      "getter": 900,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          8746,
+          9133
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 13,
+      "previousBuildId": 13,
+      "name": "name",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1740,
+          1744
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1974,
+          1978
+        ]
+      },
+      "members": [
+        {
+          "id": 53,
+          "wireType": "string",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              35335,
+              35563
+            ]
+          },
+          "name": "name_metadata"
+        },
+        {
+          "id": 54,
+          "wireType": "string",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              35564,
+              35792
+            ]
+          },
+          "name": "name"
+        }
+      ],
+      "getter": 1210
+    },
+    {
+      "id": 14,
+      "previousBuildId": 9,
+      "name": "web",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1745,
+          1749
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1719,
+          1723
+        ]
+      },
+      "members": [
+        {
+          "id": 55,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              35793,
+              35839
+            ]
+          },
+          "name": "web_flags"
+        }
+      ],
+      "getter": 1418
+    },
+    {
+      "id": 15,
+      "previousBuildId": 22,
+      "name": "projectile",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1750,
+          1754
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2147,
+          2151
+        ]
+      },
+      "members": [
+        {
+          "id": 56,
+          "wireType": "varuint",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              35840,
+              36123
+            ]
+          },
+          "name": "projectile_type"
+        },
+        {
+          "id": 57,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              36124,
+              36170
+            ]
+          },
+          "name": "projectile_flags"
+        }
+      ],
+      "getter": 1209,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          9864,
+          10224
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 16,
+      "previousBuildId": 18,
+      "name": "loot",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1755,
+          1759
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2127,
+          2131
+        ]
+      },
+      "members": [
+        {
+          "id": 58,
+          "wireType": "varuint",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              36171,
+              36564
+            ]
+          },
+          "name": "loot_count"
+        },
+        {
+          "id": 59,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              36565,
+              36611
+            ]
+          },
+          "name": "loot_flags"
+        },
+        {
+          "id": 60,
+          "wireType": "loot_descriptor",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              36612,
+              37013
+            ]
+          },
+          "name": "loot_descriptor"
+        }
+      ],
+      "getter": 1061,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          10225,
+          11090
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 17,
+      "previousBuildId": 14,
+      "name": "clock",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1760,
+          1897
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1979,
+          2111
+        ]
+      },
+      "members": [
+        {
+          "id": 61,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              37014,
+              37367
+            ]
+          }
+        },
+        {
+          "id": 62,
+          "wireType": "opaque-schema",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              37368,
+              37745
+            ]
+          },
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 63,
+          "wireType": "f64le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              37746,
+              37955
+            ]
+          },
+          "name": "monotonic_milliseconds"
+        },
+        {
+          "id": 64,
+          "wireType": "opaque-schema",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              37956,
+              38333
+            ]
+          },
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 65,
+          "wireType": "f64le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              38334,
+              38541
+            ]
+          },
+          "name": "unix_seconds"
+        }
+      ],
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          11091,
+          12078
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      },
+      "ownerOffset": 8
+    },
+    {
+      "id": 18,
+      "previousBuildId": 24,
+      "name": null,
+      "semanticStatus": "numeric-only",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          1898,
+          2015
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2278,
+          2402
+        ]
+      },
+      "members": [
+        {
+          "id": 66,
+          "wireType": "opaque-variant:f1942",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              38542,
+              38672
+            ]
+          },
+          "previousBuildId": 84,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 67,
+          "wireType": "f64le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              38673,
+              38857
+            ]
+          },
+          "previousBuildId": 83,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        }
+      ],
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          12079,
+          12155
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      },
+      "ownerOffset": 96,
+      "change": "Member order changed: old83 f64/old84 variant -> new66 variant/new67 f64.",
+      "opaqueBoundary": "The original component/member branches and helper entry points define the schema. No byte-count skipping or fake-header scanning is permitted; local recording consumers stop if an unsupported schema is encountered."
+    },
+    {
+      "id": 19,
+      "previousBuildId": 8,
+      "name": "marker",
+      "semanticStatus": "structural-name-only",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2016,
+          2019
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1715,
+          1718
+        ]
+      },
+      "members": [],
+      "getter": 1933,
+      "fullReader": {
+        "serializedPayload": "none; marker installation only"
+      },
+      "semanticNote": "Marker describes the absence of serialized member payload. Its gameplay purpose is not established."
+    },
+    {
+      "id": 20,
+      "previousBuildId": 25,
+      "name": null,
+      "semanticStatus": "numeric-only",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2020,
+          2024
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2403,
+          2407
+        ]
+      },
+      "members": [
+        {
+          "id": 68,
+          "wireType": "indexed-u32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              38858,
+              39389
+            ]
+          },
+          "previousBuildId": 85,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 69,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              39390,
+              39436
+            ]
+          },
+          "previousBuildId": 86,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 70,
+          "wireType": "indexed-cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              39437,
+              40107
+            ]
+          },
+          "previousBuildId": 87,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 71,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              40108,
+              40501
+            ]
+          },
+          "previousBuildId": 88,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 72,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              40502,
+              40895
+            ]
+          },
+          "previousBuildId": 89,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 73,
+          "wireType": "indexed-varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              40896,
+              41555
+            ]
+          },
+          "previousBuildId": 90,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 74,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              41556,
+              41949
+            ]
+          },
+          "previousBuildId": 91,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        }
+      ],
+      "getter": 793,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          12156,
+          16374
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      },
+      "opaqueBoundary": "The original component/member branches and helper entry points define the schema. No byte-count skipping or fake-header scanning is permitted; local recording consumers stop if an unsupported schema is encountered."
+    },
+    {
+      "id": 21,
+      "previousBuildId": 12,
+      "name": null,
+      "semanticStatus": "numeric-only",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2025,
+          2139
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1859,
+          1973
+        ]
+      },
+      "members": [
+        {
+          "id": 75,
+          "wireType": "u8-bit0",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              41950,
+              42124
+            ]
+          },
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        }
+      ],
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          16375,
+          16433
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      },
+      "ownerOffset": 504,
+      "semanticNote": "One bit member at owner516; no gameplay name is established. This is distinct from the consumer-verified mob_state component9.",
+      "opaqueBoundary": "The original component/member branches and helper entry points define the schema. No byte-count skipping or fake-header scanning is permitted; local recording consumers stop if an unsupported schema is encountered."
+    },
+    {
+      "id": 22,
+      "previousBuildId": 11,
+      "name": null,
+      "semanticStatus": "numeric-only",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2140,
+          2144
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1854,
+          1858
+        ]
+      },
+      "members": [
+        {
+          "id": 76,
+          "wireType": "indexed-u32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              42125,
+              42656
+            ]
+          },
+          "previousBuildId": 36,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 77,
+          "wireType": "cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              42657,
+              42885
+            ]
+          },
+          "previousBuildId": 37,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 78,
+          "wireType": "indexed-u32le-handle",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              42886,
+              43587
+            ]
+          },
+          "previousBuildId": 38,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 79,
+          "wireType": "cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              43588,
+              43820
+            ]
+          },
+          "previousBuildId": 39,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 80,
+          "wireType": "cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              43821,
+              44053
+            ]
+          },
+          "previousBuildId": 40,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 81,
+          "wireType": "cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              44054,
+              44286
+            ]
+          },
+          "previousBuildId": 41,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 82,
+          "wireType": "indexed-u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              44287,
+              44771
+            ]
+          },
+          "previousBuildId": 42,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 83,
+          "wireType": "indexed-varuint32-to-u16",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              44772,
+              45397
+            ]
+          },
+          "previousBuildId": 43,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 84,
+          "wireType": "cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              45398,
+              45630
+            ]
+          },
+          "previousBuildId": 44,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 85,
+          "wireType": "indexed-cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              45631,
+              46301
+            ]
+          },
+          "previousBuildId": 45,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 86,
+          "wireType": "indexed-cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              46302,
+              46972
+            ]
+          },
+          "previousBuildId": 46,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        }
+      ],
+      "getter": 683,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          16434,
+          19246
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      },
+      "opaqueBoundary": "The original component/member branches and helper entry points define the schema. No byte-count skipping or fake-header scanning is permitted; local recording consumers stop if an unsupported schema is encountered."
+    },
+    {
+      "id": 23,
+      "previousBuildId": 10,
+      "name": null,
+      "semanticStatus": "numeric-only",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2145,
+          2276
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          1724,
+          1853
+        ]
+      },
+      "members": [
+        {
+          "id": 87,
+          "wireType": "opaque-variant:f1346",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              46973,
+              47117
+            ]
+          },
+          "previousBuildId": 35,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 88,
+          "wireType": "f64le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              47118,
+              47321
+            ]
+          },
+          "previousBuildId": 34,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        }
+      ],
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          19247,
+          19323
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      },
+      "ownerOffset": 528,
+      "change": "Member order changed: old34 f64/old35 variant -> new87 variant/new88 f64.",
+      "opaqueBoundary": "The original component/member branches and helper entry points define the schema. No byte-count skipping or fake-header scanning is permitted; local recording consumers stop if an unsupported schema is encountered."
+    },
+    {
+      "id": 24,
+      "previousBuildId": 26,
+      "name": null,
+      "semanticStatus": "numeric-only",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2277,
+          2421
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2408,
+          2552
+        ]
+      },
+      "members": [
+        {
+          "id": 89,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              47322,
+              47869
+            ]
+          },
+          "previousBuildId": 92,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 90,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              47870,
+              48065
+            ]
+          },
+          "previousBuildId": 93,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 91,
+          "wireType": "indexed-varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              48066,
+              48877
+            ]
+          },
+          "previousBuildId": 94,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 92,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              48878,
+              49427
+            ]
+          },
+          "previousBuildId": 95,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 93,
+          "wireType": "u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              49428,
+              49619
+            ]
+          },
+          "previousBuildId": 96,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        }
+      ],
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          19324,
+          20988
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      },
+      "ownerOffset": 592,
+      "opaqueBoundary": "The original component/member branches and helper entry points define the schema. No byte-count skipping or fake-header scanning is permitted; local recording consumers stop if an unsupported schema is encountered."
+    },
+    {
+      "id": 25,
+      "previousBuildId": 16,
+      "name": "segment",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2422,
+          2426
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2117,
+          2121
+        ]
+      },
+      "members": [
+        {
+          "id": 94,
+          "wireType": "u32le-handle",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              49620,
+              49810
+            ]
+          },
+          "name": "segment_leader"
+        }
+      ],
+      "getter": 1417,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          20989,
+          21181
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 26,
+      "previousBuildId": 15,
+      "name": null,
+      "semanticStatus": "numeric-only",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2427,
+          2431
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2112,
+          2116
+        ]
+      },
+      "members": [
+        {
+          "id": 95,
+          "wireType": "indexed-u32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              49811,
+              50342
+            ]
+          },
+          "previousBuildId": 55,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 96,
+          "wireType": "indexed-cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              50343,
+              51013
+            ]
+          },
+          "previousBuildId": 56,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 97,
+          "wireType": "indexed-u8",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              51014,
+              51498
+            ]
+          },
+          "previousBuildId": 57,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 98,
+          "wireType": "indexed-cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              51499,
+              52169
+            ]
+          },
+          "previousBuildId": 58,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 99,
+          "wireType": "indexed-u32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              52170,
+              52701
+            ]
+          },
+          "previousBuildId": 59,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        }
+      ],
+      "getter": 899,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          21182,
+          23951
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      },
+      "opaqueBoundary": "The original component/member branches and helper entry points define the schema. No byte-count skipping or fake-header scanning is permitted; local recording consumers stop if an unsupported schema is encountered."
+    },
+    {
+      "id": 27,
+      "previousBuildId": 27,
+      "name": "portal",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2432,
+          2436
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2553,
+          2557
+        ]
+      },
+      "members": [
+        {
+          "id": 100,
+          "wireType": "rgb",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              52702,
+              52810
+            ]
+          },
+          "name": "portal_color"
+        }
+      ],
+      "getter": 1416,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          23952,
+          24179
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 28,
+      "previousBuildId": 23,
+      "name": "attachment",
+      "semanticStatus": "named",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2437,
+          2562
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2152,
+          2277
+        ]
+      },
+      "members": [
+        {
+          "id": 101,
+          "wireType": "u32le-handle",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              52811,
+              53125
+            ]
+          },
+          "name": "attached_source"
+        },
+        {
+          "id": 102,
+          "wireType": "u32le-handle",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              53126,
+              53440
+            ]
+          },
+          "name": "petal_owner"
+        }
+      ],
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          24180,
+          24561
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      }
+    },
+    {
+      "id": 29,
+      "previousBuildId": 29,
+      "name": null,
+      "semanticStatus": "numeric-only",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2563,
+          2567
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2563,
+          2567
+        ]
+      },
+      "members": [
+        {
+          "id": 103,
+          "wireType": "indexed-optional-cstring:f970",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              53441,
+              53857
+            ]
+          },
+          "previousBuildId": 103,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 104,
+          "wireType": "indexed-varuint64",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              53858,
+              54393
+            ]
+          },
+          "previousBuildId": 104,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        }
+      ],
+      "getter": 1208,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          24562,
+          24876
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      },
+      "opaqueBoundary": "The original component/member branches and helper entry points define the schema. No byte-count skipping or fake-header scanning is permitted; local recording consumers stop if an unsupported schema is encountered."
+    },
+    {
+      "id": 30,
+      "previousBuildId": 30,
+      "name": null,
+      "semanticStatus": "numeric-only",
+      "installer": {
+        "function": 1949,
+        "localLines": [
+          2568,
+          2681
+        ]
+      },
+      "previousInstaller": {
+        "function": 2348,
+        "localLines": [
+          2568,
+          2681
+        ]
+      },
+      "members": [
+        {
+          "id": 105,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              54394,
+              54718
+            ],
+            "sharedTail": "Branch exits to a shared varuint destination store; the selected source span alone is not the complete control-flow path."
+          },
+          "previousBuildId": 105,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 106,
+          "wireType": "indexed-f64le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              54719,
+              55346
+            ]
+          },
+          "previousBuildId": 106,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 107,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              55347,
+              55671
+            ],
+            "sharedTail": "Branch exits to a shared varuint destination store; the selected source span alone is not the complete control-flow path."
+          },
+          "previousBuildId": 107,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 108,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              55672,
+              55996
+            ],
+            "sharedTail": "Branch exits to a shared varuint destination store; the selected source span alone is not the complete control-flow path."
+          },
+          "previousBuildId": 108,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 109,
+          "wireType": "indexed-optional-f32le-bit-presence",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              55997,
+              56712
+            ]
+          },
+          "previousBuildId": 109,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 110,
+          "wireType": "f32le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              56713,
+              56887
+            ]
+          },
+          "previousBuildId": 110,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 111,
+          "wireType": "indexed-cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              56888,
+              57671
+            ]
+          },
+          "previousBuildId": 111,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 112,
+          "wireType": "indexed-cstring",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              57672,
+              58455
+            ]
+          },
+          "previousBuildId": 112,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 113,
+          "wireType": "indexed-bit-bool",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              58456,
+              59086
+            ]
+          },
+          "previousBuildId": 113,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 114,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              59087,
+              59411
+            ],
+            "sharedTail": "Branch exits to a shared varuint destination store; the selected source span alone is not the complete control-flow path."
+          },
+          "previousBuildId": 114,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 115,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              59412,
+              59736
+            ],
+            "sharedTail": "Branch exits to a shared varuint destination store; the selected source span alone is not the complete control-flow path."
+          },
+          "previousBuildId": 115,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 116,
+          "wireType": "varuint32",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              59737,
+              60061
+            ],
+            "sharedTail": "Branch exits to a shared varuint destination store; the selected source span alone is not the complete control-flow path."
+          },
+          "previousBuildId": 116,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        },
+        {
+          "id": 117,
+          "wireType": "f64le",
+          "reader": {
+            "function": 1437,
+            "localLines": [
+              60062,
+              60235
+            ]
+          },
+          "previousBuildId": 117,
+          "localReaderSupport": "opaque; retain numeric ID and stop at unsupported component/schema"
+        }
+      ],
+      "getter": 650,
+      "fullReader": {
+        "function": 1437,
+        "componentBranchLines": [
+          24877,
+          27580
+        ],
+        "boundaryKind": "WAT instruction span, not serialized byte extent"
+      },
+      "ownerOffset": 11272,
+      "opaqueBoundary": "The original component/member branches and helper entry points define the schema. No byte-count skipping or fake-header scanning is permitted; local recording consumers stop if an unsupported schema is encountered."
+    }
+  ],
+  "limitations": [
+    "Numeric component/member IDs are retained where gameplay semantics are unknown.",
+    "This inventory records original reading operations and bounded instruction evidence; it does not add speculative field names to the application specification.",
+    "Only 47 named sparse fields and 7 reviewed full masks are accepted by the local recording reader. Unsupported richer variants remain opaque.",
+    "Some scalar reads branch to shared switch tails. Instruction spans are source locations, never independent payload lengths."
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "reference/2026-11-30/client.wasm",
+  "source": "reference/b7216fcf/client.wasm",
   "wasmSha256": "5bd99d3ef8e20d6ca7fb61dcee4368373d8615cbf5526e541240ebe67e034633",
   "method": "Added exports in memory only; executed original f376(round), f481(pow), f1705(XP decoder) with all imports throwing. No client startup, UI or network executed.",
   "functions": [

@@ -114,6 +114,8 @@ inline std::vector<std::uint8_t> basic_appearance_delta(const BasicEntity& entit
                                                         std::uint8_t render_layer = 0) {
   check_projection_entity(entity);
   // The original flower renderer requires normalized health and shield bytes.
+  // name is the HUD display string. Build 4b854d78 moved it to the second
+  // string slot (field54 / component+24); the selected protocol owns that mapping.
   return SparseEntity(entity.handle)
       .u8(protocol::entity_field::render_layer, render_layer)
       .u8(protocol::entity_field::render_flags, 0)
@@ -187,7 +189,7 @@ inline std::vector<std::uint8_t> radius_delta(std::uint32_t handle, float radius
 }
 
 // f4902 strips world_snapshot/epoch before queueing to f1554, which reads tick,
-// input ACK and the byte length of the whole deletion/entity block. f1554 skips that
+// input ACK and the byte length of the whole deletion/entity block. f1437 skips that
 // block for an already-read tick before parsing embedded commands. Counting
 // only deletions makes an old snapshot's entity bytes look like commands.
 inline std::vector<std::uint8_t>
@@ -227,17 +229,22 @@ snapshot_frame(std::uint32_t epoch, std::uint32_t tick, std::uint32_t input_ack,
   for (const auto& record : entities) {
     writer.append(record);
   }
-  // f1554 consumes embedded f2357 commands after the entity terminator. A tag
+  // f1437 consumes embedded f1983 commands after the entity terminator. A tag
   // of tick+1 applies an effect only when that projection is newer than the
   // consumer's previous maximum tick (recording seq18300: 41671345 -> tick41671344).
-  writer.u32(0).u8(0);
+  // Build4b854d78 advances two bytes after the entity terminator, one more than
+  // build8446a535. Both are outside projection_bytes, including on old-tick skips.
+  writer.u32(0);
+  for (std::uint32_t byte = 0; byte < protocol::transport::snapshot_trailer_bytes; ++byte) {
+    writer.u8(0);
+  }
   for (const auto& command : commands) {
     if (command.empty() || tick == std::numeric_limits<std::uint32_t>::max()) {
       throw std::runtime_error("Invalid embedded projection command");
     }
     writer.varuint(tick + 1).append(command);
   }
-  // Command terminator, two skipped bytes, then the trailing varuint. f1554's
+  // Command terminator, two skipped bytes, then the trailing varuint. f1437's
   // XOR restoration ends at this cursor; all of these bytes must be present.
   writer.varuint(0).u8(0).u8(0).varuint(0);
   return writer.bytes;

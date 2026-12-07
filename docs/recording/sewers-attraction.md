@@ -136,7 +136,7 @@ fixture 的 `expectedTarget` 表示从本端点到下一端点这一段使用的
 
 Lentil 的加成值与叠加规则参考
 [`reference/wiki/en/petals/Lentil.md`](../../reference/wiki/en/petals/Lentil.md)
-及 `reference/2026-12-04/exports/petals.jsonl` 的113号导出。
+及 `reference/367f7f58/exports/petals.jsonl` 的113号导出。
 首次锁定的具体基础阈值、离散时序和保持例外使用录像证据，不能借wiki的一般文字补成未测量的精确参数。
 
 完整复现命令默认直接读取原始事件：

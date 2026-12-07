@@ -730,12 +730,16 @@ void GardenMap::prepare_navigation() const {
 }
 
 bool GardenMap::reachable(core::Vec2 center, double radius) const {
-  if (!(radius >= 0) || blocked(center, std::max(flower_radius, radius))) {
+  if (!(radius >= 0) || blocked(center, radius)) {
     return false;
   }
   prepare_navigation();
   const auto column = static_cast<long>(std::floor((center.x - bounds_.min_x) / navigation_step_));
   const auto row = static_cast<long>(std::floor((center.y - bounds_.min_y) / navigation_step_));
+  // Navigation cells are linked with flower clearance. A smaller mob can
+  // legally approach a wall more closely; do not relocate a radius14 Fly just
+  // because a radius25 flower would not fit at its centre.
+  const double clearance = std::min(flower_radius, radius);
   const auto linked = [&](long x, long y) {
     if (x < 0 || y < 0 || static_cast<std::size_t>(x) >= navigation_columns_ ||
         static_cast<std::size_t>(y) >= navigation_rows_) {
@@ -751,17 +755,19 @@ bool GardenMap::reachable(core::Vec2 center, double radius) const {
     const auto delta = center - from;
     const auto end = from + delta;
     if (cell == clear_cell && navigation_clearance(from, navigation_step_)
-                                  .contains(swept_bounds(from, end, flower_radius))) {
+                                  .contains(swept_bounds(from, end, clearance))) {
       return end == center || (end - center).length() < 1e-6;
     }
-    return (resolve_movement(from, delta, flower_radius, Movement::clear_flower) - center)
+    return (resolve_movement(from, delta, clearance, Movement::clear_flower) - center)
                .length() < 1e-6;
   };
   if (linked(column, row)) {
     return true;
   }
-  for (long y = row - 1; y <= row + 1; ++y) {
-    for (long x = column - 1; x <= column + 1; ++x) {
+  const long neighborhood =
+      1 + static_cast<long>(std::ceil((flower_radius - clearance) / navigation_step_));
+  for (long y = row - neighborhood; y <= row + neighborhood; ++y) {
+    for (long x = column - neighborhood; x <= column + neighborhood; ++x) {
       if ((x != column || y != row) && linked(x, y)) {
         return true;
       }

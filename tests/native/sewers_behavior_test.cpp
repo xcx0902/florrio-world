@@ -1,3 +1,4 @@
+#include "core/json.hpp"
 #include "world/world_catalog.hpp"
 #include "world/world_instance.hpp"
 
@@ -138,12 +139,12 @@ void moth_flees_after_first_small_hit() {
   auto* value = world->profile(moth);
   value->armor = value->damage = 0;
   value->status.shock_until = 10;
-  const auto hit = contact(*world, {3400, 3000}, 1);
+  const auto hit = contact(*world, {3400, 3000}, .1);
   world->step(.01);
   world->erase_entity(hit);
   value = world->profile(moth);
   check(value->health > value->max_health * .5 && value->health < value->max_health,
-        "the Moth fixture has taken one small hit while above half health");
+        "the Moth fixture has taken one small contact volley while above half health");
   value->status.shock_until = 0;
   const auto before = world->bodies().find(moth)->position;
   steps(*world, 12);
@@ -313,6 +314,117 @@ void roach_speed_tracks_health() {
   check(near(full_speed, 750, .2) && near(quarter_speed, 500, .2),
         "the recorded Roach fit gives 750 at full HP and 500 at quarter HP, retaining a remote target");
 }
+
+void attachment_placement_is_not_an_impact_velocity() {
+  auto world = make_world();
+  const auto fish = world->spawn_mob_from_catalog(w::Mob::silverfish, w::Rarity::common,
+                                                 {3400, 3000});
+  world->profile(fish)->status.shock_until = 100;
+  const auto fly = world->spawn_mob(w::Mob::fly, {3490, 3000}, 14, 1e9);
+  world->profile(fly)->status.shock_until = 100;
+  world->profile(fly)->damage = 0;
+  world->step(.01);
+  check(world->profile(fly)->knockback.length() < 1e-8 &&
+            world->bodies().find(fly)->position.x >= 3524-1e-6,
+        "newly attached Garbage separates a neighbour without transferring its placement snap as velocity");
+}
+
+void rubber_crowds_do_not_exponentiate_velocity() {
+  for (unsigned copies : {0u, 1u, 2u}) {
+    auto world = make_world();
+    w::Loadout loadout{};
+    for (unsigned i = 0; i < copies; ++i)
+      loadout[i] = {w::Petal::rubber, w::Rarity::legendary};
+    world->enqueue_loadout(core::AccountId(1), loadout);
+    world->step(.001);
+    for (const auto& slot : world->petal_states()) {
+      if (auto* value = world->profile(slot.entity)) value->health = 0;
+    }
+    world->step(.001);
+    // Resting, initially interpenetrating bodies reproduce the old feedback
+    // in one pass; no steering or Bubble burst can supply the added energy.
+    for (int i = 0; i < 18; ++i) {
+      const double angle = i*2*std::acos(-1)/18;
+      const auto mob = world->spawn_mob(w::Mob::garbage,
+          {3000+50*std::cos(angle), 3000+50*std::sin(angle)}, 30, 1e9);
+      world->profile(mob)->damage = 0;
+      world->profile(mob)->status.shock_until = 100;
+    }
+    for (int i = 0; i < 80; ++i) {
+      const auto before = world->visible_entities();
+      world->step(.03);
+      for (const auto& old : before) {
+        if (old.kind != w::EntityKind::player && old.kind != w::EntityKind::mob) continue;
+        const auto* body = world->bodies().find(old.id);
+        check(body && body->position.finite() &&
+                  (body->position-old.position).length() < 500 &&
+                  world->profile(old.id)->knockback.length() < 20000,
+              "a resting Rubber crowd must not generate unbounded velocity or map-scale jumps");
+      }
+    }
+  }
+}
+
+void recorded_body_recoil() {
+  const auto evidence = core::load_json(std::string(WORLD_SOURCE_ROOT) +
+      "/docs/recording/evidence/sewers-knockback.json");
+  const auto vector = [](const core::JsonValue& value) {
+    return core::Vec2{value.at(0).as_number(), value.at(1).as_number()};
+  };
+  for (const auto& test : evidence.at("cases").items()) {
+    auto world = make_world();
+    const auto flower = player(*world).body;
+    if (test.at("rubberBonus").as_number() > 0) {
+      w::Loadout loadout{};
+      loadout[0] = {w::Petal::rubber, w::Rarity::legendary};
+      world->enqueue_loadout(core::AccountId(1), loadout);
+      world->step(.001);
+      for (const auto& slot : world->petal_states()) {
+        if (auto* value = world->profile(slot.entity)) value->health = 0;
+      }
+      world->step(.001);
+    }
+    const double dt = test.at("dtMs").as_number()/1000;
+    const double q = std::pow(.992, dt*1000), travel = .125*(1-q);
+    const auto normal = vector(test.at("normal"));
+    const auto incoming = vector(test.at("incomingFlowerVelocity"));
+    const auto other_velocity = vector(test.at("incomingMobVelocity"));
+    const double radius = test.at("mobRadius").as_number();
+    // Inject fitted incoming retained velocities into a two-body contact. The
+    // original AI is not replayed; the observed velocity jump is the oracle.
+    world->bodies().find(flower)->position = core::Vec2{3000, 3000}-incoming*(travel/q);
+    world->profile(flower)->knockback = incoming/q;
+    const auto mob = world->spawn_mob(w::Mob::garbage,
+        core::Vec2{3000, 3000}+normal*(25+radius-1)-other_velocity*(travel/q), radius, 1e9);
+    world->profile(mob)->status.shock_until = 100;
+    world->profile(mob)->damage = 0;
+    world->profile(mob)->knockback = other_velocity/q;
+    world->step(dt);
+    const double impulse = -(world->profile(flower)->knockback-incoming).dot(normal);
+    check(std::abs(impulse-test.at("measuredAwayImpulse").as_number()) < 45,
+          "Sewers contact impulse matches the recorded, fitted velocity jump");
+
+    // Independently replay every free-tail endpoint through the production
+    // integrator, removing only the fitted constant steering displacement.
+    auto tail = make_world();
+    const auto tail_flower = player(*tail).body;
+    tail->bodies().find(tail_flower)->position = {3000, 3000};
+    const auto& samples = test.at("endpoints").at("flower");
+    const auto& anchor = samples.at(5);
+    const double start = anchor.at("serverTimeMs").as_number();
+    const auto translation = core::Vec2{3000, 3000}-vector(anchor.at("position"));
+    const auto drift = vector(test.at("after").at("steadyVelocity"));
+    tail->profile(tail_flower)->knockback = vector(test.at("after").at("modelKnockbackAtReference"));
+    for (std::size_t i = 6; i < samples.items().size(); ++i) {
+      const auto& sample = samples.at(i);
+      const double now = sample.at("serverTimeMs").as_number();
+      tail->step((now-samples.at(i-1).at("serverTimeMs").as_number())/1000);
+      const auto expected = vector(sample.at("position"))+translation-drift*((now-start)/1000);
+      check((tail->bodies().find(tail_flower)->position-expected).length() < .15,
+            "recorded collision tail keeps its measured damping, travel scale and timing");
+    }
+  }
+}
 }  // namespace
 
 int main() {
@@ -324,6 +436,9 @@ int main() {
   fly_parent_contact_filter();
   recorded_mob_radii();
   roach_speed_tracks_health();
+  attachment_placement_is_not_an_impact_velocity();
+  rubber_crowds_do_not_exponentiate_velocity();
+  recorded_body_recoil();
   if (failures) return 1;
   std::cout << "Sewers behavior checks passed\n";
 }

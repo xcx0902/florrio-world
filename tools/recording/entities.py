@@ -59,6 +59,16 @@ def read_value(reader, kind):
             if not 1 <= index <= 20:
                 raise DecodeError(f'equipment index {index} exceeds 1..20 at byte {reader.offset}')
             equipment[str(index)] = read_value(reader, 'descriptor')
+    if kind == 'indexed_handles8':
+        handles, index = {}, 0
+        while True:
+            delta = reader.varuint() ^ TAG_XOR_MASK
+            if not delta:
+                return handles
+            index += delta
+            if not 1 <= index <= 8:
+                raise DecodeError(f'slot petal index {index} exceeds 1..8')
+            handles[str(index)] = reader.number('I')
     if kind == 'status_labels':
         values, index = {}, 0
         while True:
@@ -111,7 +121,7 @@ def read_value(reader, kind):
     return value
 
 
-def world_header(data):
+def world_header(data, build=None):
     reader = Reader(data)
     if reader.number('B') != WORLD_SNAPSHOT:
         raise DecodeError('not a world snapshot')
@@ -130,9 +140,13 @@ def world_header(data):
     entity_skip = reader.number('B')
     if reader.offset > entity_end:
         raise DecodeError('entity header exceeds block')
-    return {'epoch': epoch, 'tick': tick, 'ack': ack, 'blockBytes': block_bytes,
+    result = {'epoch': epoch, 'tick': tick, 'ack': ack, 'blockBytes': block_bytes,
             'deleted': deleted, 'skipBytes': [skip, entity_skip],
             'entityOffset': reader.offset, 'entityEndOffset': entity_end}
+    if build is not None:
+        spec = get_version(build)
+        result['commandOffset'] = entity_end + spec.transport['snapshot_trailer_bytes']
+    return result
 
 
 def sparse_record(data, offset, field_types=None, build=None):
@@ -200,13 +214,147 @@ def _following_header(data, offset, spec):
     return result
 
 
+def _dec06_compound_full(data, reader, result, spec):
+    """Read the confirmed f1554 compound layouts, in installation-mask order."""
+    mask = result['componentMask']
+    if mask & 0x8000000 and result['flags'] & spec.extended_header_flag:
+        # f1554 reads optional nested values after the effect flags when header
+        # bit 16 is set. Core petals use that header bit without any extra tail.
+        raise DecodeError('unknown extended full effect-component schema')
+    if mask & 1:
+        result['styleBytes'] = list(reader.take(2))
+    if mask & 2:
+        flags, health, shield = reader.take(3)
+        # Keep the established healthBytes contract across recording builds.
+        result['healthBytes'] = [health, shield, flags]
+    if mask & 4:
+        radius_byte = reader.number('B')
+        radius_offset = reader.offset
+        radius = reader.number('f')
+        if not math.isfinite(radius) or not 0 < radius < 1e6:
+            raise DecodeError('invalid geometry')
+        result.update(radiusOffset=radius_offset, radius=radius,
+                      radiusHex=data[radius_offset:radius_offset + 4].hex(),
+                      radiusByte=radius_byte)
+    if mask & 8:
+        # f1554 installs f849's slot separately from the visible petal entity.
+        # Full updates contain all eight references; sparse field 12 updates
+        # selected references using the positive-delta tag stream.
+        slot = dict(counter=reader.varuint(), recharge=reader.varuint(),
+                    index=reader.number('B'), health=reader.number('B'),
+                    petals=[reader.number('I') for _ in range(8)],
+                    flags=reader.number('B'))
+        if slot['index'] >= 20 or slot['recharge'] > 65535 or slot['flags'] & ~3:
+            raise DecodeError('invalid slot component')
+        result['slot'] = slot
+    if mask & 16:
+        geometry = {name: reader.number(kind) for name, kind in spec.full_geometry
+                    if name not in ('radius_flags', 'radius')}
+        if not all(math.isfinite(geometry[name]) for name in ('x', 'y')):
+            raise DecodeError('invalid geometry')
+        result.update(geometry)
+    if mask & 0x20:
+        flags = reader.number('B')
+        result['petal'] = read_value(reader, 'descriptor')
+        result['petal']['flags'] = flags
+        if result['petal']['type'] and not (
+                1 <= result['petal']['type'] <= 118 and result['petal']['rarity'] < 10):
+            raise DecodeError('invalid petal descriptor')
+    if mask & 0x80:
+        result['component8Present'] = True
+    if mask & 0x100:
+        result['webFlags'] = reader.number('B')
+    if mask & 0x40000:
+        flags = reader.number('B')
+        result['mob'] = read_value(reader, 'descriptor')
+        result['mob']['flags'] = flags
+        if result['mob']['type'] and not (
+                1 <= result['mob']['type'] <= 84 and result['mob']['rarity'] < 10):
+            raise DecodeError('invalid mob descriptor')
+    if mask & 0x100000:
+        result['mobState'] = reader.number('B')
+    if mask & 0x400000:
+        result['attachedSource'] = reader.number('I')
+        result['petalOwner'] = reader.number('I')
+    if mask & 0x8000000:
+        result['effectFlags'] = reader.number('H')
+    result.update(prefixEndOffset=reader.offset, endOffset=reader.offset,
+                  following=_following_header(data, reader.offset, spec),
+                  followingBoundaryChecked=True)
+    return result
+
+
+def _4b854d78_compound_full(data, reader, result, spec):
+    """Read the reviewed f1437 full layouts in the new component order."""
+    mask = result['componentMask']
+    if mask & (1 << 11) and result['flags'] & spec.extended_header_flag:
+        raise DecodeError('unknown extended full effect-component schema')
+    if mask & 1:
+        radius_byte = reader.number('B')
+        radius_offset = reader.offset
+        radius = reader.number('f')
+        if not math.isfinite(radius) or not 0 < radius < 1e6:
+            raise DecodeError('invalid geometry')
+        result.update(radiusOffset=radius_offset, radius=radius,
+                      radiusHex=data[radius_offset:radius_offset + 4].hex(),
+                      radiusByte=radius_byte)
+    if mask & (1 << 2):
+        flags, health, shield = reader.take(3)
+        result['healthBytes'] = [health, shield, flags]
+    if mask & (1 << 3):
+        geometry = {name: reader.number(kind) for name, kind in spec.full_geometry
+                    if name not in ('radius_flags', 'radius')}
+        if not all(math.isfinite(geometry[name]) for name in ('x', 'y')):
+            raise DecodeError('invalid geometry')
+        result.update(geometry)
+    if mask & (1 << 4):
+        result['petal'] = read_value(reader, 'descriptor')
+        result['petal']['flags'] = reader.number('B')
+        if result['petal']['type'] and not (
+                1 <= result['petal']['type'] <= 118 and result['petal']['rarity'] < 10):
+            raise DecodeError('invalid petal descriptor')
+    if mask & (1 << 5):
+        slot = dict(index=reader.number('B'), recharge=reader.varuint(),
+                    health=reader.number('B'),
+                    petals=[reader.number('I') for _ in range(8)],
+                    counter=reader.varuint(), flags=reader.number('B'))
+        if slot['index'] >= 20 or slot['recharge'] > 65535 or slot['flags'] & ~3:
+            raise DecodeError('invalid slot component')
+        result['slot'] = slot
+    if mask & (1 << 6):
+        flags, layer = reader.take(2)
+        # The public reader contract is [layer, flags] across builds.
+        result['styleBytes'] = [layer, flags]
+    if mask & (1 << 8):
+        result['mobState'] = reader.number('B')
+    if mask & (1 << 10):
+        result['mob'] = read_value(reader, 'descriptor')
+        result['mob']['flags'] = reader.number('B')
+        if result['mob']['type'] and not (
+                1 <= result['mob']['type'] <= 84 and result['mob']['rarity'] < 10):
+            raise DecodeError('invalid mob descriptor')
+    if mask & (1 << 11):
+        result['effectFlags'] = reader.number('H')
+    if mask & (1 << 13):
+        result['webFlags'] = reader.number('B')
+    if mask & (1 << 18):
+        result['component19Present'] = True
+    if mask & (1 << 27):
+        result['attachedSource'] = reader.number('I')
+        result['petalOwner'] = reader.number('I')
+    result.update(prefixEndOffset=reader.offset, endOffset=reader.offset,
+                  following=_following_header(data, reader.offset, spec),
+                  followingBoundaryChecked=True)
+    return result
+
+
 def full_record(data, offset, build=None):
     """Read known full layouts/prefixes; retain exact offsets.
 
     The fixed installation mask and delta installation IDs are recorded separately.
     In f2095 the mob installer f1234 is mask bit 15; it is called component 14
     by the sparse field documentation. These numbering schemes must not be mixed.
-    2026-12-04 non-geometry layouts require a following header or final zero handle;
+    Confirmed compound layouts require a following header or final zero handle;
     callers must bound data to the entity block before invoking this reader.
     """
     spec = get_version(build)
@@ -243,6 +391,10 @@ def full_record(data, offset, build=None):
         raise DecodeError('unknown extended full effect-component schema')
     result = {'offset': offset, 'handle': handle, 'header': header, 'flags': flags,
               'componentMask': mask, 'boundary': 'scan-candidate'}
+    if spec.full_layout == 'dec06' and mask != spec.full_geometry_mask:
+        return _dec06_compound_full(data, reader, result, spec)
+    if spec.full_layout == '4b854d78' and mask != spec.full_geometry_mask:
+        return _4b854d78_compound_full(data, reader, result, spec)
     if mask == spec.full_geometry_mask:
         geometry = {}
         for name, kind in spec.full_geometry:
@@ -343,7 +495,7 @@ def full_record(data, offset, build=None):
 def scan_records(data, handles=(), field_types=None, build=None):
     """Search only the snapshot entity area; never scan compressed or auth bytes."""
     spec = get_version(build)
-    header = world_header(data)
+    header = world_header(data, spec)
     data = data[:header['entityEndOffset']]
     wanted = set(handles)
     records = []

@@ -13,6 +13,7 @@
 | [轨道弹簧与Bubble推进](sewers-physics.md) | 离散公式、单位、移动中心、自由运动统计、真实轨迹回归和冲量首跳 |
 | [吸附的开始、保持与释放](sewers-attraction.md) | 不带Lentil的边界、目标记忆、200拟合、保留的一帧例外和三段真实轨迹 |
 | [实体碰撞与Rubber](sewers-collision.md) | 三条衰减尾迹、几何接触、半径平方质量证据、尚未识别的初始冲量 |
+| [弹飞修复与反冲校准](sewers-knockback.md) | 21次接触、平均/衰减后速度换算、基础200、Rubber加算、近墙Fly与附件位置跳变 |
 | [原生尺寸与mob重叠](sewers-overlap.md) | 原Fly完整绘制链、半径目录修复、真实母子穿透、附件/死亡/新生与未解重叠候选 |
 | [原生显示与生命周期](../protocol/sewers-native-display.md) | 黄色血条消费者链、Miss/Evade、闪电、slot数字、layer、Poison死亡和退出时序 |
 | [Battery逐次充能和连锁范围](sewers-battery.md) | Sewers-Battery槽位原始字节、首跳/后续范围正反例和表面距离排序 |
@@ -36,7 +37,7 @@ active槽1–10和slot到物理实体的链接。reserve槽或别人的花瓣不
 
 ## 证据优先级和限制
 
-1. `reference/2026-12-04`中的client.wasm/WAT、tooltip导出和录制原生字段。
+1. `reference/367f7f58`中的client.wasm/WAT、tooltip导出和录制原生字段。
 2. `reference/wiki/en`的当前Function/Stats/Behavior；本地快照抓取于2026-12-01。
 3. 中文wiki仅作补充；不使用过时或非本体机制。
 
@@ -57,10 +58,10 @@ wiki内部也存在矛盾：Roach/Moth血量表以原client tooltip覆盖错字�
 | 1. Second Chance | 两档分别0.3s/60s、1.5s/30s，挡致死留1实际HP。黄色血条走field50的bit5，与毒等位OR组合；field13保持正常存活/死亡值。Sponge还款可触发，保护内移除Sponge可清债。录像约1.5s窗口、实际致死回归、晚加入观察者和保护到期均有验证。 |
 | 2. petal attraction | 首次距离用正常轨道目标点到mob边缘，不用已甩远的花瓣本体。无Lentil边界支持防御27、普通34.5拟合；Lentil导出加算。加入独立目标保持，owner到mob边缘约200释放。攻击姿态阈值、多目标排序和Lentil对保持距离的作用仍未隔离；一帧例外完整保留。 |
 | 3. orbit弹簧 | 基础角速度改为2.5rad/s，防御目标半径35→40，普通65保留；轨道中心改读前一flower端点。沿用经独立录像验证的非线性弹簧与0.992/ms速度保留率，保留惯性。三段移动轨迹及三段吸附切换均有生产回归。 |
-| 4. 实体碰撞反冲 | 接触边界支持flower半径25，碰撞后尾迹支持0.992/ms。半径平方质量在部分位置纠正样本中相容，但存在22.4%偏差样本。初始速度反射、额外200及阶段顺序未唯一识别，保留当前参数并公开全部候选与残差。携带Garbage改为固定附件碰撞体。 |
+| 4. 实体碰撞反冲 | 接触边界支持flower半径25，尾迹支持0.992/ms。后续21次接触校准支持基础200、控制位移换算为衰减后速度；修复分离重叠的速度反馈、近墙小mob误搬和附件建立的虚假撞击速度。质量指数及完整原服阶段仍有限制，见后续反冲报告。 |
 | 5. Silverfish甩Garbage | field44父链接、局部偏移`(两半径和,0)`，Garbage layer9、载体12。删除凭空1.1rad/s自主公转；随载体转头甩动，转向上限2rad/s、携带速度212.132。拾取改为同rarity、未占用、走近后建立链接；载体死亡立即释放，命中盒不落后一tick。搜索320/逃跑4s仍为本地值。 |
 | 6. Fly/Talisman闪避与文字 | Fly物理闪避90%，Talisman按失败概率乘算且装填期间保留；毒/闪电绕过。补上原生cmd99 kind4=Miss、kind5=Evade，目标为victim、amount0也发送。概率机制与真实session投影有测试，不新增文字层。 |
-| 7. Rubber knockback | Legendary导出+1.5、可叠加/装填仍有效、PVP和Undead例外均核对；延后Lightning仍可由活Rubber接收。录像支持衰减，未提供足以隔离精确2.5倍和初始冲量的对照，不以目测位移比改倍率。 |
+| 7. Rubber knockback | Legendary导出+1.5经20次接触校准为额外1500单位/秒，与基础200加算；移除对整个速度反射乘2.5的旧公式。可叠加/装填仍有效、PVP和Undead例外保留，其他rarity及多Rubber仍属规则外推。延后Lightning仍可由活Rubber接收。 |
 | 8. Battery触发和闪电 | 仅花朵受到mob/flower body contact触发，在Sponge吸收前执行；projectile/毒/闪电/还款不触发。Sewers-Battery确认逐次消耗三充能，槽健康255→170→85→0，耗尽回充；Mythic2916×最多7目标/次。原生cmd75第一段从flower中心出发。首击中心到边缘600、后续边缘间距300是正反例约束的校准值；shock0.4s仍为本地默认。 |
 | 9. Totem回血和数字 | 活Totem按mob最后一击加层，每层独立10s，Mythic243HP/s/层，再乘治疗加成；无层不回血，摧毁清层，跨tick到期精确积分。上方数字改用slot实体field1，当前field6链接决定内容，避免将先前Root层数错认成Totem。 |
 | 10. Sponge吸伤、摧毁还伤和数字 | 去掉旧30%HP池，改为每次完整欠伤并按该命中原定period恒速偿还；Mythic18s、Ultra21s，最大HP×0.5。毒不延期；移除/销毁/禁用释放剩余欠伤。Lightning保留种类供Rubber接收；原生slot数字显示剩余总额。125点真实数字明显支持分段线性，取整规则和切换时当前HP换算仍未识别。 |
@@ -135,7 +136,7 @@ Fly/Moth的精确波形和惯性参数仍是本地默认或拟合；录像中其
 Garbage周期/预算按wiki专页，出生死亡概率尚未完成逐母体实测。
 两段录像已证实Fly可穿过本母Garbage，但Sewers仍有18类非母子深重叠候选未能唯一归因；
 完整字段与限制见[重叠审计](sewers-overlap.md)，这些候选未用于扩大碰撞例外。
-碰撞初始200、速度质量权重、Rubber实际倍率、攻击吸附边界、多目标排序、一次异常释放、
+碰撞的质量指数、复杂多体与固定附件响应、完整原服阶段顺序、攻击吸附边界、多目标排序、一次异常释放、
 Battery范围现已由[Sewers-Battery正反例](sewers-battery.md)校准为首击600/后续300，但未宣称取得原服常数；shock、Faster jitter、Dust弧宽、Powder边界和Cog暂停细节仍未精确恢复。
 
 后续受控录制应分别隔离：无诱饵单mob的进出警戒、固定接触角的0/1/2 Rubber、

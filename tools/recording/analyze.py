@@ -242,7 +242,7 @@ def decoded_frames(events, source='cdp', build=None):
             frame.update(decoded=True, opcode=data[0], compressionLayers=layers,
                          logicalByteLength=len(data), logical=data)
             if direction == 'server-to-client' and data[0] == WORLD_SNAPSHOT:
-                frame['world'] = world_header(data)
+                frame['world'] = world_header(data, spec)
             elif (direction == 'client-to-server' and data[0] == CLIENT_RELIABLE) or (
                     direction == 'server-to-client' and data[0] == SERVER_RELIABLE):
                 epoch, body = reliable_body(data, spec.reliable_key)

@@ -133,6 +133,7 @@ const readFeatureHud = page => page.evaluate(layout => {
   const view = u32(root + layout.world.viewCount) ? u32(u32(root + layout.world.views)) : 0;
   const owner = u32(root + layout.world.rendererOwner);
   const renderer = owner ? owner + layout.renderer.ownerOffset : 0;
+  const componentRoot = u32(u32(root + layout.world.entityChunks));
   return {
     visitedMaps: Module.HEAPU16[layout.globals.visitedMaps >>> 1],
     homepage: { worldTimeComponentPresent: Module.HEAPU8[root + layout.world.clockPresent],
@@ -149,8 +150,8 @@ const readFeatureHud = page => page.evaluate(layout => {
           rarity: Module.HEAPU8[layout.globals.loadouts + layout.loadout.bytes * index + slot * layout.loadout.descriptorBytes + 1] })).filter(item => item.type),
         zoom: f32(layout.globals.loadouts + layout.loadout.bytes * index + layout.loadout.zoom),
       })).filter(item => item.equipment.length) },
-    slots: Array.from({ length: Math.min(u32(root + layout.world.rechargeCount), 32) }, (_, index) => {
-      const slot = u32(u32(root + layout.world.recharge) + index * 4);
+    slots: Array.from({ length: Math.min(u32(componentRoot + layout.ecs.rechargeCount), 32) }, (_, index) => {
+      const slot = u32(u32(componentRoot + layout.ecs.recharge) + index * 4);
       return { slot: Module.HEAPU8[slot + layout.recharge.index], encoded: u32(slot + layout.recharge.counter) };
     }),
     widgets: Array.from({ length: Math.min(u32(layout.globals.rechargeWidgetCount), 32) }, (_, index) => {

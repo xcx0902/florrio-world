@@ -1,6 +1,6 @@
 # Ant-Hell and Garden recording evidence
 
-Audited on 2026-12-03 against the frozen client build `b7216fcfdce20df7d438dec9bec4a7284e66f6f3`. The source client is `reference/2026-11-30/client.wasm`, SHA-256 `5bd99d3ef8e20d6ca7fb61dcee4368373d8615cbf5526e541240ebe67e034633`.
+Audited on 2026-12-03 against the frozen client build `b7216fcfdce20df7d438dec9bec4a7284e66f6f3`. The source client is `reference/b7216fcf/client.wasm`, SHA-256 `5bd99d3ef8e20d6ca7fb61dcee4368373d8615cbf5526e541240ebe67e034633`.
 
 This document records the observed inventory, verified wire/rendering details and the bounded original-client acceptance below. The inventory does not imply that every state of every listed entity has been replayed.
 
@@ -191,7 +191,7 @@ Confirmed Worm handles are 482794205, 1023447970, 1025419961, 1026670822, 103763
 
 ## Sparse catalog inheritance
 
-`reference/2026-11-30/client.js` maps `_Util_GetPetals` to wasm export `_f`. The frozen module's export table maps `_f` to function **f5670**. This function builds a complete rarity-row object, then calls **f2453** with the prior full object at stack+112 and the current full object at stack+80 before appending the exported row.
+`reference/b7216fcf/client.js` maps `_Util_GetPetals` to wasm export `_f`. The frozen module's export table maps `_f` to function **f5670**. This function builds a complete rarity-row object, then calls **f2453** with the prior full object at stack+112 and the current full object at stack+80 before appending the exported row.
 
 `f2453` clones the current object, iterates its top-level keys, looks up the same key in the prior object through **f2451**, and compares the values through JSON equality function **f1284**. Equal values are removed from the current exported object. The untouched complete clone replaces the prior object for the next rarity. Thus `tooltip` is compared as one entire value; the exporter does not perform a per-attribute tooltip delta.
 

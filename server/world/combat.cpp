@@ -32,15 +32,18 @@ int rarity_gap(Rarity stronger, Rarity weaker) {
   return static_cast<int>(client_rarity(stronger)) - static_cast<int>(client_rarity(weaker));
 }
 
-// Garden-3 isolates Ultra Web against C/U/R targets. This exponential rarity
-// curve reproduces their steady speeds; other gaps remain an empirical fit.
-double web_slow_factor(Rarity web, Rarity target, bool electric = false) {
+double web_slow_factor(Rarity web, Rarity target, bool electric, bool hostile) {
+  // Spider-Web records both Legendary and Mythic trails holding a flower at
+  // about 93.75 / 312.5 = 30% speed. Other hostile ordinary webs share this fit.
+  if (hostile && !electric) return 0.3;
   const int gap = rarity_gap(web, target);
   if (electric) {
     // Only gaps one and two are stated in the wiki. This linear continuation
     // for the other gaps is a local fit, not a recovered server formula.
     return std::clamp(0.825 - 0.025 * gap, 0.10, 1.0);
   }
+  // Garden-3 isolates Ultra petal Web against C/U/R targets. This exponential
+  // curve reproduces their steady speeds; other gaps remain an empirical fit.
   return std::pow(0.7, std::pow(1.5, gap));
 }
 
@@ -863,7 +866,7 @@ void WorldInstance::refresh_web_slow() {
           continue;
       }
       const bool electric = web.petal == Petal::electric_web;
-      const double factor = web_slow_factor(web.rarity, target->rarity, electric);
+      const double factor = web_slow_factor(web.rarity, target->rarity, electric, web.hostile);
       if (factor < target->status.web_slow_factor) {
         target->status.web_slow_factor = factor;
         target->status.web_slow_rarity = web.rarity;
@@ -1188,7 +1191,18 @@ void WorldInstance::resolve_contacts(double dt) {
                    attr("triangle_bonus_damage", 0) * count;
         }
       }
-      hit.amount = -contact_damage(*first_profile, damage);
+      // Petal-Attraction-2 slot durability supports ten exchanges per contact
+      // tick (Corn 145800 HP versus Dummy 810 damage); the current Multihitting
+      // wiki also states the ten-hit limit. See petal-attraction2.md.
+      // Glass retains its explicit per-target cooldown; flying projectiles
+      // and ground effects retain their own contact/lifetime rules.
+      const bool multihit = orbiting_petal && first_profile->petal != Petal::glass &&
+                            second_profile->kind == EntityKind::mob;
+      hit.amount = multihit ? -damage : -contact_damage(*first_profile, damage);
+      if (multihit) {
+        hit.contact_petal = first->id;
+        hit.contact_mob = second->id;
+      }
       hit.kind = DamageKind::physical;
       hit.cause = cause;
       hit.slow_factor = first_profile->slow_on_hit;
@@ -1211,7 +1225,7 @@ void WorldInstance::resolve_contacts(double dt) {
         hit.poison_dps = std::max(hit.poison_dps, first_profile->damage * talents.body_poison);
         if (talents.body_poison > 0) hit.poison_seconds = talents.body_poison_seconds;
       }
-      if (first_profile->petal == Petal::dice && first_profile->owner_life.valid()) {
+      if (!multihit && first_profile->petal == Petal::dice && first_profile->owner_life.valid()) {
         const double chance = std::clamp(0.05 + 0.04 * player_stats(first_profile->owner_life).luck, 0.0, 1.0);
         if (rng_.unit(core::RngStream::effects) < chance) {
           hit.amount *= 35;
@@ -1221,15 +1235,14 @@ void WorldInstance::resolve_contacts(double dt) {
       hit.chain = first_profile->chain_bounces;
       hit.chain_damage = first_profile->chain_damage;
       hit.knockback = first_profile->knockback_amount;
-      apply_damage(hit);
       if (first_profile->chain_bounces > 0) {
         lightning_hits.push_back(second->id);
       }
 
+      DamageEvent retaliation;
       if (!projectile) {
         if (second_profile->kind == EntityKind::mob ||
             (ground_pollen && second_profile->damage > 0)) {
-          DamageEvent retaliation;
           retaliation.target = first->id;
           retaliation.attacker = second->id;
           retaliation.attacker_life = second->life;
@@ -1240,7 +1253,10 @@ void WorldInstance::resolve_contacts(double dt) {
           retaliation.poison_dps = second_profile->poison_on_hit;
           retaliation.poison_seconds = second_profile->poison_seconds;
           retaliation.poison_mob = second_profile->mob;
-          apply_damage(retaliation);
+          if (multihit) {
+            retaliation.contact_petal = first->id;
+            retaliation.contact_mob = second->id;
+          }
           if ((player || summon) && (second_profile->mob == Mob::firefly ||
                                      second_profile->mob == Mob::firefly_magic)) {
             auto brain = mob_brains_.find(second->id);
@@ -1259,6 +1275,10 @@ void WorldInstance::resolve_contacts(double dt) {
             }
           }
         }
+      }
+      for (int repeat = 0; repeat < (multihit ? 10 : 1); ++repeat) {
+        apply_damage(hit);
+        if (retaliation.target.valid()) apply_damage(retaliation);
       }
       if (projectile) {
         spent_projectiles.push_back(first->id);
@@ -1367,7 +1387,13 @@ void WorldInstance::apply_health_changes() {
       change.target = segment->health_owner;
     }
   }
-  std::stable_sort(changes.begin(), changes.end(),
+  // Ordinary effects keep their established deterministic order. Contact
+  // exchanges follow in discovery order, with each retaliation preceding the
+  // next outgoing hit. Sorting them by victim would apply all ten hits at
+  // full durability and let dead participants keep attacking.
+  const auto contact_begin = std::stable_partition(changes.begin(), changes.end(),
+      [](const auto& change) { return !change.contact_petal.valid(); });
+  std::stable_sort(changes.begin(), contact_begin,
                    [](const auto& left, const auto& right) {
                      if (left.target != right.target) {
                        return left.target < right.target;
@@ -1381,7 +1407,29 @@ void WorldInstance::apply_health_changes() {
   // Different poison sources in the same interval share each Lotus's finite
   // DPS budget. Cotton and Lotus are visited in active-loadout order below.
   std::map<std::tuple<core::EntityId, std::size_t, double>, double> lotus_budgets;
-  for (const auto& change : changes) {
+  bool contact_exchange_active = false;
+  for (auto change : changes) {
+    if (change.contact_petal.valid()) {
+      const auto* petal = profile(change.contact_petal);
+      const auto* mob = profile(change.contact_mob);
+      if (mob && mob->health_owner.valid()) mob = profile(mob->health_owner);
+      if (change.attacker == change.contact_petal) {
+        contact_exchange_active = petal && petal->health > 0 && mob && mob->health > 0;
+        if (!contact_exchange_active) continue;
+        change.amount = -contact_damage(*petal, -change.amount);
+        if (petal->petal == Petal::dice && petal->owner_life.valid()) {
+          const double chance = std::clamp(
+              0.05 + 0.04 * player_stats(petal->owner_life).luck, 0.0, 1.0);
+          if (rng_.unit(core::RngStream::effects) < chance) {
+            change.amount *= 35;
+            record("dice-critical", change.attacker, petal->owner_life,
+                   store_.find(change.attacker)->position, -change.amount, "luck");
+          }
+        }
+      } else if (!contact_exchange_active || !petal || petal->health <= 0 || !mob) {
+        continue;
+      }
+    }
     auto* target = store_.find(change.target);
     auto* value = profile(change.target);
     if (!target || !target->alive || !value || !std::isfinite(change.amount)) {

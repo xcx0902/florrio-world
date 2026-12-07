@@ -6,7 +6,7 @@
 
 ## M0 · 建立地图资源目录与启用状态
 
-前置：[embedded-files.json](../reference/2026-11-30/analysis/embedded-files.json) 及 `embedded/maps/tiles/` 可校验。
+前置：[embedded-files.json](../reference/b7216fcf/analysis/embedded-files.json) 及 `embedded/maps/tiles/` 可校验。
 
 1. 新增 `tools/maps/import.py`，输入 snapshot 与输出目录；每份产物带原件哈希、原文件名、Tiled 版本、地图/tileset hash 和转换器版本。原始 tmj/tsj/svg 不改。
 2. 为 29 份 `.tmj` 登记 `present/route-configured/client-name-present/live-observed/implemented` 五个独立状态。a/b、pvp1..3、battle_royale 等先保留为未启用资源，不通过名称猜当前模式。

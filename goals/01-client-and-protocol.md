@@ -19,7 +19,7 @@
 前置：N0。
 
 1. 新增 `tools/client/probe.mjs` 与浏览器依赖锁定；复用 wave 浏览器工具的生命周期范式，不复制历史函数号。
-2. 在隔离本地页初始化原件，记录 exports/imports、`calledRun`、heap 类型和工具版本；按 [exports/provenance.json](../reference/2026-11-30/exports/provenance.json) 重放三个目录函数导出，逐字节比较 JSONL。
+2. 在隔离本地页初始化原件，记录 exports/imports、`calledRun`、heap 类型和工具版本；按 [exports/provenance.json](../reference/b7216fcf/exports/provenance.json) 重放三个目录函数导出，逐字节比较 JSONL。
 3. 明确函数签名再调用：`_Util_GetPetals/_Util_GetMobs/_Util_GetTalents` 本次已返回 NUL 结束的 UTF-8；对返回地址/长度设置上限。`_Util_CalculateDropChance` 的参数、返回类型和 rarity 索引需先从 WAT/消费者恢复，不能盲传参数。Assembler 仍是占位结果。
 4. 建立只用于研究的 JS 桥/消息 tap，采集方向、相对时间、长度、连接序号、缓冲区完整字节副本和当前屏幕。同步复制 `HEAPU8.subarray`，防止 Wasm 后续复用内存污染记录。
 5. 探针不得伪造 Ready/库存/怪物/绘制。它只观察原件；生成模拟状态的是后续权威服务端。

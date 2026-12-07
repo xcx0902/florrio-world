@@ -1,0 +1,1941 @@
+{
+  "schemaVersion": 1,
+  "buildHash": "4b854d78ea869acd61008ade02181ecdd4f72866",
+  "previousBuildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "direction": "S->C reliable/embedded command consumer",
+  "source": {
+    "wasm": "reference/4b854d78/client.wasm",
+    "wasmSha256": "7d6966e957e9aab1ad1a084cac416002f1ec402a361933017fad4f2c6615203d",
+    "function": 1983,
+    "previousFunction": 2357,
+    "lineConvention": "One-based within named WAT function",
+    "slices": "reference/4b854d78/evidence/migration/protocol-instruction-slices.json.gz",
+    "slicesSha256": "9492b59c0122d055d55eaef712eccac926640f3e15686e02afae5048e5fed0d1",
+    "runtime": "reference/4b854d78/evidence/migration/protocol-runtime-samples.json"
+  },
+  "statusDefinitions": {
+    "implemented": "Registered payload and application helper; passkey_unknown is registered but not emitted.",
+    "known-boundary": "Encoding boundary reviewed and varied original-function probes pass; business helper not implemented.",
+    "opaque": "General boundary or intended numeric route unresolved; decoder must stop."
+  },
+  "dispatcher": {
+    "tableLine": 479,
+    "minimum": 1,
+    "maximum": 98,
+    "explicitBranchCount": 37,
+    "defaultBranchCount": 1,
+    "consumerBranchCount": 38,
+    "unreachableAliases": [
+      2,
+      4,
+      6,
+      7,
+      9,
+      10,
+      12,
+      13,
+      15,
+      16,
+      19,
+      20,
+      22,
+      23,
+      26,
+      29,
+      30,
+      33,
+      34,
+      35,
+      37,
+      38,
+      40,
+      41,
+      42,
+      43,
+      44,
+      47,
+      48,
+      50,
+      51,
+      52,
+      53,
+      54,
+      57,
+      59,
+      60,
+      64,
+      65,
+      67,
+      70,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      79,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      89,
+      90,
+      92,
+      93,
+      94,
+      96,
+      97
+    ],
+    "unreachableLine": 46550,
+    "previousTable": {
+      "line": 472,
+      "min": 5,
+      "depths": [
+        47,
+        1,
+        47,
+        2,
+        3,
+        47,
+        4,
+        5,
+        6,
+        7,
+        8,
+        47,
+        47,
+        9,
+        10,
+        11,
+        47,
+        47,
+        47,
+        47,
+        47,
+        12,
+        47,
+        13,
+        14,
+        47,
+        15,
+        47,
+        47,
+        47,
+        16,
+        47,
+        47,
+        17,
+        47,
+        47,
+        18,
+        47,
+        19,
+        47,
+        20,
+        47,
+        21,
+        22,
+        23,
+        24,
+        47,
+        47,
+        25,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        26,
+        27,
+        28,
+        47,
+        29,
+        47,
+        30,
+        31,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        32,
+        47,
+        47,
+        33,
+        47,
+        34,
+        47,
+        35,
+        36,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47,
+        37,
+        0
+      ]
+    }
+  },
+  "counts": {
+    "implemented": 15,
+    "known-boundary": 15,
+    "opaque": 8
+  },
+  "boundaryRules": [
+    "No generic command length exists.",
+    "A packed boolean may leave reader byte position on the current byte with bitOffset1; next aligned read advances it.",
+    "A descriptor is varuint type followed by rarity u8 only when type is nonzero.",
+    "Zero/one navigation bodies do not establish a schema; some consume to end of provided data.",
+    "Default-route probe0 does not prove a designated command0."
+  ],
+  "commands": [
+    {
+      "id": 1,
+      "route": "explicit",
+      "previousId": 20,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "u32le"
+      ],
+      "staticObservation": "Stores group+28392 and sets group+28396; purpose unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          14652,
+          14733
+        ],
+        "sha256": "404aee0cb966eed5e37d8f490aa2668eff054016d2083f6db12e5062c0c993eb",
+        "sliceKey": "server-1.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          1719,
+          1800
+        ],
+        "sha256": "45e0118edd944c37569c5b741fb08db187ca2983b41d9f2eadd2e87958a91b37",
+        "sliceKey": "server-1.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.963415,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[0]",
+        "boundarySamples[1]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[0]",
+        "inventoryObservations[1]",
+        "inventoryObservations[2]",
+        "inventoryObservations[3]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 3,
+      "route": "explicit",
+      "previousId": 8,
+      "name": null,
+      "status": "opaque",
+      "payload": null,
+      "staticObservation": "Large nested/conditional reader; no complete general payload boundary.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          4754,
+          7010
+        ],
+        "sha256": "26813c7f3fe1ada0c024f70b876343a045117578197b95b42f8383c4870002ab",
+        "sliceKey": "server-3.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          1801,
+          9243
+        ],
+        "sha256": "6c40ed45d1858e4ccb41d70062e0c4bbaf0d4bfe7d9e9da2e3ab61d9acc687d6",
+        "sliceKey": "server-3.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.385155,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [],
+      "navigationSamples": [
+        "inventoryObservations[4]",
+        "inventoryObservations[5]",
+        "inventoryObservations[6]",
+        "inventoryObservations[7]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 5,
+      "route": "explicit",
+      "previousId": 9,
+      "name": null,
+      "status": "opaque",
+      "payload": null,
+      "staticObservation": "Large nested/conditional reader; no complete general payload boundary.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          7011,
+          10270
+        ],
+        "sha256": "786ec16b85e507f8984d5cb53f7aedb2c089b386fcccfd42a4a5395f39a49070",
+        "sliceKey": "server-5.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          9244,
+          12549
+        ],
+        "sha256": "b2c495bbc0268ac19a258b6f81a3d76ddc1f2faebae7b53f17c36a68c1cac393",
+        "sliceKey": "server-5.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.316479,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [],
+      "navigationSamples": [
+        "inventoryObservations[8]",
+        "inventoryObservations[9]",
+        "inventoryObservations[10]",
+        "inventoryObservations[11]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 8,
+      "route": "explicit",
+      "previousId": 49,
+      "name": null,
+      "status": "opaque",
+      "payload": null,
+      "staticObservation": "varuint followed by complex union helper f1415; union branches unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          25746,
+          26082
+        ],
+        "sha256": "6658ed72c4ac168d31898829dd4c6bea5761263b4ad20f7080511a3a38591702",
+        "sliceKey": "server-8.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          12550,
+          13088
+        ],
+        "sha256": "628ca43a9e32399a1420029f0e55ad58a152037c40d61a9c6e648b0bcaab0114",
+        "sliceKey": "server-8.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.675799,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [],
+      "navigationSamples": [
+        "inventoryObservations[12]",
+        "inventoryObservations[13]",
+        "inventoryObservations[14]",
+        "inventoryObservations[15]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 11,
+      "route": "explicit",
+      "previousId": 47,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "packed_bool"
+      ],
+      "staticObservation": "Updates native state byte4654360; purpose unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          24942,
+          25078
+        ],
+        "sha256": "1b61327b3b87aaa025775ec26d58bb832a87c737be1cefed594cc1330ee68c8c",
+        "sliceKey": "server-11.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          13089,
+          13225
+        ],
+        "sha256": "31503e7124d5e5031db7809d6523ce38baa90deda37db85c7f9bec9483befe6e",
+        "sliceKey": "server-11.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.985401,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[4]",
+        "boundarySamples[5]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[16]",
+        "inventoryObservations[17]",
+        "inventoryObservations[18]",
+        "inventoryObservations[19]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 14,
+      "route": "explicit",
+      "previousId": 62,
+      "name": "warp_end",
+      "status": "implemented",
+      "payload": [],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          26817,
+          26823
+        ],
+        "sha256": "d365f1b91891ab138d2e2fcc8bbeaaf4cf75a9f22da259afc789b1847876b7ec",
+        "sliceKey": "server-14.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          13226,
+          13232
+        ],
+        "sha256": "f5862d608fb69117cb2975a124a136387d1b57e8b0f0f8ce2375f026592a6722",
+        "sliceKey": "server-14.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 1.0,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[8]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 17,
+      "route": "explicit",
+      "previousId": 12,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "packed_bool"
+      ],
+      "staticObservation": "Updates native state byte4677144; purpose unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          10383,
+          10485
+        ],
+        "sha256": "e6c49133155da18da600d257407448ff18f087ea1013373f9c9ee75fa1684410",
+        "sliceKey": "server-17.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          13233,
+          13335
+        ],
+        "sha256": "b42efdae609fb08cced490ecbc3650ed362f030602f2759c94a8a3161d12faa1",
+        "sliceKey": "server-17.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.980583,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[8]",
+        "boundarySamples[9]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[20]",
+        "inventoryObservations[21]",
+        "inventoryObservations[22]",
+        "inventoryObservations[23]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 18,
+      "route": "explicit",
+      "previousId": 4,
+      "name": "initialize",
+      "status": "implemented",
+      "payload": [
+        "blob"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          474,
+          4548
+        ],
+        "sha256": "06b8709317edd5c2702b34653650877d388a68480333ac0a6983eec8b9a53132",
+        "sliceKey": "server-18.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          13336,
+          17410
+        ],
+        "sha256": "208a41e5ee1f5b102879ccb13aac7b950c8837cb3d0c10d9d6e227ec29220e0b",
+        "sliceKey": "server-18.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.996074,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[5]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 21,
+      "route": "explicit",
+      "previousId": 26,
+      "name": "craft_result",
+      "status": "implemented",
+      "payload": [
+        "B",
+        "descriptor",
+        "varuint",
+        "varuint"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          14734,
+          15655
+        ],
+        "sha256": "8079d7da0cb0abea5a780be2f30b575f6c1fb3ae3367b1ed732561e48863886f",
+        "sliceKey": "server-21.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          17411,
+          18379
+        ],
+        "sha256": "5bb2493ae37f3fcad3b9b6e13a16f781d442c7d87dbe3ca1ecedaadfa3d32233",
+        "sliceKey": "server-21.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.276044,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[6]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 24,
+      "route": "explicit",
+      "previousId": 35,
+      "name": "settings",
+      "status": "implemented",
+      "payload": [
+        "blob"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          16336,
+          23122
+        ],
+        "sha256": "4033e66ed91c7fc83d241a8ee3fc4771ba90d22659b3f333fb999fa26b14b331",
+        "sliceKey": "server-24.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          18380,
+          25166
+        ],
+        "sha256": "24559e7bfaf419b6ae06c99fba7ef3ff3b705c00bfe793037ee403c379aa0aac",
+        "sliceKey": "server-24.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.998969,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[4]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 25,
+      "route": "explicit",
+      "previousId": 14,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "cstring",
+        "cstring",
+        "cstring"
+      ],
+      "staticObservation": "Three inlined NUL-terminated reads, then native string assignments.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          10510,
+          11325
+        ],
+        "sha256": "a6dc6790787c8ffed37f70948098c6f9865cc6b559a8eafcd0aa9ffb51fb60d1",
+        "sliceKey": "server-25.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          25167,
+          26002
+        ],
+        "sha256": "f90fe844ec9765b4fe74d602d951b070017a3b7c6d433f297d2b782bb56955ed",
+        "sliceKey": "server-25.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.347458,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[12]",
+        "boundarySamples[13]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[24]",
+        "inventoryObservations[25]",
+        "inventoryObservations[26]",
+        "inventoryObservations[27]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 27,
+      "route": "explicit",
+      "previousId": 29,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "varuint",
+        "descriptor",
+        "packed_bool"
+      ],
+      "staticObservation": "Descriptor helper f482; trailing boolean is a packed bit.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          15767,
+          16099
+        ],
+        "sha256": "22bbd30ade597905b8c6a59b8259ac9f7c6b4b667576292e97e8e0c2907aed9d",
+        "sliceKey": "server-27.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          26003,
+          26540
+        ],
+        "sha256": "6be294614cbe4f6295cc8bc65fd8100f327cd1cd833ffe6091131a6ab28de250",
+        "sliceKey": "server-27.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.677382,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[16]",
+        "boundarySamples[17]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[28]",
+        "inventoryObservations[29]",
+        "inventoryObservations[30]",
+        "inventoryObservations[31]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 28,
+      "route": "explicit",
+      "previousId": 41,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [],
+      "staticObservation": "Clears the native selection object; no fields.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          24154,
+          24184
+        ],
+        "sha256": "f0e31cd9c09d0b24fab65b72c81451e6086cf9022e1eb7845222738012cb6cbd",
+        "sliceKey": "server-28.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          26541,
+          26571
+        ],
+        "sha256": "2d44ae68182f771fd769b2d5cda2a7362512cb229b9d5eec482d4027d739e0be",
+        "sliceKey": "server-28.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 1.0,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[20]",
+        "boundarySamples[21]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[32]",
+        "inventoryObservations[33]",
+        "inventoryObservations[34]",
+        "inventoryObservations[35]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 31,
+      "route": "explicit",
+      "previousId": 28,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "u32le"
+      ],
+      "staticObservation": "Resolves an entity handle, then invokes its native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          15656,
+          15766
+        ],
+        "sha256": "fd1be684ce6d650bdc84ded88f7cc66d96e7828179f4cdb3410f04cc72efd015",
+        "sliceKey": "server-31.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          26572,
+          26682
+        ],
+        "sha256": "e7352a163912a1566988c4cef2749a411f48bbc9303a2e2d01aae601c7d6aeb7",
+        "sliceKey": "server-31.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.981982,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[24]",
+        "boundarySamples[25]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[36]",
+        "inventoryObservations[37]",
+        "inventoryObservations[38]",
+        "inventoryObservations[39]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 32,
+      "route": "explicit",
+      "previousId": 63,
+      "name": "profile_delta",
+      "status": "known-boundary",
+      "payload": [
+        "blob"
+      ],
+      "staticObservation": "Bounded profile delta blob; native tagged parser updates profile fields.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          26824,
+          30650
+        ],
+        "sha256": "53f1acdffa2a1a85e60edd1d6708aa7fbc00df81c5f89c7f57fe5861127ec956",
+        "sliceKey": "server-32.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          26683,
+          30509
+        ],
+        "sha256": "8e4f2a496754b5f030f6a4580cd08755a31a0ac457135f1b7070e959fd82c7b7",
+        "sliceKey": "server-32.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.998171,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[28]",
+        "boundarySamples[29]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[40]",
+        "inventoryObservations[41]",
+        "inventoryObservations[42]",
+        "inventoryObservations[43]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "bounded profile delta; no local application helper"
+    },
+    {
+      "id": 36,
+      "route": "explicit",
+      "previousId": 66,
+      "name": "combat_number",
+      "status": "implemented",
+      "payload": [
+        "I",
+        "B",
+        "f"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          32289,
+          33967
+        ],
+        "sha256": "560f48ee8e3428e667b7f0cf7d46dc89c54d7ec9a5d1b9312a1d66b05e99aee2",
+        "sliceKey": "server-36.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          30510,
+          32189
+        ],
+        "sha256": "9efd6a15ab5f53011a53496775c880d4d0a247dc746e1e71ed5689d29f8886f3",
+        "sliceKey": "server-36.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.982435,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[11]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 39,
+      "route": "explicit",
+      "previousId": 48,
+      "name": "profile",
+      "status": "implemented",
+      "payload": [
+        "blob"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          25079,
+          25745
+        ],
+        "sha256": "4b1d5478bb37201ab55056c8af359bab5147df58475dcf621101a67335bfaea5",
+        "sliceKey": "server-39.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          32190,
+          32856
+        ],
+        "sha256": "e7aea064a1508593c2dd4f5bcf738e38e33438d8de7946b5de4c2b894f770d6e",
+        "sliceKey": "server-39.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.977511,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[1]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 45,
+      "route": "explicit",
+      "previousId": 18,
+      "name": "passkey_challenge",
+      "status": "implemented",
+      "payload": [
+        "blob"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          11504,
+          14151
+        ],
+        "sha256": "a9307de04301517ae22273166caa41a52716051007522bd876b5011ff0615567",
+        "sliceKey": "server-45.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          32857,
+          35500
+        ],
+        "sha256": "f17cb9383527df01436c0a04e7270d65e8783e14b82abdf68f927a4a8253885a",
+        "sliceKey": "server-45.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.991686,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[12]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 46,
+      "route": "explicit",
+      "previousId": 53,
+      "name": null,
+      "status": "opaque",
+      "payload": null,
+      "staticObservation": "Complex variant/object reader; no complete general payload boundary.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          26088,
+          26816
+        ],
+        "sha256": "09fa963bc81358eab21c567cb5316dc0a282671b10a6a4d1dcd6e6ababcdac3c",
+        "sliceKey": "server-46.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          35501,
+          38832
+        ],
+        "sha256": "7842f8b0c8f70f4399c318ffe6dabdeabda1d683abb4cab0a60066eac349e868",
+        "sliceKey": "server-46.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.333908,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [],
+      "navigationSamples": [
+        "inventoryObservations[44]",
+        "inventoryObservations[45]",
+        "inventoryObservations[46]",
+        "inventoryObservations[47]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 49,
+      "route": "explicit",
+      "previousId": 87,
+      "name": "lightning_arc",
+      "status": "implemented",
+      "payload": [
+        "f",
+        "f",
+        "f",
+        "f"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          36106,
+          36621
+        ],
+        "sha256": "9408a4cc40d00d964de4441324b425e09ba4c5903fd3f8b1c3b09e0e21c41b37",
+        "sliceKey": "server-49.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          38833,
+          39375
+        ],
+        "sha256": "fd9ea096dcc25d2f90847ae3ec7794bddc5595685b304578371f61465f5628b0",
+        "sliceKey": "server-49.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.921624,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[9]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 55,
+      "route": "explicit",
+      "previousId": 38,
+      "name": null,
+      "status": "opaque",
+      "payload": null,
+      "staticObservation": "Helper f970 begins a conditional union/string reader; remaining schema unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          23123,
+          24153
+        ],
+        "sha256": "cdeb13686811ec012d83d3de4b3eebd37b8cb4c48d6d6c089bf917fa5338f426",
+        "sliceKey": "server-55.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          39376,
+          40422
+        ],
+        "sha256": "5186813172d3169fb8d73710e114027092a1b22c6984c65d231b49ff6a48fe9c",
+        "sliceKey": "server-55.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.917228,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [],
+      "navigationSamples": [
+        "inventoryObservations[48]",
+        "inventoryObservations[49]",
+        "inventoryObservations[50]",
+        "inventoryObservations[51]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 56,
+      "route": "explicit",
+      "previousId": 84,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "cstring",
+        "cstring"
+      ],
+      "staticObservation": "First string in branch; second string in shared tail f1983:46552 onward.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          35498,
+          35547
+        ],
+        "sha256": "8232efce9e6e6ab7acc0c6b576f079c49f690b1c2d754436c98c8afafb6a061e",
+        "sliceKey": "server-56.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          40423,
+          40472
+        ],
+        "sha256": "d1533f97d1775b3c4bab44fb74345439ee2cd743edfc1efeb0e78f148d9310da",
+        "sliceKey": "server-56.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 1.0,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[32]",
+        "boundarySamples[33]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[52]",
+        "inventoryObservations[53]",
+        "inventoryObservations[54]",
+        "inventoryObservations[55]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 58,
+      "route": "explicit",
+      "previousId": 69,
+      "name": "hit_flash",
+      "status": "implemented",
+      "payload": [
+        "I",
+        "B"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          34421,
+          34820
+        ],
+        "sha256": "68904464cd7681bb1313e3c332f3e395cffa3d70c08fc70f2fb76cc7579b28f8",
+        "sliceKey": "server-58.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          40473,
+          40874
+        ],
+        "sha256": "7e64a7104698420163a12e79221723a5e913139f2d4ecce6e924f580bee252ed",
+        "sliceKey": "server-58.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.955112,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[10]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 61,
+      "route": "explicit",
+      "previousId": 50,
+      "name": "passkey_failed",
+      "status": "implemented",
+      "payload": [],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          26083,
+          26087
+        ],
+        "sha256": "85d473eb7956e578ec45f19a2f649edbe1235fbfc2f4145257b968d12cf3516b",
+        "sliceKey": "server-61.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          40875,
+          40879
+        ],
+        "sha256": "4bbe2ae28c29ecdabde39eb8da28b9b960142912833290380f27f9b3458430b9",
+        "sliceKey": "server-61.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 1.0,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[14]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 62,
+      "route": "explicit",
+      "previousId": 11,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "packed_bool"
+      ],
+      "staticObservation": "Updates native state byte5317536; purpose unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          10271,
+          10382
+        ],
+        "sha256": "491d30e39c6b84cc0d6d3737ae467a714301067f9cdc2ebb9c95a498a9eadc25",
+        "sliceKey": "server-62.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          40880,
+          40991
+        ],
+        "sha256": "0f5dcb22a30a48ba514d2ac1619f60789d027c361eeb830f0390ba0219646678",
+        "sliceKey": "server-62.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.982143,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[36]",
+        "boundarySamples[37]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[56]",
+        "inventoryObservations[57]",
+        "inventoryObservations[58]",
+        "inventoryObservations[59]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 63,
+      "route": "explicit",
+      "previousId": 79,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "f32le",
+        "f32le"
+      ],
+      "staticObservation": "Two coordinates feed a native particle effect; specific gameplay unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          34821,
+          35056
+        ],
+        "sha256": "5399cced784443faabb0b8fa73481f013700685f31363a08c09a72af71690d3a",
+        "sliceKey": "server-63.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          40992,
+          41227
+        ],
+        "sha256": "8779237d2de39e6063edc649c950adc6f71cebec5c070555b9e7329a46645231",
+        "sliceKey": "server-63.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.987288,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[40]",
+        "boundarySamples[41]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[60]",
+        "inventoryObservations[61]",
+        "inventoryObservations[62]",
+        "inventoryObservations[63]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 66,
+      "route": "explicit",
+      "previousId": 45,
+      "name": "identity",
+      "status": "implemented",
+      "payload": [
+        "string"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          24720,
+          24941
+        ],
+        "sha256": "03a9c2a357251cc023306224020300e4f41514389e714d22ce108042d6acea50",
+        "sliceKey": "server-66.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          41228,
+          41501
+        ],
+        "sha256": "85b2c63d8b8055d9671acbb3d10d492dd42b8d13e2143697457b0e8bfdd1607d",
+        "sliceKey": "server-66.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.584677,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[0]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 68,
+      "route": "explicit",
+      "previousId": 68,
+      "name": "passkey_unknown",
+      "status": "implemented",
+      "payload": [
+        "blob"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          33968,
+          34420
+        ],
+        "sha256": "130293e775fa5a1f6356e621847466aa79961b9a3fbd8a9a79994081a5d7ce36",
+        "sliceKey": "server-68.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          41502,
+          41954
+        ],
+        "sha256": "e2b835143203a90250b96c2dd291cd0ad9bfff1de1db338022038b871d4980c2",
+        "sliceKey": "server-68.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.966887,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[13]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": false
+    },
+    {
+      "id": 69,
+      "route": "explicit",
+      "previousId": 43,
+      "name": null,
+      "status": "opaque",
+      "payload": null,
+      "staticObservation": "Packed boolean, compound helper f1420 and varuint; compound schema unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          24185,
+          24719
+        ],
+        "sha256": "11bcbce08fafcbfb7734df1080654aa63ec6484c760807d3e2d7f75e37b6dbda",
+        "sliceKey": "server-69.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          41955,
+          42524
+        ],
+        "sha256": "b90aafb323f33c2548ebe1e81a93321b19fa0e11ad1ddf16f6178f496dd61cde",
+        "sliceKey": "server-69.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.438009,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [],
+      "navigationSamples": [
+        "inventoryObservations[64]",
+        "inventoryObservations[65]",
+        "inventoryObservations[66]",
+        "inventoryObservations[67]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 71,
+      "route": "explicit",
+      "previousId": 82,
+      "name": null,
+      "status": "opaque",
+      "payload": null,
+      "staticObservation": "varuint followed by complex union helper f1415 and further fields; union unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          35057,
+          35497
+        ],
+        "sha256": "4f0c16047cca68d1b9a0342263534414fb694a9b1daae5dd5e56ee61c2b9736b",
+        "sliceKey": "server-71.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          42525,
+          43170
+        ],
+        "sha256": "5c2396f1864c820e8b3afda343b81c2dce2df1599ea0b4ab3673b29768e3d1b0",
+        "sliceKey": "server-71.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.724931,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [],
+      "navigationSamples": [
+        "inventoryObservations[68]",
+        "inventoryObservations[69]",
+        "inventoryObservations[70]",
+        "inventoryObservations[71]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 78,
+      "route": "explicit",
+      "previousId": 31,
+      "name": "notice",
+      "status": "implemented",
+      "payload": [
+        "string",
+        "rgb"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          16100,
+          16335
+        ],
+        "sha256": "342e1f5e6b2bcc91c3ad9af5f9aff4af0d11f98c9afe0d49a4cad552d283e3c2",
+        "sliceKey": "server-78.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          43171,
+          43406
+        ],
+        "sha256": "a69007f6afd0d72b149b5311110ccac3e0387f9e28dfd093542d70ebc1c1c162",
+        "sliceKey": "server-78.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.940678,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[2]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 80,
+      "route": "explicit",
+      "previousId": 64,
+      "name": "pickup_notice",
+      "status": "implemented",
+      "payload": [
+        "descriptor",
+        "varuint"
+      ],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          30651,
+          32288
+        ],
+        "sha256": "b429ff1b59fa18db911010daed8993a22e3f3562456f3f6e0a4334dae781159e",
+        "sliceKey": "server-80.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          43407,
+          45054
+        ],
+        "sha256": "7d3cec5268e62b06a9527e64b8d5f2baa054a3b94bb9210ce5a93a6ba2f1f8e2",
+        "sliceKey": "server-80.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.988436,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[3]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": 87,
+      "route": "explicit",
+      "previousId": 15,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "u32le"
+      ],
+      "staticObservation": "Resolves an entity handle and resets native transform cache.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          11326,
+          11503
+        ],
+        "sha256": "2dc71a7f0e9991920570ee9b8f6cfdd4efb13b40fe4615182fbe07f8a6095ce9",
+        "sliceKey": "server-87.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          45055,
+          45232
+        ],
+        "sha256": "b71e0aeb2ecb2ff25ffb72af450e6b51c1866d96715082cce2e658274f3176b1",
+        "sliceKey": "server-87.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.988764,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[44]",
+        "boundarySamples[45]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[72]",
+        "inventoryObservations[73]",
+        "inventoryObservations[74]",
+        "inventoryObservations[75]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 88,
+      "route": "explicit",
+      "previousId": 6,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "varuint"
+      ],
+      "staticObservation": "Indexes native table4416800; meaning and safe index domain unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          4549,
+          4753
+        ],
+        "sha256": "3e54a31b562e8fd31044cae46522cdf76657434aadaf4f9cd95e266692bbc0a0",
+        "sliceKey": "server-88.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          45233,
+          45437
+        ],
+        "sha256": "58f5fea921e792713ffdfa6ef83bb29f9152d35eacca26387bcef6eb135333fc",
+        "sliceKey": "server-88.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 1.0,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[48]",
+        "boundarySamples[49]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[76]",
+        "inventoryObservations[77]",
+        "inventoryObservations[78]",
+        "inventoryObservations[79]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 91,
+      "route": "explicit",
+      "previousId": 19,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "f32le",
+        "f32le",
+        "f32le"
+      ],
+      "staticObservation": "Three floats feed native effect f1937; specific gameplay unresolved.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          14152,
+          14651
+        ],
+        "sha256": "1521bae0ea8bb77b35be08ac65e0f8c034575b2484f47133a1feeac8a5a1376a",
+        "sliceKey": "server-91.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          45438,
+          45937
+        ],
+        "sha256": "deed4b203d5df4a326b078f5ada04bfbccc6f1a5f5d97b35ccc52ac3ce212416",
+        "sliceKey": "server-91.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.972,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[52]",
+        "boundarySamples[53]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[80]",
+        "inventoryObservations[81]",
+        "inventoryObservations[82]",
+        "inventoryObservations[83]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 95,
+      "route": "explicit",
+      "previousId": 86,
+      "name": null,
+      "status": "known-boundary",
+      "payload": [
+        "cstring",
+        "cstring"
+      ],
+      "staticObservation": "Two inlined NUL-terminated reads, then native string assignments.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          35548,
+          36105
+        ],
+        "sha256": "998e582fc5a7f9e34de93f64aaf1f671ca81495261a543ee73c224b78827236e",
+        "sliceKey": "server-95.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          45938,
+          46521
+        ],
+        "sha256": "1d1ea19819236a9b6edba501ae83a488088303ce4cdd87c194170f4a7d0ef0ca",
+        "sliceKey": "server-95.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.458844,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "boundarySamples[56]",
+        "boundarySamples[57]"
+      ],
+      "navigationSamples": [
+        "inventoryObservations[84]",
+        "inventoryObservations[85]",
+        "inventoryObservations[86]",
+        "inventoryObservations[87]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved"
+    },
+    {
+      "id": 98,
+      "route": "explicit",
+      "previousId": 13,
+      "name": "warp_start",
+      "status": "implemented",
+      "payload": [],
+      "staticObservation": "Application protocol helper and reviewed original native consumer.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          10486,
+          10509
+        ],
+        "sha256": "27280b07bebd456c30303d31c998b384225bd8b138ded06be749f964b4621c01",
+        "sliceKey": "server-98.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          46522,
+          46549
+        ],
+        "sha256": "391e1a26a7374568cc333c404afa3f809f3c25e9805ba5fed4ff8f7392e02f68",
+        "sliceKey": "server-98.new"
+      },
+      "correspondence": {
+        "status": "consumer-reviewed",
+        "normalizedSimilarity": 0.923077,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [
+        "samples[7]"
+      ],
+      "navigationSamples": [],
+      "decoderPolicy": "Use the registered command-specific parser; stop on malformed payload.",
+      "locallyEmitted": true
+    },
+    {
+      "id": null,
+      "route": "default",
+      "previousId": 99,
+      "name": null,
+      "status": "opaque",
+      "payload": null,
+      "staticObservation": "Default native effect route. Intended numeric command is not established; skip-effects mode consumes no payload.",
+      "oldSource": {
+        "build": "8446a535",
+        "function": 2357,
+        "lines": [
+          36622,
+          40961
+        ],
+        "sha256": "8d2239beb53b301a68ff1ea51ec1dd0bacac326abd468364dfc3f622ca3d585a",
+        "sliceKey": "server-default.old"
+      },
+      "newSource": {
+        "build": "4b854d78",
+        "function": 1983,
+        "lines": [
+          481,
+          1718
+        ],
+        "sha256": "5205b993627e4d6ef6cdab8f3a501f80ee63d20a376d1c4f37490e7ff024d521",
+        "sliceKey": "server-default.new"
+      },
+      "correspondence": {
+        "status": "bounded-static-and-runtime-correspondence",
+        "normalizedSimilarity": 0.40839,
+        "limitation": "Normalized similarity and finite probes are navigation/correspondence evidence, not general semantic equivalence."
+      },
+      "runtimeSamples": [],
+      "navigationSamples": [
+        "inventoryObservations[88]",
+        "inventoryObservations[89]",
+        "inventoryObservations[90]",
+        "inventoryObservations[91]"
+      ],
+      "decoderPolicy": "Not registered in serverPayloads; retain opaque tail and stop. This inventory does not enable a decoder.",
+      "locallyEmitted": false,
+      "businessMeaning": "unresolved",
+      "inputDomain": "Outside 1..98 after unsigned (command - 1) table indexing.",
+      "probeRoutingValue": 0,
+      "unresolvedCorrespondence": "Old explicit99 corresponds to the new default route; an intended single new numeric command is not proven."
+    }
+  ]
+}

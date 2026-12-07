@@ -1,6 +1,6 @@
 # Captured original hit feedback; build 367f7f58cf1d58cdab9c5375804f83d84adb471f.
 # Source: data/local/recording/{Jungle,Ocean-2}/events.ndjson; see ../hit-feedback.md.
-# Max health: same-build reference/2026-12-04/exports/mobs.jsonl; fixed-health mobs only.
+# Max health: same-build reference/367f7f58/exports/mobs.jsonl; fixed-health mobs only.
 # Command bytes are captured payloads after stripping the embedding tag, not regenerated expectations.
 # One first fresh damage/flash pair per epoch/tick/handle; complete command streams only.
 # recording sequence tick handle damage max_health flash_hex number_hex

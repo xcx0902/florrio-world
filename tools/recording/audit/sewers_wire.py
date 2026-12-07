@@ -141,7 +141,8 @@ def world_commands(frame):
     """Read verified world-tail commands by frame build; stop at unknown boundaries."""
     spec = get_version(frame.get('buildHash'))
     names = spec.command_names('server-to-client')
-    reader = Reader(frame['logical'], frame['world']['entityEndOffset'] + 1)
+    reader = Reader(frame['logical'], frame['world']['entityEndOffset'] +
+                    spec.transport['snapshot_trailer_bytes'])
     result = []
     try:
         while (sequence := reader.varuint()):

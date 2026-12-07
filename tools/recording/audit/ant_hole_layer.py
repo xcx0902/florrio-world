@@ -121,7 +121,7 @@ def audit(wat=None):
         clientBuild=BUILD_2026_12_04,
         recording=str(path.relative_to(ROOT)),
         eventsSha256=digest(path / 'events.ndjson'),
-        clientWasmSha256=digest(ROOT / 'reference/2026-12-04/client.wasm'),
+        clientWasmSha256=digest(ROOT / 'reference/367f7f58/client.wasm'),
         worldSnapshots=sum(connections.values()), connections=dict(connections), hellos=hellos,
         fullStyleCounts=[dict(mobType=kind, mobSid=mob_sids.get(kind),
                               styleBytes=list(style), count=count)
@@ -164,7 +164,7 @@ def audit(wat=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--wat', type=Path,
-                        help='Default wasm2wat output from reference/2026-12-04/client.wasm')
+                        help='Default wasm2wat output from reference/367f7f58/client.wasm')
     parser.add_argument('--output', type=Path,
                         default=ROOT / 'docs/protocol/evidence/garden-superhornet-ant-hole-layer-audit.json')
     args = parser.parse_args()

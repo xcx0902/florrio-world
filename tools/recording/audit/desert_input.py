@@ -25,7 +25,7 @@ from tools.recording.audit.garden3_web import requests
 from tools.recording.versions import BUILD_2026_12_04
 
 CONNECTIONS = {f'page:28257.{suffix}' for suffix in (69, 70, 71, 72, 74)}
-NATIVE = ROOT / 'reference/2026-12-04/evidence/client-update/new.wat.gz'
+NATIVE = ROOT / 'reference/367f7f58/evidence/client-update/new.wat.gz'
 
 
 def digest(path):

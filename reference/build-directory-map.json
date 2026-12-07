@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-06",
+  "naming": "The first eight lowercase hex characters of the exact upstream build hash. Observation dates are metadata, not version identities.",
+  "versions": [
+    {
+      "buildHash": "b7216fcfdce20df7d438dec9bec4a7284e66f6f3",
+      "previousDirectory": "reference/2026-11-30",
+      "snapshotDirectory": "reference/b7216fcf",
+      "protocolSpecification": "protocol/builds/b7216fcf.json"
+    },
+    {
+      "buildHash": "367f7f58cf1d58cdab9c5375804f83d84adb471f",
+      "previousDirectory": "reference/2026-12-04",
+      "snapshotDirectory": "reference/367f7f58",
+      "protocolSpecification": "protocol/builds/367f7f58.json"
+    },
+    {
+      "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+      "previousDirectory": "reference/2026-12-06",
+      "snapshotDirectory": "reference/8446a535",
+      "protocolSpecification": "protocol/builds/8446a535.json"
+    }
+  ],
+  "historicalEvidence": "Immutable captured payloads and earlier archived investigator outputs retain original path strings. Resolve old reference prefixes through this mapping. Current manifests, maintained scripts and application paths use build prefixes.",
+  "changedArchiveFiles": [
+    {
+      "path": "reference/8446a535/analysis/compatibility-report.md",
+      "previousBytes": 14863,
+      "previousSha256": "4c7446c0c9538bc215df41eaa4e2aa18c8cc3a2b6e9d0ff4fb99e2f9e9924749",
+      "bytes": 14859,
+      "sha256": "ad6bc9f028c23ca4b78dfc38032664c0e98fa35434886177a82d1698c798866b"
+    },
+    {
+      "path": "reference/client-manifest.json",
+      "previousBytes": 107371,
+      "previousSha256": "ed1c6308b112bae2a07abf65c2c8f03f9b64047326232bb5f6afabd3f80c089f",
+      "bytes": 106789,
+      "sha256": "9bea17d5fd72c839d30e23e246d18056a5d1c1947b0833f9fe5a9ae6fe59e974"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/observer-runtime-layout-probe.mjs",
+      "previousBytes": 6834,
+      "previousSha256": "c9309a0f5d40d8373e0cd70160216fd442d59412f05af6f396818ba8936d36b6",
+      "bytes": 6832,
+      "sha256": "1b9f5a2b977de0ca51d8592dfa3547c218deb0135b0c6176067e7800b2ae6579"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/export-catalog.mjs",
+      "previousBytes": 9179,
+      "previousSha256": "1b03ee1c2ad6a511b780af0aa305a1e19ad0c57eaaad9c97ee91a61edf8d3a3e",
+      "bytes": 9173,
+      "sha256": "7371a11453b19bb6371d69de3d97419904d04ca9443707f0543f45a620f2b8ad"
+    },
+    {
+      "path": "reference/8446a535/client-manifest.json",
+      "previousBytes": 107102,
+      "previousSha256": "ee020a0690f6cda7a1e17919bbf26eac32d5f5b27a073f09a8626c0c9c5b708a",
+      "bytes": 106512,
+      "sha256": "8d01e52d3a2316896402fc847bddf51bf0959bb477ed655140c6b92d9b6b77b2"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/archive.py",
+      "previousBytes": 7444,
+      "previousSha256": "050281e4fd5cce55d1153f13ebed75b449adc9d1d05b562722b4e95d3c4857d2",
+      "bytes": 7436,
+      "sha256": "7e78e0547b2411afd861689f3af4efe51fa80d21d5cbf6905d7c47fca301c69b"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/inspect-new.py",
+      "previousBytes": 8182,
+      "previousSha256": "a1feaecb37c541064cf58e83a92e7ebcf9554cf0323c44e3d377529c3e867e4b",
+      "bytes": 8180,
+      "sha256": "900da23eef0d8d4bb4333132f1f12d9f68eb0bfa6a2389f0deafeb856a4152de"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/full-audit.py",
+      "previousBytes": 15818,
+      "previousSha256": "e37480def138ba0edcdac534a126d226c2438ca1569f24bbe8fd3521254defbd",
+      "bytes": 15816,
+      "sha256": "a97f8457106faa3dd22d95139065a328372a88c1a9aaf94e73c1f4a259a77aa9"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/content-diff.py",
+      "previousBytes": 11037,
+      "previousSha256": "279177b05eb6153b1a4d708ee830fb497bf454f56f174a6fa0847d33115e620a",
+      "bytes": 11031,
+      "sha256": "d083fdca3095ec98f438265aa97b098ce5312acec7c78613bd4421efd852f7c8"
+    },
+    {
+      "path": "reference/367f7f58/README.md",
+      "previousBytes": 2880,
+      "previousSha256": "f800c5b5cc30dfdf378b435d6e668dbf1b98c9bda0452d0cd12f23233434d978",
+      "bytes": 2878,
+      "sha256": "5054a60cd953bb8a42fec1f2391d06d39dd8ed37641e4f5508fc07e4c2804e9e"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/compare-glue.mjs",
+      "previousBytes": 5133,
+      "previousSha256": "72343c63472d7ef7e6c449d05297737d57dbf3ed920263c1a92a7e2a8c7186d9",
+      "bytes": 5131,
+      "sha256": "17fbbdb0615ba014d36385890b1d8a5137355fbff23ff02bcf2047b96c490995"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/match-functions.py",
+      "previousBytes": 3002,
+      "previousSha256": "72ebc909420376528f852a361a9526c97dd38b0a1d129a727a46a6c742668889",
+      "bytes": 3000,
+      "sha256": "46a0d60e1b36180c503a9fe90b4b29b4c00540560900901bd7d6dd6109c5a857"
+    },
+    {
+      "path": "reference/8446a535/exports/provenance.json",
+      "previousBytes": 4770,
+      "previousSha256": "e34eaae862f353e35713d9d5dd78be1c08cb9b1a0d31a43762a62e312badbc05",
+      "bytes": 4768,
+      "sha256": "9dc75963c78c351268d200d9420d983cf2b28e83763010ce1a93075a8dd45bc2"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/protocol-audit.py",
+      "previousBytes": 14709,
+      "previousSha256": "c9d3c9985ae13a2bc101ce00865f68f3abe5ba27ae44eb67de3b2ed48a7db533",
+      "bytes": 14707,
+      "sha256": "3ca11f47d601188bdd79394e597ef4e136e7faf2e968ac59fcc57f9122aeb3d4"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/assemble-validation.py",
+      "previousBytes": 12082,
+      "previousSha256": "821e24a65328a183b19cdb104eb36f85d3644787099d19c34f4f76e9c4c907cc",
+      "bytes": 12062,
+      "sha256": "088aec046a1376b151aa3be3938303cf4ca64cd7b583c91d77ff8cd7cab2a6c9"
+    },
+    {
+      "path": "reference/8446a535/README.md",
+      "previousBytes": 5208,
+      "previousSha256": "0efefa0105caeb6d280855a2f84161769c881a50ebcbff0e460c031378c5ac17",
+      "bytes": 5190,
+      "sha256": "7ece73379fe5bb38dcb72c4fa3061f2b4ba3e20a286161195ee57f4d7f1cf226"
+    },
+    {
+      "path": "reference/8446a535/evidence/client-update/sparse-field-audit.py",
+      "previousBytes": 13439,
+      "previousSha256": "8c5ba7261b6553dc93f18f989f4a046df7338517b3ee44d011507d833cf574e2",
+      "bytes": 13435,
+      "sha256": "16542290ce23659b83bc8cd5bddc2a88c4fecf3ce77f1106fd814ab0c1e0ec05"
+    },
+    {
+      "path": "reference/8446a535/evidence/player-level-stats.json",
+      "previousBytes": 15628,
+      "previousSha256": "f6ea3deda5149d896bf870aea4564e06495320742c8139594e663a6c9c313a95",
+      "bytes": 15626,
+      "sha256": "08cb869ea09bdabd848e207ac2902f063669e55761d6a98bd0c719b450d2bca4"
+    }
+  ],
+  "refreshedLegacyIntegrityEntries": [
+    {
+      "path": "README.md",
+      "previousBytes": 2880,
+      "previousSha256": "f800c5b5cc30dfdf378b435d6e668dbf1b98c9bda0452d0cd12f23233434d978",
+      "bytes": 2878,
+      "sha256": "5054a60cd953bb8a42fec1f2391d06d39dd8ed37641e4f5508fc07e4c2804e9e"
+    }
+  ],
+  "legacyIntegrityManifest": {
+    "path": "reference/367f7f58/evidence/integrity-manifest.json",
+    "bytes": 401761,
+    "sha256": "b780aa478fa9483ac08537c681a4a3c48c43858feb36e6c8574743c475b45231"
+  },
+  "regeneratedArchiveMetadata": [
+    {
+      "path": "reference/8446a535/client-manifest.json",
+      "bytes": 106512,
+      "sha256": "8d01e52d3a2316896402fc847bddf51bf0959bb477ed655140c6b92d9b6b77b2"
+    },
+    {
+      "path": "reference/8446a535/evidence/archive-inventory.json",
+      "bytes": 109921,
+      "sha256": "6dbfb4a8b240135bf4db322e54c3248d3f5523dd7bf20c1f4dcd88d1513086e0"
+    }
+  ],
+  "verification": {
+    "status": "passed",
+    "selectedBuild": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+    "selectedManifestFiles": 289,
+    "currentArchiveManifestFiles": 292,
+    "currentArchiveInventoryFiles": 542,
+    "currentEmbeddedResources": 266,
+    "protocolBuilds": 3,
+    "javascriptUnitTests": 31,
+    "recordingTests": 67,
+    "worldMapTests": 7,
+    "worldMapsCompiled": 29,
+    "gardenCollisionPolygons": 3345,
+    "legacyArchiveInventoryFiles": 764,
+    "legacyValidationInventoryFiles": 1145,
+    "legacyIntegrityEntries": 1963,
+    "legacyInventoryVerification": "Every entry streamed/decompressed and matched exact original length and SHA-256 after directory migration.",
+    "checks": [
+      "npm run verify:reference",
+      "npm run protocol:check",
+      "npm run test:protocol",
+      "npm run test:unit",
+      "npm run test:recording",
+      "npm run test:world-maps",
+      "npm run catalog:check",
+      "npm run behaviors:check",
+      "npm run compile:world",
+      "npm run compile:map",
+      "cmake -DSOURCE_ROOT=<repository> -P cmake/ProtocolCheck.cmake",
+      "python3 reference/8446a535/evidence/client-update/archive.py"
+    ]
+  }
+}

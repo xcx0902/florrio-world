@@ -116,7 +116,7 @@ def distribution(values):
 
 def exports():
     result = {}
-    for line in (ROOT / 'reference/2026-12-04/exports/petals.jsonl').read_text().splitlines():
+    for line in (ROOT / 'reference/367f7f58/exports/petals.jsonl').read_text().splitlines():
         item = json.loads(line)
         inherited = {}
         for rarity, changes in enumerate(item['rarities']):

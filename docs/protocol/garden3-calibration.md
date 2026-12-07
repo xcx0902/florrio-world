@@ -40,7 +40,7 @@ owner、attachment、segmentLeader 中的 handle 值可能伪装成另一个记�
 
 以下标记区分证据强度：**帧测量**是可定位的状态、坐标或时序；**导出**是原 client.wasm 的静态属性；
 **wiki**是当前行为正文；**本地拟合**是目前最贴近证据的实现参数，仍可能由新样本修正。
-使用 `reference/2026-12-04/exports/` 和 2026-12-01 抓取的英文 wiki；中文只补缺或记录冲突。
+使用 `reference/367f7f58/exports/` 和 2026-12-01 抓取的英文 wiki；中文只补缺或记录冲突。
 未使用旧版可进入蚁穴、Legacy History、标为过时的图例或 Waves 等非本体玩法。
 
 ## 录像中的全部 16 类 mob

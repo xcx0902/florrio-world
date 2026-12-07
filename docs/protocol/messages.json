@@ -1,19 +1,21 @@
 {
   "schemaVersion": 1,
-  "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "buildHash": "4b854d78ea869acd61008ade02181ecdd4f72866",
   "snapshotDate": "2026-12-06",
-  "wasmSha256": "939a7deaf140663c709800868710cceb4e168a6f8e602c131cbc440097a3fead",
-  "watSha256": "f8e11369f751a36fdee12f112538dc5b76b83f237c8749d314213d495537964b",
+  "wasmSha256": "7d6966e957e9aab1ad1a084cac416002f1ec402a361933017fad4f2c6615203d",
+  "watSha256": "082db3be701226dd5387f9d62efbd035398fc7cc1de9c8b8a182a7fb60a561c7",
   "evidence": {
-    "static": "ev_950471efe516a24ba4b679d292c754e297be0e492f585cda14f7f6fa045c96d6",
+    "static": "ev_d585dd003a91bf8a712bea0e021c04e82432a166d4482ecbb44757da49aec664",
     "codecFixture": "fixtures/codec-original.json",
-    "comparison": "../../reports/client-update-2026-12-06.json",
-    "protocol": "../../reference/2026-12-06/evidence/client-update/protocol-summary.json",
-    "sparseFields": "../../reference/2026-12-06/evidence/client-update/sparse-field-audit.json",
+    "comparison": "../../reports/client-migration-4b854d78.json",
+    "protocol": "../../reference/4b854d78/evidence/migration/protocol-summary.json",
+    "sparseFields": "../../reference/4b854d78/evidence/migration/entity-schema-audit.json",
     "scope": "Frozen original Wasm and original function probes; actual local UI acceptance is recorded separately.",
-    "previousBuildDocumentation": "../../reference/2026-12-06/evidence/client-update/baseline-docs/docs/protocol/messages.json",
+    "previousBuildDocumentation": "../../reference/4b854d78/evidence/migration/baseline-docs/docs/protocol/messages.json",
     "passkeys": "passkey-evidence.md",
-    "specification": "../../protocol/builds/2026-12-06.json"
+    "specification": "../../protocol/builds/4b854d78.json",
+    "dispatch": "../../protocol/inventory/4b854d78.json",
+    "runtime": "../../reference/4b854d78/evidence/migration/protocol-runtime-samples.json"
   },
   "types": {
     "varuint": "Unsigned base-128, at most five bytes and 32 bits; local parser rejects truncation/overflow without committing its cursor.",
@@ -21,7 +23,7 @@
     "u32le": "Four bytes, little endian.",
     "f32le": "IEEE-754 binary32, little endian. Projection rejects non-finite authoritative values.",
     "f64le": "IEEE-754 binary64, little endian.",
-    "reliableBody": "Repeating 256-byte XOR at original linear-memory4411216, starting after epoch; recovered key in protocol/builds/2026-12-06.json; server/wire/reliable.hpp applies it in both directions."
+    "reliableBody": "Repeating 256-byte XOR at original linear-memory443728, starting after epoch; recovered key in protocol/builds/4b854d78.json; server/wire/reliable.hpp applies it in both directions."
   },
   "outerFraming": {
     "transport": "One WebSocket binary message per codec frame; independent codec state for every physical socket.",
@@ -42,7 +44,7 @@
           "name": "protocolBuild",
           "type": "cstring",
           "maxBytes": 40,
-          "value": "8446a53529c8f53465a40f7f69c48cf565c97db0"
+          "value": "4b854d78ea869acd61008ade02181ecdd4f72866"
         },
         {
           "name": "playerId",
@@ -54,17 +56,17 @@
           "name": "resourceBuild",
           "type": "cstring",
           "maxBytes": 40,
-          "value": "8446a53529c8f53465a40f7f69c48cf565c97db0"
+          "value": "4b854d78ea869acd61008ade02181ecdd4f72866"
         }
       ],
       "trailingBytes": "rejected",
       "source": {
         "localReader": "identity.hpp:parse_guest_hello",
-        "artifact": "reference/2026-12-06/client.wasm",
-        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
+        "artifact": "reference/4b854d78/client.wasm",
+        "evidence": "reference/4b854d78/evidence/migration/protocol-summary.json"
       },
       "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
-      "consumer": "Guest lookup/create followed by identity45 and profile48.",
+      "consumer": "Guest lookup/create followed by identity66 and profile39.",
       "unknown": [
         "OAuth and other identification variants are outside this guest path."
       ]
@@ -83,8 +85,8 @@
       ],
       "source": {
         "localWriter": "requests.hpp:connection_token_frame",
-        "artifact": "reference/2026-12-06/client.wasm",
-        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
+        "artifact": "reference/4b854d78/client.wasm",
+        "evidence": "reference/4b854d78/evidence/migration/protocol-summary.json"
       },
       "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Group+120 connection recovery token, separate from cp6_player_id.",
@@ -109,8 +111,8 @@
       "trailingBytes": "rejected by local parser",
       "source": {
         "localReader": "requests.hpp:parse_resume_hello",
-        "artifact": "reference/2026-12-06/client.wasm",
-        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
+        "artifact": "reference/4b854d78/client.wasm",
+        "evidence": "reference/4b854d78/evidence/migration/protocol-summary.json"
       },
       "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Must resolve to the same logical session rather than independently creating a world.",
@@ -135,8 +137,8 @@
       ],
       "source": {
         "localWriter": "identity.hpp:rejection_frame",
-        "artifact": "reference/2026-12-06/client.wasm",
-        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
+        "artifact": "reference/4b854d78/client.wasm",
+        "evidence": "reference/4b854d78/evidence/migration/protocol-summary.json"
       },
       "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Original disconnect UI; local protocol rejection uses reason 4 then closes socket.",
@@ -169,8 +171,8 @@
       ],
       "source": {
         "localReader": "requests.hpp:parse_client_requests",
-        "artifact": "reference/2026-12-06/client.wasm",
-        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
+        "artifact": "reference/4b854d78/client.wasm",
+        "evidence": "reference/4b854d78/evidence/migration/protocol-summary.json"
       },
       "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "constraints": [
@@ -180,20 +182,20 @@
       ],
       "variants": [
         {
-          "command": 32,
+          "command": 67,
           "fields": [
             "u32 value",
             "u8 state"
           ],
           "meaning": "u32 + u8 renderer/client state",
           "localReader": "requests.hpp:parse_client_requests (boundary only)",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2360",
-          "previousBuildCommand": 9,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f1986",
+          "previousBuildCommand": 32,
           "name": "renderer_state"
         },
         {
-          "command": 0,
+          "command": 96,
           "fields": [
             "u8 firstSlot",
             "varuint firstType",
@@ -203,115 +205,115 @@
             "u8 secondRarity (when secondType != 0)"
           ],
           "meaning": "two slot bytes, each with descriptor; swap equipment",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2053",
-          "previousBuildCommand": 42,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2034",
+          "previousBuildCommand": 0,
           "name": "swap_equipment"
         },
         {
-          "command": 52,
+          "command": 94,
           "meaning": "selected count varuint, observed owned count varuint, descriptor; craft",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f6511",
-          "previousBuildCommand": 44,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f6359",
+          "previousBuildCommand": 52,
           "name": "craft"
         },
         {
-          "command": 54,
+          "command": 41,
           "meaning": "u8 loadout index + 20 descriptors",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2055",
-          "previousBuildCommand": 53,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2344",
+          "previousBuildCommand": 54,
           "name": "select_loadout"
         },
         {
-          "command": 33,
+          "command": 42,
           "meaning": "u8 slot + descriptor; inventory to equipment",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2055",
-          "previousBuildCommand": 32,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2344",
+          "previousBuildCommand": 33,
           "name": "equip_from_inventory"
         },
         {
-          "command": 24,
+          "command": 60,
           "meaning": "u8 slot + descriptor; secondary assignment path",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2055",
-          "previousBuildCommand": 27,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2344",
+          "previousBuildCommand": 24,
           "name": "assign_secondary"
         },
         {
-          "command": 42,
+          "command": 90,
           "meaning": "u8 slot + descriptor; equipment to inventory",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2055",
-          "previousBuildCommand": 88,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2344",
+          "previousBuildCommand": 42,
           "name": "unequip_to_inventory"
         },
         {
-          "command": 58,
+          "command": 85,
           "fields": [],
           "meaning": "empty; leave active run",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f1454",
-          "previousBuildCommand": 43,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f1483",
+          "previousBuildCommand": 58,
           "name": "leave_run"
         },
         {
-          "command": 98,
+          "command": 22,
           "fields": [],
           "meaning": "empty; death-screen Continue",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2064",
-          "previousBuildCommand": 57,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2336",
+          "previousBuildCommand": 98,
           "name": "continue_after_death"
         },
         {
-          "command": 96,
+          "command": 73,
           "fields": [
             "u8 requested"
           ],
           "meaning": "one u8; Ready/start state",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f1479",
-          "previousBuildCommand": 45,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f1559",
+          "previousBuildCommand": 96,
           "name": "ready"
         },
         {
-          "command": 27,
+          "command": 93,
           "fields": [],
           "meaning": "empty; guest initialization",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f1521",
-          "previousBuildCommand": 17,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f1564",
+          "previousBuildCommand": 27,
           "name": "initialize"
         },
         {
-          "command": 3,
+          "command": 30,
           "meaning": "varuint talent ID; purchase",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2018",
-          "previousBuildCommand": 8,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2193",
+          "previousBuildCommand": 3,
           "name": "buy_talent"
         },
         {
-          "command": 95,
+          "command": 70,
           "meaning": "varuint talent ID; refund",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2017",
-          "previousBuildCommand": 39,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2192",
+          "previousBuildCommand": 95,
           "name": "refund_talent"
         },
         {
-          "command": 80,
+          "command": 84,
           "meaning": "empty; reset all talents",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f3473",
-          "previousBuildCommand": 13,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2353",
+          "previousBuildCommand": 80,
           "name": "reset_talents"
         },
         {
-          "command": 72,
+          "command": 12,
           "fields": [
             "u8 flags",
             "cstring userAgent",
@@ -319,40 +321,40 @@
             "cstring language"
           ],
           "meaning": "u8 flags + user agent / referrer / language C strings",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f1521",
-          "previousBuildCommand": 28,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f1564",
+          "previousBuildCommand": 72,
           "name": "client_environment"
         },
         {
-          "command": 94,
+          "command": 4,
           "fields": [
             "f32le rendererScale"
           ],
           "meaning": "one f32; renderer scale telemetry",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2360",
-          "previousBuildCommand": 37,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f1986",
+          "previousBuildCommand": 94,
           "name": "renderer_scale"
         },
         {
-          "command": 10,
+          "command": 79,
           "meaning": "varuint main map ID",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f3728",
-          "previousBuildCommand": 25,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f4454",
+          "previousBuildCommand": 10,
           "name": "select_map"
         },
         {
-          "command": 35,
+          "command": 24,
           "meaning": "length-prefixed tagged settings blob",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2360",
-          "previousBuildCommand": 22,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f1986",
+          "previousBuildCommand": 35,
           "name": "settings"
         },
         {
-          "command": 97,
+          "command": 7,
           "fields": [
             "varuint buttons",
             "f32le angle",
@@ -362,36 +364,36 @@
           ],
           "meaning": "varuint buttons, f32 angle, f32 distance, u8 field3, f32 zoom; normally 14 bytes; wide buttons are consumed then rejected by the local 8-bit simulation",
           "localReader": "requests.hpp:parse_client_requests (boundary); app/session.cpp (semantics)",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2355",
-          "previousBuildCommand": 2,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f1982",
+          "previousBuildCommand": 97,
           "name": "input"
         },
         {
-          "command": 65,
+          "command": 19,
           "fields": [
             "cstring nickname"
           ],
           "meaning": "C string; permanent nickname",
           "localReader": "requests.hpp:parse_client_requests; app/session.cpp",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f3718",
-          "previousBuildCommand": 6,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f4445",
+          "previousBuildCommand": 65,
           "name": "nickname"
         },
         {
-          "command": 88,
+          "command": 23,
           "fields": [
             "u8 exitStatus"
           ],
           "meaning": "one u8; exit/ad-status telemetry",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2280",
-          "previousBuildCommand": 41,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2102",
+          "previousBuildCommand": 88,
           "name": "exit_status"
         },
         {
-          "command": 61,
+          "command": 44,
           "fields": [
             "varuint blobBytes",
             "bytes[blobBytes] fingerprint",
@@ -400,13 +402,13 @@
             "f64le timeSeconds"
           ],
           "meaning": "length blob, packed bool byte, signed16 varint, f64; fingerprint",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2356",
-          "previousBuildCommand": 100,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f1996",
+          "previousBuildCommand": 61,
           "name": "fingerprint"
         },
         {
-          "command": 81,
+          "command": 9,
           "fields": [
             "cstring message",
             "varuint numericField",
@@ -414,68 +416,68 @@
           ],
           "meaning": "C string message, varuint selector, C string target; chat",
           "localReader": "requests.hpp:parse_client_requests (boundary only)",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2046",
-          "previousBuildCommand": 74,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2027",
+          "previousBuildCommand": 81,
           "name": "chat"
         },
         {
-          "command": 90,
-          "meaning": "Empty native Passkey challenge request; local server emits command18 with a single-use 32-byte random challenge",
+          "command": 76,
+          "meaning": "Empty native Passkey challenge request; local server emits command45 with a single-use 32-byte random challenge",
           "fields": [],
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f2153",
-          "previousBuildCommand": 3,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f2129",
+          "previousBuildCommand": 90,
           "name": "passkey_challenge"
         },
         {
-          "command": 73,
+          "command": 29,
           "meaning": "Automatic original world-loaded resource acknowledgement",
           "fields": [
             "cstring resource"
           ],
-          "previousBuildCommand": 72,
+          "previousBuildCommand": 73,
           "name": "world_loaded",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "writer": "f1554"
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "writer": "f1437"
         },
         {
-          "command": 25,
+          "command": 47,
           "meaning": "Enroll a discoverable Passkey on the current authenticated guest/account session",
           "fields": [
             "varuint blobBytes",
             "blob { varuint idBytes, bytes[idBytes] rawId, ZigZag varint32 algorithm, varuint spkiBytes, bytes[spkiBytes] SPKI DER, cstring clientDataJSON }"
           ],
-          "writer": "f4975",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f4053",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
           "localReader": "wire/passkey.hpp:parse_passkey_create; app/session.cpp",
-          "previousBuildCommand": 89,
+          "previousBuildCommand": 25,
           "name": "passkey_create"
         },
         {
-          "command": 93,
+          "command": 38,
           "meaning": "Signed discoverable Passkey assertion; verify before switching account",
           "fields": [
             "varuint blobBytes",
             "blob { cstring clientDataJSON, varuint authDataBytes, bytes[authDataBytes] authenticatorData, varuint signatureBytes, bytes[signatureBytes] signature, cstring userHandle, varuint idBytes, bytes[idBytes] rawId }"
           ],
-          "writer": "f4972",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f4050",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
           "localReader": "wire/passkey.hpp:parse_passkey_get; app/session.cpp",
-          "previousBuildCommand": 51,
+          "previousBuildCommand": 93,
           "name": "passkey_get"
         },
         {
-          "command": 4,
+          "command": 18,
           "meaning": "Native initialization reply; local server acknowledges the bounded opaque blob without changing authoritative account data",
           "fields": [
             "varuint blobBytes",
             "bytes[blobBytes] initialization"
           ],
-          "writer": "f2357",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "writer": "f1983",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
           "localReader": "requests.hpp:parse_client_requests",
-          "previousBuildCommand": 70,
+          "previousBuildCommand": 4,
           "name": "initialize_reply"
         }
       ],
@@ -504,40 +506,44 @@
       ],
       "source": {
         "localWriter": "identity.hpp:reliable_frame",
-        "artifact": "reference/2026-12-06/client.wasm",
-        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
+        "artifact": "reference/4b854d78/client.wasm",
+        "evidence": "reference/4b854d78/evidence/migration/protocol-summary.json"
       },
       "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Older epochs discarded; higher epoch resets world. Repeated reliable sequence can still invoke command consumer.",
       "variants": [
         {
-          "command": 45,
+          "command": 66,
           "fields": [
             "cstring accountToken"
           ],
           "meaning": "identity",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 92,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 45,
           "name": "identity",
-          "reader": "f2357"
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
         },
         {
-          "command": 48,
+          "command": 39,
           "fields": [
             "varuint profileBytes",
             "bytes[profileBytes] profile"
           ],
           "profileVersion": 12,
           "meaning": "full profile",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
           "packedFlags": "Four bits after progress; fourth is hasPasskey (mask8), reflecting stored credentials. No extra byte is appended.",
-          "accountHandle": "First profile C string is the public resident user.id (64 ASCII hex bytes); secret bearer is sent only in identity command92.",
-          "previousBuildCommand": 24,
+          "accountHandle": "First profile C string is the public resident user.id (64 ASCII hex bytes); secret bearer is sent only in identity command66.",
+          "previousBuildCommand": 48,
           "name": "profile",
-          "reader": "f2357"
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
         },
         {
-          "command": 31,
+          "command": 78,
           "fields": [
             "cstring message",
             "u8 red",
@@ -545,109 +551,133 @@
             "u8 blue"
           ],
           "meaning": "notice",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 46,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 31,
           "name": "notice",
-          "reader": "f2357"
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
         },
         {
-          "command": 64,
+          "command": 80,
           "fields": [
             "varuint petalType",
             "u8 rarity (when type != 0)",
             "varuint count"
           ],
           "meaning": "collected petal",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 79,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 64,
           "name": "pickup_notice",
-          "reader": "f2357"
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
         },
         {
-          "command": 35,
+          "command": 24,
           "meaning": "settings",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 22,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 35,
           "name": "settings",
-          "reader": "f2357"
-        },
-        {
-          "command": 4,
-          "meaning": "initialization",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 70,
-          "name": "initialize",
-          "reader": "f2357"
-        },
-        {
-          "command": 26,
-          "meaning": "craft result",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 95,
-          "name": "craft_result",
-          "reader": "f2357"
-        },
-        {
-          "command": 13,
-          "meaning": "warp start",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 96,
-          "name": "warp_start",
-          "reader": "f2357"
-        },
-        {
-          "command": 62,
-          "meaning": "warp end",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 14,
-          "name": "warp_end",
-          "reader": "f2357"
-        },
-        {
-          "command": 87,
-          "meaning": "lightning arc",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 75,
-          "name": "lightning_arc",
-          "reader": "f2357"
-        },
-        {
-          "command": 69,
-          "meaning": "hit flash",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 58,
-          "name": "hit_flash",
-          "reader": "f2357"
-        },
-        {
-          "command": 66,
-          "meaning": "combat number",
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 99,
-          "name": "combat_number",
-          "reader": "f2357"
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
         },
         {
           "command": 18,
+          "meaning": "initialization",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 4,
+          "name": "initialize",
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
+        },
+        {
+          "command": 21,
+          "meaning": "craft result",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 26,
+          "name": "craft_result",
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
+        },
+        {
+          "command": 98,
+          "meaning": "warp start",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 13,
+          "name": "warp_start",
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
+        },
+        {
+          "command": 14,
+          "meaning": "warp end",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 62,
+          "name": "warp_end",
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
+        },
+        {
+          "command": 49,
+          "meaning": "lightning arc",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 87,
+          "name": "lightning_arc",
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
+        },
+        {
+          "command": 58,
+          "meaning": "hit flash",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 69,
+          "name": "hit_flash",
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
+        },
+        {
+          "command": 36,
+          "meaning": "combat number",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 66,
+          "name": "combat_number",
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
+        },
+        {
+          "command": 45,
           "meaning": "Invoke the original Passkey create/get bridge with the pending challenge",
           "fields": [
             "varuint challengeBytes",
             "bytes[challengeBytes] challenge"
           ],
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
           "localWriter": "wire/passkey.hpp:passkey_challenge_command",
-          "previousBuildCommand": 11,
+          "previousBuildCommand": 18,
           "name": "passkey_challenge",
-          "reader": "f2357"
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
         },
         {
-          "command": 50,
+          "command": 61,
           "meaning": "Reset original authentication/profile state after a rejected assertion or registration; return to native login for retry",
           "fields": [],
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 84,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 50,
           "name": "passkey_failed",
-          "reader": "f2357"
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
         },
         {
           "command": 68,
@@ -656,10 +686,12 @@
             "varuint credentialIdBytes",
             "bytes[credentialIdBytes] rawId"
           ],
-          "source": "reference/2026-12-06/evidence/client-update/protocol-summary.json",
-          "previousBuildCommand": 34,
+          "source": "reference/4b854d78/evidence/migration/protocol-summary.json",
+          "previousBuildCommand": 68,
           "name": "passkey_unknown",
-          "reader": "f2357"
+          "reader": "f1983",
+          "consumer": "f1983",
+          "evidenceLevel": "static consumer reviewed; original skip-effects runtime boundary verified"
         }
       ],
       "unknown": [
@@ -685,8 +717,10 @@
           "consumer": "Original world request ACK; prunes queued C->S reliable requests <= ACK."
         },
         {
-          "name": "deletionSectionBytes",
-          "type": "varuint"
+          "name": "blockBytes",
+          "type": "varuint",
+          "meaning": "Byte count of deletion/entity block including u32 entity terminator; excludes snapshotTrailer and embedded commands.",
+          "consumer": "Whole deletion/entity block through the u32 zero handle; excludes the following two separator bytes."
         },
         {
           "name": "deletedCount",
@@ -714,18 +748,45 @@
           "name": "terminator",
           "type": "u32le",
           "value": 0
+        },
+        {
+          "name": "snapshotTrailer",
+          "type": "u8[transport.snapshot_trailer_bytes]",
+          "count": 2,
+          "localValue": [
+            0,
+            0
+          ],
+          "inBlockBytes": false,
+          "consumer": "f1437 advances command reader to entity-block end +2; previous f1554 used +1."
+        },
+        {
+          "name": "embeddedCommands",
+          "type": "sequence:varuint + command:varuint + command-specific payload; repeated until sequence0"
+        },
+        {
+          "name": "commandTrailer",
+          "type": "u8[2] + varuint",
+          "localValue": [
+            0,
+            0,
+            0
+          ],
+          "consumer": "f1437 consumes two skipped bytes and a trailing varuint after command terminator."
         }
       ],
       "source": {
         "localWriter": "projection.hpp:snapshot_frame",
-        "artifact": "reference/2026-12-06/client.wasm",
-        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
+        "artifact": "reference/4b854d78/client.wasm",
+        "evidence": "reference/4b854d78/evidence/migration/protocol-summary.json",
+        "snapshotTrailer": "reference/4b854d78/evidence/migration/snapshot-command-trap.json",
+        "specification": "protocol/builds/4b854d78.json#transport.snapshot_trailer_bytes"
       },
       "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Original entity registry, interpolation and view components.",
       "unknown": [
         "Skip-byte semantics.",
-        "All-component full schema remains under recovery."
+        "Full-component masks outside the seven reviewed masks remain unimplemented."
       ]
     },
     {
@@ -740,13 +801,13 @@
         {
           "name": "worldTick",
           "type": "varuint",
-          "meaning": "World epoch/tick copied by original physical_receive f1614 before application parsing."
+          "meaning": "World epoch/tick copied by original physical_receive f1615 before application parsing."
         }
       ],
       "source": {
         "localReader": "requests.hpp:parse_client_receipt",
-        "artifact": "reference/2026-12-06/client.wasm",
-        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
+        "artifact": "reference/4b854d78/client.wasm",
+        "evidence": "reference/4b854d78/evidence/migration/protocol-summary.json"
       },
       "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "consumer": "Physical frame receipt; no movement meaning.",
@@ -772,8 +833,8 @@
       ],
       "source": {
         "localReader": "requests.hpp:parse_client_receipt",
-        "artifact": "reference/2026-12-06/client.wasm",
-        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
+        "artifact": "reference/4b854d78/client.wasm",
+        "evidence": "reference/4b854d78/evidence/migration/protocol-summary.json"
       },
       "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
       "constraints": [
@@ -796,11 +857,11 @@
         }
       ],
       "source": {
-        "artifact": "reference/2026-12-06/client.wasm",
-        "evidence": "reference/2026-12-06/evidence/client-update/protocol-summary.json"
+        "artifact": "reference/4b854d78/client.wasm",
+        "evidence": "reference/4b854d78/evidence/migration/protocol-summary.json"
       },
       "evidenceLevel": "original-Wasm-static; runtime acceptance recorded in current migration report",
-      "consumer": "Decompressed frame recursively enters f1614.",
+      "consumer": "Decompressed frame recursively enters f1615.",
       "localImplementation": "Not emitted; W1 uses uncompressed server frames.",
       "unknown": [
         "Compressed block edge cases and exact decompression limits."
@@ -808,11 +869,11 @@
     }
   ],
   "releaseStatus": {
-    "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+    "buildHash": "4b854d78ea869acd61008ade02181ecdd4f72866",
     "status": "migration-validated",
     "rule": "Only actual reports for this build establish current acceptance.",
-    "previousBuildEvidence": "../../reference/2026-12-06/evidence/client-update/baseline-docs/docs/protocol/messages.json",
-    "report": "../../reports/client-update-2026-12-06.json",
+    "previousBuildEvidence": "../../reference/4b854d78/evidence/migration/baseline-docs/docs/protocol/messages.json",
+    "report": "../../reports/client-migration-4b854d78.json",
     "confirmedBrowserCases": [
       "W3-map-training_grounds",
       "W3-map-garden",
@@ -830,6 +891,7 @@
       "W2-recorded-dandelion",
       "W2-recorded-poison",
       "W2-recorded-shovel",
+      "W2-mob-health",
       "W2-recorded-native",
       "W2-flower-mobs",
       "W3-gallery",
@@ -859,9 +921,11 @@
     ],
     "passkeyAuthenticationSupported": true,
     "readOutButUnverified": [
-      "Complete original full-component schema outside the server-emitted radius3/transform5 baseline",
-      "Official-server behavior cannot be established by local compatibility tests"
+      "Eight native server-dispatch branches remain opaque; see protocol/inventory/4b854d78.json.",
+      "Official-server behavior cannot be established by local compatibility tests."
     ],
-    "acceptanceScope": "Latest observed result per case, combining the initial complete browser run and targeted reruns after the corresponding fixes. This is not a single uninterrupted suite. Earlier failures remain in their original reports."
+    "acceptanceScope": "A single complete original-client browser run passed all 43 cases after the production fixes. Supplemental nickname HUD, face, economy, wearables, talents, and Passkey tests are recorded in the migration report. Native acceptance combines 24 passing full-run cases and the corrected wire golden targeted rerun; no production change separated those native runs.",
+    "currentBrowserReport": "../../reference/4b854d78/evidence/migration/validation/browser-report.json",
+    "nicknameHudEvidence": "../../reference/4b854d78/evidence/migration/nickname-hud.json"
   }
 }

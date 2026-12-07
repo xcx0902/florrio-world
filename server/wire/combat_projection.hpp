@@ -82,6 +82,7 @@ inline std::vector<std::uint8_t> warp_departure_delta(std::uint32_t handle,
 
 // Geometry and renderer state are independent. Unlike basic_appearance_delta,
 // this does not install flower state.
+// The display-name alias follows the selected build's string-slot semantics.
 inline std::vector<std::uint8_t> entity_style_delta(std::uint32_t handle,
                                                     const std::string& name = {},
                                                     std::uint8_t render_layer = 0) {
@@ -114,7 +115,7 @@ inline std::vector<std::uint8_t> entity_attachment_delta(std::uint32_t handle,
   return SparseEntity(handle).u32(protocol::entity_field::attached_source, source_handle).finish();
 }
 
-// f1554 stores health/shield as normalized bytes. The original death/Continue
+// The original decoder stores health/shield as normalized bytes. The death/Continue
 // UI tests health == 0.
 // The client consumes normalized health/shield bytes, not absolute values.
 inline std::vector<std::uint8_t> health_delta(std::uint32_t handle, double health,
@@ -177,7 +178,7 @@ inline std::vector<std::uint8_t> mob_state_delta(std::uint32_t handle, std::uint
   return SparseEntity(handle).u8(protocol::entity_field::mob_state, state).finish();
 }
 
-// f1554 sparse field60 links the native body segment to its preceding segment.
+// segment_leader links the native body segment to its preceding segment.
 // Leech/Centipede heads link to zero; each body links to the preceding segment.
 inline std::vector<std::uint8_t> segment_leader_delta(std::uint32_t handle,
                                                     std::uint32_t leader_handle = 0) {
@@ -224,7 +225,7 @@ inline std::optional<TalentStatusLabel> second_chance_status_label(
       static_cast<std::uint8_t>(fraction | (active ? 0 : 128))};
 }
 
-// Current field100 is a sparse array of 16 optional status labels. Removing one
+// status_labels is a sparse array of 16 optional status labels. Removing one
 // entry leaves the other native statuses intact. Variant2 selects a talent icon;
 // its final zigzag integer is zero for the recorded Second Chance labels.
 inline std::vector<std::uint8_t> talent_status_delta(
@@ -319,7 +320,7 @@ inline std::vector<std::uint8_t> mob_projectile_appearance_delta(
   }
   return SparseEntity(handle)
       .u8(protocol::entity_field::projectile_flags, 0)
-      .u8(protocol::entity_field::projectile_type, type)
+      .varuint(protocol::entity_field::projectile_type, type)
       .u32(protocol::entity_field::petal_owner, source_handle)
       .u32(protocol::entity_field::attached_source, attached ? source_handle : 0).finish();
 }

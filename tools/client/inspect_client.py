@@ -12,7 +12,7 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--snapshot', type=Path, default=ROOT / 'reference/2026-12-06')
+parser.add_argument('--snapshot', type=Path, default=ROOT / 'reference/4b854d78')
 args = parser.parse_args()
 snapshot = args.snapshot.resolve()
 wasm = (snapshot / 'client.wasm').read_bytes()
@@ -95,11 +95,13 @@ for label, marker in markers.items():
 
 js_bytes = (snapshot / 'client.js').read_bytes()
 js = js_bytes.decode('utf-8')
+socket_bridge = re.search(r'\d+:a=>\{a=[A-Za-z_$][A-Za-z0-9_$]*\(a\);var b=new WebSocket\(a\);', js)
+assert socket_bridge, 'Original WebSocket construction bridge not found in selected snapshot'
 bridges = []
 for label, needle in {
-    'wasm-location': 'function Gh(',
+    'wasm-location': 'client.wasm',
     'http-xhr-construction': 'new XMLHttpRequest',
-    'websocket-construction': '4591276:',
+    'websocket-construction': 'new WebSocket(',
 }.items():
     offset = js.index(needle)
     bridges.append(dict(label=label, needle=needle, utf8Offset=len(js[:offset].encode()),

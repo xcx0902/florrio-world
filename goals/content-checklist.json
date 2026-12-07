@@ -6,7 +6,7 @@
     {
       "id": 1,
       "sid": "basic",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 1,
       "task": "W4.2",
       "status": "not-implemented",
@@ -17,7 +17,7 @@
     {
       "id": 2,
       "sid": "light",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 2,
       "task": "W4.2",
       "status": "not-implemented",
@@ -28,7 +28,7 @@
     {
       "id": 3,
       "sid": "rock",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 3,
       "task": "W4.2",
       "status": "not-implemented",
@@ -39,7 +39,7 @@
     {
       "id": 4,
       "sid": "square",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 4,
       "task": "W4.2",
       "status": "not-implemented",
@@ -50,7 +50,7 @@
     {
       "id": 5,
       "sid": "rose",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 5,
       "task": "W4.2",
       "status": "not-implemented",
@@ -61,7 +61,7 @@
     {
       "id": 6,
       "sid": "stinger",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 6,
       "task": "W4.2",
       "status": "not-implemented",
@@ -72,7 +72,7 @@
     {
       "id": 7,
       "sid": "iris",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 7,
       "task": "W4.2",
       "status": "not-implemented",
@@ -83,7 +83,7 @@
     {
       "id": 8,
       "sid": "wing",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 8,
       "task": "W4.2",
       "status": "not-implemented",
@@ -94,7 +94,7 @@
     {
       "id": 9,
       "sid": "missile",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 9,
       "task": "W4.2",
       "status": "not-implemented",
@@ -105,7 +105,7 @@
     {
       "id": 10,
       "sid": "grapes",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 10,
       "task": "W4.2",
       "status": "not-implemented",
@@ -116,7 +116,7 @@
     {
       "id": 11,
       "sid": "cactus",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 11,
       "task": "W4.2",
       "status": "not-implemented",
@@ -127,7 +127,7 @@
     {
       "id": 12,
       "sid": "faster",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 12,
       "task": "W4.2",
       "status": "not-implemented",
@@ -138,7 +138,7 @@
     {
       "id": 13,
       "sid": "bubble",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 13,
       "task": "W4.2",
       "status": "not-implemented",
@@ -149,7 +149,7 @@
     {
       "id": 14,
       "sid": "pollen",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 14,
       "task": "W4.2",
       "status": "not-implemented",
@@ -160,7 +160,7 @@
     {
       "id": 15,
       "sid": "dandelion",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 15,
       "task": "W4.2",
       "status": "not-implemented",
@@ -171,7 +171,7 @@
     {
       "id": 16,
       "sid": "beetle_egg",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 16,
       "task": "W4.2",
       "status": "not-implemented",
@@ -182,7 +182,7 @@
     {
       "id": 17,
       "sid": "antennae",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 17,
       "task": "W4.2",
       "status": "not-implemented",
@@ -193,7 +193,7 @@
     {
       "id": 18,
       "sid": "heavy",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 18,
       "task": "W4.2",
       "status": "not-implemented",
@@ -204,7 +204,7 @@
     {
       "id": 19,
       "sid": "yin_yang",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 19,
       "task": "W4.2",
       "status": "not-implemented",
@@ -215,7 +215,7 @@
     {
       "id": 20,
       "sid": "web",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 20,
       "task": "W4.2",
       "status": "not-implemented",
@@ -226,7 +226,7 @@
     {
       "id": 21,
       "sid": "honey",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 21,
       "task": "W4.2",
       "status": "not-implemented",
@@ -237,7 +237,7 @@
     {
       "id": 22,
       "sid": "leaf",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 22,
       "task": "W4.2",
       "status": "not-implemented",
@@ -248,7 +248,7 @@
     {
       "id": 23,
       "sid": "salt",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 23,
       "task": "W4.2",
       "status": "not-implemented",
@@ -259,7 +259,7 @@
     {
       "id": 24,
       "sid": "rice",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 24,
       "task": "W4.2",
       "status": "not-implemented",
@@ -270,7 +270,7 @@
     {
       "id": 25,
       "sid": "corn",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 25,
       "task": "W4.2",
       "status": "not-implemented",
@@ -281,7 +281,7 @@
     {
       "id": 26,
       "sid": "sand",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 26,
       "task": "W4.2",
       "status": "not-implemented",
@@ -292,7 +292,7 @@
     {
       "id": 27,
       "sid": "pincer",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 27,
       "task": "W4.2",
       "status": "not-implemented",
@@ -303,7 +303,7 @@
     {
       "id": 28,
       "sid": "yucca",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 28,
       "task": "W4.2",
       "status": "not-implemented",
@@ -314,7 +314,7 @@
     {
       "id": 29,
       "sid": "magnet",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 29,
       "task": "W4.2",
       "status": "not-implemented",
@@ -325,7 +325,7 @@
     {
       "id": 30,
       "sid": "yggdrasil",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 30,
       "task": "W4.2",
       "status": "not-implemented",
@@ -336,7 +336,7 @@
     {
       "id": 31,
       "sid": "starfish",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 31,
       "task": "W4.2",
       "status": "not-implemented",
@@ -347,7 +347,7 @@
     {
       "id": 32,
       "sid": "pearl",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 32,
       "task": "W4.2",
       "status": "not-implemented",
@@ -358,7 +358,7 @@
     {
       "id": 33,
       "sid": "lightning",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 33,
       "task": "W4.2",
       "status": "not-implemented",
@@ -369,7 +369,7 @@
     {
       "id": 34,
       "sid": "jelly",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 34,
       "task": "W4.2",
       "status": "not-implemented",
@@ -380,7 +380,7 @@
     {
       "id": 35,
       "sid": "claw",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 35,
       "task": "W4.2",
       "status": "not-implemented",
@@ -391,7 +391,7 @@
     {
       "id": 36,
       "sid": "shell",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 36,
       "task": "W4.2",
       "status": "not-implemented",
@@ -402,7 +402,7 @@
     {
       "id": 37,
       "sid": "cutter",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 37,
       "task": "W4.2",
       "status": "not-implemented",
@@ -413,7 +413,7 @@
     {
       "id": 38,
       "sid": "dahlia",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 38,
       "task": "W4.2",
       "status": "not-implemented",
@@ -424,7 +424,7 @@
     {
       "id": 39,
       "sid": "uranium",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 39,
       "task": "W4.2",
       "status": "not-implemented",
@@ -435,7 +435,7 @@
     {
       "id": 40,
       "sid": "sponge",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 40,
       "task": "W4.2",
       "status": "not-implemented",
@@ -446,7 +446,7 @@
     {
       "id": 41,
       "sid": "soil",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 41,
       "task": "W4.2",
       "status": "not-implemented",
@@ -457,7 +457,7 @@
     {
       "id": 42,
       "sid": "fang",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 42,
       "task": "W4.2",
       "status": "not-implemented",
@@ -468,7 +468,7 @@
     {
       "id": 43,
       "sid": "third_eye",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 43,
       "task": "W4.2",
       "status": "not-implemented",
@@ -479,7 +479,7 @@
     {
       "id": 44,
       "sid": "peas",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 44,
       "task": "W4.2",
       "status": "not-implemented",
@@ -490,7 +490,7 @@
     {
       "id": 45,
       "sid": "stick",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 45,
       "task": "W4.2",
       "status": "not-implemented",
@@ -501,7 +501,7 @@
     {
       "id": 46,
       "sid": "clover",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 46,
       "task": "W4.2",
       "status": "not-implemented",
@@ -512,7 +512,7 @@
     {
       "id": 47,
       "sid": "powder",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 47,
       "task": "W4.2",
       "status": "not-implemented",
@@ -523,7 +523,7 @@
     {
       "id": 48,
       "sid": "air",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 48,
       "task": "W4.2",
       "status": "not-implemented",
@@ -534,7 +534,7 @@
     {
       "id": 49,
       "sid": "basil",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 49,
       "task": "W4.2",
       "status": "not-implemented",
@@ -545,7 +545,7 @@
     {
       "id": 50,
       "sid": "orange",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 50,
       "task": "W4.2",
       "status": "not-implemented",
@@ -556,7 +556,7 @@
     {
       "id": 51,
       "sid": "ant_egg",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 51,
       "task": "W4.2",
       "status": "not-implemented",
@@ -567,7 +567,7 @@
     {
       "id": 52,
       "sid": "poo",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 52,
       "task": "W4.2",
       "status": "not-implemented",
@@ -578,7 +578,7 @@
     {
       "id": 53,
       "sid": "relic",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 53,
       "task": "W4.2",
       "status": "not-implemented",
@@ -589,7 +589,7 @@
     {
       "id": 54,
       "sid": "lotus",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 54,
       "task": "W4.2",
       "status": "not-implemented",
@@ -600,7 +600,7 @@
     {
       "id": 55,
       "sid": "bulb",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 55,
       "task": "W4.2",
       "status": "not-implemented",
@@ -611,7 +611,7 @@
     {
       "id": 56,
       "sid": "cotton",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 56,
       "task": "W4.2",
       "status": "not-implemented",
@@ -622,7 +622,7 @@
     {
       "id": 57,
       "sid": "carrot",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 57,
       "task": "W4.2",
       "status": "not-implemented",
@@ -633,7 +633,7 @@
     {
       "id": 58,
       "sid": "bone",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 58,
       "task": "W4.2",
       "status": "not-implemented",
@@ -644,7 +644,7 @@
     {
       "id": 59,
       "sid": "plank",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 59,
       "task": "W4.2",
       "status": "not-implemented",
@@ -655,7 +655,7 @@
     {
       "id": 60,
       "sid": "tomato",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 60,
       "task": "W4.2",
       "status": "not-implemented",
@@ -666,7 +666,7 @@
     {
       "id": 61,
       "sid": "mark",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 61,
       "task": "W4.2",
       "status": "not-implemented",
@@ -677,7 +677,7 @@
     {
       "id": 62,
       "sid": "rubber",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 62,
       "task": "W4.2",
       "status": "not-implemented",
@@ -688,7 +688,7 @@
     {
       "id": 63,
       "sid": "blood_stinger",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 63,
       "task": "W4.2",
       "status": "not-implemented",
@@ -699,7 +699,7 @@
     {
       "id": 64,
       "sid": "bur",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 64,
       "task": "W4.2",
       "status": "not-implemented",
@@ -710,7 +710,7 @@
     {
       "id": 65,
       "sid": "root",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 65,
       "task": "W4.2",
       "status": "not-implemented",
@@ -721,7 +721,7 @@
     {
       "id": 66,
       "sid": "ankh",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 66,
       "task": "W4.2",
       "status": "not-implemented",
@@ -732,7 +732,7 @@
     {
       "id": 67,
       "sid": "dice",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 67,
       "task": "W4.2",
       "status": "not-implemented",
@@ -743,7 +743,7 @@
     {
       "id": 68,
       "sid": "talisman",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 68,
       "task": "W4.2",
       "status": "not-implemented",
@@ -754,7 +754,7 @@
     {
       "id": 69,
       "sid": "battery",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 69,
       "task": "W4.2",
       "status": "not-implemented",
@@ -765,7 +765,7 @@
     {
       "id": 70,
       "sid": "amulet",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 70,
       "task": "W4.2",
       "status": "not-implemented",
@@ -776,7 +776,7 @@
     {
       "id": 71,
       "sid": "compass",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 71,
       "task": "W4.2",
       "status": "not-implemented",
@@ -787,7 +787,7 @@
     {
       "id": 72,
       "sid": "disc",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 72,
       "task": "W4.2",
       "status": "not-implemented",
@@ -798,7 +798,7 @@
     {
       "id": 73,
       "sid": "shovel",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 73,
       "task": "W4.2",
       "status": "not-implemented",
@@ -809,7 +809,7 @@
     {
       "id": 74,
       "sid": "coin",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 74,
       "task": "W4.2",
       "status": "not-implemented",
@@ -820,7 +820,7 @@
     {
       "id": 75,
       "sid": "chip",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 75,
       "task": "W4.2",
       "status": "not-implemented",
@@ -831,7 +831,7 @@
     {
       "id": 76,
       "sid": "card",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 76,
       "task": "W4.2",
       "status": "not-implemented",
@@ -842,7 +842,7 @@
     {
       "id": 77,
       "sid": "moon",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 77,
       "task": "W4.2",
       "status": "not-implemented",
@@ -853,7 +853,7 @@
     {
       "id": 78,
       "sid": "privet",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 78,
       "task": "W4.2",
       "status": "not-implemented",
@@ -864,7 +864,7 @@
     {
       "id": 79,
       "sid": "glass",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 79,
       "task": "W4.2",
       "status": "not-implemented",
@@ -875,7 +875,7 @@
     {
       "id": 80,
       "sid": "corruption",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 80,
       "task": "W4.2",
       "status": "not-implemented",
@@ -886,7 +886,7 @@
     {
       "id": 81,
       "sid": "orb",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 81,
       "task": "W4.2",
       "status": "not-implemented",
@@ -897,7 +897,7 @@
     {
       "id": 82,
       "sid": "blueberries",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 82,
       "task": "W4.2",
       "status": "not-implemented",
@@ -908,7 +908,7 @@
     {
       "id": 83,
       "sid": "magic_cotton",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 83,
       "task": "W4.2",
       "status": "not-implemented",
@@ -919,7 +919,7 @@
     {
       "id": 84,
       "sid": "magic_stinger",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 84,
       "task": "W4.2",
       "status": "not-implemented",
@@ -930,7 +930,7 @@
     {
       "id": 85,
       "sid": "magic_leaf",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 85,
       "task": "W4.2",
       "status": "not-implemented",
@@ -941,7 +941,7 @@
     {
       "id": 86,
       "sid": "magic_cactus",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 86,
       "task": "W4.2",
       "status": "not-implemented",
@@ -952,7 +952,7 @@
     {
       "id": 87,
       "sid": "magic_eye",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 87,
       "task": "W4.2",
       "status": "not-implemented",
@@ -963,7 +963,7 @@
     {
       "id": 88,
       "sid": "magic_missile",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 88,
       "task": "W4.2",
       "status": "not-implemented",
@@ -974,7 +974,7 @@
     {
       "id": 89,
       "sid": "magic_stick",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 89,
       "task": "W4.2",
       "status": "not-implemented",
@@ -985,7 +985,7 @@
     {
       "id": 90,
       "sid": "coral",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 90,
       "task": "W4.2",
       "status": "not-implemented",
@@ -996,7 +996,7 @@
     {
       "id": 91,
       "sid": "magic_bubble",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 91,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1007,7 +1007,7 @@
     {
       "id": 92,
       "sid": "nazar",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 92,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1018,7 +1018,7 @@
     {
       "id": 93,
       "sid": "mimic",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 93,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1029,7 +1029,7 @@
     {
       "id": 94,
       "sid": "mjolnir",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 94,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1040,7 +1040,7 @@
     {
       "id": 95,
       "sid": "mecha_missile",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 95,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1051,7 +1051,7 @@
     {
       "id": 96,
       "sid": "wax",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 96,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1062,7 +1062,7 @@
     {
       "id": 97,
       "sid": "golden_leaf",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 97,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1073,7 +1073,7 @@
     {
       "id": 98,
       "sid": "cog",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 98,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1084,7 +1084,7 @@
     {
       "id": 99,
       "sid": "monstera",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 99,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1095,7 +1095,7 @@
     {
       "id": 100,
       "sid": "mecha_antennae",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 100,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1106,7 +1106,7 @@
     {
       "id": 101,
       "sid": "laser",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 101,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1117,7 +1117,7 @@
     {
       "id": 102,
       "sid": "domino",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 102,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1128,7 +1128,7 @@
     {
       "id": 103,
       "sid": "bandage",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 103,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1139,7 +1139,7 @@
     {
       "id": 104,
       "sid": "pharaoh_crown",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 104,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1150,7 +1150,7 @@
     {
       "id": 105,
       "sid": "totem",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 105,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1161,7 +1161,7 @@
     {
       "id": 106,
       "sid": "triangle",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 106,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1172,7 +1172,7 @@
     {
       "id": 107,
       "sid": "electric_web",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 107,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1183,7 +1183,7 @@
     {
       "id": 108,
       "sid": "sacrifice",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 108,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1194,7 +1194,7 @@
     {
       "id": 109,
       "sid": "sawblade",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 109,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1205,7 +1205,7 @@
     {
       "id": 110,
       "sid": "clay",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 110,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1216,7 +1216,7 @@
     {
       "id": 111,
       "sid": "dust",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 111,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1227,7 +1227,7 @@
     {
       "id": 112,
       "sid": "broccoli",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 112,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1238,7 +1238,7 @@
     {
       "id": 113,
       "sid": "lentil",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 113,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1249,7 +1249,7 @@
     {
       "id": 114,
       "sid": "dead_leaf",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 114,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1260,7 +1260,7 @@
     {
       "id": 115,
       "sid": "splitter",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 115,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1271,7 +1271,7 @@
     {
       "id": 116,
       "sid": "goggles",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 116,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1282,7 +1282,7 @@
     {
       "id": 117,
       "sid": "bean",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 117,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1293,7 +1293,7 @@
     {
       "id": 118,
       "sid": "champion_crown",
-      "source": "reference/2026-11-30/exports/petals.jsonl",
+      "source": "reference/b7216fcf/exports/petals.jsonl",
       "line": 118,
       "task": "W4.2",
       "status": "not-implemented",
@@ -1306,7 +1306,7 @@
     {
       "id": 1,
       "sid": "rock",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 1,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1317,7 +1317,7 @@
     {
       "id": 2,
       "sid": "cactus",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 2,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1328,7 +1328,7 @@
     {
       "id": 3,
       "sid": "ladybug",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 3,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1339,7 +1339,7 @@
     {
       "id": 4,
       "sid": "bee",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 4,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1350,7 +1350,7 @@
     {
       "id": 5,
       "sid": "ant_baby",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 5,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1361,7 +1361,7 @@
     {
       "id": 6,
       "sid": "ant_worker",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 6,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1372,7 +1372,7 @@
     {
       "id": 7,
       "sid": "ant_soldier",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 7,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1383,7 +1383,7 @@
     {
       "id": 8,
       "sid": "ant_queen",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 8,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1394,7 +1394,7 @@
     {
       "id": 9,
       "sid": "ant_hole",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 9,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1405,7 +1405,7 @@
     {
       "id": 10,
       "sid": "beetle",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 10,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1416,7 +1416,7 @@
     {
       "id": 11,
       "sid": "hornet",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 11,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1427,7 +1427,7 @@
     {
       "id": 12,
       "sid": "centipede",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 12,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1440,7 +1440,7 @@
       "sid": "centipede_body",
       "name": "Centipede",
       "role": "segment",
-      "source": "reference/2026-11-30/analysis/catalog-candidates.json",
+      "source": "reference/b7216fcf/analysis/catalog-candidates.json",
       "line": 188,
       "task": "W4.3",
       "status": "name-only",
@@ -1451,7 +1451,7 @@
     {
       "id": 14,
       "sid": "centipede_evil",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 13,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1464,7 +1464,7 @@
       "sid": "centipede_evil_body",
       "name": "Centipede",
       "role": "segment",
-      "source": "reference/2026-11-30/analysis/catalog-candidates.json",
+      "source": "reference/b7216fcf/analysis/catalog-candidates.json",
       "line": 194,
       "task": "W4.3",
       "status": "name-only",
@@ -1475,7 +1475,7 @@
     {
       "id": 16,
       "sid": "centipede_desert",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 14,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1488,7 +1488,7 @@
       "sid": "centipede_desert_body",
       "name": "Centipede",
       "role": "segment",
-      "source": "reference/2026-11-30/analysis/catalog-candidates.json",
+      "source": "reference/b7216fcf/analysis/catalog-candidates.json",
       "line": 200,
       "task": "W4.3",
       "status": "name-only",
@@ -1499,7 +1499,7 @@
     {
       "id": 18,
       "sid": "square",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 15,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1510,7 +1510,7 @@
     {
       "id": 19,
       "sid": "ladybug_dark",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 16,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1521,7 +1521,7 @@
     {
       "id": 20,
       "sid": "ladybug_shiny",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 17,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1532,7 +1532,7 @@
     {
       "id": 21,
       "sid": "spider",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 18,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1543,7 +1543,7 @@
     {
       "id": 22,
       "sid": "scorpion",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 19,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1554,7 +1554,7 @@
     {
       "id": 23,
       "sid": "fire_ant_soldier",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 20,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1565,7 +1565,7 @@
     {
       "id": 24,
       "sid": "fire_ant_burrow",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 21,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1576,7 +1576,7 @@
     {
       "id": 25,
       "sid": "sandstorm",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 22,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1587,7 +1587,7 @@
     {
       "id": 26,
       "sid": "bubble",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 23,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1598,7 +1598,7 @@
     {
       "id": 27,
       "sid": "bumble_bee",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 24,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1609,7 +1609,7 @@
     {
       "id": 28,
       "sid": "shell",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 25,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1620,7 +1620,7 @@
     {
       "id": 29,
       "sid": "starfish",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 26,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1631,7 +1631,7 @@
     {
       "id": 30,
       "sid": "crab",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 27,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1642,7 +1642,7 @@
     {
       "id": 31,
       "sid": "jellyfish",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 28,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1653,7 +1653,7 @@
     {
       "id": 32,
       "sid": "digger",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 29,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1664,7 +1664,7 @@
     {
       "id": 33,
       "sid": "sponge",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 30,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1675,7 +1675,7 @@
     {
       "id": 34,
       "sid": "leech",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 31,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1688,7 +1688,7 @@
       "sid": "leech_body",
       "name": "Leech",
       "role": "segment",
-      "source": "reference/2026-11-30/analysis/catalog-candidates.json",
+      "source": "reference/b7216fcf/analysis/catalog-candidates.json",
       "line": 255,
       "task": "W4.3",
       "status": "name-only",
@@ -1699,7 +1699,7 @@
     {
       "id": 36,
       "sid": "dandelion",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 32,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1710,7 +1710,7 @@
     {
       "id": 37,
       "sid": "fire_ant_baby",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 33,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1721,7 +1721,7 @@
     {
       "id": 38,
       "sid": "fire_ant_worker",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 34,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1732,7 +1732,7 @@
     {
       "id": 39,
       "sid": "fire_ant_queen",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 35,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1743,7 +1743,7 @@
     {
       "id": 40,
       "sid": "ant_egg",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 36,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1754,7 +1754,7 @@
     {
       "id": 41,
       "sid": "fire_ant_egg",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 37,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1765,7 +1765,7 @@
     {
       "id": 42,
       "sid": "fly",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 38,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1776,7 +1776,7 @@
     {
       "id": 43,
       "sid": "leafbug",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 39,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1787,7 +1787,7 @@
     {
       "id": 44,
       "sid": "mantis",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 40,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1798,7 +1798,7 @@
     {
       "id": 45,
       "sid": "termite_baby",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 41,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1809,7 +1809,7 @@
     {
       "id": 46,
       "sid": "termite_worker",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 42,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1820,7 +1820,7 @@
     {
       "id": 47,
       "sid": "termite_soldier",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 43,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1831,7 +1831,7 @@
     {
       "id": 48,
       "sid": "termite_overmind",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 44,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1842,7 +1842,7 @@
     {
       "id": 49,
       "sid": "termite_mound",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 45,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1853,7 +1853,7 @@
     {
       "id": 50,
       "sid": "termite_egg",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 46,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1864,7 +1864,7 @@
     {
       "id": 51,
       "sid": "bush",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 47,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1875,7 +1875,7 @@
     {
       "id": 52,
       "sid": "roach",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 48,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1886,7 +1886,7 @@
     {
       "id": 53,
       "sid": "moth",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 49,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1897,7 +1897,7 @@
     {
       "id": 54,
       "sid": "firefly",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 50,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1908,7 +1908,7 @@
     {
       "id": 55,
       "sid": "beetle_hel",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 51,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1919,7 +1919,7 @@
     {
       "id": 56,
       "sid": "wasp",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 52,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1930,7 +1930,7 @@
     {
       "id": 58,
       "sid": "spider_hel",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 53,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1941,7 +1941,7 @@
     {
       "id": 59,
       "sid": "centipede_hel",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 54,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1954,7 +1954,7 @@
       "sid": "centipede_hel_body",
       "name": "Centipede",
       "role": "segment",
-      "source": "reference/2026-11-30/analysis/catalog-candidates.json",
+      "source": "reference/b7216fcf/analysis/catalog-candidates.json",
       "line": 334,
       "task": "W4.3",
       "status": "name-only",
@@ -1965,7 +1965,7 @@
     {
       "id": 61,
       "sid": "wasp_hel",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 55,
       "task": "W4.3",
       "status": "not-implemented",
@@ -1978,7 +1978,7 @@
       "sid": "trader",
       "name": "Trader",
       "role": "npc",
-      "source": "reference/2026-11-30/analysis/catalog-candidates.json",
+      "source": "reference/b7216fcf/analysis/catalog-candidates.json",
       "line": 342,
       "task": "W4.3",
       "status": "name-only",
@@ -1989,7 +1989,7 @@
     {
       "id": 63,
       "sid": "gambler",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 56,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2002,7 +2002,7 @@
       "sid": "oracle",
       "name": "Oracle",
       "role": "npc",
-      "source": "reference/2026-11-30/analysis/catalog-candidates.json",
+      "source": "reference/b7216fcf/analysis/catalog-candidates.json",
       "line": 349,
       "task": "W4.3",
       "status": "name-only",
@@ -2013,7 +2013,7 @@
     {
       "id": 65,
       "sid": "firefly_magic",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 57,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2026,7 +2026,7 @@
       "sid": "titan",
       "name": "Titan",
       "role": "boss",
-      "source": "reference/2026-11-30/analysis/catalog-candidates.json",
+      "source": "reference/b7216fcf/analysis/catalog-candidates.json",
       "line": 355,
       "task": "W4.3",
       "status": "name-only",
@@ -2037,7 +2037,7 @@
     {
       "id": 67,
       "sid": "beetle_nazar",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 58,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2048,7 +2048,7 @@
     {
       "id": 68,
       "sid": "worm",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 59,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2061,7 +2061,7 @@
       "sid": "worm_guts",
       "name": "Worm guts",
       "role": "segment",
-      "source": "reference/2026-11-30/analysis/catalog-candidates.json",
+      "source": "reference/b7216fcf/analysis/catalog-candidates.json",
       "line": 364,
       "task": "W4.3",
       "status": "name-only",
@@ -2072,7 +2072,7 @@
     {
       "id": 70,
       "sid": "mecha_flower",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 60,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2083,7 +2083,7 @@
     {
       "id": 71,
       "sid": "wasp_mecha",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 61,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2094,7 +2094,7 @@
     {
       "id": 72,
       "sid": "spider_mecha",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 62,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2105,7 +2105,7 @@
     {
       "id": 73,
       "sid": "leafbug_shiny",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 63,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2116,7 +2116,7 @@
     {
       "id": 74,
       "sid": "crab_mecha",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 64,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2127,7 +2127,7 @@
     {
       "id": 75,
       "sid": "assembler",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 65,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2138,7 +2138,7 @@
     {
       "id": 76,
       "sid": "barrel",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 66,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2149,7 +2149,7 @@
     {
       "id": 77,
       "sid": "beetle_mummy",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 67,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2160,7 +2160,7 @@
     {
       "id": 78,
       "sid": "beetle_pharaoh",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 68,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2171,7 +2171,7 @@
     {
       "id": 79,
       "sid": "tomb",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 69,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2182,7 +2182,7 @@
     {
       "id": 80,
       "sid": "silverfish",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 70,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2193,7 +2193,7 @@
     {
       "id": 81,
       "sid": "garbage",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 71,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2204,7 +2204,7 @@
     {
       "id": 82,
       "sid": "ant_soldier_diver",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 72,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2215,7 +2215,7 @@
     {
       "id": 83,
       "sid": "ghost",
-      "source": "reference/2026-11-30/exports/mobs.jsonl",
+      "source": "reference/b7216fcf/exports/mobs.jsonl",
       "line": 73,
       "task": "W4.3",
       "status": "not-implemented",
@@ -2228,7 +2228,7 @@
       "sid": "crystal",
       "name": "Crystal",
       "role": "object",
-      "source": "reference/2026-11-30/analysis/catalog-candidates.json",
+      "source": "reference/b7216fcf/analysis/catalog-candidates.json",
       "line": 409,
       "task": "W4.3",
       "status": "name-only",
@@ -2241,7 +2241,7 @@
     {
       "id": 7,
       "sid": "inventory6",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 1,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2252,7 +2252,7 @@
     {
       "id": 8,
       "sid": "inventory7",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 2,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2263,7 +2263,7 @@
     {
       "id": 9,
       "sid": "inventory8",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 3,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2274,7 +2274,7 @@
     {
       "id": 10,
       "sid": "inventory9",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 4,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2285,7 +2285,7 @@
     {
       "id": 11,
       "sid": "inventory10",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 5,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2296,7 +2296,7 @@
     {
       "id": 12,
       "sid": "health1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 6,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2307,7 +2307,7 @@
     {
       "id": 13,
       "sid": "health2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 7,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2318,7 +2318,7 @@
     {
       "id": 14,
       "sid": "health3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 8,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2329,7 +2329,7 @@
     {
       "id": 15,
       "sid": "health4",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 9,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2340,7 +2340,7 @@
     {
       "id": 16,
       "sid": "health5",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 10,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2351,7 +2351,7 @@
     {
       "id": 17,
       "sid": "luck1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 11,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2362,7 +2362,7 @@
     {
       "id": 18,
       "sid": "luck2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 12,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2373,7 +2373,7 @@
     {
       "id": 19,
       "sid": "luck3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 13,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2384,7 +2384,7 @@
     {
       "id": 22,
       "sid": "medic1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 14,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2395,7 +2395,7 @@
     {
       "id": 23,
       "sid": "medic2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 15,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2406,7 +2406,7 @@
     {
       "id": 24,
       "sid": "medic3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 16,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2417,7 +2417,7 @@
     {
       "id": 25,
       "sid": "medic4",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 17,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2428,7 +2428,7 @@
     {
       "id": 26,
       "sid": "medic5",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 18,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2439,7 +2439,7 @@
     {
       "id": 27,
       "sid": "summoner1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 19,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2450,7 +2450,7 @@
     {
       "id": 28,
       "sid": "summoner2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 20,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2461,7 +2461,7 @@
     {
       "id": 29,
       "sid": "summoner3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 21,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2472,7 +2472,7 @@
     {
       "id": 30,
       "sid": "summoner4",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 22,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2483,7 +2483,7 @@
     {
       "id": 31,
       "sid": "summoner5",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 23,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2494,7 +2494,7 @@
     {
       "id": 32,
       "sid": "reload1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 24,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2505,7 +2505,7 @@
     {
       "id": 33,
       "sid": "reload2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 25,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2516,7 +2516,7 @@
     {
       "id": 34,
       "sid": "reload3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 26,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2527,7 +2527,7 @@
     {
       "id": 35,
       "sid": "reload4",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 27,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2538,7 +2538,7 @@
     {
       "id": 36,
       "sid": "reload5",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 28,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2549,7 +2549,7 @@
     {
       "id": 37,
       "sid": "reload6",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 29,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2560,7 +2560,7 @@
     {
       "id": 38,
       "sid": "reload7",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 30,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2571,7 +2571,7 @@
     {
       "id": 39,
       "sid": "medic6",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 31,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2582,7 +2582,7 @@
     {
       "id": 40,
       "sid": "medic7",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 32,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2593,7 +2593,7 @@
     {
       "id": 47,
       "sid": "body_damage1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 33,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2604,7 +2604,7 @@
     {
       "id": 48,
       "sid": "body_damage2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 34,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2615,7 +2615,7 @@
     {
       "id": 49,
       "sid": "body_damage3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 35,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2626,7 +2626,7 @@
     {
       "id": 50,
       "sid": "body_damage4",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 36,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2637,7 +2637,7 @@
     {
       "id": 51,
       "sid": "body_damage5",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 37,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2648,7 +2648,7 @@
     {
       "id": 52,
       "sid": "petal_rotation1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 38,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2659,7 +2659,7 @@
     {
       "id": 53,
       "sid": "petal_rotation2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 39,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2670,7 +2670,7 @@
     {
       "id": 54,
       "sid": "petal_rotation3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 40,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2681,7 +2681,7 @@
     {
       "id": 55,
       "sid": "petal_rotation4",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 41,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2692,7 +2692,7 @@
     {
       "id": 56,
       "sid": "petal_rotation5",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 42,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2703,7 +2703,7 @@
     {
       "id": 57,
       "sid": "body_damage6",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 43,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2714,7 +2714,7 @@
     {
       "id": 58,
       "sid": "body_damage7",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 44,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2725,7 +2725,7 @@
     {
       "id": 59,
       "sid": "body_damage8",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 45,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2736,7 +2736,7 @@
     {
       "id": 60,
       "sid": "luck4",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 46,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2747,7 +2747,7 @@
     {
       "id": 61,
       "sid": "summoner6",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 47,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2758,7 +2758,7 @@
     {
       "id": 62,
       "sid": "summoner7",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 48,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2769,7 +2769,7 @@
     {
       "id": 63,
       "sid": "summoner8",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 49,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2780,7 +2780,7 @@
     {
       "id": 64,
       "sid": "medic8",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 50,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2791,7 +2791,7 @@
     {
       "id": 65,
       "sid": "reach1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 51,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2802,7 +2802,7 @@
     {
       "id": 66,
       "sid": "reach2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 52,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2813,7 +2813,7 @@
     {
       "id": 67,
       "sid": "reach3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 53,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2824,7 +2824,7 @@
     {
       "id": 68,
       "sid": "second_chance1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 54,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2835,7 +2835,7 @@
     {
       "id": 69,
       "sid": "health6",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 55,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2846,7 +2846,7 @@
     {
       "id": 70,
       "sid": "health7",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 56,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2857,7 +2857,7 @@
     {
       "id": 71,
       "sid": "health8",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 57,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2868,7 +2868,7 @@
     {
       "id": 72,
       "sid": "reload8",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 58,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2879,7 +2879,7 @@
     {
       "id": 73,
       "sid": "magnetism",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 59,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2890,7 +2890,7 @@
     {
       "id": 74,
       "sid": "body_toxicity",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 60,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2901,7 +2901,7 @@
     {
       "id": 75,
       "sid": "poison1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 61,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2912,7 +2912,7 @@
     {
       "id": 76,
       "sid": "poison2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 62,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2923,7 +2923,7 @@
     {
       "id": 77,
       "sid": "poison3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 63,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2934,7 +2934,7 @@
     {
       "id": 78,
       "sid": "poison4",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 64,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2945,7 +2945,7 @@
     {
       "id": 79,
       "sid": "poison5",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 65,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2956,7 +2956,7 @@
     {
       "id": 80,
       "sid": "poison6",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 66,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2967,7 +2967,7 @@
     {
       "id": 81,
       "sid": "poison7",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 67,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2978,7 +2978,7 @@
     {
       "id": 82,
       "sid": "poison8",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 68,
       "task": "W5.3",
       "status": "not-implemented",
@@ -2989,7 +2989,7 @@
     {
       "id": 83,
       "sid": "concentrated_poison",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 69,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3000,7 +3000,7 @@
     {
       "id": 84,
       "sid": "second_chance2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 70,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3011,7 +3011,7 @@
     {
       "id": 85,
       "sid": "duplicator",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 71,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3022,7 +3022,7 @@
     {
       "id": 86,
       "sid": "antennae1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 72,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3033,7 +3033,7 @@
     {
       "id": 87,
       "sid": "antennae2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 73,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3044,7 +3044,7 @@
     {
       "id": 88,
       "sid": "antennae3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 74,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3055,7 +3055,7 @@
     {
       "id": 90,
       "sid": "duplicator2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 75,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3066,7 +3066,7 @@
     {
       "id": 91,
       "sid": "duplicator3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 76,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3077,7 +3077,7 @@
     {
       "id": 92,
       "sid": "duplicator4",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 77,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3088,7 +3088,7 @@
     {
       "id": 93,
       "sid": "reload9",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 78,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3099,7 +3099,7 @@
     {
       "id": 94,
       "sid": "luck5",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 79,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3110,7 +3110,7 @@
     {
       "id": 95,
       "sid": "luck6",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 80,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3121,7 +3121,7 @@
     {
       "id": 96,
       "sid": "luck7",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 81,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3132,7 +3132,7 @@
     {
       "id": 97,
       "sid": "luck8",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 82,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3143,7 +3143,7 @@
     {
       "id": 98,
       "sid": "luck9",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 83,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3154,7 +3154,7 @@
     {
       "id": 99,
       "sid": "health9",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 84,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3165,7 +3165,7 @@
     {
       "id": 100,
       "sid": "petal_health1",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 85,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3176,7 +3176,7 @@
     {
       "id": 101,
       "sid": "petal_health2",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 86,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3187,7 +3187,7 @@
     {
       "id": 102,
       "sid": "petal_health3",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 87,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3198,7 +3198,7 @@
     {
       "id": 103,
       "sid": "petal_health4",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 88,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3209,7 +3209,7 @@
     {
       "id": 104,
       "sid": "petal_health5",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 89,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3220,7 +3220,7 @@
     {
       "id": 105,
       "sid": "petal_health6",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 90,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3231,7 +3231,7 @@
     {
       "id": 106,
       "sid": "petal_health7",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 91,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3242,7 +3242,7 @@
     {
       "id": 107,
       "sid": "petal_health8",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 92,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3253,7 +3253,7 @@
     {
       "id": 108,
       "sid": "petal_health9",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 93,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3264,7 +3264,7 @@
     {
       "id": 109,
       "sid": "summoner9",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 94,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3275,7 +3275,7 @@
     {
       "id": 110,
       "sid": "medic9",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 95,
       "task": "W5.3",
       "status": "not-implemented",
@@ -3286,7 +3286,7 @@
     {
       "id": 111,
       "sid": "poison9",
-      "source": "reference/2026-11-30/exports/talents.jsonl",
+      "source": "reference/b7216fcf/exports/talents.jsonl",
       "line": 96,
       "task": "W5.3",
       "status": "not-implemented",

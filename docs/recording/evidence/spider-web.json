@@ -1,0 +1,163 @@
+{
+  "schema": "recording.spider-web-motion/1",
+  "buildHash": "4b854d78ea869acd61008ade02181ecdd4f72866",
+  "source": "data/local/recording/Spider-Web",
+  "eventsSha256": "2c4937acaf7e66fe64556d80987ab366edfc86b874e881539070d6fc77087efc",
+  "epoch": 1,
+  "flower": 13240676,
+  "clock": 32776,
+  "connections": [
+    "page:29145.35",
+    "page:29145.36",
+    "page:29145.37",
+    "page:29145.38",
+    "page:29145.39"
+  ],
+  "flowerGeometry": {
+    "radius": 25.0,
+    "prefixHex": "6409ca008b4f180008000000c841",
+    "sequence": 8656,
+    "connection": "page:29145.36",
+    "tick": 709270,
+    "offset": 365,
+    "boundary": "radius prefix only; remaining flower layout is not decoded"
+  },
+  "extraction": {
+    "worldFrames": 10937,
+    "uniqueTicks": 10937,
+    "inputCommands": 9875
+  },
+  "measuredNormalSpeed": 311.728268082344,
+  "selectedHostileWebFactor": 0.3,
+  "method": "Adjacent observed flower coordinates / field63 server monotonic time. Fixed windows retain every interval; input distance >=100. Slowed windows have health255; the second normal baseline includes gradual regeneration. Five physical connections decoded separately and joined only in final Garden epoch1. Exact-handle sparse records exclude checked full spans and require a following header.",
+  "cases": [
+    {
+      "name": "normal-before-legendary",
+      "tickRange": [
+        713931,
+        713942
+      ],
+      "intervals": 12,
+      "medianSpeed": 312.16242528174394,
+      "minimumSpeed": 310.6893585970691,
+      "maximumSpeed": 313.8613785705436,
+      "nominalSpeedRatio": 0.9989197609015806,
+      "ratioToMeasuredNormal": 1.0013927424743054,
+      "webHandles": [],
+      "spiderRarities": []
+    },
+    {
+      "name": "normal-before-mythic",
+      "tickRange": [
+        719829,
+        719836
+      ],
+      "intervals": 8,
+      "medianSpeed": 311.382898537246,
+      "minimumSpeed": 310.479860117214,
+      "maximumSpeed": 312.9025429759745,
+      "nominalSpeedRatio": 0.9964252753191871,
+      "ratioToMeasuredNormal": 0.9988920814040297,
+      "webHandles": [],
+      "spiderRarities": []
+    },
+    {
+      "name": "legendary-single",
+      "tickRange": [
+        713975,
+        713990
+      ],
+      "intervals": 16,
+      "medianSpeed": 93.94928164854124,
+      "minimumSpeed": 92.66484383874753,
+      "maximumSpeed": 95.64886748538389,
+      "nominalSpeedRatio": 0.30063770127533196,
+      "ratioToMeasuredNormal": 0.30138197676613737,
+      "webHandles": [
+        14556986
+      ],
+      "spiderRarities": [
+        4
+      ]
+    },
+    {
+      "name": "legendary-with-overlap",
+      "tickRange": [
+        714240,
+        714260
+      ],
+      "intervals": 21,
+      "medianSpeed": 93.71722551410875,
+      "minimumSpeed": 92.20138044199568,
+      "maximumSpeed": 94.60027931204338,
+      "nominalSpeedRatio": 0.299895121645148,
+      "ratioToMeasuredNormal": 0.30063755876433074,
+      "webHandles": [
+        15016760,
+        12621775
+      ],
+      "spiderRarities": [
+        4
+      ]
+    },
+    {
+      "name": "mythic-first-patch",
+      "tickRange": [
+        719915,
+        719935
+      ],
+      "intervals": 21,
+      "medianSpeed": 93.69645419462083,
+      "minimumSpeed": 91.98965251762525,
+      "maximumSpeed": 94.13784126617949,
+      "nominalSpeedRatio": 0.29982865342278664,
+      "ratioToMeasuredNormal": 0.30057092598952434,
+      "webHandles": [
+        13632918
+      ],
+      "spiderRarities": [
+        5
+      ]
+    },
+    {
+      "name": "mythic-second-patch",
+      "tickRange": [
+        719970,
+        719980
+      ],
+      "intervals": 11,
+      "medianSpeed": 94.06262283581833,
+      "minimumSpeed": 93.8320432868592,
+      "maximumSpeed": 94.95389825675191,
+      "nominalSpeedRatio": 0.3010003930746187,
+      "ratioToMeasuredNormal": 0.30174556646550704,
+      "webHandles": [
+        17370318
+      ],
+      "spiderRarities": [
+        5
+      ]
+    }
+  ],
+  "limitations": [
+    "Only Legendary and Mythic Spider trails slowing a flower are isolated here; other hostile ordinary webs retain this as a reconstruction assumption.",
+    "The server-side constant is inferred from speed platforms, not recovered source.",
+    "Turning, movement inertia, tick timing and float32 positions explain small speed spread.",
+    "Earlier connections/pages and epoch0 are excluded. Video before160.8s has a gap; the selected complete clips start358.992s and541.981s.",
+    "This is bounded entity extraction, not complete world replay. First visibility alone is not treated as a web birth or a death."
+  ],
+  "videoWitnesses": [
+    {
+      "file": "canvas/6b1cbddc-c575-44f5-b44f-ad32dd5e1b0b.webm",
+      "complete": true,
+      "startRelativeSeconds": 358.9923999023438,
+      "inspectedOffsetSeconds": 12.2
+    },
+    {
+      "file": "canvas/2fdae58d-babf-4ce3-822b-c1932ba0fd42.webm",
+      "complete": true,
+      "startRelativeSeconds": 541.9808999023437,
+      "inspectedOffsetSeconds": 27.9
+    }
+  ]
+}

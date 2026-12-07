@@ -1,6 +1,6 @@
 # Desert：petal orbit、吸附与释放的物理校准
 
-本篇解释 [Desert 总报告](desert.md) 中的运动结论。原始材料为 `data/local/recording/Desert`，build 为 `367f7f58cf1d58cdab9c5375804f83d84adb471f`，`events.ndjson` SHA-256 为 `c67cb37ed0bc005ae23baf99d3cdff3cb978190d663c1d73d86642dfe69629f8`。**不读取、不解码 Petal-Attraction-2。** 无 Lentil 对照来自 [Sewers](sewers-attraction.md)，接触及长期绕行对照来自已解码的原 [Petal-Attraction](../protocol/petal-attraction.md)。
+本篇解释 [Desert 总报告](desert.md) 中的运动结论。原始材料为 `data/local/recording/Desert`，build 为 `367f7f58cf1d58cdab9c5375804f83d84adb471f`，`events.ndjson` SHA-256 为 `c67cb37ed0bc005ae23baf99d3cdff3cb978190d663c1d73d86642dfe69629f8`。本篇审计只读取 Desert；Petal-Attraction-2 的独立解码、持续吸附轨迹及弹簧复核见[后续报告](petal-attraction2.md)。无 Lentil 对照来自 [Sewers](sewers-attraction.md)，接触及长期绕行对照来自已解码的原 [Petal-Attraction](../protocol/petal-attraction.md)。
 
 机器结果在 [desert-physics.json](evidence/desert-physics.json)，观测轨迹在 [desert-physics-motion.json](../../tests/recording/fixtures/desert-physics-motion.json)，可复算程序为 [desert_physics.py](../../tools/recording/audit/desert_physics.py)。下面的弹簧、范围和计时是带见证的拟合；客户端导出能确定 Lentil、Third Eye 等属性，但没有给出原服务器运动源码。
 

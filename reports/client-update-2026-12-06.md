@@ -1,6 +1,6 @@
 # 2026-12-06 客户端迁移验收
 
-当前应用已切换至 build `8446a53529c8f53465a40f7f69c48cf565c97db0`，原件按现有目录结构保存在 [reference/2026-12-06](../reference/2026-12-06/README.md)。本次覆盖现有应用功能、原客户端网络适配、服务端 wire、运行时诊断和录像工具。机器验收索引见 [JSON](client-update-2026-12-06.json)，逐项原件比较见 [兼容性报告](../reference/2026-12-06/analysis/compatibility-report.md)。
+当前应用已切换至 build `8446a53529c8f53465a40f7f69c48cf565c97db0`，原件按现有目录结构保存在 [reference/8446a535](../reference/8446a535/README.md)。本次覆盖现有应用功能、原客户端网络适配、服务端 wire、运行时诊断和录像工具。机器验收索引见 [JSON](client-update-2026-12-06.json)，逐项原件比较见 [兼容性报告](../reference/8446a535/analysis/compatibility-report.md)。
 
 官方首页观测时间为 2026-12-06 13:03:30（Asia/Shanghai）；官方发布日期未知。上一应用 build 为 `367f7f58cf1d58cdab9c5375804f83d84adb471f`。
 
@@ -33,7 +33,7 @@
 
 录像工具按连接的 build 选择 codec、opcode、可靠 key 和实体 schema，注册了 2026-11-30、2026-12-04、2026-12-06 三个版本。缺失握手时须显式指定 build，未知命令保留剩余 opaque tail 后停止；本版 full 解码仅接受已核验的 radius+transform `0x14` 布局。
 
-35 个 audit 脚本已整理至 [tools/recording/audit/](../tools/recording/audit/)，文件名移除 `_audit` 后缀，引用、导入和 CLI 入口均已更新。历史专用审计保留所属 build。迁移清单和前后哈希见 [recording-migration.json](../reference/2026-12-06/evidence/client-update/recording-migration.json)。
+35 个 audit 脚本已整理至 [tools/recording/audit/](../tools/recording/audit/)，文件名移除 `_audit` 后缀，引用、导入和 CLI 入口均已更新。历史专用审计保留所属 build。迁移清单和前后哈希见 [recording-migration.json](../reference/8446a535/evidence/client-update/recording-migration.json)。
 
 ## 实际验收
 
@@ -53,7 +53,7 @@
 
 42/42 是完整初测与针对性复测的汇总，**不是一次连续全通过的 suite**。初测 27 通过、15 失败的报告与后续中间失败均保留；索引逐场景指向其最新实际结果。Dandelion、Shovel、中毒、掉落等夹具按实际模拟激活/退场时间推进时钟，长距离转移后等待相机稳定再输入，保留原生 Canvas 和状态断言。
 
-验收原文、失败报告及关键截图共 75 个文件冻结于快照的 [validation/](../reference/2026-12-06/evidence/client-update/validation/)，路径和 SHA-256 均记录在顶层 JSON。五个专用功能工具的原报告格式未含 buildHash，本次已在当前客户端复跑，归属依据如实记录为本次运行上下文，没有补写原报告字段。Passkey 报告本身包含当前 build。
+验收原文、失败报告及关键截图共 75 个文件冻结于快照的 [validation/](../reference/8446a535/evidence/client-update/validation/)，路径和 SHA-256 均记录在顶层 JSON。五个专用功能工具的原报告格式未含 buildHash，本次已在当前客户端复跑，归属依据如实记录为本次运行上下文，没有补写原报告字段。Passkey 报告本身包含当前 build。
 
 本次未取得官方 12-06 gameplay 录包；本版依据原件静态证据、原 Wasm 执行样本和本地原客户端联调验收。未知命令、其他 full component schema、官方服务端全玩法和外部账户/支付后端不由这些本地测试证明。
 
@@ -65,7 +65,7 @@ npm run verify:reference
 npm run test:unit
 npm run test:recording
 npm run test:wire
-python3 reference/2026-12-06/evidence/client-update/archive.py
+python3 reference/8446a535/evidence/client-update/archive.py
 ```
 
-原件差异与有界逆向审计的复跑方式见 [快照 README](../reference/2026-12-06/README.md)。`assemble-validation.py` 依据保留的实际报告重建验收索引，`archive.py --write` 在证据更新后刷新归档清单，普通 `archive.py` 只校验。
+原件差异与有界逆向审计的复跑方式见 [快照 README](../reference/8446a535/README.md)。`assemble-validation.py` 依据保留的实际报告重建验收索引，`archive.py --write` 在证据更新后刷新归档清单，普通 `archive.py` 只校验。

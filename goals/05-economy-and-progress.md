@@ -4,7 +4,7 @@
 
 ## 已有证据与执行边界
 
-本地原件 `reference/2026-11-30/exports/` 导出118花瓣、73怪物、96天赋，区别于 localized 文本候选120/84/113；文案键不等于有效定义。下文 U/T/A/TU/R/C 指 `embedded/i18n/en_US/` 的 ui/talents/achievements/tutorial/rarities/chat.txt。线上 guest 后停在 Connecting；localhost 无补丁预览已到原版登录，经济操作尚未实测。
+本地原件 `reference/b7216fcf/exports/` 导出118花瓣、73怪物、96天赋，区别于 localized 文本候选120/84/113；文案键不等于有效定义。下文 U/T/A/TU/R/C 指 `embedded/i18n/en_US/` 的 ui/talents/achievements/tutorial/rarities/chat.txt。线上 guest 后停在 Connecting；localhost 无补丁预览已到原版登录，经济操作尚未实测。
 
 R 列 Common/Unusual/Rare/Epic/Legendary/Mythic/Ultra/Super/Eternal/Unique，未证明都能逐级制作。`rarities` 是稀疏记录：Basic 首档 droppable=false、下一档=true；`{}` 不等于零或全可用。恢复继承/默认/限制，保留 raw/resolved 与字段来源。
 

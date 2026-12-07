@@ -1,0 +1,4357 @@
+{
+  "schema": "world.petal-attraction-2-calibration/1",
+  "buildHash": "8446a53529c8f53465a40f7f69c48cf565c97db0",
+  "recording": "data/local/recording/Petal-Attraction-2",
+  "eventsSha256": "a635e65c481dbdbb2bff56ee598b4a0084474ccb4713cf078ff8c170d182ee0f",
+  "epoch": 1,
+  "owner": 1223863,
+  "decoding": {
+    "frames": 16667,
+    "decoded": 16667,
+    "world": 5974,
+    "selectedWorldFrames": 5683,
+    "clocks": 5682,
+    "entityCounts": {
+      "sparse": 48896,
+      "full": 1786
+    },
+    "sameTickConflicts": 0
+  },
+  "gameplayRequests": {
+    "inputCount": 4529,
+    "rotationChanges": [
+      {
+        "sequence": 1262,
+        "connection": "page:13390.75",
+        "relativeMs": 56930,
+        "reliableSequence": 5,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": 0.0,
+          "distance": 0.0,
+          "control": 106,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 1655,
+        "connection": "page:13390.74",
+        "relativeMs": 60146,
+        "reliableSequence": 77,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": 1.3385792970657349,
+          "distance": 169.05670166015625,
+          "control": 255,
+          "zoom": 1.0
+        }
+      }
+    ],
+    "stanceChanges": [
+      {
+        "sequence": 1262,
+        "connection": "page:13390.75",
+        "relativeMs": 56930,
+        "reliableSequence": 5,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": 0.0,
+          "distance": 0.0,
+          "control": 106,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 1270,
+        "connection": "page:13390.74",
+        "relativeMs": 57020,
+        "reliableSequence": 6,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": 0.0,
+          "distance": 0.0,
+          "control": 106,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 1788,
+        "connection": "page:13390.76",
+        "relativeMs": 60960,
+        "reliableSequence": 97,
+        "command": "input",
+        "payload": {
+          "buttons": 2,
+          "angle": 1.3385751247406006,
+          "distance": 487.16900634765625,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 2222,
+        "connection": "page:13390.76",
+        "relativeMs": 64712,
+        "reliableSequence": 179,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": 0.8451528549194336,
+          "distance": 266.0141906738281,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 3951,
+        "connection": "page:13390.75",
+        "relativeMs": 77172,
+        "reliableSequence": 511,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": -3.022747278213501,
+          "distance": 226.67520141601562,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 3958,
+        "connection": "page:13390.77",
+        "relativeMs": 77245,
+        "reliableSequence": 513,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": -3.022749423980713,
+          "distance": 226.6790771484375,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 4938,
+        "connection": "page:13390.74",
+        "relativeMs": 86293,
+        "reliableSequence": 625,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": -0.4000564515590668,
+          "distance": 212.45779418945312,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 4940,
+        "connection": "page:13390.75",
+        "relativeMs": 86342,
+        "reliableSequence": 626,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": -0.4000564515590668,
+          "distance": 212.45779418945312,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 5359,
+        "connection": "page:13390.78",
+        "relativeMs": 89227,
+        "reliableSequence": 709,
+        "command": "input",
+        "payload": {
+          "buttons": 2,
+          "angle": -2.5128014087677,
+          "distance": 166.23492431640625,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 11656,
+        "connection": "page:13390.76",
+        "relativeMs": 145039,
+        "reliableSequence": 1616,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": 0.06657572090625763,
+          "distance": 12.20412826538086,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 11738,
+        "connection": "page:13390.74",
+        "relativeMs": 145657,
+        "reliableSequence": 1634,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": 0.5233137011528015,
+          "distance": 98.06261444091797,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 14915,
+        "connection": "page:13390.77",
+        "relativeMs": 176789,
+        "reliableSequence": 2021,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": 2.5535900592803955,
+          "distance": 0.0,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 16321,
+        "connection": "page:13390.77",
+        "relativeMs": 188074,
+        "reliableSequence": 2285,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": -2.9389352798461914,
+          "distance": 250.88108825683594,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 16335,
+        "connection": "page:13390.78",
+        "relativeMs": 188129,
+        "reliableSequence": 2286,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": -2.9389352798461914,
+          "distance": 250.88108825683594,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 23112,
+        "connection": "page:13390.76",
+        "relativeMs": 242104,
+        "reliableSequence": 3653,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": -2.422762632369995,
+          "distance": 31.499603271484375,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 23117,
+        "connection": "page:13390.77",
+        "relativeMs": 242177,
+        "reliableSequence": 3654,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": -2.422762632369995,
+          "distance": 31.499603271484375,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 24206,
+        "connection": "page:13390.77",
+        "relativeMs": 250886,
+        "reliableSequence": 3889,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": 0.08576460182666779,
+          "distance": 248.86668395996094,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 24769,
+        "connection": "page:13390.74",
+        "relativeMs": 254765,
+        "reliableSequence": 4001,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": 1.7585408687591553,
+          "distance": 38.10312271118164,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 25597,
+        "connection": "page:13390.76",
+        "relativeMs": 263456,
+        "reliableSequence": 4102,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": -1.9158068895339966,
+          "distance": 72.83470153808594,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 25602,
+        "connection": "page:13390.77",
+        "relativeMs": 263516,
+        "reliableSequence": 4103,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": -1.9158068895339966,
+          "distance": 72.83470153808594,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 25623,
+        "connection": "page:13390.75",
+        "relativeMs": 263638,
+        "reliableSequence": 4106,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": -2.5088438987731934,
+          "distance": 16.289512634277344,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 25750,
+        "connection": "page:13390.75",
+        "relativeMs": 264547,
+        "reliableSequence": 4131,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": -1.3886200189590454,
+          "distance": 39.22203063964844,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 26068,
+        "connection": "page:13390.75",
+        "relativeMs": 267268,
+        "reliableSequence": 4201,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": 0.16005578637123108,
+          "distance": 512.0521240234375,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 26073,
+        "connection": "page:13390.76",
+        "relativeMs": 267328,
+        "reliableSequence": 4202,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": 0.16005578637123108,
+          "distance": 512.0521240234375,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 26080,
+        "connection": "page:13390.78",
+        "relativeMs": 267395,
+        "reliableSequence": 4204,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": 0.3465397357940674,
+          "distance": 520.6690673828125,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 26802,
+        "connection": "page:13390.75",
+        "relativeMs": 272752,
+        "reliableSequence": 4351,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": 1.789030909538269,
+          "distance": 285.73175048828125,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 26939,
+        "connection": "page:13390.78",
+        "relativeMs": 274013,
+        "reliableSequence": 4384,
+        "command": "input",
+        "payload": {
+          "buttons": 1,
+          "angle": 1.7890390157699585,
+          "distance": 285.7302551269531,
+          "control": 255,
+          "zoom": 1.0
+        }
+      },
+      {
+        "sequence": 27108,
+        "connection": "page:13390.78",
+        "relativeMs": 275146,
+        "reliableSequence": 4414,
+        "command": "input",
+        "payload": {
+          "buttons": 0,
+          "angle": 1.7516751289367676,
+          "distance": 294.0148620605469,
+          "control": 255,
+          "zoom": 1.0
+        }
+      }
+    ],
+    "equipmentChanges": [
+      {
+        "sequence": 1653,
+        "connection": "page:13390.76",
+        "relativeMs": 60145,
+        "reliableSequence": 76,
+        "command": "select_loadout",
+        "payload": {
+          "values": [
+            5,
+            {
+              "type": 13,
+              "rarity": 5
+            },
+            {
+              "type": 98,
+              "rarity": 6
+            },
+            {
+              "type": 13,
+              "rarity": 5
+            },
+            {
+              "type": 72,
+              "rarity": 5
+            },
+            {
+              "type": 17,
+              "rarity": 6
+            },
+            {
+              "type": 65,
+              "rarity": 5
+            },
+            {
+              "type": 13,
+              "rarity": 5
+            },
+            {
+              "type": 52,
+              "rarity": 6
+            },
+            {
+              "type": 13,
+              "rarity": 5
+            },
+            {
+              "type": 47,
+              "rarity": 5
+            },
+            {
+              "type": 106,
+              "rarity": 6
+            },
+            {
+              "type": 106,
+              "rarity": 6
+            },
+            {
+              "type": 106,
+              "rarity": 6
+            },
+            {
+              "type": 106,
+              "rarity": 6
+            },
+            {
+              "type": 106,
+              "rarity": 6
+            },
+            {
+              "type": 106,
+              "rarity": 6
+            },
+            {
+              "type": 106,
+              "rarity": 6
+            },
+            {
+              "type": 106,
+              "rarity": 6
+            },
+            {
+              "type": 106,
+              "rarity": 6
+            },
+            {
+              "type": 12,
+              "rarity": 5
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 3014,
+        "connection": "page:13390.74",
+        "relativeMs": 70487,
+        "reliableSequence": 327,
+        "command": "select_loadout",
+        "payload": {
+          "values": [
+            17,
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            },
+            {
+              "type": 0
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 4566,
+        "connection": "page:13390.78",
+        "relativeMs": 82620,
+        "reliableSequence": 587,
+        "command": "equip_from_inventory",
+        "payload": {
+          "values": [
+            0,
+            {
+              "type": 25,
+              "rarity": 6
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 4573,
+        "connection": "page:13390.75",
+        "relativeMs": 82711,
+        "reliableSequence": 589,
+        "command": "equip_from_inventory",
+        "payload": {
+          "values": [
+            1,
+            {
+              "type": 25,
+              "rarity": 6
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 4581,
+        "connection": "page:13390.76",
+        "relativeMs": 82833,
+        "reliableSequence": 590,
+        "command": "equip_from_inventory",
+        "payload": {
+          "values": [
+            2,
+            {
+              "type": 25,
+              "rarity": 6
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 4599,
+        "connection": "page:13390.77",
+        "relativeMs": 82965,
+        "reliableSequence": 591,
+        "command": "equip_from_inventory",
+        "payload": {
+          "values": [
+            3,
+            {
+              "type": 25,
+              "rarity": 6
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 4885,
+        "connection": "page:13390.75",
+        "relativeMs": 85754,
+        "reliableSequence": 617,
+        "command": "equip_from_inventory",
+        "payload": {
+          "values": [
+            4,
+            {
+              "type": 113,
+              "rarity": 5
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 4909,
+        "connection": "page:13390.77",
+        "relativeMs": 86033,
+        "reliableSequence": 618,
+        "command": "equip_from_inventory",
+        "payload": {
+          "values": [
+            5,
+            {
+              "type": 113,
+              "rarity": 5
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 23016,
+        "connection": "page:13390.78",
+        "relativeMs": 241395,
+        "reliableSequence": 3635,
+        "command": "equip_from_inventory",
+        "payload": {
+          "values": [
+            6,
+            {
+              "type": 40,
+              "rarity": 6
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 25495,
+        "connection": "page:13390.75",
+        "relativeMs": 262267,
+        "reliableSequence": 4093,
+        "command": "equip_from_inventory",
+        "payload": {
+          "values": [
+            7,
+            {
+              "type": 105,
+              "rarity": 5
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 26043,
+        "connection": "page:13390.74",
+        "relativeMs": 266971,
+        "reliableSequence": 4195,
+        "command": "equip_from_inventory",
+        "payload": {
+          "values": [
+            8,
+            {
+              "type": 69,
+              "rarity": 5
+            }
+          ]
+        }
+      },
+      {
+        "sequence": 26049,
+        "connection": "page:13390.75",
+        "relativeMs": 267073,
+        "reliableSequence": 4196,
+        "command": "equip_from_inventory",
+        "payload": {
+          "values": [
+            9,
+            {
+              "type": 69,
+              "rarity": 5
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "orbit": {
+    "schema": "recording.petal-attraction-2-orbit-calibration/1",
+    "owner": 1223863,
+    "freeAnchors": 18243,
+    "phaseConsistentFreeSamples": 16971,
+    "groups": {
+      "25:40": 1619,
+      "25:65": 5660,
+      "25:280": 2368,
+      "40:65": 833,
+      "69:65": 650,
+      "105:65": 386,
+      "113:40": 1042,
+      "113:65": 3067,
+      "113:280": 1346
+    },
+    "currentOwnerEndpointErrors": {
+      "count": 16971,
+      "median": 0.0008762221538735976,
+      "p90": 0.0014597415442706575,
+      "p99": 0.0018480000383030053,
+      "maximum": 0.0027303242525843533,
+      "rms": 0.0009870886581544666
+    },
+    "nextOwnerEndpointErrors": {
+      "count": 16971,
+      "median": 1.2637712190856214,
+      "p90": 7.713340856196219,
+      "p99": 11.935691518785552,
+      "maximum": 38.603014805009465,
+      "rms": 4.495871840948012
+    },
+    "angularSpeed": {
+      "stableRuns": 160,
+      "median": 2.4999999772313144,
+      "minimum": 2.499976470583855,
+      "maximum": 2.500024812057483
+    },
+    "targetDistanceRange": [
+      3.634222409219752,
+      66.8917820325195
+    ],
+    "model": {
+      "dampingPerMs": 0.992,
+      "dragScale": 125,
+      "acceleration": 0.007,
+      "distanceScaleSquared": 900,
+      "minimumFactor": 0.01,
+      "maximumFactor": 5,
+      "orbitSpeed": 2.5,
+      "radii": [
+        40,
+        65,
+        280
+      ],
+      "targetOwnerEndpoint": "preceding",
+      "targetPhaseEndpoint": "next"
+    },
+    "limitations": [
+      "Free-segment selection uses the baseline inversion and external phase checks; the fit remains conditional on that classification.",
+      "Position observations constrain dragScale*acceleration. Values125 and.007 are individually non-unique under a change in velocity units.",
+      "Selected free samples do not reach either clamp threshold (distance3 and sqrt4500), so they do not independently isolate the clamps.",
+      "Health is the captured byte, not a reconstructed durability value."
+    ],
+    "nativeOver45msWitness": {
+      "handle": 2886184,
+      "tick": 169278,
+      "dtMs": 46.83700000029057,
+      "oneStepError": 0.0007234256836844932,
+      "sameTargetTwoHalfStepsError": 0.9422721581208569
+    },
+    "conditionalParameterFit": {
+      "sampleCount": 5008,
+      "independentPhases": 20,
+      "dampingPerMs": 0.9920000342483292,
+      "dragScaleTimesAcceleration": 0.874999151013403,
+      "accelerationIfDragScale125": 0.006999993208107224,
+      "angularSpeed": 2.499999974660349,
+      "evaluations": 8,
+      "errors": {
+        "count": 5008,
+        "median": 0.0008847766065049217,
+        "p90": 0.0014381342713692836,
+        "p99": 0.0017960883018364475,
+        "maximum": 0.0021621969983091614,
+        "rms": 0.0009824065158964138
+      },
+      "method": "Joint position recurrence fit; no anchor phase fixed. Initial values damping .99, acceleration .008, speed2.49 and phase perturbation +.03rad."
+    }
+  },
+  "attraction": {
+    "baseRange": "27*sqrt(orbitRadius/40)",
+    "lentilBonus": 96,
+    "holdMs": 200,
+    "eligibleDistance": "orbit target to mob edge",
+    "forceTarget": "mob centre",
+    "velocityRetainedOnAcquisitionReleaseAndContact": true,
+    "cases": [
+      {
+        "name": "corn-long-contact-slot1",
+        "handle": 1192001,
+        "phaseAnchorSpread": 0.0002928447457613004,
+        "replay": {
+          "maximumPositionError": 0.2975762314550638,
+          "finalPositionError": 0.03192809490461373,
+          "transitions": [
+            {
+              "tick": 165739,
+              "attracted": true,
+              "orbitEdge": 117.58974580169115,
+              "holdUntilMs": 6467691.032999952,
+              "serverTimeMs": 6467491.032999952
+            }
+          ]
+        },
+        "zeroSwitchVelocity": {
+          "maximumPositionError": 153.87679321856703,
+          "finalPositionError": 38.83165984262357,
+          "transitions": [
+            {
+              "tick": 165739,
+              "attracted": true,
+              "orbitEdge": 117.58974580169115,
+              "holdUntilMs": 6467691.032999952,
+              "serverTimeMs": 6467491.032999952
+            }
+          ]
+        },
+        "zeroCollisionVelocity": {
+          "maximumPositionError": 216.64495679004904,
+          "finalPositionError": 179.81940792808348,
+          "transitions": [
+            {
+              "tick": 165739,
+              "attracted": true,
+              "orbitEdge": 117.58974580169115,
+              "holdUntilMs": 6467691.032999952,
+              "serverTimeMs": 6467491.032999952
+            }
+          ]
+        },
+        "sustainedMotion": [
+          {
+            "acquiredTick": 165739,
+            "lastTick": 165759,
+            "firstContactTick": 165740,
+            "contactEndpoints": 17,
+            "attractionDurationMs": 761.1059999987483,
+            "maximumSurfaceGapAfterFirstContact": 32.645254251209394,
+            "lateTickRange": [
+              165752,
+              165759
+            ],
+            "lateSurfaceGaps": [
+              0.0005239596166290994,
+              -0.00013954753679001897,
+              -0.0008481728219038587,
+              -0.00027447202410257887,
+              0.0002119849706758714,
+              -3.961895676241056e-05,
+              -0.0004192652097003702,
+              0.00020288362108544788
+            ],
+            "lateAngularStepsDegrees": [
+              -33.4301558698926,
+              -47.0666288993956,
+              -48.165095443053964,
+              -43.447835507344536,
+              -39.398071626099465,
+              -41.777215628045184,
+              -42.132741857803666
+            ],
+            "lateAngularTravelDegrees": -295.41774483163505
+          }
+        ]
+      },
+      {
+        "name": "corn-long-contact-slot0",
+        "handle": 1618928,
+        "phaseAnchorSpread": 0.00035110130291471364,
+        "replay": {
+          "maximumPositionError": 0.07860162945703121,
+          "finalPositionError": 0.07860162945703121,
+          "transitions": [
+            {
+              "tick": 165745,
+              "attracted": true,
+              "orbitEdge": 122.2241535465725,
+              "holdUntilMs": 6467930.707999951,
+              "serverTimeMs": 6467730.707999951
+            }
+          ]
+        },
+        "zeroSwitchVelocity": {
+          "maximumPositionError": 180.57429340055484,
+          "finalPositionError": 177.20549285434436,
+          "transitions": [
+            {
+              "tick": 165745,
+              "attracted": true,
+              "orbitEdge": 122.2241535465725,
+              "holdUntilMs": 6467930.707999951,
+              "serverTimeMs": 6467730.707999951
+            }
+          ]
+        },
+        "zeroCollisionVelocity": {
+          "maximumPositionError": 216.30072803874984,
+          "finalPositionError": 176.90180569156635,
+          "transitions": [
+            {
+              "tick": 165745,
+              "attracted": true,
+              "orbitEdge": 122.2241535465725,
+              "holdUntilMs": 6467930.707999951,
+              "serverTimeMs": 6467730.707999951
+            }
+          ]
+        },
+        "sustainedMotion": [
+          {
+            "acquiredTick": 165745,
+            "lastTick": 165766,
+            "firstContactTick": 165746,
+            "contactEndpoints": 18,
+            "attractionDurationMs": 779.0139999995008,
+            "maximumSurfaceGapAfterFirstContact": 32.31962947817246,
+            "lateTickRange": [
+              165759,
+              165766
+            ],
+            "lateSurfaceGaps": [
+              0.0008819579267793642,
+              0.0004993093458409703,
+              -0.00037166421746803735,
+              -0.00024602757055447455,
+              -0.0001812604948270291,
+              -0.0007512496439829874,
+              0.001145272797273833,
+              -0.00042158720995644217
+            ],
+            "lateAngularStepsDegrees": [
+              38.388392556319246,
+              42.07818940082489,
+              40.12069447695269,
+              44.285075621678,
+              42.74808970094831,
+              42.32547612629592,
+              41.55026117607108
+            ],
+            "lateAngularTravelDegrees": 291.49617905909014
+          }
+        ]
+      },
+      {
+        "name": "corn-release-and-reacquire",
+        "handle": 3253918,
+        "phaseAnchorSpread": 0.000355396466058977,
+        "replay": {
+          "maximumPositionError": 0.041453649156790943,
+          "finalPositionError": 0.01249818356689439,
+          "transitions": [
+            {
+              "tick": 165735,
+              "attracted": true,
+              "orbitEdge": 121.26152621505582,
+              "holdUntilMs": 6467530.704999952,
+              "serverTimeMs": 6467330.704999952
+            },
+            {
+              "tick": 165752,
+              "attracted": false,
+              "orbitEdge": 129.9789157495217,
+              "holdUntilMs": 6467970.274999951,
+              "serverTimeMs": 6467993.353999952
+            },
+            {
+              "tick": 165784,
+              "attracted": true,
+              "orbitEdge": 122.19826864410166,
+              "holdUntilMs": 6469389.177999954,
+              "serverTimeMs": 6469189.177999954
+            }
+          ]
+        },
+        "zeroSwitchVelocity": {
+          "maximumPositionError": 142.44224852991996,
+          "finalPositionError": 35.92344447311483,
+          "transitions": [
+            {
+              "tick": 165735,
+              "attracted": true,
+              "orbitEdge": 121.26152621505582,
+              "holdUntilMs": 6467530.704999952,
+              "serverTimeMs": 6467330.704999952
+            },
+            {
+              "tick": 165752,
+              "attracted": false,
+              "orbitEdge": 129.9789157495217,
+              "holdUntilMs": 6467970.274999951,
+              "serverTimeMs": 6467993.353999952
+            },
+            {
+              "tick": 165784,
+              "attracted": true,
+              "orbitEdge": 122.19826864410166,
+              "holdUntilMs": 6469389.177999954,
+              "serverTimeMs": 6469189.177999954
+            }
+          ]
+        },
+        "zeroCollisionVelocity": {
+          "maximumPositionError": 216.2134679744807,
+          "finalPositionError": 11.451598809049019,
+          "transitions": [
+            {
+              "tick": 165735,
+              "attracted": true,
+              "orbitEdge": 121.26152621505582,
+              "holdUntilMs": 6467530.704999952,
+              "serverTimeMs": 6467330.704999952
+            },
+            {
+              "tick": 165752,
+              "attracted": false,
+              "orbitEdge": 129.9789157495217,
+              "holdUntilMs": 6467970.274999951,
+              "serverTimeMs": 6467993.353999952
+            },
+            {
+              "tick": 165784,
+              "attracted": true,
+              "orbitEdge": 122.19826864410166,
+              "holdUntilMs": 6469389.177999954,
+              "serverTimeMs": 6469189.177999954
+            }
+          ]
+        },
+        "sustainedMotion": [
+          {
+            "acquiredTick": 165735,
+            "lastTick": 165751,
+            "firstContactTick": 165736,
+            "contactEndpoints": 13,
+            "attractionDurationMs": 629.8109999997541,
+            "maximumSurfaceGapAfterFirstContact": 32.33988295852873,
+            "lateTickRange": [
+              165744,
+              165751
+            ],
+            "lateSurfaceGaps": [
+              -0.00012113744998032416,
+              0.0006973406029544549,
+              -0.00023443832414216104,
+              -0.0007959275881859185,
+              0.001194179082247615,
+              0.00026638572937542904,
+              -0.0001323327725941681,
+              -0.0006759295208240701
+            ],
+            "lateAngularStepsDegrees": [
+              -49.352812987372246,
+              -50.459336555380176,
+              -45.80694590275618,
+              -40.45494696359394,
+              -42.021123724132934,
+              -39.45265562775751,
+              -47.75227021362074
+            ],
+            "lateAngularTravelDegrees": -315.30009197461374
+          },
+          {
+            "acquiredTick": 165784,
+            "lastTick": 165792,
+            "firstContactTick": 165785,
+            "contactEndpoints": 5,
+            "attractionDurationMs": 301.43600000068545,
+            "maximumSurfaceGapAfterFirstContact": 30.44813034231521,
+            "lateTickRange": [
+              165785,
+              165792
+            ],
+            "lateSurfaceGaps": [
+              -9.178083270455772e-05,
+              -0.0007721891882113141,
+              30.44813034231521,
+              9.626250518574736,
+              -2.504432023897607e-05,
+              0.00048075425961258134,
+              -0.00023808717436679672,
+              0.7286340004997243
+            ],
+            "lateAngularStepsDegrees": [
+              165.96124981061672,
+              7.369394870361888,
+              5.026134564420317,
+              9.055011202789737,
+              54.033412040155596,
+              67.26275765720247,
+              43.96257301156725
+            ],
+            "lateAngularTravelDegrees": 352.67053315711394
+          }
+        ]
+      },
+      {
+        "name": "corn-long-contact-slot3",
+        "handle": 1322961,
+        "phaseAnchorSpread": 0.00024253945742103156,
+        "replay": {
+          "maximumPositionError": 0.046747895682462584,
+          "finalPositionError": 0.046747895682462584,
+          "transitions": [
+            {
+              "tick": 165774,
+              "attracted": true,
+              "orbitEdge": 119.73049162390859,
+              "holdUntilMs": 6469007.244999953,
+              "serverTimeMs": 6468807.244999953
+            }
+          ]
+        },
+        "zeroSwitchVelocity": {
+          "maximumPositionError": 181.26196906326425,
+          "finalPositionError": 178.1347864849203,
+          "transitions": [
+            {
+              "tick": 165774,
+              "attracted": true,
+              "orbitEdge": 119.73049162390859,
+              "holdUntilMs": 6469007.244999953,
+              "serverTimeMs": 6468807.244999953
+            }
+          ]
+        },
+        "zeroCollisionVelocity": {
+          "maximumPositionError": 214.29712683934733,
+          "finalPositionError": 177.395909681597,
+          "transitions": [
+            {
+              "tick": 165774,
+              "attracted": true,
+              "orbitEdge": 119.73049162390859,
+              "holdUntilMs": 6469007.244999953,
+              "serverTimeMs": 6468807.244999953
+            }
+          ]
+        },
+        "sustainedMotion": [
+          {
+            "acquiredTick": 165774,
+            "lastTick": 165794,
+            "firstContactTick": 165775,
+            "contactEndpoints": 18,
+            "attractionDurationMs": 757.6200000019744,
+            "maximumSurfaceGapAfterFirstContact": 30.508783095651523,
+            "lateTickRange": [
+              165787,
+              165794
+            ],
+            "lateSurfaceGaps": [
+              -0.00010222979710761138,
+              5.8547291573063376e-05,
+              -6.001930536569944e-05,
+              0.00030726920520862677,
+              0.0003875434010609524,
+              2.139547348178894e-05,
+              -0.0003340354017637992,
+              0.00010589925227577623
+            ],
+            "lateAngularStepsDegrees": [
+              42.609208938306956,
+              39.32106892328016,
+              43.297808016420554,
+              42.72509331421693,
+              43.90343451949046,
+              41.53398273216031,
+              42.62072677829658
+            ],
+            "lateAngularTravelDegrees": 296.01132322217194
+          }
+        ]
+      },
+      {
+        "name": "corn-acquisition-later-life",
+        "handle": 3843690,
+        "phaseAnchorSpread": 0.00022436055473562533,
+        "replay": {
+          "maximumPositionError": 0.012924484980704387,
+          "finalPositionError": 0.01244111230738871,
+          "transitions": [
+            {
+              "tick": 166721,
+              "attracted": true,
+              "orbitEdge": 121.7087541214351,
+              "holdUntilMs": 6505574.588999947,
+              "serverTimeMs": 6505374.588999947
+            }
+          ]
+        },
+        "zeroSwitchVelocity": {
+          "maximumPositionError": 99.63716060489912,
+          "finalPositionError": 42.15831088833881,
+          "transitions": [
+            {
+              "tick": 166721,
+              "attracted": true,
+              "orbitEdge": 121.7087541214351,
+              "holdUntilMs": 6505574.588999947,
+              "serverTimeMs": 6505374.588999947
+            }
+          ]
+        },
+        "zeroCollisionVelocity": {
+          "maximumPositionError": 213.52251010608225,
+          "finalPositionError": 27.282481785702757,
+          "transitions": [
+            {
+              "tick": 166721,
+              "attracted": true,
+              "orbitEdge": 121.7087541214351,
+              "holdUntilMs": 6505574.588999947,
+              "serverTimeMs": 6505374.588999947
+            }
+          ]
+        },
+        "sustainedMotion": [
+          {
+            "acquiredTick": 166721,
+            "lastTick": 166729,
+            "firstContactTick": 166722,
+            "contactEndpoints": 5,
+            "attractionDurationMs": 293.8150000004098,
+            "maximumSurfaceGapAfterFirstContact": 29.752737057604037,
+            "lateTickRange": [
+              166722,
+              166729
+            ],
+            "lateSurfaceGaps": [
+              0.0006673415485778378,
+              0.000744236133442655,
+              29.752737057604037,
+              14.193830098239872,
+              0.0005179058922095692,
+              0.0006268106752003177,
+              -0.00035816759915974217,
+              2.178454070398118
+            ],
+            "lateAngularStepsDegrees": [
+              -167.53703627071835,
+              -7.091221494166888,
+              -3.9387900667822677,
+              -6.631633769080452,
+              -29.134359360889583,
+              -78.50730873192765,
+              -50.35939419882003
+            ],
+            "lateAngularTravelDegrees": -343.1997438923852
+          }
+        ]
+      },
+      {
+        "name": "corn-attack-release-slot1",
+        "handle": 1323518,
+        "phaseAnchorSpread": 3.783970067772202e-05,
+        "replay": {
+          "maximumPositionError": 0.055121363281644936,
+          "finalPositionError": 0.004215704753496888,
+          "transitions": [
+            {
+              "tick": 166975,
+              "attracted": true,
+              "orbitEdge": 155.73152342037778,
+              "holdUntilMs": 6515571.753999945,
+              "serverTimeMs": 6515371.753999945
+            },
+            {
+              "tick": 166991,
+              "attracted": false,
+              "orbitEdge": 257.3383526905037,
+              "holdUntilMs": 6515977.792999946,
+              "serverTimeMs": 6516013.043999946
+            }
+          ]
+        },
+        "zeroSwitchVelocity": {
+          "maximumPositionError": 183.99189629144348,
+          "finalPositionError": 35.88712646434886,
+          "transitions": [
+            {
+              "tick": 166975,
+              "attracted": true,
+              "orbitEdge": 155.73152342037778,
+              "holdUntilMs": 6515571.753999945,
+              "serverTimeMs": 6515371.753999945
+            },
+            {
+              "tick": 166991,
+              "attracted": false,
+              "orbitEdge": 257.3383526905037,
+              "holdUntilMs": 6515977.792999946,
+              "serverTimeMs": 6516013.043999946
+            }
+          ]
+        },
+        "zeroCollisionVelocity": {
+          "maximumPositionError": 221.4703925987282,
+          "finalPositionError": 4.25423320675171,
+          "transitions": [
+            {
+              "tick": 166975,
+              "attracted": true,
+              "orbitEdge": 155.73152342037778,
+              "holdUntilMs": 6515571.753999945,
+              "serverTimeMs": 6515371.753999945
+            },
+            {
+              "tick": 166991,
+              "attracted": false,
+              "orbitEdge": 257.3383526905037,
+              "holdUntilMs": 6515977.792999946,
+              "serverTimeMs": 6516013.043999946
+            }
+          ]
+        },
+        "sustainedMotion": [
+          {
+            "acquiredTick": 166975,
+            "lastTick": 166990,
+            "firstContactTick": 166976,
+            "contactEndpoints": 11,
+            "attractionDurationMs": 602.309000001289,
+            "maximumSurfaceGapAfterFirstContact": 37.47554305088485,
+            "lateTickRange": [
+              166983,
+              166990
+            ],
+            "lateSurfaceGaps": [
+              0.00015194507159321802,
+              0.0007694460992837548,
+              -0.0006937384846423811,
+              3.439199216413755,
+              0.00026006247210830225,
+              0.0005738820960345947,
+              -0.00015231850005648084,
+              0.0008362856463435264
+            ],
+            "lateAngularStepsDegrees": [
+              14.453327228424758,
+              99.4821788712909,
+              43.67771036837638,
+              32.32108898325825,
+              42.588213891387504,
+              44.221018764200224,
+              49.21746131118222
+            ],
+            "lateAngularTravelDegrees": 325.96099941812025
+          }
+        ]
+      },
+      {
+        "name": "corn-attack-release-slot3",
+        "handle": 2331056,
+        "phaseAnchorSpread": 3.265208234282113e-05,
+        "replay": {
+          "maximumPositionError": 0.027940082405046147,
+          "finalPositionError": 0.0016240419026239603,
+          "transitions": [
+            {
+              "tick": 167018,
+              "attracted": true,
+              "orbitEdge": 159.17019543502747,
+              "holdUntilMs": 6517300.6159999445,
+              "serverTimeMs": 6517100.6159999445
+            },
+            {
+              "tick": 167028,
+              "attracted": false,
+              "orbitEdge": 200.7371555301002,
+              "holdUntilMs": 6517508.212999945,
+              "serverTimeMs": 6517515.681999944
+            }
+          ]
+        },
+        "zeroSwitchVelocity": {
+          "maximumPositionError": 182.33101791518357,
+          "finalPositionError": 6.670143462770483,
+          "transitions": [
+            {
+              "tick": 167018,
+              "attracted": true,
+              "orbitEdge": 159.17019543502747,
+              "holdUntilMs": 6517300.6159999445,
+              "serverTimeMs": 6517100.6159999445
+            },
+            {
+              "tick": 167028,
+              "attracted": false,
+              "orbitEdge": 200.7371555301002,
+              "holdUntilMs": 6517508.212999945,
+              "serverTimeMs": 6517515.681999944
+            }
+          ]
+        },
+        "zeroCollisionVelocity": {
+          "maximumPositionError": 218.95847600131458,
+          "finalPositionError": 6.045701911090851,
+          "transitions": [
+            {
+              "tick": 167018,
+              "attracted": true,
+              "orbitEdge": 159.17019543502747,
+              "holdUntilMs": 6517300.6159999445,
+              "serverTimeMs": 6517100.6159999445
+            },
+            {
+              "tick": 167028,
+              "attracted": false,
+              "orbitEdge": 200.7371555301002,
+              "holdUntilMs": 6517508.212999945,
+              "serverTimeMs": 6517515.681999944
+            }
+          ]
+        },
+        "sustainedMotion": [
+          {
+            "acquiredTick": 167018,
+            "lastTick": 167027,
+            "firstContactTick": 167019,
+            "contactEndpoints": 6,
+            "attractionDurationMs": 373.3989999992773,
+            "maximumSurfaceGapAfterFirstContact": 35.86732917815553,
+            "lateTickRange": [
+              167020,
+              167027
+            ],
+            "lateSurfaceGaps": [
+              7.440729864072182e-05,
+              35.86732917815553,
+              10.525177352294222,
+              0.0003061082142608029,
+              -0.00011236778155421234,
+              1.4059956694861029,
+              0.0006805477679137084,
+              -0.00039631472823487
+            ],
+            "lateAngularStepsDegrees": [
+              -12.043582811646237,
+              -7.715266285201139,
+              -19.685335127289765,
+              -98.04935276656104,
+              -44.64619543852217,
+              -36.49432577198886,
+              -41.53991717158959
+            ],
+            "lateAngularTravelDegrees": -260.1739753727988
+          }
+        ]
+      }
+    ]
+  },
+  "durability": {
+    "healthField": 11,
+    "petalReferencesField": 12,
+    "slotDecodeCounts": {
+      "full": 20,
+      "sparse": 14671
+    },
+    "sameTickConflicts": 0,
+    "cornHealth": 145800,
+    "dummyDamage": 810,
+    "expectedByteDropOneHit": 1.4166666666666667,
+    "expectedByteDropTenHits": 14.166666666666666,
+    "cases": [
+      {
+        "index": 0,
+        "slotHandle": 1487227,
+        "petalHandle": 1618928,
+        "entityDeathTick": 165767,
+        "firstDamagedSlotTick": 165747,
+        "firstZeroSlotTick": 165768,
+        "baseline": {
+          "petals": [
+            1618928,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counter": 0,
+          "recharge": 65535,
+          "index": 0,
+          "health": 255,
+          "flags": 1,
+          "sequence": 4977,
+          "connection": "page:13390.77",
+          "relativeMs": 86786,
+          "epoch": 1,
+          "tick": 165390,
+          "offset": 390,
+          "endOffset": 398,
+          "kind": "sparse",
+          "writtenFields": [
+            "11"
+          ]
+        },
+        "samples": [
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 240,
+            "flags": 1,
+            "sequence": 6832,
+            "connection": "page:13390.74",
+            "relativeMs": 100307,
+            "epoch": 1,
+            "tick": 165747,
+            "offset": 2645,
+            "endOffset": 2653,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6853,
+            "connection": "page:13390.75",
+            "relativeMs": 100450,
+            "epoch": 1,
+            "tick": 165748,
+            "offset": 2573,
+            "endOffset": 2581,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6878,
+            "connection": "page:13390.76",
+            "relativeMs": 100628,
+            "epoch": 1,
+            "tick": 165749,
+            "offset": 2625,
+            "endOffset": 2633,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6787,
+            "connection": "page:13390.77",
+            "relativeMs": 99969,
+            "epoch": 1,
+            "tick": 165750,
+            "offset": 2663,
+            "endOffset": 2671,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 212,
+            "flags": 1,
+            "sequence": 6784,
+            "connection": "page:13390.78",
+            "relativeMs": 99959,
+            "epoch": 1,
+            "tick": 165751,
+            "offset": 2647,
+            "endOffset": 2655,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 198,
+            "flags": 1,
+            "sequence": 6835,
+            "connection": "page:13390.74",
+            "relativeMs": 100307,
+            "epoch": 1,
+            "tick": 165752,
+            "offset": 2583,
+            "endOffset": 2591,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 184,
+            "flags": 1,
+            "sequence": 6890,
+            "connection": "page:13390.75",
+            "relativeMs": 100731,
+            "epoch": 1,
+            "tick": 165753,
+            "offset": 2443,
+            "endOffset": 2451,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 170,
+            "flags": 1,
+            "sequence": 6903,
+            "connection": "page:13390.76",
+            "relativeMs": 100822,
+            "epoch": 1,
+            "tick": 165754,
+            "offset": 2423,
+            "endOffset": 2431,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 170,
+            "flags": 1,
+            "sequence": 6812,
+            "connection": "page:13390.77",
+            "relativeMs": 100141,
+            "epoch": 1,
+            "tick": 165755,
+            "offset": 2379,
+            "endOffset": 2387,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 156,
+            "flags": 1,
+            "sequence": 6809,
+            "connection": "page:13390.78",
+            "relativeMs": 100125,
+            "epoch": 1,
+            "tick": 165756,
+            "offset": 2353,
+            "endOffset": 2361,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 142,
+            "flags": 1,
+            "sequence": 6847,
+            "connection": "page:13390.74",
+            "relativeMs": 100417,
+            "epoch": 1,
+            "tick": 165757,
+            "offset": 2677,
+            "endOffset": 2685,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 128,
+            "flags": 1,
+            "sequence": 6898,
+            "connection": "page:13390.75",
+            "relativeMs": 100769,
+            "epoch": 1,
+            "tick": 165758,
+            "offset": 2769,
+            "endOffset": 2777,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 114,
+            "flags": 1,
+            "sequence": 6920,
+            "connection": "page:13390.76",
+            "relativeMs": 100944,
+            "epoch": 1,
+            "tick": 165759,
+            "offset": 2693,
+            "endOffset": 2701,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 100,
+            "flags": 1,
+            "sequence": 7029,
+            "connection": "page:13390.77",
+            "relativeMs": 101864,
+            "epoch": 1,
+            "tick": 165760,
+            "offset": 2627,
+            "endOffset": 2635,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 85,
+            "flags": 1,
+            "sequence": 6841,
+            "connection": "page:13390.78",
+            "relativeMs": 100332,
+            "epoch": 1,
+            "tick": 165761,
+            "offset": 2606,
+            "endOffset": 2614,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 71,
+            "flags": 1,
+            "sequence": 6861,
+            "connection": "page:13390.74",
+            "relativeMs": 100493,
+            "epoch": 1,
+            "tick": 165762,
+            "offset": 2446,
+            "endOffset": 2454,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 57,
+            "flags": 1,
+            "sequence": 6925,
+            "connection": "page:13390.75",
+            "relativeMs": 100983,
+            "epoch": 1,
+            "tick": 165763,
+            "offset": 2454,
+            "endOffset": 2462,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 43,
+            "flags": 1,
+            "sequence": 6941,
+            "connection": "page:13390.76",
+            "relativeMs": 101054,
+            "epoch": 1,
+            "tick": 165764,
+            "offset": 2374,
+            "endOffset": 2382,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 29,
+            "flags": 1,
+            "sequence": 7032,
+            "connection": "page:13390.77",
+            "relativeMs": 101865,
+            "epoch": 1,
+            "tick": 165765,
+            "offset": 2526,
+            "endOffset": 2534,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 15,
+            "flags": 1,
+            "sequence": 6864,
+            "connection": "page:13390.78",
+            "relativeMs": 100494,
+            "epoch": 1,
+            "tick": 165766,
+            "offset": 2570,
+            "endOffset": 2578,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1618928,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 0,
+            "health": 1,
+            "flags": 1,
+            "sequence": 6871,
+            "connection": "page:13390.74",
+            "relativeMs": 100561,
+            "epoch": 1,
+            "tick": 165767,
+            "offset": 2630,
+            "endOffset": 2638,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 1580,
+            "index": 0,
+            "health": 0,
+            "flags": 1,
+            "sequence": 6928,
+            "connection": "page:13390.75",
+            "relativeMs": 100983,
+            "epoch": 1,
+            "tick": 165768,
+            "offset": 2474,
+            "endOffset": 2492,
+            "kind": "sparse",
+            "writtenFields": [
+              "9",
+              "11",
+              "12"
+            ]
+          }
+        ],
+        "positiveNonterminalByteDrops": {
+          "15": 2,
+          "14": 16
+        },
+        "entityDisplayHealthWhileSlotDamaged": [
+          255
+        ],
+        "elapsedFirstDamagedSlotToEntityDeathMs": 736.0319999996573
+      },
+      {
+        "index": 1,
+        "slotHandle": 2296356,
+        "petalHandle": 1192001,
+        "entityDeathTick": 165760,
+        "firstDamagedSlotTick": 165741,
+        "firstZeroSlotTick": 165761,
+        "baseline": {
+          "petals": [
+            1192001,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counter": 0,
+          "recharge": 65535,
+          "index": 1,
+          "health": 255,
+          "flags": 1,
+          "sequence": 5015,
+          "connection": "page:13390.75",
+          "relativeMs": 86916,
+          "epoch": 1,
+          "tick": 165393,
+          "offset": 107,
+          "endOffset": 115,
+          "kind": "sparse",
+          "writtenFields": [
+            "11"
+          ]
+        },
+        "samples": [
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 240,
+            "flags": 1,
+            "sequence": 6773,
+            "connection": "page:13390.78",
+            "relativeMs": 99909,
+            "epoch": 1,
+            "tick": 165741,
+            "offset": 638,
+            "endOffset": 646,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6824,
+            "connection": "page:13390.74",
+            "relativeMs": 100259,
+            "epoch": 1,
+            "tick": 165742,
+            "offset": 562,
+            "endOffset": 570,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6795,
+            "connection": "page:13390.75",
+            "relativeMs": 100000,
+            "epoch": 1,
+            "tick": 165743,
+            "offset": 576,
+            "endOffset": 584,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6858,
+            "connection": "page:13390.76",
+            "relativeMs": 100487,
+            "epoch": 1,
+            "tick": 165744,
+            "offset": 564,
+            "endOffset": 572,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 212,
+            "flags": 1,
+            "sequence": 6751,
+            "connection": "page:13390.77",
+            "relativeMs": 99738,
+            "epoch": 1,
+            "tick": 165745,
+            "offset": 736,
+            "endOffset": 744,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 198,
+            "flags": 1,
+            "sequence": 6776,
+            "connection": "page:13390.78",
+            "relativeMs": 99909,
+            "epoch": 1,
+            "tick": 165746,
+            "offset": 724,
+            "endOffset": 732,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 198,
+            "flags": 1,
+            "sequence": 6832,
+            "connection": "page:13390.74",
+            "relativeMs": 100307,
+            "epoch": 1,
+            "tick": 165747,
+            "offset": 708,
+            "endOffset": 716,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 184,
+            "flags": 1,
+            "sequence": 6853,
+            "connection": "page:13390.75",
+            "relativeMs": 100450,
+            "epoch": 1,
+            "tick": 165748,
+            "offset": 732,
+            "endOffset": 740,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 170,
+            "flags": 1,
+            "sequence": 6878,
+            "connection": "page:13390.76",
+            "relativeMs": 100628,
+            "epoch": 1,
+            "tick": 165749,
+            "offset": 708,
+            "endOffset": 716,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 155,
+            "flags": 1,
+            "sequence": 6787,
+            "connection": "page:13390.77",
+            "relativeMs": 99969,
+            "epoch": 1,
+            "tick": 165750,
+            "offset": 720,
+            "endOffset": 728,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 142,
+            "flags": 1,
+            "sequence": 6784,
+            "connection": "page:13390.78",
+            "relativeMs": 99959,
+            "epoch": 1,
+            "tick": 165751,
+            "offset": 692,
+            "endOffset": 700,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 127,
+            "flags": 1,
+            "sequence": 6835,
+            "connection": "page:13390.74",
+            "relativeMs": 100307,
+            "epoch": 1,
+            "tick": 165752,
+            "offset": 668,
+            "endOffset": 676,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 113,
+            "flags": 1,
+            "sequence": 6890,
+            "connection": "page:13390.75",
+            "relativeMs": 100731,
+            "epoch": 1,
+            "tick": 165753,
+            "offset": 672,
+            "endOffset": 680,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 99,
+            "flags": 1,
+            "sequence": 6903,
+            "connection": "page:13390.76",
+            "relativeMs": 100822,
+            "epoch": 1,
+            "tick": 165754,
+            "offset": 636,
+            "endOffset": 644,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 85,
+            "flags": 1,
+            "sequence": 6812,
+            "connection": "page:13390.77",
+            "relativeMs": 100141,
+            "epoch": 1,
+            "tick": 165755,
+            "offset": 664,
+            "endOffset": 672,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 71,
+            "flags": 1,
+            "sequence": 6809,
+            "connection": "page:13390.78",
+            "relativeMs": 100125,
+            "epoch": 1,
+            "tick": 165756,
+            "offset": 700,
+            "endOffset": 708,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 56,
+            "flags": 1,
+            "sequence": 6847,
+            "connection": "page:13390.74",
+            "relativeMs": 100417,
+            "epoch": 1,
+            "tick": 165757,
+            "offset": 788,
+            "endOffset": 796,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 42,
+            "flags": 1,
+            "sequence": 6898,
+            "connection": "page:13390.75",
+            "relativeMs": 100769,
+            "epoch": 1,
+            "tick": 165758,
+            "offset": 736,
+            "endOffset": 744,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 28,
+            "flags": 1,
+            "sequence": 6920,
+            "connection": "page:13390.76",
+            "relativeMs": 100944,
+            "epoch": 1,
+            "tick": 165759,
+            "offset": 740,
+            "endOffset": 748,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1192001,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 1,
+            "health": 14,
+            "flags": 1,
+            "sequence": 7029,
+            "connection": "page:13390.77",
+            "relativeMs": 101864,
+            "epoch": 1,
+            "tick": 165760,
+            "offset": 644,
+            "endOffset": 652,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 1621,
+            "index": 1,
+            "health": 0,
+            "flags": 1,
+            "sequence": 6841,
+            "connection": "page:13390.78",
+            "relativeMs": 100332,
+            "epoch": 1,
+            "tick": 165761,
+            "offset": 677,
+            "endOffset": 695,
+            "kind": "sparse",
+            "writtenFields": [
+              "9",
+              "11",
+              "12"
+            ]
+          }
+        ],
+        "positiveNonterminalByteDrops": {
+          "15": 4,
+          "14": 12,
+          "13": 1
+        },
+        "entityDisplayHealthWhileSlotDamaged": [
+          255
+        ],
+        "elapsedFirstDamagedSlotToEntityDeathMs": 716.36699999962
+      },
+      {
+        "index": 2,
+        "slotHandle": 3483762,
+        "petalHandle": 3253918,
+        "entityDeathTick": 165793,
+        "firstDamagedSlotTick": 165737,
+        "firstZeroSlotTick": 165794,
+        "baseline": {
+          "petals": [
+            3253918,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counter": 0,
+          "recharge": 65535,
+          "index": 2,
+          "health": 255,
+          "flags": 1,
+          "sequence": 5050,
+          "connection": "page:13390.78",
+          "relativeMs": 87145,
+          "epoch": 1,
+          "tick": 165396,
+          "offset": 244,
+          "endOffset": 252,
+          "kind": "sparse",
+          "writtenFields": [
+            "11"
+          ]
+        },
+        "samples": [
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 240,
+            "flags": 1,
+            "sequence": 6696,
+            "connection": "page:13390.74",
+            "relativeMs": 99437,
+            "epoch": 1,
+            "tick": 165737,
+            "offset": 2181,
+            "endOffset": 2189,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6792,
+            "connection": "page:13390.75",
+            "relativeMs": 100000,
+            "epoch": 1,
+            "tick": 165738,
+            "offset": 2214,
+            "endOffset": 2222,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6844,
+            "connection": "page:13390.76",
+            "relativeMs": 100417,
+            "epoch": 1,
+            "tick": 165739,
+            "offset": 2214,
+            "endOffset": 2222,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6735,
+            "connection": "page:13390.77",
+            "relativeMs": 99526,
+            "epoch": 1,
+            "tick": 165740,
+            "offset": 2185,
+            "endOffset": 2193,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 212,
+            "flags": 1,
+            "sequence": 6773,
+            "connection": "page:13390.78",
+            "relativeMs": 99909,
+            "epoch": 1,
+            "tick": 165741,
+            "offset": 2041,
+            "endOffset": 2049,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 197,
+            "flags": 1,
+            "sequence": 6824,
+            "connection": "page:13390.74",
+            "relativeMs": 100259,
+            "epoch": 1,
+            "tick": 165742,
+            "offset": 2061,
+            "endOffset": 2069,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 197,
+            "flags": 1,
+            "sequence": 6795,
+            "connection": "page:13390.75",
+            "relativeMs": 100000,
+            "epoch": 1,
+            "tick": 165743,
+            "offset": 2231,
+            "endOffset": 2239,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 183,
+            "flags": 1,
+            "sequence": 6858,
+            "connection": "page:13390.76",
+            "relativeMs": 100487,
+            "epoch": 1,
+            "tick": 165744,
+            "offset": 2139,
+            "endOffset": 2147,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 169,
+            "flags": 1,
+            "sequence": 6751,
+            "connection": "page:13390.77",
+            "relativeMs": 99738,
+            "epoch": 1,
+            "tick": 165745,
+            "offset": 2223,
+            "endOffset": 2231,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 155,
+            "flags": 1,
+            "sequence": 6776,
+            "connection": "page:13390.78",
+            "relativeMs": 99909,
+            "epoch": 1,
+            "tick": 165746,
+            "offset": 2163,
+            "endOffset": 2171,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 141,
+            "flags": 1,
+            "sequence": 6832,
+            "connection": "page:13390.74",
+            "relativeMs": 100307,
+            "epoch": 1,
+            "tick": 165747,
+            "offset": 2139,
+            "endOffset": 2147,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 127,
+            "flags": 1,
+            "sequence": 6853,
+            "connection": "page:13390.75",
+            "relativeMs": 100450,
+            "epoch": 1,
+            "tick": 165748,
+            "offset": 2079,
+            "endOffset": 2087,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 113,
+            "flags": 1,
+            "sequence": 6878,
+            "connection": "page:13390.76",
+            "relativeMs": 100628,
+            "epoch": 1,
+            "tick": 165749,
+            "offset": 2131,
+            "endOffset": 2139,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 98,
+            "flags": 1,
+            "sequence": 6787,
+            "connection": "page:13390.77",
+            "relativeMs": 99969,
+            "epoch": 1,
+            "tick": 165750,
+            "offset": 2171,
+            "endOffset": 2179,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 84,
+            "flags": 1,
+            "sequence": 6784,
+            "connection": "page:13390.78",
+            "relativeMs": 99959,
+            "epoch": 1,
+            "tick": 165751,
+            "offset": 2155,
+            "endOffset": 2163,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 70,
+            "flags": 1,
+            "sequence": 6835,
+            "connection": "page:13390.74",
+            "relativeMs": 100307,
+            "epoch": 1,
+            "tick": 165752,
+            "offset": 2047,
+            "endOffset": 2055,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 70,
+            "flags": 1,
+            "sequence": 6890,
+            "connection": "page:13390.75",
+            "relativeMs": 100731,
+            "epoch": 1,
+            "tick": 165753,
+            "offset": 1951,
+            "endOffset": 1959,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 70,
+            "flags": 1,
+            "sequence": 6903,
+            "connection": "page:13390.76",
+            "relativeMs": 100822,
+            "epoch": 1,
+            "tick": 165754,
+            "offset": 1975,
+            "endOffset": 1983,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 70,
+            "flags": 1,
+            "sequence": 6812,
+            "connection": "page:13390.77",
+            "relativeMs": 100141,
+            "epoch": 1,
+            "tick": 165755,
+            "offset": 1947,
+            "endOffset": 1955,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 70,
+            "flags": 1,
+            "sequence": 6809,
+            "connection": "page:13390.78",
+            "relativeMs": 100125,
+            "epoch": 1,
+            "tick": 165756,
+            "offset": 2013,
+            "endOffset": 2021,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 56,
+            "flags": 1,
+            "sequence": 6966,
+            "connection": "page:13390.78",
+            "relativeMs": 101268,
+            "epoch": 1,
+            "tick": 165786,
+            "offset": 2098,
+            "endOffset": 2106,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 42,
+            "flags": 1,
+            "sequence": 7063,
+            "connection": "page:13390.74",
+            "relativeMs": 102076,
+            "epoch": 1,
+            "tick": 165787,
+            "offset": 2182,
+            "endOffset": 2190,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 42,
+            "flags": 1,
+            "sequence": 6980,
+            "connection": "page:13390.75",
+            "relativeMs": 101466,
+            "epoch": 1,
+            "tick": 165788,
+            "offset": 2279,
+            "endOffset": 2287,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 42,
+            "flags": 1,
+            "sequence": 7044,
+            "connection": "page:13390.76",
+            "relativeMs": 101877,
+            "epoch": 1,
+            "tick": 165789,
+            "offset": 2251,
+            "endOffset": 2259,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 28,
+            "flags": 1,
+            "sequence": 7180,
+            "connection": "page:13390.77",
+            "relativeMs": 103040,
+            "epoch": 1,
+            "tick": 165790,
+            "offset": 2403,
+            "endOffset": 2411,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 14,
+            "flags": 1,
+            "sequence": 6983,
+            "connection": "page:13390.78",
+            "relativeMs": 101466,
+            "epoch": 1,
+            "tick": 165791,
+            "offset": 2390,
+            "endOffset": 2398,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 1,
+            "flags": 1,
+            "sequence": 7066,
+            "connection": "page:13390.74",
+            "relativeMs": 102076,
+            "epoch": 1,
+            "tick": 165792,
+            "offset": 2390,
+            "endOffset": 2398,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              3253918,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 2,
+            "health": 1,
+            "flags": 1,
+            "sequence": 6994,
+            "connection": "page:13390.75",
+            "relativeMs": 101586,
+            "epoch": 1,
+            "tick": 165793,
+            "offset": 2477,
+            "endOffset": 2485,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 1606,
+            "index": 2,
+            "health": 0,
+            "flags": 1,
+            "sequence": 7077,
+            "connection": "page:13390.76",
+            "relativeMs": 102114,
+            "epoch": 1,
+            "tick": 165794,
+            "offset": 2470,
+            "endOffset": 2488,
+            "kind": "sparse",
+            "writtenFields": [
+              "9",
+              "11",
+              "12"
+            ]
+          }
+        ],
+        "positiveNonterminalByteDrops": {
+          "15": 3,
+          "14": 14,
+          "13": 1
+        },
+        "entityDisplayHealthWhileSlotDamaged": [
+          255
+        ],
+        "elapsedFirstDamagedSlotToEntityDeathMs": 2116.177000002004
+      },
+      {
+        "index": 3,
+        "slotHandle": 1193925,
+        "petalHandle": 1322961,
+        "entityDeathTick": 165795,
+        "firstDamagedSlotTick": 165776,
+        "firstZeroSlotTick": 165796,
+        "baseline": {
+          "petals": [
+            1322961,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counter": 0,
+          "recharge": 65535,
+          "index": 3,
+          "health": 255,
+          "flags": 1,
+          "sequence": 5053,
+          "connection": "page:13390.78",
+          "relativeMs": 87145,
+          "epoch": 1,
+          "tick": 165401,
+          "offset": 463,
+          "endOffset": 471,
+          "kind": "sparse",
+          "writtenFields": [
+            "11"
+          ]
+        },
+        "samples": [
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 240,
+            "flags": 1,
+            "sequence": 6917,
+            "connection": "page:13390.78",
+            "relativeMs": 100944,
+            "epoch": 1,
+            "tick": 165776,
+            "offset": 2941,
+            "endOffset": 2949,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6914,
+            "connection": "page:13390.74",
+            "relativeMs": 100943,
+            "epoch": 1,
+            "tick": 165777,
+            "offset": 2925,
+            "endOffset": 2933,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 226,
+            "flags": 1,
+            "sequence": 6936,
+            "connection": "page:13390.75",
+            "relativeMs": 101040,
+            "epoch": 1,
+            "tick": 165778,
+            "offset": 2898,
+            "endOffset": 2906,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 226,
+            "flags": 1,
+            "sequence": 7007,
+            "connection": "page:13390.76",
+            "relativeMs": 101647,
+            "epoch": 1,
+            "tick": 165779,
+            "offset": 3089,
+            "endOffset": 3097,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 212,
+            "flags": 1,
+            "sequence": 7041,
+            "connection": "page:13390.77",
+            "relativeMs": 101865,
+            "epoch": 1,
+            "tick": 165780,
+            "offset": 2964,
+            "endOffset": 2972,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 198,
+            "flags": 1,
+            "sequence": 6944,
+            "connection": "page:13390.78",
+            "relativeMs": 101058,
+            "epoch": 1,
+            "tick": 165781,
+            "offset": 3092,
+            "endOffset": 3100,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 184,
+            "flags": 1,
+            "sequence": 7060,
+            "connection": "page:13390.74",
+            "relativeMs": 102074,
+            "epoch": 1,
+            "tick": 165782,
+            "offset": 2964,
+            "endOffset": 2972,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 170,
+            "flags": 1,
+            "sequence": 6956,
+            "connection": "page:13390.75",
+            "relativeMs": 101155,
+            "epoch": 1,
+            "tick": 165783,
+            "offset": 2900,
+            "endOffset": 2908,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 156,
+            "flags": 1,
+            "sequence": 7010,
+            "connection": "page:13390.76",
+            "relativeMs": 101647,
+            "epoch": 1,
+            "tick": 165784,
+            "offset": 2821,
+            "endOffset": 2829,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 142,
+            "flags": 1,
+            "sequence": 7177,
+            "connection": "page:13390.77",
+            "relativeMs": 103040,
+            "epoch": 1,
+            "tick": 165785,
+            "offset": 2877,
+            "endOffset": 2885,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 128,
+            "flags": 1,
+            "sequence": 6966,
+            "connection": "page:13390.78",
+            "relativeMs": 101268,
+            "epoch": 1,
+            "tick": 165786,
+            "offset": 2981,
+            "endOffset": 2989,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 113,
+            "flags": 1,
+            "sequence": 7063,
+            "connection": "page:13390.74",
+            "relativeMs": 102076,
+            "epoch": 1,
+            "tick": 165787,
+            "offset": 2961,
+            "endOffset": 2969,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 99,
+            "flags": 1,
+            "sequence": 6980,
+            "connection": "page:13390.75",
+            "relativeMs": 101466,
+            "epoch": 1,
+            "tick": 165788,
+            "offset": 2989,
+            "endOffset": 2997,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 85,
+            "flags": 1,
+            "sequence": 7044,
+            "connection": "page:13390.76",
+            "relativeMs": 101877,
+            "epoch": 1,
+            "tick": 165789,
+            "offset": 2979,
+            "endOffset": 2987,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 71,
+            "flags": 1,
+            "sequence": 7180,
+            "connection": "page:13390.77",
+            "relativeMs": 103040,
+            "epoch": 1,
+            "tick": 165790,
+            "offset": 3086,
+            "endOffset": 3094,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 57,
+            "flags": 1,
+            "sequence": 6983,
+            "connection": "page:13390.78",
+            "relativeMs": 101466,
+            "epoch": 1,
+            "tick": 165791,
+            "offset": 2985,
+            "endOffset": 2993,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 42,
+            "flags": 1,
+            "sequence": 7066,
+            "connection": "page:13390.74",
+            "relativeMs": 102076,
+            "epoch": 1,
+            "tick": 165792,
+            "offset": 3013,
+            "endOffset": 3021,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 28,
+            "flags": 1,
+            "sequence": 6994,
+            "connection": "page:13390.75",
+            "relativeMs": 101586,
+            "epoch": 1,
+            "tick": 165793,
+            "offset": 3144,
+            "endOffset": 3152,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 14,
+            "flags": 1,
+            "sequence": 7077,
+            "connection": "page:13390.76",
+            "relativeMs": 102114,
+            "epoch": 1,
+            "tick": 165794,
+            "offset": 3104,
+            "endOffset": 3112,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              1322961,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 65535,
+            "index": 3,
+            "health": 1,
+            "flags": 1,
+            "sequence": 7183,
+            "connection": "page:13390.77",
+            "relativeMs": 103040,
+            "epoch": 1,
+            "tick": 165795,
+            "offset": 2963,
+            "endOffset": 2971,
+            "kind": "sparse",
+            "writtenFields": [
+              "11"
+            ]
+          },
+          {
+            "petals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "counter": 0,
+            "recharge": 1540,
+            "index": 3,
+            "health": 0,
+            "flags": 1,
+            "sequence": 7001,
+            "connection": "page:13390.78",
+            "relativeMs": 101621,
+            "epoch": 1,
+            "tick": 165796,
+            "offset": 2951,
+            "endOffset": 2969,
+            "kind": "sparse",
+            "writtenFields": [
+              "9",
+              "11",
+              "12"
+            ]
+          }
+        ],
+        "positiveNonterminalByteDrops": {
+          "15": 3,
+          "14": 14,
+          "13": 1
+        },
+        "entityDisplayHealthWhileSlotDamaged": [
+          255
+        ],
+        "elapsedFirstDamagedSlotToEntityDeathMs": 717.621000001207
+      }
+    ],
+    "interpretation": "Slot durability decreases on successive contact ticks. Entity field4 stays255 until the dead/render transition. Slot zero is observed one tick later. Drops of14/15 support ten exchanges per contact tick; byte quantization and small residual differences do not establish exact unquantized health or hit counts."
+  },
+  "limitations": [
+    "Known full layouts and exact-handle sparse records form a bounded observation set, not a complete entity-block decoder. No inference is made from unknown bytes.",
+    "The range formula,200ms hold renewal and target ranking remain a local server model. These isolated Dummy windows validate its motion; multi-mob priority is not isolated.",
+    "Motion cases stop at the last alive endpoint; durability/death uses separate slot evidence.",
+    "Ten exchanges are applied per detected petal/mob contact pair. This single-Dummy capture does not isolate a shared per-petal budget across multiple mobs.",
+    "No weakening,forced lifetime or attraction-specific self-destruction is required to explain the selected sustained-contact tracks."
+  ]
+}

@@ -7,7 +7,7 @@ import { startWorldHost } from './serve.mjs';
 import { readCombatScene, installNativeCanvasProbe, readNativeCanvasProbe } from './w2-observation.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
 
-// Original f1582 constructor stores. Only read these addresses; all
+// Original f1429 constructor stores. Only read these addresses; all
 // entities and links enter the unmodified client through ordinary socket data.
 const expectedProjectiles = [
   { type: 6, source: 44, radius: 10.5, vtable: runtimeLayout.projectile.vtables.mantis },
@@ -31,8 +31,8 @@ async function until(read, predicate, description, timeout = 12000) {
   throw new Error(`${description}: ${JSON.stringify(value)}`);
 }
 
-// f1549 installs the segment component; f1554 resolves the predecessor
-// into component+12. f2360 registers these predecessors for Leech drawing.
+// The original f1417 getter installs the segment component; f1437 resolves
+// the predecessor into component+12. f1986 registers it for Leech drawing.
 async function readSegments(page, entities) {
   return page.evaluate(({ entities, layout }) => {
     const u32 = offset => Module.HEAPU32[offset >>> 2];
@@ -159,7 +159,7 @@ try {
       assert.equal(entity.petal, null, 'Native mob projectile uses its own component');
       assert.equal(entity.nativeProjectile.flags, 0);
       assert.equal(entity.nativeProjectile.vtable, expected.vtable,
-        `Original f1582 selects native${expected.type} renderer`);
+        `Original f1429 selects native${expected.type} renderer`);
       assert.ok(Math.abs(entity.radius - expected.radius) < 0.0001);
       assert.equal(early.entities.find(source => source.handle === entity.nativeProjectile.source)?.mob?.type,
         expected.source, 'Original source link reaches the correct mob');

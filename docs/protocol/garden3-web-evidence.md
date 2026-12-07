@@ -16,7 +16,7 @@
 初次出现在视野中不等于出生，离开视野也不等于死亡；只有本地花瓣 HP 归零和同 tick 地面实体出现的组合被用于确认生成事件。
 报告只导出准确切出的实体、输入、装备记录，不包含认证数据或未解析可靠消息体。
 
-当前客户端导出优先于 wiki。`reference/2026-12-04/exports/petals.jsonl` 的 Web id20 提供基础 reload 3000ms、activation 500ms、
+当前客户端导出优先于 wiki。`reference/367f7f58/exports/petals.jsonl` 的 Web id20 提供基础 reload 3000ms、activation 500ms、
 duration 10s；各稀有度半径为 50/60/70/80/100/150/200/250/300。
 录像中本地玩家 handle52303023 的 Web 是 Ultra（rarity6），花瓣半径10，伤害/生命均3645，地面半径200。
 `reference/wiki/en/petals/Web.md`（2026-12-01 抓取，页面最后编辑 2026-11-05）描述攻击或防御触发弹射、落地才 reload、

@@ -829,7 +829,7 @@
     ]
   },
   "gardenSpawnSource": {
-    "path": "reference/2026-11-30/embedded/maps/garden.tmj",
+    "path": "reference/b7216fcf/embedded/maps/garden.tmj",
     "sha256": "798fd4992eb4b2889904cc51da754e9f7c573966803e0142c882fa4f9d163184",
     "mapDimensions": {
       "width": 121,

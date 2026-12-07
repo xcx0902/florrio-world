@@ -4,9 +4,9 @@
 所有玩法结论按原版提取物、英文 wiki、中文 wiki 的优先级核对；没有使用标为过时或非 florr.io 本体的内容。
 
 - client build：`367f7f58cf1d58cdab9c5375804f83d84adb471f`。
-- `reference/2026-12-04/client.wasm` SHA-256：`0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10`。
+- `reference/367f7f58/client.wasm` SHA-256：`0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10`。
 - `events.ndjson` SHA-256：`b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b`。
-- 花瓣数值：`reference/2026-12-04/exports/petals.jsonl`；文件行号等于 petal id。导出按 rarity 差分压缩：缺省 tooltip/numCopies/reloadTime 需要继承上一 rarity 的完整值，不能当作零。
+- 花瓣数值：`reference/367f7f58/exports/petals.jsonl`；文件行号等于 petal id。导出按 rarity 差分压缩：缺省 tooltip/numCopies/reloadTime 需要继承上一 rarity 的完整值，不能当作零。
 - 英文 wiki：`reference/wiki/en/petals/` 和 `reference/wiki/en/talents/Talents_-_Second_Chance.md`，本地快照于 2026-12-01 抓取。
 - 可复核数字、物理实体半径和 Bubble 冲量：`evidence/sewers-petal-counters.json`、`evidence/sewers-petal-radii.json`、`evidence/sewers-bubble-impulse.json`。
 - 复现程序：`tools/recording/audit/sewers_petal.py`。它只解读已确认布局和指定句柄，不声称是完整世界重放器。

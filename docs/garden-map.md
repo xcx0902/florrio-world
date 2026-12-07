@@ -6,8 +6,8 @@
 
 | 文件 | SHA-256 | 字节 |
 | --- | --- | --- |
-| `reference/2026-12-04/embedded/maps/garden.tmj` | `798fd4992eb4b2889904cc51da754e9f7c573966803e0142c882fa4f9d163184` | 282755 |
-| `reference/2026-12-04/embedded/tiles/tileset.tsj` | `1778cd9f9ac5cb0992d5f3245a760c8b0678677bb398f3e3b9c264b49bfbfeae` | 135089 |
+| `reference/367f7f58/embedded/maps/garden.tmj` | `798fd4992eb4b2889904cc51da754e9f7c573966803e0142c882fa4f9d163184` | 282755 |
+| `reference/367f7f58/embedded/tiles/tileset.tsj` | `1778cd9f9ac5cb0992d5f3245a760c8b0678677bb398f3e3b9c264b49bfbfeae` | 135089 |
 | `data/maps/garden.compiled.json` | `eb566a7c500d9c659392719a6f5d3c25df7fe8a5a9867b35c7ef49df39fd6b26` | 602606 |
 
 `data/maps/garden.package.json` 记录 source 与 compiled 两个身份；宿主启动时校验 compiled digest，并只读取 `data/maps/garden.compiled.json`，运行时不读 `reference/`。

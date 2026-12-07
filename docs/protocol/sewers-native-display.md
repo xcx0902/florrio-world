@@ -6,8 +6,8 @@
 
 - client build：`367f7f58cf1d58cdab9c5375804f83d84adb471f`。
 - `events.ndjson` SHA-256：`b31b50f411d719e37f89feaef3bf794ed17fb78b0f9e397352fa9499661a5f0b`。
-- 原版 WAT：`reference/2026-12-04/evidence/client-update/new.wat.gz`。下面的模块行号以该 gzip 解压后的完整 WAT 为准；function-local 行号从 `(func` 为第1行。
-- 原版字段分支定位：同目录 `agent-wire-world-fields.json`；花瓣和天赋导出：`reference/2026-12-04/exports/{petals,talents}.jsonl`。
+- 原版 WAT：`reference/367f7f58/evidence/client-update/new.wat.gz`。下面的模块行号以该 gzip 解压后的完整 WAT 为准；function-local 行号从 `(func` 为第1行。
+- 原版字段分支定位：同目录 `agent-wire-world-fields.json`；花瓣和天赋导出：`reference/367f7f58/exports/{petals,talents}.jsonl`。
 - 数字、原始 record hex、native WAT 短摘录和装备范围见 `evidence/sewers-native-display.json`。它不包含认证帧。
 - `tools/recording/audit/sewers_wire.py` 可复现已知字段与命令的有界解码。未知 full 布局和未知命令长度都会停止当前路径，不能把输出称为完整世界重放。
 

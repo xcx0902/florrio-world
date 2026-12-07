@@ -4,14 +4,14 @@
   "version": "2026.12.06-w2g2",
   "status": "compiled",
   "source": {
-    "path": "reference/2026-12-06/embedded/maps/garden.tmj",
+    "path": "reference/4b854d78/embedded/maps/garden.tmj",
     "sha256": "798fd4992eb4b2889904cc51da754e9f7c573966803e0142c882fa4f9d163184",
     "bytes": 282755
   },
   "compiled": {
     "path": "garden.compiled.json",
-    "sha256": "f149b639cd1ba741a032462e3ff943bea5dd267a3e1ca15d1c95c83ade7536dd",
-    "bytes": 602606,
+    "sha256": "7835a413117733be1c4b881a5283c61ec9f840ed46347463829e02a99d09ee08",
+    "bytes": 602602,
     "polygons": 3345
   },
   "note": "Garden TMJ and tileset compiled into collision/spawn/checkpoint/warp data. The host never reads reference/ at runtime."

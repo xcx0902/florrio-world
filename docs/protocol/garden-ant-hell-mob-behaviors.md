@@ -87,9 +87,9 @@ field 25 为 `54848`，field 84 为 `0`。Garden 共确认 37 个不同已附着
 其中 owner `506177788` 的 10 枚在 tick **51945374** 的 sequence **25120** 同时脱离。
 这些样本确认了种子数、显示几何和同实体脱离，不单凭 tick 间隔恢复发射计时或弹速。
 
-冻结英文提示 [en-petals.txt](../../reference/2026-11-30/analysis/en-petals.txt) 明确写出减疗 20% 且
-“Stacks with itself”；[petal 导出](../../reference/2026-11-30/exports/petals.jsonl) 和
-[mob 导出](../../reference/2026-11-30/exports/mobs.jsonl) 确认持续 30s。
+冻结英文提示 [en-petals.txt](../../reference/b7216fcf/analysis/en-petals.txt) 明确写出减疗 20% 且
+“Stacks with itself”；[petal 导出](../../reference/b7216fcf/exports/petals.jsonl) 和
+[mob 导出](../../reference/b7216fcf/exports/mobs.jsonl) 确认持续 30s。
 服务端修复原先只取最强一次减疗的问题，改为命中叠加并将总比例钳制在 0–100%。
 每次命中独立到期是 LOCAL 计时模型；导出未给出刷新/逐层消退算法，wiki 的五/六次边界也不能
 仅由现有证据消除。field96 bit2 没有已确认的命中因果样本，因此未据此添加视觉标志。

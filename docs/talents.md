@@ -2,10 +2,10 @@
 
 本实现以冻结客户端 `367f7f58cf1d58cdab9c5375804f83d84adb471f` 的 96 个有效天赋节点为准。
 节点 ID、前置、单节点 TP 和 tooltip 原值来自
-`reference/2026-12-04/exports/talents.jsonl`，本次导出与旧版逐字节一致。
+`reference/367f7f58/exports/talents.jsonl`，本次导出与旧版逐字节一致。
 旧版录像事件定位保存在 [`talent-operations.json`](protocol/evidence/talent-operations.json)；
 新版原生 UI 的购买、退款、重置及存档验证见
-[`browser-talents.json`](../reference/2026-12-04/evidence/client-update/browser-talents.json)。
+[`browser-talents.json`](../reference/367f7f58/evidence/client-update/browser-talents.json)。
 
 ## 操作和协议
 
@@ -84,7 +84,7 @@ WASM采用等价式`level + 9*floor(level/10) + floor((level+5)/10) - 1`。
 等级1为200血量/25身体伤害，55级达到11634血量/1454.236565422356身体伤害，
 之后基础属性保持不变。Health先对天赋的100点系数取整，再乘等级成长并最终取整，
 不能直接对已经取整的基础血量相乘。
-提取证据见[`player-level-stats.json`](../reference/2026-12-04/evidence/player-level-stats.json)，
+提取证据见[`player-level-stats.json`](../reference/367f7f58/evidence/player-level-stats.json)，
 可用`node tools/client/extract-level-stats.mjs --check`核对生成物与当前冻结WASM一致。
 
 Luck运行效果按当前英文wiki的[`Luck (attribute)`](../reference/wiki/en/petals/Luck_(attribute).md)

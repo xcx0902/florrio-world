@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 // Preserve the source strings; dungeon groups are comma-delimited in this build.
 const config = JSON.parse(
-  readFileSync(new URL('../../reference/2026-12-06/embedded/m28n.json', import.meta.url)),
+  readFileSync(new URL('../../reference/4b854d78/embedded/m28n.json', import.meta.url)),
 );
 export const regions = Object.freeze([...config.regions]);
 export const routes = Object.freeze(

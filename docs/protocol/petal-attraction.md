@@ -10,6 +10,10 @@
 旧的约200单位owner-edge释放解释已被约200毫秒目标保持解释取代，未声称恢复唯一原服计时器。
 本文下面的171边界和异常是Petal-Attraction这段固定配装的原始证据，继续保留。
 
+[Petal-Attraction-2 校准](../recording/petal-attraction2.md)补充了原生 dt 下的持续接触轨迹：
+Corn 会在 Dummy 外缘持续绕行，短暂离面后再接触；保留速度的共享弹簧能连续复现。
+该 build 的 Corn 耐久使用 slot field11，不能把实体 field4 的255当作满耐久；接触结算已校准为每tick最多十轮。
+
 ## 原始材料与解码边界
 
 | 材料 | 身份 |
@@ -17,8 +21,8 @@
 | 录像及 WebSocket 事件 | `data/local/recording/Petal-Attraction/` |
 | `events.ndjson` SHA-256 | `53d6fd2a7cc38fb94571e0c3fce80125bac9c3f12807fe2d9d2f55d0241c21e0` |
 | 客户端 build | `367f7f58cf1d58cdab9c5375804f83d84adb471f` |
-| [原始 Wasm](../../reference/2026-12-04/client.wasm) SHA-256 | `0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10` |
-| [客户端导出属性](../../reference/2026-12-04/exports/petals.jsonl) | `_Util_GetPetals`，见同目录 `provenance.json` |
+| [原始 Wasm](../../reference/367f7f58/client.wasm) SHA-256 | `0eac9565f03db5cb53bd4efb5eeef9625d5ce96ea39e13d19e122f1ab4d31d10` |
+| [客户端导出属性](../../reference/367f7f58/exports/petals.jsonl) | `_Util_GetPetals`，见同目录 `provenance.json` |
 | [机器可读审计](evidence/petal-attraction.json) | 统计、范围界限与未解释样本 |
 
 同一世界的数据轮流出现在 `page:61425.19` 至 `.23` 五条连接上，必须按世界 tick 合并。
@@ -35,7 +39,7 @@ epoch 1 共 **4399 个 snapshot**，覆盖 tick **150594–154992**。
 带扩展 effect payload 的未知布局仍拒绝解析。
 
 可定位的静态依据是
-`reference/2026-12-04/evidence/client-update/agent-wire-new-world-f1434.wat.gz`：
+`reference/367f7f58/evidence/client-update/agent-wire-new-world-f1434.wat.gz`：
 下表行号均相对该单函数 WAT。
 
 | 内容 | `f1434` 行号 |
@@ -108,7 +112,7 @@ if length(position - mob.center) < mob.radius + petal.radius:
 放弃吸附后的普通回轨也能撞到 Dummy，因此位置修正在 `resolve_contacts` 中执行。
 该修正在本轮全部碰撞检测结束后统一应用，避免改变后续候选的扫掠路径或使空间索引失效。
 Sandstorm 排除位置推出、保留伤害；这是原客户端
-[`changelog.txt`](../../reference/2026-12-04/embedded/i18n/en_US/changelog.txt)
+[`changelog.txt`](../../reference/367f7f58/embedded/i18n/en_US/changelog.txt)
 在 2025-02-06 明确规定的非花朵实体穿透例外，独立于本次 Dummy 录像。
 端点恰为中心的情况没有被录像隔离，本地以单位化的前一相对方向兜底，再退化为 `(1, 0)`。
 
