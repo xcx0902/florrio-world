@@ -657,6 +657,10 @@ class WorldInstance {
   void apply_petal_on_hit(core::LifeId life, core::EntityId attacker);
   void trigger_web_contact(core::EntityId entity, EntityProfile& web, EntityProfile& other);
   void trigger_lightning_petal(core::EntityId entity, EntityProfile& petal, EntityProfile& target);
+  void fire_laser_beam(const PetalSlot& slot, const sim::Body& body, const EntityProfile& petal,
+                       const sim::PlayerRecord& player, const PetalBehavior& behavior_value,
+                       double dps, double dt, const core::QuadTree& targets,
+                       std::vector<std::size_t>& candidates);
   void explode_petal(core::EntityId entity, EntityProfile& petal, core::Vec2 position);
   void update_ground_petals(double dt);
   void refresh_web_slow();

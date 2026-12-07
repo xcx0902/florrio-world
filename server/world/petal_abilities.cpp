@@ -71,6 +71,60 @@ bool activation_satisfied(PetalActivation activation, const sim::PlayerRecord& p
 
 }  // namespace
 
+void WorldInstance::fire_laser_beam(const PetalSlot& slot, const sim::Body& body,
+                                    const EntityProfile& petal, const sim::PlayerRecord& player,
+                                    const PetalBehavior& behavior_value, double dps, double dt,
+                                    const core::QuadTree& targets,
+                                    std::vector<std::size_t>& candidates) {
+  if (!body.alive || petal.health <= 0 || dps <= 0 || dt <= 0 ||
+      slot.active_seconds + 1e-9 < slot.activation_seconds) {
+    return;
+  }
+  const double beam_start = behavior_value.param("beamStart", 12.5);
+  const double beam_length = behavior_value.param("beamLength", 600.0);
+  const double beam_half_width = behavior_value.param("beamHalfWidth", 2.5);
+  const auto heading = core::normalized_or(body.facing, {1, 0}, 1e-9);
+  const auto origin = body.position + heading * beam_start;
+  const auto end = origin + heading * beam_length;
+  const core::Aabb beam_box{
+      std::min(origin.x, end.x) - beam_half_width,
+      std::min(origin.y, end.y) - beam_half_width,
+      std::max(origin.x, end.x) + beam_half_width,
+      std::max(origin.y, end.y) + beam_half_width};
+  targets.query(beam_box, candidates);
+  std::vector<core::EntityId> hits;
+  for (const auto candidate : candidates) {
+    const auto* other = store_.find_slot(candidate);
+    const auto* target = other ? profile(other->id) : nullptr;
+    if (!other || !other->alive || !target || target->health <= 0 ||
+        !is_hostile_mob_body(*target) || mob_underground(other->id)) {
+      continue;
+    }
+    const double fraction = segment_fraction(origin, end, other->position);
+    const auto closest = origin + (end - origin) * fraction;
+    const double reach = beam_half_width + target->radius;
+    if ((other->position - closest).squared_length() > reach * reach) {
+      continue;
+    }
+    const auto effective = target->health_owner.valid() ? target->health_owner : other->id;
+    if (std::find(hits.begin(), hits.end(), effective) != hits.end()) {
+      continue;
+    }
+    hits.push_back(effective);
+    DamageEvent event;
+    event.target = other->id;
+    event.attacker = slot.entity;
+    event.owner = player.account;
+    event.attacker_life = slot.owner_life;
+    event.amount = -dps * dt;
+    event.kind = DamageKind::lightning;
+    event.interval_seconds = dt;
+    event.interval_start = elapsed_ - dt;
+    event.cause = "laser";
+    apply_damage(event);
+  }
+}
+
 bool WorldInstance::petal_enabled(const PetalSlot& slot) const {
   if (slot.kind == Petal::none) return false;
   if (petal_definition(slot.kind).stackable) return true;
@@ -1025,8 +1079,19 @@ void WorldInstance::update_petals(double dt) {
         consume("yggdrasil-rescue");
         break;
       }
+      case PetalAbility::lightning: {
+        body->position =
+            advance_orbit_spring(body->position, orbit_target, value->orbit_velocity, dt);
+        if (slot.kind == Petal::laser) {
+          body->facing = {std::cos(slot.phase), std::sin(slot.phase)};
+          fire_laser_beam(slot, *body, *value, *player, behavior_value,
+                          attribute("damage_per_second_lightning", 0.0) *
+                              life_stats.damage_multiplier,
+                          dt, attraction_index, nearby_mobs);
+        }
+        break;
+      }
       case PetalAbility::contact:
-      case PetalAbility::lightning:
       case PetalAbility::poison:
       case PetalAbility::armor:
       case PetalAbility::absorb:
