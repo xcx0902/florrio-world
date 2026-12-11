@@ -1073,6 +1073,11 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
   value.rarity = slot.rarity;
   value.damage = slot.damage;
   value.previous_position = position;
+  if (slot.kind == Petal::laser) {
+    if (auto* body = store_.find(entity)) {
+      body->facing = {std::cos(slot.phase), std::sin(slot.phase)};
+    }
+  }
   if (slot.behavior == nullptr) {
     slot.behavior = &petal_behavior(slot.kind);
   }

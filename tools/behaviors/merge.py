@@ -329,7 +329,7 @@ PETAL_PARAMS = {
     "bur": {"armorDebuff": 4, "armorDebuffSeconds": 3},
     "iris": {"poisonSeconds": 3},
     "heavy": {"slowFactor": 1.0},
-    "laser": {"radius": 320},
+    "laser": {"beamStart": 12.5, "beamLength": 600, "beamHalfWidth": 2.5},
     "mjolnir": {"bounces": 0},
 }
 

@@ -4082,7 +4082,9 @@
    "ability": "lightning",
    "activation": "always",
    "params": {
-    "radius": 320
+    "beamStart": 12.5,
+    "beamLength": 600,
+    "beamHalfWidth": 2.5
    },
    "summary": "Applies continuous lightning damage to everything touching its beam while the petal body still hits for normal damage.",
    "notes": "While alive, Laser projects a beam that deals a constant rate of lightning damage to any entity in physical contact with it, which bypasses Armor and Evasion the way lightning damage always does. The petal body also collides like an ordinary petal and deals its standard Damage, making Laser the only petal that deals both lightning and regular damage. Because the beam is a fixed per-second rate rather than petal damage, Laser is unaffected by the Reload and Petal Health talents.",

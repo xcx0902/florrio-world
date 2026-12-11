@@ -1108,6 +1108,149 @@ void sewers_second_chance_and_sponge_swap() {
   check(near(world->profile(flower)->health, after_swap),
         "cleared Sponge damage does not return after Second Chance expires");
 }
+
+void laser_outward_facing_and_continuous_lightning() {
+  // 1. Outward facing follows orbit phase (including Yin Yang reversal).
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::laser, w::Rarity::common};
+    auto world = make_world(loadout);
+    const auto laser = equipped(*world, 0);
+    const auto state = world->petal_states().front();
+    const core::Vec2 expected{std::cos(state.phase), std::sin(state.phase)};
+    check(world->bodies().find(laser)->facing.dot(expected) > 0.999999 &&
+              world->view(laser)->facing.dot(expected) > 0.999999,
+          "Laser projects an outward facing aligned with its orbit phase");
+    const double phase_before = state.phase;
+    world->step(.1);
+    const double phase_after = world->petal_states().front().phase;
+    check(phase_after > phase_before &&
+              world->bodies().find(laser)->facing.dot(
+                  core::Vec2{std::cos(phase_after), std::sin(phase_after)}) > 0.999999,
+          "Laser self-rotation tracks positive petal orbit rotation");
+
+    loadout[1] = {w::Petal::yin_yang, w::Rarity::common};
+    auto reversed = make_world(loadout);
+    const auto rev_laser = equipped(*reversed, 0);
+    const double rev_before = reversed->petal_states().front().phase;
+    reversed->step(.1);
+    const double rev_after = reversed->petal_states().front().phase;
+    check(rev_after != rev_before &&
+              reversed->bodies().find(rev_laser)->facing.dot(
+                  core::Vec2{std::cos(rev_after), std::sin(rev_after)}) > 0.999999,
+          "Laser self-rotation stays outward when Yin Yang reverses orbit direction");
+  }
+
+  // 2. Continuous lightning beam hits multiple targets, bypasses armor/evasion,
+  //    respects beam length/width, skips Bubble immunity, deduplicates Leech segments,
+  //    stacks multiple Lasers, and stops while broken/reloading.
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::laser, w::Rarity::epic};
+  loadout[1] = {w::Petal::cog, w::Rarity::common};
+  auto world = make_world(loadout);
+  // Cog holds phase at 0 while active_timer < 1, keeping Laser aimed along +X.
+  const auto laser = equipped(*world, 0);
+  // Settle Laser onto its +X neutral orbit position.
+  for (int tick = 0; tick < 10; ++tick) world->step(.02);
+  world->bodies().find(laser)->position = center(*world) + core::Vec2{65, 0};
+  world->profile(laser)->orbit_velocity = {};
+
+  const auto origin = world->bodies().find(laser)->position + core::Vec2{12.5, 0};
+  const auto armored = world->spawn_mob(w::Mob::rock, origin + core::Vec2{200, 0}, 10, 10000);
+  world->profile(armored)->damage = 0;
+  world->profile(armored)->armor = 500;
+  world->profile(armored)->evasion = 0.99;
+
+  const auto far_inline = world->spawn_mob(w::Mob::rock, origin + core::Vec2{590, 0}, 10, 10000);
+  world->profile(far_inline)->damage = 0;
+  world->profile(far_inline)->armor = 0;
+
+  const auto out_of_range = world->spawn_mob(w::Mob::rock, origin + core::Vec2{620, 0}, 10, 10000);
+  world->profile(out_of_range)->damage = 0;
+
+  const auto off_axis = world->spawn_mob(w::Mob::rock, origin + core::Vec2{200, 20}, 10, 10000);
+  world->profile(off_axis)->damage = 0;
+
+  const auto bubble = world->spawn_mob_from_catalog(
+      w::Mob::bubble, w::Rarity::common, origin + core::Vec2{350, 0});
+  world->profile(bubble)->damage = 0;
+  const double bubble_hp = world->profile(bubble)->health;
+
+  const auto leech = world->spawn_mob_from_catalog(
+      w::Mob::leech, w::Rarity::common, origin + core::Vec2{420, 0});
+  const double leech_hp = world->profile(leech)->health;
+  // Place Leech body segments along the beam too; damage must not multiply per segment.
+  for (const auto& snapshot : world->bodies().snapshot()) {
+    const auto* prof = world->profile(snapshot.id);
+    if (prof && prof->health_owner == leech) {
+      if (auto* seg = world->bodies().find(snapshot.id)) {
+        seg->position = origin + core::Vec2{440, 0};
+      }
+    }
+  }
+
+  const double dps = attr(w::Petal::laser, w::Rarity::epic, "damage_per_second_lightning");
+  const double dt = .05;
+  world->step(dt);
+  const double expected = dps * dt;
+
+  check(near(world->profile(armored)->health, 10000 - expected),
+        "Laser beam deals continuous lightning DPS bypassing Armor and Evasion");
+  check(near(world->profile(far_inline)->health, 10000 - expected),
+        "Laser beam passes through and damages all targets along its 600-unit beam");
+  check(near(world->profile(out_of_range)->health, 10000) &&
+            near(world->profile(off_axis)->health, 10000),
+        "Laser beam ignores mobs beyond beam length or outside beam half-width");
+  check(world->profile(bubble) && near(world->profile(bubble)->health, bubble_hp),
+        "Bubble immune_lightning blocks Laser beam damage");
+  check(world->profile(leech) && near(world->profile(leech)->health, leech_hp - expected),
+        "Laser beam does not multiply damage across shared-health Leech segments");
+
+  const bool has_cyan_event = std::any_of(world->events().begin(), world->events().end(),
+      [&](const auto& event) {
+        return event.type == "health-change" && event.entity == armored &&
+               event.damage_kind == w::DamageKind::lightning &&
+               near(event.value, -expected);
+      });
+  check(has_cyan_event, "Laser beam emits lightning DamageKind health-change events");
+
+  // Physical body contact still damages Bubble with standard physical damage.
+  world->bodies().find(bubble)->position = world->bodies().find(laser)->position;
+  world->step(dt);
+  check(!world->profile(bubble) || world->profile(bubble)->health < bubble_hp,
+        "Laser body contact still deals physical damage to Bubble");
+
+  // Broken Laser stops emitting beam damage while reloading.
+  world->profile(laser)->health = 0;
+  world->step(dt);
+  const double armored_after_break = world->profile(armored)->health;
+  world->step(dt);
+  check(near(world->profile(armored)->health, armored_after_break),
+        "broken Laser deals no beam damage while reloading");
+
+  // Stacked Lasers from the same flower (Super Duplicator) stack beam DPS.
+  w::Loadout stacked{};
+  stacked[0] = {w::Petal::laser, w::Rarity::common};
+  stacked[1] = {w::Petal::cog, w::Rarity::common};
+  auto stacked_world = make_world(stacked);
+  stacked_world->enqueue_talents(core::AccountId(1), {85, 90, 91});
+  stacked_world->step(.05);
+  int laser_copies = 0;
+  for (const auto& slot : stacked_world->petal_states()) {
+    if (slot.kind == w::Petal::laser) {
+      ++laser_copies;
+      stacked_world->bodies().find(slot.entity)->position =
+          center(*stacked_world) + core::Vec2{65, 0};
+      stacked_world->profile(slot.entity)->orbit_velocity = {};
+    }
+  }
+  const auto shared_target = dummy(*stacked_world, center(*stacked_world) + core::Vec2{250, 0});
+  stacked_world->step(.05);
+  const double common_dps = attr(w::Petal::laser, w::Rarity::common, "damage_per_second_lightning");
+  check(laser_copies == 2 &&
+            near(stacked_world->profile(shared_target)->health, 100000 - 2 * common_dps * .05),
+        "multiple Lasers on the same flower stack their lightning beam DPS");
+}
 }  // namespace
 
 int main() {
@@ -1136,6 +1279,7 @@ int main() {
   sewers_nazar_three_charges();
   sewers_bulb_exported_radius_and_activation();
   sewers_second_chance_and_sponge_swap();
+  laser_outward_facing_and_continuous_lightning();
   if (failures) return 1;
   std::cout << "Recorded combat interactions passed\n";
 }
