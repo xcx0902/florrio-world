@@ -29,6 +29,25 @@ def only(values):
     return next(iter(rows)) if len(rows) == 1 else None
 
 
+def if_ranges(body, index):
+    """Return the two arms of one structured if, excluding else/end."""
+    if index >= len(body) or not body[index].startswith('if'):
+        return None
+    depth, alternate = 1, None
+    for end in range(index+1, len(body)):
+        op = body[end].split(' ', 1)[0]
+        if op in ('block', 'loop', 'if', 'try', 'try_table'):
+            depth += 1
+        elif op == 'else' and depth == 1:
+            alternate = end
+        elif op == 'end':
+            depth -= 1
+            if depth == 0:
+                return ((index+1, alternate if alternate is not None else end),
+                        (alternate+1, end) if alternate is not None else (end, end))
+    return None
+
+
 def switches(body):
     """Yield a br_table's typed labels and the code after each target block.
 
@@ -53,6 +72,19 @@ def switches(body):
                     if kind == 'block' and opening in ends}
         ordered = sorted(set(landings.values()))
         stops = dict(zip(ordered, ordered[1:] + [len(body)]))
+        for start, limit in stops.items():
+            # A later target can sit outside this case's enclosing scope.
+            # Keep nested scopes, but exclude a sibling arm or following code.
+            depth = 0
+            for end in range(start, limit):
+                operator = body[end].split(' ', 1)[0]
+                if depth == 0 and operator in ('else', 'end'):
+                    stops[start] = end + (operator == 'end')
+                    break
+                if operator in ('block', 'loop', 'if', 'try', 'try_table'):
+                    depth += 1
+                elif operator == 'end':
+                    depth -= 1
         yield index, labels, {label: (start, stops[start]) for label, start in landings.items()}
 
 

@@ -381,10 +381,10 @@ def _effects_prefix(code, stream, flags, extended):
     return None
 
 
-def recognize_full(module, body, installation, component_code, component_ids,
-                   branches, fields, geometry, rotation, extended):
-    if not geometry or installation is None:
-        return []
+def full_sections(module, body, installation, component_code):
+    """Partition the full reader by current component storage and guards."""
+    if installation is None:
+        return None
     entity, stream, flags = body[installation-3:installation]
     start = installation + 2  # After the component-installation conditional.
     depth = 0
@@ -397,19 +397,27 @@ def recognize_full(module, body, installation, component_code, component_ids,
         elif op == 'end':
             depth -= 1
             if depth < 0:
-                return []
+                return None
     else:
-        return []
+        return None
     full = body[start:end]
     if not full or not entity.startswith('local.get ') or not stream.startswith('local.get '):
-        return []
+        return None
     if any(stream.replace('.get ', operation) in full for operation in ('.set ', '.tee ')):
-        return []
+        return None
     owners = component_storage(module, component_code)
     entity_writes = {entity.replace('.get ', operation) for operation in ('.set ', '.tee ')}
     first_change = next((index for index, op in enumerate(full) if op in entity_writes), len(full))
     ranges = [(identity, left, right) for identity, left, right in _guards(full, entity, owners)
               if left <= first_change]
+    return full, stream, flags, owners, ranges
+
+
+def recognize_full(module, body, installation, component_code, component_ids,
+                   branches, fields, geometry, rotation, extended):
+    if not geometry or not (sections := full_sections(module, body, installation, component_code)):
+        return []
+    full, stream, flags, owners, ranges = sections
     # Every use of the packet cursor must be inside an owned guard. If the
     # compiler introduces a shared payload or an unfamiliar branch, retain
     # the independent minimal geometry reader.

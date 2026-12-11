@@ -11,6 +11,21 @@ import gzip
 import json
 
 
+SEMANTIC_ROLES = {
+    'client': {'activate_bonus': {'payload': [], 'examples': []}},
+    'entities': {
+        'mana': {'type': 'B', 'component': 'player', 'examples': []},
+        'orbit_speed': {'type': 'f', 'component': 'player', 'examples': []},
+    },
+}
+
+
+def semantic_catalog(catalog):
+    """Declare consumer-derived roles without adding fingerprint examples."""
+    return {**catalog, **{group: {**catalog[group], **roles}
+                          for group, roles in SEMANTIC_ROLES.items()}}
+
+
 @lru_cache(maxsize=8192)
 def _tokens(instruction):
     opcode, _, operand = instruction.partition(' ')
@@ -58,7 +73,7 @@ def _comparison(source, target):
     return 0.68 * shape + 0.32 * detail
 
 
-def rank_roles(catalog, candidates, *, eligible=None):
+def rank_roles(catalog, candidates, *, eligible=None, use_witness=True):
     """Require a separated best match, with a reciprocal ambiguity check.
 
     The three-instruction windows screen for changed control flow. Memory
@@ -78,7 +93,7 @@ def rank_roles(catalog, candidates, *, eligible=None):
                 if score == 0:
                     continue
                 sample_witness, witness = example.get('witness'), candidates[key].get('witness')
-                if sample_witness is not None:
+                if use_witness and sample_witness is not None:
                     if witness is None:
                         continue
                     if sample_witness != witness:
@@ -87,8 +102,9 @@ def rank_roles(catalog, candidates, *, eligible=None):
     return ranks
 
 
-def match_roles(catalog, candidates, *, cutoff, margin, eligible=None):
-    return separated_choices(rank_roles(catalog, candidates, eligible=eligible), cutoff, margin)
+def match_roles(catalog, candidates, *, cutoff, margin, eligible=None, use_witness=True):
+    return separated_choices(rank_roles(catalog, candidates, eligible=eligible,
+                                        use_witness=use_witness), cutoff, margin)
 
 
 def separated_choices(ranks, cutoff, margin):
@@ -108,4 +124,4 @@ def separated_choices(ranks, cutoff, margin):
 @lru_cache(maxsize=1)
 def load_catalog():
     with gzip.open(Path(__file__).with_name('roles.json.gz'), 'rt', encoding='utf-8') as source:
-        return json.load(source)
+        return semantic_catalog(json.load(source))

@@ -9,7 +9,7 @@ from .commands import client_windows, server_cases
 from .entity import _header, _token_witness, component_getter, component_signature
 from .instructions import sparse_switch, world_function
 from .module import Module
-from .signatures import describe
+from .signatures import describe, semantic_catalog
 from .transport import identify_handshake, recognize_transport
 
 HERE = Path(__file__).resolve().parent
@@ -104,7 +104,7 @@ def build_catalog(builds):
             examples = entry['examples'] if isinstance(entry, dict) else entry
             examples[:] = list({json.dumps(example, sort_keys=True): example
                                 for example in examples}.values())
-    return catalog
+    return semantic_catalog(catalog)
 
 
 def main():

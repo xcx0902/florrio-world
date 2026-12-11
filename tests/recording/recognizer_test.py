@@ -38,6 +38,8 @@ class RecognitionTests(unittest.TestCase):
         social = read_json(f'docs/protocol/social-{BUILD}.json')
         self.assertEqual(social['buildHash'], extracted['buildHash'])
         self.assertEqual(social['source']['wasmSha256'], extracted['evidence']['wasmSha256'])
+        self.assertEqual(extracted['unnamedFieldTypes']['69'], 'indexed_string')
+        self.assertEqual(extracted['unnamedFieldTypes']['79'], 'indexed_u32')
         for group in ('clientCommands', 'clientPayloads', 'serverCommands',
                       'entityFields', 'entityComponents'):
             extracted[group].update(social[group])
@@ -49,8 +51,6 @@ class RecognitionTests(unittest.TestCase):
                       'serverCommands', 'clientPayloads', 'serverPayloads', 'profile',
                       'entityHeader', 'entityComponents', 'entityFields', 'fullGeometry'):
             self.assertEqual(extracted[group], archived[group], group)
-        self.assertEqual(extracted['unnamedFieldTypes']['69'], 'indexed_string')
-        self.assertEqual(extracted['unnamedFieldTypes']['79'], 'indexed_u32')
         component_readers = {row['id']: row for row in extracted['fullComponentReaders']}
         self.assertEqual(component_readers[3]['members'], [
             {'name': 'petal_flags', 'type': 'B'},

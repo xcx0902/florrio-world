@@ -57,8 +57,8 @@ def _rounds(body, arithmetic):
     for index, _ in section_match(tail, (None, None, 'i32.const 1', 'i32.add')):
         if period := _period(_constant(tail, index), tail[index+1]):
             return period
-    if tail[:2] == ('i64.store32 offset=4', 'end'):
-        # Optimized single round still updates the receive LCG.
+    if len(tail) >= 2 and memory_offset(tail[0], 'i64.store32') in (0, 4) and tail[1] == 'end':
+        # Optimized single rounds still update the selected direction's LCG.
         return 1
     return None
 
@@ -91,14 +91,24 @@ def _reserved_server(body):
 def _initial_states(module):
     pairs = []
     for body in module.functions.values():
-        for _, window in section_match(body, ('i32.store8 offset=232', None, None,
-                                              'i32.store offset=124', None, None,
-                                              'i64.store offset=116 align=4')):
+        for index, op in enumerate(body[:-6]):
+            if memory_offset(op, 'i32.store8') is None:
+                continue
+            window = body[index:index+7]
+            packed_offset = memory_offset(window[6], 'i64.store')
+            rx_offset = memory_offset(window[3], 'i32.store')
+            flag_offset = memory_offset(window[0], 'i32.store8')
+            if (packed_offset is None or rx_offset != packed_offset + 8
+                    or flag_offset <= rx_offset + 8
+                    or not window[1].startswith('local.get ') or window[1] != window[4]):
+                continue
             rx = _constant(window, 2)
             packed = _constant(window, 5, 'i64.const')
             if rx is not None and packed is not None and (packed & 0xffffffff) == 0:
                 pairs.append(((packed >> 32) & 0xffffffff, rx & 0xffffffff))
-    return only(pairs)
+    # Zeroed native storage also contains adjacent words and a distant flag.
+    # It is not evidence of a codec initializer without a seed assignment.
+    return only(pair for pair in pairs if any(pair))
 
 
 def recognize_codec(module):
@@ -158,7 +168,7 @@ def identify_handshake(module):
         references = Counter(_constant(body, index) for index, op in enumerate(body[:-1])
                              if op.startswith('i32.const ') and body[index+1] == 'i64.load align=1')
         for address in references.keys() & strings.keys():
-            if references[address] != 2:
+            if not {address + offset for offset in range(0, 40, 8)} <= references.keys():
                 continue
             calls = _packet_call_opcodes(body)
             if len(calls) == 2:
@@ -284,7 +294,18 @@ def recognize_transport(module, world, handshake):
                                    section_match(body[:100], ('i32.load8_u', None, None, 'i32.ne', 'if')))
                 if compression is not None:
                     receipt_candidates.append((ops[0][1], ops[1][1], compression))
-        if 'i32.store offset=128' in body and 'i64.store offset=120 align=4' in body:
+        # The token is an owned native string. Its destination moves when the
+        # connection object grows; the pointer/capacity and length stores still
+        # refer to the same source and adjacent destinations.
+        string_copy = (None, None, 'i64.load', None, None, None, 'i32.load offset=8', None)
+        owns_token = any(
+            (offset := memory_offset(row[3], 'i64.store')) is not None
+            and memory_offset(row[7], 'i32.store') == offset + 8
+            and row[0] == row[4] and row[1] == row[5]
+            and row[0].startswith('local.get ') and row[1].startswith('local.get ')
+            and f'i32.load8_s offset={offset+11}' in body[max(0, index-20):index]
+            for index, row in section_match(body, string_copy))
+        if owns_token:
             token_candidates.extend(_constant(window, 1) for _, window in section_match(
                 body[:60], ('i32.load8_u', None, 'i32.ne', 'br_if 0', 'block (result i32)',
                             None, None, 'i32.le_u', 'if')))

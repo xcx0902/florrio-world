@@ -4,8 +4,8 @@ from collections import Counter, defaultdict
 import math
 
 from .consumers import byte_destination, consumer_roles
-from .full import recognize_full, reference_slot
-from .instructions import calls, immediate, memory_offset, only, section_match, sparse_switch, switches
+from .full import full_sections, recognize_full, reference_slot
+from .instructions import calls, if_ranges, immediate, memory_offset, only, section_match, sparse_switch, switches
 from .signatures import describe, match_roles
 
 
@@ -36,11 +36,42 @@ def _header(module, body):
                           'end')
     for arriving_at, _ in section_match(body, arriving_signature):
         following = body[arriving_at+5:arriving_at+22]
-        fulls = [_const(following, i) for i in range(1, min(10, len(following)-2))
+        fulls = [(_const(following, i), arriving_at+5+i+2, following[i-1], True)
+                 for i in range(1, min(10, len(following)-2))
                  if following[i+1:i+3] == ('i32.and', 'if') and _single_bit(_const(following, i))]
+        fulls.extend((128, arriving_at+5+i+6, following[i-1], row[5] == 'i32.lt_s')
+                     for i, row in section_match(
+                         following, ('i32.const 24', 'i32.shl', 'i32.const 24', 'i32.shr_s',
+                                     'i32.const 0', None, 'if'))
+                     if i > 0 and row[5] in ('i32.lt_s', 'i32.ge_s'))
         if len(fulls) != 1:
             continue
-        full = fulls[0]
+        full, guard, tested, positive = fulls[0]
+        decoded = body[arriving_at+5:arriving_at+12]
+        xor, raw = None, None
+        for j, _ in section_match(decoded, (None, 'i32.xor', 'i32.const 255', 'i32.and')):
+            if (value := _const(decoded, j)) is not None:
+                xor, raw = value & 255, decoded[j-1] if j else None
+        if xor is None:
+            local = decoded[0].replace('.get ', '.set ')
+            assignments = {local, local.replace('.set ', '.tee ')}
+            source = only((value & 255, body[j-1])
+                          for j in range(max(1, arriving_at-950), arriving_at-1)
+                          if body[j+1] == 'i32.xor' and body[j+2] in assignments
+                          and (value := _const(body, j)) is not None)
+            if source:
+                xor, raw = source
+        if xor is None:
+            continue
+        # LLVM can test the raw sign bit and put the full reader in the else
+        # arm when the wire XOR inverts it. Follow that arm before selecting
+        # an installer; sparse records call the same installer too.
+        if tested == raw:
+            positive ^= bool(xor & full)
+        arms = if_ranges(body, guard)
+        if arms is None:
+            continue
+        full_start, full_end = arms[0 if positive else 1]
         if body[arriving_at-4] == 'if' and body[arriving_at-5] == 'i32.and':
             arriving = _const(body, arriving_at-6)
         elif body[arriving_at-4] == 'i32.and':
@@ -50,7 +81,7 @@ def _header(module, body):
             arriving = 128  # xor below confirms the sign bit is inverted on the wire
         else:
             continue
-        for index in range(arriving_at+12, arriving_at+71):
+        for index in range(full_start, min(full_end, full_start+90)):
             function = immediate(body[index], 'call')
             if function not in module.functions or body[index-6:index-3] != ('i32.and', 'i32.eqz', 'if'):
                 continue
@@ -65,22 +96,15 @@ def _header(module, body):
             masks = {full, arriving, skip, bitmask}
             if not all(_single_bit(mask) for mask in masks) or len(masks) != 4:
                 continue
-            extended = only(value for i, op in enumerate(body[index+1:index+13000], index+1)
+            assignments = {flags_local.replace('.get ', f'.{operation} ')
+                           for operation in ('set', 'tee')}
+            limit = next((i for i in range(index+1, full_end) if body[i] in assignments), full_end)
+            extended = only(value for i, op in enumerate(body[index+1:limit], index+1)
                             if op == flags_local and
                             body[i+2:i+5] == ('i32.and', 'i32.eqz', 'br_if 0')
                             and _single_bit(value := _const(body, i+1)) and value not in masks)
             if extended is None:
                 continue
-            xor = None
-            decoded = body[arriving_at+5:arriving_at+12]
-            for j, _ in section_match(decoded, (None, 'i32.xor', 'i32.const 255', 'i32.and')):
-                if (value := _const(decoded, j)) is not None:
-                    xor = value & 255
-            if xor is None:
-                local = decoded[0].replace('.get ', '.set ')
-                xor = only(value & 255 for j in range(max(1, arriving_at-950), arriving_at-1)
-                           if body[j+1:j+3] == ('i32.xor', local)
-                           and (value := _const(body, j)) is not None)
             if xor is not None:
                 return (dict(xor_mask=xor, full=full, arriving=arriving, skip_component_list=skip,
                              component_bitmask=bitmask, extended=extended),
@@ -191,6 +215,11 @@ def _branch_presence(branch):
         for op in branch[:6]:
             if (offset := memory_offset(op, 'i32.load8_u')) is not None and _single_bit(flag):
                 return offset, flag
+    for _, window in section_match(branch[:12], (None, 'i32.const 0', None, None)):
+        if (window[2] in ('i32.lt_s', 'i32.ge_s')
+                and (window[3] == 'if' or window[3].startswith('br_if '))
+                and (offset := memory_offset(window[0], 'i32.load8_s')) is not None):
+            return offset, 128
     return None
 
 
@@ -237,6 +266,44 @@ def _component_ids(component_matches, getters, named, field_getters, definitions
     result.update({role: key for role, key in component_matches.items()
                    if role not in votes and key not in distinct.values()})
     return result
+
+
+def _descriptor_roles(module, branches, fields, field_getters):
+    """Join descriptor wrappers to independently recognized semantic readers."""
+    readers = defaultdict(set)
+    for identity, branch in branches.items():
+        if (len(branch) != 14 or field_getters[identity] is None
+                or not branch[0].startswith('local.get ')
+                or not branch[2].startswith('local.set ')
+                or branch[5] != 'i32.add' or not branch[6].startswith('local.get ')
+                or branch[8] != branch[2].replace('.set ', '.get ')
+                or branch[9] != branch[3] or not branch[3].startswith('local.get ')
+                or not branch[12].startswith('br ') or branch[13] != 'end'):
+            continue
+        stack = _const(branch, 4)
+        reader = immediate(branch[7], 'call')
+        if (stack is not None and reader in module.functions
+                and branch[1] == f'call {field_getters[identity]}'
+                and memory_offset(branch[10], 'i32.load16_u') == stack
+                and memory_offset(branch[11], 'i32.store16') is not None):
+            readers[reader].add(identity)
+    candidates = {}
+    equipment = fields.get('equipment')
+    if equipment is not None:
+        candidates['petal_descriptor'] = set(calls(branches[equipment])) & readers.keys()
+    source = fields.get('death_source')
+    if source is not None:
+        helpers = set(calls(branches[source])) - {field_getters[source]}
+        if len(helpers) == 1:
+            helper = module.functions.get(next(iter(helpers)), ())
+            candidates['mob_descriptor'] = set(calls(helper)) & readers.keys()
+    chosen = {name: reader for name, options in candidates.items()
+              if (reader := only(options)) is not None}
+    counts = Counter(chosen.values())
+    assigned = set(fields.values())
+    return {name: identity for name, reader in chosen.items()
+            if name not in fields and counts[reader] == 1
+            and (identity := only(readers[reader])) is not None and identity not in assigned}
 
 
 def _field_type(name, definition, branch):
@@ -338,61 +405,49 @@ def _token_witness(module, branch, installer_calls):
     return None
 
 
-def _full_geometry(module, body, installation, branches, fields, slots, component_ids, build):
+def _full_geometry(module, body, installation, branches, fields, slots, component_ids, build,
+                   component_code):
     required = {'radius', 'position_x', 'position_y', 'angle'}
     if installation is None or not required <= fields.keys() or set(slots) != {'x', 'y'}:
         return {}
-    before = body[installation:min(start for start, _ in sparse_switch(body)[1].values())]
-    angle_at = only(i for i, op in enumerate(before) if op.startswith('f64.const ') and
-                    math.isclose(float.fromhex(op.split()[1]), math.tau/65535, rel_tol=1e-12))
     radius, transform = (component_ids.get(name) for name in ('radius', 'transform'))
-    if radius is None or transform is None or angle_at is None or radius == transform:
+    if radius is None or transform is None or radius == transform:
         return {}
-    angle_getter = calls(branches[fields['angle']])[0]
-    transform_load = module.functions[angle_getter][1]
-    start = next((i for i in range(angle_at-1, max(1, angle_at-1000), -1)
-                  if before[i] == transform_load and before[i+1].startswith('local.tee ')), None)
-    if start is None:
+    sections = full_sections(module, body, installation, component_code)
+    if not sections:
         return {}
-    pointer = before[start+1].replace('.tee ', '.get ')
-    end = angle_at + 200
+    full, _, _, _, ranges = sections
+    geometry_ranges = [(identity, left, right) for identity, left, right in ranges
+                       if identity in (radius, transform)]
+    bounds = {identity: (left, right) for identity, left, right in geometry_ranges}
+    if len(geometry_ranges) != 2 or set(bounds) != {radius, transform}:
+        return {}
     wire_order = {}
+    left, right = bounds[transform]
+    code = full[left:right]
     for name, offset in slots.items():
-        wire_order[name] = only(i for i in range(start+1, min(end, len(before)))
-                                if before[i] == f'f64.store offset={offset}' and
-                                before[i-4:i-2] == (pointer, pointer) and before[i-1] == 'f64.promote_f32')
-    wire_order['angle'] = angle_at
-    wire_order['parent'] = only(i for i, _ in section_match(
-        before[start:min(end, len(before))],
-        ('i32.load8_u', 'i32.const 24', 'i32.shl', 'i32.or', None)) if
-        before[start+i+4].startswith(('local.set ', 'local.tee ')))
-    if wire_order['parent'] is not None:
-        wire_order['parent'] += start
+        raw = only(memory_offset(code[i-2], 'f32.load')
+                   for i, op in enumerate(code) if i >= 4
+                   and memory_offset(op, 'f64.store') == offset
+                   and code[i-1] == 'f64.promote_f32' and code[i-4] == code[i-3]
+                   and code[i-4].startswith('local.get '))
+        wire_order[name] = only(left+i for i, op in enumerate(code)
+                                if raw is not None and memory_offset(op, 'f32.store') == raw)
+    wire_order['angle'] = only(left+i for i, op in enumerate(code) if op.startswith('f64.const ')
+                              and math.isclose(float.fromhex(op.split()[1]),
+                                               math.tau/65535, rel_tol=1e-12))
+    wire_order['parent'] = only(left+i for i, _ in section_match(
+        code, ('i32.load8_u', 'i32.const 24', 'i32.shl', 'i32.or')))
+    left, right = bounds[radius]
+    code = full[left:right]
     radius_branch = branches[fields['radius']]
     raw_radius = only(memory_offset(op, 'f32.store') for op in radius_branch[-5:]
                       if memory_offset(op, 'f32.store') is not None)
-    radius_getter = module.functions[calls(radius_branch)[0]]
-    if raw_radius is None or len(radius_getter) < 2:
-        return {}
-    radius_store = only(i for i in range(30, start)
-                        if memory_offset(before[i], 'f32.store') == raw_radius
-                        and 'f32.load align=1' in before[i-33:i]
-                        and 'f64.store offset=24' in before[i-90:i+42])
-    if radius_store is None:
-        return {}
-    radius_start = next((i for i in range(radius_store-30, -1, -1)
-                         if before[i] == radius_getter[1] and before[i+1].startswith('local.tee ')), None)
-    # The radius may be the first component immediately after the installer call.
-    if radius_start is None and radius_store > 90:
-        return {}
-    if radius_start is None:
-        radius_start = 0
-    flags = []
-    for i in range(max(radius_start+1, radius_store-125), min(start, radius_store+70)):
-        if (before[i].startswith('i32.store8 offset=') and
-                before[i-4:i] == ('i32.load8_u', 'else', 'i32.const 0', 'end')):
-            flags.append(i)
-    wire_order.update(radius=radius_store, radius_flags=only(flags))
+    wire_order['radius'] = only(left+i for i, op in enumerate(code)
+                                if raw_radius is not None and memory_offset(op, 'f32.store') == raw_radius)
+    wire_order['radius_flags'] = only(
+        left+i for i, op in enumerate(code) if i >= 4 and op.startswith('i32.store8 offset=')
+        and code[i-4:i] == ('i32.load8_u', 'else', 'i32.const 0', 'end'))
     if any(index is None for index in wire_order.values()):
         return {}
     types = dict(radius='f', radius_flags='B', parent='I', x='f', y='f', angle='H')
@@ -403,7 +458,7 @@ def _full_geometry(module, body, installation, branches, fields, slots, componen
                 members=[dict(name=name, type=types[name]) for name in sorted(wire_order, key=wire_order.get)])
 
 
-def recognize_entities(module, world, catalog, build, rotation=0):
+def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=None):
     if world is None:
         return {}, {}
     body = module.functions[world]
@@ -426,8 +481,9 @@ def recognize_entities(module, world, catalog, build, rotation=0):
         'camera_x', 'camera_y', 'health', 'shield', 'health_flags', 'name', 'name_metadata',
         'slot_index', 'slot_health', 'unix_seconds', 'monotonic_milliseconds',
         'attached_source', 'petal_owner',
+        'mana', 'orbit_speed',
     }
-    fields.update(consumer_roles(module, world, branches, field_getters, tag))
+    fields.update(consumer_roles(module, world, branches, field_getters, tag, ready_opcode))
     fields.update(_link_roles(module, branches, field_getters.get(fields.get('angle'))))
     if 'camera_x' in fields and 'camera_y' in fields:
         # The radius reader uses the same interpolation template as each axis.
@@ -457,9 +513,47 @@ def recognize_entities(module, world, catalog, build, rotation=0):
                           {key: row for key, row in witnesses.items() if key not in fields.values()},
                           cutoff=0.88, margin=0.018, eligible=eligible)
     fields.update(choices)
+    # Pool allocation widths and getter lengths change independently of wire
+    # semantics. Long readers can establish an owner, then constrain short
+    # readers to the same component without those historical size witnesses.
+    while True:
+        fields.update(_descriptor_roles(module, branches, fields, field_getters))
+        component_ids = _component_ids(component_matches, getters, fields, field_getters, definitions)
+
+        def contextual(name, identity):
+            owner = component_ids.get(definitions[name].get('component'))
+            getter = field_getters[identity]
+            # An unnamed owner cannot borrow another component's established
+            # fields, including as a reciprocal competitor for that role.
+            if owner is None and getter is not None and getters[getter] in component_ids.values():
+                return False
+            return (eligible(name, identity)
+                    and not (owner in getters.values() and getter is None)
+                    and (owner is not None or len(branches[identity]) >= 64))
+
+        choices = match_roles(
+            {name: row['examples'] for name, row in definitions.items()
+             if name not in fields and name not in direct_roles},
+            {key: row for key, row in witnesses.items() if key not in fields.values()},
+            cutoff=0.94, margin=0.035, eligible=contextual, use_witness=False)
+        if not choices:
+            break
+        fields.update(choices)
     named = {name: {'id': identity, 'type': _field_type(name, definitions[name], branches[identity])}
              for name, identity in fields.items()}
     component_ids = _component_ids(component_matches, getters, fields, field_getters, definitions)
+    inline_votes = defaultdict(set)
+    for name, identity in fields.items():
+        role = definitions[name].get('component')
+        if not role or field_getters[identity] is not None:
+            continue
+        presence = _branch_presence(branches[identity])
+        if presence:
+            inline_votes[role].update(key for key, branch in component_code.items()
+                                      if _branch_presence(branch) == presence)
+    for role, identities in inline_votes.items():
+        if (identity := only(identities)) is not None and identity not in component_ids.values():
+            component_ids.setdefault(role, identity)
     if 'attached_source' in fields and 'petal_owner' in fields:
         presence = _branch_presence(branches[fields['attached_source']])
         # This guard is shared by both sparse fields and the reference-pair
@@ -470,7 +564,8 @@ def recognize_entities(module, world, catalog, build, rotation=0):
             component_ids.setdefault('attachment', key)
     assigned = {row['id'] for row in named.values()}
     unnamed = _numeric_types(witnesses, branches, definitions, catalog['numericFields'], assigned, tag)
-    geometry = _full_geometry(module, body, installation, branches, fields, slots, component_ids, build)
+    geometry = _full_geometry(module, body, installation, branches, fields, slots, component_ids, build,
+                              component_code)
     full_readers = recognize_full(module, body, installation, component_code, component_ids,
                                   branches, fields, geometry, rotation, header['extended'])
     result = dict(entityHeader=header, entityFields=named, unnamedFieldTypes=unnamed,

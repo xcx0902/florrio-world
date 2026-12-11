@@ -10,13 +10,14 @@ from .recognizer.commands import recognize_commands
 from .recognizer.entity import recognize_entities
 from .recognizer.instructions import world_function
 from .recognizer.module import Module
-from .recognizer.signatures import load_catalog
+from .recognizer.signatures import load_catalog, semantic_catalog
 from .recognizer.transport import identify_handshake, recognize_transport
 from ..recording.specification import CODEC_MEMBERS, HEADER_MEMBERS, TRANSPORT_MEMBERS, recording_spec
 
 PROFILE_MEMBERS = (
     'version', 'talents', 'gallery', 'visited_maps', 'tag_xor', 'tag_end', 'inventory_count',
     'progress_bytes', 'gallery_species', 'talent_bytes', 'equipment_slots',
+    'bonus_activated_at', 'bonus_streak',
 )
 
 
@@ -24,13 +25,16 @@ def recognize(module, *, snapshot_date=None, catalog=None):
     """Derive the current IDs from the module and return coverage alongside facts."""
     if catalog is None:
         catalog = load_catalog()
+    else:
+        catalog = semantic_catalog(catalog)
     handshake = identify_handshake(module)
     build = handshake[0] if handshake else None
     world = world_function(module)
     transport, links = recognize_transport(module, world, handshake)
     commands = recognize_commands(module, links, world, catalog)
     rotation = transport.get('fixedInteger', {}).get('u32DecodeRotateRight', 0)
-    entities, readers = recognize_entities(module, world, catalog, build, rotation)
+    entities, readers = recognize_entities(module, world, catalog, build, rotation,
+                                          commands.get('clientCommands', {}).get('ready'))
     spec = {
         'schemaVersion': 1, 'buildHash': build, 'snapshotDate': snapshot_date,
         'evidence': {'snapshot': str(module.path), 'wasmSha256': module.sha256,
