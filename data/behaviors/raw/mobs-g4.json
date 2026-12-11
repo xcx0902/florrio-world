@@ -259,13 +259,15 @@
     "unknowns": [
       "surfacing damage separate from body damage",
       "poison tick interval inside the Worm area",
-      "Ant-Hell-2 field96 transitions approximately fit surfaceSeconds=1.5, minimum burrowSeconds=2.0 and surfaceWindupSeconds=1.0; exact official timers are not recovered and surfaceRange=12 remains a local threshold."
+      "Ant-Hell-2 field96 transitions approximately fit surfaceSeconds=1.5, minimum burrowSeconds=2.0 and surfaceWindupSeconds=1.0; exact official timers are not recovered and surfaceRange=12 remains a local threshold.",
+      "Alert distance425+9.25*bodyRadius is a local center-distance fit to healthy Common/Legendary crossings; target-radius dependence and other rarities are not measured."
     ],
     "evidence": [
       "reference/wiki/en/mobs/Worm.md",
       "docs/protocol/evidence/ant-hell-ai.json",
       "docs/protocol/evidence/ant-hell2-ai.json",
-      "docs/protocol/evidence/worm-cycle.json"
+      "docs/protocol/evidence/worm-cycle.json",
+      "docs/recording/ant-hell-aggro.md"
     ],
     "aggro": "aggressive",
     "aggroMinRarity": null,
@@ -291,7 +293,9 @@
       "surfaceSeconds": 1.5,
       "burrowSeconds": 2.0,
       "surfaceWindupSeconds": 1.0,
-      "surfaceRange": 12
+      "surfaceRange": 12,
+      "aggroRadius": 425,
+      "aggroRadiusPerRadius": 9.25
     },
     "segments": null,
     "family": "worm"

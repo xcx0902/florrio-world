@@ -562,10 +562,12 @@ void queen_laying_and_hatch_positions() {
   check(idle->profile(distant) != nullptr, "the idle Queen survives the observation");
 
   auto instance = calibration_world();
+  // The closer alert boundary brings the Queen into starter-petal contact before laying.
+  instance->enqueue_loadout(core::AccountId(1), {});
   const auto flower = player(*instance).body;
   instance->profile(flower)->health = instance->profile(flower)->max_health = 1e9;
   const auto queen = instance->spawn_mob_from_catalog(w::Mob::ant_queen, w::Rarity::common,
-                                                      {3540, 3000});
+      instance->bodies().find(flower)->position + core::Vec2{400, 0});
   instance->profile(queen)->damage = 0;
   step(*instance, 6);
   const auto warm = instance->bodies().find(queen)->position;
@@ -1768,6 +1770,28 @@ void target_sight_memory() {
         "a Soldier can acquire the flower again after sight returns");
 }
 
+void ant_hell_alert_distances() {
+  // Adjacent healthy snapshots on either side of native state bit0, not motion onset.
+  // Raw records and canvas locations: docs/recording/evidence/ant-hell-aggro.json.
+  struct Bracket { w::Mob kind; w::Rarity rarity; double inside; double outside; };
+  for (const auto bracket : {
+           Bracket{w::Mob::ant_queen, w::Rarity::common, 448.787082, 457.506021},
+           Bracket{w::Mob::ant_queen, w::Rarity::legendary, 1037.570292, 1057.863328},
+           Bracket{w::Mob::worm, w::Rarity::common, 690.303875, 713.532592},
+           Bracket{w::Mob::worm, w::Rarity::legendary, 1253.746602, 1260.354456}}) {
+    for (const bool inside : {false, true}) {
+      auto instance = calibration_world();
+      const auto origin = instance->bodies().find(player(*instance).body)->position;
+      const auto mob = instance->spawn_mob_from_catalog(
+          bracket.kind, bracket.rarity,
+          origin + core::Vec2{inside ? bracket.inside : bracket.outside, 0});
+      instance->step(.01);
+      check(((instance->view(mob)->mob_state & 1) != 0) == inside,
+            "Ant-Hell Queen/Worm alert acquisition matches the recorded center-distance bracket");
+    }
+  }
+}
+
 void recorded_ant_hell_motion() {
   // Bracket the locally fitted sight range, using real sizes and the player radius.
   struct SightBracket { w::Rarity rarity; double inside; double outside; };
@@ -2216,6 +2240,7 @@ int main() {
     mecha_cogwheels();
     silverfish_carry();
     structure_summons();
+    ant_hell_alert_distances();
     recorded_ant_hell_motion();
     ant_hole_lifetime_budget();
     queen_eggs_and_hornet_parent_caps();

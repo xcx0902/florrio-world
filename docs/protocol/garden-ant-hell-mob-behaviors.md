@@ -10,6 +10,10 @@
 优先级为本次原始客户端及录制、当前英文 wiki、中文 wiki；不引用 wiki 的历史/非本体章节。
 此表区分直接测量、wiki 机制和 LOCAL 数值，不能把完整行为覆盖理解为每个官方状态常数已恢复。
 
+2026-12-11 [Ant-Hell 警戒专项](../recording/ant-hell-aggro.md)已补充 Queen Ant
+`150+7.5×自身半径`、Worm `425+9.25×自身半径` 的中心距离拟合，
+分别通过 Common / Legendary 的满血起警区间；其它稀有度仍未独立实测。
+
 ## 17 种覆盖表
 
 速度为 world units/s。Common 半径为野生基准；稀有度倍率为

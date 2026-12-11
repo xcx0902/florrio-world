@@ -5,6 +5,10 @@
 原始事件 SHA-256 为 `61452f3ae9689989d0c4feac6adee0595a5a1b2775b94c75c248fde4c22835d8`，
 客户端 build 为 `b7216fcfdce20df7d438dec9bec4a7284e66f6f3`。
 
+2026-12-11 [Worm / Queen Ant 警戒专项](../recording/ant-hell-aggro.md)补充了
+Common / Legendary 的相邻 tick 起警边界：Queen 中心距离拟合 `150+7.5r`，
+Worm 为 `425+9.25r`。其它稀有度仍是本地外推，下文早期未测定项以专项为准。
+
 ## 取证方法
 
 - 解码 11,718 个 world snapshot；只有布局已确认且下一记录边界检查通过的 full 记录进入半径统计，

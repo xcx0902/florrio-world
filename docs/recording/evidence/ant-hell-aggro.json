@@ -1,0 +1,1088 @@
+{
+  "schema": "world.ant-hell-alert-brackets/1",
+  "build": "b7216fcfdce20df7d438dec9bec4a7284e66f6f3",
+  "protocolEvidence": {
+    "reaEvidenceId": "ev_5556cc457298582c32e25dc016da723b22da43b2520c24cd81f701cb4c88c951",
+    "wasmSha256": "5bd99d3ef8e20d6ca7fb61dcee4368373d8615cbf5526e541240ebe67e034633",
+    "watSha256": "054a6009322a9144f62c7bbd35edc00676ad674c1e7c9e3b782ee3fc3efb61b9",
+    "reader": "f2095 mask bit23 installs f1477; f1412 lines22657-22827 read its u8 before effects. Sparse86 writes the same component+12."
+  },
+  "sources": [
+    {
+      "recording": "Ant-Hell",
+      "eventsSha256": "61452f3ae9689989d0c4feac6adee0595a5a1b2775b94c75c248fde4c22835d8",
+      "worldSnapshots": 11718
+    },
+    {
+      "recording": "Ant-Hell-2",
+      "eventsSha256": "ae6752a064b11deecaf3bc406e23d3ec06f944a409e1e8448c00ef3710866219",
+      "worldSnapshots": 7739
+    }
+  ],
+  "fits": [
+    {
+      "sid": "ant_queen",
+      "intercept": 150,
+      "perRadius": 7.5
+    },
+    {
+      "sid": "worm",
+      "intercept": 425,
+      "perRadius": 9.25
+    }
+  ],
+  "cases": [
+    {
+      "name": "queen-common",
+      "recording": "Ant-Hell",
+      "sid": "ant_queen",
+      "mobHandle": 1060175912,
+      "targetHandle": 1041344743,
+      "samples": [
+        {
+          "tick": 45058659,
+          "sequence": 12893,
+          "mob": {
+            "position": [
+              24237.130859375,
+              22330.86328125
+            ],
+            "xObservation": {
+              "sequence": 12893,
+              "connection": "page:45462.46",
+              "relativeMs": 118856,
+              "epoch": 1,
+              "tick": 45058659,
+              "handle": 1060175912,
+              "offset": 28,
+              "endOffset": 46,
+              "recordHex": "2800313f1a16ba75ae4600435abd463f0001",
+              "followingHeaderHex": "630093410a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 12893,
+              "connection": "page:45462.46",
+              "relativeMs": 118856,
+              "epoch": 1,
+              "tick": 45058659,
+              "handle": 1060175912,
+              "offset": 28,
+              "endOffset": 46,
+              "recordHex": "2800313f1a16ba75ae4600435abd463f0001",
+              "followingHeaderHex": "630093410a",
+              "boundary": "following-record-checked"
+            },
+            "type": 8,
+            "rarity": 0,
+            "radius": 40.0,
+            "health": 255,
+            "mobState": 0,
+            "full": {
+              "sequence": 12189,
+              "connection": "page:45462.44",
+              "relativeMs": 114122,
+              "epoch": 1,
+              "tick": 45058516,
+              "handle": 1060175912,
+              "offset": 27,
+              "endOffset": 74,
+              "recordHex": "2800313f596a80c00200000020420b8000005a82ad461a6cbd466d0bff0002000c080000000000001d800000000000",
+              "followingHeaderHex": "23038e3f59",
+              "boundary": "following-record-checked"
+            },
+            "stateObservation": {
+              "sequence": 12893,
+              "connection": "page:45462.46",
+              "relativeMs": 118856,
+              "epoch": 1,
+              "tick": 45058659,
+              "handle": 1060175912,
+              "offset": 28,
+              "endOffset": 46,
+              "recordHex": "2800313f1a16ba75ae4600435abd463f0001",
+              "followingHeaderHex": "630093410a",
+              "boundary": "following-record-checked"
+            },
+            "healthObservation": {
+              "sequence": 12189,
+              "connection": "page:45462.44",
+              "relativeMs": 114122,
+              "epoch": 1,
+              "tick": 45058516,
+              "handle": 1060175912,
+              "offset": 27,
+              "endOffset": 74,
+              "recordHex": "2800313f596a80c00200000020420b8000005a82ad461a6cbd466d0bff0002000c080000000000001d800000000000",
+              "followingHeaderHex": "23038e3f59",
+              "boundary": "following-record-checked"
+            }
+          },
+          "target": {
+            "position": [
+              24509.46875,
+              21963.244140625
+            ],
+            "xObservation": {
+              "sequence": 12893,
+              "connection": "page:45462.46",
+              "relativeMs": 118856,
+              "epoch": 1,
+              "tick": 45058659,
+              "handle": 1041344743,
+              "offset": 458,
+              "endOffset": 474,
+              "recordHex": "e7a8113e0a167d96ab4600f07abf4601",
+              "followingHeaderHex": "8ba9573d0a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 12893,
+              "connection": "page:45462.46",
+              "relativeMs": 118856,
+              "epoch": 1,
+              "tick": 45058659,
+              "handle": 1041344743,
+              "offset": 458,
+              "endOffset": 474,
+              "recordHex": "e7a8113e0a167d96ab4600f07abf4601",
+              "followingHeaderHex": "8ba9573d0a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "centerDistance": 457.50602097014854
+        },
+        {
+          "tick": 45058660,
+          "sequence": 12918,
+          "mob": {
+            "position": [
+              24237.134765625,
+              22330.916015625
+            ],
+            "xObservation": {
+              "sequence": 12918,
+              "connection": "page:45462.44",
+              "relativeMs": 118965,
+              "epoch": 1,
+              "tick": 45058660,
+              "handle": 1060175912,
+              "offset": 32,
+              "endOffset": 50,
+              "recordHex": "2800313f1a16d575ae4600455abd463f0101",
+              "followingHeaderHex": "630093410a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 12918,
+              "connection": "page:45462.44",
+              "relativeMs": 118965,
+              "epoch": 1,
+              "tick": 45058660,
+              "handle": 1060175912,
+              "offset": 32,
+              "endOffset": 50,
+              "recordHex": "2800313f1a16d575ae4600455abd463f0101",
+              "followingHeaderHex": "630093410a",
+              "boundary": "following-record-checked"
+            },
+            "type": 8,
+            "rarity": 0,
+            "radius": 40.0,
+            "health": 255,
+            "mobState": 1,
+            "full": {
+              "sequence": 12189,
+              "connection": "page:45462.44",
+              "relativeMs": 114122,
+              "epoch": 1,
+              "tick": 45058516,
+              "handle": 1060175912,
+              "offset": 27,
+              "endOffset": 74,
+              "recordHex": "2800313f596a80c00200000020420b8000005a82ad461a6cbd466d0bff0002000c080000000000001d800000000000",
+              "followingHeaderHex": "23038e3f59",
+              "boundary": "following-record-checked"
+            },
+            "stateObservation": {
+              "sequence": 12918,
+              "connection": "page:45462.44",
+              "relativeMs": 118965,
+              "epoch": 1,
+              "tick": 45058660,
+              "handle": 1060175912,
+              "offset": 32,
+              "endOffset": 50,
+              "recordHex": "2800313f1a16d575ae4600455abd463f0101",
+              "followingHeaderHex": "630093410a",
+              "boundary": "following-record-checked"
+            },
+            "healthObservation": {
+              "sequence": 12189,
+              "connection": "page:45462.44",
+              "relativeMs": 114122,
+              "epoch": 1,
+              "tick": 45058516,
+              "handle": 1060175912,
+              "offset": 27,
+              "endOffset": 74,
+              "recordHex": "2800313f596a80c00200000020420b8000005a82ad461a6cbd466d0bff0002000c080000000000001d800000000000",
+              "followingHeaderHex": "23038e3f59",
+              "boundary": "following-record-checked"
+            }
+          },
+          "target": {
+            "position": [
+              24501.19140625,
+              21968.033203125
+            ],
+            "xObservation": {
+              "sequence": 12918,
+              "connection": "page:45462.44",
+              "relativeMs": 118965,
+              "epoch": 1,
+              "tick": 45058660,
+              "handle": 1041344743,
+              "offset": 418,
+              "endOffset": 434,
+              "recordHex": "e7a8113e0a1611a0ab4600626abf4601",
+              "followingHeaderHex": "8ba9573d0a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 12918,
+              "connection": "page:45462.44",
+              "relativeMs": 118965,
+              "epoch": 1,
+              "tick": 45058660,
+              "handle": 1041344743,
+              "offset": 418,
+              "endOffset": 434,
+              "recordHex": "e7a8113e0a1611a0ab4600626abf4601",
+              "followingHeaderHex": "8ba9573d0a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "centerDistance": 448.7870821069503
+        }
+      ],
+      "centerDistanceBracket": [
+        448.7870821069503,
+        457.50602097014854
+      ],
+      "fittedCenterDistance": 450.0,
+      "targetIdentity": "Petal owner body; cross-checked against the living canvas flower",
+      "targetIdentityObservation": {
+        "sequence": 12204,
+        "connection": "page:45462.44",
+        "relativeMs": 114219,
+        "epoch": 1,
+        "tick": 45058520,
+        "handle": 1073088487,
+        "offset": 112,
+        "endOffset": 156,
+        "recordHex": "e707f63f697a004000000000e0400b800000ecbea546c40fc6460000020500ff0000000f00000000e7a8113e",
+        "followingHeaderHex": "0f08843f1a",
+        "boundary": "following-record-checked"
+      },
+      "canvas": {
+        "file": "canvas/bd76debb-9fcb-4a43-aefd-cfeef4361563.webm",
+        "relativeMs": 118965,
+        "segmentSeconds": 23.518699951171875
+      }
+    },
+    {
+      "name": "worm-common",
+      "recording": "Ant-Hell",
+      "sid": "worm",
+      "mobHandle": 1056572995,
+      "targetHandle": 1041344743,
+      "samples": [
+        {
+          "tick": 45059457,
+          "sequence": 16572,
+          "mob": {
+            "position": [
+              23948.76953125,
+              22889.966796875
+            ],
+            "xObservation": {
+              "sequence": 16572,
+              "connection": "page:45462.48",
+              "relativeMs": 146018,
+              "epoch": 1,
+              "tick": 45059457,
+              "handle": 1056572995,
+              "offset": 44,
+              "endOffset": 60,
+              "recordHex": "4306fa3e1a16efd3b246008a19bb4601",
+              "followingHeaderHex": "e707f63f0a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 16572,
+              "connection": "page:45462.48",
+              "relativeMs": 146018,
+              "epoch": 1,
+              "tick": 45059457,
+              "handle": 1056572995,
+              "offset": 44,
+              "endOffset": 60,
+              "recordHex": "4306fa3e1a16efd3b246008a19bb4601",
+              "followingHeaderHex": "e707f63f0a",
+              "boundary": "following-record-checked"
+            },
+            "type": 68,
+            "rarity": 0,
+            "radius": 30.0,
+            "health": 255,
+            "mobState": 0,
+            "full": {
+              "sequence": 16480,
+              "connection": "page:45462.46",
+              "relativeMs": 145258,
+              "epoch": 1,
+              "tick": 45059435,
+              "handle": 1056572995,
+              "offset": 44,
+              "endOffset": 91,
+              "recordHex": "4306fa3e796a80c002000000f0410b8000001c02af46dcacbc46647bff0002000c440000000000001d800000000800",
+              "followingHeaderHex": "e707f63f0a",
+              "boundary": "following-record-checked"
+            },
+            "stateObservation": {
+              "sequence": 16480,
+              "connection": "page:45462.46",
+              "relativeMs": 145258,
+              "epoch": 1,
+              "tick": 45059435,
+              "handle": 1056572995,
+              "offset": 44,
+              "endOffset": 91,
+              "recordHex": "4306fa3e796a80c002000000f0410b8000001c02af46dcacbc46647bff0002000c440000000000001d800000000800",
+              "followingHeaderHex": "e707f63f0a",
+              "boundary": "following-record-checked"
+            },
+            "healthObservation": {
+              "sequence": 16480,
+              "connection": "page:45462.46",
+              "relativeMs": 145258,
+              "epoch": 1,
+              "tick": 45059435,
+              "handle": 1056572995,
+              "offset": 44,
+              "endOffset": 91,
+              "recordHex": "4306fa3e796a80c002000000f0410b8000001c02af46dcacbc46647bff0002000c440000000000001d800000000800",
+              "followingHeaderHex": "e707f63f0a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "target": {
+            "position": [
+              23730.365234375,
+              23569.251953125
+            ],
+            "xObservation": {
+              "sequence": 16572,
+              "connection": "page:45462.48",
+              "relativeMs": 146018,
+              "epoch": 1,
+              "tick": 45059457,
+              "handle": 1041344743,
+              "offset": 300,
+              "endOffset": 320,
+              "recordHex": "e7a8113e0a0004058a138122b84600bb64b94601",
+              "followingHeaderHex": "302b163d0a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 16572,
+              "connection": "page:45462.48",
+              "relativeMs": 146018,
+              "epoch": 1,
+              "tick": 45059457,
+              "handle": 1041344743,
+              "offset": 300,
+              "endOffset": 320,
+              "recordHex": "e7a8113e0a0004058a138122b84600bb64b94601",
+              "followingHeaderHex": "302b163d0a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "centerDistance": 713.5325923845736
+        },
+        {
+          "tick": 45059458,
+          "sequence": 16577,
+          "mob": {
+            "position": [
+              23932.416015625,
+              22909.353515625
+            ],
+            "xObservation": {
+              "sequence": 16577,
+              "connection": "page:45462.44",
+              "relativeMs": 146054,
+              "epoch": 1,
+              "tick": 45059458,
+              "handle": 1056572995,
+              "offset": 79,
+              "endOffset": 97,
+              "recordHex": "4306fa3e1a16b5fab24600d5f8ba463f0101",
+              "followingHeaderHex": "e707f63f0a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 16577,
+              "connection": "page:45462.44",
+              "relativeMs": 146054,
+              "epoch": 1,
+              "tick": 45059458,
+              "handle": 1056572995,
+              "offset": 79,
+              "endOffset": 97,
+              "recordHex": "4306fa3e1a16b5fab24600d5f8ba463f0101",
+              "followingHeaderHex": "e707f63f0a",
+              "boundary": "following-record-checked"
+            },
+            "type": 68,
+            "rarity": 0,
+            "radius": 30.0,
+            "health": 255,
+            "mobState": 1,
+            "full": {
+              "sequence": 16480,
+              "connection": "page:45462.46",
+              "relativeMs": 145258,
+              "epoch": 1,
+              "tick": 45059435,
+              "handle": 1056572995,
+              "offset": 44,
+              "endOffset": 91,
+              "recordHex": "4306fa3e796a80c002000000f0410b8000001c02af46dcacbc46647bff0002000c440000000000001d800000000800",
+              "followingHeaderHex": "e707f63f0a",
+              "boundary": "following-record-checked"
+            },
+            "stateObservation": {
+              "sequence": 16577,
+              "connection": "page:45462.44",
+              "relativeMs": 146054,
+              "epoch": 1,
+              "tick": 45059458,
+              "handle": 1056572995,
+              "offset": 79,
+              "endOffset": 97,
+              "recordHex": "4306fa3e1a16b5fab24600d5f8ba463f0101",
+              "followingHeaderHex": "e707f63f0a",
+              "boundary": "following-record-checked"
+            },
+            "healthObservation": {
+              "sequence": 16480,
+              "connection": "page:45462.46",
+              "relativeMs": 145258,
+              "epoch": 1,
+              "tick": 45059435,
+              "handle": 1056572995,
+              "offset": 44,
+              "endOffset": 91,
+              "recordHex": "4306fa3e796a80c002000000f0410b8000001c02af46dcacbc46647bff0002000c440000000000001d800000000800",
+              "followingHeaderHex": "e707f63f0a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "target": {
+            "position": [
+              23724.419921875,
+              23567.576171875
+            ],
+            "xObservation": {
+              "sequence": 16577,
+              "connection": "page:45462.44",
+              "relativeMs": 146054,
+              "epoch": 1,
+              "tick": 45059458,
+              "handle": 1041344743,
+              "offset": 442,
+              "endOffset": 462,
+              "recordHex": "e7a8113e0a0004058a13271fb84600d758b94601",
+              "followingHeaderHex": "302b163d0a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 16577,
+              "connection": "page:45462.44",
+              "relativeMs": 146054,
+              "epoch": 1,
+              "tick": 45059458,
+              "handle": 1041344743,
+              "offset": 442,
+              "endOffset": 462,
+              "recordHex": "e7a8113e0a0004058a13271fb84600d758b94601",
+              "followingHeaderHex": "302b163d0a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "centerDistance": 690.3038752723792
+        }
+      ],
+      "centerDistanceBracket": [
+        690.3038752723792,
+        713.5325923845736
+      ],
+      "fittedCenterDistance": 702.5,
+      "targetIdentity": "Petal owner body; cross-checked against the living canvas flower",
+      "targetIdentityObservation": {
+        "sequence": 12204,
+        "connection": "page:45462.44",
+        "relativeMs": 114219,
+        "epoch": 1,
+        "tick": 45058520,
+        "handle": 1073088487,
+        "offset": 112,
+        "endOffset": 156,
+        "recordHex": "e707f63f697a004000000000e0400b800000ecbea546c40fc6460000020500ff0000000f00000000e7a8113e",
+        "followingHeaderHex": "0f08843f1a",
+        "boundary": "following-record-checked"
+      },
+      "canvas": {
+        "file": "canvas/ae6e670d-f226-4d59-83e8-b853189953c1.webm",
+        "relativeMs": 146054,
+        "segmentSeconds": 20.075699951171874
+      }
+    },
+    {
+      "name": "queen-legendary",
+      "recording": "Ant-Hell-2",
+      "sid": "ant_queen",
+      "mobHandle": 1052225751,
+      "targetHandle": 1049865698,
+      "samples": [
+        {
+          "tick": 45680495,
+          "sequence": 37046,
+          "mob": {
+            "position": [
+              23288.779296875,
+              9894.037109375
+            ],
+            "xObservation": {
+              "sequence": 37046,
+              "connection": "page:62344.96",
+              "relativeMs": 328688,
+              "epoch": 1,
+              "tick": 45680495,
+              "handle": 1052225751,
+              "offset": 521,
+              "endOffset": 537,
+              "recordHex": "d7b0b73e1a1626981a46008ff1b54601",
+              "followingHeaderHex": "c6316e3d1a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 37046,
+              "connection": "page:62344.96",
+              "relativeMs": 328688,
+              "epoch": 1,
+              "tick": 45680495,
+              "handle": 1052225751,
+              "offset": 521,
+              "endOffset": 537,
+              "recordHex": "d7b0b73e1a1626981a46008ff1b54601",
+              "followingHeaderHex": "c6316e3d1a",
+              "boundary": "following-record-checked"
+            },
+            "type": 8,
+            "rarity": 4,
+            "radius": 120.0,
+            "health": 255,
+            "mobState": 0,
+            "full": {
+              "sequence": 36507,
+              "connection": "page:62344.94",
+              "relativeMs": 324135,
+              "epoch": 1,
+              "tick": 45680403,
+              "handle": 1052225751,
+              "offset": 404,
+              "endOffset": 451,
+              "recordHex": "d7b0b73e596a80c002000000f0420b80000066451b46e936b746ecbeff0002000c080400000000001d800000000000",
+              "followingHeaderHex": "2fb1483e1a",
+              "boundary": "following-record-checked"
+            },
+            "stateObservation": {
+              "sequence": 36951,
+              "connection": "page:62344.93",
+              "relativeMs": 327915,
+              "epoch": 1,
+              "tick": 45680477,
+              "handle": 1052225751,
+              "offset": 497,
+              "endOffset": 515,
+              "recordHex": "d7b0b73e1a16d3861a4600e396b6463f0001",
+              "followingHeaderHex": "c6316e3d1a",
+              "boundary": "following-record-checked"
+            },
+            "healthObservation": {
+              "sequence": 36507,
+              "connection": "page:62344.94",
+              "relativeMs": 324135,
+              "epoch": 1,
+              "tick": 45680403,
+              "handle": 1052225751,
+              "offset": 404,
+              "endOffset": 451,
+              "recordHex": "d7b0b73e596a80c002000000f0420b80000066451b46e936b746ecbeff0002000c080400000000001d800000000000",
+              "followingHeaderHex": "2fb1483e1a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "target": {
+            "position": [
+              22292.46484375,
+              10249.6103515625
+            ],
+            "xObservation": {
+              "sequence": 37046,
+              "connection": "page:62344.96",
+              "relativeMs": 328688,
+              "epoch": 1,
+              "tick": 45680495,
+              "handle": 1049865698,
+              "offset": 503,
+              "endOffset": 521,
+              "recordHex": "e2ad933e0a04e6137126204600ee28ae4601",
+              "followingHeaderHex": "d7b0b73e1a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 37046,
+              "connection": "page:62344.96",
+              "relativeMs": 328688,
+              "epoch": 1,
+              "tick": 45680495,
+              "handle": 1049865698,
+              "offset": 503,
+              "endOffset": 521,
+              "recordHex": "e2ad933e0a04e6137126204600ee28ae4601",
+              "followingHeaderHex": "d7b0b73e1a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "centerDistance": 1057.8633276872292
+        },
+        {
+          "tick": 45680496,
+          "sequence": 37086,
+          "mob": {
+            "position": [
+              23282.3046875,
+              9895.6142578125
+            ],
+            "xObservation": {
+              "sequence": 37086,
+              "connection": "page:62344.92",
+              "relativeMs": 328966,
+              "epoch": 1,
+              "tick": 45680496,
+              "handle": 1052225751,
+              "offset": 521,
+              "endOffset": 542,
+              "recordHex": "d7b0b73e1a16759e1a46009ce4b5460008723c0101",
+              "followingHeaderHex": "c6316e3d1a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 37086,
+              "connection": "page:62344.92",
+              "relativeMs": 328966,
+              "epoch": 1,
+              "tick": 45680496,
+              "handle": 1052225751,
+              "offset": 521,
+              "endOffset": 542,
+              "recordHex": "d7b0b73e1a16759e1a46009ce4b5460008723c0101",
+              "followingHeaderHex": "c6316e3d1a",
+              "boundary": "following-record-checked"
+            },
+            "type": 8,
+            "rarity": 4,
+            "radius": 120.0,
+            "health": 255,
+            "mobState": 1,
+            "full": {
+              "sequence": 36507,
+              "connection": "page:62344.94",
+              "relativeMs": 324135,
+              "epoch": 1,
+              "tick": 45680403,
+              "handle": 1052225751,
+              "offset": 404,
+              "endOffset": 451,
+              "recordHex": "d7b0b73e596a80c002000000f0420b80000066451b46e936b746ecbeff0002000c080400000000001d800000000000",
+              "followingHeaderHex": "2fb1483e1a",
+              "boundary": "following-record-checked"
+            },
+            "stateObservation": {
+              "sequence": 37086,
+              "connection": "page:62344.92",
+              "relativeMs": 328966,
+              "epoch": 1,
+              "tick": 45680496,
+              "handle": 1052225751,
+              "offset": 521,
+              "endOffset": 542,
+              "recordHex": "d7b0b73e1a16759e1a46009ce4b5460008723c0101",
+              "followingHeaderHex": "c6316e3d1a",
+              "boundary": "following-record-checked"
+            },
+            "healthObservation": {
+              "sequence": 36507,
+              "connection": "page:62344.94",
+              "relativeMs": 324135,
+              "epoch": 1,
+              "tick": 45680403,
+              "handle": 1052225751,
+              "offset": 404,
+              "endOffset": 451,
+              "recordHex": "d7b0b73e596a80c002000000f0420b80000066451b46e936b746ecbeff0002000c080400000000001d800000000000",
+              "followingHeaderHex": "2fb1483e1a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "target": {
+            "position": [
+              22303.8828125,
+              10240.9296875
+            ],
+            "xObservation": {
+              "sequence": 37086,
+              "connection": "page:62344.92",
+              "relativeMs": 328966,
+              "epoch": 1,
+              "tick": 45680496,
+              "handle": 1049865698,
+              "offset": 503,
+              "endOffset": 521,
+              "recordHex": "e2ad933e0a04e613b803204600c43fae4601",
+              "followingHeaderHex": "d7b0b73e1a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 37086,
+              "connection": "page:62344.92",
+              "relativeMs": 328966,
+              "epoch": 1,
+              "tick": 45680496,
+              "handle": 1049865698,
+              "offset": 503,
+              "endOffset": 521,
+              "recordHex": "e2ad933e0a04e613b803204600c43fae4601",
+              "followingHeaderHex": "d7b0b73e1a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "centerDistance": 1037.5702922977212
+        }
+      ],
+      "centerDistanceBracket": [
+        1037.5702922977212,
+        1057.8633276872292
+      ],
+      "fittedCenterDistance": 1050.0,
+      "targetIdentity": "Petal owner body; cross-checked against the living canvas flower",
+      "targetIdentityObservation": {
+        "sequence": 29979,
+        "connection": "page:62344.95",
+        "relativeMs": 272035,
+        "epoch": 1,
+        "tick": 45679239,
+        "handle": 1062142776,
+        "offset": 171,
+        "endOffset": 215,
+        "recordHex": "38034f3f697a004000000000e0400b800000da08a8469d18c3460000020500ff0000000f00000000e2ad933e",
+        "followingHeaderHex": "e2864f3f59",
+        "boundary": "following-record-checked"
+      },
+      "canvas": {
+        "file": "canvas/f119c727-f9e4-453e-9ce1-ce716c51ee6b.webm",
+        "relativeMs": 328966,
+        "segmentSeconds": 3.985699951171875
+      }
+    },
+    {
+      "name": "worm-legendary",
+      "recording": "Ant-Hell-2",
+      "sid": "worm",
+      "mobHandle": 953635905,
+      "targetHandle": 1049865698,
+      "samples": [
+        {
+          "tick": 45680177,
+          "sequence": 35213,
+          "mob": {
+            "position": [
+              21497.185546875,
+              15311.1298828125
+            ],
+            "xObservation": {
+              "sequence": 35213,
+              "connection": "page:62344.93",
+              "relativeMs": 313639,
+              "epoch": 1,
+              "tick": 45680177,
+              "handle": 953635905,
+              "offset": 467,
+              "endOffset": 483,
+              "recordHex": "4154d7381a16853c6f46005ff2a74601",
+              "followingHeaderHex": "e8d9b01c1a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 35213,
+              "connection": "page:62344.93",
+              "relativeMs": 313639,
+              "epoch": 1,
+              "tick": 45680177,
+              "handle": 953635905,
+              "offset": 467,
+              "endOffset": 483,
+              "recordHex": "4154d7381a16853c6f46005ff2a74601",
+              "followingHeaderHex": "e8d9b01c1a",
+              "boundary": "following-record-checked"
+            },
+            "type": 68,
+            "rarity": 4,
+            "radius": 90.0,
+            "health": 255,
+            "mobState": 0,
+            "full": {
+              "sequence": 35262,
+              "connection": "page:62344.92",
+              "relativeMs": 313875,
+              "epoch": 1,
+              "tick": 45680176,
+              "handle": 953635905,
+              "offset": 464,
+              "endOffset": 511,
+              "recordHex": "4154d738796a80c002000000b4420b800000ad966f46e706a8460cdbff0002000c440400000000001d800000000800",
+              "followingHeaderHex": "e8d9b01c1a",
+              "boundary": "following-record-checked"
+            },
+            "stateObservation": {
+              "sequence": 35262,
+              "connection": "page:62344.92",
+              "relativeMs": 313875,
+              "epoch": 1,
+              "tick": 45680176,
+              "handle": 953635905,
+              "offset": 464,
+              "endOffset": 511,
+              "recordHex": "4154d738796a80c002000000b4420b800000ad966f46e706a8460cdbff0002000c440400000000001d800000000800",
+              "followingHeaderHex": "e8d9b01c1a",
+              "boundary": "following-record-checked"
+            },
+            "healthObservation": {
+              "sequence": 35262,
+              "connection": "page:62344.92",
+              "relativeMs": 313875,
+              "epoch": 1,
+              "tick": 45680176,
+              "handle": 953635905,
+              "offset": 464,
+              "endOffset": 511,
+              "recordHex": "4154d738796a80c002000000b4420b800000ad966f46e706a8460cdbff0002000c440400000000001d800000000800",
+              "followingHeaderHex": "e8d9b01c1a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "target": {
+            "position": [
+              22165.150390625,
+              14242.337890625
+            ],
+            "xObservation": {
+              "sequence": 35213,
+              "connection": "page:62344.93",
+              "relativeMs": 313639,
+              "epoch": 1,
+              "tick": 45680177,
+              "handle": 1049865698,
+              "offset": 302,
+              "endOffset": 320,
+              "recordHex": "e2ad933e0a04e9135a895e46004d2aad4601",
+              "followingHeaderHex": "05b1f73c0a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 35213,
+              "connection": "page:62344.93",
+              "relativeMs": 313639,
+              "epoch": 1,
+              "tick": 45680177,
+              "handle": 1049865698,
+              "offset": 302,
+              "endOffset": 320,
+              "recordHex": "e2ad933e0a04e9135a895e46004d2aad4601",
+              "followingHeaderHex": "05b1f73c0a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "centerDistance": 1260.354456115456
+        },
+        {
+          "tick": 45680178,
+          "sequence": 35237,
+          "mob": {
+            "position": [
+              21493.841796875,
+              15288.6806640625
+            ],
+            "xObservation": {
+              "sequence": 35237,
+              "connection": "page:62344.94",
+              "relativeMs": 313760,
+              "epoch": 1,
+              "tick": 45680178,
+              "handle": 953635905,
+              "offset": 467,
+              "endOffset": 485,
+              "recordHex": "4154d7381a16b9e26e4600afeba7463f0101",
+              "followingHeaderHex": "e8d9b01c1a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 35237,
+              "connection": "page:62344.94",
+              "relativeMs": 313760,
+              "epoch": 1,
+              "tick": 45680178,
+              "handle": 953635905,
+              "offset": 467,
+              "endOffset": 485,
+              "recordHex": "4154d7381a16b9e26e4600afeba7463f0101",
+              "followingHeaderHex": "e8d9b01c1a",
+              "boundary": "following-record-checked"
+            },
+            "type": 68,
+            "rarity": 4,
+            "radius": 90.0,
+            "health": 255,
+            "mobState": 1,
+            "full": {
+              "sequence": 35262,
+              "connection": "page:62344.92",
+              "relativeMs": 313875,
+              "epoch": 1,
+              "tick": 45680176,
+              "handle": 953635905,
+              "offset": 464,
+              "endOffset": 511,
+              "recordHex": "4154d738796a80c002000000b4420b800000ad966f46e706a8460cdbff0002000c440400000000001d800000000800",
+              "followingHeaderHex": "e8d9b01c1a",
+              "boundary": "following-record-checked"
+            },
+            "stateObservation": {
+              "sequence": 35237,
+              "connection": "page:62344.94",
+              "relativeMs": 313760,
+              "epoch": 1,
+              "tick": 45680178,
+              "handle": 953635905,
+              "offset": 467,
+              "endOffset": 485,
+              "recordHex": "4154d7381a16b9e26e4600afeba7463f0101",
+              "followingHeaderHex": "e8d9b01c1a",
+              "boundary": "following-record-checked"
+            },
+            "healthObservation": {
+              "sequence": 35262,
+              "connection": "page:62344.92",
+              "relativeMs": 313875,
+              "epoch": 1,
+              "tick": 45680176,
+              "handle": 953635905,
+              "offset": 464,
+              "endOffset": 511,
+              "recordHex": "4154d738796a80c002000000b4420b800000ad966f46e706a8460cdbff0002000c440400000000001d800000000800",
+              "followingHeaderHex": "e8d9b01c1a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "target": {
+            "position": [
+              22175.376953125,
+              14236.3544921875
+            ],
+            "xObservation": {
+              "sequence": 35237,
+              "connection": "page:62344.94",
+              "relativeMs": 313760,
+              "epoch": 1,
+              "tick": 45680178,
+              "handle": 1049865698,
+              "offset": 302,
+              "endOffset": 320,
+              "recordHex": "e2ad933e0a04e8136b715e4600c13ead4601",
+              "followingHeaderHex": "05b1f73c0a",
+              "boundary": "following-record-checked"
+            },
+            "yObservation": {
+              "sequence": 35237,
+              "connection": "page:62344.94",
+              "relativeMs": 313760,
+              "epoch": 1,
+              "tick": 45680178,
+              "handle": 1049865698,
+              "offset": 302,
+              "endOffset": 320,
+              "recordHex": "e2ad933e0a04e8136b715e4600c13ead4601",
+              "followingHeaderHex": "05b1f73c0a",
+              "boundary": "following-record-checked"
+            }
+          },
+          "centerDistance": 1253.7466016774697
+        }
+      ],
+      "centerDistanceBracket": [
+        1253.7466016774697,
+        1260.354456115456
+      ],
+      "fittedCenterDistance": 1257.5,
+      "targetIdentity": "Petal owner body; cross-checked against the living canvas flower",
+      "targetIdentityObservation": {
+        "sequence": 29979,
+        "connection": "page:62344.95",
+        "relativeMs": 272035,
+        "epoch": 1,
+        "tick": 45679239,
+        "handle": 1062142776,
+        "offset": 171,
+        "endOffset": 215,
+        "recordHex": "38034f3f697a004000000000e0400b800000da08a8469d18c3460000020500ff0000000f00000000e2ad933e",
+        "followingHeaderHex": "e2864f3f59",
+        "boundary": "following-record-checked"
+      },
+      "canvas": {
+        "file": "canvas/367660e0-321e-4118-947e-2e2e8c805de7.webm",
+        "relativeMs": 313760,
+        "segmentSeconds": 19.348300048828126
+      }
+    }
+  ],
+  "method": [
+    "Exact known handles; complete full/sparse records and checked following boundaries.",
+    "Same-world epoch1 snapshots in logical tick order, with independent source offsets.",
+    "Both positions are refreshed at each endpoint; health stays255 and alert bit0 changes0->1.",
+    "The full state byte is independent of effect field96 mask8 (underground).",
+    "Canvas checks establish the living target and absence of equipped Poo.",
+    "Distances are between centers; target-radius dependence is not measured."
+  ],
+  "limitations": [
+    "Four selected crossings, Common and Legendary only; not an exhaustive target replay.",
+    "Health bytes are quantized and cannot rule out damage below their resolution.",
+    "Other targets outside decoded coverage cannot be globally ruled out.",
+    "Snapshot positions follow simulation integration; intervals are observational brackets, not a proof of the exact server comparison or scan cadence.",
+    "Fits interpolate by collision radius; other rarities are local extrapolations.",
+    "Reacquisition, injured Worms, first-visible alerted records and death-camera distances are excluded from fitting; disengagement timing is not measured."
+  ]
+}

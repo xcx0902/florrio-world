@@ -231,17 +231,21 @@
     "reference/wiki/zh/mobs/蚁后.md",
     "docs/protocol/evidence/ant-hell-ai.json",
     "docs/protocol/evidence/ant-hell2-ai.json",
+    "docs/recording/ant-hell-aggro.md",
     "docs/protocol/garden2-calibration.md",
     "docs/protocol/garden-ant-hole-evidence.md"
    ],
    "unknowns": [
     "the summoned-soldier cap (20) is given only on the zh page, not the English page",
     "idle movement is not described; 'wander' is inferred from her roaming aggressive state",
+    "Alert distance150+7.5*bodyRadius is a local center-distance fit to healthy Common/Legendary crossings; target-radius dependence and other rarities are not measured.",
     "Rounded recording fits and unresolved variables are separated in docs/protocol/garden2-calibration.md; these engine values are not recovered official server constants."
    ],
    "mechanics": {
     "chaseSpeed": 300,
     "idleSpeed": 90,
+    "aggroRadius": 150,
+    "aggroRadiusPerRadius": 7.5,
     "movementResponse": 10,
     "eggHatchSeconds": 1.0,
     "eggLayPauseSeconds": 0.3,
@@ -2065,16 +2069,20 @@
     "reference/wiki/en/mobs/Worm.md",
     "docs/protocol/evidence/ant-hell-ai.json",
     "docs/protocol/evidence/ant-hell2-ai.json",
-    "docs/protocol/evidence/worm-cycle.json"
+    "docs/protocol/evidence/worm-cycle.json",
+    "docs/recording/ant-hell-aggro.md"
    ],
    "unknowns": [
     "surfacing damage separate from body damage",
     "poison tick interval inside the Worm area",
-    "Ant-Hell-2 field96 transitions approximately fit surfaceSeconds=1.5, minimum burrowSeconds=2.0 and surfaceWindupSeconds=1.0; exact official timers are not recovered and surfaceRange=12 remains a local threshold."
+    "Ant-Hell-2 field96 transitions approximately fit surfaceSeconds=1.5, minimum burrowSeconds=2.0 and surfaceWindupSeconds=1.0; exact official timers are not recovered and surfaceRange=12 remains a local threshold.",
+    "Alert distance425+9.25*bodyRadius is a local center-distance fit to healthy Common/Legendary crossings; target-radius dependence and other rarities are not measured."
    ],
    "mechanics": {
     "chaseSpeed": 750,
     "idleSpeed": 100,
+    "aggroRadius": 425,
+    "aggroRadiusPerRadius": 9.25,
     "movementResponse": 10,
     "surfaceSeconds": 1.5,
     "burrowSeconds": 2.0
