@@ -1,0 +1,727 @@
+{
+  "checkedAt": "2026-12-11T12:14:57.237Z",
+  "endpoint": "https://202.189.6.4:8443/world/health",
+  "method": "SHA-256 of exact Git commit blob bytes; uncommitted edits excluded",
+  "commit": "75bf4fecb867503d1182170fc905532993e11f6d",
+  "commitMetadata": "2026-12-11T16:18:16+08:00\nfix: petal orbit & egg size & summoned mob contant",
+  "remoteRevision": "75bf4fecb867",
+  "remoteRevisionDirty": true,
+  "remoteBuildTime": "2026-12-11T10:57:45Z",
+  "summary": {
+    "listed": 101,
+    "matches": 94,
+    "mismatches": 7,
+    "absentFromCommit": 0,
+    "expectedCount": 101,
+    "expectedButUnlisted": []
+  },
+  "entries": [
+    {
+      "path": "cmake/build_info.cpp.in",
+      "remoteSha256": "77d51a11d3f372217d13fe9e163c66b5d05b188f54965e2763270fc5c76f8021",
+      "commitSha256": "77d51a11d3f372217d13fe9e163c66b5d05b188f54965e2763270fc5c76f8021",
+      "status": "match",
+      "workingTreeSha256": "77d51a11d3f372217d13fe9e163c66b5d05b188f54965e2763270fc5c76f8021"
+    },
+    {
+      "path": "cmake/BuildIdentity.cmake",
+      "remoteSha256": "12a857a71af8326310a2b4e772c164efa536a2d0c10aaa2baa0a7d82007efb34",
+      "commitSha256": "12a857a71af8326310a2b4e772c164efa536a2d0c10aaa2baa0a7d82007efb34",
+      "status": "match",
+      "workingTreeSha256": "12a857a71af8326310a2b4e772c164efa536a2d0c10aaa2baa0a7d82007efb34"
+    },
+    {
+      "path": "cmake/Dependencies.cmake",
+      "remoteSha256": "2b7348a9277888f5c4feb4b8f6a2c1afc2f41120bfb82c28000c730e7acc46e9",
+      "commitSha256": "2b7348a9277888f5c4feb4b8f6a2c1afc2f41120bfb82c28000c730e7acc46e9",
+      "status": "match",
+      "workingTreeSha256": "2b7348a9277888f5c4feb4b8f6a2c1afc2f41120bfb82c28000c730e7acc46e9"
+    },
+    {
+      "path": "cmake/dependencies.lock.json",
+      "remoteSha256": "3c909c1d4166dd57be8fc1e9abc42543f0c4e310d81e370a844566331c59f0a5",
+      "commitSha256": "3c909c1d4166dd57be8fc1e9abc42543f0c4e310d81e370a844566331c59f0a5",
+      "status": "match",
+      "workingTreeSha256": "3c909c1d4166dd57be8fc1e9abc42543f0c4e310d81e370a844566331c59f0a5"
+    },
+    {
+      "path": "cmake/GenerateBuildIdentity.cmake",
+      "remoteSha256": "9554d85105583a5afd09cd9b28478361d12daf1ee995fc5f34e98c511f87c3b9",
+      "commitSha256": "9554d85105583a5afd09cd9b28478361d12daf1ee995fc5f34e98c511f87c3b9",
+      "status": "match",
+      "workingTreeSha256": "9554d85105583a5afd09cd9b28478361d12daf1ee995fc5f34e98c511f87c3b9"
+    },
+    {
+      "path": "cmake/ProtocolCheck.cmake",
+      "remoteSha256": "23170f0e7af91edbf95acf0d2074cca4744d6b9f5ea328a7d66c7ef4d748cf2b",
+      "commitSha256": "23170f0e7af91edbf95acf0d2074cca4744d6b9f5ea328a7d66c7ef4d748cf2b",
+      "status": "match",
+      "workingTreeSha256": "23170f0e7af91edbf95acf0d2074cca4744d6b9f5ea328a7d66c7ef4d748cf2b"
+    },
+    {
+      "path": "cmake/StandaloneCheck.cmake",
+      "remoteSha256": "1203a30ebbbff377b97f048ccca4c9ec3ee929dde1d6a078df5c92e86d88bf24",
+      "commitSha256": "1203a30ebbbff377b97f048ccca4c9ec3ee929dde1d6a078df5c92e86d88bf24",
+      "status": "match",
+      "workingTreeSha256": "1203a30ebbbff377b97f048ccca4c9ec3ee929dde1d6a078df5c92e86d88bf24"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "remoteSha256": "4fc7ecec6bd25e4e5606dab5e7dfb264a4e800f12f295ddddfa3737288f97313",
+      "commitSha256": "4fc7ecec6bd25e4e5606dab5e7dfb264a4e800f12f295ddddfa3737288f97313",
+      "status": "match",
+      "workingTreeSha256": "4fc7ecec6bd25e4e5606dab5e7dfb264a4e800f12f295ddddfa3737288f97313"
+    },
+    {
+      "path": "server/app/performance.cpp",
+      "remoteSha256": "ccbe5cc8db8b4d1a5cb84eedb2803972eba35195473618645e1263261a30b955",
+      "commitSha256": "ccbe5cc8db8b4d1a5cb84eedb2803972eba35195473618645e1263261a30b955",
+      "status": "match",
+      "workingTreeSha256": "ccbe5cc8db8b4d1a5cb84eedb2803972eba35195473618645e1263261a30b955"
+    },
+    {
+      "path": "server/app/performance.hpp",
+      "remoteSha256": "caec6ca61ed9cb1a8168eda22b2a4f0f54c558fe369deec4ab1c94c674ef8ff4",
+      "commitSha256": "caec6ca61ed9cb1a8168eda22b2a4f0f54c558fe369deec4ab1c94c674ef8ff4",
+      "status": "match",
+      "workingTreeSha256": "caec6ca61ed9cb1a8168eda22b2a4f0f54c558fe369deec4ab1c94c674ef8ff4"
+    },
+    {
+      "path": "server/app/runtime_info.cpp",
+      "remoteSha256": "7c8dc71210bad2901748affc7ce803f73a5cf147edd28dcf8b7e8b82df8c33a1",
+      "commitSha256": "7c8dc71210bad2901748affc7ce803f73a5cf147edd28dcf8b7e8b82df8c33a1",
+      "status": "match",
+      "workingTreeSha256": "7c8dc71210bad2901748affc7ce803f73a5cf147edd28dcf8b7e8b82df8c33a1"
+    },
+    {
+      "path": "server/app/runtime_info.hpp",
+      "remoteSha256": "4bd720c7e5a2604333e18aaf8748eeefe0d22dd515706d68d56ff1cd4dcb67cf",
+      "commitSha256": "4bd720c7e5a2604333e18aaf8748eeefe0d22dd515706d68d56ff1cd4dcb67cf",
+      "status": "match",
+      "workingTreeSha256": "4bd720c7e5a2604333e18aaf8748eeefe0d22dd515706d68d56ff1cd4dcb67cf"
+    },
+    {
+      "path": "server/app/session.cpp",
+      "remoteSha256": "0894a2da073f9618d18a0e657e450f2e17aeb3ba7a0ae6dedaa85235cfa70a26",
+      "commitSha256": "0894a2da073f9618d18a0e657e450f2e17aeb3ba7a0ae6dedaa85235cfa70a26",
+      "status": "match",
+      "workingTreeSha256": "0894a2da073f9618d18a0e657e450f2e17aeb3ba7a0ae6dedaa85235cfa70a26"
+    },
+    {
+      "path": "server/app/session.hpp",
+      "remoteSha256": "7ce64913cfb9a0df12915c6fb8a593a3bc156c980cd5b828dee5468a9889f16e",
+      "commitSha256": "7ce64913cfb9a0df12915c6fb8a593a3bc156c980cd5b828dee5468a9889f16e",
+      "status": "match",
+      "workingTreeSha256": "7ce64913cfb9a0df12915c6fb8a593a3bc156c980cd5b828dee5468a9889f16e"
+    },
+    {
+      "path": "server/app/social.cpp",
+      "remoteSha256": "885d615b8404195186b0b7bfda02b4a1fc247e8d20435f50337cd9a3a97cc7e0",
+      "commitSha256": "885d615b8404195186b0b7bfda02b4a1fc247e8d20435f50337cd9a3a97cc7e0",
+      "status": "match",
+      "workingTreeSha256": "885d615b8404195186b0b7bfda02b4a1fc247e8d20435f50337cd9a3a97cc7e0"
+    },
+    {
+      "path": "server/app/startup.cpp",
+      "remoteSha256": "e7bf8a3bccd1e953971d986a018538fc0acc5b8aaf826ba7de4c0110eff02884",
+      "commitSha256": "e7bf8a3bccd1e953971d986a018538fc0acc5b8aaf826ba7de4c0110eff02884",
+      "status": "match",
+      "workingTreeSha256": "e7bf8a3bccd1e953971d986a018538fc0acc5b8aaf826ba7de4c0110eff02884"
+    },
+    {
+      "path": "server/app/startup.hpp",
+      "remoteSha256": "36fc1ff9d41ed59dd1b99592150a4d7094284cd6a04ad1f64ac46e8a8a978811",
+      "commitSha256": "36fc1ff9d41ed59dd1b99592150a4d7094284cd6a04ad1f64ac46e8a8a978811",
+      "status": "match",
+      "workingTreeSha256": "36fc1ff9d41ed59dd1b99592150a4d7094284cd6a04ad1f64ac46e8a8a978811"
+    },
+    {
+      "path": "server/app/world_router.cpp",
+      "remoteSha256": "971684e51875d7e306ba2d326b1a2fce138a31bd068c86748018f3d373d95400",
+      "commitSha256": "971684e51875d7e306ba2d326b1a2fce138a31bd068c86748018f3d373d95400",
+      "status": "match",
+      "workingTreeSha256": "971684e51875d7e306ba2d326b1a2fce138a31bd068c86748018f3d373d95400"
+    },
+    {
+      "path": "server/app/world_router.hpp",
+      "remoteSha256": "9110ca9d482b40991e2cfef2c41b6576b99d72b127f565ddae283237f66ed0df",
+      "commitSha256": "9110ca9d482b40991e2cfef2c41b6576b99d72b127f565ddae283237f66ed0df",
+      "status": "match",
+      "workingTreeSha256": "9110ca9d482b40991e2cfef2c41b6576b99d72b127f565ddae283237f66ed0df"
+    },
+    {
+      "path": "server/auth/passkey.cpp",
+      "remoteSha256": "02bc08a6f5ef968fdafcca0040575c33f373c35dc0696bd59517b9b5490193d7",
+      "commitSha256": "02bc08a6f5ef968fdafcca0040575c33f373c35dc0696bd59517b9b5490193d7",
+      "status": "match",
+      "workingTreeSha256": "02bc08a6f5ef968fdafcca0040575c33f373c35dc0696bd59517b9b5490193d7"
+    },
+    {
+      "path": "server/auth/passkey.hpp",
+      "remoteSha256": "6eae722301e4b0a758a503e479da70acf98e11379b2b4d2d64f62ebf57760a7a",
+      "commitSha256": "6eae722301e4b0a758a503e479da70acf98e11379b2b4d2d64f62ebf57760a7a",
+      "status": "match",
+      "workingTreeSha256": "6eae722301e4b0a758a503e479da70acf98e11379b2b4d2d64f62ebf57760a7a"
+    },
+    {
+      "path": "server/catalog/build_info.hpp",
+      "remoteSha256": "e8d225c0125cd69b9d9da2248fa7e9be744b2f9a7eb0eecfcc76f86c4ce59ca5",
+      "commitSha256": "e8d225c0125cd69b9d9da2248fa7e9be744b2f9a7eb0eecfcc76f86c4ce59ca5",
+      "status": "match",
+      "workingTreeSha256": "e8d225c0125cd69b9d9da2248fa7e9be744b2f9a7eb0eecfcc76f86c4ce59ca5"
+    },
+    {
+      "path": "server/catalog/package.cpp",
+      "remoteSha256": "06010782169e4b1708377e7f5ae1ba4f4b0362d1aff672c5e618ed7b1709be34",
+      "commitSha256": "06010782169e4b1708377e7f5ae1ba4f4b0362d1aff672c5e618ed7b1709be34",
+      "status": "match",
+      "workingTreeSha256": "06010782169e4b1708377e7f5ae1ba4f4b0362d1aff672c5e618ed7b1709be34"
+    },
+    {
+      "path": "server/catalog/package.hpp",
+      "remoteSha256": "1b4458c34623b24b6b5190cc89c44f826fdd6537a341b98e05e91af209439b81",
+      "commitSha256": "1b4458c34623b24b6b5190cc89c44f826fdd6537a341b98e05e91af209439b81",
+      "status": "match",
+      "workingTreeSha256": "1b4458c34623b24b6b5190cc89c44f826fdd6537a341b98e05e91af209439b81"
+    },
+    {
+      "path": "server/core/bytes.hpp",
+      "remoteSha256": "c99e2590e53f3cb8491d7ec835d8d081b834b6c6687dd7dfcef90f392e9ec081",
+      "commitSha256": "c99e2590e53f3cb8491d7ec835d8d081b834b6c6687dd7dfcef90f392e9ec081",
+      "status": "match",
+      "workingTreeSha256": "c99e2590e53f3cb8491d7ec835d8d081b834b6c6687dd7dfcef90f392e9ec081"
+    },
+    {
+      "path": "server/core/clock.cpp",
+      "remoteSha256": "b5a0d9d7e8cf47c59762409dbec3878d390418037ca8a1130ac83f415d6c8d29",
+      "commitSha256": "b5a0d9d7e8cf47c59762409dbec3878d390418037ca8a1130ac83f415d6c8d29",
+      "status": "match",
+      "workingTreeSha256": "b5a0d9d7e8cf47c59762409dbec3878d390418037ca8a1130ac83f415d6c8d29"
+    },
+    {
+      "path": "server/core/clock.hpp",
+      "remoteSha256": "81a121e10fa08098bfb789a0214d261822ddd990ed3701f42ff4fa54903f249c",
+      "commitSha256": "81a121e10fa08098bfb789a0214d261822ddd990ed3701f42ff4fa54903f249c",
+      "status": "match",
+      "workingTreeSha256": "81a121e10fa08098bfb789a0214d261822ddd990ed3701f42ff4fa54903f249c"
+    },
+    {
+      "path": "server/core/coordinates.hpp",
+      "remoteSha256": "62b867fd9c72bd78496ccf20c50ece49f55b1c172d678f6dcb75c6de05aca14e",
+      "commitSha256": "62b867fd9c72bd78496ccf20c50ece49f55b1c172d678f6dcb75c6de05aca14e",
+      "status": "match",
+      "workingTreeSha256": "62b867fd9c72bd78496ccf20c50ece49f55b1c172d678f6dcb75c6de05aca14e"
+    },
+    {
+      "path": "server/core/hash.cpp",
+      "remoteSha256": "2177c6a7ef0c501f919eacb45e8f6be65785b47a9bfc35c514a54f9c8858d2f5",
+      "commitSha256": "2177c6a7ef0c501f919eacb45e8f6be65785b47a9bfc35c514a54f9c8858d2f5",
+      "status": "match",
+      "workingTreeSha256": "2177c6a7ef0c501f919eacb45e8f6be65785b47a9bfc35c514a54f9c8858d2f5"
+    },
+    {
+      "path": "server/core/hash.hpp",
+      "remoteSha256": "24d59bf6bb7bbcfa7c485a5b1012b5a5f83008fcec8ab6522eb19cf19803a4fb",
+      "commitSha256": "24d59bf6bb7bbcfa7c485a5b1012b5a5f83008fcec8ab6522eb19cf19803a4fb",
+      "status": "match",
+      "workingTreeSha256": "24d59bf6bb7bbcfa7c485a5b1012b5a5f83008fcec8ab6522eb19cf19803a4fb"
+    },
+    {
+      "path": "server/core/id.hpp",
+      "remoteSha256": "9b5a9415856fcaa795259eb1ffce492da0d7e3db27e744c0739bb5a3f190eb86",
+      "commitSha256": "9b5a9415856fcaa795259eb1ffce492da0d7e3db27e744c0739bb5a3f190eb86",
+      "status": "match",
+      "workingTreeSha256": "9b5a9415856fcaa795259eb1ffce492da0d7e3db27e744c0739bb5a3f190eb86"
+    },
+    {
+      "path": "server/core/json.cpp",
+      "remoteSha256": "e1a8edd005f78864d8d00e1626785835b0ff1f4913405fc4caa5382c33916b9b",
+      "commitSha256": "e1a8edd005f78864d8d00e1626785835b0ff1f4913405fc4caa5382c33916b9b",
+      "status": "match",
+      "workingTreeSha256": "e1a8edd005f78864d8d00e1626785835b0ff1f4913405fc4caa5382c33916b9b"
+    },
+    {
+      "path": "server/core/json.hpp",
+      "remoteSha256": "99f085a434d123ed8e7baa3f735af4b8a89e607aa63bcc5cccb8b63bb111d8f4",
+      "commitSha256": "99f085a434d123ed8e7baa3f735af4b8a89e607aa63bcc5cccb8b63bb111d8f4",
+      "status": "match",
+      "workingTreeSha256": "99f085a434d123ed8e7baa3f735af4b8a89e607aa63bcc5cccb8b63bb111d8f4"
+    },
+    {
+      "path": "server/core/level_stats.hpp",
+      "remoteSha256": "e2750a45f254687fbdb9998dcb809e210698e6da34fd2b876fd7934884133339",
+      "commitSha256": "e2750a45f254687fbdb9998dcb809e210698e6da34fd2b876fd7934884133339",
+      "status": "match",
+      "workingTreeSha256": "e2750a45f254687fbdb9998dcb809e210698e6da34fd2b876fd7934884133339"
+    },
+    {
+      "path": "server/core/math.hpp",
+      "remoteSha256": "f622765ff018f1c32a4eb22c33b4362062e22b4c0b0fd90b884c58a659cfccbb",
+      "commitSha256": "f622765ff018f1c32a4eb22c33b4362062e22b4c0b0fd90b884c58a659cfccbb",
+      "status": "match",
+      "workingTreeSha256": "f622765ff018f1c32a4eb22c33b4362062e22b4c0b0fd90b884c58a659cfccbb"
+    },
+    {
+      "path": "server/core/numeric.hpp",
+      "remoteSha256": "47df7de30d44966b3828151e448d6a9346814ea5a9d6c4fb6939373f5b42125a",
+      "commitSha256": "47df7de30d44966b3828151e448d6a9346814ea5a9d6c4fb6939373f5b42125a",
+      "status": "match",
+      "workingTreeSha256": "47df7de30d44966b3828151e448d6a9346814ea5a9d6c4fb6939373f5b42125a"
+    },
+    {
+      "path": "server/core/rng.cpp",
+      "remoteSha256": "00e6817cfa910612279e4a35045e9c50b6441b68da391637bea236aac76ed3cb",
+      "commitSha256": "00e6817cfa910612279e4a35045e9c50b6441b68da391637bea236aac76ed3cb",
+      "status": "match",
+      "workingTreeSha256": "00e6817cfa910612279e4a35045e9c50b6441b68da391637bea236aac76ed3cb"
+    },
+    {
+      "path": "server/core/rng.hpp",
+      "remoteSha256": "caccef31cb502439f25e575084bc47561e0797acc0a0cba0485bb534f760ea2f",
+      "commitSha256": "caccef31cb502439f25e575084bc47561e0797acc0a0cba0485bb534f760ea2f",
+      "status": "match",
+      "workingTreeSha256": "caccef31cb502439f25e575084bc47561e0797acc0a0cba0485bb534f760ea2f"
+    },
+    {
+      "path": "server/core/spatial.cpp",
+      "remoteSha256": "9ff873453b41b7e6bf52800699b7a79ff7d9cb9c5e5ccd3a8b6c1ace6a30c89c",
+      "commitSha256": "9ff873453b41b7e6bf52800699b7a79ff7d9cb9c5e5ccd3a8b6c1ace6a30c89c",
+      "status": "match",
+      "workingTreeSha256": "9ff873453b41b7e6bf52800699b7a79ff7d9cb9c5e5ccd3a8b6c1ace6a30c89c"
+    },
+    {
+      "path": "server/core/spatial.hpp",
+      "remoteSha256": "fa2a0e1a1ec75e325e7de6fbea47bb88fd1a0e39410ceca347b00a537d81ddad",
+      "commitSha256": "fa2a0e1a1ec75e325e7de6fbea47bb88fd1a0e39410ceca347b00a537d81ddad",
+      "status": "match",
+      "workingTreeSha256": "fa2a0e1a1ec75e325e7de6fbea47bb88fd1a0e39410ceca347b00a537d81ddad"
+    },
+    {
+      "path": "server/core/talents.hpp",
+      "remoteSha256": "def3d67bf0efec01e0a8251b0bc3f6f5568793d45455a91f8ad864ac0b4f2fe9",
+      "commitSha256": "def3d67bf0efec01e0a8251b0bc3f6f5568793d45455a91f8ad864ac0b4f2fe9",
+      "status": "match",
+      "workingTreeSha256": "def3d67bf0efec01e0a8251b0bc3f6f5568793d45455a91f8ad864ac0b4f2fe9"
+    },
+    {
+      "path": "server/net/account_routes.cpp",
+      "remoteSha256": "049d884615ec48e7678a9408d752300a4617125a2818228b8b32ca5d76e55c1a",
+      "commitSha256": "049d884615ec48e7678a9408d752300a4617125a2818228b8b32ca5d76e55c1a",
+      "status": "match",
+      "workingTreeSha256": "049d884615ec48e7678a9408d752300a4617125a2818228b8b32ca5d76e55c1a"
+    },
+    {
+      "path": "server/net/account_routes.hpp",
+      "remoteSha256": "00575d17a7bb8877a76c40464fbaf781898d75f70aad98042dabee702962ee84",
+      "commitSha256": "00575d17a7bb8877a76c40464fbaf781898d75f70aad98042dabee702962ee84",
+      "status": "match",
+      "workingTreeSha256": "00575d17a7bb8877a76c40464fbaf781898d75f70aad98042dabee702962ee84"
+    },
+    {
+      "path": "server/net/admin_routes.cpp",
+      "remoteSha256": "f31d487b0ed4aa81a2d078bbb626f5318461734c84645ca79ca21f9116578ffa",
+      "commitSha256": "f31d487b0ed4aa81a2d078bbb626f5318461734c84645ca79ca21f9116578ffa",
+      "status": "match",
+      "workingTreeSha256": "f31d487b0ed4aa81a2d078bbb626f5318461734c84645ca79ca21f9116578ffa"
+    },
+    {
+      "path": "server/net/admin_routes.hpp",
+      "remoteSha256": "eb76f0dc9ec0c4510742c3ec1b6cb367125fde60dae194f49abba8831899b1c6",
+      "commitSha256": "eb76f0dc9ec0c4510742c3ec1b6cb367125fde60dae194f49abba8831899b1c6",
+      "status": "match",
+      "workingTreeSha256": "eb76f0dc9ec0c4510742c3ec1b6cb367125fde60dae194f49abba8831899b1c6"
+    },
+    {
+      "path": "server/net/dev_routes_disabled.cpp",
+      "remoteSha256": "1fad99354650d8b1493e456022839910b93c0a8d9fb0968f8c4240d98cdcb9c1",
+      "commitSha256": "1fad99354650d8b1493e456022839910b93c0a8d9fb0968f8c4240d98cdcb9c1",
+      "status": "match",
+      "workingTreeSha256": "1fad99354650d8b1493e456022839910b93c0a8d9fb0968f8c4240d98cdcb9c1"
+    },
+    {
+      "path": "server/net/dev_routes_enabled.cpp",
+      "remoteSha256": "6c9ceffcd7821e6bfee1da90d97157655353798eb729e0f6fc1ef4264f15e1d0",
+      "commitSha256": "6c9ceffcd7821e6bfee1da90d97157655353798eb729e0f6fc1ef4264f15e1d0",
+      "status": "match",
+      "workingTreeSha256": "6c9ceffcd7821e6bfee1da90d97157655353798eb729e0f6fc1ef4264f15e1d0"
+    },
+    {
+      "path": "server/net/dev_routes.hpp",
+      "remoteSha256": "76c038d4519fb474018b86459ef812731e8766872140fbb8b69ded05c525edab",
+      "commitSha256": "76c038d4519fb474018b86459ef812731e8766872140fbb8b69ded05c525edab",
+      "status": "match",
+      "workingTreeSha256": "76c038d4519fb474018b86459ef812731e8766872140fbb8b69ded05c525edab"
+    },
+    {
+      "path": "server/net/host.cpp",
+      "remoteSha256": "e7c7fe96ff3c57d5db7bcda5c2a2928bb43c8d36d7dcec726932caa8bca472a9",
+      "commitSha256": "e7c7fe96ff3c57d5db7bcda5c2a2928bb43c8d36d7dcec726932caa8bca472a9",
+      "status": "match",
+      "workingTreeSha256": "e7c7fe96ff3c57d5db7bcda5c2a2928bb43c8d36d7dcec726932caa8bca472a9"
+    },
+    {
+      "path": "server/sim/authority.cpp",
+      "remoteSha256": "3c747c25db062d1d2218498d897ca378d054d8185491d079adc773887c05c5c2",
+      "commitSha256": "3c747c25db062d1d2218498d897ca378d054d8185491d079adc773887c05c5c2",
+      "status": "match",
+      "workingTreeSha256": "3c747c25db062d1d2218498d897ca378d054d8185491d079adc773887c05c5c2"
+    },
+    {
+      "path": "server/sim/authority.hpp",
+      "remoteSha256": "033f616aa46d705ce205efcc473366bf2698e1d09ec2bb9af602d64b9d8d0aa7",
+      "commitSha256": "033f616aa46d705ce205efcc473366bf2698e1d09ec2bb9af602d64b9d8d0aa7",
+      "status": "match",
+      "workingTreeSha256": "033f616aa46d705ce205efcc473366bf2698e1d09ec2bb9af602d64b9d8d0aa7"
+    },
+    {
+      "path": "server/sim/entity_store.cpp",
+      "remoteSha256": "f09f1775c08dff09ece753156edd8036bb45f44217f9123430925cd1ca89cef6",
+      "commitSha256": "f2859b47cb36289b24f717385c0543f2280a42fa2c8a267565820c1eaf1d529f",
+      "status": "mismatch",
+      "workingTreeSha256": "f2859b47cb36289b24f717385c0543f2280a42fa2c8a267565820c1eaf1d529f"
+    },
+    {
+      "path": "server/sim/entity_store.hpp",
+      "remoteSha256": "a9add8091cbd02d642520403db7fb170d8192b0bced9100996ca9e8944893fac",
+      "commitSha256": "a9add8091cbd02d642520403db7fb170d8192b0bced9100996ca9e8944893fac",
+      "status": "match",
+      "workingTreeSha256": "a9add8091cbd02d642520403db7fb170d8192b0bced9100996ca9e8944893fac"
+    },
+    {
+      "path": "server/sim/player_input.hpp",
+      "remoteSha256": "0d0cc087baf3a03a195619c93915fccfd334e7bfcc8b62715848974d953879b9",
+      "commitSha256": "0d0cc087baf3a03a195619c93915fccfd334e7bfcc8b62715848974d953879b9",
+      "status": "match",
+      "workingTreeSha256": "0d0cc087baf3a03a195619c93915fccfd334e7bfcc8b62715848974d953879b9"
+    },
+    {
+      "path": "server/sim/player_session.cpp",
+      "remoteSha256": "64dfa46c35635ed183414a6e742243e677551a1101f4c94b5252bc039c0399d2",
+      "commitSha256": "64dfa46c35635ed183414a6e742243e677551a1101f4c94b5252bc039c0399d2",
+      "status": "match",
+      "workingTreeSha256": "64dfa46c35635ed183414a6e742243e677551a1101f4c94b5252bc039c0399d2"
+    },
+    {
+      "path": "server/sim/player_session.hpp",
+      "remoteSha256": "4f8811b5f9b3b6cdc4900556e19f6072673fd064ae6169be29aec23aa3200e35",
+      "commitSha256": "4f8811b5f9b3b6cdc4900556e19f6072673fd064ae6169be29aec23aa3200e35",
+      "status": "match",
+      "workingTreeSha256": "4f8811b5f9b3b6cdc4900556e19f6072673fd064ae6169be29aec23aa3200e35"
+    },
+    {
+      "path": "server/sim/replay.cpp",
+      "remoteSha256": "a8fa0577f22797e55b1eea9169f3d69373f737b69a371f8ad5ef34984dec4d1f",
+      "commitSha256": "a8fa0577f22797e55b1eea9169f3d69373f737b69a371f8ad5ef34984dec4d1f",
+      "status": "match",
+      "workingTreeSha256": "a8fa0577f22797e55b1eea9169f3d69373f737b69a371f8ad5ef34984dec4d1f"
+    },
+    {
+      "path": "server/sim/replay.hpp",
+      "remoteSha256": "541fbb528719d99cd9038205a9b9a744ab2c933a245532672925caa655e66775",
+      "commitSha256": "541fbb528719d99cd9038205a9b9a744ab2c933a245532672925caa655e66775",
+      "status": "match",
+      "workingTreeSha256": "541fbb528719d99cd9038205a9b9a744ab2c933a245532672925caa655e66775"
+    },
+    {
+      "path": "server/sim/state_digest.cpp",
+      "remoteSha256": "863f85db8b4cb88e71c59e92f8794d3a00042bb4013ecacda71f1426e2229037",
+      "commitSha256": "863f85db8b4cb88e71c59e92f8794d3a00042bb4013ecacda71f1426e2229037",
+      "status": "match",
+      "workingTreeSha256": "863f85db8b4cb88e71c59e92f8794d3a00042bb4013ecacda71f1426e2229037"
+    },
+    {
+      "path": "server/sim/state_digest.hpp",
+      "remoteSha256": "a148dc294b4b739601f34d2c5a2e3c68171c78755f4562d5caaf02c05f4b200b",
+      "commitSha256": "a148dc294b4b739601f34d2c5a2e3c68171c78755f4562d5caaf02c05f4b200b",
+      "status": "match",
+      "workingTreeSha256": "a148dc294b4b739601f34d2c5a2e3c68171c78755f4562d5caaf02c05f4b200b"
+    },
+    {
+      "path": "server/store/guests.cpp",
+      "remoteSha256": "608ae9c2f4fb7728d7b173de0a9e309a4b1ecaa7133884f85a6aa7ec6d0a9663",
+      "commitSha256": "608ae9c2f4fb7728d7b173de0a9e309a4b1ecaa7133884f85a6aa7ec6d0a9663",
+      "status": "match",
+      "workingTreeSha256": "608ae9c2f4fb7728d7b173de0a9e309a4b1ecaa7133884f85a6aa7ec6d0a9663"
+    },
+    {
+      "path": "server/store/guests.hpp",
+      "remoteSha256": "5cdf84545ad2ee02842751b14029c5b94c896c1106802b6d14f1dd45109ce0af",
+      "commitSha256": "5cdf84545ad2ee02842751b14029c5b94c896c1106802b6d14f1dd45109ce0af",
+      "status": "match",
+      "workingTreeSha256": "5cdf84545ad2ee02842751b14029c5b94c896c1106802b6d14f1dd45109ce0af"
+    },
+    {
+      "path": "server/store/password.cpp",
+      "remoteSha256": "11fba00cfc82d7fb81276dd00ef68c9704bdd17fd39d949f94afb926f4f74c77",
+      "commitSha256": "11fba00cfc82d7fb81276dd00ef68c9704bdd17fd39d949f94afb926f4f74c77",
+      "status": "match",
+      "workingTreeSha256": "11fba00cfc82d7fb81276dd00ef68c9704bdd17fd39d949f94afb926f4f74c77"
+    },
+    {
+      "path": "server/store/password.hpp",
+      "remoteSha256": "a1c938717547a492eb335b0a033c06ed86667fa37c8d78577b8d4ba2722909e1",
+      "commitSha256": "a1c938717547a492eb335b0a033c06ed86667fa37c8d78577b8d4ba2722909e1",
+      "status": "match",
+      "workingTreeSha256": "a1c938717547a492eb335b0a033c06ed86667fa37c8d78577b8d4ba2722909e1"
+    },
+    {
+      "path": "server/wire/codec.hpp",
+      "remoteSha256": "12f45b4228496bca9bf294e87eb248f7563b088f6b7f29581d14abf13a83b889",
+      "commitSha256": "12f45b4228496bca9bf294e87eb248f7563b088f6b7f29581d14abf13a83b889",
+      "status": "match",
+      "workingTreeSha256": "12f45b4228496bca9bf294e87eb248f7563b088f6b7f29581d14abf13a83b889"
+    },
+    {
+      "path": "server/wire/combat_projection.hpp",
+      "remoteSha256": "1fcc742cb2fbee52e4c14f7befe5a41996c8ec36af833ef9fdd0b4eb5b7f2abb",
+      "commitSha256": "1fcc742cb2fbee52e4c14f7befe5a41996c8ec36af833ef9fdd0b4eb5b7f2abb",
+      "status": "match",
+      "workingTreeSha256": "1fcc742cb2fbee52e4c14f7befe5a41996c8ec36af833ef9fdd0b4eb5b7f2abb"
+    },
+    {
+      "path": "server/wire/entity_record.hpp",
+      "remoteSha256": "a98bcd1f162c5d609cd7acfb9d5b13a6a58d759a4549654da02d27bfd825a930",
+      "commitSha256": "a98bcd1f162c5d609cd7acfb9d5b13a6a58d759a4549654da02d27bfd825a930",
+      "status": "match",
+      "workingTreeSha256": "a98bcd1f162c5d609cd7acfb9d5b13a6a58d759a4549654da02d27bfd825a930"
+    },
+    {
+      "path": "server/wire/equipment_projection.hpp",
+      "remoteSha256": "e113b4ceda34631583a25e6e0d2b629c0e70cc1aa8b34d46527daaf7d60ce165",
+      "commitSha256": "e113b4ceda34631583a25e6e0d2b629c0e70cc1aa8b34d46527daaf7d60ce165",
+      "status": "match",
+      "workingTreeSha256": "e113b4ceda34631583a25e6e0d2b629c0e70cc1aa8b34d46527daaf7d60ce165"
+    },
+    {
+      "path": "server/wire/fixed_integer.hpp",
+      "remoteSha256": "a846910b5c56db91c99cc8ec2e7d443a9d9de5c92e57a0d1647bf4ff8866f875",
+      "commitSha256": "a846910b5c56db91c99cc8ec2e7d443a9d9de5c92e57a0d1647bf4ff8866f875",
+      "status": "match",
+      "workingTreeSha256": "a846910b5c56db91c99cc8ec2e7d443a9d9de5c92e57a0d1647bf4ff8866f875"
+    },
+    {
+      "path": "server/wire/identity.hpp",
+      "remoteSha256": "78081ac25838f309efbc93728308cad98b53e6f14cc61aa3c0d2b78292e9c8a4",
+      "commitSha256": "78081ac25838f309efbc93728308cad98b53e6f14cc61aa3c0d2b78292e9c8a4",
+      "status": "match",
+      "workingTreeSha256": "78081ac25838f309efbc93728308cad98b53e6f14cc61aa3c0d2b78292e9c8a4"
+    },
+    {
+      "path": "server/wire/passkey.hpp",
+      "remoteSha256": "c304d0721ae6c1130bd8f20ebf2d58c9b085e4e4e68ffe8f998d74a762bf0b30",
+      "commitSha256": "c304d0721ae6c1130bd8f20ebf2d58c9b085e4e4e68ffe8f998d74a762bf0b30",
+      "status": "match",
+      "workingTreeSha256": "c304d0721ae6c1130bd8f20ebf2d58c9b085e4e4e68ffe8f998d74a762bf0b30"
+    },
+    {
+      "path": "server/wire/player_settings.hpp",
+      "remoteSha256": "0fb9e8f5e83a32c3df6236dbf7a4116312a54fe43e2f1fd56ecc7451e960d8c3",
+      "commitSha256": "0fb9e8f5e83a32c3df6236dbf7a4116312a54fe43e2f1fd56ecc7451e960d8c3",
+      "status": "match",
+      "workingTreeSha256": "0fb9e8f5e83a32c3df6236dbf7a4116312a54fe43e2f1fd56ecc7451e960d8c3"
+    },
+    {
+      "path": "server/wire/projection.hpp",
+      "remoteSha256": "c880ece1f565c80af919a8076ba4d40fdd08b486ec67c4b5604e1ef8e2c777d5",
+      "commitSha256": "c880ece1f565c80af919a8076ba4d40fdd08b486ec67c4b5604e1ef8e2c777d5",
+      "status": "match",
+      "workingTreeSha256": "c880ece1f565c80af919a8076ba4d40fdd08b486ec67c4b5604e1ef8e2c777d5"
+    },
+    {
+      "path": "server/wire/protocol.hpp",
+      "remoteSha256": "722bc7c308a8a3a16929645c9216b55b0c1b336fcc2faaaca94405f1e173ccd0",
+      "commitSha256": "722bc7c308a8a3a16929645c9216b55b0c1b336fcc2faaaca94405f1e173ccd0",
+      "status": "match",
+      "workingTreeSha256": "722bc7c308a8a3a16929645c9216b55b0c1b336fcc2faaaca94405f1e173ccd0"
+    },
+    {
+      "path": "server/wire/reader.hpp",
+      "remoteSha256": "c1646df8192b29b5a81685623acb8542e5b14bfa1beaa52bb9c06db7910dbf36",
+      "commitSha256": "c1646df8192b29b5a81685623acb8542e5b14bfa1beaa52bb9c06db7910dbf36",
+      "status": "match",
+      "workingTreeSha256": "c1646df8192b29b5a81685623acb8542e5b14bfa1beaa52bb9c06db7910dbf36"
+    },
+    {
+      "path": "server/wire/reliable.hpp",
+      "remoteSha256": "7ebbe61a2153b56ba2c34f2072793e87b3de40d134e64db814b37b70a751ee93",
+      "commitSha256": "7ebbe61a2153b56ba2c34f2072793e87b3de40d134e64db814b37b70a751ee93",
+      "status": "match",
+      "workingTreeSha256": "7ebbe61a2153b56ba2c34f2072793e87b3de40d134e64db814b37b70a751ee93"
+    },
+    {
+      "path": "server/wire/requests.hpp",
+      "remoteSha256": "8bdb0a04fa3af07e4b19286273cfbeb7bf7fdf10feb27e6ced24a1eaccc7aec2",
+      "commitSha256": "8bdb0a04fa3af07e4b19286273cfbeb7bf7fdf10feb27e6ced24a1eaccc7aec2",
+      "status": "match",
+      "workingTreeSha256": "8bdb0a04fa3af07e4b19286273cfbeb7bf7fdf10feb27e6ced24a1eaccc7aec2"
+    },
+    {
+      "path": "server/wire/social.hpp",
+      "remoteSha256": "2a9edbd4c13ada532abee0dd4fa8a39b3da88f74ea2941344847b1bc0a5bdc63",
+      "commitSha256": "2a9edbd4c13ada532abee0dd4fa8a39b3da88f74ea2941344847b1bc0a5bdc63",
+      "status": "match",
+      "workingTreeSha256": "2a9edbd4c13ada532abee0dd4fa8a39b3da88f74ea2941344847b1bc0a5bdc63"
+    },
+    {
+      "path": "server/wire/writer.hpp",
+      "remoteSha256": "913d2b189d0a780e04a0aef003b55c091350e892dd5bd0837a339d24726944f9",
+      "commitSha256": "913d2b189d0a780e04a0aef003b55c091350e892dd5bd0837a339d24726944f9",
+      "status": "match",
+      "workingTreeSha256": "913d2b189d0a780e04a0aef003b55c091350e892dd5bd0837a339d24726944f9"
+    },
+    {
+      "path": "server/world/behavior_types.cpp",
+      "remoteSha256": "9d14b7f5f9b6c0e529a2081f4e100c07cb167582d9b2342955615b1e46bd3f8b",
+      "commitSha256": "9d14b7f5f9b6c0e529a2081f4e100c07cb167582d9b2342955615b1e46bd3f8b",
+      "status": "match",
+      "workingTreeSha256": "9d14b7f5f9b6c0e529a2081f4e100c07cb167582d9b2342955615b1e46bd3f8b"
+    },
+    {
+      "path": "server/world/behavior_types.hpp",
+      "remoteSha256": "b0a1998a8c26a2d73f43366cd8635aa051c9b8ef2659379c8634a6ad25227859",
+      "commitSha256": "b0a1998a8c26a2d73f43366cd8635aa051c9b8ef2659379c8634a6ad25227859",
+      "status": "match",
+      "workingTreeSha256": "b0a1998a8c26a2d73f43366cd8635aa051c9b8ef2659379c8634a6ad25227859"
+    },
+    {
+      "path": "server/world/catalog_registry.hpp",
+      "remoteSha256": "89075618c9bc4c2f9dd77c45292b0ea27881ce11e2b68f58cfc3e96a1b986c4c",
+      "commitSha256": "89075618c9bc4c2f9dd77c45292b0ea27881ce11e2b68f58cfc3e96a1b986c4c",
+      "status": "match",
+      "workingTreeSha256": "89075618c9bc4c2f9dd77c45292b0ea27881ce11e2b68f58cfc3e96a1b986c4c"
+    },
+    {
+      "path": "server/world/catalog_types.hpp",
+      "remoteSha256": "02e1739d1fbc3b0058606f1cf2cf648afa597b1b77c982415d792f982d8f2a3b",
+      "commitSha256": "02e1739d1fbc3b0058606f1cf2cf648afa597b1b77c982415d792f982d8f2a3b",
+      "status": "match",
+      "workingTreeSha256": "02e1739d1fbc3b0058606f1cf2cf648afa597b1b77c982415d792f982d8f2a3b"
+    },
+    {
+      "path": "server/world/combat_math.hpp",
+      "remoteSha256": "54bc357a53ef970f734acde21f3c64327a1ac77cc9d150e04c99a376dba4851b",
+      "commitSha256": "dd16c5881737cce6145c5a80f1ae515b383c872a70687b53e3571843ee8c9a66",
+      "status": "mismatch",
+      "workingTreeSha256": "dd16c5881737cce6145c5a80f1ae515b383c872a70687b53e3571843ee8c9a66"
+    },
+    {
+      "path": "server/world/combat.cpp",
+      "remoteSha256": "ffd363dabb047f6226cd5fdf3428287a26c7be55d828ca5688408fa0b7ef4e44",
+      "commitSha256": "0046713a9245302c283ec14004e6663eb1459ca6726497875886cee080fa69b4",
+      "status": "mismatch",
+      "workingTreeSha256": "0046713a9245302c283ec14004e6663eb1459ca6726497875886cee080fa69b4"
+    },
+    {
+      "path": "server/world/garden_map.cpp",
+      "remoteSha256": "63dd886d6cf84c68beddd440c14cac722e45bbce8fc1971cd3b58f53d5f3581a",
+      "commitSha256": "63dd886d6cf84c68beddd440c14cac722e45bbce8fc1971cd3b58f53d5f3581a",
+      "status": "match",
+      "workingTreeSha256": "63dd886d6cf84c68beddd440c14cac722e45bbce8fc1971cd3b58f53d5f3581a"
+    },
+    {
+      "path": "server/world/garden_map.hpp",
+      "remoteSha256": "52596fed5161b8e8ee628401c4181a1875b0d9f387ee2b75a6be6b12a5b86a73",
+      "commitSha256": "52596fed5161b8e8ee628401c4181a1875b0d9f387ee2b75a6be6b12a5b86a73",
+      "status": "match",
+      "workingTreeSha256": "52596fed5161b8e8ee628401c4181a1875b0d9f387ee2b75a6be6b12a5b86a73"
+    },
+    {
+      "path": "server/world/instances.cpp",
+      "remoteSha256": "e2b418ac277e370ba9dda12981ebf7b3de3c25d0b7f4a0f499f80ab86de0410a",
+      "commitSha256": "e2b418ac277e370ba9dda12981ebf7b3de3c25d0b7f4a0f499f80ab86de0410a",
+      "status": "match",
+      "workingTreeSha256": "e2b418ac277e370ba9dda12981ebf7b3de3c25d0b7f4a0f499f80ab86de0410a"
+    },
+    {
+      "path": "server/world/instances.hpp",
+      "remoteSha256": "fc4bdc19967df538485b37ad2799c6a7d4e133bb6d6f5945919e4efc8880687f",
+      "commitSha256": "fc4bdc19967df538485b37ad2799c6a7d4e133bb6d6f5945919e4efc8880687f",
+      "status": "match",
+      "workingTreeSha256": "fc4bdc19967df538485b37ad2799c6a7d4e133bb6d6f5945919e4efc8880687f"
+    },
+    {
+      "path": "server/world/level_stats.hpp",
+      "remoteSha256": "59ddb947dbe94c9943814a7b0bc4d6d54853a32e35ce57e1776632b0203661e2",
+      "commitSha256": "59ddb947dbe94c9943814a7b0bc4d6d54853a32e35ce57e1776632b0203661e2",
+      "status": "match",
+      "workingTreeSha256": "59ddb947dbe94c9943814a7b0bc4d6d54853a32e35ce57e1776632b0203661e2"
+    },
+    {
+      "path": "server/world/map_objects.hpp",
+      "remoteSha256": "e3ade5e59342b5df8455b55d3d1727b7f78b7426323628d74058708ded9be401",
+      "commitSha256": "e3ade5e59342b5df8455b55d3d1727b7f78b7426323628d74058708ded9be401",
+      "status": "match",
+      "workingTreeSha256": "e3ade5e59342b5df8455b55d3d1727b7f78b7426323628d74058708ded9be401"
+    },
+    {
+      "path": "server/world/mob_ai.cpp",
+      "remoteSha256": "c1599e6473ac1cec5f47176701fba7f3f1a34e0e35eb90963a33553ec36da57d",
+      "commitSha256": "dadf9bd3ae640e054b3ebe6f5f06d539dd75c4c01303298a79459bb79b423126",
+      "status": "mismatch",
+      "workingTreeSha256": "dadf9bd3ae640e054b3ebe6f5f06d539dd75c4c01303298a79459bb79b423126"
+    },
+    {
+      "path": "server/world/petal_abilities.cpp",
+      "remoteSha256": "12388e817ffbfc26f168d3621e3a9afdb140d91207bad5048760a3e5e0e58f83",
+      "commitSha256": "d362b8c084bc2365f15174295492b3947bd168ab49b3a5c9aa9f18abeede29e9",
+      "status": "mismatch",
+      "workingTreeSha256": "d362b8c084bc2365f15174295492b3947bd168ab49b3a5c9aa9f18abeede29e9"
+    },
+    {
+      "path": "server/world/rarity_radius.hpp",
+      "remoteSha256": "bbe41a901c93b29ddb65a8290cb53f6d4183c3ddec46f481c6a49ed760ac9352",
+      "commitSha256": "bbe41a901c93b29ddb65a8290cb53f6d4183c3ddec46f481c6a49ed760ac9352",
+      "status": "match",
+      "workingTreeSha256": "bbe41a901c93b29ddb65a8290cb53f6d4183c3ddec46f481c6a49ed760ac9352"
+    },
+    {
+      "path": "server/world/spatial_constraints.cpp",
+      "remoteSha256": "507776d29fed1ee0e36aad8b3ea382d4625c1ba33fffb862998b5d46afa4d96a",
+      "commitSha256": "507776d29fed1ee0e36aad8b3ea382d4625c1ba33fffb862998b5d46afa4d96a",
+      "status": "match",
+      "workingTreeSha256": "23a7db11b63ff9af6089b15e7230b212c4363743beea9383c9db196cb17c8a3b"
+    },
+    {
+      "path": "server/world/status_effects.hpp",
+      "remoteSha256": "6881cd69dd36fabf8df352e8beeeec63f8a9c9387aae71937e8548fed64f6957",
+      "commitSha256": "6881cd69dd36fabf8df352e8beeeec63f8a9c9387aae71937e8548fed64f6957",
+      "status": "match",
+      "workingTreeSha256": "6881cd69dd36fabf8df352e8beeeec63f8a9c9387aae71937e8548fed64f6957"
+    },
+    {
+      "path": "server/world/talents.hpp",
+      "remoteSha256": "b1fcc4391f9c23d845a609e88f26d1581fdcb18fd41f68563bbcfdac07887423",
+      "commitSha256": "b1fcc4391f9c23d845a609e88f26d1581fdcb18fd41f68563bbcfdac07887423",
+      "status": "match",
+      "workingTreeSha256": "b1fcc4391f9c23d845a609e88f26d1581fdcb18fd41f68563bbcfdac07887423"
+    },
+    {
+      "path": "server/world/world_catalog.cpp",
+      "remoteSha256": "d5328bbc827c016177b20d58671be0bc242d407c54cb4e1a7caa47164c4a3de2",
+      "commitSha256": "d5328bbc827c016177b20d58671be0bc242d407c54cb4e1a7caa47164c4a3de2",
+      "status": "match",
+      "workingTreeSha256": "d5328bbc827c016177b20d58671be0bc242d407c54cb4e1a7caa47164c4a3de2"
+    },
+    {
+      "path": "server/world/world_catalog.hpp",
+      "remoteSha256": "a004fb717000ba9b4d2c15501a2000813fc9536e4a148bb95825d5761e93ca3c",
+      "commitSha256": "a004fb717000ba9b4d2c15501a2000813fc9536e4a148bb95825d5761e93ca3c",
+      "status": "match",
+      "workingTreeSha256": "a004fb717000ba9b4d2c15501a2000813fc9536e4a148bb95825d5761e93ca3c"
+    },
+    {
+      "path": "server/world/world_instance.cpp",
+      "remoteSha256": "25550bb8a281625ac2161dd00763b9170ed72ac9da8a7c3eb2d1f8a7beffade6",
+      "commitSha256": "3bb4af942abbd7b917d05d2120cc5ec4ce5895b68b9692adf41a306191c4539f",
+      "status": "mismatch",
+      "workingTreeSha256": "3bb4af942abbd7b917d05d2120cc5ec4ce5895b68b9692adf41a306191c4539f"
+    },
+    {
+      "path": "server/world/world_instance.hpp",
+      "remoteSha256": "ac9bf743c98781be0c0b78bfb5a3b91414b38fb18f75b8175f3663e2d517585b",
+      "commitSha256": "15f222b58eb2b997bf48f7c7d4f728bfbecd75bb2f93729123e09de328a575c3",
+      "status": "mismatch",
+      "workingTreeSha256": "15f222b58eb2b997bf48f7c7d4f728bfbecd75bb2f93729123e09de328a575c3"
+    }
+  ]
+}

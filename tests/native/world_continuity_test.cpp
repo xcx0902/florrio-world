@@ -7,6 +7,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace core = florr::core;
 namespace sim = florr::sim;
@@ -121,6 +122,95 @@ void ecology_is_continuous() {
   check(first.spawn_area_status()[0].population + first.spawn_area_status()[1].population == 1,
         "vacated natural point is repopulated while nobody observes");
 }
+
+void player_cleanup_preserves_wild_mobs() {
+  for (const std::string action : {"death", "respawn", "leave", "expire", "transfer",
+                                  "rescue", "orphan", "disconnect"}) {
+    w::WorldInstance world(core::WorldInstanceId(1), fixture(), 123, catalog());
+    w::Loadout equipped{};
+    equipped[0] = {w::Petal::basic, w::Rarity::common};
+    world.enqueue_loadout(core::AccountId(1), equipped);
+    world.enqueue_loadout(core::AccountId(2), {});
+    world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    world.enqueue_join(core::AccountId(2), core::ConnectionId(2));
+    world.step(.03);
+    const auto life = player(world).life;
+    const auto rescuer_life = player(world, 2).life;
+    std::vector<core::EntityId> wild;
+    for (const auto& entity : world.visible_entities())
+      if (entity.kind == w::EntityKind::mob) wild.push_back(entity.id);
+    check(wild.size() == 1, action + ": fixture has one natural mob");
+    const auto natural = wild.front();
+    const w::Mob kinds[]{w::Mob::ant_baby, w::Mob::ant_worker, w::Mob::ant_soldier,
+                         w::Mob::fire_ant_soldier, w::Mob::fire_ant_burrow,
+                         w::Mob::centipede, w::Mob::ant_queen, w::Mob::rock};
+    for (std::size_t index = 0; index < std::size(kinds); ++index)
+      wild.push_back(world.spawn_mob(kinds[index],
+          {1500.0 + 200.0 * (index % 4), 2500.0 + 200.0 * (index / 4)}, 24, 1000));
+    std::vector<double> health;
+    for (const auto entity : wild) {
+      auto* value = world.profile(entity);
+      value->speed = value->damage = 0;
+      value->status.shock_until = 1000;
+      // A stale lifetime must not turn an unowned mob into an expired summon.
+      value->lifetime = world.elapsed() + .01;
+      health.push_back(value->health);
+    }
+    const auto summon = world.spawn_mob(w::Mob::ant_soldier, {768, 256}, 24, 1000);
+    world.profile(summon)->owner = core::AccountId(1);
+    world.profile(summon)->owner_life = life;
+    const auto other_summon = world.spawn_mob(w::Mob::ant_soldier, {768, 512}, 24, 1000);
+    world.profile(other_summon)->owner = core::AccountId(2);
+    world.profile(other_summon)->owner_life = rescuer_life;
+    const auto check_wild = [&] {
+      for (std::size_t index = 0; index < wild.size(); ++index) {
+        const auto* value = world.profile(wild[index]);
+        check(world.bodies().find(wild[index]) && value && value->health == health[index],
+              action + ": cleanup preserves every unrelated wild mob and its health");
+      }
+      const auto status = world.spawn_area_status();
+      check(world.profile(natural) && status[0].population == 1 &&
+                status[0].successful_spawns == 1 && status[1].population == 0,
+            action + ": natural mob keeps its identity and population slot");
+      check(world.profile(other_summon) != nullptr,
+            action + ": cleanup preserves another player's summon");
+    };
+    if (action == "death" || action == "respawn" || action == "rescue") {
+      world.enqueue_kill(life);
+      world.step(.03);
+      check_wild();
+      if (action == "respawn") world.enqueue_respawn(core::ConnectionId(1), life);
+      if (action == "rescue")
+        world.enqueue_rescue(core::ConnectionId(2), rescuer_life, life);
+    } else if (action == "leave" || action == "disconnect") {
+      world.enqueue_leave(core::ConnectionId(1), action == "leave" ? sim::LeaveKind::voluntary
+                                                                 : sim::LeaveKind::disconnected);
+    } else if (action == "expire") {
+      world.enqueue_expire(core::AccountId(1));
+    } else if (action == "transfer") {
+      check(world.detach_transfer(core::AccountId(1), life), "transfer detaches a valid life");
+    } else {
+      check(world.players().leave(core::ConnectionId(1), sim::LeaveKind::voluntary).ok,
+            "orphan fixture removes its player before world cleanup");
+    }
+    world.step(.03);
+    check_wild();
+    check((world.profile(summon) != nullptr) == (action == "disconnect"),
+          action + ": cleanup applies only to the departing life");
+    if (action == "respawn" || action == "rescue")
+      check(player(world).phase == sim::PlayerPhase::alive && player(world).life != life,
+            action + ": the requested new life was created");
+    world.enqueue_leave(core::ConnectionId(1), sim::LeaveKind::voluntary);
+    world.enqueue_expire(core::AccountId(1));
+    world.enqueue_expire(core::AccountId(1));
+    world.enqueue_expire(core::AccountId(999));
+    world.enqueue_kill(life);
+    world.enqueue_respawn(core::ConnectionId(1), life);
+    world.step(.03);
+    check_wild();
+  }
+}
+
 void ecology_indexes_segments() {
   auto map = w::GardenMap::load_from_text(R"({
     "schema":"world.compiled-map/1","mapId":"segments","source":{"sha256":"test"},
@@ -396,6 +486,7 @@ int main() {
   try {
     all_original_maps_load();
     ecology_is_continuous();
+    player_cleanup_preserves_wild_mobs();
     ecology_indexes_segments();
     ecology_sampling();
     map_only_targets();

@@ -117,6 +117,45 @@ void crowds_and_walls() {
   check_geometry(*instance);
 }
 
+void crowded_placement_keeps_living_mobs() {
+  for (const bool previously_reachable : {false, true}) {
+    auto level = w::GardenMap::load_from_text(R"({
+      "schema":"world.compiled-map/1","mapId":"crowded","source":{"sha256":"test"},
+      "grid":{"width":20,"height":3,"tileWidth":64},
+      "bounds":{"minX":0,"minY":0,"maxX":1280,"maxY":160},
+      "playableRegion":{"minX":0,"minY":0,"maxX":1280,"maxY":160},"spawn":[80,80],
+      "collision":[],"spawnAreas":[
+        {"id":"crowded-ant","points":[[400,80]],"mobs":"ant_soldier","density":0,
+         "difficulty":0,"team":0,"extraSpawnDelay":0,"forceRarity":0}
+      ],"checkpoints":[],"warps":[],"respawnAreas":[]
+    })");
+    w::WorldInstance instance(core::WorldInstanceId(1), std::move(level), 7, catalog());
+    instance.step(.03);
+    const auto spawned = instance.visible_entities();
+    check(spawned.size() == 1, "crowded fixture creates one natural mob");
+    const auto mob = spawned.front().id;
+    const auto health = spawned.front().health;
+    instance.profile(mob)->status.shock_until = 1000;
+    if (previously_reachable) instance.step(.03);
+    // Fixed bodies fill the corridor, leaving valid terrain but no vacant disc.
+    for (double x = 80; x <= 1250; x += 130)
+      instance.spawn_mob(w::Mob::rock, {x, 80}, 75, 1000);
+    instance.bodies().find(mob)->position = {400, -50};
+    for (int tick = 0; tick < 100; ++tick) {
+      instance.step(.03);
+      const auto restored = instance.view(mob);
+      check(restored.has_value(), "crowded placement repair must not erase a living mob");
+      check(restored->health == health, "placement repair must preserve the mob's health");
+      check(instance.map().reachable(restored->position, restored->collision_radius),
+            "crowded placement repair must restore reachable terrain");
+      check(instance.drops().empty(), "placement repair must not create death rewards");
+    }
+    const auto status = instance.spawn_area_status().front();
+    check(status.population == 1 && status.successful_spawns == 1,
+          "placement repair must retain the natural population slot without a replacement");
+  }
+}
+
 void body_contact_response() {
   for (const auto kind : {w::Mob::rock, w::Mob::cactus, w::Mob::ant_hole}) {
     auto instance = world();
@@ -671,6 +710,7 @@ int main() {
     shortcuts_are_flower_only();
     recorded_flower_movement();
     crowds_and_walls();
+    crowded_placement_keeps_living_mobs();
     body_contact_response();
     summon_body_contacts();
     petal_contact_units();

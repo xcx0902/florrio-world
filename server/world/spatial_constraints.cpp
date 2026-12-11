@@ -156,16 +156,26 @@ void WorldInstance::resolve_body_collisions(double dt) {
     auto* body = store_.find(id);
     auto* value = profile(id);
     if (!body || !value) continue;
-    if (const auto point = free_near(body->position, value->radius, id, &entity_index_,
-                                     mob_underground(id))) {
+    auto point = free_near(body->position, value->radius, id, &entity_index_,
+                           mob_underground(id));
+    if (!point && value->reachable_radius >= 0 &&
+        map_->reachable(value->reachable_position, value->radius) &&
+        !map_->mob_blocked(value->reachable_position, value->radius)) {
+      point = value->reachable_position;
+    }
+    if (!point) {
+      // A crowded landing is not a death. Find valid terrain without treating
+      // other bodies as walls; leave separation to the contact pass below.
+      const core::QuadTree terrain_only(map_->bounds());
+      point = free_near(body->position, value->radius, id, &terrain_only,
+                        mob_underground(id));
+    }
+    if (point) {
       value->knockback_displacement += *point - body->position;
       body->position = *point;
       value->reachable_position = *point;
       value->reachable_radius = value->radius;
       entity_index_.update(id.slot, core::aabb_around(*point, value->radius));
-    } else if (value->kind == EntityKind::mob) {
-      erase_entity(id);
-      entity_index_.remove(id.slot);
     }
   }
 
