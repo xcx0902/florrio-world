@@ -4,13 +4,15 @@ import vm from 'node:vm';
 import test from 'node:test';
 import { adaptClient, bridgeIds, buildHash } from '../tools/client/adapt.mjs';
 import { discoveryResponse, routes } from '../tools/client/discovery.mjs';
+import { runtimeLayout } from '../tools/client/runtime-layout.mjs';
 
 const localSource = readFileSync(new URL('../web/local.js', import.meta.url), 'utf8');
-function environment(origin = 'http://localhost:8490/') {
+function environment(origin = 'http://localhost:8490/', runtime = {}) {
   const storage = new Map([['florrio_tutorial', 'in-progress']]);
   const window = {
     location: { href: origin },
     localStorage: { setItem: (key, value) => storage.set(key, value) },
+    Module: runtime,
   };
   const events = [];
   window.__worldObserve = (event) => events.push(event);
@@ -20,6 +22,33 @@ function environment(origin = 'http://localhost:8490/') {
 
 test('local startup completes the tutorial before the frozen runtime loads', () => {
   assert.equal(environment().storage.get('florrio_tutorial'), 'complete');
+});
+
+test('local frames suppress the Passkey reminder after account resets and heap growth', () => {
+  assert.equal(buildHash, runtimeLayout.buildHash);
+  const { passkeySkipped, hasPasskey } = runtimeLayout.globals;
+  let calls = 0;
+  const runtime = {
+    preMainLoop(...args) {
+      assert.equal(this, runtime);
+      assert.deepEqual(args, ['frame']);
+      assert.equal(this.HEAPU8[passkeySkipped], 1);
+      calls++;
+      return false;
+    },
+  };
+  environment('http://localhost:8490/', runtime);
+  // The adapter is installed before Wasm provides its first heap view.
+  for (const bound of [false, true]) {
+    runtime.HEAPU8 = new Uint8Array(hasPasskey + 1).fill(0x55);
+    runtime.HEAPU8[passkeySkipped] = 0;
+    runtime.HEAPU8[hasPasskey] = Number(bound);
+    const expected = runtime.HEAPU8.slice();
+    expected[passkeySkipped] = 1;
+    assert.equal(runtime.preMainLoop('frame'), false);
+    assert.deepEqual(runtime.HEAPU8, expected);
+  }
+  assert.equal(calls, 2);
 });
 
 test('only the frozen JS can produce an auditable network adaptation', () => {

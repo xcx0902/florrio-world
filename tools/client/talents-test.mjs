@@ -67,7 +67,7 @@ try {
     if (title.includes('This pretty little flower is called...')) {
       await page.keyboard.type('Talent_Test');
       await click(798, 440);
-      await skipNativePasskey(page, { expectPrompt: true });
+      await skipNativePasskey(page);
     }
     for (let attempt = 0; attempt < 5; ++attempt) {
       if ((await state()).some(s => s.playing && s.life)) break;

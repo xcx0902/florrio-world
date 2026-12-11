@@ -153,11 +153,20 @@ try {
   await click(creator, 'Play as guest');
   await until(
     () => readNativeUi(creator.page),
-    (labels) => labels.some((label) => label.text === 'Add a Passkey to keep playing'),
-    'original Passkey prompt',
+    (labels) => labels.some((label) => label.text === 'Ready'),
+    'high-level guest title without a Passkey prompt',
   );
-  await capture(creator, 'registration-prompt');
+  assert.equal((await flags(creator)).hasPasskey, 0);
+  assert.equal((await flags(creator)).skipped, 1);
+  assert.ok(
+    !(await creator.page.evaluate(() => window.__worldProbe.labels)).some(
+      (label) => label === 'Add a Passkey to keep playing' || /^Skip(?: \(\d+\))?$/.test(label),
+    ),
+    'the high-level guest never renders a Passkey reminder or countdown',
+  );
+  await capture(creator, 'high-level-guest-title');
   const before = snapshot(token);
+  await creator.page.mouse.click(72, 26);
   await click(creator, 'Add a Passkey');
   await until(
     () => flags(creator),
@@ -182,7 +191,7 @@ try {
   assert.notEqual(handle, token);
   assert.equal(sql('SELECT count(*) FROM passkeys WHERE account=?', [token])[0][0], 1);
   assert.deepEqual(snapshot(token), before);
-  assert.equal((await flags(creator)).skipped, 0);
+  assert.equal((await flags(creator)).skipped, 1);
   await capture(creator, 'registered-title');
 
   await creator.page.reload();
@@ -319,7 +328,8 @@ try {
     },
     stages,
     checks: [
-      'native enrollment',
+      'high-level guest skips the Passkey reminder',
+      'high-level native account menu enrollment',
       'existing progress retained',
       'native Ready enters world',
       'empty browser login',

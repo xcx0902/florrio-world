@@ -9,6 +9,14 @@
   }
   // Apply before the frozen runtime reads its tutorial state.
   window.localStorage?.setItem('florrio_tutorial', 'complete');
+  // Build 52618cae: f665/f3618 read this native Skip flag; f1535 clears it
+  // on account resets. Restore it before each frame without changing hasPasskey.
+  const runtime = window.Module;
+  const preMainLoop = runtime.preMainLoop;
+  runtime.preMainLoop = function (...args) {
+    runtime.HEAPU8[4663825] = 1;
+    return preMainLoop?.apply(this, args);
+  };
   const log = [];
   let pendingDiscovery,
     attempts = 0;

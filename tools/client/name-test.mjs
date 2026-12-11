@@ -112,7 +112,7 @@ try {
   const first = await createAccount();
   observed = await openTitle(first);
   await submitName(observed, 'Petal_1');
-  await skipNativePasskey(observed.page, { expectPrompt: true });
+  await skipNativePasskey(observed.page);
   await enterWorld(observed);
   await nicknameHud(observed, 'Petal_1');
   await observed.page.waitForTimeout(2500);
@@ -146,18 +146,20 @@ try {
   const second = await createAccount();
   observed = await openTitle(second);
   await submitName(observed, 'petal_1');
-  // Observe the rejection in the client's own cached text. The visible title
-  // and database checks below prove that it did not enter the world or persist
-  // the name while the original nickname dialog remains open.
+  // Without the Passkey reminder, the queued Ready can enter the world.
+  // The rejected nickname must stay unset and the player's HUD must use the
+  // authoritative guest name.
   await until(() => drawnLabels(observed), (value) =>
     value.includes('Nickname already taken.'), 'duplicate nickname notice');
   await observed.page.waitForTimeout(2500);
   assert.equal(storedName(second.token), '');
-  assert.ok(!(await labels(observed)).some(label => /^Lvl /.test(label)),
-    'a rejected nickname must not enter the HUD');
+  const rejectedHud = await nicknameHud(observed, 'Local guest');
+  assert.ok(!rejectedHud.some(label => label.text.toLowerCase() === 'petal_1' && label.y < 108),
+    'a rejected nickname must not appear in the player HUD');
   await observed.page.screenshot({ path: path.join(output, 'duplicate-rejected.png') });
   assertClean(observed);
-  reports.push({ account: 'second', nickname: 'petal_1', stored: false, reason: 'name-taken' });
+  reports.push({ account: 'second', nickname: 'petal_1', stored: false, reason: 'name-taken',
+    hud: hudSummary(rejectedHud) });
   await observed.context.close();
 
   // A rejected name leaves the profile unset, so the next title still asks for

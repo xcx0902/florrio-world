@@ -1,8 +1,11 @@
 # Passkey 注册与登录
 
 适用原客户端 build：`52618caec8c835bda88ce34c17aa6214ef3f7f84`。
-实现使用原版登录页、账户页及高等级访客的 Add a Passkey 提示，不增加画面，不修改客户端 JS/Wasm。
-本版边界见[原件分发器证据](../../reference/52618cae/evidence/commands/server-dispatcher-inventory.json)；[历史原件证据](passkey-evidence.md)保留当时的函数号和命令号。原件继续显示凭据保管警告及 Skip 倒计时。
+实现使用原版登录页及账户页，不增加画面。归档的客户端 JS/Wasm 不变。
+本地适配层通过原运行时 `Module.preMainLoop` 回调，在每帧开始前将原生 `passkeySkipped`
+标志（本版地址 `4663825`）置 1，屏蔽高等级访客的绑定提示及十秒 Skip 倒计时；
+刷新及账户状态重置后仍生效。`hasPasskey` 继续反映真实凭据，手动绑定及登录流程保持可用。
+本版边界见[原件分发器证据](../../reference/52618cae/evidence/commands/server-dispatcher-inventory.json)；[历史原件证据](passkey-evidence.md)保留当时的函数号和命令号。
 
 ## 使用
 
@@ -83,6 +86,7 @@ npm run build
 ctest --test-dir build/world/native --output-on-failure
 npm run test:unit
 npm run test:passkey
+node tools/client/passkey-skip-test.mjs
 npm run verify:reference
 ```
 
@@ -90,6 +94,8 @@ npm run verify:reference
 挑战重放与过期、二进制截断/尾随字段、账户切换、失败重试、凭据唯一性及计数持久化。
 `test:passkey` 使用安装的 Chrome 和 CDP 虚拟可发现认证器，通过原画布按钮验证注册、
 进度保持、Ready、空浏览器登录、刷新、未知凭据拒绝、失败后重试和宿主重启。
+`passkey-skip-test.mjs` 验证高等级未绑定账号刷新后直接进入 Ready，不显示绑定提示或倒计时，
+且账户页仍提供 Add a Passkey。
 截图与结果在 `reports/local/passkey/`；虚拟私钥只存在测试进程内存中，不写入报告。
 
 当前 build 的静态边界见 `reference/52618cae/evidence/commands/`；本版浏览器验收见 `reports/client-update-52618cae.json`。
