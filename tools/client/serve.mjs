@@ -137,7 +137,7 @@ export async function startWorldHost({
         if (!response.headersSent) response.writeHead(503);
         response.end();
       });
-      upstream.setTimeout(10000, () => upstream.destroy(new Error('Local backend timeout')));
+      upstream.setTimeout(45000, () => upstream.destroy(new Error('Local backend timeout')));
       request.on('aborted', () => upstream.destroy());
       response.on('close', () => {
         if (!response.writableFinished) upstream.destroy();
@@ -214,10 +214,6 @@ export async function startWorldHost({
       if (!request.headers.host) throw new Error('Missing Host');
       origin = new URL(`http://${request.headers.host}`).origin;
     } catch {
-      fail('403 Forbidden');
-      return;
-    }
-    if (request.headers.origin !== origin) {
       fail('403 Forbidden');
       return;
     }
