@@ -212,6 +212,11 @@ test('52618caec8c835bda88ce34c17aa6214ef3f7f84 rebuilds its own codec, fields an
   const components = json('docs/protocol/entity-components.json');
   const social = json('docs/protocol/social-52618cae.json');
   const bonus = json('docs/protocol/bonus-52618cae.json');
+  const rotation = json('docs/protocol/orbit-speed-52618cae.json');
+  assert.equal(rotation.buildHash, spec.buildHash);
+  assert.equal(rotation.wasmSha256, social.wasmSha256);
+  assert.equal(rotation.decoder.destinationOffset, 48);
+  assert.equal(rotation.consumer.dotAngles.length, 5);
   assert.equal(social.buildHash, spec.buildHash);
   assert.equal(social.wasmSha256, codec.wasmSha256 ?? social.source.wasmSha256);
   assert.deepEqual(spec.codec, codec.codec);
@@ -228,12 +233,13 @@ test('52618caec8c835bda88ce34c17aa6214ef3f7f84 rebuilds its own codec, fields an
   for (const name of Object.keys(spec.serverCommands))
     assert.deepEqual(spec.serverPayloads[name], server.serverPayloads[name], name);
   assert.deepEqual(spec.entityFields, {
-    ...entity.entityFields, mana: { id: 11, type: 'B' }, ...social.entityFields,
+    ...entity.entityFields, mana: { id: 11, type: 'B' }, ...rotation.entityFields,
+    ...social.entityFields,
   });
   assert.equal(components.buildHash, spec.buildHash);
   assert.deepEqual(spec.entityComponents, { ...Object.fromEntries(components.components
     .filter(({ name }) => name !== null).map(({ name, id }) => [name, id])), ...social.entityComponents });
-  assert.equal(Object.keys(spec.entityFields).length, 48 + Object.keys(social.entityFields).length);
+  assert.equal(Object.keys(spec.entityFields).length, 49 + Object.keys(social.entityFields).length);
   assert.equal(Object.keys(spec.entityComponents).length, 23);
   assert.deepEqual(spec.entityHeader, { xor_mask: 203, full: 1, arriving: 128,
     skip_component_list: 64, component_bitmask: 16, extended: 2 });

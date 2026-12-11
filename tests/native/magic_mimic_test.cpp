@@ -287,7 +287,7 @@ void eye_stick_and_bubble() {
   loadout[0] = {w::Petal::magic_cactus, w::Rarity::common};
   loadout[1] = {w::Petal::magic_eye, w::Rarity::common};
   auto eye = make_world(loadout, {}, 100);
-  action(*eye, sim::input_attack_bit);
+  action(*eye, sim::input_attack_bit | sim::input_defend_bit);
   steps(*eye, 30);
   check(near(mana(*eye), 100), "Magic Eye does not waste mana when no target exists");
   std::vector<core::EntityId> targets;
@@ -296,7 +296,7 @@ void eye_stick_and_bubble() {
   eye->step(.05);
   const auto damage = 50 * attribute(w::Petal::magic_eye, w::Rarity::common, "lightning_per_mana");
   check(near(mana(*eye), 50) && events(*eye, "lightning-arc") == 7,
-        "Magic Eye spends half the current mana on exactly seven lightning hits");
+        "Magic Eye works with both buttons, spending half the mana on seven lightning hits");
   check(near(eye->profile(targets.front())->health, 1000000 - damage) &&
             near(eye->profile(targets.back())->health, 1000000),
         "Magic Eye scales damage by spent mana and leaves the eighth target untouched");
@@ -669,9 +669,13 @@ void missile_launch_and_durability() {
           "Missile recharge begins at launch and overlaps the original projectile's flight");
     if (kind == w::Petal::magic_missile)
       check(near(mana(*world), 100 - 2 * 21.6), "Magic Missile pays once per spawned replacement");
+    const auto replacement = slot(*world, 1).entity;
     action(*world, sim::input_attack_bit | sim::input_defend_bit);
-    check(world->profile(slot(*world, 1).entity)->kind == w::EntityKind::petal,
-          "defensive stance prevents Missile launch even when attack is also held");
+    steps(*world, 12);
+    check(world->profile(replacement) &&
+              world->profile(replacement)->kind == w::EntityKind::projectile &&
+              !slot(*world, 1).entity.valid(),
+          "simultaneous attack and defend launches every Missile variant");
 
     auto contact = make_world(loadout, {}, 100);
     steps(*contact, 12);

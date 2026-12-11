@@ -85,7 +85,7 @@ struct Client {
     std::uint32_t handle{};
     std::uint32_t petal_owner{};
     std::uint32_t counter{};
-    float x{}, y{}, radius{}, zoom{1};
+    float x{}, y{}, radius{}, zoom{1}, orbit_speed{};
     double world_time{};
     double monotonic_time{};
     std::uint32_t mob_type{}, petal_type{}, projectile_source{}, projectile_attachment{}, drop_count{};
@@ -284,6 +284,9 @@ struct Client {
           break;
         case entity_field::radius:
           entity.radius = reader.f32();
+          break;
+        case entity_field::orbit_speed:
+          entity.orbit_speed = reader.f32();
           break;
         case entity_field::view_zoom:
           entity.zoom = reader.f32();
@@ -646,11 +649,14 @@ void ready_input_death_continue(w::WorldInstance& world, Client& client) {
   require(sole_player(world).phase == sim::PlayerPhase::alive &&
               client.diagnostic().at("life").as_integer() == static_cast<std::int64_t>(life.value()),
           "Ready did not join the real world and bind projection to its life");
+  require(client.entities.at(handle).orbit_speed == 2.5f,
+          "Initial player projection must initialize the original rotation dial");
 
   client.send(requests({{2, client_command::input, input(0, 100, 5, 0)}}));
   advance(world, client);
   require(world.bodies().find(entity)->position.x > before.x && sole_player(world).attack &&
               std::abs(sole_player(world).orbit_speed_control - .3) < 1e-12 &&
+              client.entities.at(handle).orbit_speed == .75f &&
               client.request_ack == 2,
           "Input command did not retain movement, attack and native rotation control");
 

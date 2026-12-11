@@ -64,6 +64,8 @@ export const runtimeLayout = Object.freeze({
     canvasCommandBytes: 4648944,
     canvasCommands: 4648952,
     mobRarityScale: 4434144,
+    orbitDialSpeed: 5210644,
+    orbitDialPhase: 5210648,
   }),
   world: Object.freeze({
     entityChunks: 1512,
@@ -125,6 +127,7 @@ export const runtimeLayout = Object.freeze({
     worldAngle: 376,
   }),
   player: Object.freeze({
+    orbitSpeed: 48,
     mana: 32,
     flags: 20,
     gaze: 15,

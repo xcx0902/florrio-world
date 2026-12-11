@@ -99,13 +99,30 @@ bool WorldInstance::petals_disabled(core::LifeId life) const {
          value->status.burrow_until > elapsed_ || map_->petals_disabled(body->position);
 }
 
+double WorldInstance::petal_rotation_speed(core::LifeId life) const {
+  const auto* player = players_.find_life(life);
+  if (!player || petals_disabled(life)) return 0;
+  const auto yin_yangs = std::count_if(petal_slots_.begin(), petal_slots_.end(),
+      [&](const auto& slot) {
+        return slot.owner_life == life && slot.kind == Petal::yin_yang &&
+               slot.copy_index == 0 && petal_enabled(slot);
+      });
+  const double direction = yin_yangs % 2 == 0 ? 1.0 : -1.0;
+  return (combat_rules_.orbit_speed + talent_stats(player->account).rotation - 2.5 +
+          player_stats(life).orbit_speed_multiplier - 1) * player->orbit_speed_control * direction;
+}
+
 void WorldInstance::update_petals(double dt) {
   std::map<core::LifeId, core::Vec2> orbit_centers;
-  std::map<core::LifeId, int> yin_yang_counts;
+  std::map<core::LifeId, double> orbit_speeds;
   std::map<core::LifeId, double> cog_advances;
   std::map<core::LifeId, double> pending_burrows;
   std::map<core::LifeId, core::Vec2> bubble_impulses;
   std::vector<core::EntityId> radiation_sources;
+  for (const auto& [account, player] : players_.records()) {
+    (void)account;
+    orbit_speeds[player.life] = petal_rotation_speed(player.life);
+  }
   // Mob positions do not advance until after this ability pass. Index them
   // once so ordinary petal attraction never scans all world entities per petal.
   core::QuadTree attraction_index(map_->bounds(), 16, 8);
@@ -138,19 +155,14 @@ void WorldInstance::update_petals(double dt) {
   };
   for (auto& slot : petal_slots_) {
     if (!petal_enabled(slot) || petals_disabled(slot.owner_life)) continue;
-    if (slot.kind == Petal::yin_yang && slot.copy_index == 0) {
-      ++yin_yang_counts[slot.owner_life];
-    }
     if (slot.kind == Petal::cog && cog_advances.count(slot.owner_life) == 0) {
       const auto* player = players_.find_life(slot.owner_life);
       if (player) {
-        const auto talents = talent_stats(player->account);
-        const double speed = combat_rules_.orbit_speed + talents.rotation - 2.5 +
-                             stats(slot.owner_life).orbit_speed_multiplier - 1;
+        const double speed = std::abs(orbit_speeds.at(slot.owner_life));
         // Cog changes the shared orbit into one-radian steps. Keep the
         // fractional progress on one equipped Cog so every slot steps together.
         const double before = std::floor(slot.ability_timer);
-        slot.ability_timer += dt * speed * player->orbit_speed_control;
+        slot.ability_timer += dt * speed;
         cog_advances[slot.owner_life] = std::floor(slot.ability_timer) - before;
       }
     }
@@ -196,7 +208,6 @@ void WorldInstance::update_petals(double dt) {
       continue;
     }
     const auto& life_stats = stats(player->life);
-    const auto talents = talent_stats(player->account);
     // Yucca and Starfish keep healing during destruction/recharge of their sprite.
     // Apply it before the missing-body path, once per equipped slot.
     const bool equipped_healing = (slot.kind == Petal::yucca && player->defend) ||
@@ -216,16 +227,13 @@ void WorldInstance::update_petals(double dt) {
       }
     }
 
-    const int yin_yang =
-        yin_yang_counts.count(slot.owner_life) > 0 ? yin_yang_counts[slot.owner_life] : 0;
-    const double orbit_direction = (yin_yang % 2 == 0) ? 1.0 : -1.0;
+    const double orbit_speed = orbit_speeds.at(slot.owner_life);
     const bool wearable = petal_definition(slot.kind).passive;
     if (!wearable) {
       const double advance = cog_advances.count(slot.owner_life) > 0
-          ? cog_advances[slot.owner_life]
-          : dt * (combat_rules_.orbit_speed + talents.rotation - 2.5 +
-                  life_stats.orbit_speed_multiplier - 1) * player->orbit_speed_control;
-      slot.phase = std::fmod(slot.phase + advance * orbit_direction, tau);
+          ? std::copysign(cog_advances[slot.owner_life], orbit_speed)
+          : dt * orbit_speed;
+      slot.phase = std::fmod(slot.phase + advance, tau);
     }
     slot.active_seconds += dt;
 
@@ -331,11 +339,12 @@ void WorldInstance::update_petals(double dt) {
       return found == rules->attributes.end() ? fallback : found->second;
     };
     value->previous_position = body->position;
-    value->orbit_radius = player->defend   ? combat_rules_.defend_radius
-                          : player->attack ? combat_rules_.attack_radius + talents.reach +
-                                                 life_stats.attack_range_bonus
-                                           : combat_rules_.neutral_radius;
-    if (player->attack && !player->defend) {
+    const bool defending_stance = player->defend && !player->attack;
+    value->orbit_radius = player->attack ? combat_rules_.attack_radius + talents.reach +
+                                              life_stats.attack_range_bonus
+                          : defending_stance ? combat_rules_.defend_radius
+                                             : combat_rules_.neutral_radius;
+    if (player->attack) {
       value->orbit_radius += behavior_value.param("attackRangeBonus", 0.0);
     }
     // Defensive petals and unlaunched projectiles keep their neutral target
@@ -346,24 +355,24 @@ void WorldInstance::update_petals(double dt) {
          slot.kind == Petal::bubble || slot.kind == Petal::orb ||
          behavior_value.ability == PetalAbility::projectile ||
          behavior_value.ability == PetalAbility::multi_projectile ||
-         behavior_value.ability == PetalAbility::bouncing_projectile) && !player->defend) {
+         behavior_value.ability == PetalAbility::bouncing_projectile) && !defending_stance) {
       value->orbit_radius = combat_rules_.neutral_radius;
     }
     if (slot.kind == Petal::orb) value->orbit_radius = combat_rules_.defend_radius;
-    if (slot.kind == Petal::sawblade && player->attack && !player->defend) {
+    if (slot.kind == Petal::sawblade && player->attack) {
       value->orbit_radius = combat_rules_.attack_radius;
     }
-    if (slot.kind == Petal::pollen && player->attack && !player->defend) {
+    if (slot.kind == Petal::pollen && player->attack) {
       value->orbit_radius = combat_rules_.attack_radius;
     }
-    if (slot.kind == Petal::rock && player->attack && !player->defend) {
+    if (slot.kind == Petal::rock && player->attack) {
       // LOCAL-CHOICE: the wiki establishes a shorter attack extension, but
       // neither the export nor these recordings identifies its exact ratio.
       const double scale = std::clamp(behavior_value.param("attackExtensionScale", 0.75), 0.0, 1.0);
       value->orbit_radius = combat_rules_.neutral_radius +
           (value->orbit_radius - combat_rules_.neutral_radius) * scale;
     }
-    if (slot.kind == Petal::wing && player->attack && !player->defend) {
+    if (slot.kind == Petal::wing && player->attack) {
       // LOCAL-FIT: Garden shows repeated Wing excursions reaching roughly
       // 560 units while ordinary petals remain near 130. The exact cadence
       // and simulation time step were not recovered from these samples.
@@ -418,7 +427,7 @@ void WorldInstance::update_petals(double dt) {
       orbit_target += core::Vec2{std::cos(slot.phase), std::sin(slot.phase)} * cluster_radius;
       orbit_target += core::Vec2{std::cos(angle), std::sin(angle)} * cluster_radius;
       // Defensive Oranges still draw, but have no body interactions.
-      value->orbit = value->orbit && !player->defend;
+      value->orbit = value->orbit && !defending_stance;
     }
     if (owner_profile->status.burrow_until > elapsed_ && !wearable) {
       body->position =
@@ -654,7 +663,7 @@ void WorldInstance::update_petals(double dt) {
           body->facing = core::normalized_or(body->position - owner->position,
               {std::cos(slot.phase), std::sin(slot.phase)}, 1e-9);
         }
-        if (!activate || (missile && player->defend)) {
+        if (!activate) {
           body->position =
               advance_orbit_spring(body->position, orbit_target, value->orbit_velocity, dt);
           break;
@@ -874,7 +883,8 @@ void WorldInstance::update_petals(double dt) {
         break;
       }
       case PetalAbility::teleport: {
-        if (!activate || player->attack) {
+        if ((!player->attack && !player->defend) ||
+            slot.active_seconds + 1e-9 < slot.activation_seconds) {
           body->position =
               advance_orbit_spring(body->position, orbit_target, value->orbit_velocity, dt);
           break;
@@ -1125,7 +1135,7 @@ void WorldInstance::update_petals(double dt) {
           break;
         }
         if (slot.kind == Petal::magic_eye) {
-          if (player->attack && !player->defend &&
+          if (player->attack &&
               slot.active_seconds + 1e-9 >= slot.activation_seconds &&
               elapsed_ + 1e-9 >= slot.ability_timer && mana_[slot.owner_life] > 1e-9) {
             const double cost = mana_[slot.owner_life] * 0.5;

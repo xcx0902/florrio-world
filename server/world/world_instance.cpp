@@ -870,6 +870,7 @@ void WorldInstance::equip_slot(core::LifeId life, std::size_t index, const Loado
     } else if (mana_cost(slot) <= 0 && item.kind != Petal::mimic) {
       materialize_petal(slot);
     }
+    slot.entering_orbit = true;
     petal_slots_.push_back(std::move(slot));
   }
   (void)position;
@@ -943,6 +944,7 @@ void WorldInstance::resolve_mimics(core::LifeId life) {
         slot.copy_index = copy;
         slot.copies = copies;
         slot.phase = phase;
+        slot.entering_orbit = true;
         configure_petal(slot, kind, rarity);
         petal_slots_.push_back(std::move(slot));
       }
@@ -972,6 +974,7 @@ void WorldInstance::resolve_mimics(core::LifeId life) {
       slot.copy_index = copy;
       slot.copies = copies;
       slot.phase = phase;
+      slot.entering_orbit = true;
       configure_petal(slot, kind, rarity);
       const double reload = slot.reload_seconds * player_stats(life).reload_multiplier;
       const double swap_reload = talent_stats(player->account).swap_reload_seconds;
@@ -986,10 +989,7 @@ void WorldInstance::resolve_mimics(core::LifeId life) {
            kind == Petal::mimic ? "inactive" : "copied", {}, player->account, life);
   }
   if (changed) {
-    const auto first = std::ranges::find_if(petal_slots_, [&](const auto& slot) {
-      return slot.owner_life == life;
-    });
-    space_equipped_petals(life, first == petal_slots_.end() ? 0 : first->phase);
+    space_equipped_petals(life, 0, true);
   }
 }
 void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool preserve_phase) {
@@ -1019,23 +1019,28 @@ void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool 
   const double step = tau / static_cast<double>(columns);
   double initial_phase = preserve_phase ? equipped.begin()->second.front()->phase : phase;
   if (preserve_phase) {
-    std::size_t orbit_index = 0;
     bool anchored = false;
-    for (const auto& [index, slots] : equipped) {
-      (void)index;
-      const bool separate = slots.front()->kind == Petal::light ||
-                            slots.front()->kind == Petal::ant_egg ||
-                            slots.front()->kind == Petal::pollen;
-      for (const auto* slot : slots) {
-        if (!slot->entering_orbit && store_.find(slot->entity)) {
-          initial_phase = slot->phase - step * static_cast<double>(orbit_index % columns);
-          anchored = true;
-          break;
+    // Prefer a living survivor, then a recharging survivor. New slots must
+    // never move the whole orbit merely because they sort before that anchor.
+    for (const bool require_body : {true, false}) {
+      std::size_t orbit_index = 0;
+      for (const auto& [index, slots] : equipped) {
+        (void)index;
+        const bool separate = slots.front()->kind == Petal::light ||
+                              slots.front()->kind == Petal::ant_egg ||
+                              slots.front()->kind == Petal::pollen;
+        for (const auto* slot : slots) {
+          if (!slot->entering_orbit && (!require_body || store_.find(slot->entity))) {
+            initial_phase = slot->phase - step * static_cast<double>(orbit_index % columns);
+            anchored = true;
+            break;
+          }
+          if (separate) ++orbit_index;
         }
-        if (separate) ++orbit_index;
+        if (anchored) break;
+        if (!separate) ++orbit_index;
       }
       if (anchored) break;
-      if (!separate) ++orbit_index;
     }
   }
   std::size_t orbit_index = 0;
@@ -1654,10 +1659,11 @@ void WorldInstance::step(double dt) {
             slot.loadout_slot = index;
             slot.copy_index = copy;
             slot.copies = copies;
+            slot.entering_orbit = true;
             petal_slots_.push_back(std::move(slot));
           }
         }
-        space_equipped_petals(life, 0);
+        space_equipped_petals(life, 0, true);
         resolve_mimics(life);
       }
       recompute_player_stats(life);
@@ -1671,15 +1677,11 @@ void WorldInstance::step(double dt) {
     const auto* body = player ? store_.find(player->body) : nullptr;
     if (player && body && player->phase == sim::PlayerPhase::alive) {
       const auto position = body->position;
-      std::optional<double> phase;
       for (std::size_t index = 0; index < talent_stats(account).slots; ++index) {
         const auto found =
             std::find_if(petal_slots_.begin(), petal_slots_.end(), [&](const auto& slot) {
               return slot.owner_life == player->life && slot.loadout_slot == index;
             });
-        if (!phase && found != petal_slots_.end()) {
-          phase = found->phase;
-        }
         if (found != petal_slots_.end() &&
             (found->mimic ? Petal::mimic : found->kind) == next[index].kind &&
             found->rarity == next[index].rarity) {
@@ -1706,7 +1708,7 @@ void WorldInstance::step(double dt) {
         });
         if (next[index].kind != Petal::none) equip_slot(player->life, index, next[index], position, true);
       }
-      space_equipped_petals(player->life, phase.value_or(0));
+      space_equipped_petals(player->life, 0, true);
       resolve_mimics(player->life);
     }
     loadouts_[account] = next;
@@ -1878,7 +1880,8 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
                          player && mana_.contains(body->life) ? mana_.at(body->life) : 0,
                          player ? player_stats(body->life).max_mana : 0,
                          static_cast<std::uint8_t>(value->kind == EntityKind::projectile &&
-                             value->petal == Petal::mecha_missile && value->homing ? 1 : 0)};
+                             value->petal == Petal::mecha_missile && value->homing ? 1 : 0),
+                         player ? petal_rotation_speed(body->life) : 0};
 }
 std::vector<PetalStateView> WorldInstance::petal_states() const {
   std::vector<PetalStateView> result;

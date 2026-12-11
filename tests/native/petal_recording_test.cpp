@@ -435,6 +435,81 @@ void egg_spacing_updates_with_rotation() {
         "spacing recomputation retains Cog's one-radian step and Yin Yang's reverse direction");
 }
 
+void equipment_and_talent_changes_preserve_phase() {
+  constexpr double tau = 2 * std::numbers::pi;
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::basic, w::Rarity::common};
+  loadout[1] = {w::Petal::light, w::Rarity::unusual};
+  loadout[2] = {w::Petal::rock, w::Rarity::common};
+  auto world = make_world(loadout);
+  steps(*world, 13);
+  const auto survivor = world->petal_states()[1].entity;
+  auto phase = world->profile(survivor)->orbit_phase;
+  loadout[0] = {};
+  world->enqueue_loadout(core::AccountId(1), loadout);
+  world->step(.01);
+  check(near(std::remainder(world->profile(survivor)->orbit_phase - phase, tau), .025),
+        "removing the first slot preserves a surviving non-first petal's phase");
+
+  phase = world->profile(survivor)->orbit_phase;
+  loadout[0] = {w::Petal::pollen, w::Rarity::common};
+  world->enqueue_loadout(core::AccountId(1), loadout);
+  world->step(.01);
+  check(near(std::remainder(world->profile(survivor)->orbit_phase - phase, tau), .025),
+        "a new earlier slot cannot displace an existing phase anchor");
+
+  phase = world->profile(survivor)->orbit_phase;
+  world->enqueue_talents(core::AccountId(1), {52});
+  world->step(.01);
+  check(near(std::remainder(world->profile(survivor)->orbit_phase - phase, tau), .031),
+        "buying Rotation advances from the existing phase at the new speed");
+  phase = world->profile(survivor)->orbit_phase;
+  world->enqueue_talents(core::AccountId(1), {52, 85});
+  world->step(.01);
+  check(near(std::remainder(world->profile(survivor)->orbit_phase - phase, tau), .031),
+        "Duplicator re-spacing keeps an existing live petal's phase");
+  phase = world->profile(survivor)->orbit_phase;
+  world->enqueue_talents(core::AccountId(1), {});
+  world->step(.01);
+  check(near(std::remainder(world->profile(survivor)->orbit_phase - phase, tau), .025),
+        "refunding Rotation and Duplicator preserves phase while changing speed and spacing");
+
+  for (const auto& state : world->petal_states()) {
+    if (state.entity.valid()) world->profile(state.entity)->health = 0;
+  }
+  world->step(.01);
+  const auto cooling = world->petal_states();
+  const auto anchor = std::ranges::find_if(cooling,
+      [](const auto& state) { return state.loadout_slot == 1; });
+  phase = anchor->phase;
+  loadout[0] = {};
+  world->enqueue_loadout(core::AccountId(1), loadout);
+  world->step(.01);
+  const auto after = world->petal_states();
+  const auto retained = std::ranges::find_if(after,
+      [](const auto& state) { return state.loadout_slot == 1; });
+  check(!retained->entity.valid() &&
+            near(std::remainder(retained->phase - phase, tau), .025),
+        "re-spacing an entirely recharging loadout preserves a surviving slot's phase");
+}
+
+void simultaneous_buttons_activate_petals() {
+  for (const auto kind : {w::Petal::missile, w::Petal::ankh, w::Petal::bubble, w::Petal::web}) {
+    auto world = make_world();
+    const auto petal = spawn(*world, kind);
+    action(*world, 1, sim::input_attack_bit | sim::input_defend_bit);
+    steps(*world, 20);
+    const char* event = kind == w::Petal::missile ? "projectile-launched"
+                        : kind == w::Petal::ankh ? "petal-anchor"
+                        : kind == w::Petal::web ? "web-launched" : "petal-propel";
+    const bool activated = std::ranges::any_of(world->events(), [&](const auto& value) {
+      return value.type == event && value.entity == petal;
+    });
+    check(activated, "both buttons activate attack, defend and either-button petals: " +
+          std::string(w::petal_sid(kind)));
+  }
+}
+
 void summon_cleanup_follows_equipped_slots() {
   for (const auto kind : {w::Petal::beetle_egg, w::Petal::ant_egg, w::Petal::stick}) {
     w::Loadout loadout{};
@@ -1720,6 +1795,8 @@ int main() {
   hatched_eggs_release_orbit_positions();
   egg_spacing_handles_swap_and_yin_yang();
   egg_spacing_updates_with_rotation();
+  equipment_and_talent_changes_preserve_phase();
+  simultaneous_buttons_activate_petals();
   summon_cleanup_follows_equipped_slots();
   mimic_reconfiguration_removes_its_summons();
   removed_egg_copies_clear_their_hatchlings();

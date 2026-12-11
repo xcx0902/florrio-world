@@ -27,6 +27,7 @@
     "test:bonus": "node tools/client/bonus-test.mjs",
     "probe:bonus": "node tools/client/bonus-protocol-probe.mjs",
     "test:talents": "node tools/client/talents-test.mjs",
+    "test:rotation": "node tools/client/rotation-test.mjs",
     "verify:standalone": "node tools/verification/standalone.mjs",
     "start": "node tools/client/serve.mjs",
     "compile:world": "python3 tools/maps/compile_world.py",

@@ -425,6 +425,10 @@
       "id": 12,
       "type": "bytes14"
     },
+    "orbit_speed": {
+      "id": 13,
+      "type": "f"
+    },
     "equipment": {
       "id": 14,
       "type": "equipment"

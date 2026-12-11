@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "buildHash": "52618caec8c835bda88ce34c17aa6214ef3f7f84",
+  "wasmSha256": "049ab99c570f9209b7b4ebfdd3f772c05751bebf1ab0fb78618e40c376262f42",
+  "artifact": "reference/52618cae/client.wasm",
+  "reaEvidence": "ev_116ee993a4ad3ef9d2d274fd0f295c698f9aa4d9eb3dfb8ef319abf82107df49",
+  "entityFields": {
+    "orbit_speed": { "id": 13, "type": "f" }
+  },
+  "decoder": {
+    "function": 1568,
+    "lines": [29811, 29875],
+    "getter": 650,
+    "destinationOffset": 48,
+    "observation": "Sparse field13 reads one finite f32 into the player component at offset48."
+  },
+  "consumer": {
+    "function": 3969,
+    "speedReadLines": [18410, 18418],
+    "phaseIntegrationLines": [18447, 18463],
+    "dotAngles": [0, 1.2566370614359172, 2.5132741228718345, 3.7699111843077517, 5.026548245743669],
+    "numericReadoutLines": [18796, 18811],
+    "observation": "The native dial smooths player offset48 into f32 address5210644, integrates speed * elapsedMilliseconds / 1000 into its phase at f64 address5210648, and draws five dots separated by 2*pi/5. For two seconds after adjustment its original numeric readout formats the same speed with %.2f below 10 and %.f otherwise. Values are radians per second; the original readout has no literal unit suffix."
+  },
+  "limitations": [
+    "Function line numbers are relative to WABT 1.0.42 decoded WAT, with the function declaration as line1.",
+    "Static analysis establishes the original consumer; browser regression separately checks live projection and animation."
+  ]
+}

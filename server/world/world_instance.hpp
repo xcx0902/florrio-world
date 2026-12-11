@@ -316,6 +316,7 @@ struct WorldEntityView {
   double mana{};
   double max_mana{};
   std::uint8_t petal_flags{};
+  double orbit_speed{};
 };
 
 struct PetalStateView {
@@ -644,7 +645,7 @@ class WorldInstance {
     core::EntityId placed{};
     core::EntityId anchor{};
     std::vector<core::EntityId> summons;
-    // Keep an existing petal as the phase anchor when an Egg shell returns.
+    // New petals and returning Egg shells cannot displace an existing phase anchor.
     bool entering_orbit{};
     bool disabled{};
     bool mimic{};
@@ -654,6 +655,7 @@ class WorldInstance {
   [[nodiscard]] const PetalSlot* active_root(core::LifeId life) const;
   [[nodiscard]] bool petal_enabled(const PetalSlot& slot) const;
   [[nodiscard]] bool petals_disabled(core::LifeId life) const;
+  [[nodiscard]] double petal_rotation_speed(core::LifeId life) const;
   void apply_join(const JoinQueueEntry& entry);
   void apply_leave(const LeaveQueueEntry& entry);
   void apply_death(core::LifeId life);

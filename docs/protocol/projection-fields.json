@@ -252,6 +252,28 @@
       "runtimeEvidence": "reference/52618cae/evidence/entity/world-runtime-samples.json#all-47-sparse-fields-distinct-destinations"
     },
     {
+      "name": "orbit_speed",
+      "id": 13,
+      "wireType": "f",
+      "previousBuildId": 19,
+      "component": "player",
+      "componentId": 2,
+      "source": {
+        "artifact": "reference/52618cae/client.wasm",
+        "audit": "docs/protocol/orbit-speed-52618cae.json",
+        "reader": {
+          "function": 1568,
+          "lines": [29811, 29875]
+        },
+        "getter": 650,
+        "destinationOffset": 48,
+        "destinationBase": "component"
+      },
+      "confidence": "native-consumer-proved",
+      "consumerEvidence": "docs/protocol/orbit-speed-52618cae.json",
+      "decoderStatus": "static-decoder-proved"
+    },
+    {
       "name": "equipment",
       "id": 14,
       "wireType": "equipment",

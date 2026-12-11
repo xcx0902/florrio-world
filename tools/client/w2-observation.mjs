@@ -55,6 +55,7 @@ export async function readCombatScene(page) {
           effectFlags: effects ? Module.HEAPU16[(effects + layout.effects.flags) >>> 1] : 0,
           gaze: player ? Module.HEAPU8[player + layout.player.gaze] : null,
           mana: player ? Module.HEAPU8[player + layout.player.mana] : null,
+          orbitSpeed: player ? Module.HEAPF32[(player + layout.player.orbitSpeed) >>> 2] : null,
           actions: player ? u32(player + layout.player.flags) & 3 : null,
           faceRender: player ? {
             mouth: Module.HEAPF32[(player + layout.player.mouth) >>> 2],

@@ -141,6 +141,14 @@ inline std::vector<std::uint8_t> player_rarity_delta(std::uint32_t handle, std::
   return SparseEntity(handle).varuint(protocol::entity_field::player_rarity, rarity).finish();
 }
 
+// Native player offset48 drives both the rotation dial and its numeric readout.
+inline std::vector<std::uint8_t> player_orbit_speed_delta(std::uint32_t handle, float speed) {
+  if (!handle || !std::isfinite(speed)) {
+    throw std::runtime_error("Invalid player orbit speed projection");
+  }
+  return SparseEntity(handle).f32(protocol::entity_field::orbit_speed, speed).finish();
+}
+
 // The flower_flags/gaze fields update the original flower state. Its renderer
 // uses action flags (attack=1, defend=2), and converts gaze to radians using
 // 2*pi/255, independently of body rotation. Effect tints use effect_flags.

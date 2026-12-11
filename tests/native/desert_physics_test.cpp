@@ -131,11 +131,17 @@ void offensive_ranges_and_third_eye() {
     }
     input(*world, 2, sim::input_attack_bit | sim::input_defend_bit);
     world->step(.01);
+    for (std::size_t i = 0; i < petals.size(); ++i) {
+      check(near(world->profile(petals[i])->orbit_radius, test.radii[i] + (test.eye ? 50 : 0)),
+            "simultaneous attack and defend retains attack range and species offsets");
+    }
+    input(*world, 3, sim::input_defend_bit);
+    world->step(.01);
     for (const auto entity : petals) {
       check(near(world->profile(entity)->orbit_radius, 40),
-            "defending overrides attack and removes Reach, Third Eye and species offsets");
+            "defend alone retracts petals without attack-range bonuses");
     }
-    input(*world, 3, 0);
+    input(*world, 4, 0);
     world->step(.01);
     for (const auto entity : petals) {
       check(near(world->profile(entity)->orbit_radius, 65),
@@ -151,13 +157,33 @@ void native_rotation_control_and_cog() {
   world->step(.1);
   check(near(world->profile(basic)->orbit_phase, .075),
         "field3 zero retains .75 rad/s rather than stopping the normal orbit");
+  check(near(world->view(player(*world).body)->orbit_speed, .75),
+        "the native dial receives the actual slow rotation speed");
   input(*world, 2, 0, 255);
   world->step(.1);
   check(near(world->profile(basic)->orbit_phase, .325),
         "field3 255 restores the recorded 2.5 rad/s rotation");
+  check(near(world->view(player(*world).body)->orbit_speed, 2.5),
+        "the native dial receives the updated full rotation speed");
   world->step(.2);
   check(near(world->profile(basic)->orbit_phase, .825),
         "rotation control persists between native input packets");
+  auto boosted_world = make_world();
+  boosted_world->enqueue_talents(core::AccountId(1), {52});
+  boosted_world->step(.01);
+  const auto boosted_basic = spawn(*boosted_world, w::Petal::basic);
+  spawn(*boosted_world, w::Petal::faster);
+  boosted_world->step(.01);
+  const double boosted = 3.1 +
+      catalog()->petal(w::Petal::faster).rarities[w::Rarity::common]->attributes.at("rotation_speed");
+  check(near(boosted_world->view(player(*boosted_world).body)->orbit_speed, boosted),
+        "the dial includes Rotation talents and Faster's exported speed bonus");
+  const double phase = boosted_world->profile(boosted_basic)->orbit_phase;
+  spawn(*boosted_world, w::Petal::yin_yang);
+  boosted_world->step(.01);
+  check(near(boosted_world->view(player(*boosted_world).body)->orbit_speed, -boosted) &&
+            near(boosted_world->profile(boosted_basic)->orbit_phase - phase, -.01 * boosted),
+        "the dial and actual orbit both reverse with Yin Yang");
 
   auto stepped = make_world();
   const std::array wheel{spawn(*stepped, w::Petal::basic),

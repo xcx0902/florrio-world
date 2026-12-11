@@ -513,6 +513,7 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
     }
     if (entity.kind == Kind::player) {
       records.push_back(wire::mana_delta(handle, entity.mana, entity.max_mana));
+      records.push_back(wire::player_orbit_speed_delta(handle, entity.orbit_speed));
       records.push_back(wire::player_level_delta(handle, entity.level));
       records.push_back(wire::player_rarity_delta(handle, content::client_rarity(entity.rarity)));
       if (const auto status = projected_second_chance(entity))
@@ -638,6 +639,9 @@ std::vector<Bytes> world_delta_records(LogicalSession& state) {
       continue;
     }
     if (entity.kind == world::EntityKind::player) {
+      if (last->orbit_speed != entity.orbit_speed) {
+        records.push_back(wire::player_orbit_speed_delta(handle, entity.orbit_speed));
+      }
       if (last->level != entity.level) {
         records.push_back(wire::player_level_delta(handle, entity.level));
       }
