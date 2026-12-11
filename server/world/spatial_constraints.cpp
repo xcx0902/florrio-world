@@ -185,6 +185,7 @@ void WorldInstance::resolve_body_collisions(double dt) {
     core::Vec2 velocity;
     bool dynamic;
     bool underground;
+    bool ordinary_flower;
   };
   std::vector<ContactBody> bodies;
   std::vector<std::size_t> body_by_slot(
@@ -227,8 +228,13 @@ void WorldInstance::resolve_body_collisions(double dt) {
               value.knockback
         : value.kind == EntityKind::petal && !value.web_flight
             ? value.orbit_velocity * 1000 : value.velocity;
+    // Corruption remains active even while its equipped slot is disabled.
+    const bool ordinary_flower = value.kind == EntityKind::player &&
+        std::ranges::none_of(petal_slots_, [&](const auto& slot) {
+          return slot.owner_life == body->life && slot.kind == Petal::corruption;
+        });
     body_by_slot[id.slot] = bodies.size() + 1;
-    bodies.push_back({body, &value, velocity, !fixed, underground});
+    bodies.push_back({body, &value, velocity, !fixed, underground, ordinary_flower});
     entity_index_.insert(id.slot, core::aabb_around(body->position, value.radius));
   }
 
@@ -316,6 +322,8 @@ void WorldInstance::resolve_body_collisions(double dt) {
       auto& a = *left.profile;
       auto& b = *right.profile;
       if (left.underground != right.underground || (!left.dynamic && !right.dynamic)) continue;
+      if ((a.kind == EntityKind::mob && a.owner.valid() && right.ordinary_flower) ||
+          (b.kind == EntityKind::mob && b.owner.valid() && left.ordinary_flower)) continue;
       // Native en_US/changelog.txt, February 6th 2025: Sandstorms phase
       // through non-flower entities while retaining their contact damage.
       if ((a.mob == Mob::sandstorm && b.kind != EntityKind::player) ||

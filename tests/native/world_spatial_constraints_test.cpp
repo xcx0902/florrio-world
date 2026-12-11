@@ -284,15 +284,29 @@ void summon_body_contacts() {
   }
   for (const auto kind :
        {w::Mob::beetle, w::Mob::ant_soldier, w::Mob::square, w::Mob::sandstorm}) {
-    auto instance = ready();
-    const auto* owner = instance->players().find_account(core::AccountId(1));
-    const auto summon = add(*instance, kind, {110, 100}, 30, owner->account);
-    instance->step(.03);
-    check(instance->bodies().find(owner->body)->position == core::Vec2{100, 100} &&
-              instance->profile(owner->body)->knockback == core::Vec2{} &&
-              instance->bodies().find(summon)->position == core::Vec2{110, 100} &&
-              instance->profile(summon)->knockback == core::Vec2{},
-          "summons must cross their own flower without position or impulse response");
+    for (int relation = 0; relation < 3; ++relation) {
+      auto instance = ready();
+      if (relation == 1) {
+        instance->set_squad_handler([](core::AccountId) {
+          return std::vector{core::AccountId(1), core::AccountId(2)};
+        });
+      }
+      const auto* flower = instance->players().find_account(
+          core::AccountId(relation == 0 ? 1 : 2));
+      const auto origin = instance->bodies().find(flower->body)->position;
+      const auto summon = add(*instance, kind, origin + core::Vec2{10, 0}, 30,
+                              core::AccountId(1));
+      instance->profile(summon)->knockback = {100, 0};
+      instance->step(.03);
+      const double retained = 100 * std::pow(.992, 30);
+      check(instance->bodies().find(flower->body)->position == origin &&
+                instance->profile(flower->body)->knockback == core::Vec2{} &&
+                (instance->bodies().find(summon)->position -
+                 origin - core::Vec2{10 + .125 * (100 - retained), 0}).length() < 1e-8 &&
+                (instance->profile(summon)->knockback -
+                 core::Vec2{retained, 0}).length() < 1e-8,
+            "summons must cross ordinary flowers without position or impulse response");
+    }
   }
 
   const auto launch = [](w::WorldInstance& instance) {
@@ -343,14 +357,26 @@ void summon_body_contacts() {
       }
     }
   }
-  auto instance = ready();
-  const auto* other = instance->players().find_account(core::AccountId(2));
-  const auto sandstorm = add(*instance, w::Mob::sandstorm, {125, 600}, 10, core::AccountId(1));
-  instance->step(.03);
-  check(std::abs((instance->bodies().find(sandstorm)->position -
-                  instance->bodies().find(other->body)->position).length() - 35) < 1e-8 &&
-            instance->profile(other->body)->knockback.x < 0,
-        "Sandstorms must retain physical contact with other flowers");
+  for (const auto kind :
+       {w::Mob::beetle, w::Mob::ant_soldier, w::Mob::square, w::Mob::sandstorm}) {
+    for (const bool corrupted : {false, true}) {
+      auto instance = ready();
+      const auto* other = instance->players().find_account(core::AccountId(2));
+      if (corrupted) {
+        w::Loadout loadout{};
+        loadout[0] = {w::Petal::corruption, w::Rarity::ultra};
+        instance->enqueue_loadout(other->account, loadout);
+        instance->step(.001);
+      }
+      const auto mob = add(*instance, kind, {125, 600}, 10,
+                           corrupted ? core::AccountId(1) : core::AccountId{});
+      instance->step(.03);
+      check(std::abs((instance->bodies().find(mob)->position -
+                     instance->bodies().find(other->body)->position).length() - 35) < 1e-8 &&
+                instance->profile(other->body)->knockback.x < 0,
+            "wild mobs and summons touching Corrupted flowers retain physical contact");
+    }
+  }
 }
 
 void petal_contact_units() {

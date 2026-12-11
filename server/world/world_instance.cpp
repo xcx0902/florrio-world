@@ -998,7 +998,7 @@ void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool 
     if (slot.owner_life == life && slot.loadout_slot < active_loadout_slots &&
         !petal_definition(slot.kind).passive &&
         !((slot.kind == Petal::beetle_egg || slot.kind == Petal::ant_egg) &&
-          !store_.find(slot.entity))) {
+          !store_.find(slot.entity) && !slot.summons.empty())) {
       equipped[slot.loadout_slot].push_back(&slot);
     }
   }

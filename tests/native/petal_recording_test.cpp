@@ -268,17 +268,21 @@ void hatched_eggs_release_orbit_positions() {
     if (summons.empty()) continue;
     world->profile(summons.front())->health = 0;
     world->step(.05);
-    check(near(gap(world->petal_states(), w::Petal::basic, w::Petal::rock), std::numbers::pi),
-          "a dead hatchling's recharging shell remains outside the orbit layout");
     const double reload = world->petal_states().front().reload_seconds;
-    steps(*world, static_cast<unsigned>(std::lround(reload / .05)) - 1);
+    world->step(.05);
+    states = world->petal_states();
+    check(std::ranges::none_of(states, [&](const auto& state) {
+            return state.kind == kind && state.entity.valid();
+          }) && near(gap(states, w::Petal::basic, w::Petal::rock), tau / 3),
+          "only the dead hatchling's recharging shell reserves an orbit position");
+    steps(*world, static_cast<unsigned>(std::lround(reload / .05)) - 2);
     const double before_return = world->profile(basic)->orbit_phase;
     world->step(.05);
     states = world->petal_states();
     check(std::ranges::count_if(states, [&](const auto& state) {
             return state.kind == kind && state.entity.valid();
           }) == 1 && near(gap(states, w::Petal::basic, w::Petal::rock), tau / 3),
-          "only the restored shell reclaims its orbit position after recharge");
+          "the restored shell keeps the orbit position reserved during recharge");
     check(near(std::remainder(world->profile(basic)->orbit_phase - before_return, tau), .125),
           "a returning shell preserves the existing petal's phase");
     world->profile(basic)->health = 0;
@@ -291,21 +295,26 @@ void hatched_eggs_release_orbit_positions() {
 void egg_spacing_handles_swap_and_yin_yang() {
   constexpr double tau = 2 * std::numbers::pi;
   w::Loadout loadout{};
-  loadout[0] = {w::Petal::beetle_egg, w::Rarity::common};
   loadout[1] = {w::Petal::basic, w::Rarity::common};
   loadout[2] = {w::Petal::rock, w::Rarity::common};
+  for (const auto kind : {w::Petal::beetle_egg, w::Petal::ant_egg}) {
+    loadout[0] = {kind, w::Rarity::common};
+    auto charging = make_world();
+    charging->enqueue_loadout(core::AccountId(1), loadout);
+    charging->step(.05);
+    const auto states = charging->petal_states();
+    const unsigned copies = kind == w::Petal::ant_egg ? 4 : 1;
+    check(states.size() == copies + 2 && std::ranges::none_of(states,
+              [](const auto& state) { return state.entity.valid(); }) && near(
+              std::abs(std::remainder(states[copies].phase - states[copies + 1].phase, tau)),
+              tau / (copies + 2)),
+          "each Egg copy reserves its orbit position throughout initial swap recharge");
+  }
+  loadout[0] = {w::Petal::square, w::Rarity::common};
   auto world = make_world();
   world->enqueue_loadout(core::AccountId(1), loadout);
   world->step(.05);
   auto states = world->petal_states();
-  check(!states[0].entity.valid() && near(
-            std::abs(std::remainder(states[1].phase - states[2].phase, tau)), std::numbers::pi),
-        "an Egg's initial swap recharge does not reserve an orbit position");
-  loadout[0] = {w::Petal::square, w::Rarity::common};
-  world = make_world();
-  world->enqueue_loadout(core::AccountId(1), loadout);
-  world->step(.05);
-  states = world->petal_states();
   check(!states[0].entity.valid() && near(
             std::abs(std::remainder(states[1].phase - states[2].phase, tau)), tau / 3),
         "Square retains its orbit position during the same swap recharge");
