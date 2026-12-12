@@ -56,6 +56,11 @@ export async function startWorldHost({
     ['/admin.html', 'admin.html', 'text/html; charset=utf-8'],
     ['/admin.js', 'admin.js', 'text/javascript; charset=utf-8'],
     ['/admin.css', 'admin.css', 'text/css; charset=utf-8'],
+    ['/report-bug', 'report-bug.html', 'text/html; charset=utf-8'],
+    ['/report-bug/', 'report-bug.html', 'text/html; charset=utf-8'],
+    ['/report-bug.html', 'report-bug.html', 'text/html; charset=utf-8'],
+    ['/report-bug.js', 'report-bug.js', 'text/javascript; charset=utf-8'],
+    ['/report-bug.css', 'report-bug.css', 'text/css; charset=utf-8'],
   ]) {
     resources.set(route, { path: 'web/' + file, contentType });
   }
@@ -98,7 +103,17 @@ export async function startWorldHost({
       !staticOnly &&
       ['PATCH', 'PUT', 'POST'].includes(request.method) &&
       route.startsWith('/world/admin/');
-    if (!['GET', 'HEAD'].includes(request.method) && !testPost && !accountPost && !adminWrite) {
+    const bugWrite =
+      !staticOnly &&
+      ((request.method === 'POST' && route === '/world/bugs') ||
+        (['PATCH', 'DELETE'].includes(request.method) && route.startsWith('/world/bugs/')));
+    if (
+      !['GET', 'HEAD'].includes(request.method) &&
+      !testPost &&
+      !accountPost &&
+      !adminWrite &&
+      !bugWrite
+    ) {
       response.writeHead(405).end();
       return;
     }

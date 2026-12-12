@@ -278,6 +278,31 @@ constexpr char migration_18[] =
     "ALTER TABLE world_settings ADD COLUMN base_drop_multiplier INTEGER NOT NULL DEFAULT 1 "
     "CHECK(typeof(base_drop_multiplier)='integer' AND base_drop_multiplier BETWEEN 1 AND 4294967295);";
 
+constexpr char migration_19[] =
+    "CREATE TABLE bug_reports("
+    "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+    "account TEXT NOT NULL REFERENCES profiles(account),"
+    "username TEXT NOT NULL,title TEXT NOT NULL,description TEXT NOT NULL,"
+    "status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','in-progress','resolved','closed')),"
+    "version INTEGER NOT NULL DEFAULT 0 CHECK(typeof(version)='integer' AND version>=0),"
+    "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+    "updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);"
+    "CREATE INDEX bug_reports_status ON bug_reports(status,id);";
+
+bool valid_bug_text(const std::string& text, std::size_t maximum, bool multiline) {
+  if (!bounded_text(text, maximum)) {
+    return false;
+  }
+  bool content{};
+  for (const unsigned char c : text) {
+    if ((c < 32 && !(multiline && (c == '\n' || c == '\r' || c == '\t'))) || c == 127) {
+      return false;
+    }
+    content = content || c > 32;
+  }
+  return content;
+}
+
 bool administrator(sqlite3* db, const std::string& token) {
   Statement query(db, "SELECT is_admin FROM guests WHERE token=?1");
   query.text(db, 1, token);
@@ -434,7 +459,7 @@ Guests::Guests(const std::filesystem::path& path) {
       version.step(db_);
       schema = sqlite3_column_int(version.value, 0);
     }
-    if (schema > 18) {
+    if (schema > 19) {
       throw std::runtime_error("Unsupported guest database schema");
     }
     execute(db_, "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;");
@@ -446,7 +471,7 @@ Guests::Guests(const std::filesystem::path& path) {
       version.step(db_);
       schema = sqlite3_column_int(version.value, 0);
     }
-    if (schema > 18) {
+    if (schema > 19) {
       throw std::runtime_error("Unsupported guest database schema");
     }
     if (schema < 1) {
@@ -537,6 +562,11 @@ Guests::Guests(const std::filesystem::path& path) {
       execute(db_, migration_18);
       record_migration(db_, 18, migration_18);
       execute(db_, "PRAGMA user_version=18");
+    }
+    if (schema < 19) {
+      execute(db_, migration_19);
+      record_migration(db_, 19, migration_19);
+      execute(db_, "PRAGMA user_version=19");
     }
     migration.commit();
   } catch (...) {
@@ -791,6 +821,80 @@ bool Guests::ensure_starter_locked(const std::string& token) {
 bool Guests::is_admin(const std::string& token) const {
   std::lock_guard lock(mutex_);
   return administrator(db_, token);
+}
+
+bool valid_bug_status(std::string_view status) {
+  return status == "open" || status == "in-progress" || status == "resolved" || status == "closed";
+}
+
+std::vector<BugReport> Guests::bug_reports(std::int64_t before, const std::string& status) const {
+  std::lock_guard lock(mutex_);
+  Statement query(db_, "SELECT id,username,title,description,status,created_at,updated_at,version "
+                       "FROM bug_reports WHERE (?1=0 OR id<?1) AND (?2='' OR status=?2) "
+                       "ORDER BY id DESC LIMIT 51");
+  query.integer(db_, 1, before);
+  query.text(db_, 2, status);
+  std::vector<BugReport> reports;
+  while (query.step(db_) == SQLITE_ROW) {
+    reports.push_back({sqlite3_column_int64(query.value, 0), column_text(query.value, 1),
+                       column_text(query.value, 2), column_text(query.value, 3),
+                       column_text(query.value, 4), column_text(query.value, 5),
+                       column_text(query.value, 6), sqlite3_column_int64(query.value, 7)});
+  }
+  return reports;
+}
+
+BugResult Guests::report_bug(const std::string& actor, const std::string& title,
+                             const std::string& description) {
+  if (!valid_bug_text(title, 300, false) || !valid_bug_text(description, 12000, true)) {
+    return {0, "invalid-report"};
+  }
+  std::lock_guard lock(mutex_);
+  // Select the reporter's name from the authenticated profile in the same write.
+  Statement insert(db_, "INSERT INTO bug_reports(account,username,title,description) "
+                        "SELECT account,name,?2,?3 FROM profiles WHERE account=?1");
+  insert.text(db_, 1, actor);
+  insert.text(db_, 2, title);
+  insert.text(db_, 3, description);
+  insert.step(db_);
+  if (sqlite3_changes(db_) != 1) {
+    return {0, "invalid-token"};
+  }
+  return {sqlite3_last_insert_rowid(db_), {}};
+}
+
+AdminResult Guests::moderate_bug(const std::string& actor, std::int64_t id, std::int64_t version,
+                                 const std::optional<std::string>& status) {
+  if (id <= 0 || version < 0 || (status && !valid_bug_status(*status))) {
+    return {false, "invalid-request"};
+  }
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) {
+    return {false, "admin-required"};
+  }
+  Statement find(db_, "SELECT version FROM bug_reports WHERE id=?1");
+  find.integer(db_, 1, id);
+  if (find.step(db_) != SQLITE_ROW) {
+    return {false, "unknown-bug"};
+  }
+  if (sqlite3_column_int64(find.value, 0) != version ||
+      version == std::numeric_limits<std::int64_t>::max()) {
+    return {false, "version-conflict"};
+  }
+  if (status) {
+    Statement update(db_, "UPDATE bug_reports SET status=?2,version=version+1,"
+                          "updated_at=CURRENT_TIMESTAMP WHERE id=?1");
+    update.integer(db_, 1, id);
+    update.text(db_, 2, *status);
+    update.step(db_);
+  } else {
+    Statement remove(db_, "DELETE FROM bug_reports WHERE id=?1");
+    remove.integer(db_, 1, id);
+    remove.step(db_);
+  }
+  transaction.commit();
+  return {true, {}};
 }
 
 std::vector<AdminUser> Guests::admin_users() const {

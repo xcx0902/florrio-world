@@ -5,6 +5,7 @@
 #include "core/hash.hpp"
 #include "net/account_routes.hpp"
 #include "net/admin_routes.hpp"
+#include "net/bug_routes.hpp"
 #include "net/dev_routes.hpp"
 
 #include <boost/asio.hpp>
@@ -481,6 +482,23 @@ void Connection::start() {
               self->schedule();
             }
           });
+          return;
+        }
+        if (florr::net::is_bug_route(
+                std::string_view(request.target().data(), request.target().size()))) {
+          try {
+            const auto method = request.method_string();
+            const auto target = request.target();
+            const auto authorization = request[http::field::authorization];
+            const auto type = request[http::field::content_type];
+            auto result = florr::net::handle_bug_request(
+                {method.data(), method.size()}, {target.data(), target.size()},
+                {authorization.data(), authorization.size()}, {type.data(), type.size()},
+                request.body(), self->host.guests);
+            self->respond(result.status, std::move(result.body));
+          } catch (const std::exception&) {
+            self->respond(503, "{\"error\":\"bugs-unavailable\"}");
+          }
           return;
         }
         if (florr::net::is_admin_route(

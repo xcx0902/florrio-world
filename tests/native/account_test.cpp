@@ -170,6 +170,7 @@ void migration(const std::filesystem::path& path) {
     require(guests.set_name(token, "OldAccount").committed, "Cannot prepare old profile");
   }
   execute(path,
+          "DROP TABLE bug_reports;"
           "DROP TABLE world_settings; DROP TABLE starter_grant; DROP TABLE starter_grant_config;"
           "ALTER TABLE guests DROP COLUMN is_admin;"
           "DROP TABLE account_passwords; DELETE FROM schema_migrations WHERE version>=15;"
@@ -182,7 +183,7 @@ void migration(const std::filesystem::path& path) {
                 guests.register_account("NewAccount", "example-password").success &&
                 guests.world_settings().allow_guests &&
                 guests.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 18 &&
+                scalar(path, "PRAGMA user_version") == 19 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=15") == 1,
             "Schema 14 migration must preserve existing accounts without inventing passwords");
   }
@@ -225,15 +226,16 @@ void drop_settings_migration(const std::filesystem::path& path) {
               "The database must enforce positive integer drop multipliers");
     }
   }
-  execute(path, "ALTER TABLE world_settings DROP COLUMN base_drop_multiplier;"
-                "DELETE FROM schema_migrations WHERE version=18; PRAGMA user_version=17;");
+  execute(path, "DROP TABLE bug_reports;"
+                "ALTER TABLE world_settings DROP COLUMN base_drop_multiplier;"
+                "DELETE FROM schema_migrations WHERE version>=18; PRAGMA user_version=17;");
   {
     florr::store::Guests migrated(path);
     require(migrated.has_account(account) && migrated.is_admin(account) &&
                 migrated.world_settings().version == 1 &&
                 !migrated.world_settings().allow_guests &&
                 migrated.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 18 &&
+                scalar(path, "PRAGMA user_version") == 19 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=18") == 1,
             "Schema 17 upgrades must default to 1x and preserve policy, version and accounts");
     require(migrated.admin_update_settings(account, 1, false, 4294967295LL).committed &&

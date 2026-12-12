@@ -11,6 +11,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace florr::store {
@@ -74,6 +75,19 @@ struct AdminResult {
   bool committed{};
   std::string error;
 };
+
+struct BugReport {
+  std::int64_t id{};
+  std::string username, title, description, status, created_at, updated_at;
+  std::int64_t version{};
+};
+
+struct BugResult {
+  std::int64_t id{};
+  std::string error;
+};
+
+[[nodiscard]] bool valid_bug_status(std::string_view status);
 
 struct MobDefeatCount {
   std::uint32_t type{};
@@ -186,6 +200,12 @@ class Guests {
                                             const std::string& password) const;
   [[nodiscard]] bool has_account(const std::string& token) const;
   [[nodiscard]] bool is_admin(const std::string& token) const;
+  [[nodiscard]] std::vector<BugReport> bug_reports(std::int64_t before,
+                                                   const std::string& status) const;
+  BugResult report_bug(const std::string& actor, const std::string& title,
+                       const std::string& description);
+  AdminResult moderate_bug(const std::string& actor, std::int64_t id, std::int64_t version,
+                           const std::optional<std::string>& status);
   [[nodiscard]] std::vector<AdminUser> admin_users() const;
   [[nodiscard]] StarterGrant starter_grant() const;
   [[nodiscard]] WorldSettings world_settings() const;

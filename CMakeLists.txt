@@ -76,6 +76,7 @@ add_library(
   server/store/password.cpp
   server/net/account_routes.cpp
   server/net/admin_routes.cpp
+  server/net/bug_routes.cpp
   "${WORLD_BUILD_INFO_SOURCE}"
 )
 add_dependencies(world_server world_build_identity)

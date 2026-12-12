@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>florr.io · Bug 报告</title>
+    <link rel="icon" href="/favicon-32x32.png" />
+    <link rel="stylesheet" href="/report-bug.css" />
+    <script src="/report-bug.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"
+        ><img src="/favicon-32x32.png" alt="" width="32" height="32" />florr.io</a
+      >
+      <nav aria-label="页面导航">
+        <a id="admin-link" href="/admin" hidden>管理控制台</a>
+        <a href="/">返回游戏 &#8599;</a>
+      </nav>
+    </header>
+    <main>
+      <div class="heading">
+        <h1>Bug 报告</h1>
+        <span id="identity" role="status">正在确认身份…</span>
+      </div>
+      <div class="workspace">
+        <section class="composer" aria-labelledby="report-heading">
+          <h2 id="report-heading">报告问题</h2>
+          <p id="account-message" hidden>
+            尚未登录。
+            <a href="/register">前往账号页</a>
+            或<a href="/">返回游戏</a>登录后提交。
+          </p>
+          <form id="report-form">
+            <fieldset id="report-fields" disabled>
+              <label for="title">问题标题</label>
+              <input id="title" name="title" required maxlength="100" autocomplete="off" />
+              <label for="description">问题详情</label>
+              <textarea id="description" name="description" required maxlength="4000" rows="9"></textarea>
+              <button id="submit" class="primary" type="submit">提交报告</button>
+            </fieldset>
+          </form>
+          <p id="form-message" class="message" role="status" hidden></p>
+        </section>
+        <section class="reports" aria-labelledby="list-heading">
+          <div class="toolbar">
+            <h2 id="list-heading">所有报告</h2>
+            <div class="filters">
+              <select id="status-filter" aria-label="按状态筛选">
+                <option value="">全部状态</option>
+                <option value="open">待处理</option>
+                <option value="in-progress">正在处理</option>
+                <option value="resolved">处理完毕</option>
+                <option value="closed">已关闭</option>
+              </select>
+              <button id="refresh" class="icon" type="button" aria-label="刷新报告" title="刷新报告">
+                &#8635;
+              </button>
+            </div>
+          </div>
+          <p id="list-message" class="message" role="status" hidden></p>
+          <p id="empty" class="empty" hidden>还没有 Bug 报告。</p>
+          <div id="bugs" aria-busy="true"></div>
+          <button id="load-more" type="button" hidden>加载更多</button>
+        </section>
+      </div>
+    </main>
+    <dialog id="delete-dialog" aria-labelledby="delete-heading">
+      <form method="dialog">
+        <h2 id="delete-heading">删除报告</h2>
+        <p id="delete-title"></p>
+        <p>删除后无法恢复。</p>
+        <div class="dialog-actions">
+          <button value="cancel">取消</button>
+          <button class="danger" value="delete">删除报告</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

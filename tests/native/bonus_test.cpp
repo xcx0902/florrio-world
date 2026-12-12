@@ -165,6 +165,7 @@ void upgrade_thirteen(const std::filesystem::path& path) {
             "Cannot prepare migration settings");
   }
   execute(path,
+          "DROP TABLE bug_reports;"
           "DROP TABLE world_settings; DROP TABLE starter_grant; DROP TABLE starter_grant_config;"
           "ALTER TABLE guests DROP COLUMN is_admin;"
           "DROP TABLE account_passwords; DROP TABLE account_bonus;"
