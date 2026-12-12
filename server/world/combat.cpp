@@ -861,18 +861,23 @@ core::EntityId WorldInstance::spawn_ground_petal(Petal kind, Rarity rarity, core
 }
 
 void WorldInstance::refresh_web_slow() {
+  std::vector<std::pair<core::EntityId, const EntityProfile*>> webs;
+  std::vector<EntityProfile*> shared_health;
   for (auto& [entity, value] : profiles_) {
-    (void)entity;
     value.status.web_slow_factor = 1;
     value.status.web_slow_electric = false;
+    if (value.native_web && !(value.health <= 0 || value.lifetime <= 0)) {
+      webs.emplace_back(entity, &value);
+    }
+    if (value.health_owner.valid()) shared_health.push_back(&value);
   }
   bool indexed = false;
   std::vector<std::size_t> candidates;
-  for (const auto& [entity, web] : profiles_) {
+  for (const auto& [entity, source] : webs) {
     // Lifetime expiry is settled after movement in update_ground_petals. The
     // recording's expiry frame still contains the final slowed interval;
     // its next movement frame accelerates without a residual Web timer.
-    if (!web.native_web || web.health <= 0 || web.lifetime <= 0) continue;
+    const auto& web = *source;
     const auto* body = store_.find(entity);
     if (!body || !body->alive) continue;
     if (!indexed) {
@@ -904,12 +909,11 @@ void WorldInstance::refresh_web_slow() {
       }
     }
   }
-  for (auto& [entity, value] : profiles_) {
-    (void)entity;
-    if (const auto* head = profile(value.health_owner)) {
-      value.status.web_slow_factor = head->status.web_slow_factor;
-      value.status.web_slow_rarity = head->status.web_slow_rarity;
-      value.status.web_slow_electric = head->status.web_slow_electric;
+  for (auto* value : shared_health) {
+    if (const auto* head = profile(value->health_owner)) {
+      value->status.web_slow_factor = head->status.web_slow_factor;
+      value->status.web_slow_rarity = head->status.web_slow_rarity;
+      value->status.web_slow_electric = head->status.web_slow_electric;
     }
   }
 }

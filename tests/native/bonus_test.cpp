@@ -681,6 +681,40 @@ void drop_layout_and_merging() {
   require(pending.world.view(failed)->drop_count == 1 &&
               pending.world.view(nearby)->drop_count == 1,
           "A failed pickup's durable key must retain its original quantity during retries");
+
+  RewardFixture boundary;
+  auto& indexed = boundary.world;
+  const core::Vec2 off_map{100000, 100000};
+  const auto vacant = indexed.spawn_entity(w::EntityKind::drop, "Recycled slot", off_map, 1, 1);
+  const auto oldest = indexed.spawn_drop(w::Petal::basic, w::Rarity::common,
+                                        off_map + core::Vec2{-150, 0}, {}, 2);
+  indexed.erase_entity(vacant);
+  const auto second = indexed.spawn_drop(w::Petal::basic, w::Rarity::common,
+                                        off_map + core::Vec2{150, 0});
+  require(second.slot < oldest.slot, "Merge-order fixture must recycle an older entity slot");
+  for (unsigned index = 0; index < 40; ++index) {
+    indexed.spawn_drop(w::Petal::rose, w::Rarity::common,
+                       {120000 + index * 1000.0, 120000});
+  }
+  const auto newest = indexed.spawn_drop(w::Petal::basic, w::Rarity::common, off_map, {},
+                                         std::numeric_limits<std::uint32_t>::max() - 2);
+  const auto expired = indexed.spawn_drop(w::Petal::basic, w::Rarity::common, off_map);
+  indexed.profile(expired)->lifetime = indexed.elapsed() + .4;
+  indexed.step(.6);
+  require(!indexed.view(oldest) && !indexed.view(expired) &&
+              indexed.view(newest)->drop_count == std::numeric_limits<std::uint32_t>::max() &&
+              indexed.view(second)->drop_count == 1,
+          "Off-map merges must include the exact radius boundary, skip expired sources, and "
+          "consume sources in creation order even after entity-slot reuse");
+
+  RewardFixture diagonal;
+  const auto outside = diagonal.world.spawn_drop(w::Petal::basic, w::Rarity::common, off_map);
+  const auto corner = diagonal.world.spawn_drop(w::Petal::basic, w::Rarity::common,
+                                               off_map + core::Vec2{150, 1});
+  diagonal.world.step(.6);
+  require(diagonal.world.view(outside)->drop_count == 1 &&
+              diagonal.world.view(corner)->drop_count == 1,
+          "Merge broad-phase candidates must still pass the circular distance check");
 }
 
 void account_rewards(const std::filesystem::path& path) {

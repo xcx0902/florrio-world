@@ -185,6 +185,7 @@ if(BUILD_TESTING)
     world_social_rewards_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
   )
   add_test(NAME world_social_rewards COMMAND world_social_rewards_test)
+  set_tests_properties(world_social_rewards PROPERTIES TIMEOUT 60)
 
   add_executable(world_passkey_test tests/native/passkey_test.cpp)
   target_link_libraries(world_passkey_test PRIVATE world_server)

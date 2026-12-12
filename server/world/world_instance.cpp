@@ -1340,13 +1340,32 @@ void WorldInstance::update_drops(double dt) {
     body->position = drop.position;
   }
   std::set<core::EntityId> merged;
+  std::optional<core::QuadTree> merge_index;
+  std::vector<std::size_t> candidates;
   for (auto target = drops_.rbegin(); target != drops_.rend(); ++target) {
     auto* target_profile = profile(target->entity);
     if (merged.contains(target->entity) || target->pickup_attempted || !target_profile ||
         (target_profile->lifetime > 0 && elapsed_ >= target_profile->lifetime) ||
         elapsed_ < target->next_merge_time) continue;
     target->next_merge_time = elapsed_ + 0.5;
-    for (const auto& source : drops_) {
+    if (!merge_index) {
+      auto bounds = map_->bounds();
+      for (const auto& drop : drops_) {
+        bounds.min_x = std::min(bounds.min_x, drop.position.x);
+        bounds.min_y = std::min(bounds.min_y, drop.position.y);
+        bounds.max_x = std::max(bounds.max_x, drop.position.x);
+        bounds.max_y = std::max(bounds.max_y, drop.position.y);
+      }
+      merge_index.emplace(bounds, 16, 12);
+      for (std::size_t index = 0; index < drops_.size(); ++index) {
+        merge_index->insert(index, core::aabb_around(drops_[index].position, 0));
+      }
+    }
+    // Vector indices preserve the original oldest-source-first merge order.
+    // Include off-map drops too: fixture spawns and external moves may leave them there.
+    merge_index->query(core::aabb_around(target->position, 150), candidates);
+    for (const auto index : candidates) {
+      const auto& source = drops_[index];
       const auto* source_profile = profile(source.entity);
       if (source.entity == target->entity || merged.contains(source.entity) ||
           source.pickup_attempted || !source_profile ||
@@ -1364,6 +1383,7 @@ void WorldInstance::update_drops(double dt) {
       record("drop-merged", source.entity, source.owner, target->position,
              static_cast<double>(source.count), target->key, target->entity);
       merged.insert(source.entity);
+      merge_index->remove(index);
     }
   }
   for (const auto entity : merged) erase_entity(entity);
@@ -2036,10 +2056,12 @@ std::vector<WorldEntityView> WorldInstance::entities_in_interest(core::Vec2 cent
   return result;
 }
 const EntityProfile* WorldInstance::profile(core::EntityId id) const {
+  if (!id.valid()) return nullptr;
   const auto found = profiles_.find(id);
   return found == profiles_.end() ? nullptr : &found->second;
 }
 EntityProfile* WorldInstance::profile(core::EntityId id) {
+  if (!id.valid()) return nullptr;
   const auto found = profiles_.find(id);
   return found == profiles_.end() ? nullptr : &found->second;
 }

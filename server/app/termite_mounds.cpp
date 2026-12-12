@@ -67,12 +67,16 @@ void WorldRouter::update_termite_mounds() {
   std::vector<Entry> entries;
   for (const auto& [route, instance] : worlds_) {
     (void)route;
+    if (instance->players().records().empty()) continue;
     std::vector<world::WorldEntityView> entrances;
-    for (const auto& entity : instance->visible_entities()) {
-      if (entity.mob == world::Mob::termite_mound && entity.health > 0) {
-        entrances.push_back(entity);
+    // Only entrance geometry is needed here; projecting every entity serializes
+    // all maps again after their parallel simulation barrier.
+    std::as_const(*instance).bodies().for_each([&](const auto& body) {
+      const auto* value = instance->profile(body.id);
+      if (value && value->mob == world::Mob::termite_mound && value->health > 0) {
+        if (auto entity = instance->view(body.id)) entrances.push_back(std::move(*entity));
       }
-    }
+    });
     if (entrances.empty()) continue;
     for (const auto& [account, player] : instance->players().records()) {
       if (world_for(account) != instance || player.phase != sim::PlayerPhase::alive ||

@@ -21,6 +21,10 @@ build/performance/world_benchmark --map garden --players 32 --moving
 build/performance/world_benchmark --map garden --all-worlds --players 0
 build/performance/world_benchmark --map garden --all-worlds --players 32
 
+# 玩家均匀分配到全部启用地图，五个槽位均装备，使用独立固定种子随机转向。
+build/performance/world_benchmark --map garden --all-worlds --distribute \
+  --players 64 --random-moving --loadout mixed
+
 # 同一二进制、相同场景对照串行与并行；0 为自动，1 为串行。
 build/performance/world_benchmark --map garden --all-worlds --players 32 --world-threads 1
 build/performance/world_benchmark --map garden --all-worlds --players 32 --world-threads 4
@@ -29,8 +33,8 @@ build/performance/world_benchmark --map garden --all-worlds --players 32 --world
 每个场景输出一行 JSON，可重定向为 `.jsonl`。`--seed` 控制主地图的随机种子；
 `--all-worlds` 中其他地图沿用正式 router 的种子 1。`--ticks`、`--warmup` 可调整采样量；
 `--min-seconds 20` 使测量同时满足 tick 数和至少 20 秒墙钟时长，适合外部采样。
-默认采用当前规则中的 30 ms 模拟间隔；`--step-ms 60` 仅为基准覆盖步长。
-发布采用规则中的独立间隔（当前 60 ms），与正式 host 一致，每次发布后处理客户端累计确认。
+默认采用当前规则中的模拟和发布间隔；`--step-ms 60` 仅为基准覆盖模拟步长。
+发布采用规则中的独立间隔，与正式 host 一致，每次发布后处理客户端累计确认。
 JSON 的 `budgetMs` 为实际测试步长，`publishMs` 和 `publishes` 记录发布间隔和计时内发布次数，
 同时记录规则版本和 hash。
 比较相同模拟时长时，60 ms 场景的预热和计时 tick 数应取 30 ms 场景的一半。
@@ -53,9 +57,23 @@ JSON 的 `budgetMs` 为实际测试步长，`publishMs` 和 `publishes` 记录�
   多线程时进程 CPU 为各线程累计，可能大于该 tick 的墙钟耗时。
 - `aliveFraction` 和 `respawns` 校验玩家负载。死亡后通过普通重生队列继续，
   不增加生命值或修改战斗规则；默认原地攻击，`--moving` 改为连续转向移动。
+- `publishedProjection` 单独统计实际发布的 tick；`cpu` 为各线程累计进程 CPU 时间。
+- `worldLoads` 输出每图初始/结束人数、最少存活数、存活比例、装备槽位数、
+  全部花瓣与玩家花瓣实体数、实际移动人数和累计移动距离。距离按玩家结束所在地图汇总，
+  不包含重生或转图跳跃。
+- `admissionRetries` 记录出生区拥挤后在预热阶段通过普通离场、Ready 流程重试的次数；
+  `movedClients` 为计时内实际移动人数。计时内缺少已入图玩家、初次采样配装不足五槽，
+  或移动场景测量至少 10 tick 后仍有玩家没有移动，基准会报错退出。
 
-玩家在普通出生区聚集，因此多人结果代表拥挤场景。每个逻辑玩家使用一个物理会话并及时确认，
+默认玩家在主图普通出生区聚集；`--distribute` 配合 `--all-worlds` 按地图名顺序轮流分配，
+使用正式存档恢复地图与访客入场流程。每图内部仍从出生区开始，保留自然怪物和传送门。
+`--random-moving` 每 10..49 tick 随机改变方向和鼠标距离，沿途持续攻击；
+每个玩家的移动随机流独立于世界模拟。`--loadout starter` 使用初始配装，
+`mixed` 使用 Common Basic、Light、Missile、Pollen、Rose，经过正式库存与装备接口写入临时存档。
+死亡和重生按会话当前所在地图处理。每个逻辑玩家使用一个物理会话并及时确认，
 避免未确认投影积压触发背压，误把负载降低当成性能改善。
+若报 `Incomplete benchmark admission`，应增加预热或减少人数；
+该场景不能作为请求人数下的有效性能结果。
 
 基准使用独立的内存 SQLite，正式拾取、击杀、检查点等处理器仍然接入；
 它不测磁盘提交延迟、HTTP/WebSocket 传输、慢客户端或原客户端渲染。
@@ -86,3 +104,4 @@ node tools/performance/sample-summary.mjs sewers.sample.txt --root 'WorldInstanc
 修复与 60 ms 复测见 [性能修复记录](../../reports/world-performance-fixes-2026-12-10.md)。
 地图线程池的串行、4 线程与自动模式对照见 [并行模拟实测](../../reports/world-parallel-performance-2026-12-10.md)。
 恢复 30 ms 与 `-O3` / `-ffast-math` / `-Ofast` 对照见 [30 ms 性能记录](../../reports/world-30ms-compiler-performance-2026-12-10.md)。
+容量扫描修复、八图装备随机移动及逐图实测见 [2026-12-12 报告](../../reports/world-performance-2026-12-12.md)。
