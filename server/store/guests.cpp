@@ -289,6 +289,32 @@ constexpr char migration_19[] =
     "updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);"
     "CREATE INDEX bug_reports_status ON bug_reports(status,id);";
 
+constexpr char migration_20[] =
+    "CREATE TABLE bug_replies("
+    "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+    "bug_id INTEGER NOT NULL REFERENCES bug_reports(id) ON DELETE CASCADE,"
+    "account TEXT NOT NULL REFERENCES profiles(account),"
+    "username TEXT NOT NULL,content TEXT NOT NULL,"
+    "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);"
+    "CREATE INDEX bug_replies_bug ON bug_replies(bug_id,id);";
+
+constexpr char migration_21[] =
+    "CREATE TABLE bug_reward_pool("
+    "type INTEGER NOT NULL CHECK(type BETWEEN 1 AND 118),"
+    "rarity INTEGER NOT NULL CHECK(rarity BETWEEN 0 AND 9),PRIMARY KEY(type,rarity));"
+    // Keep receipts after report deletion; report IDs are never reused.
+    "CREATE TABLE bug_rewards("
+    "bug_id INTEGER PRIMARY KEY,"
+    "account TEXT NOT NULL REFERENCES profiles(account),"
+    "administrator TEXT NOT NULL REFERENCES profiles(account),"
+    "type INTEGER NOT NULL CHECK(type BETWEEN 1 AND 118),"
+    "rarity INTEGER NOT NULL CHECK(rarity BETWEEN 0 AND 9),"
+    "granted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);"
+    "CREATE TRIGGER bug_rewards_immutable_update BEFORE UPDATE ON bug_rewards "
+    "BEGIN SELECT RAISE(ABORT,'Immutable bug reward'); END;"
+    "CREATE TRIGGER bug_rewards_immutable_delete BEFORE DELETE ON bug_rewards "
+    "BEGIN SELECT RAISE(ABORT,'Immutable bug reward'); END;";
+
 bool valid_bug_text(const std::string& text, std::size_t maximum, bool multiline) {
   if (!bounded_text(text, maximum)) {
     return false;
@@ -459,7 +485,7 @@ Guests::Guests(const std::filesystem::path& path) {
       version.step(db_);
       schema = sqlite3_column_int(version.value, 0);
     }
-    if (schema > 19) {
+    if (schema > 21) {
       throw std::runtime_error("Unsupported guest database schema");
     }
     execute(db_, "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;");
@@ -471,7 +497,7 @@ Guests::Guests(const std::filesystem::path& path) {
       version.step(db_);
       schema = sqlite3_column_int(version.value, 0);
     }
-    if (schema > 19) {
+    if (schema > 21) {
       throw std::runtime_error("Unsupported guest database schema");
     }
     if (schema < 1) {
@@ -567,6 +593,16 @@ Guests::Guests(const std::filesystem::path& path) {
       execute(db_, migration_19);
       record_migration(db_, 19, migration_19);
       execute(db_, "PRAGMA user_version=19");
+    }
+    if (schema < 20) {
+      execute(db_, migration_20);
+      record_migration(db_, 20, migration_20);
+      execute(db_, "PRAGMA user_version=20");
+    }
+    if (schema < 21) {
+      execute(db_, migration_21);
+      record_migration(db_, 21, migration_21);
+      execute(db_, "PRAGMA user_version=21");
     }
     migration.commit();
   } catch (...) {
@@ -829,9 +865,13 @@ bool valid_bug_status(std::string_view status) {
 
 std::vector<BugReport> Guests::bug_reports(std::int64_t before, const std::string& status) const {
   std::lock_guard lock(mutex_);
-  Statement query(db_, "SELECT id,username,title,description,status,created_at,updated_at,version "
-                       "FROM bug_reports WHERE (?1=0 OR id<?1) AND (?2='' OR status=?2) "
-                       "ORDER BY id DESC LIMIT 51");
+  Statement query(db_, "SELECT b.id,b.username,b.title,b.description,b.status,b.created_at,"
+                       "b.updated_at,b.version,"
+                       "(SELECT count(*) FROM bug_replies WHERE bug_id=b.id),"
+                       "r.type,r.rarity,r.granted_at FROM bug_reports b "
+                       "LEFT JOIN bug_rewards r ON r.bug_id=b.id "
+                       "WHERE (?1=0 OR b.id<?1) AND (?2='' OR b.status=?2) "
+                       "ORDER BY b.id DESC LIMIT 51");
   query.integer(db_, 1, before);
   query.text(db_, 2, status);
   std::vector<BugReport> reports;
@@ -839,7 +879,13 @@ std::vector<BugReport> Guests::bug_reports(std::int64_t before, const std::strin
     reports.push_back({sqlite3_column_int64(query.value, 0), column_text(query.value, 1),
                        column_text(query.value, 2), column_text(query.value, 3),
                        column_text(query.value, 4), column_text(query.value, 5),
-                       column_text(query.value, 6), sqlite3_column_int64(query.value, 7)});
+                       column_text(query.value, 6), sqlite3_column_int64(query.value, 7),
+                       sqlite3_column_int64(query.value, 8), std::nullopt});
+    if (sqlite3_column_type(query.value, 9) != SQLITE_NULL) {
+      reports.back().reward =
+          BugReward{static_cast<std::uint32_t>(sqlite3_column_int(query.value, 9)),
+                    sqlite3_column_int(query.value, 10), column_text(query.value, 11)};
+    }
   }
   return reports;
 }
@@ -852,7 +898,7 @@ BugResult Guests::report_bug(const std::string& actor, const std::string& title,
   std::lock_guard lock(mutex_);
   // Select the reporter's name from the authenticated profile in the same write.
   Statement insert(db_, "INSERT INTO bug_reports(account,username,title,description) "
-                        "SELECT account,name,?2,?3 FROM profiles WHERE account=?1");
+                        "SELECT account,coalesce(name,''),?2,?3 FROM profiles WHERE account=?1");
   insert.text(db_, 1, actor);
   insert.text(db_, 2, title);
   insert.text(db_, 3, description);
@@ -861,6 +907,118 @@ BugResult Guests::report_bug(const std::string& actor, const std::string& title,
     return {0, "invalid-token"};
   }
   return {sqlite3_last_insert_rowid(db_), {}};
+}
+
+std::optional<BugReplies> Guests::bug_replies(std::int64_t bug, std::int64_t before) const {
+  std::lock_guard lock(mutex_);
+  Statement find(db_, "SELECT (SELECT count(*) FROM bug_replies WHERE bug_id=bug_reports.id) "
+                      "FROM bug_reports WHERE id=?1");
+  find.integer(db_, 1, bug);
+  if (find.step(db_) != SQLITE_ROW) {
+    return std::nullopt;
+  }
+  BugReplies result{{}, sqlite3_column_int64(find.value, 0)};
+  Statement query(db_, "SELECT id,username,content,created_at FROM bug_replies "
+                       "WHERE bug_id=?1 AND (?2=0 OR id<?2) ORDER BY id DESC LIMIT 51");
+  query.integer(db_, 1, bug);
+  query.integer(db_, 2, before);
+  while (query.step(db_) == SQLITE_ROW) {
+    result.replies.push_back({sqlite3_column_int64(query.value, 0), column_text(query.value, 1),
+                              column_text(query.value, 2), column_text(query.value, 3)});
+  }
+  return result;
+}
+
+BugResult Guests::reply_to_bug(const std::string& actor, std::int64_t bug,
+                               const std::string& content) {
+  if (bug <= 0 || !valid_bug_text(content, 12000, true)) {
+    return {0, "invalid-reply"};
+  }
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  Statement author(db_, "SELECT name FROM profiles WHERE account=?1");
+  author.text(db_, 1, actor);
+  if (author.step(db_) != SQLITE_ROW) {
+    return {0, "invalid-token"};
+  }
+  Statement find(db_, "SELECT 1 FROM bug_reports WHERE id=?1");
+  find.integer(db_, 1, bug);
+  if (find.step(db_) != SQLITE_ROW) {
+    return {0, "unknown-bug"};
+  }
+  Statement insert(db_, "INSERT INTO bug_replies(bug_id,account,username,content) "
+                        "SELECT ?1,account,coalesce(name,''),?3 FROM profiles WHERE account=?2");
+  insert.integer(db_, 1, bug);
+  insert.text(db_, 2, actor);
+  insert.text(db_, 3, content);
+  insert.step(db_);
+  const auto id = sqlite3_last_insert_rowid(db_);
+  transaction.commit();
+  return {id, {}};
+}
+
+AdminResult Guests::reward_bug(const std::string& actor, std::int64_t bug) {
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) {
+    return {false, "admin-required"};
+  }
+  Statement report(db_, "SELECT account FROM bug_reports WHERE id=?1");
+  report.integer(db_, 1, bug);
+  if (report.step(db_) != SQLITE_ROW) {
+    return {false, "unknown-bug"};
+  }
+  const auto account = column_text(report.value, 0);
+  Statement receipt(db_, "SELECT 1 FROM bug_rewards WHERE bug_id=?1");
+  receipt.integer(db_, 1, bug);
+  if (receipt.step(db_) == SQLITE_ROW) {
+    return {false, "already-rewarded"};
+  }
+  std::vector<InventoryEntry> pool;
+  Statement choices(db_, "SELECT type,rarity FROM bug_reward_pool ORDER BY type,rarity");
+  while (choices.step(db_) == SQLITE_ROW) {
+    pool.push_back({static_cast<std::uint32_t>(sqlite3_column_int(choices.value, 0)),
+                    sqlite3_column_int(choices.value, 1), 1});
+  }
+  if (pool.empty()) {
+    return {false, "empty-reward-pool"};
+  }
+  std::random_device entropy;
+  const auto& chosen =
+      pool[std::uniform_int_distribution<std::size_t>(0, pool.size() - 1)(entropy)];
+  Statement profile(db_, "SELECT version FROM profiles WHERE account=?1");
+  profile.text(db_, 1, account);
+  profile.step(db_);
+  const auto version = sqlite3_column_int64(profile.value, 0);
+  Statement balance(db_, "SELECT count FROM inventory WHERE account=?1 AND type=?2 AND rarity=?3");
+  balance.text(db_, 1, account);
+  balance.integer(db_, 2, chosen.type);
+  balance.integer(db_, 3, chosen.rarity);
+  const auto count = balance.step(db_) == SQLITE_ROW ? sqlite3_column_int64(balance.value, 0) : 0;
+  if (version == std::numeric_limits<std::int64_t>::max() ||
+      count >= std::numeric_limits<std::uint32_t>::max()) {
+    return {false, "integer-overflow"};
+  }
+  Statement inventory(db_, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,?2,?3,?4) "
+                           "ON CONFLICT(account,type,rarity) DO UPDATE SET count=excluded.count");
+  inventory.text(db_, 1, account);
+  inventory.integer(db_, 2, chosen.type);
+  inventory.integer(db_, 3, chosen.rarity);
+  inventory.integer(db_, 4, count + 1);
+  inventory.step(db_);
+  Statement update(db_, "UPDATE profiles SET version=version+1 WHERE account=?1");
+  update.text(db_, 1, account);
+  update.step(db_);
+  Statement grant(db_, "INSERT INTO bug_rewards(bug_id,account,administrator,type,rarity) "
+                       "VALUES(?1,?2,?3,?4,?5)");
+  grant.integer(db_, 1, bug);
+  grant.text(db_, 2, account);
+  grant.text(db_, 3, actor);
+  grant.integer(db_, 4, chosen.type);
+  grant.integer(db_, 5, chosen.rarity);
+  grant.step(db_);
+  transaction.commit();
+  return {true, {}};
 }
 
 AdminResult Guests::moderate_bug(const std::string& actor, std::int64_t id, std::int64_t version,
@@ -934,20 +1092,32 @@ StarterGrant Guests::starter_grant() const {
   return result;
 }
 
-WorldSettings Guests::world_settings() const {
+WorldSettings Guests::world_settings(bool include_reward_pool) const {
   std::lock_guard lock(mutex_);
   Statement query(db_, "SELECT version,allow_guests,base_drop_multiplier "
                        "FROM world_settings WHERE id=1");
   if (query.step(db_) != SQLITE_ROW) {
     throw std::runtime_error("Missing world settings");
   }
-  return {static_cast<std::uint64_t>(sqlite3_column_int64(query.value, 0)),
-          sqlite3_column_int(query.value, 1) != 0,
-          static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 2))};
+  WorldSettings result{static_cast<std::uint64_t>(sqlite3_column_int64(query.value, 0)),
+                       sqlite3_column_int(query.value, 1) != 0,
+                       static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 2)),
+                       {}};
+  if (include_reward_pool) {
+    Statement pool(db_, "SELECT type,rarity FROM bug_reward_pool ORDER BY type,rarity");
+    while (pool.step(db_) == SQLITE_ROW) {
+      result.bug_reward_pool.push_back(
+          {static_cast<std::uint32_t>(sqlite3_column_int(pool.value, 0)),
+           sqlite3_column_int(pool.value, 1), 1});
+    }
+  }
+  return result;
 }
 
-AdminResult Guests::admin_update_settings(const std::string& actor, std::uint64_t version,
-                                          bool allow_guests, std::int64_t base_drop_multiplier) {
+AdminResult
+Guests::admin_update_settings(const std::string& actor, std::uint64_t version, bool allow_guests,
+                              std::int64_t base_drop_multiplier,
+                              const std::optional<std::vector<InventoryEntry>>& reward_pool) {
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   if (!administrator(db_, actor)) {
@@ -956,6 +1126,11 @@ AdminResult Guests::admin_update_settings(const std::string& actor, std::uint64_
   if (base_drop_multiplier < 1 ||
       base_drop_multiplier > std::numeric_limits<std::uint32_t>::max()) {
     return {false, "invalid-drop-multiplier"};
+  }
+  if (reward_pool && (reward_pool->size() > 1180 || !valid_admin_inventory(*reward_pool) ||
+                      std::any_of(reward_pool->begin(), reward_pool->end(),
+                                  [](const auto& item) { return item.count != 1; }))) {
+    return {false, "invalid-reward-pool"};
   }
   Statement update(db_, "UPDATE world_settings SET allow_guests=?1,base_drop_multiplier=?2,"
                         "version=version+1 WHERE id=1 "
@@ -966,6 +1141,15 @@ AdminResult Guests::admin_update_settings(const std::string& actor, std::uint64_
   update.step(db_);
   if (sqlite3_changes(db_) != 1) {
     return {false, "version-conflict"};
+  }
+  if (reward_pool) {
+    execute(db_, "DELETE FROM bug_reward_pool");
+    for (const auto& item : *reward_pool) {
+      Statement insert(db_, "INSERT INTO bug_reward_pool(type,rarity) VALUES(?1,?2)");
+      insert.integer(db_, 1, item.type);
+      insert.integer(db_, 2, item.rarity);
+      insert.step(db_);
+    }
   }
   transaction.commit();
   return {true, {}};

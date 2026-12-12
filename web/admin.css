@@ -399,6 +399,10 @@ fieldset {
   color: #87918b;
   margin-bottom: 7px;
 }
+#settings-inventory .inventory-row,
+#settings-inventory .inventory-labels {
+  grid-template-columns: minmax(80px, 1fr) 94px 28px;
+}
 .inventory-row {
   margin-bottom: 8px;
 }

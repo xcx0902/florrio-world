@@ -154,6 +154,7 @@ test(
         version: '0',
         allowGuests: true,
         baseDropMultiplier: 1,
+        bugRewardPool: [],
       });
       assert.equal(
         (
@@ -165,7 +166,7 @@ test(
         200,
       );
       const settings = await (await request('settings')).json();
-      assert.deepEqual(settings, { version: '1', allowGuests: false, baseDropMultiplier: 5 });
+      assert.deepEqual(settings, { version: '1', allowGuests: false, baseDropMultiplier: 5, bugRewardPool: [] });
       assert.deepEqual(await policy(), { allowGuests: false });
       assert.equal(
         (await request('settings', { method: 'PUT', body: initialSettings })).status,

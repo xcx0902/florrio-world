@@ -55,10 +55,11 @@ test('public bug reports, authenticated authorship, admin moderation and durable
     await host.close();
     // Reconstruct the previous production schema to exercise the real upgrade.
     db((connection) => connection.exec(
-      'DROP TABLE bug_reports; DELETE FROM schema_migrations WHERE version=19; PRAGMA user_version=18',
+      'DROP TABLE bug_replies; DROP TABLE bug_rewards; DROP TABLE bug_reward_pool; ' +
+      'DROP TABLE bug_reports; DELETE FROM schema_migrations WHERE version>=19; PRAGMA user_version=18',
     ));
     host = await startWorldHost({ database });
-    assert.equal(db((connection) => connection.prepare('PRAGMA user_version').get().user_version), 19);
+    assert.equal(db((connection) => connection.prepare('PRAGMA user_version').get().user_version), 21);
     assert.deepEqual(await listing(), { bugs: [], nextBefore: null });
     for (const route of [
       'report-bug', 'report-bug/', 'report-bug.html', 'report-bug.js', 'report-bug.css',
@@ -88,7 +89,7 @@ test('public bug reports, authenticated authorship, admin moderation and durable
     const { id } = await created.json();
     let bug = (await listing()).bugs[0];
     assert.deepEqual(Object.keys(bug).sort(), [
-      'id', 'username', 'title', 'description', 'status', 'createdAt', 'updatedAt', 'version',
+      'id', 'username', 'title', 'description', 'status', 'createdAt', 'updatedAt', 'version', 'replyCount', 'reward',
     ].sort());
     assert.equal(bug.username, player.username);
     assert.equal(bug.title, report.title);
@@ -187,6 +188,186 @@ test('public bug reports, authenticated authorship, admin moderation and durable
     host = await startWorldHost({ database });
     assert.ok(!(await listing('?status=open')).bugs.some((item) => item.id === id));
     assert.equal((await fetch(host.url + 'world/health')).status, 200);
+  } finally {
+    await host?.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('all users reply; admin rewards are random, atomic, once-only and durable', {
+  timeout: 60000,
+}, async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'world-bug-rewards-'));
+  const database = path.join(directory, 'accounts.sqlite');
+  let host;
+  function db(action) {
+    const connection = new DatabaseSync(database);
+    try {
+      connection.exec('PRAGMA busy_timeout=2500');
+      return action(connection);
+    } finally {
+      connection.close();
+    }
+  }
+  const request = (route, token, body, method = body === undefined ? 'GET' : 'POST') =>
+    fetch(host.url + 'world/' + route, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  const register = async (username) => {
+    const response = await request('accounts/register', undefined, { username, password: 'test-password' });
+    assert.equal(response.status, 201);
+    return response.json();
+  };
+  const list = async () => (await (await request('bugs')).json()).bugs;
+  const scalar = (sql, ...args) => db((connection) => Object.values(connection.prepare(sql).get(...args))[0]);
+  try {
+    host = await startWorldHost({ database });
+    const reporter = await register('RewardUser');
+    const other = await register('OtherUser');
+    const admin = await register('RewardAdmin');
+    db((connection) => connection.prepare('UPDATE guests SET is_admin=1 WHERE token=?').run(admin.token));
+    const report = await request('bugs', reporter.token, { title: 'Preserved report', description: 'Details' });
+    const { id } = await report.json();
+    await host.close();
+    db((connection) => connection.exec(
+      'DROP TABLE bug_replies; DROP TABLE bug_rewards; DROP TABLE bug_reward_pool;' +
+      'DELETE FROM schema_migrations WHERE version>=20; PRAGMA user_version=19',
+    ));
+    host = await startWorldHost({ database });
+    assert.equal(scalar('PRAGMA user_version'), 21);
+    assert.equal((await list())[0].id, id);
+    assert.equal((await list())[0].replyCount, 0);
+    assert.equal((await list())[0].reward, null);
+    const replies = `bugs/${id}/replies`;
+    for (const token of [undefined, 'invalid']) {
+      assert.equal((await request(replies, token, { content: 'Hello' })).status, 401);
+    }
+    for (const body of [{}, { content: '' }, { content: '\n \t' }, { content: 4 },
+      { content: 'x'.repeat(12001) }, { content: 'x\0y' }, { content: '\ud800' }]) {
+      assert.equal((await request(replies, reporter.token, body)).status, 400);
+    }
+    const content = '<img src=x onerror=alert(1)>\n请检查';
+    for (const author of [reporter, other, admin]) {
+      const response = await request(replies, author.token, {
+        content, username: 'Forged', account: admin.token, isAdmin: true,
+      });
+      assert.equal(response.status, 201);
+    }
+    // A game guest without a nickname may also reply.
+    const guest = 'd'.repeat(64);
+    db((connection) => {
+      connection.prepare('INSERT INTO guests(token) VALUES(?)').run(guest);
+      connection.prepare('INSERT INTO profiles(account) VALUES(?)').run(guest);
+    });
+    assert.equal((await request(replies, guest, { content: 'Guest reply' })).status, 201);
+    const page = await (await request(replies)).json();
+    assert.equal(page.total, 4);
+    assert.equal(page.replies[0].username, '');
+    assert.deepEqual(page.replies.slice(1).map((reply) => reply.username),
+      [admin.username, other.username, reporter.username]);
+    assert.equal(page.replies[1].content, content);
+    assert.ok(!JSON.stringify(page).includes(reporter.token));
+    assert.equal((await list())[0].replyCount, 4);
+    assert.equal((await list())[0].version, '0');
+    assert.equal((await request('bugs/99999/replies')).status, 404);
+    assert.equal((await request('bugs/99999/replies', other.token, { content: 'Missing' })).status, 404);
+    assert.equal((await request(replies + '?before=0')).status, 400);
+    assert.equal((await request(replies + '?before=1&before=2')).status, 400);
+    db((connection) => {
+      const insert = connection.prepare(
+        'INSERT INTO bug_replies(bug_id,account,username,content) VALUES(?,?,?,?)',
+      );
+      for (let i = 0; i < 51; i++) insert.run(id, reporter.token, reporter.username, 'Reply ' + i);
+    });
+    const first = await (await request(replies)).json();
+    const second = await (await request(replies + '?before=' + first.nextBefore)).json();
+    assert.equal(first.replies.length, 50);
+    assert.equal(second.replies.length, 5);
+    assert.equal(second.total, 55);
+    assert.equal(new Set([...first.replies, ...second.replies].map((reply) => reply.id)).size, 55);
+    const rewardRoute = `bugs/${id}/reward`;
+    for (const [token, status] of [[undefined, 401], [reporter.token, 403], [guest, 403]]) {
+      assert.equal((await request(rewardRoute, token, {})).status, status);
+    }
+    const empty = await request(rewardRoute, admin.token, {});
+    assert.equal(empty.status, 400);
+    assert.equal((await empty.json()).error, 'empty-reward-pool');
+    const getSettings = async () => (await (await request('admin/settings', admin.token)).json());
+    const savePool = async (pool) => request('admin/settings', admin.token,
+      { ...await getSettings(), bugRewardPool: pool }, 'PUT');
+    const pool = [{ type: 1, rarity: 0, count: 1 }, { type: 5, rarity: 0, count: 1 }];
+    assert.deepEqual((await getSettings()).bugRewardPool, []);
+    assert.equal((await request('admin/settings', reporter.token, {
+      ...await getSettings(), bugRewardPool: pool,
+    }, 'PUT')).status, 403);
+    for (const invalid of [
+      [...pool, pool[0]], [{ type: 9999, rarity: 0, count: 1 }],
+      [{ type: 1, rarity: 10, count: 1 }], [{ type: 1, rarity: 0, count: 2 }],
+      [{ type: 1, rarity: 0, count: 0 }], null,
+    ]) {
+      const before = await getSettings();
+      assert.equal((await savePool(invalid)).status, 400);
+      assert.deepEqual(await getSettings(), before);
+    }
+    assert.equal((await savePool(pool)).status, 200);
+    assert.deepEqual((await getSettings()).bugRewardPool, pool);
+    const stale = await getSettings();
+    assert.equal((await savePool(pool)).status, 200);
+    assert.equal((await request('admin/settings', admin.token, { ...stale, bugRewardPool: [] }, 'PUT')).status, 409);
+    const { bugRewardPool, ...legacy } = await getSettings();
+    assert.equal((await request('admin/settings', admin.token, legacy, 'PUT')).status, 200);
+    assert.deepEqual((await getSettings()).bugRewardPool, pool);
+    const beforeInventory = scalar('SELECT sum(count) FROM inventory WHERE account=?', reporter.token);
+    const beforeVersion = scalar('SELECT version FROM profiles WHERE account=?', reporter.token);
+    // Force a receipt failure after the balance write; neither write may survive.
+    db((connection) => connection.exec(
+      "CREATE TRIGGER reject_reward BEFORE INSERT ON bug_rewards BEGIN SELECT RAISE(ABORT,'test'); END",
+    ));
+    assert.equal((await request(rewardRoute, admin.token, {})).status, 503);
+    assert.equal(scalar('SELECT sum(count) FROM inventory WHERE account=?', reporter.token), beforeInventory);
+    assert.equal(scalar('SELECT version FROM profiles WHERE account=?', reporter.token), beforeVersion);
+    assert.equal(scalar('SELECT count(*) FROM bug_rewards'), 0);
+    db((connection) => connection.exec('DROP TRIGGER reject_reward'));
+    const race = await Promise.all(Array.from({ length: 8 }, () =>
+      request(rewardRoute, admin.token, { type: 99, rarity: 9, account: other.token })));
+    assert.deepEqual(race.map((response) => response.status).sort(), [200, 409, 409, 409, 409, 409, 409, 409]);
+    assert.equal(scalar('SELECT sum(count) FROM inventory WHERE account=?', reporter.token), beforeInventory + 1);
+    assert.equal(scalar('SELECT version FROM profiles WHERE account=?', reporter.token), beforeVersion + 1);
+    assert.equal(scalar('SELECT sum(count) FROM inventory WHERE account=?', other.token), 6);
+    const rewarded = (await list())[0];
+    assert.ok(pool.some((item) => item.type === rewarded.reward.type && item.rarity === rewarded.reward.rarity));
+    assert.equal(rewarded.reward.count, 1);
+    assert.ok(rewarded.reward.name.length);
+    assert.ok(Number.isFinite(Date.parse(rewarded.reward.grantedAt.replace(' ', 'T'))));
+    assert.ok(!JSON.stringify(rewarded).includes(reporter.token));
+    const overflowReport = await (await request('bugs', reporter.token,
+      { title: 'Overflow', description: 'Details' })).json();
+    assert.equal((await savePool([pool[0]])).status, 200);
+    db((connection) => connection.prepare(
+      'UPDATE inventory SET count=4294967295 WHERE account=? AND type=1 AND rarity=0',
+    ).run(reporter.token));
+    const overflow = await request(`bugs/${overflowReport.id}/reward`, admin.token, {});
+    assert.equal(overflow.status, 400);
+    assert.equal((await overflow.json()).error, 'integer-overflow');
+    assert.equal(scalar('SELECT count(*) FROM bug_rewards'), 1);
+    await host.close();
+    host = await startWorldHost({ database });
+    assert.deepEqual((await list()).find((bug) => bug.id === id), rewarded);
+    assert.deepEqual((await getSettings()).bugRewardPool, [pool[0]]);
+    assert.equal((await request(rewardRoute, admin.token, {})).status, 409);
+    assert.equal((await (await request(replies)).json()).total, 55);
+    assert.equal((await request(`bugs/${id}`, admin.token, { version: '0' }, 'DELETE')).status, 200);
+    assert.equal((await request(replies)).status, 404);
+    assert.equal(scalar('SELECT count(*) FROM bug_replies WHERE bug_id=?', id), 0);
+    assert.equal(scalar('SELECT count(*) FROM bug_rewards WHERE bug_id=?', id), 1);
+    assert.equal((await request(rewardRoute, admin.token, {})).status, 404);
+    db((connection) => connection.prepare('UPDATE guests SET is_admin=0 WHERE token=?').run(admin.token));
+    assert.equal((await request(`bugs/${overflowReport.id}/reward`, admin.token, {})).status, 403);
+    assert.equal((await request(`bugs/${overflowReport.id}/replies`, admin.token,
+      { content: 'Still allowed to reply' })).status, 201);
+    assert.equal(scalar('SELECT count(*) FROM pragma_foreign_key_check'), 0);
   } finally {
     await host?.close();
     await rm(directory, { recursive: true, force: true });

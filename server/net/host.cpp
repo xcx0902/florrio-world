@@ -494,7 +494,7 @@ void Connection::start() {
             auto result = florr::net::handle_bug_request(
                 {method.data(), method.size()}, {target.data(), target.size()},
                 {authorization.data(), authorization.size()}, {type.data(), type.size()},
-                request.body(), self->host.guests);
+                request.body(), self->host.guests, *self->host.startup.content);
             self->respond(result.status, std::move(result.body));
           } catch (const std::exception&) {
             self->respond(503, "{\"error\":\"bugs-unavailable\"}");

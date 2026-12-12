@@ -142,8 +142,8 @@ void identities_and_restart(const std::filesystem::path& path) {
             "Acknowledgement is idempotent and cannot change committed inventory");
   }
   Database inspect(path);
-  require(inspect.scalar("PRAGMA user_version") == 19 &&
-              inspect.scalar("SELECT count(*) FROM schema_migrations") == 19 &&
+  require(inspect.scalar("PRAGMA user_version") == 21 &&
+              inspect.scalar("SELECT count(*) FROM schema_migrations") == 21 &&
               inspect.scalar("SELECT count(*) FROM pickup_operations") == 1,
           "Database must record versioned migrations and exactly one immutable operation");
   require(sqlite3_exec(inspect.value, "DELETE FROM pickup_operations", nullptr, nullptr, nullptr) !=
@@ -775,7 +775,7 @@ void visited_maps_migration(const std::filesystem::path& path) {
   {
     Database old(path);
     old.execute(
-        "DROP TABLE bug_reports;"
+        "DROP TABLE bug_replies; DROP TABLE bug_rewards; DROP TABLE bug_reward_pool; DROP TABLE bug_reports;"
         "DROP TABLE world_settings; DROP TABLE starter_grant; DROP TABLE starter_grant_config;"
         "ALTER TABLE guests DROP COLUMN is_admin;"
         "DROP TABLE account_passwords; DROP TABLE account_bonus;"
@@ -794,7 +794,7 @@ void visited_maps_migration(const std::filesystem::path& path) {
               migrated.settings(token).loadouts.empty(),
           "Schema 9 migration restores Garden and the current/checkpoint maps without inventing presets");
   Database inspect(path);
-  require(inspect.scalar("PRAGMA user_version") == 19 &&
+  require(inspect.scalar("PRAGMA user_version") == 21 &&
               inspect.scalar("SELECT count(*) FROM schema_migrations WHERE version=10") == 1,
           "Map and saved-loadout migration commits its schema version and checksum once");
 }

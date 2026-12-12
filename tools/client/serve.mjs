@@ -105,7 +105,8 @@ export async function startWorldHost({
       route.startsWith('/world/admin/');
     const bugWrite =
       !staticOnly &&
-      ((request.method === 'POST' && route === '/world/bugs') ||
+      ((request.method === 'POST' &&
+        (route === '/world/bugs' || /^\/world\/bugs\/[0-9]+\/(replies|reward)$/.test(route))) ||
         (['PATCH', 'DELETE'].includes(request.method) && route.startsWith('/world/bugs/')));
     if (
       !['GET', 'HEAD'].includes(request.method) &&

@@ -9,11 +9,15 @@ const errors = {
   'invalid-token': '登录信息已失效，请返回游戏重新登录。',
   'admin-required': '需要管理员权限。',
   'invalid-report': '请填写问题标题和详情，标题最多 300 字节，详情最多 12000 字节。',
+  'invalid-reply': '请填写回复内容，最多 12000 个 UTF-8 字节。',
   'invalid-request': '报告内容或状态无效，请检查后重试。',
   'unknown-bug': '该报告已被删除，请刷新列表。',
   'version-conflict': '该报告已被其他管理员修改，请刷新后重试。',
   'request-too-large': '报告内容过长，请缩短后重试。',
   'bugs-unavailable': '报告服务暂时不可用，请稍后重试。',
+  'already-rewarded': '该报告已发放奖励，请刷新查看。',
+  'empty-reward-pool': '请先在管理页全局设置中配置奖励花瓣集合。',
+  'integer-overflow': '账号库存或版本已达上限，奖励尚未发放。',
 };
 let identity = null;
 let loading = false;
@@ -71,7 +75,10 @@ function updateIdentity() {
   $('report-fields').disabled = !identity || submitting;
   $('account-message').hidden = !!identity;
   $('admin-link').hidden = !identity?.isAdmin;
-  for (const node of document.querySelectorAll('.moderation')) node.hidden = !identity?.isAdmin;
+  for (const node of document.querySelectorAll('.moderation')) {
+    node.hidden = !identity?.isAdmin;
+  }
+  for (const node of document.querySelectorAll('.reply-form')) node.hidden = !identity;
 }
 
 async function loadIdentity() {
@@ -96,6 +103,117 @@ function date(value) {
   return new Date(value.replace(' ', 'T')).toLocaleString('zh-CN', { hour12: false });
 }
 
+function repliesNode(bug) {
+  const details = element('details', '', 'replies');
+  const summary = element('summary', `回复（${bug.replyCount}）`);
+  const toolbar = element('div', '', 'reply-toolbar');
+  const refresh = element('button', '\u21bb', 'icon');
+  refresh.type = 'button';
+  refresh.title = '刷新回复';
+  refresh.setAttribute('aria-label', `刷新报告 #${bug.id} 的回复`);
+  toolbar.append(refresh);
+  const list = element('div', '', 'reply-list');
+  const loadMessage = element('p', '', 'message');
+  loadMessage.setAttribute('role', 'status');
+  loadMessage.hidden = true;
+  const more = element('button', '加载更多回复');
+  more.type = 'button';
+  more.hidden = true;
+  details.append(summary, toolbar, list, loadMessage, more);
+  let loaded = false;
+  let loadingReplies = false;
+  let sending = false;
+  let before = null;
+  let fields = null;
+
+  function updateControls() {
+    refresh.disabled = more.disabled = loadingReplies || sending;
+    if (fields) fields.disabled = loadingReplies || sending;
+  }
+  async function load(append = false) {
+    if (loadingReplies) return;
+    loadingReplies = true;
+    updateControls();
+    message(loadMessage, '正在加载回复…');
+    try {
+      const page = await api(`/${bug.id}/replies` + (append && before ? '?before=' + before : ''));
+      if (!append) list.replaceChildren();
+      for (const reply of page.replies) {
+        const item = element('div', '', 'reply');
+        item.append(
+          element('p', `${reply.username || '未命名玩家'} · ${date(reply.createdAt)}`, 'meta'),
+          element('p', reply.content, 'description'),
+        );
+        list.append(item);
+      }
+      before = page.nextBefore;
+      more.hidden = !before;
+      bug.replyCount = page.total;
+      summary.textContent = `回复（${page.total}）`;
+      loaded = true;
+      message(loadMessage, list.children.length ? '' : '暂无回复。');
+    } catch (error) {
+      message(loadMessage, error.message, true);
+    } finally {
+      loadingReplies = false;
+      updateControls();
+    }
+  }
+  details.addEventListener('toggle', () => {
+    if (details.open && !loaded) void load();
+  });
+  refresh.addEventListener('click', () => load());
+  more.addEventListener('click', () => load(true));
+  if (identity) {
+    const form = element('form', '', 'reply-form');
+    fields = element('fieldset', '');
+    const label = element('label', '回复内容');
+    const input = document.createElement('textarea');
+    input.id = `reply-${bug.id}`;
+    input.name = 'content';
+    input.className = 'reply-input';
+    input.rows = 3;
+    input.maxLength = 4000;
+    input.required = true;
+    label.htmlFor = input.id;
+    const send = element('button', '发送回复');
+    send.type = 'submit';
+    const feedback = element('p', '', 'message');
+    feedback.setAttribute('role', 'status');
+    feedback.hidden = true;
+    fields.append(label, input, send);
+    form.append(fields, feedback);
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!identity || sending || loadingReplies) return;
+      const content = input.value.trim();
+      if (!content) {
+        message(feedback, errors['invalid-reply'], true);
+        return;
+      }
+      sending = true;
+      updateControls();
+      message(feedback, '正在发送…');
+      try {
+        await api(`/${bug.id}/replies`, {
+          method: 'POST',
+          body: JSON.stringify({ content }),
+        });
+        form.reset();
+        message(feedback, '回复已发送。');
+        await load();
+      } catch (error) {
+        message(feedback, error.message, true);
+      } finally {
+        sending = false;
+        updateControls();
+      }
+    });
+    details.append(form);
+  }
+  return details;
+}
+
 function reportNode(bug) {
   const article = element('article', '', 'bug');
   article.dataset.id = bug.id;
@@ -113,6 +231,19 @@ function reportNode(bug) {
     ),
     element('p', bug.description, 'description'),
   );
+  if (bug.reward) {
+    const rarities = [
+      'Common', 'Unusual', 'Rare', 'Epic', 'Legendary',
+      'Mythic', 'Ultra', 'Super', 'Eternal', 'Unique',
+    ];
+    article.append(
+      element(
+        'p',
+        `已发放奖励：${rarities[bug.reward.rarity]} ${bug.reward.name} × ${bug.reward.count} · ${date(bug.reward.grantedAt)}`,
+        'reward',
+      ),
+    );
+  }
   if (identity?.isAdmin) {
     const controls = element('fieldset', '', 'moderation');
     const select = document.createElement('select');
@@ -132,6 +263,25 @@ function reportNode(bug) {
     feedback.setAttribute('role', 'status');
     feedback.hidden = true;
     controls.append(select, save, remove, feedback);
+    if (!bug.reward) {
+      const reward = element('button', '发放奖励');
+      reward.type = 'button';
+      reward.addEventListener('click', async () => {
+        controls.disabled = true;
+        message(feedback, '正在发放…');
+        try {
+          await api(`/${bug.id}/reward`, { method: 'POST', body: '{}' });
+          reward.remove();
+          if (await loadReports()) message($('list-message'), '奖励已发放。');
+          else message(feedback, '奖励已发放，请刷新查看。');
+        } catch (error) {
+          message(feedback, error.message, true);
+        } finally {
+          controls.disabled = false;
+        }
+      });
+      controls.insertBefore(reward, remove);
+    }
     save.addEventListener('click', () => moderate(bug, select.value, controls, feedback));
     remove.addEventListener('click', () => {
       pendingDelete = { bug, controls, feedback };
@@ -140,6 +290,7 @@ function reportNode(bug) {
     });
     article.append(controls);
   }
+  article.append(repliesNode(bug));
   return article;
 }
 

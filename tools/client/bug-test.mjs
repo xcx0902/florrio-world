@@ -112,6 +112,65 @@ try {
 
   const manager = await pageFor(admin);
   const stale = await pageFor(admin);
+  await reporter.locator('.replies summary').click();
+  await reporter.locator('.reply-input').fill('<img src=x onerror=alert(1)>\n普通玩家回复');
+  await reporter.getByRole('button', { name: '发送回复' }).click();
+  await text(reporter, '.reply-list', '普通玩家回复');
+  assert.equal(await reporter.locator('.reply-input').inputValue(), '');
+  assert.equal(await reporter.locator('.reply-list img').count(), 0);
+  await text(reporter, '.reply-list .meta', player.username);
+  await reporter.locator('.reply-input').fill('失败时保留回复草稿');
+  await reporter.route('**/world/bugs/1/replies', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"bugs-unavailable"}' })
+      : route.continue(),
+  );
+  await reporter.getByRole('button', { name: '发送回复' }).click();
+  await text(reporter, '.reply-form .message', '暂时不可用');
+  assert.equal(await reporter.locator('.reply-input').inputValue(), '失败时保留回复草稿');
+  await reporter.unroute('**/world/bugs/1/replies');
+  await anonymous.locator('.replies summary').click();
+  await text(anonymous, '.reply-list', '普通玩家回复');
+  assert.equal(await anonymous.locator('.reply-form').count(), 0);
+  await manager.locator('.replies summary').click();
+  await manager.locator('.reply-input').fill('管理员回复：正在排查');
+  await manager.getByRole('button', { name: '发送回复' }).click();
+  await text(manager, '.reply-list', '正在排查');
+  checks.push('players and admins reply with verified names; public reading, plain text and failed drafts work');
+
+  await manager.getByRole('button', { name: '发放奖励', exact: true }).click();
+  await text(manager, '.moderation .message', '配置奖励花瓣集合');
+  const settings = await manager.context().newPage();
+  await settings.goto(host.url + 'admin');
+  await settings.locator('#settings-tab').click();
+  await settings.locator('#save-settings').waitFor();
+  await settings.locator('#add-reward-item').click();
+  await settings.locator('#settings-inventory select[aria-label="花瓣"]').selectOption('5');
+  await settings.locator('#settings-inventory select[aria-label="稀有度"]').selectOption('0');
+  const catalog = await (await fetch(host.url + 'world/admin/catalog', {
+    headers: { Authorization: 'Bearer ' + admin.token },
+  })).json();
+  const rewardLabel = 'Common ' + catalog.petals.find((petal) => petal.type === 5).name;
+  assert.equal(await settings.locator('#settings-inventory input').count(), 0);
+  await settings.locator('#save-settings').click();
+  await text(settings, '#settings-status', '已保存');
+  await settings.locator('#reload-settings').click();
+  await settings.locator('#settings-inventory .inventory-row').waitFor();
+  assert.equal(await settings.locator('#settings-inventory select[aria-label="花瓣"]').inputValue(), '5');
+  for (const width of [320, 390, 800, 1440]) {
+    await settings.setViewportSize({ width, height: 1000 });
+    await layout(settings);
+    await settings.screenshot({ path: path.join(output, `reward-settings-${width}.png`), fullPage: true });
+  }
+  await manager.getByRole('button', { name: '发放奖励', exact: true }).click();
+  await text(manager, '.reward', rewardLabel);
+  assert.equal(await manager.getByRole('button', { name: '发放奖励', exact: true }).count(), 0);
+  await stale.getByRole('button', { name: '发放奖励', exact: true }).click();
+  await text(stale, '.moderation .message', '已发放奖励');
+  await anonymous.locator('#refresh').click();
+  await text(anonymous, '.reward', rewardLabel);
+  checks.push('global reward collection saves and fits mobile; admin awards once and everyone sees the petal');
+
   await manager.locator('.moderation select').selectOption('in-progress');
   await manager.getByRole('button', { name: '保存状态' }).click();
   await text(manager, '#list-message', '状态已保存');
@@ -136,6 +195,8 @@ try {
   await manager.locator('.moderation select').selectOption('resolved');
   await manager.getByRole('button', { name: '保存状态' }).click();
   await text(manager, '.status', '处理完毕');
+  await manager.locator('.replies summary').click();
+  await text(manager, '.reply-list', '正在排查');
   for (const width of [320, 390, 800, 1440]) {
     await manager.setViewportSize({ width, height: 1000 });
     await layout(manager);
@@ -175,6 +236,10 @@ try {
   await text(manager, '#identity', admin.username);
   await manager.locator('.moderation').first().waitFor({ state: 'hidden' });
   assert.ok(await manager.locator('#submit').isEnabled());
+  await manager.locator('.replies summary').first().click();
+  await manager.locator('.reply-input').first().fill('权限撤销后仍可回复');
+  await manager.getByRole('button', { name: '发送回复' }).first().click();
+  await text(manager, '.reply-list', '权限撤销后仍可回复');
   checks.push('revoking admin access hides management controls and retains reporting rights');
   assert.deepEqual(errors, []);
   await writeFile(path.join(output, 'result.json'), JSON.stringify({ passed: true, checks }, null, 2) + '\n');

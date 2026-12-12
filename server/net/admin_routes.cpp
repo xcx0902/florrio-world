@@ -136,11 +136,11 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
   }
   if (method == "GET") {
     if (route == "/world/admin/settings") {
-      const auto settings = guests.world_settings();
+      const auto settings = guests.world_settings(true);
       return {200, "{\"version\":" + quote(std::to_string(settings.version)) +
                        ",\"allowGuests\":" + (settings.allow_guests ? "true" : "false") +
                        ",\"baseDropMultiplier\":" + std::to_string(settings.base_drop_multiplier) +
-                       "}"};
+                       ",\"bugRewardPool\":" + inventory_json(settings.bug_reward_pool) + "}"};
     }
     if (route == "/world/admin/users") {
       std::string result = "{\"users\":[";
@@ -230,9 +230,11 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
     }
     const auto version = version_of(input);
     if (route == "/world/admin/settings" && method == "PUT") {
-      return mutation_result(
-          guests.admin_update_settings(actor, version, input.at("allowGuests").as_bool(),
-                                       input.at("baseDropMultiplier").as_integer()));
+      const auto* pool = input.find("bugRewardPool");
+      return mutation_result(guests.admin_update_settings(
+          actor, version, input.at("allowGuests").as_bool(),
+          input.at("baseDropMultiplier").as_integer(),
+          pool ? std::optional(inventory_of(*pool, catalog)) : std::nullopt));
     }
     if (route == "/world/admin/starter-grant" && method == "PUT") {
       return mutation_result(guests.admin_update_starter(

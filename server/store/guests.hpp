@@ -69,6 +69,7 @@ struct WorldSettings {
   std::uint64_t version{};
   bool allow_guests{true};
   std::uint32_t base_drop_multiplier{1};
+  std::vector<InventoryEntry> bug_reward_pool;
 };
 
 struct AdminResult {
@@ -76,10 +77,28 @@ struct AdminResult {
   std::string error;
 };
 
+struct BugReward {
+  std::uint32_t type{};
+  int rarity{};
+  std::string granted_at;
+};
+
 struct BugReport {
   std::int64_t id{};
   std::string username, title, description, status, created_at, updated_at;
   std::int64_t version{};
+  std::int64_t reply_count{};
+  std::optional<BugReward> reward;
+};
+
+struct BugReply {
+  std::int64_t id{};
+  std::string username, content, created_at;
+};
+
+struct BugReplies {
+  std::vector<BugReply> replies;
+  std::int64_t total{};
 };
 
 struct BugResult {
@@ -204,18 +223,23 @@ class Guests {
                                                    const std::string& status) const;
   BugResult report_bug(const std::string& actor, const std::string& title,
                        const std::string& description);
+  [[nodiscard]] std::optional<BugReplies> bug_replies(std::int64_t bug, std::int64_t before) const;
+  BugResult reply_to_bug(const std::string& actor, std::int64_t bug, const std::string& content);
+  AdminResult reward_bug(const std::string& actor, std::int64_t bug);
   AdminResult moderate_bug(const std::string& actor, std::int64_t id, std::int64_t version,
                            const std::optional<std::string>& status);
   [[nodiscard]] std::vector<AdminUser> admin_users() const;
   [[nodiscard]] StarterGrant starter_grant() const;
-  [[nodiscard]] WorldSettings world_settings() const;
+  [[nodiscard]] WorldSettings world_settings(bool include_reward_pool = false) const;
   AdminResult admin_update_user(const std::string& actor, const std::string& account,
                                 std::uint64_t version, const std::vector<InventoryEntry>& inventory,
                                 std::optional<std::uint32_t> level);
   AdminResult admin_update_starter(const std::string& actor, std::uint64_t version,
                                    const std::vector<InventoryEntry>& inventory);
-  AdminResult admin_update_settings(const std::string& actor, std::uint64_t version,
-                                    bool allow_guests, std::int64_t base_drop_multiplier);
+  AdminResult admin_update_settings(
+      const std::string& actor, std::uint64_t version, bool allow_guests,
+      std::int64_t base_drop_multiplier,
+      const std::optional<std::vector<InventoryEntry>>& reward_pool = std::nullopt);
   [[nodiscard]] bool has_passkey(const std::string& token) const;
   [[nodiscard]] std::optional<Passkey> passkey(const std::string& credential_id) const;
   bool add_passkey(const Passkey& credential);

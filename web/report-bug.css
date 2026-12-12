@@ -248,6 +248,46 @@ button:disabled {
   flex-basis: 100%;
   margin: 0;
 }
+.replies {
+  margin-top: 20px;
+}
+.reward {
+  color: #276541;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.replies summary {
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+  color: #276541;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.reply-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.reply {
+  padding: 12px 0 16px 14px;
+  border-left: 2px solid #dce3df;
+  margin-bottom: 16px;
+}
+.reply .meta {
+  margin-top: 0;
+}
+.reply .description {
+  margin-top: 8px;
+}
+.reply-input {
+  min-height: 100px;
+  margin-bottom: 12px;
+}
+.reply-form {
+  margin-top: 20px;
+}
 #load-more {
   display: block;
   margin: 24px auto;

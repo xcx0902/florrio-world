@@ -4,7 +4,7 @@
 
 ## 设置管理员
 
-启动一次新版服务，数据库会自动迁移到 schema 19。默认所有账号都是普通用户；在数据库中显式设置管理员：
+启动一次新版服务，数据库会自动迁移到 schema 21。默认所有账号都是普通用户；在数据库中显式设置管理员：
 
 ```sh
 sqlite3 data/local/guests.sqlite \
@@ -23,6 +23,8 @@ sqlite3 data/local/guests.sqlite \
 - 「全局设置」中的「是否允许游客」默认开启，保存到 `world_settings` 表。关闭后，下次进入或刷新游戏会在 bootstrap 阶段验证 `localStorage.cp6_player_id`；缺失、格式错误或数据库中不存在的 token 跳转 `/register`，原客户端不会启动。登录链接中的 token 同样受校验。已有有效 token（包括原有游客存档）继续使用原存档；开关不踢出已在线玩家。配置或验证服务异常时显示错误，刷新可重试。
 - 「系统通知」可填写正文并通过色盘或 `#RRGGBB` 选择文字颜色，发送到所有地图的在线玩家。通知使用原生 opcode `78`，显示在原客户端聊天栏中；按逻辑会话投递，连接池不会重复计数或显示。正文最多 512 个 UTF-8 字节，支持换行，不接受空白正文、NUL、其他控制字符或无效 UTF-8。发送后显示接收人数；失败或没有在线玩家时保留正文。离线玩家不会在之后登录时收到历史通知。
 
+「全局设置」中的「奖励花瓣集合」配置 Bug 奖励的花瓣种类和稀有度，集合可为空，同一花瓣和稀有度只保留一项。在 [Bug 报告页](bugs.md) 中由管理员手动发奖，每条报告最多发放一次，从集合等概率抽取 1 个花瓣，直接记入报告者存档。
+
 存档、初始花瓣和全局设置均使用事务及版本检查，冲突返回 `409` 并保留页面草稿；重新载入后再修改。管理接口只返回公开用户 ID，不返回其他用户的登录 token。
 
 ## HTTP 接口
@@ -37,8 +39,8 @@ sqlite3 data/local/guests.sqlite \
 | GET | `/world/admin/catalog` | 当前可用花瓣、稀有度及最大等级 |
 | GET | `/world/admin/starter-grant` | 全局配置及 version |
 | PUT | `/world/admin/starter-grant` | `{"version":"0","inventory":[{"type":1,"rarity":0,"count":5},{"type":5,"rarity":0,"count":1}]}`，整体替换 |
-| GET | `/world/admin/settings` | 全局设置 `{"version":"0","allowGuests":true}` |
-| PUT | `/world/admin/settings` | `{"version":"0","allowGuests":false}` |
+| GET | `/world/admin/settings` | 全局设置 `{"version":"0","allowGuests":true,"baseDropMultiplier":1,"bugRewardPool":[]}` |
+| PUT | `/world/admin/settings` | `{"version":"0","allowGuests":false,"baseDropMultiplier":1,"bugRewardPool":[{"type":1,"rarity":0,"count":1}]}` |
 | POST | `/world/admin/notices` | `{"message":"服务器将在五分钟后维护","color":"#ffd278"}`，返回 `{"recipients":3}`，人数为本次已入队的在线逻辑会话数量 |
 
 bootstrap 使用公开的 `GET /world/accounts/policy` 获取 `{"allowGuests":true}`，无需管理员身份，不返回其他配置或用户数据。

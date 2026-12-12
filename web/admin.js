@@ -38,6 +38,7 @@ const errors = {
   'invalid-notice': '通知须为 1 至 512 字节的有效文本，不能只含空白或包含控制字符。',
   'invalid-color': '请填写 #RRGGBB 格式的颜色。',
   'invalid-drop-multiplier': '掉落基础倍率须为至少 1 的整数。',
+  'invalid-reward-pool': '奖励花瓣集合包含重复项或无效花瓣。',
 };
 
 function message(id, text, error = false) {
@@ -192,7 +193,9 @@ function addRow(kind, item = { type: 1, rarity: 0, count: 1 }, mark = true) {
     row.remove();
     dirty(kind);
   });
-  row.append(type, rarity, count, remove);
+  row.append(type, rarity);
+  if (kind !== 'settings') row.append(count);
+  row.append(remove);
   row.addEventListener('input', () => dirty(kind));
   row.addEventListener('change', () => dirty(kind));
   $(`${kind}-inventory`).append(row);
@@ -202,7 +205,8 @@ function addRow(kind, item = { type: 1, rarity: 0, count: 1 }, mark = true) {
 function renderInventory(kind, items) {
   const labels = document.createElement('div');
   labels.className = 'inventory-labels';
-  for (const text of ['花瓣', '稀有度', '数量', '']) {
+  const columns = kind === 'settings' ? ['花瓣', '稀有度', ''] : ['花瓣', '稀有度', '数量', ''];
+  for (const text of columns) {
     const label = document.createElement('span');
     label.textContent = text;
     labels.append(label);
@@ -221,9 +225,14 @@ function inventoryInput(kind) {
     const item = {
       type: Number(type.value),
       rarity: Number(rarity.value),
-      count: Number(count.value),
+      count: kind === 'settings' ? 1 : Number(count.value),
     };
-    if (!count.checkValidity() || !Number.isInteger(item.count) || !type.value || !rarity.value) {
+    if (
+      (count && !count.checkValidity()) ||
+      !Number.isInteger(item.count) ||
+      !type.value ||
+      !rarity.value
+    ) {
       throw new Error('请填写有效的花瓣、稀有度和整数数量。');
     }
     const key = `${item.type}:${item.rarity}`;
@@ -279,6 +288,7 @@ async function loadSettings() {
     state.settings = await api('settings');
     $('allow-guests').checked = state.settings.allowGuests;
     $('base-drop-multiplier').value = state.settings.baseDropMultiplier;
+    renderInventory('settings', state.settings.bugRewardPool);
     $('settings-dirty').textContent = '';
     message('settings-status', '');
     return true;
@@ -468,6 +478,7 @@ $('settings-form').addEventListener('submit', async (event) => {
         version: state.settings.version,
         allowGuests: $('allow-guests').checked,
         baseDropMultiplier: Number($('base-drop-multiplier').value),
+        bugRewardPool: inventoryInput('settings'),
       }),
     });
     if (await loadSettings()) message('settings-status', '全局设置已保存。');
@@ -566,6 +577,7 @@ $('allow-guests').addEventListener('change', () => dirty('settings'));
 $('base-drop-multiplier').addEventListener('input', () => dirty('settings'));
 $('add-user-item').addEventListener('click', () => addRow('user'));
 $('add-starter-item').addEventListener('click', () => addRow('starter'));
+$('add-reward-item').addEventListener('click', () => addRow('settings'));
 $('level').addEventListener('input', () => dirty('user'));
 $('close-editor').addEventListener('click', () => {
   ++selection;
