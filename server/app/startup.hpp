@@ -48,6 +48,7 @@ struct HealthMetrics {
 
 [[nodiscard]] std::string performance_record(const HealthMetrics& metrics,
                                              const TimingSummary& tick,
-                                             const TimingSummary& publish);
+                                             const TimingSummary& publish,
+                                             const LoopTimingSummary& loop = {});
 
 }  // namespace florr::app

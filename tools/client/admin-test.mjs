@@ -192,6 +192,16 @@ try {
       performance.cpu.model,
     );
     assert.match(await adminPage.locator('#performance-publish').innerText(), /ms[\s\S]*%/);
+    assert.match(await adminPage.locator('#performance-cycle').innerText(), /ms[\s\S]*%/);
+    assert.match(await adminPage.locator('#performance-tick-rate').innerText(), /^\d+\.\d{2} Hz$/);
+    assert.match(
+      await adminPage.locator('#performance-tick-interval').innerText(),
+      /^\d+\.\d{3} ms$/,
+    );
+    assert.match(
+      await adminPage.locator('#performance-schedule-delay').innerText(),
+      /^\d+\.\d{3} ms$/,
+    );
     const firstPerformanceRequests = performanceRequests;
     await until(
       () => performanceRequests,

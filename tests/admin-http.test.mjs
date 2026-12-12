@@ -412,7 +412,13 @@ test('admin performance measures actual tick/publish cadences and reuses host CP
     await clock('mode=step&steps=10');
     let result = await performance();
     assert.equal(result.tick.samples - before.tick.samples, 10);
+    assert.equal(result.cycle.samples - before.cycle.samples, 10);
     assert.equal(result.publish.samples - before.publish.samples, 4);
+    assert.equal(result.tickInterval.samples, before.tickInterval.samples);
+    assert.equal(result.scheduleDelay.samples, before.scheduleDelay.samples);
+    assert.equal(result.tickInterval.budgetMs, 20);
+    assert.equal(result.scheduleDelay.budgetMs, 20);
+    assert.ok(result.cycle.maxMs >= result.tick.maxMs);
     assert.equal(result.windowMs, 60000);
     assert.equal(result.sampleLimit, 65536);
     assert.equal(result.worldThreads, 3);
@@ -420,14 +426,16 @@ test('admin performance measures actual tick/publish cadences and reuses host CP
     for (const [name, budget] of [
       ['tick', 20],
       ['publish', 50],
+      ['cycle', 20],
     ]) {
       const summary = result[name];
       assert.equal(summary.budgetMs, budget);
       assert.ok(summary.samples > 0 && summary.samples <= result.sampleLimit);
-      for (const key of ['p50Ms', 'p95Ms', 'p99Ms']) {
+      for (const key of ['meanMs', 'maxMs', 'p50Ms', 'p95Ms', 'p99Ms']) {
         assert.ok(Number.isFinite(summary[key]) && summary[key] >= 0, `${name}.${key}`);
       }
       assert.ok(summary.p50Ms <= summary.p95Ms && summary.p95Ms <= summary.p99Ms);
+      assert.ok(summary.p99Ms <= summary.maxMs && summary.meanMs <= summary.maxMs);
       assert.ok(summary.overBudgetSamples >= 0 && summary.overBudgetSamples <= summary.samples);
       assert.ok(
         Math.abs(summary.overBudgetPercent - (100 * summary.overBudgetSamples) / summary.samples) <
@@ -452,6 +460,18 @@ test('admin performance measures actual tick/publish cadences and reuses host CP
       assert.ok(core.usagePercent >= 0 && core.usagePercent <= 100);
     }
     assert.ok(result.cpu.sampleWindowMs > 0 && result.cpu.sampleAgeMs >= 0);
+    await clock('mode=realtime');
+    const dispatchDeadline = Date.now() + 5000;
+    while (
+      result.tickInterval.samples <= before.tickInterval.samples &&
+      Date.now() < dispatchDeadline
+    ) {
+      await delay(50);
+      result = await performance();
+    }
+    assert.ok(result.tickInterval.samples > before.tickInterval.samples);
+    assert.ok(result.tickInterval.meanMs > 0 && result.tickInterval.p99Ms > 0);
+    assert.ok(result.scheduleDelay.samples > before.scheduleDelay.samples);
     for (const method of ['POST', 'PUT', 'PATCH']) {
       assert.equal(
         (await fetch(host.url + 'world/admin/performance', { method, headers })).status,

@@ -337,13 +337,13 @@ function renderPerformance(data) {
   $('performance-thread-mode').textContent =
     data.worldWorkerThreads === 0 ? '主事件线程执行模拟' : '';
   $('performance-window').textContent = `最近 ${data.windowMs / 1000} 秒`;
-  for (const name of ['tick', 'publish']) {
-    const summary = data[name];
+  for (const name of ['cycle', 'tick', 'publish']) {
+    const summary = data[name] ?? {};
     for (const node of $(`performance-${name}`).querySelectorAll('[data-metric]')) {
       const key = node.dataset.metric;
       node.textContent =
         key === 'samples'
-          ? summary.samples.toLocaleString('zh-CN')
+          ? summary.samples?.toLocaleString('zh-CN') ?? '—'
           : key === 'overBudgetPercent'
             ? metric(summary[key], '%', 3)
             : metric(summary[key], ' ms', 3);
@@ -352,11 +352,15 @@ function renderPerformance(data) {
         key === 'overBudgetPercent' && summary.overBudgetPercent > 0,
       );
       node.title =
-        key === 'overBudgetPercent'
+        key === 'overBudgetPercent' && Number.isFinite(summary.overBudgetPercent)
           ? `${summary.overBudgetSamples} / ${summary.samples} 个样本超预算`
           : '';
     }
   }
+  const interval = data.tickInterval?.meanMs;
+  $('performance-tick-rate').textContent = metric(interval > 0 ? 1000 / interval : null, ' Hz', 2);
+  $('performance-tick-interval').textContent = metric(data.tickInterval?.p99Ms, ' ms', 3);
+  $('performance-schedule-delay').textContent = metric(data.scheduleDelay?.p99Ms, ' ms', 3);
   const cpu = data.cpu;
   $('performance-core-count').textContent =
     `${cpu.physicalCores ?? '—'} / ${cpu.logicalCores ?? '—'}`;

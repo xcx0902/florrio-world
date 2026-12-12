@@ -253,12 +253,15 @@
               <dd id="performance-core-count">—</dd>
             </div>
             <div>
-              <dt>主机 CPU 整体利用率</dt>
+              <dt>系统 CPU 平均利用率</dt>
               <dd id="performance-cpu-usage">—</dd>
             </div>
           </dl>
           <section class="performance-section" aria-labelledby="timings-title">
             <h3 id="timings-title">执行耗时</h3>
+            <p class="muted">
+              整轮包含先后执行的世界模拟、状态投影与入队，共享一个 Tick 周期预算。分阶段百分位不能相加得到整轮百分位。
+            </p>
             <div class="table-scroll">
               <table class="performance-table">
                 <caption class="sr-only">
@@ -268,20 +271,35 @@
                   <tr>
                     <th>阶段</th>
                     <th class="number">预算</th>
+                    <th class="number">平均</th>
                     <th class="number">p50</th>
                     <th class="number">p95</th>
                     <th class="number">p99</th>
+                    <th class="number">最大</th>
                     <th class="number" title="执行耗时大于预算的样本比例">超预算比例</th>
                     <th class="number">样本数</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr id="performance-tick">
-                    <th scope="row">Tick <span class="muted">世界模拟</span></th>
+                  <tr id="performance-cycle">
+                    <th scope="row">整轮 <span class="muted">模拟 + 本轮发布</span></th>
                     <td class="number" data-metric="budgetMs" data-label="预算">—</td>
+                    <td class="number" data-metric="meanMs" data-label="平均">—</td>
                     <td class="number" data-metric="p50Ms" data-label="p50">—</td>
                     <td class="number" data-metric="p95Ms" data-label="p95">—</td>
                     <td class="number" data-metric="p99Ms" data-label="p99">—</td>
+                    <td class="number" data-metric="maxMs" data-label="最大">—</td>
+                    <td class="number" data-metric="overBudgetPercent" data-label="超预算比例">—</td>
+                    <td class="number" data-metric="samples" data-label="样本数">—</td>
+                  </tr>
+                  <tr id="performance-tick">
+                    <th scope="row">Tick <span class="muted">世界模拟</span></th>
+                    <td class="number" data-metric="budgetMs" data-label="预算">—</td>
+                    <td class="number" data-metric="meanMs" data-label="平均">—</td>
+                    <td class="number" data-metric="p50Ms" data-label="p50">—</td>
+                    <td class="number" data-metric="p95Ms" data-label="p95">—</td>
+                    <td class="number" data-metric="p99Ms" data-label="p99">—</td>
+                    <td class="number" data-metric="maxMs" data-label="最大">—</td>
                     <td class="number" data-metric="overBudgetPercent" data-label="超预算比例">
                       —
                     </td>
@@ -290,9 +308,11 @@
                   <tr id="performance-publish">
                     <th scope="row">Publish <span class="muted">状态投影与入队</span></th>
                     <td class="number" data-metric="budgetMs" data-label="预算">—</td>
+                    <td class="number" data-metric="meanMs" data-label="平均">—</td>
                     <td class="number" data-metric="p50Ms" data-label="p50">—</td>
                     <td class="number" data-metric="p95Ms" data-label="p95">—</td>
                     <td class="number" data-metric="p99Ms" data-label="p99">—</td>
+                    <td class="number" data-metric="maxMs" data-label="最大">—</td>
                     <td class="number" data-metric="overBudgetPercent" data-label="超预算比例">
                       —
                     </td>
@@ -301,12 +321,32 @@
                 </tbody>
               </table>
             </div>
+            <dl class="performance-overview">
+              <div>
+                <dt>实际 Tick 频率</dt>
+                <dd id="performance-tick-rate">—</dd>
+              </div>
+              <div>
+                <dt>Tick 起始间隔 p99</dt>
+                <dd id="performance-tick-interval">—</dd>
+              </div>
+              <div>
+                <dt>定时器迟到 p99</dt>
+                <dd id="performance-schedule-delay">—</dd>
+              </div>
+            </dl>
+            <p class="muted">
+              起始间隔包含事件循环等待。迟到相对本次定时器期限计算；逾期重设期限后，需结合起始间隔判断持续降速。手动推进不计入频率。
+            </p>
           </section>
           <section class="performance-section" aria-labelledby="cpu-title">
             <div class="section-heading cpu-heading">
               <div>
                 <h3 id="cpu-title">主机 CPU</h3>
                 <p id="performance-cpu-model" class="muted">—</p>
+                <p class="muted">
+                  系统在采样窗口内所有逻辑核的平均利用率，包含其他进程；无法单独反映某个 Tick 的执行或等待时间。
+                </p>
               </div>
               <span id="performance-cpu-sample" class="muted"></span>
             </div>

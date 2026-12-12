@@ -105,6 +105,8 @@ std::string cpu_record(const CpuUsage& cpu) {
 std::string timing_record(const TimingSummary& summary) {
   return "{\"budgetMs\":" + number(summary.budget_ms) +
          ",\"samples\":" + std::to_string(summary.samples) +
+         ",\"meanMs\":" + (summary.mean_ms ? number(*summary.mean_ms) : "null") +
+         ",\"maxMs\":" + (summary.max_ms ? number(*summary.max_ms) : "null") +
          ",\"p50Ms\":" + (summary.p50_ms ? number(*summary.p50_ms) : "null") +
          ",\"p95Ms\":" + (summary.p95_ms ? number(*summary.p95_ms) : "null") +
          ",\"p99Ms\":" + (summary.p99_ms ? number(*summary.p99_ms) : "null") +
@@ -281,7 +283,7 @@ std::string health_record(const StartupIdentity& identity, const HealthMetrics& 
 }
 
 std::string performance_record(const HealthMetrics& metrics, const TimingSummary& tick,
-                               const TimingSummary& publish) {
+                               const TimingSummary& publish, const LoopTimingSummary& loop) {
   return "{\"windowMs\":" +
          std::to_string(
              std::chrono::duration_cast<std::chrono::milliseconds>(TimingWindow::window).count()) +
@@ -289,7 +291,9 @@ std::string performance_record(const HealthMetrics& metrics, const TimingSummary
          (metrics.world_threads ? std::to_string(metrics.world_threads) : "null") +
          ",\"worldWorkerThreads\":" + std::to_string(metrics.world_worker_threads) +
          ",\"cpu\":" + cpu_record(metrics.cpu) + ",\"tick\":" + timing_record(tick) +
-         ",\"publish\":" + timing_record(publish) + "}";
+         ",\"publish\":" + timing_record(publish) + ",\"cycle\":" + timing_record(loop.cycle) +
+         ",\"tickInterval\":" + timing_record(loop.tick_interval) +
+         ",\"scheduleDelay\":" + timing_record(loop.schedule_delay) + "}";
 }
 
 }  // namespace florr::app

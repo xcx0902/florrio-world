@@ -71,6 +71,7 @@ struct Host {
   asio::steady_timer cpu_timer;
   florr::app::CpuUsageSampler cpu_usage;
   florr::app::TimingWindow tick_timings, publish_timings;
+  florr::app::LoopTimings loop_timings;
   const florr::app::StartupIdentity& startup;
   florr::core::Intervals intervals;
   florr::net::DevAccess dev;
@@ -167,7 +168,10 @@ struct Host {
         return;
       }
       if (!manual_clock) {
+        loop_timings.record_dispatch(std::chrono::steady_clock::now(), deadline);
         advance_world(1);
+      } else {
+        loop_timings.reset_dispatch();
       }
       const auto interval = std::chrono::nanoseconds(intervals.simulation_step);
       const auto next = deadline + interval;
@@ -185,6 +189,7 @@ struct Host {
       tick_timings.record(tick_end - tick_start, tick_end);
       publish_elapsed += intervals.simulation_step;
       if (publish_elapsed < intervals.publish) {
+        loop_timings.record_cycle(tick_start, std::chrono::steady_clock::now());
         continue;
       }
       publish_elapsed %= intervals.publish;
@@ -204,6 +209,7 @@ struct Host {
       }
       const auto publish_end = std::chrono::steady_clock::now();
       publish_timings.record(publish_end - publish_start, publish_end);
+      loop_timings.record_cycle(tick_start, std::chrono::steady_clock::now());
     }
   }
   void accept() {
@@ -391,8 +397,10 @@ void Host::configure_dev_access() {
   dev.clock_control = [this](std::string_view mode, std::size_t steps) {
     if (mode == "manual") {
       manual_clock = true;
+      loop_timings.reset_dispatch();
     } else if (mode == "realtime") {
       manual_clock = false;
+      loop_timings.reset_dispatch();
     } else if (manual_clock) {
       advance_world(steps);
     } else {
@@ -520,7 +528,9 @@ void Connection::start() {
                       host.tick_timings.summarize(
                           std::chrono::nanoseconds(host.intervals.simulation_step), now),
                       host.publish_timings.summarize(
-                          std::chrono::nanoseconds(host.intervals.publish), now));
+                          std::chrono::nanoseconds(host.intervals.publish), now),
+                      host.loop_timings.summarize(
+                          std::chrono::nanoseconds(host.intervals.simulation_step), now));
                 });
             self->respond(result.status, std::move(result.body));
           } catch (const std::exception&) {

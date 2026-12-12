@@ -36,7 +36,34 @@ void percentiles_and_budget() {
   value(summary.p50_ms, 50, "p50 uses nearest rank over sorted durations");
   value(summary.p95_ms, 95, "p95 is an observed duration");
   value(summary.p99_ms, 99, "p99 is an observed duration");
+  value(summary.mean_ms, 50.5, "mean includes every retained duration");
+  value(summary.max_ms, 100, "max exposes spikes hidden beyond p99");
   value(summary.over_budget_percent, 5, "overruns use the same window as the percentiles");
+}
+
+void loop_work_and_dispatch() {
+  app::LoopTimings loop;
+  const auto start = app::TimingWindow::Clock::time_point(1s);
+  // Neither a 26 ms simulation nor an 18 ms publish exceeds 40 ms alone.
+  loop.record_dispatch(start, start - 3ms);
+  loop.record_cycle(start, start + 44ms);
+  loop.record_dispatch(start + 47ms, start + 44ms);
+  loop.record_cycle(start + 47ms, start + 52ms);
+  auto summary = loop.summarize(40ms, start + 52ms);
+  check(summary.cycle.samples == 2 && summary.cycle.over_budget_samples == 1,
+        "cycle overruns include simulation and publish in the same tick");
+  value(summary.tick_interval.mean_ms, 47, "real cadence includes work and event-loop delays");
+  value(summary.schedule_delay.max_ms, 3, "timer lateness is measured from its actual deadline");
+
+  loop.reset_dispatch();
+  loop.record_cycle(start + 1s, start + 1001ms);
+  loop.record_dispatch(start + 2s, start + 2s);
+  summary = loop.summarize(40ms, start + 2s);
+  check(summary.cycle.samples == 3 && summary.tick_interval.samples == 1,
+        "manual cycles count work without treating a pause as a tick interval");
+  value(summary.schedule_delay.mean_ms, 2, "an on-time dispatch retains a real zero delay");
+  check(loop.summarize(40ms, start + 63s).cycle.samples == 0,
+        "loop measurements expire when dispatch stops");
 }
 
 void expiry_and_capacity() {
@@ -79,12 +106,18 @@ void serialization_and_zeroes() {
             result.at("worldWorkerThreads").as_integer() == 0,
         "effective limits and actual worker counts remain distinct");
   check(result.at("tick").at("p50Ms").as_number() == 0 &&
+            result.at("tick").at("meanMs").as_number() == 0 &&
+            result.at("tick").at("maxMs").as_number() == 0 &&
             result.at("tick").at("overBudgetPercent").as_number() == 0,
         "zero-duration measurements and zero overruns remain real zeroes");
   check(result.at("publish").at("p99Ms").is_null() &&
             result.at("publish").at("overBudgetPercent").is_null() &&
             result.at("publish").at("budgetMs").as_number() == 50,
         "independent publish windows expose null until a publish has run");
+  check(result.at("cycle").at("meanMs").is_null() &&
+            result.at("tickInterval").at("maxMs").is_null() &&
+            result.at("scheduleDelay").at("samples").as_integer() == 0,
+        "unmeasured loop diagnostics remain absent measurements");
   const auto& cpu = result.at("cpu");
   check(cpu.at("usagePercent").as_number() == 0 &&
             cpu.at("cores").at(0).at("usagePercent").is_null() &&
@@ -97,6 +130,7 @@ void serialization_and_zeroes() {
 int main() {
   try {
     percentiles_and_budget();
+    loop_work_and_dispatch();
     expiry_and_capacity();
     serialization_and_zeroes();
     std::cout << "rolling performance statistics contracts passed\n";
