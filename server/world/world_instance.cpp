@@ -1831,7 +1831,7 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
   core::EntityId segment_leader;
   const auto brain = mob_brains_.find(id);
   const bool underground =
-      value->status.burrow_until > elapsed_ || (player && map_->shortcut(body->position)) ||
+      value->status.burrow_until > elapsed_ ||
       (brain != mob_brains_.end() ? brain->second.underground : value->mob == Mob::worm);
   if (brain != mob_brains_.end()) {
     segment_leader = brain->second.leader;

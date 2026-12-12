@@ -509,7 +509,7 @@ void WorldInstance::update_petals(double dt) {
         behavior_value.ability != PetalAbility::radiation &&
         (behavior_value.ability != PetalAbility::heal_burst || slot.kind == Petal::fang) &&
         behavior_value.ability != PetalAbility::knockback &&
-        behavior_value.ability != PetalAbility::debuff_aura;
+        (behavior_value.ability != PetalAbility::debuff_aura || slot.kind == Petal::bur);
     if (attracted) {
       // LOCAL-FIT: 27*sqrt(radius/40) approximates Desert's acquisition
       // cutoffs at radii40/65/280/295/370/385 and the no-Lentil Sewers

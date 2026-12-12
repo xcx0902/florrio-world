@@ -472,6 +472,55 @@ std::unique_ptr<w::WorldInstance> calibration_world() {
   return result;
 }
 
+void summons_ignore_world_structures() {
+  for (const auto kind : {w::Mob::termite_mound, w::Mob::assembler}) {
+    auto instance = calibration_world();
+    instance->enqueue_loadout(player(*instance).account, {});
+    step(*instance, 1);
+    const auto summon =
+        instance->spawn_mob_from_catalog(w::Mob::ant_soldier, w::Rarity::common, {3300, 3000});
+    auto* minion = instance->profile(summon);
+    minion->owner = player(*instance).account;
+    minion->owner_life = player(*instance).life;
+    const auto structure = instance->spawn_mob_from_catalog(kind, w::Rarity::common, {3500, 3000});
+    step(*instance, 4);
+    check(instance->bodies().find(summon)->position.x < 3300,
+          "a summon follows its owner instead of acquiring a Termite Mound or Assembler");
+
+    const auto before = instance->bodies().find(summon)->position;
+    const auto enemy = instance->spawn_mob(w::Mob::ant_egg, before + core::Vec2{120, 0}, 10, 1e9);
+    instance->profile(enemy)->status.shock_until = instance->elapsed() + 100;
+    step(*instance, 4);
+    check(instance->bodies().find(summon)->position.x > before.x,
+          "a summon still acquires hostile enemy eggs");
+    instance->erase_entity(enemy);
+
+    minion->status.shock_until = instance->elapsed() + 100;
+    const auto position = instance->bodies().find(structure)->position;
+    instance->bodies().find(summon)->position = position;
+    const auto health = minion->health;
+    step(*instance, 1);
+    check(instance->profile(summon) && instance->profile(summon)->health == health &&
+              instance->view(summon)->alive,
+          "touching a Termite Mound or Assembler cannot damage or swallow a summon");
+    check(std::ranges::none_of(instance->events(),
+                               [&](const auto& event) {
+                                 return event.type == "collision" && event.attacker == summon &&
+                                        event.entity == structure;
+                               }),
+          "summons never exchange contact damage with these structures");
+
+    const auto shot = instance->spawn_entity(w::EntityKind::projectile, "summon shot", position, 1,
+                                             1, minion->owner, minion->owner_life);
+    auto* projectile = instance->profile(shot);
+    projectile->projectile_source = summon;
+    projectile->damage = 1;
+    projectile->lifetime = instance->elapsed() + 10;
+    step(*instance, 1);
+    check(instance->profile(shot), "summon projectiles pass through ignored structures");
+  }
+}
+
 std::size_t mobs_of_kind(const w::WorldInstance& instance, w::Mob kind) {
   return static_cast<std::size_t>(std::ranges::count_if(
       instance.visible_entities(), [&](const auto& entity) {
@@ -2223,6 +2272,7 @@ int main() {
     web_ground_patch();
     mob_projectiles();
     mob_summons();
+    summons_ignore_world_structures();
     mob_segments();
     dash_family();
     burrow_family();

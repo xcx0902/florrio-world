@@ -1074,7 +1074,10 @@ void WorldInstance::explode_petal(core::EntityId entity, EntityProfile& petal,
 bool WorldInstance::summon_target(
     const EntityProfile& summon, const EntityProfile& candidate,
     std::map<core::AccountId, std::vector<core::AccountId>>& squads) const {
-  if (candidate.kind != EntityKind::mob) return false;
+  if (candidate.kind != EntityKind::mob || candidate.mob == Mob::termite_mound ||
+      candidate.mob == Mob::assembler) {
+    return false;
+  }
   if (candidate.owner.valid()) {
     if (!summon.owner.valid() || summon.owner == candidate.owner) return false;
     if (squad_handler_) {

@@ -370,6 +370,39 @@ void jellyfish_lightning_and_rubber() {
         "lightning beyond Rubber's remaining health overflows to the flower and breaks Rubber");
 }
 
+void bur_petal_attraction() {
+  for (const bool lentil : {false, true}) {
+    w::Loadout equipment{};
+    equipment[0] = {w::Petal::bur, w::Rarity::common};
+    if (lentil) {
+      equipment[1] = {w::Petal::lentil, w::Rarity::mythic};
+    }
+    auto world = make_world(equipment);
+    auto control = make_world(equipment);
+    const auto petal = world->petal_states().front().entity;
+    const auto control_petal = control->petal_states().front().entity;
+    const auto phase = world->petal_states().front().phase;
+    const auto direction = core::Vec2{std::cos(phase), std::sin(phase)};
+    for (const auto& fixture :
+         {std::pair{world.get(), petal}, std::pair{control.get(), control_petal}}) {
+      fixture.first->bodies().find(fixture.second)->position =
+          center(*fixture.first) + direction * 65;
+      fixture.first->profile(fixture.second)->orbit_velocity = {};
+    }
+    const auto target = world->spawn_mob(
+        w::Mob::rock, center(*world) + direction * (65 + 30 + (lentil ? 60 : 20)), 30, 1e9);
+    world->profile(target)->damage = 0;
+    world->step(.05);
+    control->step(.05);
+    check(world->profile(petal)->attraction_target == target,
+          lentil ? "Lentil extends Bur's petal attraction beyond its base reach"
+                 : "Bur acquires a mob within ordinary petal attraction reach");
+    check((world->bodies().find(petal)->position - control->bodies().find(control_petal)->position)
+                  .length() > 1,
+          "petal attraction pulls Bur away from its free orbit toward the mob");
+  }
+}
+
 core::EntityId bur_hit(w::WorldInstance& world, core::Vec2 position, w::Rarity rarity) {
   const auto petal = world.spawn_petal_from_catalog(player(world).life, w::Petal::bur, rarity,
                                                      center(world), 65, 0);
@@ -783,6 +816,7 @@ int main() {
   shell_regeneration_and_dash_decay();
   starfish_defensive_latch();
   jellyfish_lightning_and_rubber();
+  bur_petal_attraction();
   bur_uses_strongest_reduction_and_independent_expiry();
   mantis_stacking_and_negative_armor();
   firefly_lightning_requires_body_contact();

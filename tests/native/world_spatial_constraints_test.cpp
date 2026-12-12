@@ -497,6 +497,39 @@ void shortcuts_are_flower_only() {
   const auto slide = level.resolve_mob_move({350, 200}, {100, 100}, 25);
   check(slide.x <= 375 + 1e-6 && slide.y > 250,
         "mob cannot slide along shortcut boundary");
+
+  w::WorldInstance instance(core::WorldInstanceId(42), std::move(level), 7, catalog());
+  w::Loadout equipment{};
+  equipment[0] = {w::Petal::basic, w::Rarity::common};
+  equipment[1] = {w::Petal::soil, w::Rarity::common};
+  equipment[2] = {w::Petal::ant_egg, w::Rarity::common};
+  instance.enqueue_loadout(core::AccountId(1), equipment);
+  instance.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+  instance.step(.05);
+  const auto* owner = instance.players().find_account(core::AccountId(1));
+  check(instance.player_stats(owner->life).max_health_bonus > 0,
+        "Soil is active before entering the shortcut");
+  instance.bodies().find(owner->body)->position = {450, 300};
+  instance.step(.05);
+  check((instance.view(owner->body)->effect_flags & 8) == 0,
+        "a flower in a shortcut retains its ordinary above-ground appearance");
+  const auto states = instance.petal_states();
+  const auto status = instance.petal_slot_status(owner->life);
+  check(!states.empty() &&
+            std::ranges::all_of(states, [](const auto& state) { return !state.entity.valid(); }) &&
+            status[0].recharge_progress == 0 && status[1].recharge_progress == 0 &&
+            status[2].recharge_progress == 0 && instance.view(owner->body)->orbit_speed == 0,
+        "a shortcut still disables every petal and its active body");
+  check(instance.player_stats(owner->life).max_health_bonus == 0,
+        "passive petal bonuses remain disabled in a shortcut");
+  instance.bodies().find(owner->body)->position = {550, 300};
+  instance.step(.05);
+  check(instance.view(owner->body)->orbit_speed > 0 &&
+            (instance.view(owner->body)->effect_flags & 8) == 0,
+        "leaving a shortcut restores petals without changing the flower's appearance");
+  instance.profile(owner->body)->status.burrow_until = instance.elapsed() + 1;
+  check((instance.view(owner->body)->effect_flags & 8) != 0,
+        "an actual burrow status still projects the native underground appearance");
 }
 
 void recorded_flower_movement() {
