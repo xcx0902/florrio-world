@@ -5628,7 +5628,7 @@
       "name": "Web",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 10.0
       },
       "evidence": {
         "source": "reference/52618cae/exports/petals.jsonl",
@@ -9423,7 +9423,7 @@
       "name": "Starfish",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 15.0
       },
       "evidence": {
         "source": "reference/52618cae/exports/petals.jsonl",
@@ -13475,7 +13475,7 @@
       "name": "Stick",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 25.0
       },
       "evidence": {
         "source": "reference/52618cae/exports/petals.jsonl",
@@ -27310,7 +27310,7 @@
       "name": "Missile",
       "effect": "projectile",
       "simulation": {
-        "radius": 10.0
+        "radius": 11.0
       },
       "evidence": {
         "source": "reference/52618cae/exports/petals.jsonl",
@@ -29078,7 +29078,7 @@
       "name": "Laser",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 15.0
       },
       "evidence": {
         "source": "reference/52618cae/exports/petals.jsonl",
@@ -31831,7 +31831,7 @@
       "name": "Clay",
       "effect": "contact",
       "simulation": {
-        "radius": 16.0
+        "radius": 5.0
       },
       "evidence": {
         "source": "reference/52618cae/exports/petals.jsonl",
@@ -35172,7 +35172,7 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 33.5
       },
       "evidence": {
         "source": "reference/52618cae/exports/mobs.jsonl",
@@ -38463,7 +38463,7 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 35.0
+        "radius": 38.5
       },
       "evidence": {
         "source": "reference/52618cae/exports/mobs.jsonl",
@@ -38818,7 +38818,7 @@
       "parentId": 12,
       "ai": "chase",
       "simulation": {
-        "radius": 35.0
+        "radius": 38.5
       },
       "evidence": {
         "source": "reference/52618cae/analysis/catalog-candidates.json",
@@ -46192,7 +46192,7 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 31.8
       },
       "evidence": {
         "source": "reference/52618cae/exports/mobs.jsonl",
@@ -57433,7 +57433,7 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 25.0
       },
       "evidence": {
         "source": "reference/52618cae/exports/mobs.jsonl",
@@ -58247,7 +58247,7 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 17.0
       },
       "evidence": {
         "source": "reference/52618cae/exports/mobs.jsonl",
@@ -58943,7 +58943,7 @@
       "role": "mob",
       "ai": "chase",
       "simulation": {
-        "radius": 30.0
+        "radius": 35.0
       },
       "evidence": {
         "source": "reference/52618cae/exports/mobs.jsonl",
@@ -59351,7 +59351,7 @@
       "role": "mob",
       "ai": "stationary",
       "simulation": {
-        "radius": 30.0
+        "radius": 40.0
       },
       "evidence": {
         "source": "reference/52618cae/exports/mobs.jsonl",
@@ -59683,7 +59683,7 @@
       "role": "mob",
       "ai": "stationary",
       "simulation": {
-        "radius": 30.0
+        "radius": 32.6
       },
       "evidence": {
         "source": "reference/52618cae/exports/mobs.jsonl",

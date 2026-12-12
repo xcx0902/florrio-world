@@ -158,7 +158,7 @@ def game_url(url):
 
 
 def decoded_frames(events, source='cdp', build=None):
-    """Select each connection from both guest-hello hashes or an explicit build.
+    """Select a resource build and verify its guest-hello protocol identifier.
 
     A missing hello never selects the server's current format. Selecting a build
     after an earlier encoded frame cannot recover that direction's lost state.
@@ -187,7 +187,7 @@ def decoded_frames(events, source='cdp', build=None):
         if spec:
             frame['buildHash'] = spec.build_hash
         try:
-            # Guest hello bypasses the permutation. Verify both build strings
+            # Guest hello bypasses the permutation. Verify both identity strings
             # before consuming any PRNG state.
             hello_opcodes = (spec.transport['guest_hello'],) if spec else GUEST_OPCODES
             if (direction == 'client-to-server' and frame.get('data')
@@ -197,18 +197,19 @@ def decoded_frames(events, source='cdp', build=None):
                     protocol_build = hello.string()
                     hello.string()  # Never copy the account credential into metadata.
                     resource_build = hello.string()
-                    frame.update(recordedBuildHash=protocol_build,
-                                 recordedResourceBuildHash=resource_build)
-                    if protocol_build != resource_build:
-                        raise DecodeError('recorded client build does not match its resource build')
-                    if spec and protocol_build != spec.build_hash:
-                        raise DecodeError('recorded client build does not match the selected codec')
+                    frame.update(recordedBuildHash=resource_build,
+                                 recordedResourceBuildHash=resource_build,
+                                 recordedProtocolIdentifier=protocol_build)
                     if spec is None:
-                        spec = BUILDS.get(protocol_build)
+                        spec = BUILDS.get(resource_build)
                         if spec is None:
                             raise DecodeError('recorded client build does not match a registered codec; specify --spec')
                         if frame['data'][0] != spec.transport['guest_hello']:
                             raise DecodeError('guest hello opcode does not match the recorded build')
+                    if protocol_build != spec.handshake_protocol_identifier:
+                        raise DecodeError('recorded client protocol identifier does not match its resource build')
+                    if resource_build != spec.build_hash:
+                        raise DecodeError('recorded client build does not match the selected codec')
                     frame['buildHash'] = spec.build_hash
                 except DecodeError:
                     broken.update((connection, side) for side in sides)

@@ -464,7 +464,8 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
                             ? wire::mob_web_appearance_delta(
                                   handle, source_handle,
                                   entity.petal == world::Petal::electric_web
-                                      ? 3 : entity.owner_life.valid() ? 1 : 0)
+                                      ? entity.owner_life.valid() ? 3 : 2
+                                      : entity.owner_life.valid() ? 1 : 0)
                             : wire::mob_projectile_appearance_delta(
                                   handle, entity.native_projectile_type, source_handle,
                                   entity.projectile_attached));
@@ -478,6 +479,10 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
         const auto flower = owner ? state.wire_handles.find(owner->body) : state.wire_handles.end();
         if (flower != state.wire_handles.end())
           records.push_back(wire::petal_owner_delta(handle, flower->second));
+      } else if (entity.projectile_source.valid()) {
+        const auto source = state.wire_handles.find(entity.projectile_source);
+        if (source != state.wire_handles.end())
+          records.push_back(wire::petal_owner_delta(handle, source->second));
       }
     } else if (entity.kind == Kind::mob) {
       const auto type = entity.map_object != world::MapObjectKind::none
@@ -485,7 +490,7 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
                             : content::client_mob(entity.mob);
       records.push_back(
           wire::mob_appearance_delta(handle, type, content::client_rarity(entity.rarity),
-                                    entity.owner.valid() ? 1 : 0));
+                                    entity.mob_flags));
       if (entity.mob != world::Mob::leech_body && entity.mob_state)
         records.push_back(wire::mob_state_delta(handle, entity.mob_state));
       if (entity.projectile_attached) {
@@ -675,11 +680,20 @@ std::vector<Bytes> world_delta_records(LogicalSession& state) {
       records.push_back(
           entity.native_web
               ? wire::mob_web_appearance_delta(handle, source_handle,
-                                               entity.petal == world::Petal::electric_web ? 3
+                                               entity.petal == world::Petal::electric_web
+                                                   ? entity.owner_life.valid() ? 3 : 2
                                                : entity.owner_life.valid()                ? 1
                                                                                           : 0)
               : wire::mob_projectile_appearance_delta(handle, entity.native_projectile_type,
                                                       source_handle, entity.projectile_attached));
+    }
+    if (entity.kind == world::EntityKind::petal && !entity.native_web &&
+        !entity.owner_life.valid() && entity.projectile_source.valid() &&
+        (last->projectile_source != entity.projectile_source ||
+         entered_view(entity.projectile_source))) {
+      const auto source = state.wire_handles.find(entity.projectile_source);
+      if (source != state.wire_handles.end())
+        records.push_back(wire::petal_owner_delta(handle, source->second));
     }
     if (last->effect_flags != entity.effect_flags) {
       records.push_back(wire::entity_effect_flags_delta(handle, entity.effect_flags));
@@ -694,6 +708,9 @@ std::vector<Bytes> world_delta_records(LogicalSession& state) {
     if (entity.kind == world::EntityKind::mob && entity.mob != world::Mob::leech_body &&
         last->mob_state != entity.mob_state) {
       records.push_back(wire::mob_state_delta(handle, entity.mob_state));
+    }
+    if (entity.kind == world::EntityKind::mob && last->mob_flags != entity.mob_flags) {
+      records.push_back(wire::mob_flags_delta(handle, entity.mob_flags));
     }
     if (entity.kind == world::EntityKind::mob &&
         (last->projectile_attached != entity.projectile_attached ||

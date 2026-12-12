@@ -11,7 +11,9 @@ from .recognizer.entity import recognize_entities
 from .recognizer.instructions import world_function
 from .recognizer.module import Module
 from .recognizer.signatures import load_catalog, semantic_catalog
-from .recognizer.transport import identify_handshake, recognize_transport
+from .recognizer.transport import (
+    handshake_protocol_identifier, identify_handshake, recognize_transport,
+)
 from ..recording.specification import CODEC_MEMBERS, HEADER_MEMBERS, TRANSPORT_MEMBERS, recording_spec
 
 PROFILE_MEMBERS = (
@@ -42,6 +44,9 @@ def recognize(module, *, snapshot_date=None, catalog=None):
                      **{name: value for name, value in links.items() if value is not None}},
         **transport, **commands, **entities,
     }
+    protocol_identifier = handshake_protocol_identifier(module, handshake)
+    if protocol_identifier is not None and protocol_identifier != build:
+        spec['handshakeProtocolIdentifier'] = protocol_identifier
     required = {
         'codec': CODEC_MEMBERS, 'transport': TRANSPORT_MEMBERS,
         'reserved': [f'{side}_reserved{suffix}' for side in ('client', 'server')

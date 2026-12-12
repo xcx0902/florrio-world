@@ -9,11 +9,6 @@
 #include <string>
 
 namespace florr::world {
-namespace {
-
-// LOCAL-CHOICE: both wikis establish eventual despawn, but neither the export
-// nor these recordings identifies how long a dropped Uranium remains alive.
-constexpr double local_uranium_ground_seconds = 30.0;
 
 core::Vec2 advance_orbit_spring(core::Vec2 position, core::Vec2 target, core::Vec2& velocity,
                                 double dt) {
@@ -50,6 +45,12 @@ core::Vec2 advance_orbit_spring(core::Vec2 position, core::Vec2 target, core::Ve
   }
   return position;
 }
+
+namespace {
+
+// LOCAL-CHOICE: both wikis establish eventual despawn, but neither the export
+// nor these recordings identifies how long a dropped Uranium remains alive.
+constexpr double local_uranium_ground_seconds = 30.0;
 
 bool activation_satisfied(PetalActivation activation, const sim::PlayerRecord& player) {
   switch (activation) {
@@ -119,6 +120,7 @@ void WorldInstance::update_petals(double dt) {
   std::map<core::LifeId, double> pending_burrows;
   std::map<core::LifeId, core::Vec2> bubble_impulses;
   std::vector<core::EntityId> radiation_sources;
+  std::vector<core::EntityId> laser_sources;
   for (const auto& [account, player] : players_.records()) {
     (void)account;
     orbit_speeds[player.life] = petal_rotation_speed(player.life);
@@ -329,6 +331,18 @@ void WorldInstance::update_petals(double dt) {
     const auto& behavior_value = *behavior;
     const auto& life_stats = stats(player->life);
     const auto talents = talent_stats(player->account);
+    if (slot.kind == Petal::clay) {
+      // Factory radius changes use the flower's preceding movement interval,
+      // including Bubble recoil, rather than the orbiting petal's distance.
+      if (slot.travel_origin_known) {
+        slot.travel_distance += (owner_profile->previous_position - slot.travel_origin).length();
+      }
+      slot.travel_origin = owner_profile->previous_position;
+      slot.travel_origin_known = true;
+      value->radius = std::min(behavior_value.param("maximumRadius", 30),
+          slot.radius + slot.travel_distance * behavior_value.param("radiusPerTravelUnit", .025));
+      value->display_radius = value->radius;
+    }
     const bool wearable = petal_definition(slot.kind).passive;
     const auto& rules = petal_definition(slot.kind).rarities[slot.rarity];
     const auto attribute = [&](std::string_view key, double fallback) {
@@ -660,7 +674,9 @@ void WorldInstance::update_petals(double dt) {
         const bool missile = slot.kind == Petal::missile || slot.kind == Petal::magic_missile ||
                              slot.kind == Petal::mecha_missile;
         if (missile) {
-          body->facing = core::normalized_or(body->position - owner->position,
+          const auto facing_center = slot.kind == Petal::magic_missile
+              ? owner->position : owner_profile->previous_position;
+          body->facing = core::normalized_or(body->position - facing_center,
               {std::cos(slot.phase), std::sin(slot.phase)}, 1e-9);
         }
         if (!activate) {
@@ -709,10 +725,33 @@ void WorldInstance::update_petals(double dt) {
         const double speed = behavior_value.param("speed", combat_rules_.projectile_speed);
         if (missile) {
           const auto launched = slot.entity;
+          const bool recorded_flight =
+              slot.kind == Petal::missile || slot.kind == Petal::mecha_missile;
+          auto launch_velocity = value->orbit_velocity;
+          if (recorded_flight) {
+            // The launch interval still applies the orbit spring's force,
+            // then the projectile integrator advances this same body once.
+            (void)advance_orbit_spring(body->position, orbit_target, launch_velocity, dt);
+            launch_velocity = launch_velocity *
+                (1000 / std::pow(.992, dt * 1000));
+          }
           value->kind = EntityKind::projectile;
           value->orbit = false;
           value->orbit_velocity = {};
           value->velocity = aim * speed;
+          value->projectile_heading = aim;
+          value->projectile_age = 0;
+          if (recorded_flight) {
+            value->velocity = launch_velocity +
+                aim * behavior_value.param("launchImpulse",
+                    slot.kind == Petal::missile ? 2000 : 1000);
+            if (slot.kind == Petal::missile) {
+              value->projectile_cruise_speed = speed;
+              value->petal_projectile_inertia = value->velocity - aim * speed;
+            } else {
+              value->petal_projectile_acceleration = behavior_value.param("acceleration", 4000);
+            }
+          }
           value->lifetime = behavior_value.param("lifetime", combat_rules_.projectile_lifetime);
           value->damage = slot.damage * life_stats.damage_multiplier;
           value->effect_radius = behavior_value.param("homingRange", 500);
@@ -1113,6 +1152,16 @@ void WorldInstance::update_petals(double dt) {
       case PetalAbility::reflect:
       case PetalAbility::undead:
       case PetalAbility::mana: {
+        if (slot.kind == Petal::laser) {
+          // The native angle uses the preceding petal and flower endpoints,
+          // rather than the phase or the newly integrated orbit position.
+          body->facing = core::normalized_or(
+              body->position - owner_profile->previous_position, body->facing, 1e-9);
+          body->position =
+              advance_orbit_spring(body->position, orbit_target, value->orbit_velocity, dt);
+          laser_sources.push_back(slot.entity);
+          break;
+        }
         if (slot.kind == Petal::pollen) {
           if (activate && slot.active_seconds + 1e-9 >= slot.activation_seconds) {
             body->position = orbit_target;
@@ -1298,6 +1347,59 @@ void WorldInstance::update_petals(double dt) {
         current->position = owner->position;
         value->orbit_velocity = {};
       }
+    }
+  }
+
+  core::QuadTree laser_index(map_->bounds(), 16, 8);
+  if (!laser_sources.empty()) {
+    store_.for_each([&](const sim::Body& body) {
+      const auto* target = profile(body.id);
+      if (body.alive && target && target->health > 0 && !mob_underground(body.id) &&
+          (is_hostile_mob_body(*target) ||
+           (target->kind == EntityKind::projectile && target->hostile))) {
+        laser_index.insert(body.id.slot, core::aabb_around(body.position, target->radius));
+      }
+    });
+  }
+  std::vector<std::size_t> laser_candidates;
+  for (const auto source : laser_sources) {
+    const auto* body = store_.find(source);
+    const auto* value = profile(source);
+    if (!body || !value || !body->alive || value->health <= 0) continue;
+    const auto* rules = definition_for_rarity(value->petal, value->rarity);
+    if (!rules) continue;
+    const auto rate = rules->attributes.find("damage_per_second_lightning");
+    if (rate == rules->attributes.end() || rate->second <= 0) continue;
+    const auto& beam = petal_behavior(Petal::laser);
+    const auto direction = core::normalized_or(body->facing, {1, 0}, 1e-9);
+    const auto start = body->position + direction * beam.param("beamOffset", 12.5);
+    const auto travel = direction * beam.param("beamLength", 600);
+    const auto end = start + travel;
+    const double half_width = beam.param("beamHalfWidth", 2.5);
+    laser_index.query({std::min(start.x, end.x) - half_width,
+                       std::min(start.y, end.y) - half_width,
+                       std::max(start.x, end.x) + half_width,
+                       std::max(start.y, end.y) + half_width}, laser_candidates);
+    for (const auto candidate : laser_candidates) {
+      const auto* other = store_.find_slot(candidate);
+      const auto* target = other ? profile(other->id) : nullptr;
+      if (!other || !target || !other->alive || target->health <= 0) continue;
+      const double fraction = travel.squared_length() > 0
+          ? std::clamp((other->position - start).dot(travel) / travel.squared_length(), 0.0, 1.0)
+          : 0;
+      if ((other->position - start - travel * fraction).length() >
+          target->radius + half_width) continue;
+      DamageEvent event;
+      event.target = other->id;
+      event.attacker = source;
+      event.owner = value->owner;
+      event.attacker_life = value->owner_life;
+      event.amount = -rate->second * dt * stats(value->owner_life).damage_multiplier;
+      event.kind = DamageKind::lightning;
+      event.interval_seconds = dt;
+      event.interval_start = elapsed_ - dt;
+      event.cause = "laser-beam";
+      apply_damage(event);
     }
   }
 

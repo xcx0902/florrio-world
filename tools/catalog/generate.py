@@ -98,6 +98,7 @@ PETAL_RADIUS = {
     "bulb": 5.0,
     "bur": 9.0,
     "cactus": 15.0,
+    "clay": 5.0,
     "clover": 10.0,
     "cog": 13.0,
     "coin": 13.0,
@@ -114,6 +115,7 @@ PETAL_RADIUS = {
     "golden_leaf": 10.0,
     "honey": 10.0,
     "iris": 6.0,
+    "laser": 15.0,
     "leaf": 10.0,
     "lentil": 10.0,
     "light": 7.0,
@@ -123,7 +125,7 @@ PETAL_RADIUS = {
     "magic_leaf": 10.0,
     "magic_missile": 10.0,
     "magnet": 16.0,
-    "mecha_missile": 10.0,
+    "mecha_missile": 11.0,
     "missile": 10.0,
     "nazar": 10.0,
     "orange": 12.0,
@@ -143,10 +145,13 @@ PETAL_RADIUS = {
     "soil": 10.0,
     "sponge": 12.0,
     "stinger": 7.0,
+    "starfish": 15.0,
+    "stick": 25.0,
     "talisman": 10.0,
     "totem": 13.0,
     "triangle": 10.0,
     "uranium": 12.0,
+    "web": 10.0,
     "wing": 15.0,
     "yin_yang": 12.0,
     "yucca": 10.0,
@@ -154,10 +159,10 @@ PETAL_RADIUS = {
 # Ant-Hell wire measurements (including the Garden portion of the recording).
 # Desert independently records wild Beetle Common40 through Ultra320.
 # Player summons use a separate rarity curve; see recording/summon-sizes.md.
-MOB_RADIUS = {"default": 30.0, "rock": 37.5, "bee": 25.0, "ant_baby": 17.5,
+MOB_RADIUS = {"default": 30.0, "rock": 37.5, "ladybug": 33.5, "bee": 25.0, "ant_baby": 17.5,
               "ant_worker": 20.0, "ant_soldier": 20.0, "ant_queen": 40.0,
-              "ant_hole": 40.0, "beetle": 40.0, "centipede": 35.0,
-              "centipede_body": 35.0, "spider": 17.0, "ant_egg": 30.0,
+              "ant_hole": 40.0, "beetle": 40.0, "centipede": 38.5,
+              "centipede_body": 38.5, "spider": 17.0, "ant_egg": 30.0,
               "fire_ant_egg": 18.0, "termite_egg": 18.0,
               # Ocean / Ocean-2 / Jungle boundary-checked full records.
               "shell": 40.0, "starfish": 32.0, "crab": 35.0, "jellyfish": 50.0,
@@ -176,7 +181,12 @@ MOB_RADIUS = {"default": 30.0, "rock": 37.5, "bee": 25.0, "ant_baby": 17.5,
               "cactus": 50.0, "centipede_desert": 35.0,
               "centipede_desert_body": 35.0, "scorpion": 40.0,
               "fire_ant_soldier": 20.0, "fire_ant_burrow": 20.0,
-              "sandstorm": 62.5, "beetle_nazar": 40.0}
+              "sandstorm": 62.5, "beetle_nazar": 40.0,
+              # Factory boundary-checked full records; see factory-mob-audit.json.
+              # Its Garden intro also updates Ladybug, Centipede and Dandelion sizes.
+              "dandelion": 31.8,
+              "mecha_flower": 25.0, "wasp_mecha": 30.0, "spider_mecha": 17.0, "crab_mecha": 35.0,
+              "assembler": 40.0, "barrel": 32.6}
 STATIONARY_MOBS = {
     "rock", "cactus", "ant_hole", "fire_ant_burrow", "termite_mound", "tomb", "barrel",
     "sponge", "assembler", "dummy",

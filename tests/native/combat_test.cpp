@@ -377,10 +377,12 @@ void orbit_rose_and_projectile() {
   const auto projectile = entity_named(*shots, w::EntityKind::projectile, "Missile");
   check(projectile.valid(), "held attack launches a genuine Missile entity");
   if (projectile.valid()) {
+    // Place the small target along the cruise path after launch inertia decays.
+    step(*shots, 12);
     const auto position = shots->bodies().find(projectile)->position;
     const auto velocity = shots->profile(projectile)->velocity;
-    const auto target = shots->spawn_mob(w::Mob::rock, position + velocity * 0.2, 30, 20);
-    step(*shots, 5);
+    const auto target = shots->spawn_mob(w::Mob::rock, position + velocity * 0.15, 3, 20);
+    shots->step(.25);
     check(!shots->bodies().find(projectile) && !shots->bodies().find(target),
           "flying Missile sweeps its path, deals damage and expires on first hit");
     check(events(*shots, "projectile-hit", projectile) == 1 && events(*shots, "death", target) == 1,

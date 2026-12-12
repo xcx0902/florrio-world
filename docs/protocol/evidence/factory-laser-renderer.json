@@ -1,0 +1,32 @@
+{
+  "schema": "world.factory-laser-renderer-evidence/1",
+  "buildHash": "cf6185d2dc13ee53eb001bc77cf608c2106c6e61",
+  "wasmSha256": "bdb01c53285ef8b3cf8b70556845f896b289772119faecc5dd513df77a838959",
+  "source": "data/local/protocol-recognizer/cf6185d2/client.wasm",
+  "dispatch": {
+    "function": 430,
+    "petalDefinitionTableBase": 5769008,
+    "laserType": 101,
+    "laserDefinitionPointer": 5773048,
+    "rendererVtableSlot": 418,
+    "rendererVtableFunction": 3294,
+    "drawVtableSlot": 8139,
+    "drawFunction": 2748
+  },
+  "geometry": {
+    "beamLengthWorldUnits": 600,
+    "beamOuterStrokeWorldUnits": 5,
+    "beamOuterHalfWidthWorldUnits": 2.5,
+    "emitterOffsetWorldUnits": 12.5
+  },
+  "interpretation": [
+    "f2748 constructs the native Laser beam path from the emitter along its facing direction.",
+    "The 5-unit outer stroke is visual renderer geometry, not proof of server collision width.",
+    "The recording and static renderer do not establish the lightning tick interval."
+  ],
+  "limitations": [
+    "No damage values or damage multipliers are retained.",
+    "The renderer is original-client code; this evidence does not add a client overlay.",
+    "Server collision width requires independent gameplay calibration."
+  ]
+}

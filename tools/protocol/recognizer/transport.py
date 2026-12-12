@@ -176,6 +176,42 @@ def identify_handshake(module):
     return only(hits)
 
 
+def handshake_protocol_identifier(module, handshake):
+    """Identify the first complete literal copied into the guest hello."""
+    if handshake is None:
+        return None
+    body = module.functions[handshake[3]]
+    guest = _packet_call_opcodes(body)[0][0]
+    candidates = []
+    for base, data in module.segments:
+        for match in re.finditer(rb'(?<![0-9a-zA-Z_-])(?:[0-9]+-)?[0-9a-f]{40}(?=\0)', data):
+            address = base + match.start()
+            covered, first = set(), None
+            for index in range(guest + 1, len(body) - 2):
+                source = _constant(body, index)
+                if source is None or not address <= source <= address + len(match[0]):
+                    continue
+                width = next((size for op, size in (
+                    ('i64.load', 8), ('i32.load', 4), ('i32.load16_u', 2),
+                    ('i32.load8_u', 1)) if body[index + 1].split()[0] == op), None)
+                if width is None or not body[index + 2].startswith(
+                        'i64.store' if width == 8 else
+                        'i32.store' if width == 4 else
+                        'i32.store16' if width == 2 else 'i32.store8'):
+                    continue
+                destination = memory_offset(body[index + 2], body[index + 2].split()[0])
+                if destination != source - address:
+                    continue
+                first = index if first is None else first
+                covered.update(range(source - address, source - address + width))
+            if set(range(len(match[0]) + 1)) <= covered:
+                candidates.append((first, match[0].decode('ascii')))
+    if not candidates:
+        return None
+    first = min(index for index, _ in candidates)
+    return only(value for index, value in candidates if index == first)
+
+
 def _reliable_key_sites(module, world):
     pattern = ('i32.const 254', 'i32.and', None, 'i32.add', 'i32.load8_u', 'i32.xor', 'i32.store8')
     sites = {}

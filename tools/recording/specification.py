@@ -45,6 +45,7 @@ def _freeze(value):
 @dataclass(frozen=True)
 class BuildSpec:
     build_hash: str
+    handshake_protocol_identifier: str
     snapshot_date: str | None
     multiplier: int
     increment: int
@@ -125,6 +126,7 @@ def parse_build_spec(raw, path):
         raise ValueError(f'invalid fixed u32 rotation in {path}')
     return BuildSpec(
         build_hash=raw['buildHash'], snapshot_date=raw['snapshotDate'],
+        handshake_protocol_identifier=raw.get('handshakeProtocolIdentifier', raw['buildHash']),
         multiplier=codec['multiplier'], increment=codec['increment'], modulus=codec['modulus'],
         initial_states=(codec['client_tx_initial'], codec['client_rx_initial']),
         permutation_seeds=(codec['client_permutation_seed'], codec['server_permutation_seed']),
@@ -184,6 +186,10 @@ def _validate_recording_spec(raw):
     identity = raw.get('buildHash')
     if not isinstance(identity, str) or not re.fullmatch('[a-f0-9]{40}', identity):
         raise ValueError('buildHash must contain 40 lowercase hexadecimal digits')
+    protocol_identifier = raw.get('handshakeProtocolIdentifier', identity)
+    if (not isinstance(protocol_identifier, str) or
+            not re.fullmatch('[A-Za-z0-9_-]{1,128}', protocol_identifier)):
+        raise ValueError('handshakeProtocolIdentifier must be a bounded ASCII identifier')
     codec = members('codec', CODEC_MEMBERS)
     integer(codec['modulus'], 'codec.modulus', 2)
     for key in ('client_rounds_modulus', 'server_rounds_modulus', 'body_key_bytes'):

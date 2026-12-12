@@ -1,0 +1,169 @@
+{
+  "schema": "world.factory-native-renderer-evidence/1",
+  "evidenceType": "static-wasm",
+  "date": "2026-12-12",
+  "artifacts": {
+    "frozenRenderer": {
+      "path": "reference/52618cae/client.wasm",
+      "sha256": "049ab99c570f9209b7b4ebfdd3f772c05751bebf1ab0fb78618e40c376262f42"
+    },
+    "recordingClient": {
+      "path": "data/local/protocol-recognizer/cf6185d2/client.wasm",
+      "sha256": "bdb01c53285ef8b3cf8b70556845f896b289772119faecc5dd513df77a838959",
+      "use": "Separate identity for the Factory capture; frozen function numbers below do not refer to this newer binary."
+    }
+  },
+  "method": {
+    "parser": "tools/protocol/recognizer/module.py:Module",
+    "disassembler": "WABT wasm2wat 1.0.42 --no-debug-names",
+    "coordinates": "Zero-based instruction indices in Module.functions; function indices are Wasm module indices, including imports.",
+    "execution": "No client execution, client replacement, or renderer overlay.",
+    "scope": "Constructor, initialized vtable, and selected native draw instructions only; no server physics or damage measurements."
+  },
+  "mobDispatch": {
+    "drawDispatchFunction": 1558,
+    "instructionRange": [2632, 2707],
+    "entityMobComponentOffset": 100,
+    "mobTypeByteOffset": 12,
+    "definitionLookupFunction": 484,
+    "definitionConstructorSlotOffset": 144,
+    "drawVtableSlotOffset": 36,
+    "witness": [
+      "2633 i32.load offset=100",
+      "2662 i32.load8_u offset=12",
+      "2663 call 484",
+      "2678 i32.load offset=144",
+      "2679 call_indirect (type 2)",
+      "2706 i32.load offset=36",
+      "2707 call_indirect (type 12)"
+    ]
+  },
+  "renderers": [
+    {
+      "mob": "mecha_flower",
+      "type": 70,
+      "constructorTableSlot": 293,
+      "constructorFunction": 7760,
+      "vtableAddress": 4435560,
+      "drawTableSlot": 3478,
+      "drawFunction": 7512,
+      "nativeFlowerRenderer": 616,
+      "flowerRendererCallInstruction": 286
+    },
+    {
+      "mob": "wasp_mecha",
+      "type": 71,
+      "constructorTableSlot": 294,
+      "constructorFunction": 1286,
+      "vtableAddress": 4432768,
+      "drawTableSlot": 3247,
+      "drawFunction": 7529
+    },
+    {
+      "mob": "spider_mecha",
+      "type": 72,
+      "constructorTableSlot": 295,
+      "constructorFunction": 1610,
+      "vtableAddress": 4433056,
+      "drawTableSlot": 3270,
+      "drawFunction": 7537
+    },
+    {
+      "mob": "crab_mecha",
+      "type": 74,
+      "constructorTableSlot": 297,
+      "constructorFunction": 2557,
+      "vtableAddress": 4434088,
+      "drawTableSlot": 3325,
+      "drawFunction": 7569
+    },
+    {
+      "mob": "assembler",
+      "type": 75,
+      "constructorTableSlot": 298,
+      "constructorFunction": 7759,
+      "vtableAddress": 4435624,
+      "drawTableSlot": 3484,
+      "drawFunction": 7608
+    },
+    {
+      "mob": "barrel",
+      "type": 76,
+      "constructorTableSlot": 299,
+      "constructorFunction": 7758,
+      "vtableAddress": 4435688,
+      "drawTableSlot": 3491,
+      "drawFunction": 2533
+    }
+  ],
+  "nativeState": {
+    "crabBeam": {
+      "function": 7569,
+      "stateInstructionRange": [1565, 1666],
+      "stateWitness": [
+        "1661 local.get 9",
+        "1662 i32.load offset=4",
+        "1663 i32.load8_u offset=12",
+        "1664 i32.const 1",
+        "1665 i32.and",
+        "1666 select"
+      ],
+      "interpretation": "The native active-beam animation reads mob state bit0; no separate beam entity or custom drawing is required.",
+      "beamLengthInstructionRange": [3525, 3537],
+      "beamLengthWitness": [
+        "3528 local.get 1",
+        "3529 i32.const 2",
+        "3530 i32.shl",
+        "3531 i32.const 4434144",
+        "3532 i32.add",
+        "3533 f32.load",
+        "3534 f32.const 0x1.ep+5",
+        "3535 f32.mul",
+        "3536 f32.const 0x1.5ep+8",
+        "3537 f32.add"
+      ],
+      "rarityScaleTableAddress": 4434144,
+      "rarityScalesCommonToSuper": [1, 1.2, 1.5, 1.9, 3, 5, 8, 13],
+      "beamLengthWorldUnits": "350 + 60 * nativeRarityScale",
+      "bodyRadiusEquivalent": "350 + (12/7) * bodyRadius, using the capture's Common body radius35 and matching rarity scales",
+      "headRectangleInstructionRange": [3245, 3250],
+      "headRectangle": [-10, -4, 20, 8],
+      "headRectangleInterpretation": "This cached rectangle describes the laser head, not the gameplay beam collision width.",
+      "collisionWidth": "Unknown. Server fallback half-width42 is retained as a local reconstruction setting.",
+      "distinctPetalLaserEvidence": "docs/protocol/evidence/factory-laser-renderer.json",
+      "distinctPetalLaserInterpretation": "Petal Laser101 has its own native 600-unit path and 5-unit outer stroke. Neither dimension establishes Mecha Crab geometry or server collision width."
+    },
+    "barrelOpen": {
+      "function": 2533,
+      "flagsInstructionRange": [186, 189],
+      "flagsWitness": [
+        "186 local.get 1",
+        "187 i32.load offset=100",
+        "188 i32.load8_u offset=14",
+        "189 local.set 7"
+      ],
+      "openInstructionRange": [535, 538],
+      "openWitness": [
+        "535 local.get 7",
+        "536 i32.const 2",
+        "537 i32.and",
+        "538 local.set 13"
+      ],
+      "interpretation": "The original Barrel draw path uses mob flags bit1 to display the opened state.",
+      "notEstablished": [
+        "The server-side event that opens a Barrel and whether it can close again require gameplay or capture evidence.",
+        "Poison aura radius and its collision boundary were not recovered from these draw instructions."
+      ]
+    }
+  },
+  "relatedEvidence": [
+    "docs/protocol/evidence/factory-mob-audit.json",
+    "docs/protocol/evidence/factory-wire-schema.json",
+    "docs/protocol/evidence/factory-laser-renderer.json"
+  ],
+  "limitations": [
+    "Static draw code establishes native presentation and selected geometry, not observed runtime AI or physical contact rules.",
+    "Cog spring response, target phase, unmeasured Super timings, projectile steering and recoil remain reconstruction settings unless separately measured in the recording.",
+    "No recorded damage values, hitpoint-derived damage estimates, or newer damage multipliers are retained or applied."
+  ]
+}

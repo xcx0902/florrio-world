@@ -248,8 +248,15 @@ def _name_payload(code, stream, branches, fields):
     result = []
     for start, end in zip(starts, [starts[1], len(code)]):
         reader = code[start:end]
-        stores = ('i64.load offset=8', None, None, None, 'i32.load offset=16', None)
-        sinks = [(chunk[1], chunk[-1]) for _, chunk in section_match(reader, stores)]
+        sinks = []
+        for index, chunk in section_match(reader, (None,) * 6):
+            left = memory_offset(chunk[0], 'i64.load')
+            right = memory_offset(chunk[4], 'i32.load')
+            if (left is not None and right == left + 8
+                    and chunk[1].startswith('i64.store') and chunk[-1].startswith('i32.store')
+                    and index >= 2 and reader[index-1] == chunk[3]
+                    and reader[index-2] == chunk[2]):
+                sinks.append((chunk[1], chunk[-1]))
         if len(sinks) != 1 or len(calls(reader)) != 2:
             return None
         span = ('i32.load8_u', 'i32.eqz', 'br_if 1')
@@ -381,6 +388,68 @@ def _effects_prefix(code, stream, flags, extended):
     return None
 
 
+def _player_prefix(code, stream, flags, extended, branches, fields, field_types):
+    test = (flags, f'i32.const {extended}', 'i32.and', 'i32.eqz', 'br_if 0')
+    boundary = only(index for index, _ in section_match(code, test))
+    if boundary is None or not field_types:
+        return None
+    prefix = code[:boundary]
+    if calls(prefix) or 'loop' in prefix:
+        return None
+    getters = {only(calls(branches.get(fields.get(role), ())[:14]))
+               for role in ('flower_flags', 'gaze')}
+    if len(getters) != 1 or None in getters:
+        return None
+    getter = next(iter(getters))
+    names = {identity: name for name, identity in fields.items()}
+    destinations = defaultdict(list)
+    for identity, branch in branches.items():
+        if (only(calls(branch[:14])) != getter or len(branch) < 3
+                or not branch[-3].startswith(('i32.store ', 'i32.store8 ', 'i32.store16 '))):
+            continue
+        destinations[branch[-3]].append(identity)
+    positions = []
+    for target, identities in destinations.items():
+        sites = [index for index, op in enumerate(prefix) if op == target]
+        if not sites:
+            continue
+        if len(sites) != 1 or len(identities) != 1:
+            return None
+        identity = identities[0]
+        kind = field_types.get(identity)
+        if kind not in ('B', 'varuint'):
+            return None
+        positions.append((sites[0], identity, kind))
+    positions.sort()
+    if not {fields.get('flower_flags'), fields.get('gaze')} <= {row[1] for row in positions}:
+        return None
+    # Cursor stores are the only writes that may precede a component sink.
+    sinks = {index for index, op in enumerate(prefix)
+             if op.startswith(('i32.store', 'i64.store', 'f32.store', 'f64.store'))
+             and op not in ('i32.store offset=8', 'i32.store offset=12')}
+    if sinks != {row[0] for row in positions}:
+        return None
+    result, previous = [], 0
+    for index, identity, kind in positions:
+        span = prefix[previous:index]
+        target = prefix[index]
+        high_shift = (7 if target.startswith('i32.store8 ') else
+                      14 if target.startswith('i32.store16 ') else 28)
+        if kind == 'B':
+            if span.count('i32.load8_u') != 1 or 'i32.load8_s' in span:
+                return None
+        elif (span.count('i32.const 127') < 2 or 'i32.load8_s' not in span
+              or not any(section_match(span, ('i32.const 7', 'i32.shl')))
+              or not any(section_match(span, (f'i32.const {high_shift}', 'i32.shl')))):
+            return None
+        result.append(dict(name=names.get(identity, f'field_{identity}'), type=kind))
+        previous = index + 1
+    if any(op == stream or op.startswith(('i32.load8', 'i32.load16', 'f32.load', 'f64.load'))
+           for op in prefix[previous:]):
+        return None
+    return result
+
+
 def full_sections(module, body, installation, component_code):
     """Partition the full reader by current component storage and guards."""
     if installation is None:
@@ -414,7 +483,7 @@ def full_sections(module, body, installation, component_code):
 
 
 def recognize_full(module, body, installation, component_code, component_ids,
-                   branches, fields, geometry, rotation, extended):
+                   branches, fields, geometry, rotation, extended, field_types=None):
     if not geometry or not (sections := full_sections(module, body, installation, component_code)):
         return []
     full, stream, flags, owners, ranges = sections
@@ -429,6 +498,10 @@ def recognize_full(module, body, installation, component_code, component_ids,
         name, code = roles.get(identity), full[left:right]
         if name == 'effects':
             if members := _effects_prefix(code, stream, flags, extended):
+                result.append(dict(id=identity, members=members, withoutExtended=True))
+            continue
+        if name == 'player':
+            if members := _player_prefix(code, stream, flags, extended, branches, fields, field_types):
                 result.append(dict(id=identity, members=members, withoutExtended=True))
             continue
         members = _payload(code, stream, name, branches, fields, geometry, rotation)

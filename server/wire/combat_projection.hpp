@@ -325,11 +325,12 @@ inline std::vector<std::uint8_t> petal_flags_delta(std::uint32_t handle, std::ui
 
 // projectile_type selects the native projectile renderer:
 // 1 Dandelion, 2 Hornet missile, 3 Scorpion poison missile, 5 Bumble Bee pollen,
-// 6 Mantis pea, 7 Wasp missile, 8 Shell pearl (Jungle/Ocean-2 0x4ea).
+// 6 Mantis pea, 7 Wasp missile, 8 Shell pearl, 11 Mecha Wasp missile.
 inline std::vector<std::uint8_t> mob_projectile_appearance_delta(
     std::uint32_t handle, std::uint8_t type, std::uint32_t source_handle = 0,
     bool attached = false) {
-  if (!handle || (type != 1 && type != 2 && type != 3 && (type < 5 || type > 8)) ||
+  if (!handle || (type != 1 && type != 2 && type != 3 && type != 11 &&
+                 (type < 5 || type > 8)) ||
       (attached && !source_handle)) {
     throw std::runtime_error("Invalid mob projectile appearance");
   }
@@ -341,8 +342,8 @@ inline std::vector<std::uint8_t> mob_projectile_appearance_delta(
 }
 
 // web_flags installs the original Web renderer. Spider trails use byte0,
-// style flags8/layer2 and petal_owner. Byte3 selects Electric Web's yellow
-// base and cyan pulsing overlay.
+// style flags8/layer2 and petal_owner. Bit1 selects Electric Web's yellow
+// base and cyan pulsing overlay; bit0 identifies a flower's friendly web.
 inline std::vector<std::uint8_t> mob_web_appearance_delta(
     std::uint32_t handle, std::uint32_t source_handle = 0, std::uint8_t flags = 0) {
   if (!handle || flags > 3) throw std::runtime_error("Invalid mob web appearance");
@@ -364,7 +365,7 @@ inline std::vector<std::uint8_t> mob_appearance_delta(std::uint32_t handle, std:
   // Gambler/Titan/Mecha Flower/Ghost pass flower state to the native flower
   // renderer without a null check. The descriptor alone leaves it null.
   if (type == 63 || type == 66 || type == 70 || type == 83) {
-    record.varuint(protocol::entity_field::flower_flags, 0);
+    record.varuint(protocol::entity_field::flower_flags, type == 70 ? 1 : 0);
   }
   record.u8(protocol::entity_field::mob_flags, flags)
       .field(protocol::entity_field::mob_descriptor, [type, rarity](Writer& writer) {
@@ -375,6 +376,11 @@ inline std::vector<std::uint8_t> mob_appearance_delta(std::uint32_t handle, std:
   // marking bodies makes their later strokes paint over the real head.
   if (type != 35) record.u8(protocol::entity_field::mob_state, 0);
   return record.finish();
+}
+
+inline std::vector<std::uint8_t> mob_flags_delta(std::uint32_t handle, std::uint8_t flags) {
+  if (!handle || flags > 3) throw std::runtime_error("Invalid mob flags projection");
+  return SparseEntity(handle).u8(protocol::entity_field::mob_flags, flags).finish();
 }
 
 // loot_descriptor reads a variant tag. Variant 0 is the petal ID/rarity pair;

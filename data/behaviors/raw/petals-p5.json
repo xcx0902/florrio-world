@@ -202,8 +202,8 @@
         "unique": 328050
       },
       "dealsStandardContactDamage": true,
-      "beamLength": null,
-      "beamWidth": null,
+      "beamLength": 600,
+      "beamWidth": 5,
       "bypassesArmorAndEvasion": true,
       "unaffectedByReloadTalent": true,
       "unaffectedByPetalHealthTalent": true
@@ -214,10 +214,12 @@
     "reloadSeconds": 5.0,
     "activationSeconds": 0,
     "unknowns": [
-      "The wiki gives no beam length, beam width or lightning tick interval.",
-      "Whether the beam stops at the first entity it touches or passes through every entity along its length is not stated."
+      "Factory's cf6185d2 native renderer draws a 600-unit beam starting 12.5 units from the petal centre, with a 5-unit outer stroke. Collision half-width 2.5 is a local choice matching that stroke, not a measured server constant.",
+      "The beam's native lightning tick interval remains unmeasured; the runtime integrates the frozen catalog rate over each simulation interval."
     ],
     "evidence": [
+      "docs/protocol/factory-petals.md",
+      "docs/protocol/evidence/factory-laser-renderer.json",
       "reference/wiki/en/petals/Laser.md#Function"
     ]
   },
@@ -612,7 +614,9 @@
       "growsWithPlayerTravelDistance": true,
       "maxDamageMultiplier": 20,
       "hitboxGrows": true,
-      "chargeSource": "player movement"
+      "chargeSource": "player movement",
+      "radiusPerTravelUnit": 0.025,
+      "maximumRadius": 30
     },
     "buff": null,
     "stackable": true,
@@ -620,11 +624,12 @@
     "reloadSeconds": 2.0,
     "activationSeconds": 0,
     "unknowns": [
-      "The wiki gives neither the distance needed to reach the 20x cap nor the growth curve in between.",
-      "Whether the growth resets when the petal spawns again or persists across reloads is not stated."
+      "Factory measures radius5 plus0.025 per unit of preceding flower movement, capped at30; this does not establish the damage growth curve.",
+      "The damage growth curve and exact relationship between size and damage are not calibrated."
     ],
     "evidence": [
-      "reference/wiki/en/petals/Clay.md#Function"
+      "reference/wiki/en/petals/Clay.md#Function",
+      "docs/protocol/factory-petals.md#clay"
     ]
   },
   {

@@ -365,14 +365,15 @@ void ant_hell_recorded_radii() {
            Sample{w::Mob::ant_soldier, w::Rarity::legendary, 60},
            Sample{w::Mob::ant_queen, w::Rarity::common, 40},
            Sample{w::Mob::ant_hole, w::Rarity::common, 40},
-           Sample{w::Mob::centipede, w::Rarity::unusual, 42},
+           // Factory supersedes the earlier 42-unit Unusual Centipede radius.
+           Sample{w::Mob::centipede, w::Rarity::unusual, 46.2},
            Sample{w::Mob::spider, w::Rarity::rare, 25.5},
            Sample{w::Mob::ant_egg, w::Rarity::legendary, 90}}) {
     const auto id = first.spawn_mob_from_catalog(sample.kind, sample.rarity, first.spawn_point());
     const auto entity = first.view(id);
     check(entity && std::abs(entity->radius - sample.radius) < 1e-9 &&
               entity->collision_radius == entity->radius,
-          "Ant-Hell wire radius drives display and collision: " + std::string(w::mob_sid(sample.kind)));
+          "Current recorded radius drives display and collision: " + std::string(w::mob_sid(sample.kind)));
     replay.spawn_mob_from_catalog(sample.kind, sample.rarity, replay.spawn_point());
   }
   std::set<double> rock_radii;

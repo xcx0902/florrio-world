@@ -28,6 +28,9 @@
 
 namespace florr::world {
 
+core::Vec2 advance_orbit_spring(core::Vec2 position, core::Vec2 target, core::Vec2& velocity,
+                               double dt);
+
 enum class EntityKind : std::uint8_t {
   player,
   petal,
@@ -168,6 +171,9 @@ struct EntityProfile {
   // the existing constant-velocity path for other projectile families.
   double projectile_cruise_speed{};
   double projectile_speed_response{};
+  // Factory petal shots retain launch inertia independently of their facing.
+  core::Vec2 petal_projectile_inertia;
+  double petal_projectile_acceleration{};
   std::vector<SpongeDamage> sponge_damage;
   std::vector<double> healing_stack_expiry;
   double petal_counter{};
@@ -247,6 +253,11 @@ struct MobBrain {
   bool dandelion_seeded{};
   bool dandelion_firing{};
   bool spider_weaving{};
+  bool aura_open{};
+  std::vector<core::EntityId> cogwheels;
+  std::vector<double> cogwheel_reload_at;
+  double cogwheel_step_progress{};
+  double cogwheel_phase{};
   std::vector<core::EntityId> dandelion_seeds;
   double honey_exposure_seconds{};
   int burst_shots{};
@@ -267,10 +278,14 @@ struct MobBrain {
 [[nodiscard]] inline bool is_hostile_mob_body(const EntityProfile& profile) {
   return profile.kind == EntityKind::mob && !profile.owner.valid();
 }
+[[nodiscard]] inline bool is_mecha_mob(Mob kind) {
+  return kind == Mob::mecha_flower || kind == Mob::wasp_mecha ||
+         kind == Mob::spider_mecha || kind == Mob::crab_mecha;
+}
 [[nodiscard]] inline bool is_friendly_target_body(const EntityProfile& profile) {
   return profile.kind == EntityKind::player ||
          (profile.kind == EntityKind::petal && (profile.orbit || profile.web_flight) &&
-          profile.health > 0) ||
+          profile.health > 0 && !profile.hostile) ||
          ((profile.kind == EntityKind::mob || profile.kind == EntityKind::projectile) &&
           profile.owner.valid());
 }
@@ -317,6 +332,7 @@ struct WorldEntityView {
   double max_mana{};
   std::uint8_t petal_flags{};
   double orbit_speed{};
+  std::uint8_t mob_flags{};
 };
 
 struct PetalStateView {
@@ -641,6 +657,9 @@ class WorldInstance {
     double attack_timer{};
     double ability_timer{};
     double orbit_scale{1};
+    double travel_distance{};
+    core::Vec2 travel_origin;
+    bool travel_origin_known{};
     int charges{};
     core::EntityId placed{};
     core::EntityId anchor{};
@@ -684,6 +703,8 @@ class WorldInstance {
   [[nodiscard]] core::QuadTree* prepare_mob_placement(MobPlacementIndex* placement);
   void update_mob_attack(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
                          MobPlacementIndex& placement, double dt);
+  void update_mecha_cogwheels(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
+                              double dt);
   void mob_summon(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
                   MobPlacementIndex* placement = nullptr);
   core::EntityId spawn_mob_projectile(core::EntityId source, EntityProfile& mob,

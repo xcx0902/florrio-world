@@ -1,6 +1,6 @@
 {
  "schema": "world.behaviors/1",
- "version": "2026-12-04-garden-ocean-jungle-recording",
+ "version": "2026-12-12-factory-recording",
  "sources": {
   "catalog": "data/catalog/catalog.json",
   "raw": "data/behaviors/raw/",
@@ -2118,15 +2118,29 @@
    "summary": "Aggressive Factory flower that orbits its target while swinging five to ten Cogwheels and has above-average armor.",
    "notes": "The Mecha Flower attacks anything it sees, including other mobs, but never other Mecha mobs. Like the Crab and the Gambler it orbits its target instead of ramming, so its orbiting Cogwheels do the hitting; Common uses five petals and each higher rarity adds one, maxing at ten with Mythic. Its Cogwheels convert petal rotation into set intervals, and its speed does not drop when pushing through slower mobs, so it can shove other mobs along as a shield.",
    "evidence": [
-    "reference/wiki/en/mobs/Mecha_Flower.md"
+    "reference/wiki/en/mobs/Mecha_Flower.md",
+    "docs/protocol/factory-mobs.md",
+    "docs/protocol/evidence/factory-mob-audit.json"
    ],
    "unknowns": [
-    "Cogwheel reach and rotation interval in game units/seconds",
-    "exact armor reduction formula"
+    "The Factory recording fits the Cogwheel forcing radius as body radius plus about 100 units and one-radian steps at about 0.8 seconds; the client spring response and exact target phase are still reconstruction details",
+    "exact armor reduction formula",
+    "Aggro center-distance fits use Common1040, Unusual1240, Rare1540 and Epic1960. Higher tiers use an unmeasured 1.3-per-tier extrapolation; other mobs can be the target.",
+    "Standoff distance, collision pushing, movement response and wander timing remain local reconstruction settings."
    ],
    "mechanics": {
-    "cogwheelRadius": 95.0,
-    "cogwheelInterval": 0.7
+    "aggroRadiusRarityScale": 1.3,
+    "chaseSpeed": 312,
+    "idleSpeed": 312,
+    "aggroRadius": 1040,
+    "aggroRadiusRarity1": 1240,
+    "aggroRadiusRarity2": 1540,
+    "aggroRadiusRarity3": 1960,
+    "cogwheelPetalRadius": 13,
+    "cogwheelOrbitRadiusPerRadius": 1,
+    "cogwheelOrbitOffset": 100,
+    "cogwheelStepRadians": 1,
+    "cogwheelStepSeconds": 0.8
    }
   },
   "wasp_mecha": {
@@ -2138,6 +2152,7 @@
     {
      "kind": "homing_missile",
      "interval": 1.8,
+     "speed": 500,
      "homing": true
     },
     {
@@ -2156,14 +2171,36 @@
    "summary": "Aggressive Factory wasp that holds a set distance and fires homing Mecha Missiles that knock it backwards.",
    "notes": "The Mecha Wasp keeps a set distance from its target like the Crab and Hornet, and once close enough it rotates and fires the Mecha Missile attached to its body, applying recoil that launches it away; it can fire from many angles because the missile homes. Legendary and above shoot noticeably faster. At Super and above it gains two special attacks: summoning up to five Ultra Mecha Wasps bound to it (only when fewer than five survive), and a clockwise circling barrage of Ultra Mecha Wasp missiles lasting several seconds.",
    "evidence": [
-    "reference/wiki/en/mobs/Mecha_Wasp.md"
+    "reference/wiki/en/mobs/Mecha_Wasp.md",
+    "docs/protocol/factory-mobs.md",
+    "docs/protocol/evidence/factory-mob-audit.json"
    ],
    "unknowns": [
-    "missile launch interval in seconds",
+    "Common--Rare share a local3.5s release-period fit from only two Unusual and two Rare repeated shots; Common is extrapolated. Ultra/Super release periods are not isolated in this capture",
     "the set distance it keeps from its target",
     "duration of the Super circling barrage",
-    "cooldown of the summon attack"
-   ]
+    "cooldown of the summon attack",
+    "Aggro center-distance fits are660/780/975/1240/1640/2320 for Common--Mythic; higher tiers use an unmeasured 1.3-per-tier extrapolation.",
+    "Missile steering, launch response, recoil magnitude and movement response remain local reconstruction settings."
+   ],
+   "mechanics": {
+    "aggroRadiusRarityScale": 1.3,
+    "missileIntervalRarity0": 3.5,
+    "missileIntervalRarity1": 3.5,
+    "missileIntervalRarity2": 3.5,
+    "chaseSpeed": 300,
+    "idleSpeed": 85,
+    "aggroRadius": 660,
+    "missileReloadDelay": 0.5,
+    "aggroRadiusRarity1": 780,
+    "aggroRadiusRarity2": 975,
+    "aggroRadiusRarity3": 1240,
+    "aggroRadiusRarity4": 1640,
+    "aggroRadiusRarity5": 2320,
+    "missileIntervalRarity3": 3.1,
+    "missileIntervalRarity4": 2.7,
+    "missileIntervalRarity5": 2.1
+   }
   },
   "spider_mecha": {
    "aggro": "aggressive",
@@ -2189,13 +2226,29 @@
    "summary": "Aggressive Factory spider whose body damage is dealt as lightning and which lays Electric Web trails from Legendary upward.",
    "notes": "Its body damage is lightning, so armor and evasion do not apply and only Rubber-like absorption helps; it is unaffected by Web and Electric Web, taking no slowdown or damage from either. Speed is moderate from Common to Epic and moderately fast from Legendary, where the spider also begins periodically laying Electric Webs behind it, dealing steady lightning equal to the Electric Web petal of the same rarity. Super and above periodically spin out one very large Electric Web that also deals that lightning damage. Its aggression radius is much larger than that of other aggressive mobs.",
    "evidence": [
-    "reference/wiki/en/mobs/Mecha_Spider.md"
+    "reference/wiki/en/mobs/Mecha_Spider.md",
+    "docs/protocol/factory-mobs.md",
+    "docs/protocol/evidence/factory-mob-audit.json"
    ],
    "unknowns": [
-    "Electric Web laying interval and web lifetime",
-    "exact aggression radius",
+    "The recording fits the ordinary trail interval at about 0.6 seconds, lifetime at about 10 seconds, and trail radius at 0.7 times body radius; exact client scheduling and the Super spin release cadence are not separated",
+    "Aggro center-distance fits are1040/1240/1540/1960/2550 for Common--Legendary; higher tiers use an unmeasured 1.3-per-tier extrapolation. Target identity and visibility are not fully isolated",
     "whether the infobox 'Fast' speed means the Legendary+ value or a separate stat"
-   ]
+   ],
+   "mechanics": {
+    "highRarityChaseSpeed": 360,
+    "aggroRadiusRarityScale": 1.3,
+    "chaseSpeed": 288,
+    "idleSpeed": 120,
+    "aggroRadius": 1040,
+    "giantWebLifetime": 10,
+    "webTrailIntervalSeconds": 0.6,
+    "webRadiusScale": 0.7,
+    "aggroRadiusRarity1": 1240,
+    "aggroRadiusRarity2": 1540,
+    "aggroRadiusRarity3": 1960,
+    "aggroRadiusRarity4": 2550
+   }
   },
   "leafbug_shiny": {
    "aggro": "neutral",
@@ -2231,13 +2284,29 @@
    "summary": "Aggressive Factory crab that strafes around its target at a fixed distance and burns anything in its laser's path with steady lightning.",
    "notes": "The Mecha Crab orbits its target at a set distance like the regular Crab and may switch from counterclockwise to clockwise while doing so. Once in range its head-mounted Laser deals steady lightning damage per second to its target and to anything else crossing the beam, which is why armor does not stop it. Its body damage is ordinary contact damage on top of the laser.",
    "evidence": [
-    "reference/wiki/en/mobs/Mecha_Crab.md"
+    "reference/wiki/en/mobs/Mecha_Crab.md",
+    "docs/protocol/factory-mobs.md",
+    "docs/protocol/evidence/factory-mob-audit.json"
    ],
    "unknowns": [
-    "laser range and beam width",
+    "The native renderer gives laser length350 plus60 times rarity body scale. Collision half-width remains the existing local fallback42; the recording does not calibrate it or the server integration tick",
     "the set orbit distance",
-    "laser tick interval"
-   ]
+    "laser tick interval",
+    "Aggro center-distance fits are620/770/960/1230/1625/2200 for Common--Mythic; higher tiers use an unmeasured 1.3-per-tier extrapolation. Crab chase336 selects the dominant cohort; observed359/375 cohorts are not separately resolved."
+   ],
+   "mechanics": {
+    "aggroRadiusRarityScale": 1.3,
+    "chaseSpeed": 336,
+    "idleSpeed": 85,
+    "aggroRadius": 620,
+    "aggroRadiusRarity1": 770,
+    "aggroRadiusRarity2": 960,
+    "aggroRadiusRarity3": 1230,
+    "aggroRadiusRarity4": 1625,
+    "aggroRadiusRarity5": 2200,
+    "laserBaseRange": 350,
+    "laserRangePerRadius": 1.7142857142857142
+   }
   },
   "assembler": {
    "aggro": "object",
@@ -2248,7 +2317,9 @@
    "summary": "Invulnerable stationary Factory object that converts specific petals into other petals from a fixed recipe list.",
    "notes": "The Assembler is a Special Entity, not a fighting mob: it never moves, cannot be damaged or killed, and has no attack. Standing near it replaces the Crafting menu with the Assembling menu, which accepts only petals of the Assembler's own rarity and converts them according to its current recipe. Each Factory chamber holds at most one Assembler, which despawns and respawns with a different location and recipe, and all rarities share the same recipe pool.",
    "evidence": [
-    "reference/wiki/en/mobs/Assembler.md"
+    "reference/wiki/en/mobs/Assembler.md",
+    "docs/protocol/factory-mobs.md",
+    "docs/protocol/evidence/factory-mob-audit.json"
    ],
    "unknowns": [
     "despawn/respawn interval",
@@ -2256,7 +2327,8 @@
     "whether output quantities are fixed per recipe (they are listed, but not the roll rules)"
    ],
    "mechanics": {
-    "invulnerable": 1
+    "invulnerable": 1,
+    "immovable": 1
    }
   },
   "barrel": {
@@ -2269,21 +2341,19 @@
      "kind": "poison_aura",
      "interval": 0.5,
      "poison": true
-    },
-    {
-     "kind": "radiation_aura",
-     "interval": 0.5
     }
    ],
    "family": "factory_prop",
    "summary": "Stationary Factory barrel that opens on the first damage taken and then constantly emits poison in a circular aura.",
    "notes": "The Barrel never moves and never pursues; its only aggression is reactive. After the first damage instance it opens and permanently emits Poison damage per second in a circular radius around itself, like a Uranium aura, and that radius increases with the Barrel's rarity. Its own body damage is very low, so the aura is nearly all of its threat.",
    "evidence": [
-    "reference/wiki/en/mobs/Barrel.md"
+    "reference/wiki/en/mobs/Barrel.md",
+    "docs/protocol/factory-mobs.md",
+    "docs/protocol/evidence/factory-mob-audit.json"
    ],
    "unknowns": [
     "aura radius per rarity",
-    "whether the aura can be re-closed or resets on death only",
+    "The native open flag stays latched after first damage throughout observed life; off-screen resets are not measured",
     "aura falloff with distance (page only says damage fades over distance)"
    ]
   },
@@ -2643,10 +2713,11 @@
    "activation": "attack",
    "params": {
     "count": 1,
-    "speed": 520,
-    "lifetime": 1.8,
+    "speed": 600,
+    "lifetime": 1.5,
     "aimRange": 340,
     "aimCone": 0.85,
+    "launchImpulse": 2000,
     "damageMultiplier": 0.2
    },
    "summary": "Shootable petal that launches itself in a straight line when the flower attacks, angling slightly toward the closest mob at launch.",
@@ -3992,9 +4063,11 @@
    "activation": "attack",
    "params": {
     "count": 1,
-    "speed": 480,
-    "lifetime": 2.0,
+    "speed": 500,
+    "lifetime": 3,
     "homingRange": 520,
+    "launchImpulse": 1000,
+    "acceleration": 4000,
     "damageMultiplier": 0.2
    },
    "summary": "Missile variant that homes on the nearest enemy while a Mecha Antennae of at least the same rarity is equipped.",
@@ -4090,16 +4163,21 @@
    "ability": "lightning",
    "activation": "always",
    "params": {
-    "radius": 320
+    "radius": 600,
+    "beamLength": 600,
+    "beamOffset": 12.5,
+    "beamHalfWidth": 2.5
    },
    "summary": "Applies continuous lightning damage to everything touching its beam while the petal body still hits for normal damage.",
    "notes": "While alive, Laser projects a beam that deals a constant rate of lightning damage to any entity in physical contact with it, which bypasses Armor and Evasion the way lightning damage always does. The petal body also collides like an ordinary petal and deals its standard Damage, making Laser the only petal that deals both lightning and regular damage. Because the beam is a fixed per-second rate rather than petal damage, Laser is unaffected by the Reload and Petal Health talents.",
    "evidence": [
+    "docs/protocol/factory-petals.md",
+    "docs/protocol/evidence/factory-laser-renderer.json",
     "reference/wiki/en/petals/Laser.md#Function"
    ],
    "unknowns": [
-    "The wiki gives no beam length, beam width or lightning tick interval.",
-    "Whether the beam stops at the first entity it touches or passes through every entity along its length is not stated."
+    "Factory's cf6185d2 native renderer draws a 600-unit beam starting 12.5 units from the petal centre, with a 5-unit outer stroke. Collision half-width 2.5 is a local choice matching that stroke, not a measured server constant.",
+    "The beam's native lightning tick interval remains unmeasured; the runtime integrates the frozen catalog rate over each simulation interval."
    ]
   },
   "domino": {
@@ -4233,14 +4311,19 @@
   "clay": {
    "ability": "contact",
    "activation": "always",
+   "params": {
+    "radiusPerTravelUnit": 0.025,
+    "maximumRadius": 30
+   },
    "summary": "Grows in damage and hitbox size as the flower travels, up to twenty times its base damage.",
    "notes": "Clay's damage and hitbox scale with the distance the flower moves while the petal is alive, starting at its base damage and capping at 20x base, so a Common Clay runs from 5 to 100 damage. The charge is driven by the player's movement rather than the petal's own travel, so speed boosts such as Bubble and Magic Bubble make it grow faster. It is therefore the moving player's counterpart to Tomato, which charges by waiting instead.",
    "evidence": [
-    "reference/wiki/en/petals/Clay.md#Function"
+    "reference/wiki/en/petals/Clay.md#Function",
+    "docs/protocol/factory-petals.md#clay"
    ],
    "unknowns": [
-    "The wiki gives neither the distance needed to reach the 20x cap nor the growth curve in between.",
-    "Whether the growth resets when the petal spawns again or persists across reloads is not stated."
+    "Factory measures radius5 plus0.025 per unit of preceding flower movement, capped at30; this does not establish the damage growth curve.",
+    "The damage growth curve and exact relationship between size and damage are not calibrated."
    ]
   },
   "dust": {

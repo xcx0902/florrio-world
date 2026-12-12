@@ -1760,6 +1760,186 @@ void desert_stick_sequential_summons_and_lifetime() {
   }
 }
 
+void factory_clay_travel_radius() {
+  auto world = make_world();
+  const auto clay = spawn(*world, w::Petal::clay, w::Rarity::ultra);
+  const auto flower = player(*world).body;
+  steps(*world, 20);
+  check(near(world->profile(clay)->radius, 5),
+        "Clay's own orbit does not charge its radius while the flower is stationary");
+  const double original_damage = world->profile(clay)->damage;
+  auto previous_endpoint = world->bodies().find(flower)->position;
+  double distance = 0;
+  world->enqueue_input(core::ConnectionId(1), player(*world).life,
+                       {1, sim::input_baseline_bit, 0, 1000, 255, 1});
+  for (unsigned tick = 0; tick < 95; ++tick) {
+    const auto before = world->bodies().find(flower)->position;
+    distance += (before - previous_endpoint).length();
+    previous_endpoint = before;
+    world->step(.05);
+    const auto* value = world->profile(clay);
+    const auto view = world->view(clay);
+    const double expected = std::min(30.0, 5 + .025 * distance);
+    check(value && near(value->radius, expected) && view &&
+              near(value->display_radius, expected) &&
+              near(view->collision_radius, expected) && near(view->radius, expected),
+          "Clay uses the preceding flower interval for both collision and native display size");
+  }
+  check(near(world->profile(clay)->radius, 30),
+        "Clay reaches radius30 after one thousand world units and retains its cap");
+  check(near(world->profile(clay)->damage, original_damage),
+        "Factory's radius calibration leaves frozen damage values unchanged");
+  action(*world, 2, 0);
+  steps(*world, 40);
+  world->profile(clay)->health = 0;
+  world->step(.05);
+  check(!world->bodies().find(clay), "a depleted Clay recharges through the normal petal lifecycle");
+  steps(*world, 50);
+  bool fresh_clay = false;
+  for (const auto& state : world->petal_states()) {
+    const auto* value = world->profile(state.entity);
+    if (value && value->petal == w::Petal::clay) {
+      fresh_clay = value->radius < 5.001 && value->display_radius == value->radius;
+    }
+  }
+  check(fresh_clay, "a recharged Clay starts at its recorded base radius5");
+}
+
+void factory_missile_recorded_motion() {
+  const auto fixture = core::load_json(
+      std::string(WORLD_SOURCE_ROOT) + "/docs/protocol/fixtures/factory-petal-motion.json");
+  for (const auto& sample : fixture.at("samples").items()) {
+    auto world = make_world();
+    const bool mecha = sample.at("type").as_number() == 95;
+    const auto& points = sample.at("states").items();
+    const auto position = [](const auto& point) {
+      return core::Vec2{point.at(2).as_number(), point.at(3).as_number()};
+    };
+    const auto time = [](const auto& point) { return point.at(1).as_number(); };
+    const double angle = points[0].at(4).as_number() * std::numbers::pi * 2 / 65536;
+    const core::Vec2 heading{std::cos(angle), std::sin(angle)};
+    const auto translation = core::Vec2{4300, 4300} - position(points[1]);
+    const double initial_dt = (time(points[1]) - time(points[0])) / 1000;
+    const double decay = std::pow(.992, initial_dt * 1000);
+    const double kernel = .125 * (1 - decay);
+    const auto projectile = world->spawn_entity(w::EntityKind::projectile, "recorded-shot",
+        position(points[1]) + translation, mecha ? 11 : 10, 1000);
+    auto* value = world->profile(projectile);
+    value->petal = mecha ? w::Petal::mecha_missile : w::Petal::missile;
+    value->owner = core::AccountId(1);
+    value->owner_life = player(*world).life;
+    value->projectile_age = initial_dt;
+    value->projectile_heading = heading;
+    value->lifetime = 10;
+    if (mecha) {
+      value->velocity = (position(points[1]) - position(points[0])) * (decay / kernel);
+      value->petal_projectile_acceleration = 4000;
+    } else {
+      value->projectile_cruise_speed = 600;
+      value->petal_projectile_inertia =
+          (position(points[1]) - position(points[0]) - heading * (600 * initial_dt)) *
+          (decay / kernel);
+      value->velocity = heading * 600 + value->petal_projectile_inertia;
+    }
+    for (std::size_t index = 2; index < points.size(); ++index) {
+      world->step((time(points[index]) - time(points[index - 1])) / 1000);
+      const auto* body = world->bodies().find(projectile);
+      check(body && (body->position - position(points[index]) - translation).length() < .1,
+            "Factory shot motion follows recorded variable-step endpoints within wire precision");
+      if (!mecha && body) {
+        check((body->facing - heading).length() < 1e-9,
+              "ordinary Missile keeps its launch angle while its inherited velocity decays");
+      }
+    }
+  }
+  for (const auto kind : {w::Petal::missile, w::Petal::mecha_missile}) {
+    auto world = make_world();
+    const auto projectile = spawn(*world, kind, w::Rarity::mythic);
+    steps(*world, 12);
+    auto inherited = make_world();
+    const auto inertial_projectile = spawn(*inherited, kind, w::Rarity::mythic);
+    steps(*inherited, 12);
+    const core::Vec2 extra_velocity{.25, -.4};
+    inherited->profile(inertial_projectile)->orbit_velocity += extra_velocity;
+    action(*world, 1, sim::input_attack_bit);
+    action(*inherited, 1, sim::input_attack_bit);
+    world->step(.05);
+    inherited->step(.05);
+    const double launch_decay = std::pow(.992, 50);
+    check((inherited->bodies().find(inertial_projectile)->position -
+               world->bodies().find(projectile)->position -
+               extra_velocity * (125 * (1 - launch_decay))).length() < 1e-6 &&
+              (inherited->profile(inertial_projectile)->velocity -
+               world->profile(projectile)->velocity -
+               extra_velocity * (1000 * launch_decay)).length() < 1e-6,
+          "same-body Missile launch carries prior orbit velocity into damped flight");
+    const double lifetime = kind == w::Petal::missile ? 1.5 : 3;
+    check(world->profile(projectile) &&
+              world->profile(projectile)->kind == w::EntityKind::projectile &&
+              near(world->profile(projectile)->lifetime, lifetime),
+          "Factory shot TTL starts at release after the launch interval");
+    action(*world, 2, 0);
+    steps(*world, static_cast<unsigned>(lifetime / .05) - 1);
+    check(world->profile(projectile) != nullptr,
+          "Factory shot remains live through the last interval before its measured TTL");
+    world->step(.05);
+    check(!world->profile(projectile), "Factory shot expires at ordinary1.5 or Mecha3 seconds");
+  }
+}
+
+void factory_laser_native_beam() {
+  auto world = make_world();
+  auto rules = world->combat_rules();
+  rules.orbit_speed = .000001;
+  world->set_combat_rules(rules);
+  const auto laser = spawn(*world, w::Petal::laser, w::Rarity::common);
+  world->bodies().find(laser)->position =
+      world->bodies().find(player(*world).body)->position + core::Vec2{65, 0};
+  const auto start = world->bodies().find(laser)->position;
+  const auto dummy = [&](core::Vec2 offset) {
+    const auto id = world->spawn_mob(w::Mob::rock, start + offset, 5, 1000000);
+    auto* value = world->profile(id);
+    value->damage = 0;
+    value->speed = 0;
+    value->armor = 1e9;
+    value->evasion = 1;
+    return id;
+  };
+  const auto near_target = dummy({100, 0});
+  const auto far_target = dummy({350, 0});
+  const auto edge_target = dummy({619, 0});
+  const auto past_end = dummy({630, 0});
+  const auto off_axis = dummy({200, 8});
+  world->profile(laser)->health = world->profile(laser)->max_health * .5;
+  world->step(.05);
+  const double expected = attribute(w::Petal::laser, w::Rarity::common,
+                                    "damage_per_second_lightning") * .05;
+  for (const auto id : {near_target, far_target, edge_target}) {
+    check(near(world->profile(id)->health, 1000000 - expected),
+          "native Laser hits every body along its finite beam with a full frozen lightning rate");
+  }
+  check(near(world->profile(past_end)->health, 1000000) &&
+            near(world->profile(off_axis)->health, 1000000),
+        "native Laser respects its emitter offset, 600-unit length and local collision half-width");
+  world->profile(laser)->health = 0;
+  world->step(.05);
+  check(near(world->profile(near_target)->health, 1000000 - expected),
+        "a broken Laser ceases emitting immediately");
+
+  auto moving = make_world();
+  const auto moving_laser = spawn(*moving, w::Petal::laser);
+  const auto flower = player(*moving).body;
+  const auto flower_before = moving->bodies().find(flower)->position;
+  moving->bodies().find(moving_laser)->position = flower_before + core::Vec2{0, 65};
+  moving->profile(moving_laser)->orbit_velocity = {};
+  moving->enqueue_input(core::ConnectionId(1), player(*moving).life,
+      {1, sim::input_baseline_bit, 0, 1000, 255, 1});
+  moving->step(.05);
+  check((moving->bodies().find(moving_laser)->facing - core::Vec2{0, 1}).length() < 1e-9 &&
+            (moving->bodies().find(flower)->position - flower_before).length() > 0,
+        "moving Laser orientation uses the preceding flower/petal radial vector");
+}
+
 void honey_ground_lure() {
   auto world = make_world();
   const auto honey = spawn(*world, w::Petal::honey, w::Rarity::rare);
@@ -1831,6 +2011,9 @@ int main() {
   sewers_bubble_trajectory();
   petal_projection_preserves_swept_path();
   desert_stick_sequential_summons_and_lifetime();
+  factory_clay_travel_radius();
+  factory_missile_recorded_motion();
+  factory_laser_native_beam();
   honey_ground_lure();
   if (failures) return 1;
   std::cout << "petal recording behavior tests passed\n";

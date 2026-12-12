@@ -405,7 +405,8 @@ void WorldInstance::apply_contact_damage(core::EntityId attacker, core::EntityId
              -event.amount, "luck");
     }
   }
-  event.kind = source.petal == Petal::blueberries ? DamageKind::lightning : DamageKind::physical;
+  event.kind = source.petal == Petal::blueberries || source.mob == Mob::spider_mecha
+                   ? DamageKind::lightning : DamageKind::physical;
   event.cause = std::move(cause);
   event.slow_factor = source.slow_on_hit;
   event.slow_seconds = source.slow_seconds;
@@ -602,14 +603,21 @@ void WorldInstance::update_projectiles(double dt) {
     if (!value.owner_life.valid() && !value.hostile) {
       continue;  // display fixture
     }
-    if (value.native_projectile_type == 2 || value.native_projectile_type == 3) {
-      // Release is observed at this step's time; the three-second TTL starts
-      // there even though the launch interval already advances its position.
+    const bool missile_flight = value.petal == Petal::missile &&
+        value.projectile_cruise_speed > 0 && value.owner_life.valid();
+    const bool mecha_flight = value.petal == Petal::mecha_missile &&
+        value.petal_projectile_acceleration > 0 && value.owner_life.valid();
+    const bool launch_step = (missile_flight || mecha_flight) && value.projectile_age == 0;
+    if (value.native_projectile_type == 2 || value.native_projectile_type == 3 ||
+        missile_flight || mecha_flight) {
+      // Release is observed at this step's time. TTL starts there even though
+      // the launch interval already advances the position.
       if (value.projectile_age > 0) value.lifetime -= dt;
       value.projectile_age += dt;
     } else {
       value.lifetime -= dt;
     }
+    auto thrust_heading = core::normalized_or(value.velocity, body->facing, 1e-9);
     if (value.petal == Petal::mecha_missile && value.owner_life.valid()) {
       value.homing = !petals_disabled(value.owner_life) &&
           std::ranges::any_of(petal_slots_, [&](const auto& slot) {
@@ -642,11 +650,17 @@ void WorldInstance::update_projectiles(double dt) {
       if (best) {
         const auto desired = core::normalized_or(best->position - body->position,
                                                  {value.velocity.x, value.velocity.y}, 1e-9);
-        const double speed = value.velocity.length();
-        value.velocity = desired * speed;
+        if (mecha_flight) {
+          thrust_heading = desired;
+        } else {
+          const double speed = value.velocity.length();
+          value.velocity = desired * speed;
+        }
       }
     }
-    body->facing = core::normalized_or(value.velocity, body->facing, 1e-9);
+    if (!missile_flight && !mecha_flight) {
+      body->facing = core::normalized_or(value.velocity, body->facing, 1e-9);
+    }
     value.previous_position = body->position;
     if (value.projectile_curve_amplitude > 0 && value.projectile_heading.squared_length() > 0) {
       const double angle = value.projectile_curve_amplitude *
@@ -658,7 +672,25 @@ void WorldInstance::update_projectiles(double dt) {
       value.projectile_age += dt;
       body->facing = core::normalized_or(value.velocity, body->facing, 1e-9);
     }
-    if (value.projectile_speed_response > 0 && value.projectile_cruise_speed > 0) {
+    if (missile_flight) {
+      const double decay = std::pow(.992, dt * 1000);
+      body->position += value.projectile_heading * (value.projectile_cruise_speed * dt) +
+                        value.petal_projectile_inertia * (.125 * (1 - decay));
+      value.petal_projectile_inertia = value.petal_projectile_inertia * decay;
+      value.velocity = value.projectile_heading * value.projectile_cruise_speed +
+                       value.petal_projectile_inertia;
+      body->facing = value.projectile_heading;
+    } else if (mecha_flight) {
+      const double decay = std::pow(.992, dt * 1000);
+      if (!launch_step) {
+        value.velocity += thrust_heading * (value.petal_projectile_acceleration * dt);
+      }
+      body->position += value.velocity * (.125 * (1 - decay));
+      value.velocity = value.velocity * decay;
+      if (!launch_step) {
+        body->facing = core::normalized_or(value.velocity, body->facing, 1e-9);
+      }
+    } else if (value.projectile_speed_response > 0 && value.projectile_cruise_speed > 0) {
       const double response = value.projectile_speed_response;
       const double speed = value.velocity.length();
       const auto heading = core::normalized_or(value.velocity, body->facing, 1e-9);
@@ -673,7 +705,7 @@ void WorldInstance::update_projectiles(double dt) {
     } else {
       body->position += value.velocity * dt;
     }
-    if (value.lifetime <= 0) {
+    if (value.lifetime <= (missile_flight || mecha_flight ? 1e-9 : 0)) {
       record("projectile-expired", entity, body->life, body->position, 0, "lifetime");
       expired.push_back(entity);
     }
@@ -1053,6 +1085,10 @@ void WorldInstance::resolve_contacts(double dt) {
     auto* first_profile = &value;
     const bool orbiting_petal = first_profile->kind == EntityKind::petal &&
                                (first_profile->orbit || first_profile->web_flight);
+    const auto* petal_source = orbiting_petal
+        ? profile(first_profile->projectile_source) : nullptr;
+    const bool mob_cog = orbiting_petal && first_profile->petal == Petal::cog &&
+                         petal_source && petal_source->mob == Mob::mecha_flower;
     const bool ground_pollen = first_profile->kind == EntityKind::petal &&
                                !first_profile->orbit && first_profile->petal == Petal::pollen &&
                                first_profile->lifetime > elapsed_;
@@ -1139,7 +1175,19 @@ void WorldInstance::resolve_contacts(double dt) {
       }
 
       bool valid_target{};
-      if (ground_pollen || ground_honey || ground_uranium) {
+      const bool target_cog = second_profile->kind == EntityKind::petal &&
+          second_profile->petal == Petal::cog && second_profile->hostile &&
+          second_profile->orbit && second_profile->projectile_source.valid();
+      if (mob_cog && first_profile->hostile) {
+        // Friendly bodies run the reciprocal contact below. Wild mobs have no
+        // attacker pass, so the hostile Cog owns only their contact exchange.
+        valid_target = second_profile->kind == EntityKind::mob &&
+            !second_profile->owner.valid() && target != first_profile->projectile_source &&
+            second_profile->map_object == MapObjectKind::none &&
+            !is_mecha_mob(second_profile->mob) &&
+            behavior(second_profile->mob).aggro != MobAggro::npc &&
+            behavior(second_profile->mob).aggro != MobAggro::object;
+      } else if (ground_pollen || ground_honey || ground_uranium) {
         valid_target = first_profile->hostile
                            ? is_friendly_target_body(*second_profile)
                            : is_hostile_mob_body(*second_profile) ||
@@ -1157,6 +1205,7 @@ void WorldInstance::resolve_contacts(double dt) {
         // Keeping them out of the attacking-projectile pass must not exclude
         // them from ordinary flower, petal and interceptor damage.
         valid_target = is_hostile_mob_body(*second_profile) ||
+                       target_cog ||
                        (second_profile->kind == EntityKind::projectile && second_profile->hostile &&
                         second_profile->health > 0 && !second_profile->native_web);
         if ((summon || summon_projectile) && second_profile->kind == EntityKind::mob) {
@@ -1237,7 +1286,8 @@ void WorldInstance::resolve_contacts(double dt) {
         hit.contact_petal = first->id;
         hit.contact_mob = second->id;
       }
-      hit.kind = first_profile->petal == Petal::blueberries
+      hit.kind = first_profile->petal == Petal::blueberries ||
+                         first_profile->mob == Mob::spider_mecha
                      ? DamageKind::lightning : DamageKind::physical;
       if (first_profile->petal == Petal::blueberries) {
         record("lightning-arc", target, second->life, second->position, -hit.amount,
@@ -1281,7 +1331,7 @@ void WorldInstance::resolve_contacts(double dt) {
 
       DamageEvent retaliation;
       if (!projectile || petal_projectile) {
-        if (second_profile->kind == EntityKind::mob ||
+        if (second_profile->kind == EntityKind::mob || target_cog ||
             (petal_projectile && second_profile->kind == EntityKind::projectile) ||
             (ground_pollen && second_profile->damage > 0)) {
           retaliation.target = first->id;
@@ -1290,9 +1340,10 @@ void WorldInstance::resolve_contacts(double dt) {
           retaliation.attacker_life = second_profile->owner_life.valid()
                                          ? second_profile->owner_life : second->life;
           retaliation.amount = -contact_damage(*second_profile, second_profile->damage);
-          retaliation.kind = second_profile->mob == Mob::jellyfish
+          retaliation.kind = second_profile->mob == Mob::jellyfish ||
+                                     second_profile->mob == Mob::spider_mecha
                                  ? DamageKind::lightning : DamageKind::physical;
-          retaliation.cause = "mob-contact";
+          retaliation.cause = target_cog ? "cogwheel-contact" : "mob-contact";
           retaliation.poison_dps = second_profile->poison_on_hit;
           retaliation.poison_seconds = second_profile->poison_seconds;
           retaliation.poison_mob = second_profile->mob;
@@ -1879,6 +1930,11 @@ void WorldInstance::apply_health_changes() {
         record("damage-absorbed", slot->entity, target->life, target->position, absorbed,
                slot->kind == Petal::rubber ? "rubber" : "cotton",
                change.attacker, change.owner, change.attacker_life);
+      }
+    }
+    if (value->kind == EntityKind::mob && value->mob == Mob::barrel && amount > 0) {
+      if (auto found = mob_brains_.find(target->id); found != mob_brains_.end()) {
+        found->second.aura_open = true;
       }
     }
     if (value->kind == EntityKind::mob && amount > 0 && change.owner.valid()) {

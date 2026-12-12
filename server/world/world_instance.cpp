@@ -1139,6 +1139,8 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
   slot.reload_remaining = 0;
   slot.swapped_reload = false;
   slot.active_seconds = 0;
+  slot.travel_distance = 0;
+  slot.travel_origin_known = false;
   return entity;
 }
 
@@ -1881,7 +1883,10 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
                          player ? player_stats(body->life).max_mana : 0,
                          static_cast<std::uint8_t>(value->kind == EntityKind::projectile &&
                              value->petal == Petal::mecha_missile && value->homing ? 1 : 0),
-                         player ? petal_rotation_speed(body->life) : 0};
+                         player ? petal_rotation_speed(body->life) : 0,
+                         static_cast<std::uint8_t>((value->owner.valid() ? 1 : 0) |
+                             (value->mob == Mob::barrel && brain != mob_brains_.end() &&
+                                      brain->second.aura_open ? 2 : 0))};
 }
 std::vector<PetalStateView> WorldInstance::petal_states() const {
   std::vector<PetalStateView> result;
@@ -1991,7 +1996,9 @@ std::vector<WorldEntityView> WorldInstance::entities_in_interest(core::Vec2 cent
         selected.push_back(segment);
       }
     }
-    if (value->projectile_attached && store_.find(value->projectile_source)) {
+    if ((value->projectile_attached ||
+         (value->kind == EntityKind::petal && value->petal == Petal::cog)) &&
+        store_.find(value->projectile_source)) {
       selected.push_back(value->projectile_source);
     }
     if (value->kind == EntityKind::petal || value->kind == EntityKind::projectile) {
@@ -2265,6 +2272,24 @@ core::EntityId WorldInstance::spawn_drop(Petal kind, Rarity rarity, core::Vec2 p
   return entity;
 }
 bool WorldInstance::erase_entity(core::EntityId entity) {
+  if (const auto found = mob_brains_.find(entity); found != mob_brains_.end()) {
+    const auto cogwheels = found->second.cogwheels;
+    for (const auto cog : cogwheels) erase_entity(cog);
+  }
+  if (const auto* value = profile(entity);
+      value && value->petal == Petal::cog && value->projectile_source.valid()) {
+    if (const auto parent = mob_brains_.find(value->projectile_source);
+        parent != mob_brains_.end()) {
+      for (std::size_t index = 0; index < parent->second.cogwheels.size(); ++index) {
+        if (parent->second.cogwheels[index] != entity) continue;
+        parent->second.cogwheels[index] = {};
+        const auto* rules = definition_for_rarity(Petal::cog, value->rarity);
+        parent->second.cogwheel_reload_at[index] =
+            elapsed_ + (rules ? rules->reload_seconds.value_or(0) : 0);
+        break;
+      }
+    }
+  }
   release_petal_effects(entity);
   if (!store_.erase(entity)) {
     return false;

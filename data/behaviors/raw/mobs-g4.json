@@ -363,11 +363,15 @@
       }
     ],
     "unknowns": [
-      "Cogwheel reach and rotation interval in game units/seconds",
-      "exact armor reduction formula"
+      "The Factory recording fits the Cogwheel forcing radius as body radius plus about 100 units and one-radian steps at about 0.8 seconds; the client spring response and exact target phase are still reconstruction details",
+      "exact armor reduction formula",
+      "Aggro center-distance fits use Common1040, Unusual1240, Rare1540 and Epic1960. Higher tiers use an unmeasured 1.3-per-tier extrapolation; other mobs can be the target.",
+      "Standoff distance, collision pushing, movement response and wander timing remain local reconstruction settings."
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Mecha_Flower.md"
+      "reference/wiki/en/mobs/Mecha_Flower.md",
+      "docs/protocol/factory-mobs.md",
+      "docs/protocol/evidence/factory-mob-audit.json"
     ],
     "aggro": "aggressive",
     "aggroMinRarity": null,
@@ -387,6 +391,18 @@
       "petalCountPerRarity": 1,
       "petalCountMax": 10,
       "petalCountMaxRarity": "mythic",
+      "chaseSpeed": 312,
+      "idleSpeed": 312,
+      "aggroRadius": 1040,
+      "aggroRadiusRarityScale": 1.3,
+      "aggroRadiusRarity1": 1240,
+      "aggroRadiusRarity2": 1540,
+      "aggroRadiusRarity3": 1960,
+      "cogwheelPetalRadius": 13,
+      "cogwheelOrbitRadiusPerRadius": 1,
+      "cogwheelOrbitOffset": 100,
+      "cogwheelStepRadians": 1,
+      "cogwheelStepSeconds": 0.8,
       "orbitsTarget": true,
       "pushesOtherMobs": true,
       "spawnRatePercentFactory": 9.8
@@ -413,13 +429,17 @@
       }
     ],
     "unknowns": [
-      "missile launch interval in seconds",
+      "Common--Rare share a local3.5s release-period fit from only two Unusual and two Rare repeated shots; Common is extrapolated. Ultra/Super release periods are not isolated in this capture",
       "the set distance it keeps from its target",
       "duration of the Super circling barrage",
-      "cooldown of the summon attack"
+      "cooldown of the summon attack",
+      "Aggro center-distance fits are660/780/975/1240/1640/2320 for Common--Mythic; higher tiers use an unmeasured 1.3-per-tier extrapolation.",
+      "Missile steering, launch response, recoil magnitude and movement response remain local reconstruction settings."
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Mecha_Wasp.md"
+      "reference/wiki/en/mobs/Mecha_Wasp.md",
+      "docs/protocol/factory-mobs.md",
+      "docs/protocol/evidence/factory-mob-audit.json"
     ],
     "aggro": "aggressive",
     "aggroMinRarity": null,
@@ -443,6 +463,23 @@
     ],
     "mechanics": {
       "missileHomes": true,
+      "homing_missileSpeed": 500,
+      "idleSpeed": 85,
+      "chaseSpeed": 300,
+      "aggroRadius": 660,
+      "aggroRadiusRarityScale": 1.3,
+      "aggroRadiusRarity1": 780,
+      "aggroRadiusRarity2": 975,
+      "aggroRadiusRarity3": 1240,
+      "aggroRadiusRarity4": 1640,
+      "aggroRadiusRarity5": 2320,
+      "missileReloadDelay": 0.5,
+      "missileIntervalRarity0": 3.5,
+      "missileIntervalRarity1": 3.5,
+      "missileIntervalRarity2": 3.5,
+      "missileIntervalRarity3": 3.1,
+      "missileIntervalRarity4": 2.7,
+      "missileIntervalRarity5": 2.1,
       "recoilOnFire": true,
       "summonMinRarity": "super",
       "summonedMobRarity": "ultra",
@@ -472,12 +509,14 @@
       }
     ],
     "unknowns": [
-      "Electric Web laying interval and web lifetime",
-      "exact aggression radius",
+      "The recording fits the ordinary trail interval at about 0.6 seconds, lifetime at about 10 seconds, and trail radius at 0.7 times body radius; exact client scheduling and the Super spin release cadence are not separated",
+      "Aggro center-distance fits are1040/1240/1540/1960/2550 for Common--Legendary; higher tiers use an unmeasured 1.3-per-tier extrapolation. Target identity and visibility are not fully isolated",
       "whether the infobox 'Fast' speed means the Legendary+ value or a separate stat"
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Mecha_Spider.md"
+      "reference/wiki/en/mobs/Mecha_Spider.md",
+      "docs/protocol/factory-mobs.md",
+      "docs/protocol/evidence/factory-mob-audit.json"
     ],
     "aggro": "aggressive",
     "aggroMinRarity": null,
@@ -496,8 +535,20 @@
     "mechanics": {
       "speedClassCommonToEpic": "moderate",
       "speedClassLegendaryPlus": "moderately_fast",
+      "idleSpeed": 120,
+      "chaseSpeed": 288,
+      "highRarityChaseSpeed": 360,
+      "aggroRadius": 1040,
+      "aggroRadiusRarityScale": 1.3,
+      "aggroRadiusRarity1": 1240,
+      "aggroRadiusRarity2": 1540,
+      "aggroRadiusRarity3": 1960,
+      "aggroRadiusRarity4": 2550,
       "electricWebMinRarity": "legendary",
       "largeWebMinRarity": "super",
+      "webTrailIntervalSeconds": 0.6,
+      "webRadiusScale": 0.7,
+      "giantWebLifetime": 10,
       "lightningBypassesArmorAndEvasion": true,
       "spawnRatePercentFactory": 39.2
     },
@@ -548,12 +599,15 @@
     "notes": "The Mecha Crab orbits its target at a set distance like the regular Crab and may switch from counterclockwise to clockwise while doing so. Once in range its head-mounted Laser deals steady lightning damage per second to its target and to anything else crossing the beam, which is why armor does not stop it. Its body damage is ordinary contact damage on top of the laser.",
     "rarityGates": [],
     "unknowns": [
-      "laser range and beam width",
+      "The native renderer gives laser length350 plus60 times rarity body scale. Collision half-width remains the existing local fallback42; the recording does not calibrate it or the server integration tick",
       "the set orbit distance",
-      "laser tick interval"
+      "laser tick interval",
+      "Aggro center-distance fits are620/770/960/1230/1625/2200 for Common--Mythic; higher tiers use an unmeasured 1.3-per-tier extrapolation. Crab chase336 selects the dominant cohort; observed359/375 cohorts are not separately resolved."
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Mecha_Crab.md"
+      "reference/wiki/en/mobs/Mecha_Crab.md",
+      "docs/protocol/factory-mobs.md",
+      "docs/protocol/evidence/factory-mob-audit.json"
     ],
     "aggro": "aggressive",
     "aggroMinRarity": null,
@@ -568,6 +622,17 @@
     "spawns": [],
     "mechanics": {
       "laserDamageType": "lightning",
+      "idleSpeed": 85,
+      "chaseSpeed": 336,
+      "aggroRadius": 620,
+      "aggroRadiusRarityScale": 1.3,
+      "aggroRadiusRarity1": 770,
+      "aggroRadiusRarity2": 960,
+      "aggroRadiusRarity3": 1230,
+      "aggroRadiusRarity4": 1625,
+      "aggroRadiusRarity5": 2200,
+      "laserBaseRange": 350,
+      "laserRangePerRadius": 1.7142857142857142,
       "orbitsTargetAtFixedDistance": true,
       "orbitDirectionSwitches": true,
       "laserHitsAllVictimsInPath": true,
@@ -591,7 +656,9 @@
       "whether output quantities are fixed per recipe (they are listed, but not the roll rules)"
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Assembler.md"
+      "reference/wiki/en/mobs/Assembler.md",
+      "docs/protocol/factory-mobs.md",
+      "docs/protocol/evidence/factory-mob-audit.json"
     ],
     "aggro": "object",
     "aggroMinRarity": null,
@@ -603,6 +670,7 @@
     "spawns": [],
     "mechanics": {
       "invulnerable": true,
+      "immovable": true,
       "assemblersPerChamber": 1,
       "recipeRarityMatchesAssembler": true,
       "interactionMenu": "assembling"
@@ -621,11 +689,13 @@
     "rarityGates": [],
     "unknowns": [
       "aura radius per rarity",
-      "whether the aura can be re-closed or resets on death only",
+      "The native open flag stays latched after first damage throughout observed life; off-screen resets are not measured",
       "aura falloff with distance (page only says damage fades over distance)"
     ],
     "evidence": [
-      "reference/wiki/en/mobs/Barrel.md"
+      "reference/wiki/en/mobs/Barrel.md",
+      "docs/protocol/factory-mobs.md",
+      "docs/protocol/evidence/factory-mob-audit.json"
     ],
     "aggro": "passive",
     "aggroMinRarity": null,
@@ -634,8 +704,7 @@
     "speedClass": null,
     "attackKinds": [
       "contact",
-      "poison_aura",
-      "radiation_aura"
+      "poison_aura"
     ],
     "defenseKinds": [],
     "spawns": [],

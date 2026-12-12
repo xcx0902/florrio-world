@@ -271,20 +271,35 @@ MOB_MECHANIC_COPY = {
     "lightningContactInterval": "lightningContactInterval",
     "aggroRadiusRarity1": "aggroRadiusRarity1",
     "aggroRadiusRarity2": "aggroRadiusRarity2",
+    "aggroRadiusRarity3": "aggroRadiusRarity3",
+    "aggroRadiusRarity4": "aggroRadiusRarity4",
+    "aggroRadiusRarity5": "aggroRadiusRarity5",
+    "aggroRadiusRarity6": "aggroRadiusRarity6",
     "missileIntervalRarity3": "missileIntervalRarity3",
     "missileIntervalRarity4": "missileIntervalRarity4",
     "missileIntervalRarity5": "missileIntervalRarity5",
+    "cogwheelPetalRadius": "cogwheelPetalRadius",
+    "cogwheelOrbitRadiusPerRadius": "cogwheelOrbitRadiusPerRadius",
+    "cogwheelOrbitOffset": "cogwheelOrbitOffset",
+    "cogwheelStepRadians": "cogwheelStepRadians",
+    "cogwheelStepSeconds": "cogwheelStepSeconds",
+    "laserBaseRange": "laserBaseRange",
+    "laserRangePerRadius": "laserRangePerRadius",
 }
 
 # Petal engine parameters. `count`, `speed`, `lifetime`, `bounces` etc. are
 # LOCAL-CHOICE unless the wiki states them; the catalog supplies damage/health.
 PETAL_PARAMS = {
-    "missile": {"count": 1, "speed": 520, "lifetime": 1.8, "aimRange": 340, "aimCone": 0.85,
-                "damageMultiplier": 0.2},
+    # MEASURED: Factory's straight-flight fits are exactly 600 units/s after
+    # launch; the native client keeps the launch-facing direction fixed.
+    "missile": {"count": 1, "speed": 600, "lifetime": 1.5, "aimRange": 340, "aimCone": 0.85,
+                "launchImpulse": 2000, "damageMultiplier": 0.2},
     "magic_missile": {"count": 1, "speed": 520, "lifetime": 1.8, "aimRange": 340,
                       "aimCone": 0.85, "damageMultiplier": 0.2},
-    "mecha_missile": {"count": 1, "speed": 480, "lifetime": 2.0, "homingRange": 520,
-                      "damageMultiplier": 0.2},
+    # MEASURED: .004 units/ms^2 thrust with .992/ms retention yields 500
+    # units/s at a fixed step. Initial launch impulses remain rounded fits.
+    "mecha_missile": {"count": 1, "speed": 500, "lifetime": 3, "homingRange": 520,
+                      "launchImpulse": 1000, "acceleration": 4000, "damageMultiplier": 0.2},
     "pollen": {"groundLifetime": 5},
     "peas": {"count": 4, "speed": 440, "lifetime": 1.4},
     "blueberries": {"count": 4, "speed": 440, "lifetime": 1.4},
@@ -329,7 +344,12 @@ PETAL_PARAMS = {
     "bur": {"armorDebuff": 4, "armorDebuffSeconds": 3},
     "iris": {"poisonSeconds": 3},
     "heavy": {"slowFactor": 1.0},
-    "laser": {"radius": 320},
+    # MEASURED visual geometry from cf6185d2 f2748: the native beam path is
+    # 600 units long, starting 12.5 from the petal centre. LOCAL-CHOICE: the
+    # unresolved collision half-width uses the native outer stroke's 2.5.
+    "laser": {"radius": 600, "beamLength": 600, "beamOffset": 12.5, "beamHalfWidth": 2.5},
+    # MEASURED: Factory's owner-linked Clay radius changes, preceding flower interval.
+    "clay": {"radiusPerTravelUnit": 0.025, "maximumRadius": 30},
     "mjolnir": {"bounces": 0},
 }
 
@@ -497,8 +517,11 @@ def mob_record(record: dict, sid: str) -> dict:
         result["segments"] = {"bodySid": body, "count": count}
     # Orbiting-attacker families (wiki: the Mecha Flower spins 5-10 Cogwheels).
     if sid == "mecha_flower":
-        runtime_mechanics.setdefault("cogwheelRadius", 95.0)
-        runtime_mechanics.setdefault("cogwheelInterval", 0.7)
+        runtime_mechanics.setdefault("cogwheelPetalRadius", 13.0)
+        runtime_mechanics.setdefault("cogwheelOrbitRadiusPerRadius", 1.0)
+        runtime_mechanics.setdefault("cogwheelOrbitOffset", 100.0)
+        runtime_mechanics.setdefault("cogwheelStepRadians", 1.0)
+        runtime_mechanics.setdefault("cogwheelStepSeconds", 0.8)
     if runtime_mechanics:
         result["mechanics"] = runtime_mechanics
     return clean(result)
@@ -575,7 +598,7 @@ def build() -> dict:
     petals = {sid: petal_record(petal_raw[sid], sid) for sid in petal_sids}
     return {
         "schema": "world.behaviors/1",
-        "version": "2026-12-04-garden-ocean-jungle-recording",
+        "version": "2026-12-12-factory-recording",
         "sources": {
             "catalog": "data/catalog/catalog.json",
             "raw": "data/behaviors/raw/",

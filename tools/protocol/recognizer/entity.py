@@ -564,10 +564,12 @@ def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=N
             component_ids.setdefault('attachment', key)
     assigned = {row['id'] for row in named.values()}
     unnamed = _numeric_types(witnesses, branches, definitions, catalog['numericFields'], assigned, tag)
+    field_types = {row['id']: row['type'] for row in named.values()}
+    field_types.update((int(identity), kind) for identity, kind in unnamed.items())
     geometry = _full_geometry(module, body, installation, branches, fields, slots, component_ids, build,
                               component_code)
     full_readers = recognize_full(module, body, installation, component_code, component_ids,
-                                  branches, fields, geometry, rotation, header['extended'])
+                                  branches, fields, geometry, rotation, header['extended'], field_types)
     result = dict(entityHeader=header, entityFields=named, unnamedFieldTypes=unnamed,
                   entityComponents=component_ids, fullGeometry=geometry)
     if full_readers:

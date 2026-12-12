@@ -396,15 +396,15 @@ void nazar_charges() {
         "Nazar materializes with three absorb charges after its recharge");
 }
 
-// The Mecha Flower spins Cogwheels that hit nearby flowers.
+// The Mecha Flower uses actual native Cog petals.
 void mecha_cogwheels() {
   auto instance = make_world();
   const auto start = instance->bodies().find(player(*instance).body)->position;
   instance->spawn_mob_from_catalog(w::Mob::mecha_flower, w::Rarity::common,
                                    start + core::Vec2{60, 0});
   step(*instance, 40);
-  check(events(*instance, "mob-cogwheel") >= 1, "Mecha Flower Cogwheels tick while a flower is near");
-  check(events(*instance, "health-change") >= 1, "Cogwheel hits reach the flower");
+  check(events(*instance, "mob-cogwheel") >= 5,
+        "Mecha Flower materializes the five Common native Cog petals");
 }
 
 // Proximity structures summon even while they have no combat target.

@@ -287,7 +287,7 @@ void combat_feedback_bytes() {
                 reader.varuint() == protocol::tags::end &&
                 reader.varuint() == (protocol::entity_field::flower_flags ^
                                       protocol::tags::xor_mask) &&
-                reader.varuint() == 0 &&
+                reader.varuint() == (type == 70 ? 1 : 0) &&
                 reader.varuint() == ((protocol::entity_field::mob_state -
                                        protocol::entity_field::flower_flags) ^
                                       protocol::tags::xor_mask) && reader.u8() == 0 &&
@@ -672,6 +672,12 @@ void ocean_jungle_native_fields() {
   require(wire::mob_projectile_appearance_delta(32769, 8, 32772) ==
               unhex("01000200cb01590800000a00000000000100080001"),
           "Shell pearl must select native projectile type8");
+  require(wire::mob_projectile_appearance_delta(32769, 11, 32772, true) ==
+              unhex("01000200cb01590b00000a01000800000100080001"),
+          "Mounted Mecha Wasp missile must select native projectile type11");
+  require(wire::mob_web_appearance_delta(32769, 32772, 2) ==
+              unhex("01000200cb013d022900000000000100080001"),
+          "Mecha Spider's hostile Electric Web must retain native web flags2");
   rejects([&] { (void)wire::mob_projectile_appearance_delta(32769, 7, 0, true); },
           "Mounted missile accepted a null attachment source");
 }

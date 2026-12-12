@@ -658,15 +658,19 @@ void missile_launch_and_durability() {
     action(*world, sim::input_attack_bit);
     const auto* launched = world->profile(id);
     check(launched && launched->kind == w::EntityKind::projectile && near(launched->health, health) &&
-              near(launched->velocity.x, 0) && launched->velocity.y > 0 &&
+              near(world->bodies().find(id)->facing.x, 0) &&
+              world->bodies().find(id)->facing.y > 0 &&
               !launched->homing && !slot(*world, 1).entity.valid(),
           "all Missile variants launch radially with the same entity and remaining health");
-    check(near(launched->velocity.length(), kind == w::Petal::mecha_missile ? 480 : 520),
-          "Mecha Missile travels slower than the other variants");
+    check(kind == w::Petal::missile ? near(launched->projectile_cruise_speed, 600) :
+              kind == w::Petal::mecha_missile ? near(launched->petal_projectile_acceleration, 4000) :
+                                               near(launched->velocity.length(), 520),
+          "recorded Missile families use their measured cruise or thrust while Magic keeps its model");
     action(*world, 0);
     steps(*world, 30);
-    check(world->profile(id) && slot(*world, 1).entity.valid() && slot(*world, 1).entity != id,
-          "Missile recharge begins at launch and overlaps the original projectile's flight");
+    check(slot(*world, 1).entity.valid() && slot(*world, 1).entity != id &&
+              (kind == w::Petal::missile ? !world->profile(id) : world->profile(id) != nullptr),
+          "recharge starts at launch, matching ordinary flight TTL and overlapping longer variants");
     if (kind == w::Petal::magic_missile)
       check(near(mana(*world), 100 - 2 * 21.6), "Magic Missile pays once per spawned replacement");
     const auto replacement = slot(*world, 1).entity;
@@ -686,6 +690,9 @@ void missile_launch_and_durability() {
     contact->bodies().find(missile)->position = point;
     auto* value = contact->profile(missile);
     value->velocity = {};
+    value->projectile_cruise_speed = 0;
+    value->petal_projectile_acceleration = 0;
+    value->petal_projectile_inertia = {};
     value->lifetime = 2;
     const double full_health = value->max_health, damage = value->damage;
     const auto target = dummy(*contact, point);
@@ -732,13 +739,13 @@ void missile_aim_and_guidance() {
     dummy(*world, point + core::Vec2{0, -80});
     const auto target = dummy(*world, point + core::Vec2{200, 60});
     action(*world, sim::input_attack_bit, 3.141592653589793, 0);
-    const auto velocity = world->profile(id)->velocity;
-    const auto direction = core::normalized_or(velocity, {}, 1e-9);
+    const auto direction = world->bodies().find(id)->facing;
     check((direction - core::normalized_or(core::Vec2{200, 60}, {}, 1e-9)).length() < 1e-6,
           "initial aim assistance chooses an eligible forward target despite a closer side target");
     world->bodies().find(target)->position += {0, 150};
     world->step(.05);
-    check(world->profile(id)->velocity == velocity, "normal and Magic Missiles never track after launch");
+    check(world->bodies().find(id)->facing == direction,
+          "normal and Magic Missiles retain their launch heading despite later target movement");
   }
   for (const int controller : {-2, -1, 0, 1, 2, 3}) {
     w::Loadout loadout{};
@@ -759,16 +766,17 @@ void missile_aim_and_guidance() {
     check(world->profile(id)->homing == guided && world->view(id)->petal_flags == (guided ? 1 : 0),
           "Mecha guidance and its native red dot require an unlocked active controller of sufficient rarity");
     if (guided) {
-      const auto velocity = world->profile(id)->velocity;
+      const auto direction = core::normalized_or(world->profile(id)->velocity, {}, 1e-9);
       loadout[1] = {};
       world->enqueue_loadout(core::AccountId(1), loadout);
       world->bodies().find(target)->position += {0, 200};
       action(*world, 0);
       check(!world->profile(id)->homing && world->view(id)->petal_flags == 0 &&
-                world->profile(id)->velocity == velocity,
+                (core::normalized_or(world->profile(id)->velocity, {}, 1e-9) - direction).length() < 1e-9,
             "removing Mecha Antennae immediately ends tracking and clears the native red dot");
     } else {
-      check(near(world->profile(id)->velocity.x, 0) && world->profile(id)->velocity.y > 0,
+      check(near(world->bodies().find(id)->facing.x, 0) &&
+                world->bodies().find(id)->facing.y > 0,
             "uncontrolled Mecha Missile has no ordinary Missile aim assistance");
     }
   }

@@ -60,7 +60,8 @@ double WorldInstance::mob_speed_for(const MobBrain& brain, const EntityProfile& 
   if (mob.owner.valid()) {
     speed = value.mechanic("summonChaseSpeed", speed);
   }
-  if (mob.mob == Mob::spider && mob.rarity >= Rarity::legendary) {
+  if ((mob.mob == Mob::spider || mob.mob == Mob::spider_mecha) &&
+      mob.rarity >= Rarity::legendary) {
     speed = value.mechanic("highRarityChaseSpeed", speed);
   }
   if (value.carry_mob != Mob::none && brain.carrying.valid()) {
@@ -131,9 +132,11 @@ core::EntityId WorldInstance::spawn_mob_projectile(core::EntityId source, Entity
     const double angle = base_angle + spread * static_cast<double>(index);
     const core::Vec2 aim{std::cos(angle), std::sin(angle)};
     const auto position = origin + aim * (mob.radius + 6);
+    const double radius = mob.mob == Mob::wasp_mecha
+        ? radius_for_rarity(definition.simulation_radius * 11 / 30, mob.rarity)
+        : radius_for_rarity(ability.radius > 0 ? ability.radius : 9, mob.rarity);
     const auto entity = index == 0 && profile(reuse) ? reuse :
-        spawn_effect_petal(visual, mob.rarity, definition.name, position,
-                          radius_for_rarity(ability.radius > 0 ? ability.radius : 9, mob.rarity),
+        spawn_effect_petal(visual, mob.rarity, definition.name, position, radius,
                           aim * speed, default_missile_lifetime, mob.owner_life, mob.owner);
     if (!entity.valid()) break;
     if (!first.valid()) first = entity;
@@ -153,6 +156,7 @@ core::EntityId WorldInstance::spawn_mob_projectile(core::EntityId source, Entity
     if (mob.mob == Mob::dandelion) projectile.native_projectile_type = 1;
     if (mob.mob == Mob::mantis) projectile.native_projectile_type = 6;
     if (mob.mob == Mob::wasp) projectile.native_projectile_type = 7;
+    if (mob.mob == Mob::wasp_mecha) projectile.native_projectile_type = 11;
     if (mob.mob == Mob::shell) projectile.native_projectile_type = 8;
     projectile.projectile_heading = aim;
     projectile.projectile_age = 0;
@@ -236,7 +240,8 @@ void WorldInstance::initialize_mounted_missile(core::EntityId entity, EntityProf
   if (!missile.valid()) return;
   auto& value = profiles_.at(missile);
   value.projectile_source = entity;
-  value.native_projectile_type = scorpion ? 3 : mob.mob == Mob::hornet ? 2 : 7;
+  value.native_projectile_type = scorpion ? 3 : mob.mob == Mob::hornet ? 2 :
+      mob.mob == Mob::wasp_mecha ? 11 : 7;
   value.projectile_attached = true;
   value.projectile_offset = {-offset, 0};
   value.hostile = !mob.owner.valid();
@@ -501,7 +506,9 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
                                      : brain.behavior->mechanic("summonIntervalSeconds", 2.5));
   }
   Rarity child_rarity = mob.rarity;
-  if (mob.mob == Mob::ant_queen || mob.mob == Mob::hornet || mob.mob == Mob::wasp) {
+  if (mob.mob == Mob::wasp_mecha) {
+    child_rarity = Rarity::ultra;
+  } else if (mob.mob == Mob::ant_queen || mob.mob == Mob::hornet || mob.mob == Mob::wasp) {
     child_rarity = static_cast<Rarity>(std::max(0, static_cast<int>(client_rarity(mob.rarity)) - 1));
   } else if (mob.mob == Mob::rock) {
     child_rarity = mob.rarity == Rarity::super && rng_.unit(core::RngStream::ecology) < 0.5
@@ -514,7 +521,8 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
   }
   const int maximum = mob.mob == Mob::ant_queen
           ? static_cast<int>(brain.behavior->mechanic("soldierSummonCap", 20))
-          : (mob.mob == Mob::hornet || mob.mob == Mob::wasp) ? 5 : mob.mob == Mob::rock
+          : (mob.mob == Mob::hornet || mob.mob == Mob::wasp ||
+             mob.mob == Mob::wasp_mecha) ? 5 : mob.mob == Mob::rock
           ? static_cast<int>(maximum_entities) :
       summon->maximum > 0
           ? summon->maximum
@@ -615,12 +623,14 @@ void WorldInstance::initialize_dandelion_missiles(core::EntityId entity, EntityP
   };
   // Captured Garden plants carry ten native type-1 entities at 36-degree
   // intervals. Current field44 attaches their local transforms to the mob.
+  // Factory enlarged the plant body while keeping the seed geometry unchanged.
+  const double seed_scale = mob.radius / mob_definition(mob.mob).simulation_radius;
   const int budget = std::clamp(static_cast<int>(brain.behavior->mechanic("missileCount", 10)), 1, 128);
   for (int index = 0; index < budget && store_.size() < maximum_entities; ++index) {
     const double angle = tau * index / budget;
-    const core::Vec2 offset = core::Vec2{std::cos(angle), std::sin(angle)} * (1.8 * mob.radius);
+    const core::Vec2 offset = core::Vec2{std::cos(angle), std::sin(angle)} * (54 * seed_scale);
     const auto seed = spawn_effect_petal(Petal::dandelion, mob.rarity, mob.name,
-        origin + rotate(offset, rotation), 0.36 * mob.radius, {}, default_missile_lifetime,
+        origin + rotate(offset, rotation), 10.8 * seed_scale, {}, default_missile_lifetime,
         mob.owner_life, mob.owner);
     auto& projectile = profiles_.at(seed);
     projectile.projectile_source = entity;
@@ -709,34 +719,40 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
     return;
   }
 
-  if (mob.rarity >= Rarity::super &&
-      (mob.mob == Mob::hornet || mob.mob == Mob::wasp || mob.mob == Mob::spider)) {
+  const bool hornet_special = mob.mob == Mob::hornet || mob.mob == Mob::wasp ||
+                              mob.mob == Mob::wasp_mecha;
+  const bool spider_special = mob.mob == Mob::spider || mob.mob == Mob::spider_mecha;
+  if (mob.rarity >= Rarity::super && (hornet_special || spider_special)) {
     if (has_target && brain.special_until <= 0 && elapsed_ >= brain.special_cooldown) {
-      const bool hornet = mob.mob == Mob::hornet || mob.mob == Mob::wasp;
       brain.special_started = elapsed_ + value.mechanic("specialWindupSeconds", 0.3);
       brain.special_until = brain.special_started +
-          value.mechanic("specialSpinSeconds", hornet ? 3.0 : 1.5);
+          value.mechanic("specialSpinSeconds", hornet_special ? 3.0 : 1.5);
       brain.special_cooldown = brain.special_until + value.mechanic("specialIntervalSeconds", 8.0);
       brain.special_shots = 0;
       brain.shot_release_at = 0;
       brain.spin_center = origin - core::Vec2{value.mechanic("spinOrbitRadius", 120), 0};
       brain.movement_velocity = {};
       record("mob-special-start", entity, mob.owner_life, origin, 0,
-             mob.mob == Mob::wasp ? "wasp-spin" : hornet ? "hornet-spin" : "spider-spin");
+             mob.mob == Mob::wasp_mecha ? "mecha-wasp-spin" :
+             mob.mob == Mob::spider_mecha ? "mecha-spider-spin" :
+             mob.mob == Mob::wasp ? "wasp-spin" :
+             hornet_special ? "hornet-spin" : "spider-spin");
     }
     if (brain.special_until > 0) {
-      if ((mob.mob == Mob::hornet || mob.mob == Mob::wasp) && elapsed_ >= brain.special_started) {
+      if (hornet_special && elapsed_ >= brain.special_started) {
         const int volleys = std::clamp(static_cast<int>(value.mechanic("superSpinMissileVolleys", 3)), 1, 10);
         const int per_volley = std::clamp(static_cast<int>(value.mechanic("spinMissilesPerVolley", 24)), 1, 64);
         const int total = volleys * per_volley;
         const double progress = std::clamp((elapsed_ - brain.special_started) /
                                               (brain.special_until - brain.special_started), 0.0, 1.0);
         const int due = std::min(total, static_cast<int>(std::floor(progress * total)) + 1);
-        const auto* missile = value.ability(mob.mob == Mob::wasp
+        const auto* missile = value.ability(mob.mob == Mob::wasp_mecha
+            ? MobAbilityKind::homing_missile : mob.mob == Mob::wasp
             ? MobAbilityKind::curved_missile : MobAbilityKind::missile);
         if (missile) {
           auto lower = mob;
-          lower.rarity = *rarity_from_client(client_rarity(mob.rarity) - 1);
+          lower.rarity = mob.mob == Mob::wasp_mecha ? Rarity::ultra :
+              *rarity_from_client(client_rarity(mob.rarity) - 1);
           auto shot = *missile;
           shot.count = 1;
           while (brain.special_shots < due) {
@@ -747,9 +763,13 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
         }
       }
       if (elapsed_ < brain.special_until) return;
-      if (mob.mob == Mob::spider) {
-        const auto patch = spawn_ground_petal(Petal::web, mob.rarity, origin,
-            value.mechanic("giantWebRadius", 500), value.mechanic("giantWebLifetime", 10), 0);
+      if (spider_special) {
+        const auto kind = mob.mob == Mob::spider_mecha ? Petal::electric_web : Petal::web;
+        const auto* rules = definition_for_rarity(kind, mob.rarity);
+        const double damage = rules && rules->attributes.contains("damage_per_second_lightning")
+            ? rules->attributes.at("damage_per_second_lightning") : 0;
+        const auto patch = spawn_ground_petal(kind, mob.rarity, origin,
+            value.mechanic("giantWebRadius", 500), value.mechanic("giantWebLifetime", 10), damage);
         if (auto* web = profile(patch)) {
           web->hostile = !mob.owner.valid();
           web->owner = mob.owner;
@@ -842,7 +862,7 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
           ability_value.count = 5;
         }
         const bool mounted = mob.mob == Mob::hornet || mob.mob == Mob::wasp ||
-                             mob.mob == Mob::scorpion;
+                             mob.mob == Mob::wasp_mecha || mob.mob == Mob::scorpion;
         if (mounted && !profile(brain.mounted_projectile)) {
           brain.shot_release_at = 0;
           break;
@@ -869,7 +889,7 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
         }
         double interval = ability.interval_seconds > 0 ? ability.interval_seconds
                                                        : default_attack_interval;
-        if (mob.mob == Mob::hornet || mob.mob == Mob::wasp || mob.mob == Mob::scorpion) {
+        if (mounted) {
           store_.find(entity)->facing = aim * -1;
           const auto recoil = aim * -value.mechanic("missileRecoil", 140);
           if (mob.mob == Mob::hornet) {
@@ -917,6 +937,39 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
         break;
       }
       case MobAbilityKind::laser: {
+        if (mob.mob == Mob::crab_mecha) {
+          if (!has_target) break;
+          const auto& rules = mob_definition(mob.mob).rarities[mob.rarity];
+          const double per_second = ability.damage > 0 ? ability.damage :
+              rules && rules->attributes.contains("damage_per_second_lightning")
+                  ? rules->attributes.at("damage_per_second_lightning") : mob.damage;
+          const double beam_range = value.mechanic("laserBaseRange", 350) +
+                                    mob.radius * value.mechanic("laserRangePerRadius", 12.0 / 7.0);
+          const auto heading = core::normalized_or(target_position - origin, {1, 0}, 1e-9);
+          store_.find(entity)->facing = heading;
+          for (const auto& other : store_.snapshot()) {
+            const auto* victim = profile(other.id);
+            if (!victim || !other.alive || victim->health <= 0 ||
+                !(mob.owner.valid() ? is_hostile_mob_body(*victim)
+                                    : is_friendly_target_body(*victim))) continue;
+            const auto offset = other.position - origin;
+            const double along = std::clamp(offset.dot(heading), 0.0, beam_range);
+            const double radius = victim->radius + value.mechanic("laserHalfWidth", 42);
+            if ((offset - heading * along).squared_length() > radius * radius) continue;
+            DamageEvent event;
+            event.target = other.id;
+            event.attacker = entity;
+            event.owner = mob.owner;
+            event.attacker_life = mob.owner_life.valid() ? mob.owner_life : life;
+            event.amount = -per_second * dt;
+            event.interval_seconds = dt;
+            event.kind = DamageKind::lightning;
+            event.cause = "laser";
+            apply_damage(event);
+          }
+          record("mob-laser", entity, life, origin + heading * beam_range, 0, "laser");
+          break;
+        }
         if (!has_target || distance > range || elapsed_ < brain.lightning_timer) {
           break;
         }
@@ -1003,6 +1056,7 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
       }
       case MobAbilityKind::web_trail:
       case MobAbilityKind::electric_web_trail: {
+        if (mob.mob == Mob::spider_mecha && !brain.aggro) break;
         if (mob.mob == Mob::spider) {
           if (!brain.aggro) {
             brain.spider_weaving = false;
@@ -1021,27 +1075,65 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
         }
         const Petal kind =
             ability.kind == MobAbilityKind::web_trail ? Petal::web : Petal::electric_web;
+        const bool spider = mob.mob == Mob::spider || mob.mob == Mob::spider_mecha;
         const double radius = ability.radius > 0 ? ability.radius :
-            mob.mob == Mob::spider ? mob.radius * value.mechanic("webRadiusScale", 0.7) : 60;
+            spider ? mob.radius * value.mechanic("webRadiusScale", 0.7) : 60;
+        double damage = ability.damage;
+        if (kind == Petal::electric_web && damage <= 0) {
+          const auto* rules = definition_for_rarity(kind, mob.rarity);
+          if (rules) {
+            const auto damage_row = rules->attributes.find("damage_per_second_lightning");
+            if (damage_row != rules->attributes.end()) damage = damage_row->second;
+          }
+        }
         const auto ground = spawn_ground_petal(
             kind, mob.rarity, origin, radius,
-            ability.duration_seconds > 0 ? ability.duration_seconds : 10, ability.damage);
+            ability.duration_seconds > 0 ? ability.duration_seconds : 10, damage);
         if (auto* patch = profile(ground)) {
           patch->hostile = !mob.owner.valid();
           patch->owner = mob.owner;
           patch->owner_life = mob.owner_life;
-          if (mob.mob == Mob::spider) {
+          if (spider) {
             patch->native_web = true;
             patch->projectile_source = entity;
           }
         }
-        const double interval = mob.mob == Mob::spider
+        const double interval = spider
             ? value.mechanic("webTrailIntervalSeconds", 0.6) : ability.interval_seconds;
         brain.trail_timer = elapsed_ + std::max(0.2, interval);
         break;
       }
       case MobAbilityKind::poison_aura:
       case MobAbilityKind::radiation_aura: {
+        if (mob.mob == Mob::barrel) {
+          if (!brain.aura_open || ability.kind != MobAbilityKind::poison_aura) break;
+          const auto& rules = mob_definition(mob.mob).rarities[mob.rarity];
+          const double per_second = ability.damage > 0 ? ability.damage :
+              rules && rules->attributes.contains("poison_per_second")
+                  ? rules->attributes.at("poison_per_second") : mob.damage * 0.5;
+          const double radius = value.mechanic("auraRadius",
+              value.mechanics.contains("auraRadiusPerRadius")
+                  ? mob.radius * value.mechanic("auraRadiusPerRadius")
+                  : ability.radius > 0 ? ability.radius : 120);
+          for (const auto& other : store_.snapshot()) {
+            const auto* victim = profile(other.id);
+            if (!victim || !other.alive || victim->health <= 0 ||
+                !(mob.owner.valid() ? is_hostile_mob_body(*victim)
+                                    : is_friendly_body(*victim)) ||
+                (other.position - origin).length() > radius + victim->radius) continue;
+            DamageEvent event;
+            event.target = other.id;
+            event.attacker = entity;
+            event.owner = mob.owner;
+            event.attacker_life = mob.owner_life.valid() ? mob.owner_life : life;
+            event.amount = -per_second * dt;
+            event.interval_seconds = dt;
+            event.kind = DamageKind::poison;
+            event.cause = "poison-aura";
+            apply_damage(event);
+          }
+          break;
+        }
         if (elapsed_ < brain.aura_timer) {
           break;
         }
@@ -1185,6 +1277,62 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
   }
 }
 
+void WorldInstance::update_mecha_cogwheels(core::EntityId entity, EntityProfile& mob,
+                                          MobBrain& brain, double dt) {
+  const auto& behavior = *brain.behavior;
+  const auto* rules = definition_for_rarity(Petal::cog, mob.rarity);
+  const auto* body = store_.find(entity);
+  if (!rules || !body) return;
+  const auto count = static_cast<std::size_t>(std::clamp(
+      static_cast<int>(behavior.mechanic("petalCountCommon", 5)) +
+          static_cast<int>(client_rarity(mob.rarity)) *
+              static_cast<int>(behavior.mechanic("petalCountPerRarity", 1)),
+      1, static_cast<int>(behavior.mechanic("petalCountMax", 10))));
+  if (brain.cogwheels.empty()) {
+    brain.cogwheels.resize(count);
+    brain.cogwheel_reload_at.resize(count);
+  }
+  const auto origin = body->position;
+  const double before = std::floor(brain.cogwheel_step_progress);
+  brain.cogwheel_step_progress +=
+      dt / std::max(.01, behavior.mechanic("cogwheelStepSeconds", .8));
+  brain.cogwheel_phase = std::fmod(brain.cogwheel_phase +
+      (std::floor(brain.cogwheel_step_progress) - before) *
+          behavior.mechanic("cogwheelStepRadians", 1), tau);
+  const double radius = behavior.mechanic("cogwheelPetalRadius", 13);
+  // The forcing point is distinct from each Cog's spring-driven position.
+  const double orbit_radius = mob.radius *
+      behavior.mechanic("cogwheelOrbitRadiusPerRadius", 1) +
+      behavior.mechanic("cogwheelOrbitOffset", 100);
+  for (std::size_t index = 0; index < brain.cogwheels.size(); ++index) {
+    auto cog = brain.cogwheels[index];
+    if (!store_.find(cog)) {
+      if (elapsed_ + 1e-9 < brain.cogwheel_reload_at[index] ||
+          store_.size() >= maximum_entities) continue;
+      cog = spawn_entity(EntityKind::petal, petal_definition(Petal::cog).name, origin,
+                         radius, rules->health.value_or(1), mob.owner, mob.owner_life);
+      brain.cogwheels[index] = cog;
+      auto& petal = profiles_.at(cog);
+      petal.petal = Petal::cog;
+      petal.rarity = mob.rarity;
+      petal.damage = rules->damage.value_or(0);
+      petal.hostile = !mob.owner.valid();
+      petal.orbit = true;
+      petal.projectile_source = entity;
+      record("mob-cogwheel", cog, mob.owner_life, origin, radius, "cog");
+    }
+    auto& petal = profiles_.at(cog);
+    petal.orbit_radius = orbit_radius;
+    petal.orbit_phase = brain.cogwheel_phase +
+        tau * static_cast<double>(index) / static_cast<double>(brain.cogwheels.size());
+    const auto target = origin +
+        core::Vec2{std::cos(petal.orbit_phase), std::sin(petal.orbit_phase)} * orbit_radius;
+    auto* petal_body = store_.find(cog);
+    petal_body->position =
+        advance_orbit_spring(petal_body->position, target, petal.orbit_velocity, dt);
+  }
+}
+
 void WorldInstance::update_mobs(double dt) {
   std::vector<core::EntityId> expired_summons;
   for (const auto& [entity, value] : profiles_) {
@@ -1219,10 +1367,17 @@ void WorldInstance::update_mobs(double dt) {
   }
   std::map<core::AccountId, std::vector<core::AccountId>> summon_squads;
   std::vector<core::EntityId> summoned_targets;
+  std::vector<core::EntityId> non_mecha_targets;
   std::vector<core::EntityId> honey_targets;
   for (const auto& [entity, candidate] : profiles_) {
     if (candidate.kind == EntityKind::mob && candidate.owner.valid()) {
       summoned_targets.push_back(entity);
+    }
+    if (candidate.kind == EntityKind::mob && candidate.map_object == MapObjectKind::none &&
+        !is_mecha_mob(candidate.mob) &&
+        behavior(candidate.mob).aggro != MobAggro::npc &&
+        behavior(candidate.mob).aggro != MobAggro::object) {
+      non_mecha_targets.push_back(entity);
     }
     if (candidate.kind == EntityKind::petal && candidate.petal == Petal::honey && !candidate.orbit) {
       honey_targets.push_back(entity);
@@ -1299,7 +1454,8 @@ void WorldInstance::update_mobs(double dt) {
       initialize_dandelion_missiles(entity, mob, brain);
       body = store_.find(entity);
     }
-    if (mob.mob == Mob::hornet || mob.mob == Mob::wasp || mob.mob == Mob::scorpion) {
+    if (mob.mob == Mob::hornet || mob.mob == Mob::wasp || mob.mob == Mob::wasp_mecha ||
+        mob.mob == Mob::scorpion) {
       initialize_mounted_missile(entity, mob, brain);
       body = store_.find(entity);
     }
@@ -1403,6 +1559,8 @@ void WorldInstance::update_mobs(double dt) {
     };
     const auto visible_target = [&](core::EntityId candidate_id, const EntityProfile& candidate) {
       if (candidate.invisible) return false;
+      if (mob.mob == Mob::mecha_flower && candidate.kind == EntityKind::mob &&
+          is_mecha_mob(candidate.mob)) return false;
       if (candidate.kind != EntityKind::player) return true;
       const auto* candidate_body = store_.find(candidate_id);
       return candidate_body && candidate.status.burrow_until <= elapsed_ &&
@@ -1421,7 +1579,12 @@ void WorldInstance::update_mobs(double dt) {
                          (friendly ? summon_target(mob, *target_profile, summon_squads)
                                    : target_profile->kind == EntityKind::player ||
                                          (target_profile->kind == EntityKind::mob &&
-                                          target_profile->owner.valid()) ||
+                                          (target_profile->owner.valid() ||
+                                           (mob.mob == Mob::mecha_flower &&
+                                            target_profile->map_object == MapObjectKind::none &&
+                                            !is_mecha_mob(target_profile->mob) &&
+                                            behavior(target_profile->mob).aggro != MobAggro::npc &&
+                                            behavior(target_profile->mob).aggro != MobAggro::object))) ||
                                          honey_target(brain.target, *target_profile));
       if (!valid) {
         target = nullptr;
@@ -1496,7 +1659,9 @@ void WorldInstance::update_mobs(double dt) {
         }
       }
     }
-    if (!target && can_aggro && (!players_.records().empty() || !summoned_targets.empty()) &&
+    if (!target && can_aggro &&
+        (!players_.records().empty() || !summoned_targets.empty() ||
+         (mob.mob == Mob::mecha_flower && !non_mecha_targets.empty())) &&
         (value.aggro == MobAggro::aggressive || brain.aggro ||
          (value.mechanics.contains("sightAggroMinRarity") &&
           client_rarity(mob.rarity) >= value.mechanic("sightAggroMinRarity")) ||
@@ -1533,6 +1698,9 @@ void WorldInstance::update_mobs(double dt) {
       for (const auto other : summoned_targets) {
         consider(other);
       }
+      if (mob.mob == Mob::mecha_flower) {
+        for (const auto other : non_mecha_targets) consider(other);
+      }
     } else if (!target && friendly) {
       double best = aggro_radius();
       store_.for_each([&](const sim::Body& other) {
@@ -1541,6 +1709,7 @@ void WorldInstance::update_mobs(double dt) {
         }
         const auto* candidate_profile = profile(other.id);
         if (!candidate_profile || candidate_profile->health <= 0 ||
+            !visible_target(other.id, *candidate_profile) ||
             !summon_target(mob, *candidate_profile, summon_squads)) {
           return;
         }
@@ -1637,14 +1806,15 @@ void WorldInstance::update_mobs(double dt) {
     }
 
     if (mob.rarity >= Rarity::super && elapsed_ < brain.special_until &&
-        (mob.mob == Mob::hornet || mob.mob == Mob::wasp || mob.mob == Mob::spider)) {
+        (mob.mob == Mob::hornet || mob.mob == Mob::wasp || mob.mob == Mob::wasp_mecha ||
+         mob.mob == Mob::spider || mob.mob == Mob::spider_mecha)) {
       brain.movement_velocity = {};
       if (elapsed_ >= brain.special_started) {
         const double progress = std::clamp((elapsed_ - brain.special_started) /
                                               (brain.special_until - brain.special_started), 0.0, 1.0);
         const double angle = progress * tau * value.mechanic("specialSpinTurns", 3);
         body->facing = {std::cos(angle), std::sin(angle)};
-        if (mob.mob == Mob::hornet || mob.mob == Mob::wasp) {
+        if (mob.mob == Mob::hornet || mob.mob == Mob::wasp || mob.mob == Mob::wasp_mecha) {
           const auto next = brain.spin_center + body->facing * value.mechanic("spinOrbitRadius", 120);
           set_position(map_->resolve_mob_move(body->position, next - body->position, mob.radius));
         }
@@ -2218,35 +2388,6 @@ void WorldInstance::update_mobs(double dt) {
         break;
     }
 
-    // Orbiting attackers: the Mecha Flower's Cogwheels damage nearby flowers.
-    if (value.mechanic("cogwheelRadius", 0.0) > 0 && elapsed_ >= brain.aura_timer) {
-      const double radius = value.mechanic("cogwheelRadius", 95.0);
-      const double damage = mob.damage * 0.6;
-      for (const auto& [account, player] : players_.records()) {
-        (void)account;
-        if (player.phase != sim::PlayerPhase::alive) {
-          continue;
-        }
-        const auto* player_body = store_.find(player.body);
-        const auto* player_profile = profile(player.body);
-        if (!player_body || !player_profile) {
-          continue;
-        }
-        if ((player_body->position - body->position).length() > radius + player_profile->radius) {
-          continue;
-        }
-        DamageEvent event;
-        event.target = player.body;
-        event.attacker = entity;
-        event.attacker_life = body->life;
-        event.amount = -damage;
-        event.cause = "cogwheel";
-        apply_damage(event);
-      }
-      brain.aura_timer = elapsed_ + std::max(0.3, value.mechanic("cogwheelInterval", 0.7));
-      record("mob-cogwheel", entity, body->life, body->position, radius, "cogwheel");
-    }
-
     // Aura defenses keep mobs above/below ground state consistent with the wire.
     if (mob.invisible && value.defends(MobDefenseKind::invisible)) {
       // Ghosts stay invisible until damaged; poisoning reveals them in
@@ -2266,6 +2407,12 @@ void WorldInstance::update_mobs(double dt) {
       body->position = carrier->position +
           core::normalized_or(carrier->facing, {1, 0}, 1e-9) *
               (value->radius + carrier_value->radius);
+    }
+  }
+  for (auto& [entity, brain] : mob_brains_) {
+    auto* mob = profile(entity);
+    if (mob && mob->mob == Mob::mecha_flower && mob->health > 0) {
+      update_mecha_cogwheels(entity, *mob, brain, dt);
     }
   }
 }

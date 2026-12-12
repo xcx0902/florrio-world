@@ -14,6 +14,7 @@
     "probe:codec": "node tools/client/codec-probe.mjs",
     "build": "npm run protocol:check && cmake -S . -B build/world/native -DCMAKE_BUILD_TYPE=Release && cmake --build build/world/native --parallel 4",
     "build:dev": "npm run build && cmake --build build/world/native --parallel 4 --target world_host_dev",
+    "build:notest": "npm run protocol:check && cmake -S . -B build/world/native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && cmake --build build/world/native --target world_host --parallel 4",
     "test:unit": "node --test tests/build-identity.test.mjs tests/client-adapter.test.mjs tests/client-codec-fixture.test.mjs tests/host-http.test.mjs tests/accounts-http.test.mjs tests/admin-http.test.mjs tests/account-bootstrap.test.mjs tests/browser/network-fixture.test.mjs tests/player-level-stats.test.mjs tests/protocol-spec.test.mjs",
     "test:wire": "npm run build && ctest --test-dir build/world/native --output-on-failure",
     "test:browser": "node tools/client/browser-test.mjs",

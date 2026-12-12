@@ -1,0 +1,118 @@
+{
+  "schema": "world.factory-wire-schema/1",
+  "buildHash": "cf6185d2dc13ee53eb001bc77cf608c2106c6e61",
+  "wasmSha256": "bdb01c53285ef8b3cf8b70556845f896b289772119faecc5dd513df77a838959",
+  "source": "data/local/protocol-recognizer/cf6185d2/client.wasm",
+  "eventsSha256": "e97b3da6b45f8c85242b7ad2b85c98b7ab37bd144351e86fff906eec6d16e4bd",
+  "method": "Custom repository Wasm instruction parser and recorded WebSocket decoding; no live upstream execution.",
+  "handshake": {
+    "producerFunction": 3608,
+    "protocolIdentifierAddress": 424199,
+    "resourceBuildAddress": 424158,
+    "protocolIdentifier": "1-dbd70a553b6bda0a9a40426b3809296750122561",
+    "order": [
+      "protocol identifier",
+      "credential",
+      "resource build"
+    ],
+    "recordedHelloSequences": [
+      86,
+      10894
+    ],
+    "validation": "The recorder validates protocol and resource identity independently; historical builds without the optional identifier retain protocol=resource behavior."
+  },
+  "flowerBodyPrefix": {
+    "worldReader": 1460,
+    "componentInstaller": 1991,
+    "componentId": 4,
+    "sparseGetter": 659,
+    "fullInstructionRange": [
+      5191,
+      7101
+    ],
+    "extensionGuardInstruction": 6126,
+    "extendedHeaderBit": 4,
+    "membersInWireOrder": [
+      {
+        "name": "field_9",
+        "sparseField": 9,
+        "type": "B",
+        "nativeSink": "i32.store8 offset=12"
+      },
+      {
+        "name": "field_10",
+        "sparseField": 10,
+        "type": "varuint",
+        "nativeSink": "i32.store16 offset=14"
+      },
+      {
+        "name": "flower_flags",
+        "sparseField": 11,
+        "type": "varuint",
+        "nativeSink": "i32.store offset=16"
+      },
+      {
+        "name": "gaze",
+        "sparseField": 12,
+        "type": "B",
+        "nativeSink": "i32.store8 offset=20"
+      },
+      {
+        "name": "field_13",
+        "sparseField": 13,
+        "type": "varuint",
+        "nativeSink": "i32.store8 offset=21"
+      }
+    ],
+    "recognition": "Native sinks must be unique and shared with the scalar sparse readers from the same getter; types come from independently recovered sparse field types. All prefix sinks and cursor reads must be accounted for. No build, field ID, getter ID or component ID is hardcoded.",
+    "extension": "The original skips the remainder when header bit4 is clear. Extended equipment and metadata remain unsupported by this prefix reader."
+  },
+  "nameComponent": {
+    "componentId": 18,
+    "membersInWireOrder": [
+      "name_metadata",
+      "name"
+    ],
+    "scratchStringStorageOffsets": [
+      32,
+      40
+    ],
+    "nativeStringSinks": [
+      [
+        "i64.store offset=12 align=4",
+        "i32.store offset=20"
+      ],
+      [
+        "i64.store offset=24 align=4",
+        "i32.store offset=32"
+      ]
+    ],
+    "recognition": "The string scratch loads use one receiver at offsets separated by8; both final destinations must match one named sparse string field. Two null-terminated read loops and their allocation/release calls are required.",
+    "privacy": "Exported entity names and nested social strings are removed."
+  },
+  "recordedMechaFlowerWitness": {
+    "sequence": 11674,
+    "connection": "page:35854.39",
+    "group": "page:35854:factory",
+    "epoch": 1,
+    "tick": 405012,
+    "handle": 9148879,
+    "componentMask": "0x49103b",
+    "flags": 18,
+    "mobType": 70,
+    "rarity": 0,
+    "radius": 25,
+    "x": 8418.546875,
+    "y": 41890.375,
+    "mobState": 0,
+    "attachedSource": 0,
+    "petalOwner": 32796,
+    "followingBoundaryChecked": true
+  },
+  "limits": [
+    "No damage values or damage-multiplier update is used for behavioral calibration.",
+    "Unknown full layouts and extended effects remain explicit parsing stops; candidate recovery is bounded by known layouts and a following-header check.",
+    "Use factory-v4 or later for registry and rarity validation plus scanned-full overlap rejection against proven record spans.",
+    "Field9, field10 and field13 are opaque names; their game semantics are not established by matching their native stores."
+  ]
+}
