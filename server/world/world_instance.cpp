@@ -2085,6 +2085,7 @@ core::EntityId WorldInstance::spawn_entity(EntityKind kind, std::string name, co
   value.owner_life = owner_life;
   value.previous_position = position;
   profiles_[entity] = std::move(value);
+  refresh_entity_query(entity);
   if (owner_life.valid()) {
     lives_.observe(owner_life);
   }
@@ -2185,10 +2186,12 @@ bool WorldInstance::evacuate_termite_mound(
     return time > elapsed_ ? destination.elapsed_ + time - elapsed_ : 0.0;
   };
   bool pending{};
+  MobPlacementIndex placement;
   for (const auto& entity : visible_entities()) {
     const auto* original = profile(entity.id);
     if (!original || entity.kind != EntityKind::mob || original->owner.valid()) continue;
-    const auto spawned = destination.spawn_mob_near(entity.mob, entity.rarity, position);
+    const auto spawned = destination.spawn_mob_near(
+        entity.mob, entity.rarity, position, 1, destination.prepare_mob_placement(&placement));
     if (!spawned.valid()) {
       pending = true;
       continue;
@@ -2228,7 +2231,8 @@ bool WorldInstance::evacuate_termite_mound(
       pending = true;
       continue;
     }
-    const auto point = destination.free_near(position, 35);
+    const auto point = destination.free_near(
+        position, 35, {}, destination.prepare_mob_placement(&placement));
     if (!point) {
       pending = true;
       continue;
@@ -2243,6 +2247,9 @@ bool WorldInstance::evacuate_termite_mound(
     }
     erase_entity(drop.entity);
   }
+  // Placement reused the shared index even when every transfer failed.
+  // The next projection must rebuild it with petals, projectiles and drops.
+  if (placement.ready) destination.interest_index_state_ = InterestIndex::pending;
   return !pending;
 }
 void WorldInstance::complete_termite_mound(
@@ -2459,6 +2466,7 @@ bool WorldInstance::erase_entity(core::EntityId entity) {
   if (!store_.erase(entity)) {
     return false;
   }
+  refresh_entity_query(entity);
   if (const auto* value = profile(entity);
       value && value->kind == EntityKind::mob && value->owner.valid()) {
     for (auto& slot : petal_slots_) {
@@ -2474,14 +2482,16 @@ bool WorldInstance::erase_entity(core::EntityId entity) {
   }
   // A Silverfish can die during this tick's contact pass. Release its Garbage
   // before projecting the snapshot so field44 never names a deleted carrier.
-  for (auto& [child, value] : profiles_) {
-    if (value.kind == EntityKind::mob && value.mob == Mob::garbage &&
-        value.projectile_attached && value.projectile_source == entity) {
-      value.projectile_attached = false;
-      value.projectile_source = {};
-      value.projectile_offset = {};
-      if (const auto brain = mob_brains_.find(child); brain != mob_brains_.end()) {
-        brain->second.carrier = {};
+  if (const auto carrier = mob_brains_.find(entity); carrier != mob_brains_.end()) {
+    const auto child = carrier->second.carrying;
+    if (auto* value = profile(child);
+        value && value->mob == Mob::garbage && value->projectile_attached &&
+        value->projectile_source == entity) {
+      value->projectile_attached = false;
+      value->projectile_source = {};
+      value->projectile_offset = {};
+      if (const auto carried = mob_brains_.find(child); carried != mob_brains_.end()) {
+        carried->second.carrier = {};
       }
     }
   }
@@ -2500,9 +2510,11 @@ bool WorldInstance::erase_entity(core::EntityId entity) {
       slot.next_spawn =
           std::max(slot.next_spawn, elapsed_ + mob_respawn_seconds + slot.area->extra_spawn_delay);
     }
+    if (value.kind == EntityKind::drop) {
+      std::erase_if(drops_, [entity](const auto& drop) { return drop.entity == entity; });
+    }
     profiles_.erase(found);
   }
-  std::erase_if(drops_, [entity](const auto& drop) { return drop.entity == entity; });
   return true;
 }
 void WorldInstance::ensure_dev_fixture(core::Vec2 spawn) {

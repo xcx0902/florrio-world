@@ -13,3 +13,5 @@ data/local/recording 中存放了一些由 tools/recorder-extension 录制的游
 可适当参考同级项目 florrio-legacy, florrio-wave 的实现并复用，但不得以其为基准。
 
 严禁在原 client 上新增画面。必须接入原 client 中的显示逻辑。
+
+实现新功能时，务必考虑性能问题。

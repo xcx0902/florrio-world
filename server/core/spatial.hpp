@@ -37,7 +37,9 @@ class QuadTree {
     if (!area.valid()) {
       throw std::invalid_argument("Quadtree query box is invalid");
     }
-    return size_ != 0 && bounds_.intersects(area) && any_at(0, area, matches);
+    // Out-of-bounds items stay at the root, so queries outside bounds must
+    // still visit it (projectiles can leave the playable map).
+    return size_ != 0 && any_at(0, area, matches);
   }
 
   [[nodiscard]] std::size_t size() const { return size_; }

@@ -105,3 +105,44 @@ node tools/performance/sample-summary.mjs sewers.sample.txt --root 'WorldInstanc
 地图线程池的串行、4 线程与自动模式对照见 [并行模拟实测](../../reports/world-parallel-performance-2026-12-10.md)。
 恢复 30 ms 与 `-O3` / `-ffast-math` / `-Ofast` 对照见 [30 ms 性能记录](../../reports/world-30ms-compiler-performance-2026-12-10.md)。
 容量扫描修复、八图装备随机移动及逐图实测见 [2026-12-12 报告](../../reports/world-performance-2026-12-12.md)。
+
+## 特定 Mob / Petal 路径
+
+同一个 `WORLD_BUILD_BENCHMARKS` 选项还提供 `world_ability_benchmark`：
+
+```sh
+cmake --build build/performance --target world_ability_benchmark --parallel 4
+build/performance/world_ability_benchmark --scenario homing \
+  --background 4000 --sources 64 --warmup 50 --ticks 300
+```
+
+这是隔离路径的夹具，不代表真实地图容量。它使用正式目录和 `WorldInstance::step`，
+固定 30 ms，空地图，无自然生成、网络、投影和数据库。
+背景是远离技能来源的静止 Rock；伤害、移动、死亡和弹体寿命在夹具中受到控制，
+用于比较同一分支的成本。每个计时样本校验实体数，开启的 Barrel 和 Crab 激光另有状态检查。
+
+| `--scenario` | `--sources` 含义 / 对照 |
+| --- | --- |
+| `projectile` / `homing` | 非制导 / 制导弹体数，无附近目标 |
+| `expire` | 每 tick 同时到期的弹体数；在计时区间外补充下一批 |
+| `mecha-search` / `mecha-retained` | 找不到附近目标 / 已有附近目标的 Common Mecha Flower 数 |
+| `barrel-closed` / `barrel-open` | 未受伤 / 经正式接触伤害开启毒圈的 Barrel 数 |
+| `crab-idle` / `crab-active` | 无目标 / 持续向附近友方夹具目标发射激光的 Mecha Crab 数 |
+| `summon-search` | 无附近敌人的友方 Ant Baby 数，覆盖通用召唤物搜敌分支 |
+| `petal-basic` / `petal-laser` / `petal-clay` / `petal-cog` | 玩家数，每人五槽对应 Common 花瓣 |
+| `petal-powder` | 玩家数，每人装备五槽，正式非叠加规则只保留一份有效 Powder |
+| `petal-compass` / `petal-compass-super` | 玩家数，每人五槽 Ultra / Super Compass |
+| `mound-evacuate-blocked` | 出口被半径 720 的 mob 阻挡时，待撤离的 Common Termite Baby 数 |
+| `mound-populate` | 在实际巢穴资源上测初次建群；`--rarity 0..7`，`--ticks` 为独立世界次数 |
+
+普通场景 `--sources` 上限 512，花瓣场景上限 64 人；背景上限 16,000。
+`--min-seconds 8` 可延长采样，但不适用于 `mound-populate`；
+blocked 场景建议 `--warmup 0 --ticks 3 --sources 1`，每个样本只计
+`evacuate_termite_mound`，对应 Router 主线程的同步撤离操作，不包含地图 step。
+建群场景复用已加载地图，计时 `populate_termite_mound`，不计地图或目录加载。
+JSON 的 `operation` 区分 `step` 与 `evacuate`，CPU 是进程时间；
+样本数足够后再比较百分位，不应把三次样本的 P99 当作可靠尾延迟。
+
+场景必须串行运行；采样器附加运行与正式计时分开。
+逐路径结果、最近提交关联、生产修复与相同负载复测见
+[Mob / Petal 性能审计与修复](../../reports/world-ability-performance-2026-12-12.md)。

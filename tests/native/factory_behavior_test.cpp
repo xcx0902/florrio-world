@@ -396,6 +396,176 @@ void crab_continuous_native_beam() {
         }), "the retained target outside the beam's endpoint receives no laser contact");
 }
 
+core::EntityId query_projectile(w::WorldInstance& world, core::Vec2 position,
+                                bool friendly = false) {
+  const auto entity = world.spawn_entity(w::EntityKind::projectile, "query-fixture", position,
+      1, 100000, friendly ? core::AccountId(1) : core::AccountId{},
+      friendly ? player(world).life : core::LifeId{});
+  auto* value = world.profile(entity);
+  value->hostile = !friendly;
+  value->lifetime = 100;
+  return entity;
+}
+
+core::EntityId homing(w::WorldInstance& world, core::Vec2 position, double range = 150) {
+  const auto entity = query_projectile(world, position);
+  auto* value = world.profile(entity);
+  value->homing = true;
+  value->effect_radius = range;
+  value->velocity = {100, 0};
+  return entity;
+}
+
+void homing_query_order_boundaries_and_live_transforms() {
+  {
+    auto world = make_world();
+    const core::Vec2 origin{3000, 3000};
+    const auto shot = homing(*world, origin);
+    const auto retired = query_projectile(*world, {1000, 1000}, true);
+    query_projectile(*world, origin + core::Vec2{0, 100}, true);
+    world->erase_entity(retired);
+    const auto reused = query_projectile(*world, origin + core::Vec2{-100, 0}, true);
+    check(reused.slot == retired.slot && reused.generation != retired.generation,
+          "homing tie fixture reuses a lower body slot with a new generation");
+    const auto underground = world->spawn_mob(w::Mob::worm, origin + core::Vec2{0, 20}, 1, 100);
+    world->profile(underground)->owner = core::AccountId(1);
+    world->profile(underground)->status.shock_until = 100;
+    world->step(.01);
+    check(world->profile(shot)->velocity.x < -99 && near(world->profile(shot)->velocity.y, 0),
+          "homing retains slot-order ties and excludes nearer underground targets");
+  }
+  {
+    auto world = make_world();
+    const auto shot = homing(*world, {-1000, -1000});
+    query_projectile(*world, {-1000, -1100}, true);
+    const auto boundary = homing(*world, {3000, 3000});
+    query_projectile(*world, {3000, 3150}, true);
+    world->step(.01);
+    check(world->profile(shot)->velocity.y < -99,
+          "homing can acquire a target when both bodies are outside the map");
+    check(near(world->profile(boundary)->velocity.x, 100) &&
+              near(world->profile(boundary)->velocity.y, 0),
+          "homing excludes a target exactly at its center-distance limit");
+  }
+  for (const bool attached : {false, true}) {
+    auto world = make_world();
+    homing(*world, {1000, 1000});  // Initialize the index before the target moves.
+    const auto moving = query_projectile(*world, {3300, 3200}, true);
+    auto* value = world->profile(moving);
+    if (attached) {
+      const auto anchor = world->spawn_mob(w::Mob::rock, {3300, 3000}, 1, 100);
+      world->profile(anchor)->status.shock_until = 100;
+      value->projectile_attached = true;
+      value->projectile_source = anchor;
+      value->projectile_offset = {-300, 100};
+    } else {
+      value->velocity = {-3000, -1000};
+    }
+    const auto shot = homing(*world, {3000, 3000});
+    world->step(.1);
+    check(near(world->profile(shot)->velocity.x, 0) && world->profile(shot)->velocity.y > 99,
+          attached ? "homing sees an earlier attached projectile's current transform"
+                   : "homing sees a projectile that entered range earlier in the same tick");
+  }
+}
+
+void summon_queries_see_in_phase_movement_and_spawns() {
+  for (const bool spawn_target : {false, true}) {
+    auto world = make_world();
+    const auto allied = [&](core::Vec2 position) {
+      const auto entity = world->spawn_mob(w::Mob::ant_worker, position, 1, 1000);
+      auto* value = world->profile(entity);
+      value->owner = core::AccountId(1);
+      value->owner_life = player(*world).life;
+      value->damage = 0;
+      value->aggro_radius = 600;
+      return entity;
+    };
+    allied({1000, 1000});  // Initialize the index before the second mob updates.
+    core::EntityId target;
+    if (spawn_target) {
+      target = world->spawn_mob_from_catalog(w::Mob::silverfish, w::Rarity::common, {2700, 3000});
+      world->profile(target)->invisible = true;
+      world->profile(target)->status.shock_until = 100;
+      world->bodies().find(target)->facing = {-1, 0};
+    } else {
+      target = world->spawn_mob(w::Mob::ant_baby, {2399.8, 3000}, .01, 100);
+    }
+    const auto seeker = allied({3000, 3000});
+    world->step(.03);
+    if (!spawn_target) {
+      check((world->bodies().find(target)->position - core::Vec2{3000, 3000}).length() < 600,
+            "the moving mob fixture crosses the acquisition boundary");
+    }
+    check(world->bodies().find(seeker)->position.x < 3000,
+          spawn_target ? "a summon can acquire Garbage spawned earlier in the same AI phase"
+                       : "a summon can acquire a mob that moved into range earlier in the phase");
+  }
+}
+
+void crab_query_keeps_caps_and_target_radii() {
+  auto world = make_world();
+  const core::Vec2 origin{3000, 3000};
+  world->bodies().find(player(*world).body)->position = origin + core::Vec2{200, 0};
+  const auto crab = world->spawn_mob_from_catalog(w::Mob::crab_mecha, w::Rarity::common, origin);
+  freeze(*world, crab);
+  const auto& behavior = catalog()->mob_behavior(w::Mob::crab_mecha);
+  const double range = behavior.mechanic("laserBaseRange", 350) +
+      world->profile(crab)->radius * behavior.mechanic("laserRangePerRadius", 12.0 / 7.0);
+  const double radius = 20;
+  const double reach = behavior.mechanic("laserHalfWidth", 42) + radius;
+  std::vector<core::EntityId> victims;
+  for (const auto point : {origin + core::Vec2{range + reach, 0},
+                           origin + core::Vec2{range * .5, reach},
+                           origin + core::Vec2{range + reach + .01, 0}}) {
+    const auto victim = query_projectile(*world, point, true);
+    world->profile(victim)->radius = radius;
+    victims.push_back(victim);
+  }
+  world->step(.01);
+  for (std::size_t index = 0; index < victims.size(); ++index) {
+    const bool hit = std::ranges::any_of(world->events(), [&](const auto& event) {
+      return event.type == "health-change" && event.entity == victims[index] &&
+             event.attacker == crab && event.cause == "laser";
+    });
+    check(hit == (index < 2), "beam queries preserve tangent hitboxes and rounded endpoint caps");
+  }
+}
+
+void batch_deaths_preserve_segment_cleanup_and_promotion() {
+  auto world = make_world();
+  std::vector<core::EntityId> heads, shared;
+  for (int index = 0; index < 2; ++index) {
+    const auto head = world->spawn_mob_from_catalog(
+        w::Mob::leech, w::Rarity::common, {2000 + index * 2000.0, 2000});
+    heads.push_back(head);
+    for (const auto& body : world->bodies().snapshot()) {
+      if (world->profile(body.id)->health_owner == head) shared.push_back(body.id);
+    }
+  }
+  const auto centipede = world->spawn_mob_from_catalog(
+      w::Mob::centipede, w::Rarity::common, {8000, 3000});
+  std::vector<core::EntityId> segments;
+  for (const auto& entity : world->visible_entities()) {
+    if (entity.mob == w::Mob::centipede_body) segments.push_back(entity.id);
+    if (entity.kind == w::EntityKind::mob) freeze(*world, entity.id);
+  }
+  check(!shared.empty() && segments.size() >= 2, "batch cleanup fixture has linked body segments");
+  if (segments.size() < 2) return;
+  heads.push_back(centipede);
+  heads.push_back(segments.front());
+  for (const auto head : heads) world->profile(head)->health = 0;
+  world->step(.01);
+  for (const auto head : heads) check(!world->profile(head), "each dying head or segment is erased");
+  for (const auto segment : shared) {
+    check(!world->profile(segment), "batched Leech deaths erase all shared-health dependants");
+  }
+  check(world->profile(segments[1]) &&
+            std::ranges::any_of(world->events(), [&](const auto& event) {
+              return event.type == "mob-promoted" && event.entity == segments[1];
+            }), "consecutive cuts in one settlement promote the next surviving body");
+}
+
 void assembler_remains_an_invulnerable_object() {
   auto world = make_world();
   const auto position = center(*world) + core::Vec2{200, 0};
@@ -420,6 +590,10 @@ int main() {
     super_mecha_specials_use_native_entities();
     barrel_opens_once_and_stays_open();
     crab_continuous_native_beam();
+    homing_query_order_boundaries_and_live_transforms();
+    summon_queries_see_in_phase_movement_and_spawns();
+    crab_query_keeps_caps_and_target_radii();
+    batch_deaths_preserve_segment_cleanup_and_promotion();
     assembler_remains_an_invulnerable_object();
   } catch (const std::exception& error) {
     std::cerr << "Factory behavior test threw: " << error.what() << '\n';

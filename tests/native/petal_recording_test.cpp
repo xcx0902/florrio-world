@@ -1091,6 +1091,50 @@ void powder_cap_and_compass_tracking() {
         "Super Compass projects a native heading toward the nearest Super mob");
 }
 
+void ability_queries_preserve_magnet_timing_and_powder_edges() {
+  auto world = make_world();
+  const auto life = player(*world).life;
+  const auto owner = player(*world).body;
+  const auto origin = world->bodies().find(owner)->position;
+  const auto first = spawn(*world, w::Petal::compass, w::Rarity::ultra);
+  const auto magnet = spawn(*world, w::Petal::magnet);
+  const auto second = spawn(*world, w::Petal::compass, w::Rarity::ultra);
+  world->bodies().find(magnet)->position = origin + core::Vec2{1000, 0};
+  world->step(.01);
+  const auto expected = core::normalized_or(
+      world->bodies().find(magnet)->position - world->bodies().find(second)->position, {1, 0}, 1e-9);
+  check(world->bodies().find(second)->facing.dot(expected) > .999,
+        "Ultra Compass sees a wearable Magnet moved earlier in the same petal pass");
+  world->profile(magnet)->health = 0;
+  world->step(.01);
+  const auto fixed = world->spawn_entity(w::EntityKind::petal, "fixed-magnet",
+      origin + core::Vec2{400, 0}, 10, 1, core::AccountId(1), life);
+  world->profile(fixed)->petal = w::Petal::magnet;
+  world->bodies().find(first)->facing = {0, 1};
+  world->step(.01);
+  check(near(world->bodies().find(first)->facing.y, 1),
+        "Magnet interference excludes a center exactly at the 400-unit boundary");
+  world->bodies().find(fixed)->position = origin + core::Vec2{399.9, 0};
+  world->step(.01);
+  const auto immediate = core::normalized_or(
+      world->bodies().find(fixed)->position - world->bodies().find(first)->position, {1, 0}, 1e-9);
+  check(world->bodies().find(first)->facing.dot(immediate) > .999,
+        "Magnet interference responds on the next tick before the three-second target timer");
+
+  auto powder_world = make_world();
+  const auto powder = spawn(*powder_world, w::Petal::powder, w::Rarity::rare);
+  const auto mob = powder_world->spawn_mob(w::Mob::rock, {3800, 3000}, 200, 100);
+  powder_world->profile(mob)->rarity = w::Rarity::super;
+  powder_world->profile(mob)->damage = 0;
+  powder_world->profile(mob)->status.shock_until = 100;
+  powder_world->step(.01);
+  check(powder_world->profile(powder), "Powder retains its strict edge-distance boundary");
+  powder_world->bodies().find(mob)->position.x -= .1;
+  powder_world->step(.01);
+  check(!powder_world->profile(powder),
+        "Powder detects a large mob whose edge enters range while its center remains outside");
+}
+
 void shell_shield_and_shovel_burrow() {
   auto world = make_world();
   const auto shell = spawn(*world, w::Petal::shell);
@@ -2040,6 +2084,7 @@ int main() {
   healing_activation_and_attack_radius();
   root_accumulation_and_cog_steps();
   powder_cap_and_compass_tracking();
+  ability_queries_preserve_magnet_timing_and_powder_edges();
   shell_shield_and_shovel_burrow();
   uranium_rate_and_activation();
   uranium_ground_lifecycle();

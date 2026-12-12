@@ -207,7 +207,7 @@ void QuadTree::query(const Aabb& area, std::vector<std::size_t>& out) const {
     throw std::invalid_argument("Quadtree query box is invalid");
   }
   out.clear();
-  if (size_ == 0 || !bounds_.intersects(area)) {
+  if (size_ == 0) {
     return;
   }
   auto append = [&out](std::size_t id) {

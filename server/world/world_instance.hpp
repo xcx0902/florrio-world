@@ -702,6 +702,31 @@ class WorldInstance {
   void update_mobs(double dt);
   void update_projectiles(double dt);
   void update_statuses(double dt);
+  // A lazy, phase-local broad phase. Queries retain EntityStore's slot order;
+  // spawns, erasures and in-phase movement must refresh the affected entry.
+  class EntityQuery {
+   public:
+    explicit EntityQuery(WorldInstance& world);
+    ~EntityQuery();
+    EntityQuery(const EntityQuery&) = delete;
+    EntityQuery& operator=(const EntityQuery&) = delete;
+    void query(const core::Aabb& area, std::vector<std::size_t>& out);
+    void refresh(core::EntityId entity);
+    [[nodiscard]] double maximum_radius();
+    struct Track {
+      EntityQuery& query;
+      core::EntityId entity;
+      ~Track() { query.refresh(entity); }
+    };
+
+   private:
+    void prepare();
+    WorldInstance& world_;
+    EntityQuery* previous_;
+    std::optional<core::QuadTree> index_;
+    double maximum_radius_{};
+  };
+  void refresh_entity_query(core::EntityId entity);
   // Placement probes in one AI phase share an index of the current solid bodies.
   struct MobPlacementIndex {
     bool ready{};
@@ -805,6 +830,7 @@ class WorldInstance {
   CombatRules combat_rules_;
   std::map<core::EntityId, EntityProfile> profiles_;
   std::map<core::EntityId, MobBrain> mob_brains_;
+  EntityQuery* entity_query_{};
   std::map<core::LifeId, PlayerStats> stats_;
   std::map<core::LifeId, double> mana_;
   std::vector<PetalSlot> petal_slots_;

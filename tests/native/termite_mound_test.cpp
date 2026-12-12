@@ -236,6 +236,58 @@ void every_rarity_has_room_for_its_population() {
           "every rarity must have exactly one Overmind");
   }
 }
+
+void blocked_evacuation_retains_survivors_until_space_is_available() {
+  w::WorldInstance source(core::WorldInstanceId(301), exterior(), 11, catalog());
+  w::WorldInstance destination(core::WorldInstanceId(302), exterior(), 12, catalog());
+  const auto& projected_destination = destination;
+  const core::Vec2 exit{3200, 3200};
+  for (int index = 0; index < 1000; ++index) {
+    destination.spawn_mob(w::Mob::rock,
+        {100 + (index % 50) * 30.0, 100 + (index / 50) * 30.0}, 4, 100);
+  }
+  const auto blocker = destination.spawn_mob(w::Mob::rock, exit, 720, 1000);
+  const auto display = destination.spawn_entity(
+      w::EntityKind::projectile, "aoi-fixture", exit + core::Vec2{900, 0}, 1, 1);
+  destination.step(.001);
+  check(std::ranges::any_of(
+            destination.entities_in_interest(exit + core::Vec2{900, 0}, 50),
+            [&](const auto& entity) { return entity.id == display; }),
+        "the exterior has a current projection index before evacuation");
+  for (int index = 0; index < 3; ++index) {
+    const auto survivor = source.spawn_mob_from_catalog(
+        w::Mob::termite_baby, w::Rarity::common, {2000 + index * 100.0, 2000});
+    source.profile(survivor)->health = 1;
+  }
+  source.spawn_drop(w::Petal::basic, w::Rarity::common, {2000, 2100});
+  const auto drop_key = source.drops().front().key;
+  for (int retry = 0; retry < 2; ++retry) {
+    check(!source.evacuate_termite_mound(destination, exit, {}) &&
+              population(source).at(w::Mob::termite_baby) == 3 &&
+              source.drops().size() == 1 && projected_destination.bodies().size() == 1002,
+          "a blocked exit retains every survivor and drop without creating duplicates");
+    check(std::ranges::any_of(
+              destination.entities_in_interest(exit + core::Vec2{900, 0}, 50),
+              [&](const auto& entity) { return entity.id == display; }),
+          "failed indexed evacuation preserves non-solid entities in the same-tick projection");
+  }
+  destination.erase_entity(blocker);
+  check(source.evacuate_termite_mound(destination, exit, {}) &&
+            population(source).empty() && source.drops().empty() &&
+            population(destination).at(w::Mob::termite_baby) == 3 &&
+            destination.drops().size() == 1 && destination.drops().front().key == drop_key,
+        "clearing the exit transfers the original survivors and drop exactly once");
+  const auto bodies = destination.visible_entities();
+  for (const auto& entity : bodies) {
+    if (entity.mob != w::Mob::termite_baby) continue;
+    check(std::abs(entity.health - 1) < 1e-9, "indexed evacuation preserves survivor health");
+    for (const auto& other : bodies) {
+      if (other.id == entity.id || other.kind != w::EntityKind::mob) continue;
+      check(!core::overlaps(entity.position, entity.radius, other.position, other.radius),
+            "each indexed placement sees survivors already transferred in the same batch");
+    }
+  }
+}
 }  // namespace
 
 int main() {
@@ -244,6 +296,7 @@ int main() {
     clearing_returns_players_and_private_drops();
     timeout_releases_only_the_survivors_once();
     every_rarity_has_room_for_its_population();
+    blocked_evacuation_retains_survivors_until_space_is_available();
     std::cout << "Termite Mound entry, finite population, clear and timeout passed\n";
     return 0;
   } catch (const std::exception& error) {

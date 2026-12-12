@@ -313,6 +313,7 @@ void WorldInstance::recompute_player_stats(core::LifeId life) {
       if (radius <= value->radius ||
           (body && position_available(body->position, radius, body->id))) {
         value->radius = radius;
+        refresh_entity_query(player->body);
       }
       value->display_radius = value->radius;
       value->evasion = result.evasion;
@@ -556,11 +557,16 @@ void WorldInstance::release_petal_effects(core::EntityId entity) {
 }
 
 void WorldInstance::update_projectiles(double dt) {
+  EntityQuery targets(*this);
+  std::vector<std::size_t> nearby;
+  std::map<core::LifeId, std::uint32_t> antennae;
+  bool antennae_ready{};
   std::vector<core::EntityId> expired;
   std::vector<core::EntityId> landed_webs;
   for (auto& [entity, value] : profiles_) {
     auto* body = store_.find(entity);
     if (value.web_flight && body && body->alive) {
+      EntityQuery::Track track{targets, entity};
       const double decay = std::pow(0.992, dt * 1000);
       const auto next_velocity = value.velocity * decay;
       // LOCAL-FIT: the recording brackets a near-10 terminal speed, but one
@@ -578,6 +584,7 @@ void WorldInstance::update_projectiles(double dt) {
     if (value.kind != EntityKind::projectile || !body || !body->alive) {
       continue;
     }
+    EntityQuery::Track track{targets, entity};
     if (value.projectile_attached) {
       const auto* source = store_.find(value.projectile_source);
       if (!source || !source->alive) {
@@ -619,21 +626,28 @@ void WorldInstance::update_projectiles(double dt) {
     }
     auto thrust_heading = core::normalized_or(value.velocity, body->facing, 1e-9);
     if (value.petal == Petal::mecha_missile && value.owner_life.valid()) {
-      value.homing = !petals_disabled(value.owner_life) &&
-          std::ranges::any_of(petal_slots_, [&](const auto& slot) {
-            return slot.owner_life == value.owner_life &&
-                   slot.loadout_slot < active_loadout_slots &&
-                   slot.kind == Petal::mecha_antennae && petal_enabled(slot) &&
-                   client_rarity(slot.rarity) >= client_rarity(value.rarity);
-          });
+      if (!antennae_ready) {
+        for (const auto& slot : petal_slots_) {
+          if (slot.loadout_slot >= active_loadout_slots || slot.kind != Petal::mecha_antennae ||
+              !petal_enabled(slot) || petals_disabled(slot.owner_life)) continue;
+          auto& rarity = antennae[slot.owner_life];
+          rarity = std::max(rarity, client_rarity(slot.rarity));
+        }
+        antennae_ready = true;
+      }
+      const auto found = antennae.find(value.owner_life);
+      value.homing = found != antennae.end() && found->second >= client_rarity(value.rarity);
     }
     if (value.homing) {
       const sim::Body* best{};
       double best_distance = value.effect_radius > 0 ? value.effect_radius : 500;
-      for (const auto& other : store_.snapshot()) {
-        const auto* other_profile = profile(other.id);
-        if (!other_profile || other.id == entity || !other.alive || other_profile->health <= 0 ||
-            mob_underground(other.id)) {
+      targets.query(core::aabb_around(body->position, best_distance), nearby);
+      for (const auto slot : nearby) {
+        const auto* other = store_.find_slot(slot);
+        if (!other) continue;
+        const auto* other_profile = profile(other->id);
+        if (!other_profile || other->id == entity || !other->alive || other_profile->health <= 0 ||
+            mob_underground(other->id)) {
           continue;
         }
         const bool candidate = value.hostile ? is_friendly_target_body(*other_profile)
@@ -641,9 +655,9 @@ void WorldInstance::update_projectiles(double dt) {
         if (!candidate) {
           continue;
         }
-        const double distance = (other.position - body->position).length();
+        const double distance = (other->position - body->position).length();
         if (distance < best_distance) {
-          best = store_.find(other.id);
+          best = other;
           best_distance = distance;
         }
       }
@@ -2179,6 +2193,9 @@ void WorldInstance::apply_health_changes() {
 }
 
 void WorldInstance::settle_deaths() {
+  bool relationships_ready{};
+  std::map<core::EntityId, std::vector<core::EntityId>> shared_segments;
+  std::map<core::EntityId, std::vector<core::EntityId>> followers;
   for (const auto& snapshot : store_.snapshot()) {
     auto* body = store_.find(snapshot.id);
     const auto* value = profile(snapshot.id);
@@ -2305,13 +2322,27 @@ void WorldInstance::settle_deaths() {
                totem->petal_counter, "mob-last-hit", id, killer->account, killer->life);
       }
     }
-    std::vector<core::EntityId> shared_segments;
-    for (const auto& [other, other_profile] : profiles_) {
-      if (other_profile.health_owner == id) shared_segments.push_back(other);
+    if (!relationships_ready) {
+      // Death-created chains have new heads outside this pass's snapshot.
+      // Existing dependants only lose links during settlement.
+      for (const auto& [other, other_profile] : profiles_) {
+        if (other_profile.health_owner.valid()) {
+          shared_segments[other_profile.health_owner].push_back(other);
+        }
+      }
+      for (const auto& [other, other_brain] : mob_brains_) {
+        if (other_brain.leader.valid()) followers[other_brain.leader].push_back(other);
+      }
+      relationships_ready = true;
     }
-    for (const auto segment : shared_segments) erase_entity(segment);
-    for (auto& [other, other_brain] : mob_brains_) {
-      if (other != id && other_brain.leader == id) {
+    if (const auto segments = shared_segments.find(id); segments != shared_segments.end()) {
+      for (const auto segment : segments->second) erase_entity(segment);
+    }
+    if (const auto children = followers.find(id); children != followers.end()) {
+      for (const auto other : children->second) {
+        const auto child = mob_brains_.find(other);
+        if (other == id || child == mob_brains_.end() || child->second.leader != id) continue;
+        auto& other_brain = child->second;
         other_brain.leader = {};
         const auto* successor = profile(other);
         const auto* successor_behavior = other_brain.behavior;

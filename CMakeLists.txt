@@ -110,6 +110,11 @@ if(WORLD_BUILD_BENCHMARKS)
   target_compile_definitions(
     world_benchmark PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
   )
+  add_executable(world_ability_benchmark tools/performance/ability_benchmark.cpp)
+  target_link_libraries(world_ability_benchmark PRIVATE world_core)
+  target_compile_definitions(
+    world_ability_benchmark PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
+  )
 endif()
 
 include(CTest)

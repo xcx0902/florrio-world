@@ -304,6 +304,18 @@ void spatial_contract() {
   moving.insert(8, {89, 89, 90, 90});
   moving.query({9, 9, 12, 12}, candidates);
   check(candidates == std::vector<std::size_t>{4, 7}, "reused nodes retain only new items");
+  moving.insert(9, {-200, -200, -190, -190});
+  moving.query({-201, -201, -189, -189}, candidates);
+  check(candidates == std::vector<std::size_t>{9} &&
+            moving.any({-201, -201, -189, -189}, [](std::size_t id) { return id == 9; }),
+        "query and early-exit search include bodies wholly outside the root bounds");
+  moving.update(8, {200, 200, 210, 210});
+  moving.query({210, 210, 220, 220}, candidates);
+  check(candidates == std::vector<std::size_t>{8},
+        "a body moved outside the map retains inclusive query boundaries");
+  moving.remove(8);
+  moving.query({200, 200, 220, 220}, candidates);
+  check(candidates.empty(), "removing an out-of-bounds body clears its query entry");
 
   rejects([&] { tree.insert(9, core::Aabb{5, 5, 1, 1}); }, "inverted box refused");
   rejects([&] { tree.query(core::Aabb{0, 0, -1, 10}, candidates); }, "inverted query refused");

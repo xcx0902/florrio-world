@@ -145,6 +145,7 @@ core::EntityId WorldInstance::spawn_mob_projectile(core::EntityId source, Entity
       const double offset = mob.radius *
           (mob.mob == Mob::scorpion ? 0.2875 : 47.0 / 30.0);
       store_.find(entity)->position = origin + aim * offset;
+      refresh_entity_query(entity);
       projectile.previous_position = store_.find(entity)->position;
       projectile.projectile_attached = false;
       projectile.velocity = aim * speed;
@@ -668,6 +669,7 @@ void WorldInstance::release_dandelion_missiles(core::EntityId entity, EntityProf
     if (!projectile || !seed_body || projectile->health <= 0 || !projectile->projectile_attached)
       continue;  // Destroyed seeds never regrow or return in the death volley.
     seed_body->position = origin + rotate(projectile->projectile_offset, rotation);
+    refresh_entity_query(seed);
     const auto aim = core::normalized_or(seed_body->position - origin, {1, 0}, 1e-9);
     seed_body->facing = aim;
     projectile->previous_position = seed_body->position;
@@ -683,6 +685,7 @@ void WorldInstance::release_dandelion_missiles(core::EntityId entity, EntityProf
 
 void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
                                       MobPlacementIndex& placement, double dt) {
+  std::vector<std::size_t> nearby;
   const auto& value = *brain.behavior;
   const auto* body = store_.find(entity);
   if (!body) {
@@ -903,6 +906,7 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
             const auto before = source->position;
             source->position = map_->resolve_mob_move(before,
                 recoil * (.125 * (1 - retention)), mob.radius);
+            refresh_entity_query(entity);
             mob.knockback_displacement += source->position - before;
             mob.knockback += recoil * retention;
           } else {
@@ -949,17 +953,25 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
                                     mob.radius * value.mechanic("laserRangePerRadius", 12.0 / 7.0);
           const auto heading = core::normalized_or(target_position - origin, {1, 0}, 1e-9);
           store_.find(entity)->facing = heading;
-          for (const auto& other : store_.snapshot()) {
-            const auto* victim = profile(other.id);
-            if (!victim || !other.alive || victim->health <= 0 ||
+          const auto end = origin + heading * beam_range;
+          const double half_width = value.mechanic("laserHalfWidth", 42);
+          entity_query_->query(
+              {std::min(origin.x, end.x) - half_width, std::min(origin.y, end.y) - half_width,
+               std::max(origin.x, end.x) + half_width, std::max(origin.y, end.y) + half_width},
+              nearby);
+          for (const auto slot : nearby) {
+            const auto* other = store_.find_slot(slot);
+            if (!other) continue;
+            const auto* victim = profile(other->id);
+            if (!victim || !other->alive || victim->health <= 0 ||
                 !(mob.owner.valid() ? is_hostile_mob_body(*victim)
                                     : is_friendly_target_body(*victim))) continue;
-            const auto offset = other.position - origin;
+            const auto offset = other->position - origin;
             const double along = std::clamp(offset.dot(heading), 0.0, beam_range);
             const double radius = victim->radius + value.mechanic("laserHalfWidth", 42);
             if ((offset - heading * along).squared_length() > radius * radius) continue;
             DamageEvent event;
-            event.target = other.id;
+            event.target = other->id;
             event.attacker = entity;
             event.owner = mob.owner;
             event.attacker_life = mob.owner_life.valid() ? mob.owner_life : life;
@@ -1117,14 +1129,17 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
               value.mechanics.contains("auraRadiusPerRadius")
                   ? mob.radius * value.mechanic("auraRadiusPerRadius")
                   : ability.radius > 0 ? ability.radius : 120);
-          for (const auto& other : store_.snapshot()) {
-            const auto* victim = profile(other.id);
-            if (!victim || !other.alive || victim->health <= 0 ||
+          entity_query_->query(core::aabb_around(origin, radius), nearby);
+          for (const auto slot : nearby) {
+            const auto* other = store_.find_slot(slot);
+            if (!other) continue;
+            const auto* victim = profile(other->id);
+            if (!victim || !other->alive || victim->health <= 0 ||
                 !(mob.owner.valid() ? is_hostile_mob_body(*victim)
                                     : is_friendly_body(*victim)) ||
-                (other.position - origin).length() > radius + victim->radius) continue;
+                (other->position - origin).length() > radius + victim->radius) continue;
             DamageEvent event;
-            event.target = other.id;
+            event.target = other->id;
             event.attacker = entity;
             event.owner = mob.owner;
             event.attacker_life = mob.owner_life.valid() ? mob.owner_life : life;
@@ -1332,10 +1347,13 @@ void WorldInstance::update_mecha_cogwheels(core::EntityId entity, EntityProfile&
     auto* petal_body = store_.find(cog);
     petal_body->position =
         advance_orbit_spring(petal_body->position, target, petal.orbit_velocity, dt);
+    refresh_entity_query(cog);
   }
 }
 
 void WorldInstance::update_mobs(double dt) {
+  EntityQuery targets(*this);
+  std::vector<std::size_t> nearby_targets;
   std::vector<core::EntityId> expired_summons;
   for (const auto& [entity, value] : profiles_) {
     if (value.kind == EntityKind::mob && value.owner.valid() && value.lifetime > 0 &&
@@ -1395,10 +1413,12 @@ void WorldInstance::update_mobs(double dt) {
     }
 
     const auto set_position = [&](core::Vec2 position) {
-      if (placement.ready && position != body->position) {
+      if (position == body->position) return;
+      if (placement.ready) {
         entity_index_.update(entity.slot, core::aabb_around(position, mob.radius));
       }
       body->position = position;
+      targets.refresh(entity);
     };
     auto found = mob_brains_.find(entity);
     if (found == mob_brains_.end()) {
@@ -1489,6 +1509,7 @@ void WorldInstance::update_mobs(double dt) {
         auto* carried_body = store_.find(carried);
         carried_profile.knockback_displacement += attached_position - carried_body->position;
         carried_body->position = attached_position;
+        targets.refresh(carried);
         record("carry-acquired", carried, life, origin, 0, "garbage");
       }
     }
@@ -1697,30 +1718,44 @@ void WorldInstance::update_mobs(double dt) {
         }
         consider(player.body);
       }
-      for (const auto other : summoned_targets) {
-        consider(other);
-      }
-      if (mob.mob == Mob::mecha_flower) {
-        for (const auto other : non_mecha_targets) consider(other);
+      if (!summoned_targets.empty() ||
+          (mob.mob == Mob::mecha_flower && !non_mecha_targets.empty())) {
+        const double query_radius = radius +
+            std::max(0.0, target_radius_factor - 1) * targets.maximum_radius();
+        targets.query(core::aabb_around(body->position, query_radius), nearby_targets);
+        for (const auto slot : nearby_targets) {
+          const auto* other = store_.find_slot(slot);
+          if (other && std::binary_search(summoned_targets.begin(), summoned_targets.end(),
+                                         other->id)) consider(other->id);
+        }
+        if (mob.mob == Mob::mecha_flower) {
+          for (const auto slot : nearby_targets) {
+            const auto* other = store_.find_slot(slot);
+            if (other && std::binary_search(non_mecha_targets.begin(), non_mecha_targets.end(),
+                                           other->id)) consider(other->id);
+          }
+        }
       }
     } else if (!target && friendly) {
       double best = aggro_radius();
-      store_.for_each([&](const sim::Body& other) {
-        if (!other.alive) {
-          return;
+      targets.query(core::aabb_around(body->position, best), nearby_targets);
+      for (const auto slot : nearby_targets) {
+        const auto* other = store_.find_slot(slot);
+        if (!other || !other->alive) {
+          continue;
         }
-        const auto* candidate_profile = profile(other.id);
+        const auto* candidate_profile = profile(other->id);
         if (!candidate_profile || candidate_profile->health <= 0 ||
-            !visible_target(other.id, *candidate_profile) ||
+            !visible_target(other->id, *candidate_profile) ||
             !summon_target(mob, *candidate_profile, summon_squads)) {
-          return;
+          continue;
         }
-        const double distance = (other.position - body->position).length();
+        const double distance = (other->position - body->position).length();
         if (distance < best) {
           best = distance;
-          brain.target = other.id;
+          brain.target = other->id;
         }
-      });
+      }
     }
     if (brain.target.valid()) {
       target = store_.find(brain.target);
@@ -2129,6 +2164,7 @@ void WorldInstance::update_mobs(double dt) {
           // placement, not physical travel that can launch a touching body.
           picked.knockback_displacement += attached_position - picked_body->position;
           picked_body->position = attached_position;
+          targets.refresh(best);
           record("carry-acquired", best, body->life, body->position, 0, "garbage");
         }
         update_mob_attack(entity, mob, brain, placement, dt);
@@ -2409,6 +2445,7 @@ void WorldInstance::update_mobs(double dt) {
       body->position = carrier->position +
           core::normalized_or(carrier->facing, {1, 0}, 1e-9) *
               (value->radius + carrier_value->radius);
+      targets.refresh(entity);
     }
   }
   for (auto& [entity, brain] : mob_brains_) {

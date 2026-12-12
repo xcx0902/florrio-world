@@ -119,6 +119,9 @@ double WorldInstance::petal_rotation_speed(core::LifeId life) const {
 }
 
 void WorldInstance::update_petals(double dt) {
+  EntityQuery targets(*this);
+  std::vector<std::size_t> nearby_targets;
+  std::optional<std::map<core::LifeId, std::size_t>> magic_summons;
   std::map<core::LifeId, core::Vec2> orbit_centers;
   std::map<core::LifeId, double> orbit_speeds;
   std::map<core::LifeId, double> cog_advances;
@@ -329,6 +332,7 @@ void WorldInstance::update_petals(double dt) {
     auto* body = store_.find(slot.entity);
     auto* value = profile(slot.entity);
     if (!player || !owner || !owner_profile || !body || !value) continue;
+    EntityQuery::Track track{targets, slot.entity};
     if (value->health <= 0) {
       break_petal(slot.entity, "health-depleted");
       continue;
@@ -474,11 +478,14 @@ void WorldInstance::update_petals(double dt) {
       // LOCAL-CHOICE: the wiki specifies proximity, but gives no numeric range.
       const double range = behavior_value.param("mobDetectionRadius", 600.0);
       bool disabled = false;
-      for (const auto& other : store_.snapshot()) {
-        const auto* candidate = profile(other.id);
-        if (candidate && other.alive && is_hostile_mob_body(*candidate) &&
+      targets.query(core::aabb_around(owner->position, range), nearby_targets);
+      for (const auto other_slot : nearby_targets) {
+        const auto* other = store_.find_slot(other_slot);
+        if (!other) continue;
+        const auto* candidate = profile(other->id);
+        if (candidate && other->alive && is_hostile_mob_body(*candidate) &&
             static_cast<int>(client_rarity(candidate->rarity)) > cap &&
-            (other.position - owner->position).length() < range + candidate->radius) {
+            (other->position - owner->position).length() < range + candidate->radius) {
           disabled = true;
           break;
         }
@@ -870,12 +877,16 @@ void WorldInstance::update_petals(double dt) {
           const bool continuous = slot.kind == Petal::stick || slot.kind == Petal::magic_stick;
           const bool magic = slot.kind == Petal::magic_stick;
           if (magic) {
-            const auto summoned = std::ranges::count_if(profiles_, [&](const auto& pair) {
-              const auto& mob = pair.second;
-              return mob.kind == EntityKind::mob && mob.owner_life == slot.owner_life &&
-                     mob.petal == Petal::magic_stick && mob.health > 0;
-            });
-            if (summoned >= static_cast<long>(behavior_value.param("maxSummons", 15)) ||
+            if (!magic_summons) {
+              magic_summons.emplace();
+              for (const auto& [entity, mob] : profiles_) {
+                (void)entity;
+                if (mob.kind == EntityKind::mob && mob.petal == Petal::magic_stick &&
+                    mob.health > 0) ++(*magic_summons)[mob.owner_life];
+              }
+            }
+            if (static_cast<long>((*magic_summons)[slot.owner_life]) >=
+                    static_cast<long>(behavior_value.param("maxSummons", 15)) ||
                 mana_[slot.owner_life] + 1e-9 < attribute("spawn_mana_cost", 0)) break;
           }
           // Desert: one allied Sandstorm every 5 s, each alive for 20 s. The
@@ -910,6 +921,7 @@ void WorldInstance::update_petals(double dt) {
             summoned_profile.max_health *= talents.summoner;
             summoned_profile.damage *= talents.summoner;
             summoned_profile.health = summoned_profile.max_health;
+            if (magic) ++(*magic_summons)[slot.owner_life];
             if (const double duration = attribute("duration", 0); duration > 0) {
               summoned_profile.lifetime = elapsed_ + duration;
             }
@@ -1294,16 +1306,19 @@ void WorldInstance::update_petals(double dt) {
           if (slot.rarity == Rarity::ultra) {
             // LOCAL-CHOICE: the magnetic interference radius is undocumented.
             double nearest = behavior_value.param("magnetRange", 400.0);
-            for (const auto& other : store_.snapshot()) {
-              const auto* candidate = profile(other.id);
-              if (!candidate || !other.alive || candidate->petal != Petal::magnet ||
+            targets.query(core::aabb_around(owner->position, nearest), nearby_targets);
+            for (const auto other_slot : nearby_targets) {
+              const auto* other = store_.find_slot(other_slot);
+              if (!other) continue;
+              const auto* candidate = profile(other->id);
+              if (!candidate || !other->alive || candidate->petal != Petal::magnet ||
                   candidate->health <= 0) {
                 continue;
               }
-              const double distance = (other.position - owner->position).length();
+              const double distance = (other->position - owner->position).length();
               if (distance < nearest) {
                 nearest = distance;
-                magnet = store_.find(other.id);
+                magnet = other;
               }
             }
           }

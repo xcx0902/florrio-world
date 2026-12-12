@@ -19,6 +19,51 @@ bool blocks_body_overlap(const EntityProfile& value) {
 }
 }  // namespace
 
+WorldInstance::EntityQuery::EntityQuery(WorldInstance& world)
+    : world_(world), previous_(world.entity_query_) {
+  world_.entity_query_ = this;
+}
+
+WorldInstance::EntityQuery::~EntityQuery() { world_.entity_query_ = previous_; }
+
+void WorldInstance::EntityQuery::prepare() {
+  if (index_) return;
+  index_.emplace(world_.map_->bounds(), 16, 8);
+  for (const auto& [entity, value] : world_.profiles_) {
+    const auto* body = world_.store_.find(entity);
+    if (!body || !body->alive) continue;
+    index_->insert(entity.slot, core::aabb_around(body->position, value.radius));
+    maximum_radius_ = std::max(maximum_radius_, value.radius);
+  }
+}
+
+void WorldInstance::EntityQuery::query(const core::Aabb& area, std::vector<std::size_t>& out) {
+  prepare();
+  index_->query(area, out);
+}
+
+double WorldInstance::EntityQuery::maximum_radius() {
+  prepare();
+  return maximum_radius_;
+}
+
+void WorldInstance::EntityQuery::refresh(core::EntityId entity) {
+  if (!index_) return;
+  // A tracked entity can retire and its slot be reused before the scope ends.
+  const auto* body = world_.store_.find_slot(entity.slot);
+  const auto* value = body ? world_.profile(body->id) : nullptr;
+  if (!body || !body->alive || !value) {
+    index_->remove(entity.slot);
+    return;
+  }
+  index_->update(entity.slot, core::aabb_around(body->position, value->radius));
+  maximum_radius_ = std::max(maximum_radius_, value->radius);
+}
+
+void WorldInstance::refresh_entity_query(core::EntityId entity) {
+  if (entity_query_) entity_query_->refresh(entity);
+}
+
 bool WorldInstance::mob_underground(core::EntityId entity) const {
   const auto brain = mob_brains_.find(entity);
   if (brain != mob_brains_.end()) return brain->second.underground;
