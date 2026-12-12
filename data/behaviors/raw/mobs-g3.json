@@ -354,7 +354,8 @@
     "unknowns": [
       "self-destruct timer: the mob page says ten minutes, the Termite Mound (Area) page says five",
       "respawn/cooldown rules for a new mound after one is cleared or expires",
-      "whether the interior spawn counts vary with mound rarity"
+      "rarity distribution of the 39 non-Overmind termites",
+      "Super Overmind interior radius: the shared 13x radius policy does not fit any original chamber; local interior cap 720 until recorded"
     ],
     "evidence": [
       "reference/wiki/en/mobs/Termite_Mound.md",
@@ -367,38 +368,7 @@
     "speedClass": null,
     "attackKinds": [],
     "defenseKinds": [],
-    "spawns": [
-      {
-        "mob": "termite_overmind",
-        "count": 1,
-        "trigger": "player_nearby",
-        "intervalSeconds": null
-      },
-      {
-        "mob": "termite_soldier",
-        "count": 26,
-        "trigger": "player_nearby",
-        "intervalSeconds": null
-      },
-      {
-        "mob": "termite_worker",
-        "count": 8,
-        "trigger": "player_nearby",
-        "intervalSeconds": null
-      },
-      {
-        "mob": "termite_baby",
-        "count": 5,
-        "trigger": "player_nearby",
-        "intervalSeconds": null
-      },
-      {
-        "mob": "digger",
-        "count": 1,
-        "trigger": "player_nearby",
-        "intervalSeconds": null
-      }
-    ],
+    "spawns": [],
     "mechanics": {
       "invulnerable": true,
       "enterable": true,
@@ -409,7 +379,8 @@
       "selfDestructSecondsAreaPage": 300,
       "mobsEjectedOnSelfDestruct": true,
       "areaMobTotal": 40,
-      "diggerSpawnChancePercent": 10
+      "diggerSpawnChancePercent": 10,
+      "interiorOvermindMaxRadius": 720
     },
     "segments": null,
     "family": "termite"

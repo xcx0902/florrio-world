@@ -6,6 +6,7 @@ import { launchBrowser, observedPage } from './browser.mjs';
 import { startWorldHost } from './serve.mjs';
 import { readCombatScene, installNativeCanvasProbe, readNativeCanvasProbe } from './w2-observation.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
+import { waitMapScene } from './w3-observation.mjs';
 
 // Original f1429 constructor stores. Only read these addresses; all
 // entities and links enter the unmodified client through ordinary socket data.
@@ -28,7 +29,7 @@ async function until(read, predicate, description, timeout = 12000) {
     if (predicate(value)) return value;
     await new Promise(resolve => setTimeout(resolve, 40));
   } while (Date.now() < deadline);
-  throw new Error(`${description}: ${JSON.stringify(value)}`);
+  throw new Error(`${description}: ${JSON.stringify(value).slice(0, 2000)}`);
 }
 
 // The original f1417 getter installs the segment component; f1437 resolves
@@ -110,7 +111,10 @@ try {
   observed = await observedPage(browser, host.url);
   const { page } = observed;
   const scene = () => readCombatScene(page);
+  const state = async () => (await fetch(host.url + 'world/test/state')).json();
+  let group;
   const post = async route => {
+    if (group && route.startsWith('fixture?')) route += `&group=${group}`;
     const response = await fetch(host.url + `world/test/${route}`, { method: 'POST',
       headers: { Connection: 'close' } });
     const body = await response.text();
@@ -131,6 +135,9 @@ try {
     await page.waitForTimeout(250);
   }
   await until(scene, value => value.entities.some(entity => entity.player), 'original flower');
+  group = (await state()).connections.find(connection =>
+    connection.session.life && connection.session.playing)?.session.group;
+  assert.ok(group, 'Fixture must select the playing native session');
   await page.mouse.move(640, 450);
   await page.waitForTimeout(1200);
   await post('clock?mode=manual');
@@ -191,6 +198,9 @@ try {
   assert.equal(head.segment.leader, 0, 'Native head terminates the predecessor chain');
   const bodies = segments.filter(entity => entity.mob.type === 35);
   assert.equal(bodies.length, 10, 'Common Leech retains ten native body entities');
+  assert.equal(head.healthFlags, 2, 'Only the Leech head enables native health and rarity labels');
+  assert.ok(bodies.every(entity => entity.healthFlags === 4 && entity.health === head.health),
+    'Leech bodies retain recorded health flags and shared HP without individual health bars');
   assert.ok(head.animationStatePresent, 'Native Leech head has the animation-state marker');
   assert.ok(bodies.every(entity => !entity.animationStatePresent),
     'Leech bodies must not become head markers in the original renderer');
@@ -223,6 +233,26 @@ try {
   report.phases.push({ name: 'later-native-scene', scene: later,
     segments: await readSegments(page, later.entities), canvas: await readNativeCanvasProbe(page) });
   assert.ok(later.now - later.lastDraw < 500, 'Original scene remains active after more snapshots');
+  await post('fixture?name=termite-mound');
+  await step(4);
+  const mound = await waitMapScene(page, 10);
+  const entered = await until(async () => {
+    await step(2);
+    return state();
+  }, value => value.transfers.some(operation =>
+    operation.destination.startsWith('mound-') && operation.status === 'completed'),
+  'original client confirms the mound baseline');
+  report.phases.push({ name: 'native-termite-mound', ...mound, authoritative: entered });
+  assert.equal(mound.world.regionCount, 1, 'Mound entry must replace the exterior region');
+  assert.equal(mound.world.viewCount, 1, 'Mound entry must retain one native camera');
+  await page.screenshot({ path: path.join(output, 'original-termite-mound.png') });
+  // Removing the fixture population uses the production clear/return path.
+  await post('fixture?name=empty');
+  await step(4);
+  const returned = await waitMapScene(page, 1);
+  report.phases.push({ name: 'native-mound-return', ...returned, authoritative: await state() });
+  assert.equal(returned.world.regionCount, 1, 'Mound return must replace the private region');
+  await page.screenshot({ path: path.join(output, 'original-mound-return.png') });
   assert.deepEqual(observed.errors, [], 'Original client runs without errors');
   assert.deepEqual(observed.external, [], 'Native rendering stays on the local test host');
   const events = await page.evaluate(() => window.__worldProbe.events.filter(event =>
@@ -231,6 +261,9 @@ try {
   report.status = 'passed';
 } catch (error) {
   report.failure = { message: error.message, stack: error.stack };
+  report.failure.authoritative = host
+    ? await fetch(host.url + 'world/test/state').then(response => response.json()).catch(() => null)
+    : null;
   if (observed) {
     report.failure.scene = await readCombatScene(observed.page).catch(() => null);
     report.failure.segments = report.failure.scene

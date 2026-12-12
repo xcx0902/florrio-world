@@ -102,6 +102,10 @@ inline std::uint16_t map_resource_kind(std::string_view name) {
   if (name == "ant_hell") {
     return 7;
   }
+  if (name.size() == 9 && name.starts_with("ant_hole") &&
+      name.back() >= '1' && name.back() <= '5') {
+    return static_cast<std::uint16_t>(8 + name.back() - '1');
+  }
   if (name == "sewers") {
     return 17;
   }

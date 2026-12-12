@@ -181,6 +181,88 @@ void collision_death_recharge_and_pickup() {
         "remaining near the committed drop does not call the transaction again");
 }
 
+void centipede_body_rewards() {
+  for (const auto [head_kind, body_kind] :
+       {std::pair{w::Mob::centipede, w::Mob::centipede_body},
+        std::pair{w::Mob::centipede_evil, w::Mob::centipede_evil_body},
+        std::pair{w::Mob::centipede_desert, w::Mob::centipede_desert_body},
+        std::pair{w::Mob::centipede_hel, w::Mob::centipede_hel_body}}) {
+    auto content = std::make_shared<w::WorldCatalog>(*content_catalog());
+    auto& definition = const_cast<w::MobDefinition&>(content->mob(head_kind));
+    definition.rarities[w::Rarity::rare]->exp = 137;
+    for (auto& loot : definition.drops) {
+      for (auto& row : loot.chances) {
+        row.fill(0);
+        row[w::client_rarity(w::Rarity::common)] = 1;
+      }
+    }
+    auto map = w::GardenMap::load_from_text(R"({
+      "schema":"world.compiled-map/1","mapId":"garden","source":{"sha256":"centipede-rewards"},
+      "grid":{"width":128,"height":128,"tileWidth":64},
+      "bounds":{"minX":0,"minY":0,"maxX":8192,"maxY":8192},
+      "playableRegion":{"minX":0,"minY":0,"maxX":8192,"maxY":8192},
+      "spawn":[512,512],"collision":[],"spawnAreas":[],
+      "checkpoints":[],"warps":[],"respawnAreas":[]})");
+    w::WorldInstance instance(core::WorldInstanceId(1), std::move(map), 42, content);
+    instance.enqueue_loadout(core::AccountId(1), {});
+    instance.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    instance.step(.05);
+    std::vector<w::MobDefeat> defeats;
+    instance.set_mob_defeat_handler([&](const auto& defeat) {
+      defeats.push_back(defeat);
+      return true;
+    });
+    instance.set_base_drop_multiplier_handler([] { return 3u; });
+    instance.set_drop_multiplier_handler([](auto) { return 2u; });
+    const auto head = instance.spawn_mob_from_catalog(head_kind, w::Rarity::rare, {4096, 4096});
+    std::vector<core::EntityId> chain{head};
+    while (chain.size() < 10) {
+      const auto entities = instance.visible_entities();
+      const auto follower = std::find_if(entities.begin(), entities.end(), [&](const auto& entity) {
+        return entity.mob == body_kind && entity.segment_leader == chain.back();
+      });
+      if (follower == entities.end()) break;
+      chain.push_back(follower->id);
+    }
+    check(chain.size() == 10, "the reward fixture contains one complete Centipede chain");
+    if (chain.size() != 10) continue;
+    unsigned kills{};
+    for (const auto target : {chain[4], chain[5], head}) {
+      const auto position = instance.bodies().find(target)->position;
+      instance.profile(target)->health = 1;
+      instance.profile(target)->armor = 0;
+      const auto shot = instance.spawn_entity(w::EntityKind::projectile, "Reward test", position,
+                                               1, 1, core::AccountId(1), player(instance).life);
+      instance.profile(shot)->damage = 10;
+      instance.profile(shot)->lifetime = instance.elapsed() + 1;
+      instance.step(.05);
+      ++kills;
+      check(!instance.profile(target) && events(instance, "death", target) == 1,
+            "a projectile settles one Centipede segment death");
+      if (target == chain[4]) {
+        check(instance.view(chain[5]) && !instance.view(chain[5])->segment_leader.valid(),
+              "destroying the middle segment promotes its successor before rewarding it");
+      }
+      check(defeats.size() == kills && defeats.back().kind ==
+                (target == head ? head_kind : body_kind) &&
+                defeats.back().experience == 137,
+            "original and promoted Centipede bodies keep their own defeat ID and head XP");
+      std::uint64_t quantity{};
+      for (const auto& drop : instance.drops()) {
+        check(drop.owner == player(instance).life && drop.rarity == w::Rarity::common &&
+                  std::any_of(definition.drops.begin(), definition.drops.end(),
+                              [&](const auto& loot) { return loot.petal == drop.kind; }),
+              "Centipede body rewards use the correct variant's private loot table");
+        quantity += drop.count;
+      }
+      check(quantity == kills * definition.drops.size() * 6,
+            "each Centipede segment independently rolls head loot with base and personal Bonus");
+    }
+    step(instance, 2);
+    check(defeats.size() == 3, "later ticks cannot repeat Centipede segment rewards");
+  }
+}
+
 void petals_follow_all_movement() {
   for (const double dt : {0.01, 0.05}) {
     auto instance = make_world();
@@ -916,6 +998,7 @@ int main() {
   try {
     catalog_enum_rarity_lifecycle();
     collision_death_recharge_and_pickup();
+    centipede_body_rewards();
     petals_follow_all_movement();
     depleted_petal_recharge();
     inherited_petal_recharge();

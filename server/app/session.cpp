@@ -426,6 +426,12 @@ Bytes death_source_record(const LogicalSession& state) {
   }
   return wire::death_source_delta(view_handle);
 }
+std::uint8_t projected_health_flags(const world::WorldEntityView& entity) {
+  if (entity.kind == world::EntityKind::player) return entity.alive ? 3 : 2;
+  if (entity.kind != world::EntityKind::mob) return 0;
+  // Ocean-2 seq6524: head flags2, bodies flags4. Native mask2 enables bars/labels.
+  return entity.mob == world::Mob::leech_body ? 4 : 2;
+}
 std::vector<Bytes> world_entity_records(LogicalSession& state, const world::WorldEntityView& entity,
                                         bool appearance = true) {
   const auto handle = handle_for(state, entity.id);
@@ -509,8 +515,7 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
       records.push_back(wire::drop_state_delta(handle, false, entity.drop_count));
     }
     records.push_back(wire::health_delta(handle, entity.health, entity.max_health,
-                                         entity.kind == Kind::player ? (entity.alive ? 3 : 2)
-                                         : entity.kind == Kind::mob ? 2 : 0, entity.shield));
+                                         projected_health_flags(entity), entity.shield));
     if (entity.effect_flags)
       records.push_back(wire::entity_effect_flags_delta(handle, entity.effect_flags));
     if (entity.id == state.body && !entity.alive) {
@@ -756,9 +761,7 @@ std::vector<Bytes> world_delta_records(LogicalSession& state) {
     if (last->health != entity.health || last->max_health != entity.max_health ||
         last->shield != entity.shield || last->invulnerable != entity.invulnerable) {
       records.push_back(wire::health_delta(handle, entity.health, entity.max_health,
-                                           entity.kind == world::EntityKind::player
-                                               ? (entity.alive ? 3 : 2)
-                                           : entity.kind == world::EntityKind::mob ? 2 : 0,
+                                           projected_health_flags(entity),
                                            entity.shield));
       if (entity.id == state.body && !entity.alive) {
         records.push_back(death_source_record(state));
@@ -1881,6 +1884,7 @@ void Session::sync_world() {
   state_->transfer_source_position = {state_->entity_x, state_->entity_y};
   state_->transfer_source_portal.reset();
   state_->transfer_source_spin_completed = false;
+  bool immediate_transfer{};
   for (const auto& [identity, operation] : sessions_.router_->operations()) {
     (void)identity;
     if (operation.account == state_->account && operation.source_life == state_->life &&
@@ -1888,6 +1892,7 @@ void Session::sync_world() {
       state_->transfer_source_position = operation.source_position;
       state_->transfer_source_portal = operation.source_portal;
       state_->transfer_source_spin_completed = operation.source_spin_completed;
+      immediate_transfer = operation.immediate;
       break;
     }
   }
@@ -1951,7 +1956,8 @@ void Session::sync_world() {
   state_->world_baseline = false;
   state_->transfer_pending = true;
   state_->transfer_source_handle = state_->entity_handle;
-  state_->transfer_animation = LogicalSession::TransferAnimation::queued;
+  state_->transfer_animation = immediate_transfer ? LogicalSession::TransferAnimation::none
+                                                 : LogicalSession::TransferAnimation::queued;
   state_->world = destination;
   destination->enqueue_talents(state_->account, sessions_.guests_.talents(state_->identity));
   destination->enqueue_level(
@@ -1983,7 +1989,9 @@ void Session::persist_world_progress() {
   try {
     sessions_.guests_.save_world_progress(
         state_->identity,
-        store::WorldProgress{state_->world->map().map_id(), "", "", 0, 0, 0, true});
+        store::WorldProgress{sessions_.router_ ? sessions_.router_->persistent_map(state_->account)
+                                             : state_->world->map().map_id(),
+                             "", "", 0, 0, 0, true});
     state_->world_progress_pending = false;
   } catch (const std::exception&) {
     // Ownership remains unique in memory. Retain Active and retry persistence
@@ -2206,6 +2214,7 @@ Result Session::tick_world() {
     if (!state_->world_baseline || state_->spawn_pending) {
       records = world_baseline_records(*state_, state_->transfer_pending);
       if (state_->transfer_pending) {
+        state_->receipt_floor = state_->world_tick + 1;
         commands.push_back(wire::warp_transition_command(false));
       }
       state_->transfer_pending = false;

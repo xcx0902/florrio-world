@@ -69,6 +69,7 @@ add_library(
   server/app/performance.cpp
   server/app/runtime_info.cpp
   server/app/world_router.cpp
+  server/app/termite_mounds.cpp
   server/app/startup.cpp
   server/catalog/package.cpp
   server/store/guests.cpp
@@ -270,6 +271,13 @@ if(BUILD_TESTING)
     world_ocean_jungle_behavior_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
   )
   add_test(NAME world_ocean_jungle_behavior COMMAND world_ocean_jungle_behavior_test)
+
+  add_executable(world_termite_mound_test tests/native/termite_mound_test.cpp)
+  target_link_libraries(world_termite_mound_test PRIVATE world_server)
+  target_compile_definitions(
+    world_termite_mound_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  add_test(NAME world_termite_mound COMMAND world_termite_mound_test)
 
   add_executable(world_sewers_behavior_test tests/native/sewers_behavior_test.cpp)
   target_link_libraries(world_sewers_behavior_test PRIVATE world_core)

@@ -120,7 +120,7 @@ DevReply handle_dev_request(const DevRequest& request, const DevAccess& access) 
         } else if (name == "default" || name == "empty" || name == "target" || name == "orbit" ||
                    name == "death" || name == "drop" || name == "wall" || name == "flower-mobs" ||
                    name == "recorded-native" || name == "recorded-dandelion" ||
-                   name == "recorded-ocean-jungle" ||
+                   name == "recorded-ocean-jungle" || name == "termite-mound" ||
                    name == "recorded-dandelion-death" || name == "recorded-poison-contact" ||
                    name == "recorded-worm" || name == "disabled-petals" ||
                    name == "recorded-sewers-battery") {

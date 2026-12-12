@@ -407,18 +407,15 @@ void mecha_cogwheels() {
         "Mecha Flower materializes the five Common native Cog petals");
 }
 
-// Proximity structures summon even while they have no combat target.
+// The mound is an invulnerable entrance, with no exterior summon ability.
 void structure_summons() {
   auto instance = make_world();
   const auto start = instance->bodies().find(player(*instance).body)->position;
   const auto mound = instance->spawn_mob_from_catalog(w::Mob::termite_mound, w::Rarity::common,
                                                       start + core::Vec2{140, 0});
-  // Isolate the proximity trigger from ordinary petal attraction: the
-  // catalogue has no mound HP, so its one-HP fallback can die before waking.
-  instance->profile(mound)->health = instance->profile(mound)->max_health = 1e9;
   step(*instance, 80);
-  check(events(*instance, "mob-summon") >= 1,
-        "the Termite Mound releases termites when a flower is near");
+  check(instance->profile(mound) && events(*instance, "mob-summon") == 0,
+        "the invulnerable Termite Mound never summons exterior termites");
 }
 
 // Silverfish carries a Garbage, flees when it breaks and picks up another.

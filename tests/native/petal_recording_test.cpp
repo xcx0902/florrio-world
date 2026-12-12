@@ -1375,6 +1375,50 @@ void petal_attraction_uses_orbit_target() {
         "a zero-health mob awaiting death settlement cannot replace a live attraction target");
 }
 
+void structures_do_not_attract_petals() {
+  for (const auto kind : {w::Mob::assembler, w::Mob::termite_mound}) {
+    const auto name = std::string(w::mob_sid(kind));
+    for (const auto petal : {w::Petal::basic, w::Petal::fang, w::Petal::lentil}) {
+      auto world = make_attraction_world();
+      const auto active = spawn(*world, petal);
+      const auto orbit = world->bodies().find(player(*world).body)->position +
+                         core::Vec2{200, 0};
+      world->bodies().find(active)->position = orbit;
+      const auto structure = world->spawn_mob(
+          kind, orbit + core::Vec2{40, 0}, 20, 100000);
+      world->profile(structure)->damage = 0;
+      world->step(.01);
+      check(!world->profile(active)->attraction_target.valid() &&
+                near(world->profile(active)->orbit_velocity.x, 0),
+            name + " does not attract " + std::string(w::petal_sid(petal)));
+
+      const auto rock = world->spawn_mob(
+          w::Mob::rock, orbit + core::Vec2{0, -126}, 100, 100000);
+      world->profile(rock)->damage = 0;
+      world->profile(active)->orbit_velocity = {};
+      world->step(.01);
+      check(world->profile(active)->attraction_target == rock &&
+                world->profile(active)->orbit_velocity.y < -.01,
+            name + " cannot replace a farther eligible mob as the attraction target");
+    }
+
+    auto world = make_attraction_world();
+    const auto basic = spawn(*world, w::Petal::basic);
+    const auto orbit = world->bodies().find(player(*world).body)->position + core::Vec2{200, 0};
+    world->bodies().find(basic)->position = orbit;
+    const auto structure = world->spawn_mob(
+        kind, orbit + core::Vec2{0, -300}, 20, 100000);
+    world->profile(structure)->damage = 0;
+    world->profile(basic)->attraction_target = structure;
+    world->profile(basic)->attraction_until = world->elapsed() + .2;
+    world->step(.01);
+    check(!world->profile(basic)->attraction_target.valid() &&
+              near(world->profile(basic)->attraction_until, 0) &&
+              world->profile(basic)->orbit_velocity.y > -.001,
+          name + " is released immediately even during an active attraction hold");
+  }
+}
+
 void recorded_attraction_motion() {
   const auto fixture = core::load_json(std::string(WORLD_SOURCE_ROOT) +
       "/tests/recording/fixtures/petal-attraction-motion.json");
@@ -2004,6 +2048,7 @@ int main() {
   natural_petal_attraction();
   fang_petal_attraction();
   petal_attraction_uses_orbit_target();
+  structures_do_not_attract_petals();
   recorded_attraction_motion();
   sewers_moving_orbit();
   sewers_attraction_motion();

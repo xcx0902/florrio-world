@@ -827,6 +827,48 @@ void projection_arrivals(const std::filesystem::path& path) {
   require(!client.entities.contains(mob_handle), "The faded mob must release its wire handle");
 }
 
+void leech_health_projection(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  w::WorldInstance world(core::WorldInstanceId(43), garden(), 37, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(.05);
+  app::Sessions sessions(guests, &world);
+  Client client(sessions);
+  client.identify();
+  client.receipt(client.tick);
+  client.send(requests({{1, client_command::ready, {1}}}));
+  advance(world, client);
+  world.enqueue_fixture("recorded-ocean-jungle");
+  advance(world, client);
+
+  const auto check = [&](std::uint8_t health) {
+    unsigned heads{}, bodies{};
+    for (const auto& [handle, entity] : client.entities) {
+      (void)handle;
+      if (entity.mob_type == w::client_mob(w::Mob::leech)) {
+        ++heads;
+        require(entity.health == health && entity.health_flags == 2,
+                "Leech head must retain its native health bar");
+      } else if (entity.mob_type == w::client_mob(w::Mob::leech_body)) {
+        ++bodies;
+        require(entity.health == health && entity.health_flags == 4,
+                "Leech bodies must share health without native bars or rarity labels");
+      }
+    }
+    require(heads == 1 && bodies == 10, "Leech projection must retain the entire native chain");
+  };
+  check(255);
+  core::EntityId head;
+  for (const auto& body : world.bodies().snapshot()) {
+    if (world.profile(body.id)->mob == w::Mob::leech) head = body.id;
+  }
+  require(head.valid(), "Leech health test is missing its authoritative head");
+  auto* profile = world.profile(head);
+  profile->health = profile->max_health / 2;
+  advance(world, client);
+  check(128);
+}
+
 void petal_damage_feedback(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
   w::WorldInstance world(core::WorldInstanceId(24), garden(), 37, content_catalog());
@@ -2587,6 +2629,7 @@ int main() {
     replacement_pickup_resume(temporary.path / "bonus-pickup.sqlite", bonus_identity, 3);
     drop_merge_projection(temporary.path / "drop-merge.sqlite");
     projection_arrivals(temporary.path / "projection-arrivals.sqlite");
+    leech_health_projection(temporary.path / "leech-health.sqlite");
     petal_damage_feedback(temporary.path / "petal-damage-feedback.sqlite");
     recorded_damage_feedback(temporary.path);
     petal_healing_feedback(temporary.path / "petal-healing-feedback.sqlite");

@@ -191,7 +191,10 @@ void WorldRouter::load_maps(const std::filesystem::path& index) {
   }
   const auto base = std::filesystem::weakly_canonical(index.parent_path());
   for (const auto& entry : root.at("maps").items()) {
-    if (!entry.at("enabled").as_bool()) {
+    const auto& name = entry.at("mapId").as_string();
+    const bool mound = name.size() == 9 && name.starts_with("ant_hole") &&
+                       name.back() >= '1' && name.back() <= '5';
+    if (!entry.at("enabled").as_bool() && !mound) {
       continue;
     }
     const auto path = std::filesystem::weakly_canonical(base / entry.at("compiled").as_string());
@@ -203,6 +206,10 @@ void WorldRouter::load_maps(const std::filesystem::path& index) {
         world::GardenMap::load(path, entry.at("sha256").as_string()));
     if (map->map_id() != entry.at("mapId").as_string()) {
       throw core::JsonError("World map identity differs from its index");
+    }
+    if (mound) {
+      mound_maps_.emplace(name, std::move(map));
+      continue;
     }
     if (map->map_id() != primary_.map().map_id()) {
       map->prepare_navigation();
@@ -292,6 +299,15 @@ std::optional<core::Vec2> WorldRouter::safe_point(const world::GardenMap& map, c
 TransferOperation WorldRouter::transfer(core::AccountId account, core::ConnectionId connection,
                                         core::LifeId expected_life, std::string destination,
                                         std::string destination_point, std::string key) {
+  return transfer_to(account, connection, expected_life, std::move(destination),
+                     std::move(destination_point), std::move(key), {}, false);
+}
+TransferOperation WorldRouter::transfer_to(core::AccountId account,
+                                           core::ConnectionId connection,
+                                           core::LifeId expected_life,
+                                           std::string destination,
+                                           std::string destination_point, std::string key,
+                                           std::optional<core::Vec2> position, bool immediate) {
   if (key.empty()) {
     key = "transfer-" + std::to_string(next_operation_++);
   }
@@ -311,6 +327,13 @@ TransferOperation WorldRouter::transfer(core::AccountId account, core::Connectio
   auto* source = world_for(account);
   TransferOperation result{key,     source->map().map_id(), destination, destination_point, "",
                            account, expected_life};
+  for (const auto& [route, instance] : worlds_) {
+    if (instance == source) {
+      result.source = route;
+      break;
+    }
+  }
+  result.immediate = immediate;
   const auto reject = [&](std::string reason) {
     result.phase = TransferPhase::rejected;
     result.reason = std::move(reason);
@@ -346,7 +369,7 @@ TransferOperation WorldRouter::transfer(core::AccountId account, core::Connectio
   if (!target || target == source) {
     return reject("destination-unavailable");
   }
-  auto origin = target->spawn_point();
+  auto origin = position.value_or(target->spawn_point());
   if (!destination_point.empty()) {
     const auto& warps = target->map().warps();
     const auto found = std::find_if(warps.begin(), warps.end(), [&](const auto& warp) {
@@ -393,7 +416,7 @@ void WorldRouter::confirm_projection(core::AccountId account,
   }
   for (auto& [identity, operation] : operations_) {
     (void)identity;
-    if (operation.account == account && operation.destination == destination.map().map_id() &&
+    if (operation.account == account && find_world(operation.destination) == &destination &&
         operation.phase == TransferPhase::active) {
       operation.phase = TransferPhase::completed;
     }
@@ -429,6 +452,7 @@ void WorldRouter::step(double dt) {
   if (error) {
     std::rethrow_exception(error);
   }
+  update_termite_mounds();
   struct Trigger {
     core::AccountId account;
     core::ConnectionId connection;

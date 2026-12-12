@@ -52,6 +52,11 @@ namespace {
 // nor these recordings identifies how long a dropped Uranium remains alive.
 constexpr double local_uranium_ground_seconds = 30.0;
 
+bool can_attract_petals(const EntityProfile& profile) {
+  return is_hostile_mob_body(profile) && profile.health > 0 &&
+         profile.mob != Mob::assembler && profile.mob != Mob::termite_mound;
+}
+
 bool activation_satisfied(PetalActivation activation, const sim::PlayerRecord& player) {
   switch (activation) {
     case PetalActivation::attack:
@@ -130,7 +135,7 @@ void WorldInstance::update_petals(double dt) {
   core::QuadTree attraction_index(map_->bounds(), 16, 8);
   if (!petal_slots_.empty()) {
     for (const auto& [id, candidate] : profiles_) {
-      if (!is_hostile_mob_body(candidate) || candidate.health <= 0 || mob_underground(id)) {
+      if (!can_attract_petals(candidate) || mob_underground(id)) {
         continue;
       }
       if (const auto* body = store_.find(id); body && body->alive) {
@@ -517,8 +522,7 @@ void WorldInstance::update_petals(double dt) {
           continue;
         }
         const auto* other_profile = profile(other->id);
-        if (!other_profile || other_profile->health <= 0 ||
-            !is_hostile_mob_body(*other_profile) || mob_underground(other->id)) {
+        if (!other_profile || !can_attract_petals(*other_profile) || mob_underground(other->id)) {
           continue;
         }
         const auto orbit_offset = orbit_target - other->position;
@@ -551,7 +555,7 @@ void WorldInstance::update_petals(double dt) {
       const auto* tracked = store_.find(value->attraction_target);
       const auto* tracked_profile = profile(value->attraction_target);
       if (!found && tracked && tracked->alive && tracked_profile &&
-          tracked_profile->health > 0 && is_hostile_mob_body(*tracked_profile) &&
+          can_attract_petals(*tracked_profile) &&
           !mob_underground(tracked->id) && value->attraction_until > elapsed_) {
         best_point = tracked->position;
         found = true;

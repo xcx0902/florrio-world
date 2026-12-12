@@ -534,6 +534,12 @@ class WorldInstance {
                                                                    core::Vec2 position) const;
   bool detach_transfer(core::AccountId account, core::LifeId expected_life);
   bool accept_transfer(const TransferPlayer& player, core::Vec2 position);
+  bool populate_termite_mound(Rarity rarity);
+  [[nodiscard]] std::optional<core::Vec2> termite_mound_landing(core::AccountId account);
+  bool evacuate_termite_mound(WorldInstance& destination, core::Vec2 position,
+                             const std::map<core::LifeId, core::LifeId>& returned_lives);
+  void complete_termite_mound(core::EntityId mound,
+                             const std::map<core::AccountId, double>& contributions);
   [[nodiscard]] const CheckpointProgress* checkpoint_progress(core::AccountId account) const;
   void restore_checkpoint(core::AccountId account, const CheckpointProgress& progress);
   using CheckpointHandler = std::function<bool(core::AccountId, const CheckpointProgress&)>;

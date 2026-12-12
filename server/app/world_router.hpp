@@ -30,6 +30,7 @@ struct TransferOperation {
   core::Vec2 source_position;
   std::optional<core::Vec2> source_portal;
   bool source_spin_completed{};
+  bool immediate{};
   [[nodiscard]] bool committed() const {
     return phase == TransferPhase::active || phase == TransferPhase::completed;
   }
@@ -52,6 +53,7 @@ class WorldRouter {
   void set_initializer(std::function<void(world::WorldInstance&)> initializer);
   [[nodiscard]] world::WorldInstance* find_world(std::string_view map) const;
   [[nodiscard]] world::WorldInstance* world_for(core::AccountId account) const;
+  [[nodiscard]] std::string persistent_map(core::AccountId account) const;
   [[nodiscard]] const auto& worlds() const { return worlds_; }
   [[nodiscard]] const auto& maps() const { return maps_; }
   [[nodiscard]] const auto& operations() const { return operations_; }
@@ -75,6 +77,24 @@ class WorldRouter {
  private:
   class Workers;
   world::WorldInstance* ensure_world(const std::string& map);
+  TransferOperation transfer_to(core::AccountId account, core::ConnectionId connection,
+                                core::LifeId expected_life, std::string destination,
+                                std::string destination_point, std::string key,
+                                std::optional<core::Vec2> position, bool immediate);
+  void update_termite_mounds();
+  struct TermiteMound {
+    world::WorldInstance* source{};
+    world::WorldInstance* interior{};
+    core::EntityId entrance;
+    core::Vec2 position;
+    std::string route;
+    double deadline{};
+    std::uint64_t event_cursor{};
+    bool closed{}, cleared{}, rewarded{}, finished{};
+    std::map<core::AccountId, double> contributions;
+    std::map<core::LifeId, core::AccountId> participants;
+  };
+  TermiteMound* open_termite_mound(world::WorldInstance& source, core::EntityId entrance);
   static std::optional<core::Vec2> safe_point(const world::GardenMap& map, core::Vec2 origin);
   world::WorldInstance& primary_;
   std::shared_ptr<const world::WorldCatalog> catalog_;
@@ -82,6 +102,8 @@ class WorldRouter {
   std::map<std::string, std::shared_ptr<const world::GardenMap>> maps_;
   std::map<std::string, world::WorldInstance*> worlds_;
   std::map<std::string, std::unique_ptr<world::WorldInstance>> owned_;
+  std::map<std::string, std::shared_ptr<const world::GardenMap>> mound_maps_;
+  std::map<core::EntityId, TermiteMound> termite_mounds_;
   std::map<core::AccountId, world::WorldInstance*> owners_;
   std::map<std::pair<core::AccountId, std::string>, TransferOperation> operations_;
   std::map<core::AccountId, bool> warp_armed_;

@@ -180,6 +180,61 @@ void automatic_portal_projection(florr::store::Guests& guests, app::WorldRouter&
   client.send(request(2, client_command::leave_run));
 }
 
+void termite_mound_projection(florr::store::Guests& guests,
+                              const std::shared_ptr<world::WorldCatalog>& catalog,
+                              const std::filesystem::path& root) {
+  world::WorldInstance garden(
+      core::WorldInstanceId(999),
+      world::GardenMap::load(root / "data/maps/world/garden.compiled.json"), 1, catalog);
+  app::WorldRouter router(garden, catalog, 1);
+  router.load_maps(root / "data/maps/index.json");
+  app::Sessions sessions(guests, &garden, "mound-projection-test", &router);
+  Client client(sessions);
+  client.hello(guests.identify("").token);
+  client.send(request(1, client_command::ready, {1}));
+  garden.enqueue_fixture("empty");
+  router.step(0.01);
+  client.tick();
+  const auto source_tick = static_cast<std::uint32_t>(client.state().at("tick").as_integer());
+  client.receipt(source_tick);
+  const auto account = client.session.account();
+  const auto* player = garden.players().find_account(account);
+  garden.spawn_mob_from_catalog(world::Mob::termite_mound, world::Rarity::legendary,
+                               garden.bodies().find(player->body)->position);
+  router.step(0.001);
+  auto* inside = router.world_for(account);
+  check(inside != &garden, "Mound touch did not transfer authority");
+  client.tick();
+  const auto arrival = client.state();
+  check(arrival.at("mapId").as_string() == "ant_hole3" &&
+            router.operations().begin()->second.phase == app::TransferPhase::active,
+        "Immediate mound entry did not publish its unconfirmed destination");
+  client.receipt(source_tick);
+  check(router.operations().begin()->second.phase == app::TransferPhase::active,
+        "Exterior receipt completed an unconfirmed mound entry");
+  const auto arrival_tick = static_cast<std::uint32_t>(arrival.at("tick").as_integer());
+  client.receipt(arrival_tick);
+  check(router.operations().begin()->second.phase == app::TransferPhase::completed,
+        "Mound baseline receipt did not complete the immediate entry");
+  for (const auto& entity : inside->visible_entities()) {
+    if (entity.kind == world::EntityKind::mob) inside->erase_entity(entity.id);
+  }
+  router.step(0.001);
+  client.tick();
+  const auto returned = client.state();
+  check(router.world_for(account) == &garden &&
+            returned.at("mapId").as_string() == "garden",
+        "Cleared mound did not immediately project the exterior");
+  client.receipt(arrival_tick);
+  check(std::ranges::any_of(router.operations(), [](const auto& entry) {
+          return entry.second.phase == app::TransferPhase::active;
+        }), "Interior receipt completed the unconfirmed return");
+  client.receipt(static_cast<std::uint32_t>(returned.at("tick").as_integer()));
+  check(std::ranges::all_of(router.operations(), [](const auto& entry) {
+          return entry.second.phase == app::TransferPhase::completed;
+        }), "Exterior baseline receipt did not complete the mound return");
+}
+
 void scorpion_projectile_projection(florr::store::Guests& guests,
                                     const std::shared_ptr<world::WorldCatalog>& catalog,
                                     const std::filesystem::path& root) {
@@ -521,6 +576,7 @@ int main() {
       check(profile_update.varuint() > 0 && profile_update.varuint() == server_command::profile,
             "Native home did not receive the reached maps before showing the selector");
       automatic_portal_projection(guests, router, garden, sessions);
+      termite_mound_projection(guests, catalog, root);
       scorpion_projectile_projection(guests, catalog, root);
     }
     {

@@ -2370,7 +2370,18 @@ void WorldInstance::settle_deaths() {
     }
     const auto mob = value->mob;
     const auto rarity = value->rarity;
-    const auto& definition = mob_definition(mob);
+    // Centipede bodies have no exported stat/drop rows, but each segment earns
+    // the same rewards as its head, including a body promoted after a cut.
+    const auto reward_mob = [mob] {
+      switch (mob) {
+        case Mob::centipede_body: return Mob::centipede;
+        case Mob::centipede_evil_body: return Mob::centipede_evil;
+        case Mob::centipede_desert_body: return Mob::centipede_desert;
+        case Mob::centipede_hel_body: return Mob::centipede_hel;
+        default: return mob;
+      }
+    }();
+    const auto& definition = mob_definition(reward_mob);
     if (mob_defeat_handler_) {
       for (const auto& [account, recipient_life] : recipients) {
         (void)recipient_life;

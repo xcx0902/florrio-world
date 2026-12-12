@@ -259,6 +259,8 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
                                MobPlacementIndex* placement) {
   const auto* body = store_.find(entity);
   if (!body) return;
+  // A mound's finite population belongs to its interior, never the Jungle rim.
+  if (mob.mob == Mob::termite_mound) return;
   const auto origin = body->position;
   const auto facing = core::normalized_or(body->facing, {1, 0}, 1e-9);
   if (mob.mob == Mob::ant_queen && !brain.target.valid()) return;

@@ -1525,48 +1525,6 @@
    "idle": "stationary",
    "pursuit": "none",
    "speedClass": "moderate",
-   "abilities": [
-    {
-     "kind": "summon",
-     "summon": "termite_overmind",
-     "trigger": "player_nearby",
-     "count": 1,
-     "interval": 1.5,
-     "maxSummons": 40
-    },
-    {
-     "kind": "summon",
-     "summon": "termite_soldier",
-     "trigger": "player_nearby",
-     "count": 26,
-     "interval": 1.5,
-     "maxSummons": 40
-    },
-    {
-     "kind": "summon",
-     "summon": "termite_worker",
-     "trigger": "player_nearby",
-     "count": 8,
-     "interval": 1.5,
-     "maxSummons": 40
-    },
-    {
-     "kind": "summon",
-     "summon": "termite_baby",
-     "trigger": "player_nearby",
-     "count": 5,
-     "interval": 1.5,
-     "maxSummons": 40
-    },
-    {
-     "kind": "summon",
-     "summon": "digger",
-     "trigger": "player_nearby",
-     "count": 1,
-     "interval": 1.5,
-     "maxSummons": 40
-    }
-   ],
    "family": "termite",
    "summary": "Invulnerable stationary entrance that teleports a player into its own Termite Mound instance and pays out only when every termite inside is dead.",
    "notes": "It has no Health or Damage; stepping on it transports the player to a random spot inside a Termite Mound area instance generated for that mound, whose map size scales with the mound's rarity. Rewards are granted only when every mob inside is destroyed, which also sends the players back; otherwise the mound self-destructs on a timer and spills its surviving mobs out into the Jungle at the mound's position with no rewards. Each instance spawns 1 Termite Overmind (always the mound's rarity), 26 Soldier Termites, 8 Worker Termites and 5 Baby Termites, plus a 10% chance of one Digger of the same rarity.",
@@ -1577,7 +1535,8 @@
    "unknowns": [
     "self-destruct timer: the mob page says ten minutes, the Termite Mound (Area) page says five",
     "respawn/cooldown rules for a new mound after one is cleared or expires",
-    "whether the interior spawn counts vary with mound rarity"
+    "rarity distribution of the 39 non-Overmind termites",
+    "Super Overmind interior radius: the shared 13x radius policy does not fit any original chamber; local interior cap 720 until recorded"
    ],
    "mechanics": {
     "diggerSpawnChancePercent": 10,
