@@ -248,6 +248,9 @@ struct MobBrain {
   double lowest_health_fraction{1};
   std::map<Mob, int> summons_released;
   core::EntityId sampled_target;
+  // Level-of-detail scheduling: skipped interval accumulates here and is
+  // integrated on the next AI pass so movement stays equivalent.
+  double lod_pending_dt{};
   core::Vec2 sampled_target_position;
   double target_sample_time{};
   double special_started{};
@@ -740,6 +743,8 @@ class WorldInstance {
   void remove_orphans();
   void update_petals(double dt);
   void update_mobs(double dt);
+  // Ticks between AI passes for a mob at this position. 1 means every tick.
+  [[nodiscard]] int mob_lod_stride(core::Vec2 position, const MobBrain& brain) const;
   void update_projectiles(double dt);
   void update_statuses(double dt);
   // A lazy, phase-local broad phase. Queries retain EntityStore's slot order;

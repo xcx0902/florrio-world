@@ -1379,6 +1379,28 @@ void WorldInstance::update_mecha_cogwheels(core::EntityId entity, EntityProfile&
   }
 }
 
+int WorldInstance::mob_lod_stride(core::Vec2 position, const MobBrain& brain) const {
+  // A mob that is fighting or fleeing must run every tick: its timers and
+  // attack windows are compared against elapsed time, and delaying them would
+  // change combat outcomes rather than just sampling rate.
+  if (brain.target.valid() || brain.provoked || brain.flee_until > elapsed_) return 1;
+  // Anything a live player could plausibly interact with stays full rate.
+  constexpr double near_radius = 6000.0;
+  for (const auto& [account, player] : players_.records()) {
+    (void)account;
+    if (player.phase != sim::PlayerPhase::alive) continue;
+    const auto* body = store_.find(player.body);
+    if (!body) continue;
+    if ((body->position - position).length() <= near_radius) return 1;
+  }
+  // Otherwise the cadence depends only on the mob's own position, so the same
+  // mob advances at the same rate whether or not anyone is watching.
+  const double distance = (position - spawn_point()).length();
+  if (distance <= 12000.0) return 2;
+  if (distance <= 20000.0) return 4;
+  return 8;
+}
+
 void WorldInstance::update_mobs(double dt) {
   EntityQuery targets(*this);
   std::vector<std::size_t> nearby_targets;
@@ -1493,19 +1515,36 @@ void WorldInstance::update_mobs(double dt) {
     }
     auto& brain = found->second;
     if (brain.hatch_time == elapsed_) continue;
+
+    // Level of detail: the world holds thousands of mobs but a player can only
+    // see a fraction of them. Distant mobs are advanced on a coarser cadence and
+    // the skipped interval is accumulated, then integrated on the pass that runs.
+    // Movement therefore keeps the same distance per simulated second; only the
+    // sampling rate drops. Mobs near a live player, and any mob that currently
+    // holds a target, always run every tick so combat stays responsive.
+    double mob_dt = dt;
+    {
+      const int stride = mob_lod_stride(body->position, brain);
+      if (stride > 1 && (tick_ % static_cast<std::uint64_t>(stride)) != 0) {
+        brain.lod_pending_dt += dt;
+        continue;
+      }
+      mob_dt = brain.lod_pending_dt + dt;
+      brain.lod_pending_dt = 0;
+    }
     const auto& value = *brain.behavior;
     const double aggro_memory = value.mechanic("aggroMemorySeconds", default_aggro_memory);
     if (mob.mob == Mob::digger) {
       brain.defensive = mob.health < mob.max_health * value.mechanic("defensiveHealthFraction", .05);
       DamageEvent decay;
       decay.target = entity;
-      decay.amount = -mob.max_health * dt / value.mechanic("lifespanSeconds", 180);
+      decay.amount = -mob.max_health * mob_dt / value.mechanic("lifespanSeconds", 180);
       decay.kind = DamageKind::true_damage;
       decay.cause = "digger-decay";
       apply_damage(decay);
     }
     if (mob.mob == Mob::moth && brain.last_damage_time > 0 &&
-        elapsed_ - brain.last_damage_time <= dt + 1e-9) {
+        elapsed_ - brain.last_damage_time <= mob_dt + 1e-9) {
       brain.fled = true;
     }
     if (mob.mob == Mob::starfish) {
@@ -1515,7 +1554,7 @@ void WorldInstance::update_mobs(double dt) {
       if (brain.defensive) {
         DamageEvent heal;
         heal.target = entity;
-        heal.amount = mob.max_health * value.mechanic("regenPercentMaxHealthPerSecond", 40) / 100 * dt;
+        heal.amount = mob.max_health * value.mechanic("regenPercentMaxHealthPerSecond", 40) / 100 * mob_dt;
         heal.cause = "starfish-regeneration";
         apply_damage(heal);
       }
@@ -1525,7 +1564,7 @@ void WorldInstance::update_mobs(double dt) {
       // Ocean-2 526145..526165: body stays 82/255 while shield recharges.
       // A full-health requirement in the wiki conflicts with this current capture.
       mob.status.shield = std::min(mob.status.shield_max, mob.status.shield +
-          mob.max_health * value.mechanic("shieldRegenPerSecond", 0.05) * dt);
+          mob.max_health * value.mechanic("shieldRegenPerSecond", 0.05) * mob_dt);
     }
     if (mob.mob == Mob::dandelion && !brain.dandelion_seeded) {
       initialize_dandelion_missiles(entity, mob, brain);
@@ -1589,7 +1628,7 @@ void WorldInstance::update_mobs(double dt) {
         mob.knockback = {};
         set_position(carrier->position +
                      core::normalized_or(carrier->facing, {1, 0}, 1e-9) * offset);
-        update_mob_attack(entity, mob, brain, placement, dt);
+        update_mob_attack(entity, mob, brain, placement, mob_dt);
         continue;
       }
     }
@@ -1615,7 +1654,7 @@ void WorldInstance::update_mobs(double dt) {
         previous_target && previous_target->petal == Petal::honey && !previous_target->orbit &&
         previous_target->health > 0 &&
         brain.honey_exposure_seconds < local_honey_immunity_exposure_seconds) {
-      brain.honey_exposure_seconds += dt;
+      brain.honey_exposure_seconds += mob_dt;
       if (brain.honey_exposure_seconds >= local_honey_immunity_exposure_seconds) {
         record("mob-honey-immune", entity, mob.owner_life, body->position,
                brain.honey_exposure_seconds, "cumulative-exposure");
@@ -1858,14 +1897,14 @@ void WorldInstance::update_mobs(double dt) {
         const auto facing = core::normalized_or(body->facing, {1, 0}, 1e-9);
         const double difference = std::remainder(
             std::atan2(desired.y, desired.x) - std::atan2(facing.y, facing.x), tau);
-        desired = rotate(facing, std::clamp(difference, -turn_rate * dt, turn_rate * dt)) *
+        desired = rotate(facing, std::clamp(difference, -turn_rate * mob_dt, turn_rate * mob_dt)) *
                   desired.length();
       }
       const double response =
           response_override >= 0 ? response_override : value.mechanic("movementResponse", 0);
-      core::Vec2 displacement = desired * dt;
+      core::Vec2 displacement = desired * mob_dt;
       if (response > 0) {
-        const double decay = std::exp(-response * dt);
+        const double decay = std::exp(-response * mob_dt);
         displacement += (brain.movement_velocity - desired) * ((1.0 - decay) / response);
         brain.movement_velocity = desired + (brain.movement_velocity - desired) * decay;
       } else {
@@ -1900,7 +1939,7 @@ void WorldInstance::update_mobs(double dt) {
     }
     if (elapsed_ < brain.lay_pause_until) {
       brain.movement_velocity = {};
-      update_mob_attack(entity, mob, brain, placement, dt);
+      update_mob_attack(entity, mob, brain, placement, mob_dt);
       continue;
     }
 
@@ -1908,7 +1947,7 @@ void WorldInstance::update_mobs(double dt) {
         (brain.shot_release_at > 0 || elapsed_ + 1e-9 < brain.shot_recovery_until)) {
       advance_motion({}, value.mechanic("missileWindupBrakeResponse", 8));
       body->facing = brain.shot_direction * -1;
-      update_mob_attack(entity, mob, brain, placement, dt);
+      update_mob_attack(entity, mob, brain, placement, mob_dt);
       continue;
     }
 
@@ -1926,7 +1965,7 @@ void WorldInstance::update_mobs(double dt) {
           set_position(map_->resolve_mob_move(body->position, next - body->position, mob.radius));
         }
       }
-      update_mob_attack(entity, mob, brain, placement, dt);
+      update_mob_attack(entity, mob, brain, placement, mob_dt);
       continue;
     }
 
@@ -1956,7 +1995,7 @@ void WorldInstance::update_mobs(double dt) {
                            (value.mechanic("idleSpeed", 300) *
                             mob.status.movement_scale(elapsed_)));
           }
-          update_mob_attack(entity, mob, brain, placement, dt);
+          update_mob_attack(entity, mob, brain, placement, mob_dt);
           continue;
         }
       }
@@ -1986,7 +2025,7 @@ void WorldInstance::update_mobs(double dt) {
             advance_motion(heading * (value.mechanic("homeReturnSpeed", 300) *
                                       mob.status.movement_scale(elapsed_)));
           }
-          update_mob_attack(entity, mob, brain, placement, dt);
+          update_mob_attack(entity, mob, brain, placement, mob_dt);
           continue;
         }
       }
@@ -2010,11 +2049,11 @@ void WorldInstance::update_mobs(double dt) {
         brain.target = {};
         auto heading = core::normalized_or(offset, body->facing, 1e-9);
         if (brain.summoner_kind == Mob::hornet || brain.summoner_kind == Mob::wasp) {
-          brain.phase += 3.2 * dt;
+          brain.phase += 3.2 * mob_dt;
           heading = rotate(heading, 0.4 * std::sin(brain.phase));
         }
-        advance_motion(heading * std::min(speed, (offset.length() - tether) / dt));
-        update_mob_attack(entity, mob, brain, placement, dt);
+        advance_motion(heading * std::min(speed, (offset.length() - tether) / mob_dt));
+        update_mob_attack(entity, mob, brain, placement, mob_dt);
         continue;
       }
     }
@@ -2038,8 +2077,8 @@ void WorldInstance::update_mobs(double dt) {
           follow_speed = std::max(follow_speed, head->second.movement_velocity.length() +
               value.mechanic("segmentCatchupMargin", 10) * mob.status.movement_scale(elapsed_));
         }
-        advance_motion(heading * std::min(follow_speed, gap / dt));
-        update_mob_attack(entity, mob, brain, placement, dt);
+        advance_motion(heading * std::min(follow_speed, gap / mob_dt));
+        update_mob_attack(entity, mob, brain, placement, mob_dt);
         continue;
       }
     }
@@ -2074,14 +2113,14 @@ void WorldInstance::update_mobs(double dt) {
         brain.burrow_until = elapsed_ + value.mechanic("surfaceSeconds", 1.5);
         record("mob-surface", entity, body->life, body->position, 0, "burrow");
       }
-      update_mob_attack(entity, mob, brain, placement, dt);
+      update_mob_attack(entity, mob, brain, placement, mob_dt);
       continue;
     }
     // A surfaced Worm stays fixed even if its target leaves or hides.
     if (mob.mob == Mob::worm && !brain.underground) {
       brain.movement_velocity = {};
       if (elapsed_ < brain.burrow_until) {
-        update_mob_attack(entity, mob, brain, placement, dt);
+        update_mob_attack(entity, mob, brain, placement, mob_dt);
         continue;
       }
       brain.underground = true;
@@ -2110,13 +2149,13 @@ void WorldInstance::update_mobs(double dt) {
               const auto facing = core::normalized_or(body->facing, direction, 1e-9);
               const double difference = std::remainder(std::atan2(direction.y, direction.x) -
                   std::atan2(facing.y, facing.x), tau);
-              heading = rotate(facing, std::clamp(difference, -turn_rate * dt, turn_rate * dt));
+              heading = rotate(facing, std::clamp(difference, -turn_rate * mob_dt, turn_rate * mob_dt));
               body->facing = heading;
             }
             const double scale = value.mechanic("turnCosineSpeed", 0) != 0
                 ? std::abs(heading.dot(direction)) : 1;
-            advance_motion(heading * std::min(speed * scale, gap / dt));
-            update_mob_attack(entity, mob, brain, placement, dt);
+            advance_motion(heading * std::min(speed * scale, gap / mob_dt));
+            update_mob_attack(entity, mob, brain, placement, mob_dt);
             continue;
           }
         }
@@ -2138,7 +2177,7 @@ void WorldInstance::update_mobs(double dt) {
               const double angle = rng_.unit(core::RngStream::ecology) * tau;
               brain.wander_direction = {std::cos(angle), std::sin(angle)};
             }
-            brain.idle_pulse_time += dt;
+            brain.idle_pulse_time += mob_dt;
             if (brain.idle_pulse_time >= brain.idle_pulse_period) {
               brain.idle_pulse_time = std::fmod(brain.idle_pulse_time, brain.idle_pulse_period);
               const double angle = rng_.unit(core::RngStream::ecology) * tau;
@@ -2177,7 +2216,7 @@ void WorldInstance::update_mobs(double dt) {
               brain.idle_curve_turn =
                   continuous_turn * (rng_.unit(core::RngStream::ecology) < 0.5 ? -1 : 1);
             }
-            brain.wander_direction = rotate(brain.wander_direction, brain.idle_curve_turn * dt);
+            brain.wander_direction = rotate(brain.wander_direction, brain.idle_curve_turn * mob_dt);
           } else if (value.mechanic("idleContinuousSine", 0) == 0 &&
                      elapsed_ >= brain.wander_until) {
             const double angle = rng_.unit(core::RngStream::ecology) * tau;
@@ -2193,12 +2232,12 @@ void WorldInstance::update_mobs(double dt) {
                                 : std::lerp(minimum, maximum, rng_.unit(core::RngStream::ecology)));
           }
           if (value.idle == MobIdle::curve_wander && continuous_turn == 0) {
-            const double turn = value.mechanic("curveTurn", 0.9) * dt;
+            const double turn = value.mechanic("curveTurn", 0.9) * mob_dt;
             brain.wander_direction = rotate(brain.wander_direction, turn);
           }
           auto heading = brain.wander_direction;
           if (idle_amplitude > 0) {
-            brain.phase += value.mechanic("idleSineFrequency", 3) * dt;
+            brain.phase += value.mechanic("idleSineFrequency", 3) * mob_dt;
             heading = rotate(heading, idle_amplitude * std::sin(brain.phase));
           }
           const double idle_speed = value.mechanics.contains("idleSpeed")
@@ -2219,7 +2258,7 @@ void WorldInstance::update_mobs(double dt) {
           break;
         }
       }
-      update_mob_attack(entity, mob, brain, placement, dt);
+      update_mob_attack(entity, mob, brain, placement, mob_dt);
       continue;
     }
 
@@ -2262,7 +2301,7 @@ void WorldInstance::update_mobs(double dt) {
         const double pickup = radii * value.mechanic("garbagePickupRadiusScale", 1.1);
         const double distance_to_bag = offset.length();
         advance_motion(core::normalized_or(offset, body->facing, 1e-9) *
-                       std::min(speed, std::max(0.0, distance_to_bag - pickup) / dt));
+                       std::min(speed, std::max(0.0, distance_to_bag - pickup) / mob_dt));
         if ((store_.find(best)->position - body->position).length() <= pickup + 1e-9) {
           auto& picked_brain = mob_brains_[best];
           if (!picked_brain.behavior) {
@@ -2287,27 +2326,27 @@ void WorldInstance::update_mobs(double dt) {
           targets.refresh(best);
           record("carry-acquired", best, body->life, body->position, 0, "garbage");
         }
-        update_mob_attack(entity, mob, brain, placement, dt);
+        update_mob_attack(entity, mob, brain, placement, mob_dt);
         continue;
       }
     }
 
     if (fleeing) {
       move(direction * -1, 1.0);
-      update_mob_attack(entity, mob, brain, placement, dt);
+      update_mob_attack(entity, mob, brain, placement, mob_dt);
       continue;
     }
     if (brain.defensive && (mob.mob == Mob::starfish || mob.mob == Mob::digger)) {
       advance_motion(direction * (-value.mechanic("fleeSpeed", 125) *
                                   mob.status.movement_scale(elapsed_)));
-      update_mob_attack(entity, mob, brain, placement, dt);
+      update_mob_attack(entity, mob, brain, placement, mob_dt);
       continue;
     }
     if (const auto* target_profile = profile(brain.target);
         value.pursuit == MobPursuit::none && target_profile &&
         target_profile->petal == Petal::honey) {
       move(direction, 1.0);
-      update_mob_attack(entity, mob, brain, placement, dt);
+      update_mob_attack(entity, mob, brain, placement, mob_dt);
       continue;
     }
     switch (value.pursuit) {
@@ -2320,7 +2359,7 @@ void WorldInstance::update_mobs(double dt) {
           const auto facing = core::normalized_or(body->facing, direction, 1e-9);
           const double difference = std::remainder(std::atan2(direction.y, direction.x) -
               std::atan2(facing.y, facing.x), tau);
-          const auto heading = rotate(facing, std::clamp(difference, -turn_rate * dt, turn_rate * dt));
+          const auto heading = rotate(facing, std::clamp(difference, -turn_rate * mob_dt, turn_rate * mob_dt));
           body->facing = heading;
           // Beetle slows during its slow turn. The cosine envelope is a local
           // fit to inferred drive; the 1.4 rad/s limit and 350 speed are measured.
@@ -2340,7 +2379,7 @@ void WorldInstance::update_mobs(double dt) {
       case MobPursuit::sine: {
         const double amplitude = value.mechanic("sineAmplitude", 0.85);
         const double frequency = value.mechanic("sineFrequency", 3.2);
-        brain.phase += frequency * dt;
+        brain.phase += frequency * mob_dt;
         const auto heading = rotate(direction, std::sin(brain.phase) * amplitude);
         move(heading, 1.0);
         break;
@@ -2371,7 +2410,7 @@ void WorldInstance::update_mobs(double dt) {
           // radius alone otherwise makes it retreat beyond its own sight.
           standoff = std::min(standoff, shot_range / 1.15);
         }
-        brain.phase += value.mechanic("strafeDirection", 1) * dt;
+        brain.phase += value.mechanic("strafeDirection", 1) * mob_dt;
         if (distance > standoff * 1.15) {
           move(direction, 1.0);
         } else if (distance < standoff * 0.85) {
@@ -2406,7 +2445,7 @@ void WorldInstance::update_mobs(double dt) {
         } else if (distance < standoff * 0.85) {
           move(direction * -1, 0.9);
         } else {
-          brain.phase += 0.8 * dt * value.mechanic("strafeDirection", 1);
+          brain.phase += 0.8 * mob_dt * value.mechanic("strafeDirection", 1);
           move(tangent * brain.strafe_direction, value.mechanic("strafeSpeedScale", 0.85));
         }
         break;
@@ -2421,7 +2460,7 @@ void WorldInstance::update_mobs(double dt) {
                    brain.movement_velocity.length(), "shell-impulse");
           }
           const double drag = value.mechanic("dashDrag", -std::log(0.72) / 0.04);
-          const double decay = std::exp(-drag * dt);
+          const double decay = std::exp(-drag * mob_dt);
           const auto displacement = brain.movement_velocity * ((1 - decay) / drag) *
                                     mob.status.movement_scale(elapsed_);
           set_position(map_->resolve_mob_move(body->position, displacement, mob.radius));
@@ -2455,8 +2494,8 @@ void WorldInstance::update_mobs(double dt) {
           // Check the new position too: a fast underground step can pass the
           // target entirely between samples. Do not overshoot a stationary flower.
           const auto before = body->position;
-          const double step_distance = std::min(speed * dt, distance);
-          advance_motion(direction * (step_distance / dt));
+          const double step_distance = std::min(speed * mob_dt, distance);
+          advance_motion(direction * (step_distance / mob_dt));
           const double remaining = (target_body->position - body->position).length();
           const auto* victim = profile(target_body->id);
           const double clearance_gap = std::max(0.0, mob.radius - (victim ? victim->radius : 0));
@@ -2552,7 +2591,7 @@ void WorldInstance::update_mobs(double dt) {
         if (wounded) {
           auto heading = direction * -1;
           if (mob.mob == Mob::moth) {
-            brain.phase += value.mechanic("sineFrequency", 3.2) * dt;
+            brain.phase += value.mechanic("sineFrequency", 3.2) * mob_dt;
             heading = rotate(heading, value.mechanic("sineAmplitude", 0.85) *
                                          std::sin(brain.phase));
           }
@@ -2573,7 +2612,7 @@ void WorldInstance::update_mobs(double dt) {
       // Ghosts stay invisible until damaged; poisoning reveals them in
       // update_statuses.
     }
-    update_mob_attack(entity, mob, brain, placement, dt);
+    update_mob_attack(entity, mob, brain, placement, mob_dt);
   }
   // Iteration order must not leave the attached hitbox one movement tick
   // behind its carrier. Its network transform remains the native local offset.
