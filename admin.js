@@ -28,6 +28,8 @@ const errors = {
   'invalid-profile': '库存包含重复花瓣或无效数量。',
   'invalid-inventory': '初始花瓣包含重复项或无效数量。',
   'invalid-level': '等级超出可用范围。',
+  'invalid-stars': 'Stars 须为 0 至 4294967295 之间的整数。',
+  'invalid-daily-login-stars': '每日登录 Stars 须为 0 至 4294967295 之间的整数。',
   'unknown-user': '用户不存在。',
   'invalid-ban-duration': '封禁时长须为 1 至 4294967295 秒之间的整数。',
   'admin-unavailable': '管理服务暂时不可用，请重试。',
@@ -479,6 +481,7 @@ async function loadUser(id) {
     $('editor-meta').textContent =
       `${user.online ? '在线' : '离线'} · ${user.map || '无地图'} · ${user.guild?.name || '无公会'}`;
     $('level').value = user.level;
+    $('stars').value = user.stars;
     $('experience').textContent = `${user.experience.toLocaleString()} XP`;
     renderInventory('user', user.inventory);
     renderUsers();
@@ -555,6 +558,7 @@ async function loadSettings() {
     renderSuperCooldowns(state.settings);
     renderSpawnAreas(state.settings);
     $('initial-level').value = state.settings.initialLevel;
+    $('daily-login-stars').value = state.settings.dailyLoginStars;
     $('squad-level-limit').value = state.settings.squadLevelLimit;
     $('forge-min-seconds').value = state.settings.forgeMinSeconds;
     $('forge-max-seconds').value = state.settings.forgeMaxSeconds;
@@ -725,12 +729,14 @@ $('user-form').addEventListener('submit', async (event) => {
     for (const [key, item] of before)
       if (item.count && !after.has(key)) changes.push({ ...item, count: 0 });
     const level = Number($('level').value);
-    if (!changes.length && level === user.level) {
+    const stars = $('stars').valueAsNumber;
+    if (!changes.length && level === user.level && stars === user.stars) {
       message('user-status', '没有需要保存的修改。');
       return;
     }
     const body = { version: user.version, inventory: changes };
     if (level !== user.level) body.level = level;
+    if (stars !== user.stars) body.stars = stars;
     await api('users/' + user.id, { method: 'PATCH', body: JSON.stringify(body) });
     await loadUser(user.id);
     message('user-status', '已保存，在线玩家已同步。');
@@ -780,6 +786,7 @@ $('settings-form').addEventListener('submit', async (event) => {
         version: state.settings.version,
         allowGuests: $('allow-guests').checked,
         baseDropMultiplier: Number($('base-drop-multiplier').value),
+        dailyLoginStars: $('daily-login-stars').valueAsNumber,
         areaPerMob: $('area-per-mob').valueAsNumber,
         areaPerMobOverrides: [...$('area-per-mob-overrides').querySelectorAll('input')]
           .filter((field) => field.value !== '')
@@ -913,6 +920,7 @@ $('super-spawn-overrides').addEventListener('input', () => dirty('settings'));
 $('area-per-mob').addEventListener('input', () => dirty('settings'));
 $('area-per-mob-overrides').addEventListener('input', () => dirty('settings'));
 $('initial-level').addEventListener('input', () => dirty('settings'));
+$('daily-login-stars').addEventListener('input', () => dirty('settings'));
 $('squad-level-limit').addEventListener('input', () => dirty('settings'));
 $('forge-min-seconds').addEventListener('input', () => dirty('settings'));
 $('forge-max-seconds').addEventListener('input', () => dirty('settings'));
@@ -920,6 +928,7 @@ $('add-user-item').addEventListener('click', () => openItemPicker('user'));
 $('add-starter-item').addEventListener('click', () => openItemPicker('starter'));
 $('add-reward-item').addEventListener('click', () => openItemPicker('settings'));
 $('level').addEventListener('input', () => dirty('user'));
+$('stars').addEventListener('input', () => dirty('user'));
 $('close-editor').addEventListener('click', () => {
   ++selection;
   state.user = null;
