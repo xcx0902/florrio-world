@@ -610,7 +610,9 @@ function renderPerformance(data) {
   $('performance-world-threads').textContent = data.worldThreads ?? '—';
   $('performance-worker-threads').textContent = data.worldWorkerThreads ?? '—';
   $('performance-thread-mode').textContent =
-    data.worldWorkerThreads === 0 ? '主事件线程执行模拟' : '';
+    data.pipeline?.enabled ? '模拟与发布流水线' : data.worldWorkerThreads === 0 ? '主事件线程执行模拟' : '';
+  $('performance-cycle').querySelector('th span').textContent =
+    data.pipeline?.enabled ? '端到端，允许跨轮重叠' : '模拟 + 本轮发布';
   $('performance-window').textContent = `最近 ${data.windowMs / 1000} 秒`;
   const renderTiming = (row, summary = {}) => {
     for (const node of row.querySelectorAll('[data-metric]')) {
@@ -647,6 +649,14 @@ function renderPerformance(data) {
     rows.push(row);
   };
   addPhase('数据库回调', '模拟期间累计', data.databaseCallbacks);
+  addPhase('发布准备', '转图、锻造、档案与输入', data.publishControl);
+  addPhase('发布冻结', data.pipeline?.snapshotOwnedBytesEstimate
+    ? `${data.pipeline.snapshotWorlds} 张地图共享，约 ${metric(data.pipeline.snapshotOwnedBytesEstimate / 1048576, ' MiB')}`
+    : '每次发布耗时', data.snapshotFreeze);
+  addPhase('模拟回调等待', '含上一轮发布占用', data.simulationCallbackWait);
+  addPhase('冻结数据回收', '本轮发布结束', data.snapshotRelease);
+  addPhase('请求边界等待', '等待模拟结束后应用', data.boundaryRequestWait);
+  addPhase('世界投影', '发布墙钟耗时', data.worldProjection);
   addPhase('视野查询', '每次发布累计', data.aoi);
   addPhase('快照编码', '每次发布累计', data.snapshotEncoding);
   for (const [map, summary] of Object.entries(data.maps ?? {})) {
