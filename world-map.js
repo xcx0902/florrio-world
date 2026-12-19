@@ -17,6 +17,7 @@ async function loadTile(file) {
   const image = new Image();
   image.crossOrigin = 'anonymous';
   image.src = new URL('./static/tiles/' + file, import.meta.url).href;
+  window.__worldCdnWatch?.(image);
   await image.decode();
   const tile = document.createElement('canvas');
   tile.width = tile.height = 256;
