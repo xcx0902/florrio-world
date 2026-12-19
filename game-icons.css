@@ -1,0 +1,61 @@
+@font-face {
+  font-family: Game;
+  src: url('./Ubuntu-B.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+.game-icon {
+  position: relative;
+  display: inline-block;
+  width: 104px;
+  height: 104px;
+  flex: 0 0 104px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  padding: 0;
+  vertical-align: top;
+  isolation: isolate;
+}
+button.game-icon:hover {
+  background: transparent;
+  filter: brightness(1.06);
+}
+.game-icon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.game-icon-sprite {
+  z-index: 1;
+}
+.game-icon-count {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  z-index: 2;
+  font: 700 23px/1.2 Game, sans-serif;
+  color: white;
+  -webkit-text-stroke: 2px #1d241e;
+  paint-order: stroke fill;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.game-icon-name {
+  position: absolute;
+  inset: 10px;
+  display: grid;
+  align-content: center;
+  font: 700 13px/1.3 Game, sans-serif;
+  color: white;
+  -webkit-text-stroke: 2px #1d241e;
+  paint-order: stroke fill;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.game-icon[aria-pressed='true'] {
+  outline: 3px solid #253d2e;
+  outline-offset: 2px;
+}

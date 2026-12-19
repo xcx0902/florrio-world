@@ -1,0 +1,1682 @@
+{
+  "source": "reference/wiki/en/meta/Game_files.md",
+  "mapsSource": "reference/52618cae/embedded/i18n/zh_CN/maps.txt",
+  "mapNames": {
+    "ant_hell": "蚂蚁地狱",
+    "ant_hole1": "白蚁丘",
+    "ant_hole2": "白蚁丘",
+    "ant_hole3": "白蚁丘",
+    "ant_hole4": "白蚁丘",
+    "ant_hole5": "白蚁丘",
+    "br/main": "裂隙",
+    "br/ant_hell": "裂隙",
+    "br/factory": "裂隙",
+    "br/hel": "裂隙",
+    "br/ocean": "裂隙",
+    "br/victory": "裂隙",
+    "crystal_room": "水晶室",
+    "desert": "沙漠",
+    "factory": "工厂",
+    "garden": "花园",
+    "hel": "冥界",
+    "jungle": "丛林",
+    "ocean": "海洋",
+    "pyramid": "金字塔",
+    "sewers": "下水道",
+    "training_grounds": "训练场",
+    "worm": "蠕虫"
+  },
+  "files": [
+    {
+      "path": "mobs/0_0.svg",
+      "url": "https://florr.io/mobs/0_0.svg",
+      "bytes": 383,
+      "sha256": "f380dc9d57876dc558b74a68cc7be6d5d3fe7875e114b516c2678f6512b12ba7"
+    },
+    {
+      "path": "mobs/0_1.svg",
+      "url": "https://florr.io/mobs/0_1.svg",
+      "bytes": 383,
+      "sha256": "b450b8b1a62afa382c7b9cf7aca9b081c1ea62c1c2fccda6b12a47c4b75c8152"
+    },
+    {
+      "path": "mobs/0_2.svg",
+      "url": "https://florr.io/mobs/0_2.svg",
+      "bytes": 383,
+      "sha256": "eb728ab8da8626dda604fa1e9b8f34a88ffa054f68704368346a2bec9c28e11e"
+    },
+    {
+      "path": "mobs/0_3.svg",
+      "url": "https://florr.io/mobs/0_3.svg",
+      "bytes": 383,
+      "sha256": "92760a833a76ec5d82afb15eb424d3d9a952f3c1dc003a059ae57c811a6927d5"
+    },
+    {
+      "path": "mobs/0_4.svg",
+      "url": "https://florr.io/mobs/0_4.svg",
+      "bytes": 383,
+      "sha256": "376f63f09f18408dcef065b950f7b99fdce815213c3e3c56202c08fb55720178"
+    },
+    {
+      "path": "mobs/0_5.svg",
+      "url": "https://florr.io/mobs/0_5.svg",
+      "bytes": 383,
+      "sha256": "a7b5e48ccc1364235166cbdcffecdb57b88236afd6f795d46ee6a0c9e8956c73"
+    },
+    {
+      "path": "mobs/0_6.svg",
+      "url": "https://florr.io/mobs/0_6.svg",
+      "bytes": 383,
+      "sha256": "d3fbc6bfe44ea5881c3c361e650344234f343d73aef70456b828bf3a791886d2"
+    },
+    {
+      "path": "mobs/0_7.svg",
+      "url": "https://florr.io/mobs/0_7.svg",
+      "bytes": 383,
+      "sha256": "b390e78ad85ada13e45cfbf0e93e209cba6023e29e42b18fb2be6b2d6c160b99"
+    },
+    {
+      "path": "mobs/0_8.svg",
+      "url": "https://florr.io/mobs/0_8.svg",
+      "bytes": 380,
+      "sha256": "e8b568c096c664c63f5048c0b0103c98de29ecf113daecab77e979460b278395"
+    },
+    {
+      "path": "mobs/0_9.svg",
+      "url": "https://florr.io/mobs/0_9.svg",
+      "bytes": 380,
+      "sha256": "5363cada9eeccc6c7d8c4770df43ff23a09d7925b867a0dd898006d9b259315c"
+    },
+    {
+      "path": "mobs/1.svg",
+      "url": "https://florr.io/mobs/1.svg",
+      "bytes": 1341,
+      "sha256": "f866875e2ade091a60a437c11500949ae84b07f18430ac3339f99bdd3abdd6ad"
+    },
+    {
+      "path": "mobs/10.svg",
+      "url": "https://florr.io/mobs/10.svg",
+      "bytes": 11599,
+      "sha256": "94d5bcde66dad5cd31530200e85c3c6d3cf72ab85ffe46020fd73d788b5ea85e"
+    },
+    {
+      "path": "mobs/11.svg",
+      "url": "https://florr.io/mobs/11.svg",
+      "bytes": 6742,
+      "sha256": "8c9c71c09b4eeb1fc2b680fbf94c1619fe12b05b32599f907477ab6def6ec1e8"
+    },
+    {
+      "path": "mobs/12.svg",
+      "url": "https://florr.io/mobs/12.svg",
+      "bytes": 15700,
+      "sha256": "3b56880f7c80a249d76aa2e8d42de2546a07d1996ded330820a4ea497eab714d"
+    },
+    {
+      "path": "mobs/14.svg",
+      "url": "https://florr.io/mobs/14.svg",
+      "bytes": 15700,
+      "sha256": "e0513f3a35e1253b5c6b32bbfa338d9c2f4798062dae1e6bffb9e116fad9211c"
+    },
+    {
+      "path": "mobs/16.svg",
+      "url": "https://florr.io/mobs/16.svg",
+      "bytes": 15700,
+      "sha256": "c22f81c50d112c79b0890df2abab9a892e8533ad14e4113abcb76d16c7681b99"
+    },
+    {
+      "path": "mobs/18.svg",
+      "url": "https://florr.io/mobs/18.svg",
+      "bytes": 452,
+      "sha256": "ff1057ca98396bc9eea5514b44a1c171fed34253fd455ea38966fade8a540a09"
+    },
+    {
+      "path": "mobs/19.svg",
+      "url": "https://florr.io/mobs/19.svg",
+      "bytes": 12156,
+      "sha256": "5775e07305119a05b5e13fafed56e7f3c1bf7d1c5a04a91d4fe3b703a733d096"
+    },
+    {
+      "path": "mobs/2.svg",
+      "url": "https://florr.io/mobs/2.svg",
+      "bytes": 4048,
+      "sha256": "16dd02a4f6c8a4ce9a48eb33216d0dd1d6aed96ecc7f51226108a0eaf5475f57"
+    },
+    {
+      "path": "mobs/20.svg",
+      "url": "https://florr.io/mobs/20.svg",
+      "bytes": 12153,
+      "sha256": "74a4b60ec9a3acf930bdf1f629ad9da654c8a34c8dafbec26478f2b25283f509"
+    },
+    {
+      "path": "mobs/21.svg",
+      "url": "https://florr.io/mobs/21.svg",
+      "bytes": 4894,
+      "sha256": "ee254724bda2052625cddee50bf3b0a4542be5f00e0fd6dfc794ff4f0c565b40"
+    },
+    {
+      "path": "mobs/22.svg",
+      "url": "https://florr.io/mobs/22.svg",
+      "bytes": 5687,
+      "sha256": "07ce5044cd6f36bf539905bc3126f4af2a2a7e26a6449bb4af5bf990a84e9a02"
+    },
+    {
+      "path": "mobs/23.svg",
+      "url": "https://florr.io/mobs/23.svg",
+      "bytes": 10559,
+      "sha256": "c25c56ebe49fb134ec96e11ee5f9d4bf193923c20601b99f7c4fddae5ccf0e28"
+    },
+    {
+      "path": "mobs/24.svg",
+      "url": "https://florr.io/mobs/24.svg",
+      "bytes": 4801,
+      "sha256": "4a6cb7127fe61346161a54e758b373fc973e7af60af80d93f5418a1c35a971ba"
+    },
+    {
+      "path": "mobs/25.svg",
+      "url": "https://florr.io/mobs/25.svg",
+      "bytes": 1020,
+      "sha256": "84d47593e30d397e575542507b623b00b9caa171c6779bf050b124b366901565"
+    },
+    {
+      "path": "mobs/26.svg",
+      "url": "https://florr.io/mobs/26.svg",
+      "bytes": 4437,
+      "sha256": "923417d98e9c227332514b4ba7587229b580b08c24fa6fbd35ba6634b8b50114"
+    },
+    {
+      "path": "mobs/27.svg",
+      "url": "https://florr.io/mobs/27.svg",
+      "bytes": 8973,
+      "sha256": "c0699d0e3684d3697258ec188f9476fd979c0a39de64e1074e2ed7be018f6c04"
+    },
+    {
+      "path": "mobs/28.svg",
+      "url": "https://florr.io/mobs/28.svg",
+      "bytes": 2595,
+      "sha256": "4b8f1a21995066b3a8c34c0a6b15260db5ac981513a011484a5dbe7c8aad4851"
+    },
+    {
+      "path": "mobs/29.svg",
+      "url": "https://florr.io/mobs/29.svg",
+      "bytes": 13797,
+      "sha256": "d7aaea561f2c0f45d532289cc14a59cf60a543686f896d65c9c8c9e31ce7b327"
+    },
+    {
+      "path": "mobs/3.svg",
+      "url": "https://florr.io/mobs/3.svg",
+      "bytes": 12153,
+      "sha256": "f05892c57da8558fb6952263483ad01d4d3a33852b6e9094bd3b3d5da7e333c8"
+    },
+    {
+      "path": "mobs/30.svg",
+      "url": "https://florr.io/mobs/30.svg",
+      "bytes": 6237,
+      "sha256": "ac860988ca9675667e680e028cbf77381cb011d09fc076d5b6ef71b0414a46b7"
+    },
+    {
+      "path": "mobs/31.svg",
+      "url": "https://florr.io/mobs/31.svg",
+      "bytes": 4520,
+      "sha256": "f08a3bb235dfeed0726b359c985f1d2f5b490be83dd20c550009a30c45f3b86d"
+    },
+    {
+      "path": "mobs/32.svg",
+      "url": "https://florr.io/mobs/32.svg",
+      "bytes": 5343,
+      "sha256": "b350c3412f60592fbc2991c17683d3d7c35309ec147522277f3c7bd8491064a2"
+    },
+    {
+      "path": "mobs/33.svg",
+      "url": "https://florr.io/mobs/33.svg",
+      "bytes": 36291,
+      "sha256": "50173e84843487551dd8cbd356a389a098d18ef3811c842c73d447a7bfe045bd"
+    },
+    {
+      "path": "mobs/34.svg",
+      "url": "https://florr.io/mobs/34.svg",
+      "bytes": 658,
+      "sha256": "ba167e8150a03739fab77257f35bdb6fac9a200a0d4724a944dee5186b03100b"
+    },
+    {
+      "path": "mobs/36.svg",
+      "url": "https://florr.io/mobs/36.svg",
+      "bytes": 37953,
+      "sha256": "c9c59f23c9c454824df9819ab2dcc9e25fb18974d02c2c8b064b0c45cd5df69b"
+    },
+    {
+      "path": "mobs/37.svg",
+      "url": "https://florr.io/mobs/37.svg",
+      "bytes": 3896,
+      "sha256": "8064a28864ab64ddc5ecff4f8ee2af72b103ebc2a5bf9b045c3f449c5949d0d1"
+    },
+    {
+      "path": "mobs/38.svg",
+      "url": "https://florr.io/mobs/38.svg",
+      "bytes": 7151,
+      "sha256": "76dd8676474ae057658952ea93ff5ab8844dd0180db7f9d591b70b7e4ac46687"
+    },
+    {
+      "path": "mobs/39.svg",
+      "url": "https://florr.io/mobs/39.svg",
+      "bytes": 13986,
+      "sha256": "b1925294494f3e2c4e0ed9918c30d612bf078f47a599319fe4c8949049dea7c8"
+    },
+    {
+      "path": "mobs/4.svg",
+      "url": "https://florr.io/mobs/4.svg",
+      "bytes": 7433,
+      "sha256": "077a1fcda126447823cec7457ea1b185d4a2239a379d02681e34cf840a1f7e9e"
+    },
+    {
+      "path": "mobs/40.svg",
+      "url": "https://florr.io/mobs/40.svg",
+      "bytes": 1244,
+      "sha256": "e5215fdaa56d78c8961d244c519eb5f92177e2c9a936e6c1e0506af6e5f3e1b0"
+    },
+    {
+      "path": "mobs/41.svg",
+      "url": "https://florr.io/mobs/41.svg",
+      "bytes": 1244,
+      "sha256": "742c6d1bbea2b2981c0f6fa12acbf1bf8f2f6c7d4e9a36ccda9f7f1adcf76305"
+    },
+    {
+      "path": "mobs/42.svg",
+      "url": "https://florr.io/mobs/42.svg",
+      "bytes": 7614,
+      "sha256": "f1a63ffebd1d358307f1d3915cad52746386417e754e8e24731aba94b47425fa"
+    },
+    {
+      "path": "mobs/43.svg",
+      "url": "https://florr.io/mobs/43.svg",
+      "bytes": 3991,
+      "sha256": "f1ea380007204cea182cd5dec07e0518d4716b855955ce5df3e7b4aaa14a8126"
+    },
+    {
+      "path": "mobs/44.svg",
+      "url": "https://florr.io/mobs/44.svg",
+      "bytes": 8274,
+      "sha256": "a0e66f495fee18b0b8f21bcf1419fdc81dbb057daeb00bb03eb55108f4f94da9"
+    },
+    {
+      "path": "mobs/45.svg",
+      "url": "https://florr.io/mobs/45.svg",
+      "bytes": 3899,
+      "sha256": "645e2c2baa8b92dfb4c4355cc5f8a90457c4d1f4bee40ceb1fa03992778a0ff2"
+    },
+    {
+      "path": "mobs/46.svg",
+      "url": "https://florr.io/mobs/46.svg",
+      "bytes": 7153,
+      "sha256": "3b0afad3acdefba961dd4375f2ec014eb51464e752a11eeaa622db325bf52a9b"
+    },
+    {
+      "path": "mobs/47.svg",
+      "url": "https://florr.io/mobs/47.svg",
+      "bytes": 10561,
+      "sha256": "4b27aa60bd3ce2a80c0f5c29cacb560db0aa8ccd38143db72c1562e89f28c200"
+    },
+    {
+      "path": "mobs/48.svg",
+      "url": "https://florr.io/mobs/48.svg",
+      "bytes": 3766,
+      "sha256": "410ba0a94625d0e5839a005767c1d5baaaa4a0c09afcbf47317ec610cbece63b"
+    },
+    {
+      "path": "mobs/49.svg",
+      "url": "https://florr.io/mobs/49.svg",
+      "bytes": 4801,
+      "sha256": "8e0873ff1b4f52ef645ee566262f5af89bac459a095cdd00998beea7a66a3760"
+    },
+    {
+      "path": "mobs/5.svg",
+      "url": "https://florr.io/mobs/5.svg",
+      "bytes": 3896,
+      "sha256": "bda4d473602ea5354e8d9936e283089678aae275945edcea048d879ab9814c97"
+    },
+    {
+      "path": "mobs/50.svg",
+      "url": "https://florr.io/mobs/50.svg",
+      "bytes": 1244,
+      "sha256": "e5215fdaa56d78c8961d244c519eb5f92177e2c9a936e6c1e0506af6e5f3e1b0"
+    },
+    {
+      "path": "mobs/51.svg",
+      "url": "https://florr.io/mobs/51.svg",
+      "bytes": 8685,
+      "sha256": "27b746585adffad37524bc56183bc9584450f781930688557aa9bef043863e27"
+    },
+    {
+      "path": "mobs/52.svg",
+      "url": "https://florr.io/mobs/52.svg",
+      "bytes": 11887,
+      "sha256": "e11c45fc2074368ff5f03a47a9c42f877fb1ed374b7fecdab34baa3933c9db4f"
+    },
+    {
+      "path": "mobs/53.svg",
+      "url": "https://florr.io/mobs/53.svg",
+      "bytes": 10271,
+      "sha256": "c0e41c57a62daa6a80bfc6999fec30b1b44b1f4fcdc352395ca4bbefb793ad9e"
+    },
+    {
+      "path": "mobs/54.svg",
+      "url": "https://florr.io/mobs/54.svg",
+      "bytes": 10420,
+      "sha256": "c92b1e8524bd82a86c23d416b365032814e32b46c74dbacd6dbd41ea49c1edb5"
+    },
+    {
+      "path": "mobs/55.svg",
+      "url": "https://florr.io/mobs/55.svg",
+      "bytes": 12631,
+      "sha256": "1dd6417ba9261dc0b9a35f24f6a3828e0e69506d26b3c7c870eace4eb613e7d9"
+    },
+    {
+      "path": "mobs/56.svg",
+      "url": "https://florr.io/mobs/56.svg",
+      "bytes": 6372,
+      "sha256": "b0af99beab8d6412745b88e58bbaa57ddeba629c9d885022b5bb01aefeed0268"
+    },
+    {
+      "path": "mobs/58.svg",
+      "url": "https://florr.io/mobs/58.svg",
+      "bytes": 4088,
+      "sha256": "60dfea8955b49f915b635c6ed441eac07034d5a043cac29f4e871ded9a600faa"
+    },
+    {
+      "path": "mobs/59.svg",
+      "url": "https://florr.io/mobs/59.svg",
+      "bytes": 19283,
+      "sha256": "45b58025d713c0add38fd4de3bb77861e571ce65816c42dde15664f9b8c2d8b7"
+    },
+    {
+      "path": "mobs/6.svg",
+      "url": "https://florr.io/mobs/6.svg",
+      "bytes": 7151,
+      "sha256": "b29e2e90e433724abb8ece93b636cbbfd99b4ff393648e8ad352cb2b9ce8f75a"
+    },
+    {
+      "path": "mobs/61.svg",
+      "url": "https://florr.io/mobs/61.svg",
+      "bytes": 8317,
+      "sha256": "73744f2c1a449543f187871f68e9f3f993884c3569cc5885f885745f82458477"
+    },
+    {
+      "path": "mobs/63.svg",
+      "url": "https://florr.io/mobs/63.svg",
+      "bytes": 31661,
+      "sha256": "32a1ce9ada50f526d2597bc321126d07760979a9656e0ce96a9623a0bfdb212e"
+    },
+    {
+      "path": "mobs/65.svg",
+      "url": "https://florr.io/mobs/65.svg",
+      "bytes": 10423,
+      "sha256": "34449fbf92af0edc71852c39752163838af64a04940210dc206c7f7b8f6fe100"
+    },
+    {
+      "path": "mobs/67.svg",
+      "url": "https://florr.io/mobs/67.svg",
+      "bytes": 1724,
+      "sha256": "2e4c83d83cdcb947d0a265059af40d6b8ededf735c3bbd99979bf30d350a1d3a"
+    },
+    {
+      "path": "mobs/68.svg",
+      "url": "https://florr.io/mobs/68.svg",
+      "bytes": 5597,
+      "sha256": "6f962893cebb920d2fcf669e6bb21ddbd96eeb51512cb822dd05685d73ad9a02"
+    },
+    {
+      "path": "mobs/7.svg",
+      "url": "https://florr.io/mobs/7.svg",
+      "bytes": 10559,
+      "sha256": "8053390285f2dea845274bfe9f23dee1f1bac11c16be940c4e259fb7134e0bec"
+    },
+    {
+      "path": "mobs/70.svg",
+      "url": "https://florr.io/mobs/70.svg",
+      "bytes": 50508,
+      "sha256": "e0dde086395f72827c9c025a502b5004558bfc7ca0c938ff6529774004b1eb4f"
+    },
+    {
+      "path": "mobs/71.svg",
+      "url": "https://florr.io/mobs/71.svg",
+      "bytes": 11761,
+      "sha256": "67cf3035d411457fd905b72614b80a26a8be5ae9a7d9914fd55c25de6d96d9d3"
+    },
+    {
+      "path": "mobs/72.svg",
+      "url": "https://florr.io/mobs/72.svg",
+      "bytes": 11254,
+      "sha256": "29ba292429cbfbe0625a76f33539f2be3c79af3061f10a7081986fa34a5128c4"
+    },
+    {
+      "path": "mobs/73.svg",
+      "url": "https://florr.io/mobs/73.svg",
+      "bytes": 3991,
+      "sha256": "3e2dc96a4983c3ac49f2ca6fd79968692c0e3acd71bf1d99eb59fb6fb0adae66"
+    },
+    {
+      "path": "mobs/74.svg",
+      "url": "https://florr.io/mobs/74.svg",
+      "bytes": 12132,
+      "sha256": "88397f230284a50acfab0e41a639efc047ae7d363a25cdd6e6d70277baa88248"
+    },
+    {
+      "path": "mobs/75.svg",
+      "url": "https://florr.io/mobs/75.svg",
+      "bytes": 48246,
+      "sha256": "b2e9531bd05c091c8a0c2bb37d9a198b89431b6c036c7299410858e0b77d19d2"
+    },
+    {
+      "path": "mobs/76.svg",
+      "url": "https://florr.io/mobs/76.svg",
+      "bytes": 10451,
+      "sha256": "fef5b5edca505a5edf48a861854d8f9f60de3f39c256df8a6603c0c130ed981d"
+    },
+    {
+      "path": "mobs/77.svg",
+      "url": "https://florr.io/mobs/77.svg",
+      "bytes": 16990,
+      "sha256": "fcec7a8fb7ece7a5f3322e49c5773744c51a3842c3a8478c58bab7d4410201a4"
+    },
+    {
+      "path": "mobs/78.svg",
+      "url": "https://florr.io/mobs/78.svg",
+      "bytes": 25373,
+      "sha256": "42643478dbfa3b630686bfaaad8b62ee67e3e8c3a2a496e07b23158fc1ffc0d3"
+    },
+    {
+      "path": "mobs/79.svg",
+      "url": "https://florr.io/mobs/79.svg",
+      "bytes": 9859,
+      "sha256": "49f9e5460f98d7f5cb2820874a1c6e41ac3fc0791afa462b73c5951035142fa4"
+    },
+    {
+      "path": "mobs/8.svg",
+      "url": "https://florr.io/mobs/8.svg",
+      "bytes": 13986,
+      "sha256": "f17e46f55f5bf04f28f310d209681171b276664b3e1a46f9ee6c7d6cb486775d"
+    },
+    {
+      "path": "mobs/80.svg",
+      "url": "https://florr.io/mobs/80.svg",
+      "bytes": 12641,
+      "sha256": "762e74ae6baf1485b3471ed5aa482bcb77df17afe4af58a487d5f9e2c900fd54"
+    },
+    {
+      "path": "mobs/81.svg",
+      "url": "https://florr.io/mobs/81.svg",
+      "bytes": 5930,
+      "sha256": "565240d4457af7d97c2d24467f5a96715c7c59832302f82ca859a42b6bd0ec0d"
+    },
+    {
+      "path": "mobs/82.svg",
+      "url": "https://florr.io/mobs/82.svg",
+      "bytes": 17298,
+      "sha256": "4ead67b2480f1d35f629c3992b228f0390d6a6a70a0eefb00bdc23493f920889"
+    },
+    {
+      "path": "mobs/83.svg",
+      "url": "https://florr.io/mobs/83.svg",
+      "bytes": 25890,
+      "sha256": "3a5e19c20e68ef8f6392d499340c95115473c2dd174c3271be4703aa5edf42d8"
+    },
+    {
+      "path": "mobs/9.svg",
+      "url": "https://florr.io/mobs/9.svg",
+      "bytes": 4801,
+      "sha256": "c67a25d944ad0a4552ed148a1c2b57c6c1fca76d4bc9da9b290262bafa109c1c"
+    },
+    {
+      "path": "petals/0_0.svg",
+      "url": "https://florr.io/petals/0_0.svg",
+      "bytes": 247,
+      "sha256": "363404c7ad97447462c3433d006450e60bfcb52add9a699bd86d3f82b5fb41af"
+    },
+    {
+      "path": "petals/0_1.svg",
+      "url": "https://florr.io/petals/0_1.svg",
+      "bytes": 247,
+      "sha256": "861928508a698c48dc784766a1db7191f57371d3f375fdd9d667e3b1c018e91f"
+    },
+    {
+      "path": "petals/0_2.svg",
+      "url": "https://florr.io/petals/0_2.svg",
+      "bytes": 247,
+      "sha256": "d58b4e5914855ae9820f1d0ca750959d1097609bcf64d3654a2a3588300c5e8a"
+    },
+    {
+      "path": "petals/0_3.svg",
+      "url": "https://florr.io/petals/0_3.svg",
+      "bytes": 247,
+      "sha256": "9abf4cb9bbb8b362c7216956f8aa84e68710beb16aceaa6e6e98aea738240b20"
+    },
+    {
+      "path": "petals/0_4.svg",
+      "url": "https://florr.io/petals/0_4.svg",
+      "bytes": 247,
+      "sha256": "14dc807bbe94096f9bc82df8073e387778779ce2148d92cd7e9db2b40fcc89eb"
+    },
+    {
+      "path": "petals/0_5.svg",
+      "url": "https://florr.io/petals/0_5.svg",
+      "bytes": 247,
+      "sha256": "687dc1e25758231a653b21816a3d42887b1ab9e22de3a93e976a8d67f944ba37"
+    },
+    {
+      "path": "petals/0_6.svg",
+      "url": "https://florr.io/petals/0_6.svg",
+      "bytes": 247,
+      "sha256": "678a6b336ee634a65928d44989f7ac7977f1297fbab4808c6cc18ab3bfa1fb00"
+    },
+    {
+      "path": "petals/0_7.svg",
+      "url": "https://florr.io/petals/0_7.svg",
+      "bytes": 247,
+      "sha256": "49d067b8de1b4d8d8c305f7bec71f7b5b048ba78b9dc679dc96bb69852625925"
+    },
+    {
+      "path": "petals/0_8.svg",
+      "url": "https://florr.io/petals/0_8.svg",
+      "bytes": 244,
+      "sha256": "663d8f1e1c907144a18b4fd503e6e06e23915647b69feb7dc7410236d3128530"
+    },
+    {
+      "path": "petals/0_9.svg",
+      "url": "https://florr.io/petals/0_9.svg",
+      "bytes": 244,
+      "sha256": "aa9a1b298fb729f264e6150116e9842757d52ce6e800824b9853c3cded87c6ce"
+    },
+    {
+      "path": "petals/1.svg",
+      "url": "https://florr.io/petals/1.svg",
+      "bytes": 7542,
+      "sha256": "dd2ae82a587a01d75a9b6cf2c0bc1c375fe046318126deaaeaa3beb0c981992d"
+    },
+    {
+      "path": "petals/10.svg",
+      "url": "https://florr.io/petals/10.svg",
+      "bytes": 17282,
+      "sha256": "16cf358daa5093ee7fccf03cf98bbd37b206cff31655f1697e7801f99b243a6f"
+    },
+    {
+      "path": "petals/100.svg",
+      "url": "https://florr.io/petals/100.svg",
+      "bytes": 11202,
+      "sha256": "4a036afd96418182dc445f6c526032b9de0b3c4b5f759e645f3e017a97943df3"
+    },
+    {
+      "path": "petals/101.svg",
+      "url": "https://florr.io/petals/101.svg",
+      "bytes": 7424,
+      "sha256": "12bb7f9891534adfc53d62da87cad6075a7524b1ddc878355ad02e5b73db9995"
+    },
+    {
+      "path": "petals/102.svg",
+      "url": "https://florr.io/petals/102.svg",
+      "bytes": 12177,
+      "sha256": "536eef5134e303133b7b989a0af9443a64881b31f994a8abc0106eecbd1450fb"
+    },
+    {
+      "path": "petals/103.svg",
+      "url": "https://florr.io/petals/103.svg",
+      "bytes": 12036,
+      "sha256": "2b87cb3bb374f74eae659428d679c180759d664fb5f10d50d21a120ff7ae6d5f"
+    },
+    {
+      "path": "petals/104.svg",
+      "url": "https://florr.io/petals/104.svg",
+      "bytes": 12982,
+      "sha256": "0fad9b8d4838fb8537b85d0cdcfc277a731430d45d2d7e847abf5d539fe70a68"
+    },
+    {
+      "path": "petals/105.svg",
+      "url": "https://florr.io/petals/105.svg",
+      "bytes": 17939,
+      "sha256": "a2d7aa5e30ca251e787ded57c3eccd478970377d9eb1a67590e03924a65f3ecd"
+    },
+    {
+      "path": "petals/106.svg",
+      "url": "https://florr.io/petals/106.svg",
+      "bytes": 6275,
+      "sha256": "c5b55daaf3872b62e020403516540782d52d87caf30f0909e172bb2ca93c5b50"
+    },
+    {
+      "path": "petals/107.svg",
+      "url": "https://florr.io/petals/107.svg",
+      "bytes": 4905,
+      "sha256": "38b70a7e4b333af776fe622e0054ce63fe41e2b3fed0342bd41289c3b45ef94a"
+    },
+    {
+      "path": "petals/108.svg",
+      "url": "https://florr.io/petals/108.svg",
+      "bytes": 8713,
+      "sha256": "86a15947502454432f28a6ee19d8ae1cc037033860be9416a5e06539eeb84b50"
+    },
+    {
+      "path": "petals/109.svg",
+      "url": "https://florr.io/petals/109.svg",
+      "bytes": 17843,
+      "sha256": "bc148e454391b9341d0055fc440802109aae11bec7242ac218039063b35299aa"
+    },
+    {
+      "path": "petals/11.svg",
+      "url": "https://florr.io/petals/11.svg",
+      "bytes": 9469,
+      "sha256": "0a12f16e14e64e0a20cb118a7c3a85f3dbe9be7274ca59fa3ebbbbe15bf94746"
+    },
+    {
+      "path": "petals/110.svg",
+      "url": "https://florr.io/petals/110.svg",
+      "bytes": 4318,
+      "sha256": "5a299820ff40693d94fa4dcbc28e0c11eeae111145289ae4e961e088df18e75e"
+    },
+    {
+      "path": "petals/111.svg",
+      "url": "https://florr.io/petals/111.svg",
+      "bytes": 3356,
+      "sha256": "9fcb48a49e1a5a342333e2655a7f3d29a8b8c5573bdafe7fe6883e5ea0b41c06"
+    },
+    {
+      "path": "petals/112.svg",
+      "url": "https://florr.io/petals/112.svg",
+      "bytes": 14058,
+      "sha256": "af802063f36f1854dd911269990d8ea45e9c659cc7cd74f47913b4ea4b010ffd"
+    },
+    {
+      "path": "petals/113.svg",
+      "url": "https://florr.io/petals/113.svg",
+      "bytes": 3459,
+      "sha256": "ceb303fdceea8051a5039cd186b9914678fde69ee91e1cb624c9c67f61a1c3ae"
+    },
+    {
+      "path": "petals/114.svg",
+      "url": "https://florr.io/petals/114.svg",
+      "bytes": 7562,
+      "sha256": "3dfbdaa9a9590b19ae47b4312e1f4572b7a34696170289f8ae09f62e95688f3f"
+    },
+    {
+      "path": "petals/115_8.svg",
+      "url": "https://florr.io/petals/115_8.svg",
+      "bytes": 31774,
+      "sha256": "c3d89b023d958b16e5f28dd8b6c29614f4007ad0092bef602f7fc55cee3d9d12"
+    },
+    {
+      "path": "petals/115_9.svg",
+      "url": "https://florr.io/petals/115_9.svg",
+      "bytes": 31774,
+      "sha256": "c3d89b023d958b16e5f28dd8b6c29614f4007ad0092bef602f7fc55cee3d9d12"
+    },
+    {
+      "path": "petals/115.svg",
+      "url": "https://florr.io/petals/115.svg",
+      "bytes": 27595,
+      "sha256": "142833485ad845da7632e01df92f8eee4f6981141c6ee5e5f74dc540e6d9657e"
+    },
+    {
+      "path": "petals/116.svg",
+      "url": "https://florr.io/petals/116.svg",
+      "bytes": 18261,
+      "sha256": "f5c3ee1857904ebd4b972248e5e3c59e0a51130b62d9151356e6d9c3a5fee87f"
+    },
+    {
+      "path": "petals/117.svg",
+      "url": "https://florr.io/petals/117.svg",
+      "bytes": 7456,
+      "sha256": "83849f35d0d70fa6ff70ea852c0caa867e80fa6501a064160bd08d811181c59a"
+    },
+    {
+      "path": "petals/118.svg",
+      "url": "https://florr.io/petals/118.svg",
+      "bytes": 13253,
+      "sha256": "2df7018ac2adecd59dca63fe11ed35035fbe4c13346ceed5572c4024854d78c9"
+    },
+    {
+      "path": "petals/12.svg",
+      "url": "https://florr.io/petals/12.svg",
+      "bytes": 7471,
+      "sha256": "27ebc9aefee1738f65ff28cb11a7c00fa0806a6b28cdc3b0477287f56db02500"
+    },
+    {
+      "path": "petals/13.svg",
+      "url": "https://florr.io/petals/13.svg",
+      "bytes": 9149,
+      "sha256": "525d5f917bc1e8a3f3c2e6307fbb2935881476fae4ab4a44ec0b9056202c4faf"
+    },
+    {
+      "path": "petals/14_5.svg",
+      "url": "https://florr.io/petals/14_5.svg",
+      "bytes": 13277,
+      "sha256": "cf20f4dc3a551c941bdc4cee0e84c1ffa0ed8fc852997969764ec8c365b68d6a"
+    },
+    {
+      "path": "petals/14_6.svg",
+      "url": "https://florr.io/petals/14_6.svg",
+      "bytes": 13277,
+      "sha256": "cf20f4dc3a551c941bdc4cee0e84c1ffa0ed8fc852997969764ec8c365b68d6a"
+    },
+    {
+      "path": "petals/14_7.svg",
+      "url": "https://florr.io/petals/14_7.svg",
+      "bytes": 13277,
+      "sha256": "cf20f4dc3a551c941bdc4cee0e84c1ffa0ed8fc852997969764ec8c365b68d6a"
+    },
+    {
+      "path": "petals/14_8.svg",
+      "url": "https://florr.io/petals/14_8.svg",
+      "bytes": 13277,
+      "sha256": "cf20f4dc3a551c941bdc4cee0e84c1ffa0ed8fc852997969764ec8c365b68d6a"
+    },
+    {
+      "path": "petals/14_9.svg",
+      "url": "https://florr.io/petals/14_9.svg",
+      "bytes": 13277,
+      "sha256": "cf20f4dc3a551c941bdc4cee0e84c1ffa0ed8fc852997969764ec8c365b68d6a"
+    },
+    {
+      "path": "petals/14.svg",
+      "url": "https://florr.io/petals/14.svg",
+      "bytes": 6753,
+      "sha256": "8cb60dce21cf8cca9f41e441f7f64dab4bb0499d350524a85f863d60b03831dc"
+    },
+    {
+      "path": "petals/15_5.svg",
+      "url": "https://florr.io/petals/15_5.svg",
+      "bytes": 14891,
+      "sha256": "895f408f2521c162cfeb52b6d5c0fba09c72f05c0ff84b76c8fdc8b426993306"
+    },
+    {
+      "path": "petals/15_6.svg",
+      "url": "https://florr.io/petals/15_6.svg",
+      "bytes": 18296,
+      "sha256": "68478c18cfad4f439910f7d636bdf86cf2f694236ecb950e6852c16f5ae5f797"
+    },
+    {
+      "path": "petals/15_7.svg",
+      "url": "https://florr.io/petals/15_7.svg",
+      "bytes": 18296,
+      "sha256": "68478c18cfad4f439910f7d636bdf86cf2f694236ecb950e6852c16f5ae5f797"
+    },
+    {
+      "path": "petals/15_8.svg",
+      "url": "https://florr.io/petals/15_8.svg",
+      "bytes": 18296,
+      "sha256": "68478c18cfad4f439910f7d636bdf86cf2f694236ecb950e6852c16f5ae5f797"
+    },
+    {
+      "path": "petals/15_9.svg",
+      "url": "https://florr.io/petals/15_9.svg",
+      "bytes": 18296,
+      "sha256": "68478c18cfad4f439910f7d636bdf86cf2f694236ecb950e6852c16f5ae5f797"
+    },
+    {
+      "path": "petals/15.svg",
+      "url": "https://florr.io/petals/15.svg",
+      "bytes": 10922,
+      "sha256": "38b584554fc5a84329578054049ea23bde0cb133ac692865a5622cea717acbec"
+    },
+    {
+      "path": "petals/16_1.svg",
+      "url": "https://florr.io/petals/16_1.svg",
+      "bytes": 5565,
+      "sha256": "cf74fdf205ae71b9192aa4cd429aa087305ad26dfc63638c95b072dc13c74400"
+    },
+    {
+      "path": "petals/16_2.svg",
+      "url": "https://florr.io/petals/16_2.svg",
+      "bytes": 5691,
+      "sha256": "6614db043e9e0271dc66670a02fddeaf05e65f0b6160a4c126e26c7b04a003a7"
+    },
+    {
+      "path": "petals/16_3.svg",
+      "url": "https://florr.io/petals/16_3.svg",
+      "bytes": 5697,
+      "sha256": "e4ebbfc80aec7a0f22498068515539892fa2f045e830c61450ee37c4899dc468"
+    },
+    {
+      "path": "petals/16_4.svg",
+      "url": "https://florr.io/petals/16_4.svg",
+      "bytes": 6133,
+      "sha256": "ea2565e8a368b7a2ab2f57cc1c9b7910b2a1aaf9112cb2eed95d2f33060f018b"
+    },
+    {
+      "path": "petals/16_5.svg",
+      "url": "https://florr.io/petals/16_5.svg",
+      "bytes": 5951,
+      "sha256": "10ddd3a56d3ec7d4f1373f0ca0cdbdcde4dc073ab03a29ac2edc874cd316a8ed"
+    },
+    {
+      "path": "petals/16_6.svg",
+      "url": "https://florr.io/petals/16_6.svg",
+      "bytes": 6103,
+      "sha256": "57451b4b98bd1a89f4342cf5f92790e03ea023e2113cd5be8e29ed70c047d64c"
+    },
+    {
+      "path": "petals/16_7.svg",
+      "url": "https://florr.io/petals/16_7.svg",
+      "bytes": 5897,
+      "sha256": "70fb236127a0edd451e5c25c792ddc94437c59da1d83d38fce533140a5e42511"
+    },
+    {
+      "path": "petals/16_8.svg",
+      "url": "https://florr.io/petals/16_8.svg",
+      "bytes": 5897,
+      "sha256": "5e8981c0054f3b5121f04195482c1cc3231efa0488d4147920b932b4021544af"
+    },
+    {
+      "path": "petals/16_9.svg",
+      "url": "https://florr.io/petals/16_9.svg",
+      "bytes": 5897,
+      "sha256": "5e8981c0054f3b5121f04195482c1cc3231efa0488d4147920b932b4021544af"
+    },
+    {
+      "path": "petals/16.svg",
+      "url": "https://florr.io/petals/16.svg",
+      "bytes": 5983,
+      "sha256": "33cda914cf8e14be3e37145aefbdcb7544a716796aca4b87810f4bd1e771ab42"
+    },
+    {
+      "path": "petals/17.svg",
+      "url": "https://florr.io/petals/17.svg",
+      "bytes": 7625,
+      "sha256": "828a84ea23f61e1d2bc811c2f44265baa927be1453dc632170853922e807339b"
+    },
+    {
+      "path": "petals/18.svg",
+      "url": "https://florr.io/petals/18.svg",
+      "bytes": 8974,
+      "sha256": "c613590a7e5daf56e753e9213088832874b34c88f8c653b9c3c26489027a9a6d"
+    },
+    {
+      "path": "petals/19.svg",
+      "url": "https://florr.io/petals/19.svg",
+      "bytes": 13647,
+      "sha256": "1a8274529b9912572a181926cb25c80b3d968d07693d3d09e7ca2ba61d95e8b2"
+    },
+    {
+      "path": "petals/2_1.svg",
+      "url": "https://florr.io/petals/2_1.svg",
+      "bytes": 9155,
+      "sha256": "d2203bfeb97986fa4fffda4ad065a457c5a746eb4821a183f4fa92b404820e49"
+    },
+    {
+      "path": "petals/2_2.svg",
+      "url": "https://florr.io/petals/2_2.svg",
+      "bytes": 9155,
+      "sha256": "d2203bfeb97986fa4fffda4ad065a457c5a746eb4821a183f4fa92b404820e49"
+    },
+    {
+      "path": "petals/2_3.svg",
+      "url": "https://florr.io/petals/2_3.svg",
+      "bytes": 12010,
+      "sha256": "09447e23e8ec95b0650be667e90d0c7ad2916c223b7dbb62723c54b122331154"
+    },
+    {
+      "path": "petals/2_4.svg",
+      "url": "https://florr.io/petals/2_4.svg",
+      "bytes": 12010,
+      "sha256": "09447e23e8ec95b0650be667e90d0c7ad2916c223b7dbb62723c54b122331154"
+    },
+    {
+      "path": "petals/2_5.svg",
+      "url": "https://florr.io/petals/2_5.svg",
+      "bytes": 18290,
+      "sha256": "176b2bebab21bb4eb8d946e3be1bcb39fc35a6ca8b45b91e65e932a36411b027"
+    },
+    {
+      "path": "petals/2_6.svg",
+      "url": "https://florr.io/petals/2_6.svg",
+      "bytes": 18290,
+      "sha256": "176b2bebab21bb4eb8d946e3be1bcb39fc35a6ca8b45b91e65e932a36411b027"
+    },
+    {
+      "path": "petals/2_7.svg",
+      "url": "https://florr.io/petals/2_7.svg",
+      "bytes": 18290,
+      "sha256": "176b2bebab21bb4eb8d946e3be1bcb39fc35a6ca8b45b91e65e932a36411b027"
+    },
+    {
+      "path": "petals/2_8.svg",
+      "url": "https://florr.io/petals/2_8.svg",
+      "bytes": 18290,
+      "sha256": "176b2bebab21bb4eb8d946e3be1bcb39fc35a6ca8b45b91e65e932a36411b027"
+    },
+    {
+      "path": "petals/2_9.svg",
+      "url": "https://florr.io/petals/2_9.svg",
+      "bytes": 18290,
+      "sha256": "176b2bebab21bb4eb8d946e3be1bcb39fc35a6ca8b45b91e65e932a36411b027"
+    },
+    {
+      "path": "petals/2.svg",
+      "url": "https://florr.io/petals/2.svg",
+      "bytes": 5492,
+      "sha256": "7a4411ff4a7854f77dbc36b38351c6f9b82221fc953430e030df0e024e341821"
+    },
+    {
+      "path": "petals/20.svg",
+      "url": "https://florr.io/petals/20.svg",
+      "bytes": 4902,
+      "sha256": "dabc1459d53a7a2cee554937a019d6feb8c94e0193a3889a2647010d5e2b87f0"
+    },
+    {
+      "path": "petals/21.svg",
+      "url": "https://florr.io/petals/21.svg",
+      "bytes": 4275,
+      "sha256": "ceee113213c87c19eb05f1ed727cdfa3f4434e6fb4f6dd6c6b61eb86ec30033d"
+    },
+    {
+      "path": "petals/22.svg",
+      "url": "https://florr.io/petals/22.svg",
+      "bytes": 5360,
+      "sha256": "b2f18380d888f96148a4e5717a39a96c2e20c0ce919dadf5610dc38a78cfc337"
+    },
+    {
+      "path": "petals/23.svg",
+      "url": "https://florr.io/petals/23.svg",
+      "bytes": 4477,
+      "sha256": "2bb5ec049649b0d15f2ba4af03e20a4600653d95a4b00bc8a9cdf06fe03360f6"
+    },
+    {
+      "path": "petals/24.svg",
+      "url": "https://florr.io/petals/24.svg",
+      "bytes": 5903,
+      "sha256": "778aa24ae36192e933a774a3614f10f2bab98f6df926cd437581df52394d80b4"
+    },
+    {
+      "path": "petals/25.svg",
+      "url": "https://florr.io/petals/25.svg",
+      "bytes": 3588,
+      "sha256": "093e695220b78526c44226f07147c9a01755e80f93f642eb8117f7bf764240c2"
+    },
+    {
+      "path": "petals/26.svg",
+      "url": "https://florr.io/petals/26.svg",
+      "bytes": 4788,
+      "sha256": "ba9ef2a5f6ed2db5818f43fc00541f9741d67a4bf7fadb082bfbef5b940549d0"
+    },
+    {
+      "path": "petals/27.svg",
+      "url": "https://florr.io/petals/27.svg",
+      "bytes": 4131,
+      "sha256": "e3a98784870c3d72db6934212e7f1c1fb48e993974421235e3b6efaec638b7b3"
+    },
+    {
+      "path": "petals/28.svg",
+      "url": "https://florr.io/petals/28.svg",
+      "bytes": 4343,
+      "sha256": "07d92d4f703d3bdbf461bb83443dd5aaf34d3f188cd8a374aef7279175930267"
+    },
+    {
+      "path": "petals/29.svg",
+      "url": "https://florr.io/petals/29.svg",
+      "bytes": 6628,
+      "sha256": "a07879500b5792f1e7c718c45ec1471287ab224859ce1fa6c643d0f3154c7599"
+    },
+    {
+      "path": "petals/3.svg",
+      "url": "https://florr.io/petals/3.svg",
+      "bytes": 4181,
+      "sha256": "b7aa1faf6110286e7f81a92c4bc01b383dde3b972ca215abd40ace09d0fcc7c3"
+    },
+    {
+      "path": "petals/30.svg",
+      "url": "https://florr.io/petals/30.svg",
+      "bytes": 18648,
+      "sha256": "eb5bf68fad5bf565bb7bb6c7f6d6f885d70d4cfb17f23803a8b279279544801c"
+    },
+    {
+      "path": "petals/31.svg",
+      "url": "https://florr.io/petals/31.svg",
+      "bytes": 10871,
+      "sha256": "e71073f3209f0caae9ca7fcdbe77e54c42563c1cdbd1716cb8128a946243ba43"
+    },
+    {
+      "path": "petals/32.svg",
+      "url": "https://florr.io/petals/32.svg",
+      "bytes": 8069,
+      "sha256": "b351464ba8022ec78dab755fc233575605fef310ccfbd800b0657e9cde655d9f"
+    },
+    {
+      "path": "petals/33.svg",
+      "url": "https://florr.io/petals/33.svg",
+      "bytes": 5975,
+      "sha256": "13bb62849bfaad89c562c58d748a3a866b18f0e3dc40622044045df998baaf3a"
+    },
+    {
+      "path": "petals/34.svg",
+      "url": "https://florr.io/petals/34.svg",
+      "bytes": 10659,
+      "sha256": "aa0edb1a758b859f4b36af405a809bd259aa536f895bc0b51e9f65500303254f"
+    },
+    {
+      "path": "petals/35.svg",
+      "url": "https://florr.io/petals/35.svg",
+      "bytes": 5546,
+      "sha256": "beafb2a1e8d04b01c03deae99d2631e524a07778ef4cfe1c4f19ff1a41fc2369"
+    },
+    {
+      "path": "petals/36.svg",
+      "url": "https://florr.io/petals/36.svg",
+      "bytes": 5862,
+      "sha256": "8878d75514cd7765f8f1dbcb42676416c71eba9563bbee93cbbd41154bad9157"
+    },
+    {
+      "path": "petals/37.svg",
+      "url": "https://florr.io/petals/37.svg",
+      "bytes": 5820,
+      "sha256": "c8e1db3d194753da271982146e490957ea69fe3b4be66e1c27c91bf6b8001d30"
+    },
+    {
+      "path": "petals/38.svg",
+      "url": "https://florr.io/petals/38.svg",
+      "bytes": 13955,
+      "sha256": "ddace275667d8781bcd10105f7668af05d2e4f3feabb3e9bb78c193adb4422bd"
+    },
+    {
+      "path": "petals/39.svg",
+      "url": "https://florr.io/petals/39.svg",
+      "bytes": 5603,
+      "sha256": "46b83b230eb117eafd278aad2f668322b27ad9b3d453bfbb21a336ae69518133"
+    },
+    {
+      "path": "petals/4_7.svg",
+      "url": "https://florr.io/petals/4_7.svg",
+      "bytes": 5643,
+      "sha256": "27a3fa4ee75133c650489522540bc506280ab216b269f763b8a8d57859035f02"
+    },
+    {
+      "path": "petals/4_8.svg",
+      "url": "https://florr.io/petals/4_8.svg",
+      "bytes": 5643,
+      "sha256": "27a3fa4ee75133c650489522540bc506280ab216b269f763b8a8d57859035f02"
+    },
+    {
+      "path": "petals/4_9.svg",
+      "url": "https://florr.io/petals/4_9.svg",
+      "bytes": 5643,
+      "sha256": "27a3fa4ee75133c650489522540bc506280ab216b269f763b8a8d57859035f02"
+    },
+    {
+      "path": "petals/4.svg",
+      "url": "https://florr.io/petals/4.svg",
+      "bytes": 5643,
+      "sha256": "50f3ce987243b32fa73dadc2d1adb22aa401912be9646abdc56761c12f5f00e8"
+    },
+    {
+      "path": "petals/40.svg",
+      "url": "https://florr.io/petals/40.svg",
+      "bytes": 14250,
+      "sha256": "f9b2eefe803b6e997c1e6a61acded428a1d8101e17a7847b4173d3090b781be6"
+    },
+    {
+      "path": "petals/41.svg",
+      "url": "https://florr.io/petals/41.svg",
+      "bytes": 3965,
+      "sha256": "349c303ed28634a62bcef01cc9e5c70070a383641b06e8dfdb73bbef42c34347"
+    },
+    {
+      "path": "petals/42.svg",
+      "url": "https://florr.io/petals/42.svg",
+      "bytes": 4941,
+      "sha256": "f62808d5ef372056ce64006fb2ab27869a7fb68944e2628d6cba6e12b03b61c9"
+    },
+    {
+      "path": "petals/43.svg",
+      "url": "https://florr.io/petals/43.svg",
+      "bytes": 6952,
+      "sha256": "a84e71a2476af3365e03e46a4be1937af0435095fe76104c6ab51eba47898963"
+    },
+    {
+      "path": "petals/44.svg",
+      "url": "https://florr.io/petals/44.svg",
+      "bytes": 15716,
+      "sha256": "e542032fa5051ebd579ba898b8abcdad0fd427b53cc5c14c729b32bcecede601"
+    },
+    {
+      "path": "petals/45.svg",
+      "url": "https://florr.io/petals/45.svg",
+      "bytes": 7298,
+      "sha256": "fc1544211d3280c7f165293ba92bb35d7c74f81ff9a1eb630e96ea6b103cb494"
+    },
+    {
+      "path": "petals/46_4.svg",
+      "url": "https://florr.io/petals/46_4.svg",
+      "bytes": 5954,
+      "sha256": "7c734a4bea1c39af758a41c60f5650ca5be513826114d6a272c76a9419050c75"
+    },
+    {
+      "path": "petals/46_5.svg",
+      "url": "https://florr.io/petals/46_5.svg",
+      "bytes": 6304,
+      "sha256": "47979b12da3a301f2c714b22405cd652f0b13ca242dd1dab04670a2174e4e968"
+    },
+    {
+      "path": "petals/46_6.svg",
+      "url": "https://florr.io/petals/46_6.svg",
+      "bytes": 6705,
+      "sha256": "57cc33e4c12d91fdc091e1e04d8fbcbbca5ba491815de43e7845fb51ed776e2a"
+    },
+    {
+      "path": "petals/46_7.svg",
+      "url": "https://florr.io/petals/46_7.svg",
+      "bytes": 6705,
+      "sha256": "57cc33e4c12d91fdc091e1e04d8fbcbbca5ba491815de43e7845fb51ed776e2a"
+    },
+    {
+      "path": "petals/46_8.svg",
+      "url": "https://florr.io/petals/46_8.svg",
+      "bytes": 6705,
+      "sha256": "57cc33e4c12d91fdc091e1e04d8fbcbbca5ba491815de43e7845fb51ed776e2a"
+    },
+    {
+      "path": "petals/46_9.svg",
+      "url": "https://florr.io/petals/46_9.svg",
+      "bytes": 6705,
+      "sha256": "57cc33e4c12d91fdc091e1e04d8fbcbbca5ba491815de43e7845fb51ed776e2a"
+    },
+    {
+      "path": "petals/46.svg",
+      "url": "https://florr.io/petals/46.svg",
+      "bytes": 5581,
+      "sha256": "fa05bfdb7d34ff17d1b864b565a63f310bf16692e95bc79e978c07f82669876d"
+    },
+    {
+      "path": "petals/47.svg",
+      "url": "https://florr.io/petals/47.svg",
+      "bytes": 17486,
+      "sha256": "145743f898e6716de3e105f86acf3290ad620b0a7b4fd14213f5e159ccff0b49"
+    },
+    {
+      "path": "petals/48.svg",
+      "url": "https://florr.io/petals/48.svg",
+      "bytes": 1838,
+      "sha256": "4fc54e58e45d19b5d557733c23f0de6cb272caf9e4d9cfdc38146d8ba75df53e"
+    },
+    {
+      "path": "petals/49.svg",
+      "url": "https://florr.io/petals/49.svg",
+      "bytes": 8892,
+      "sha256": "d142168b3cf6cb9df4f850c07bf14e8199ddfcf1ffc8b1f30cd862f370dcc1c6"
+    },
+    {
+      "path": "petals/5.svg",
+      "url": "https://florr.io/petals/5.svg",
+      "bytes": 6963,
+      "sha256": "56bb84c446b0e7b5e35c6c4dfbfd6a70a1ff94f3506f32763671c2c74318ac8e"
+    },
+    {
+      "path": "petals/50.svg",
+      "url": "https://florr.io/petals/50.svg",
+      "bytes": 18241,
+      "sha256": "be8f5f6a549964ac4095b8461c0aaf9dd13e6bad9ec719fb7e0ecbbb046eedd1"
+    },
+    {
+      "path": "petals/51.svg",
+      "url": "https://florr.io/petals/51.svg",
+      "bytes": 15452,
+      "sha256": "34df479fbe37b366c57cf12cc1ac119e704cf8b4450206c5089a73cada797a07"
+    },
+    {
+      "path": "petals/52.svg",
+      "url": "https://florr.io/petals/52.svg",
+      "bytes": 7860,
+      "sha256": "834fba94133c20cbd5a41679dff8b44b87569c78c9d9cd81b644622c5ea955ee"
+    },
+    {
+      "path": "petals/53.svg",
+      "url": "https://florr.io/petals/53.svg",
+      "bytes": 5321,
+      "sha256": "c2708f31da57e1d5e5066d01c84f6d53805db0a8005c9855639514508071cddf"
+    },
+    {
+      "path": "petals/54.svg",
+      "url": "https://florr.io/petals/54.svg",
+      "bytes": 15791,
+      "sha256": "e9a4dfe44a510f7699114774cdf63bfb27ce4e7e9171ae13f30b0def7d41ae3b"
+    },
+    {
+      "path": "petals/55.svg",
+      "url": "https://florr.io/petals/55.svg",
+      "bytes": 6938,
+      "sha256": "10954bee30b6a8de88325ee4489f310df90a18ea35802492551a2cad9e708624"
+    },
+    {
+      "path": "petals/56.svg",
+      "url": "https://florr.io/petals/56.svg",
+      "bytes": 7106,
+      "sha256": "9c43c67c2077332655fc7863c534dafbe7bc7f604a7396af0d91c3ebf077b3ef"
+    },
+    {
+      "path": "petals/57.svg",
+      "url": "https://florr.io/petals/57.svg",
+      "bytes": 12946,
+      "sha256": "209e3be87906ed29b8e95f14967a32e3ae6336aa1274503cc0678c4fcfab4229"
+    },
+    {
+      "path": "petals/58.svg",
+      "url": "https://florr.io/petals/58.svg",
+      "bytes": 5368,
+      "sha256": "8e7426a011b4981b5b6f1c14763bd4072f8c6f09f26301359e420ad90bd883bf"
+    },
+    {
+      "path": "petals/59.svg",
+      "url": "https://florr.io/petals/59.svg",
+      "bytes": 7348,
+      "sha256": "b3c6a4ff969bec01fba710f4080fccb1b51cf2a3fa8de738c11ab02d0724ec2b"
+    },
+    {
+      "path": "petals/6_5.svg",
+      "url": "https://florr.io/petals/6_5.svg",
+      "bytes": 5870,
+      "sha256": "df8759beb8cda002b7b4eea73004a04a67eac0838cd614136d2f5acdeaa31b1c"
+    },
+    {
+      "path": "petals/6_6.svg",
+      "url": "https://florr.io/petals/6_6.svg",
+      "bytes": 6290,
+      "sha256": "dab991bd8d8161de6eebbd14561f5fb58e0c4b3524c90789e7eb41021a32d93b"
+    },
+    {
+      "path": "petals/6_7.svg",
+      "url": "https://florr.io/petals/6_7.svg",
+      "bytes": 6290,
+      "sha256": "dab991bd8d8161de6eebbd14561f5fb58e0c4b3524c90789e7eb41021a32d93b"
+    },
+    {
+      "path": "petals/6_8.svg",
+      "url": "https://florr.io/petals/6_8.svg",
+      "bytes": 6290,
+      "sha256": "dab991bd8d8161de6eebbd14561f5fb58e0c4b3524c90789e7eb41021a32d93b"
+    },
+    {
+      "path": "petals/6_9.svg",
+      "url": "https://florr.io/petals/6_9.svg",
+      "bytes": 6290,
+      "sha256": "dab991bd8d8161de6eebbd14561f5fb58e0c4b3524c90789e7eb41021a32d93b"
+    },
+    {
+      "path": "petals/6.svg",
+      "url": "https://florr.io/petals/6.svg",
+      "bytes": 5522,
+      "sha256": "7f60a1a9bb309a836a9d73a6da0413f3382637e38c7b7e1978c7753c65e5fe9c"
+    },
+    {
+      "path": "petals/60.svg",
+      "url": "https://florr.io/petals/60.svg",
+      "bytes": 9346,
+      "sha256": "911ac37fa8738b6098fa9f2d36f6cde2ec06f6c33247d31919b30292a1e4b964"
+    },
+    {
+      "path": "petals/61.svg",
+      "url": "https://florr.io/petals/61.svg",
+      "bytes": 4794,
+      "sha256": "33bbe8a2855737886abbc44f7a90a0cb2c81fcd6d1d027a420c1e988660a5995"
+    },
+    {
+      "path": "petals/62.svg",
+      "url": "https://florr.io/petals/62.svg",
+      "bytes": 6298,
+      "sha256": "4a9fb7810e9b2bb505e11255db32b4f1e5abfcfaca551daf5efd2a2b12928586"
+    },
+    {
+      "path": "petals/63_5.svg",
+      "url": "https://florr.io/petals/63_5.svg",
+      "bytes": 8741,
+      "sha256": "b62b0c795c81c589552a844f9bd09b1240cb00385dd8ebd0c3d6620851fa46c7"
+    },
+    {
+      "path": "petals/63_6.svg",
+      "url": "https://florr.io/petals/63_6.svg",
+      "bytes": 11068,
+      "sha256": "f6d53bb9da3a6e69bba05ec08c247437314f150dbd9fe4b51d8070d38369c86b"
+    },
+    {
+      "path": "petals/63_7.svg",
+      "url": "https://florr.io/petals/63_7.svg",
+      "bytes": 11068,
+      "sha256": "f6d53bb9da3a6e69bba05ec08c247437314f150dbd9fe4b51d8070d38369c86b"
+    },
+    {
+      "path": "petals/63_8.svg",
+      "url": "https://florr.io/petals/63_8.svg",
+      "bytes": 11068,
+      "sha256": "f6d53bb9da3a6e69bba05ec08c247437314f150dbd9fe4b51d8070d38369c86b"
+    },
+    {
+      "path": "petals/63_9.svg",
+      "url": "https://florr.io/petals/63_9.svg",
+      "bytes": 11068,
+      "sha256": "f6d53bb9da3a6e69bba05ec08c247437314f150dbd9fe4b51d8070d38369c86b"
+    },
+    {
+      "path": "petals/63.svg",
+      "url": "https://florr.io/petals/63.svg",
+      "bytes": 6522,
+      "sha256": "9625c2b6d8a445067145d13255b720a73c95a87a23a473b74705d332da2f0bc3"
+    },
+    {
+      "path": "petals/64.svg",
+      "url": "https://florr.io/petals/64.svg",
+      "bytes": 8322,
+      "sha256": "cb11b508401a5ae63d99d3220dd8ca6cae6f8432e0d76c12e4c0e6c16c2f424f"
+    },
+    {
+      "path": "petals/65.svg",
+      "url": "https://florr.io/petals/65.svg",
+      "bytes": 4912,
+      "sha256": "7264c7cb00a49d48a9b69f7dc50504b013bc69d0c698b3b2c561b599a224965b"
+    },
+    {
+      "path": "petals/66.svg",
+      "url": "https://florr.io/petals/66.svg",
+      "bytes": 10674,
+      "sha256": "7ade56c827fef5632ec812cbb4f7b583d44c3fa173411d079c45a7a95e20a087"
+    },
+    {
+      "path": "petals/67.svg",
+      "url": "https://florr.io/petals/67.svg",
+      "bytes": 8345,
+      "sha256": "4d51aa19f818d0cc30a518567e0c31a212bdf5a56004e46474987393cd9941b5"
+    },
+    {
+      "path": "petals/68.svg",
+      "url": "https://florr.io/petals/68.svg",
+      "bytes": 9047,
+      "sha256": "738d92934f6529150d7abf8b8c195130cbdf78f1b5eb814ab1a9d4d0e3caf545"
+    },
+    {
+      "path": "petals/69.svg",
+      "url": "https://florr.io/petals/69.svg",
+      "bytes": 8894,
+      "sha256": "ccfb4a4993404f08c271bec4b7b77f082608a5af3ad52fb5cd677d1d752e96ed"
+    },
+    {
+      "path": "petals/7.svg",
+      "url": "https://florr.io/petals/7.svg",
+      "bytes": 5244,
+      "sha256": "e8bedf7a5ccaa11a5c2e5ebeef02ac4ef41d08d67130f9b75312a9e2e07f2a99"
+    },
+    {
+      "path": "petals/70.svg",
+      "url": "https://florr.io/petals/70.svg",
+      "bytes": 5990,
+      "sha256": "1a10e1018d65fadf5b61fdc2e4beaf1a30930d6943b9a178437d6d08ea8191ad"
+    },
+    {
+      "path": "petals/71.svg",
+      "url": "https://florr.io/petals/71.svg",
+      "bytes": 11582,
+      "sha256": "bd6067dece6718e2b443599d4792b3b1559f7c46580f9745c340e27da23529e3"
+    },
+    {
+      "path": "petals/72.svg",
+      "url": "https://florr.io/petals/72.svg",
+      "bytes": 6479,
+      "sha256": "59b51a639943fe3c39292fa6785403172398ae8c0cad9ab16040832b548640d8"
+    },
+    {
+      "path": "petals/73.svg",
+      "url": "https://florr.io/petals/73.svg",
+      "bytes": 7683,
+      "sha256": "96709d270c3586f7cd1a8217a1cece1e3115d8a4828f51268685314b22b3f60f"
+    },
+    {
+      "path": "petals/74.svg",
+      "url": "https://florr.io/petals/74.svg",
+      "bytes": 6529,
+      "sha256": "42d051cdabb0634f0baed77a8fb4e8fbeaf01f58f84b8acdcbfdcf6ae75bb5cd"
+    },
+    {
+      "path": "petals/75_1.svg",
+      "url": "https://florr.io/petals/75_1.svg",
+      "bytes": 6874,
+      "sha256": "0b33c153f6038498c367bd044fb5748d2e80dbbf70aeba94c6195db18adf2163"
+    },
+    {
+      "path": "petals/75_2.svg",
+      "url": "https://florr.io/petals/75_2.svg",
+      "bytes": 6874,
+      "sha256": "62410b65672168ab01db989a76f715f98ebc5df871590bcdb333f5e70104807b"
+    },
+    {
+      "path": "petals/75_3.svg",
+      "url": "https://florr.io/petals/75_3.svg",
+      "bytes": 6874,
+      "sha256": "8d4c3e18d11964ea741703ccd02405e7c0887a21cb36e166c479cae46f2dc58b"
+    },
+    {
+      "path": "petals/75_4.svg",
+      "url": "https://florr.io/petals/75_4.svg",
+      "bytes": 6871,
+      "sha256": "c56e17a34f2812d50c331be6f8bcc0994cad307ee4863c81344fdc13d63ab024"
+    },
+    {
+      "path": "petals/75_5.svg",
+      "url": "https://florr.io/petals/75_5.svg",
+      "bytes": 6874,
+      "sha256": "070916064ca91556da45c8c94ed6ee3d463806c6da71415bbc711e3b1b680fb7"
+    },
+    {
+      "path": "petals/75_6.svg",
+      "url": "https://florr.io/petals/75_6.svg",
+      "bytes": 6874,
+      "sha256": "b5830fb7c806f29acc21996356c3f2439f8f716e1771071312ed44bf5bff7f0f"
+    },
+    {
+      "path": "petals/75_7.svg",
+      "url": "https://florr.io/petals/75_7.svg",
+      "bytes": 6871,
+      "sha256": "dc3203cc46d20b6b30ac6a84157b5c3ba18e3f553e69284806e47dfde220b4f7"
+    },
+    {
+      "path": "petals/75_8.svg",
+      "url": "https://florr.io/petals/75_8.svg",
+      "bytes": 6874,
+      "sha256": "a7e63b0189da98f5005a922bb108bd2abc92e6ad8eb7ee5287327f3a28a6069e"
+    },
+    {
+      "path": "petals/75_9.svg",
+      "url": "https://florr.io/petals/75_9.svg",
+      "bytes": 6874,
+      "sha256": "a7e63b0189da98f5005a922bb108bd2abc92e6ad8eb7ee5287327f3a28a6069e"
+    },
+    {
+      "path": "petals/75.svg",
+      "url": "https://florr.io/petals/75.svg",
+      "bytes": 6874,
+      "sha256": "9402f89d21a33b45153b18816aff8cd92a12e6903382bfc24a782e4a1e3d1666"
+    },
+    {
+      "path": "petals/76.svg",
+      "url": "https://florr.io/petals/76.svg",
+      "bytes": 5557,
+      "sha256": "dbdfccd9ededb205a553daa5212d8035a755950333842320ec688253d7b74c13"
+    },
+    {
+      "path": "petals/77.svg",
+      "url": "https://florr.io/petals/77.svg",
+      "bytes": 14182,
+      "sha256": "0f4b99343b16c9a90f81f5834bca2e43b9f7fdd53ad9e7e4984ada80aefd00a2"
+    },
+    {
+      "path": "petals/78.svg",
+      "url": "https://florr.io/petals/78.svg",
+      "bytes": 6788,
+      "sha256": "95097601de6820748a1147116ff59be11d33ae461acad9936e2ba5700832bf7f"
+    },
+    {
+      "path": "petals/79.svg",
+      "url": "https://florr.io/petals/79.svg",
+      "bytes": 5953,
+      "sha256": "a8f612100e6c457f38d8383f85066816f77bc30d061d70c8a63005e14ef293bd"
+    },
+    {
+      "path": "petals/8.svg",
+      "url": "https://florr.io/petals/8.svg",
+      "bytes": 4959,
+      "sha256": "65c24c3bcd09f196cda4894bf840b8302e2f5007afece8c49e12258bb582bbef"
+    },
+    {
+      "path": "petals/80.svg",
+      "url": "https://florr.io/petals/80.svg",
+      "bytes": 7220,
+      "sha256": "d864d24fdf3b73820fd43a777c8d8fcfcf59cda992850a21a7df2df267ab0268"
+    },
+    {
+      "path": "petals/81.svg",
+      "url": "https://florr.io/petals/81.svg",
+      "bytes": 6082,
+      "sha256": "7ad2c2296320338c11b72f250e3909b51eaea7dec81171f46e3e01ef68b61939"
+    },
+    {
+      "path": "petals/82.svg",
+      "url": "https://florr.io/petals/82.svg",
+      "bytes": 19512,
+      "sha256": "a1948a147c51738cd771e1b0f2184c985e5e29ca12157f4bee74678cca9d310f"
+    },
+    {
+      "path": "petals/83.svg",
+      "url": "https://florr.io/petals/83.svg",
+      "bytes": 7109,
+      "sha256": "8eee8b694a45f00dd5348311b49e6d42d5acce549270f00e180e65151b1be574"
+    },
+    {
+      "path": "petals/84.svg",
+      "url": "https://florr.io/petals/84.svg",
+      "bytes": 5525,
+      "sha256": "b892cb6ae65334b922092cfa76beda33fcd1453066f84db324604c4b5df7a305"
+    },
+    {
+      "path": "petals/85.svg",
+      "url": "https://florr.io/petals/85.svg",
+      "bytes": 5360,
+      "sha256": "1b6017df576d0a02a6fcfd5c0a7dd216aa75080971c15abce688a9ba6953ce15"
+    },
+    {
+      "path": "petals/86.svg",
+      "url": "https://florr.io/petals/86.svg",
+      "bytes": 9469,
+      "sha256": "b6e00b9fcd2b29e68a9ba62123c34871089ad2a4e8fab47b91cbfabb7b90bef7"
+    },
+    {
+      "path": "petals/87.svg",
+      "url": "https://florr.io/petals/87.svg",
+      "bytes": 11262,
+      "sha256": "6f06d26c1f89b53cad454cfef8e68863aa44a3cc964eb519a3d5d5b5041f9d1d"
+    },
+    {
+      "path": "petals/88.svg",
+      "url": "https://florr.io/petals/88.svg",
+      "bytes": 5827,
+      "sha256": "1babe676081a7be372e1c68f8cca97601cc6bded14e3b3a1732924dda0ebf71b"
+    },
+    {
+      "path": "petals/89.svg",
+      "url": "https://florr.io/petals/89.svg",
+      "bytes": 7298,
+      "sha256": "940154723ff7f215e47d80aaf83a30fd3b15aee88b2cd0ed3003dec8c03eca7d"
+    },
+    {
+      "path": "petals/9.svg",
+      "url": "https://florr.io/petals/9.svg",
+      "bytes": 5821,
+      "sha256": "a2a0876d75a71c1d5e83642191b16036f5d25716b12d9cd7a18e2573e01a6d75"
+    },
+    {
+      "path": "petals/90.svg",
+      "url": "https://florr.io/petals/90.svg",
+      "bytes": 9039,
+      "sha256": "1edaae17ba9dd8beaf424a9fd15f68ac3166674bf5ea8bb5a91fe4249abf7e23"
+    },
+    {
+      "path": "petals/91.svg",
+      "url": "https://florr.io/petals/91.svg",
+      "bytes": 9158,
+      "sha256": "44847c721651c383cfb6057a2e65d93a84369d8689b837661a4338840e0d7d5a"
+    },
+    {
+      "path": "petals/92.svg",
+      "url": "https://florr.io/petals/92.svg",
+      "bytes": 4679,
+      "sha256": "5d4a3548232db07a05d941a5875fbf9594868a9c3c1161e9abcb9017b7c5f553"
+    },
+    {
+      "path": "petals/93.svg",
+      "url": "https://florr.io/petals/93.svg",
+      "bytes": 4481,
+      "sha256": "b3d87694f065e7b66b417308836765d0a88355f30abe5a7b2b986323468f70c1"
+    },
+    {
+      "path": "petals/94_6.svg",
+      "url": "https://florr.io/petals/94_6.svg",
+      "bytes": 7714,
+      "sha256": "6e9e0561ed9043b6f7f5ea09fd358ce3892eb25aeb73d46f05eb62e5ee8f84a7"
+    },
+    {
+      "path": "petals/94_7.svg",
+      "url": "https://florr.io/petals/94_7.svg",
+      "bytes": 8763,
+      "sha256": "f8048a45c9a661f8801dda95de160a7589f5c01ba53293eae43f156c2d4e5e09"
+    },
+    {
+      "path": "petals/94_8.svg",
+      "url": "https://florr.io/petals/94_8.svg",
+      "bytes": 8763,
+      "sha256": "f8048a45c9a661f8801dda95de160a7589f5c01ba53293eae43f156c2d4e5e09"
+    },
+    {
+      "path": "petals/94_9.svg",
+      "url": "https://florr.io/petals/94_9.svg",
+      "bytes": 9322,
+      "sha256": "742c0842c53cd6c81e9a5e2d580f6755d3cd8ebf0b9577d94fc283e74fe9ab86"
+    },
+    {
+      "path": "petals/94.svg",
+      "url": "https://florr.io/petals/94.svg",
+      "bytes": 6747,
+      "sha256": "ed44b5886ef83f78a3e6ccf9ea2277513fe7a3733d1d81b17e4adaff32d57275"
+    },
+    {
+      "path": "petals/95.svg",
+      "url": "https://florr.io/petals/95.svg",
+      "bytes": 8413,
+      "sha256": "15f235d55db35679e646fdc148e781284f2b7934c79bdd9353fe5e1b91d5ffb6"
+    },
+    {
+      "path": "petals/96.svg",
+      "url": "https://florr.io/petals/96.svg",
+      "bytes": 4219,
+      "sha256": "b3ae2fd86ca029933f758a0ebe538d3e4869a8cfdab4470b4d29db927139fc13"
+    },
+    {
+      "path": "petals/97.svg",
+      "url": "https://florr.io/petals/97.svg",
+      "bytes": 5360,
+      "sha256": "965d307207b931ca2554c3c35caa1eceb5e18b4e3d53091f60bc1165b83e9949"
+    },
+    {
+      "path": "petals/98.svg",
+      "url": "https://florr.io/petals/98.svg",
+      "bytes": 11772,
+      "sha256": "4905bfac0a2b27355495787746de6d80feb048d13dfc0a526fc46b4755c8f7d6"
+    },
+    {
+      "path": "petals/99.svg",
+      "url": "https://florr.io/petals/99.svg",
+      "bytes": 12826,
+      "sha256": "72fe2b96292e9155ab7a54e73aa9a575ee8bc19a71f47ea31845b4df4a66aa1b"
+    }
+  ],
+  "unavailable": [
+    "mobs/13.svg",
+    "mobs/15.svg",
+    "mobs/17.svg",
+    "mobs/35.svg",
+    "mobs/57.svg",
+    "mobs/60.svg",
+    "mobs/62.svg",
+    "mobs/64.svg",
+    "mobs/66.svg",
+    "mobs/69.svg",
+    "mobs/84.svg"
+  ]
+}
