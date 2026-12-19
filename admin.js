@@ -1,4 +1,4 @@
-import { gameIcon, loadGameIcons, rarities } from './game-icons.js';
+import { gameIcon, loadGameIcons, mapName, rarities } from './game-icons.js';
 import { createSpawnEditor } from './admin-map.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,6 +35,7 @@ const errors = {
   'invalid-color': '请填写 #RRGGBB 格式的颜色。',
   'invalid-drop-multiplier': '掉落基础倍率须为至少 1 的整数。',
   'invalid-super-spawn-cooldown': 'Super 自然生成冷却须为 0 至 4294967295 之间的整数。',
+  'invalid-area-per-mob': '怪物面积基准须为 1 至 4294967295 之间的整数，请检查各地图设置。',
   'invalid-reward-pool': '奖励花瓣集合包含重复项或无效花瓣。',
   'invalid-initial-level': '初始等级须为有效范围内的整数。',
   'invalid-squad-level-limit': '组队等级限制须为有效范围内的整数。',
@@ -504,6 +505,26 @@ async function loadStarter() {
   }
 }
 
+function renderSpawnAreas(settings) {
+  $('area-per-mob').value = settings.areaPerMob;
+  const overrides = new Map(settings.areaPerMobOverrides.map(({ map, areaPerMob }) => [map, areaPerMob]));
+  const fields = $('area-per-mob-overrides');
+  fields.replaceChildren();
+  for (const map of settings.areaPerMobMaps) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '1';
+    input.max = '4294967295';
+    input.step = '1';
+    input.placeholder = '默认';
+    input.dataset.map = map;
+    input.value = overrides.get(map) ?? '';
+    label.append(mapName(map), input);
+    fields.append(label);
+  }
+}
+
 function renderSuperCooldowns(settings) {
   $('super-spawn-cooldown').value = settings.superSpawnCooldownSeconds;
   const overrides = new Map(settings.superSpawnCooldowns.map(({ type, seconds }) => [type, seconds]));
@@ -532,6 +553,7 @@ async function loadSettings() {
     $('allow-guests').checked = state.settings.allowGuests;
     $('base-drop-multiplier').value = state.settings.baseDropMultiplier;
     renderSuperCooldowns(state.settings);
+    renderSpawnAreas(state.settings);
     $('initial-level').value = state.settings.initialLevel;
     $('squad-level-limit').value = state.settings.squadLevelLimit;
     $('forge-min-seconds').value = state.settings.forgeMinSeconds;
@@ -758,6 +780,10 @@ $('settings-form').addEventListener('submit', async (event) => {
         version: state.settings.version,
         allowGuests: $('allow-guests').checked,
         baseDropMultiplier: Number($('base-drop-multiplier').value),
+        areaPerMob: $('area-per-mob').valueAsNumber,
+        areaPerMobOverrides: [...$('area-per-mob-overrides').querySelectorAll('input')]
+          .filter((field) => field.value !== '')
+          .map((field) => ({ map: field.dataset.map, areaPerMob: field.valueAsNumber })),
         superSpawnCooldownSeconds: $('super-spawn-cooldown').valueAsNumber,
         superSpawnCooldowns: [...$('super-spawn-overrides').querySelectorAll('input')]
           .filter((field) => field.value !== '')
@@ -884,6 +910,8 @@ $('allow-guests').addEventListener('change', () => dirty('settings'));
 $('base-drop-multiplier').addEventListener('input', () => dirty('settings'));
 $('super-spawn-cooldown').addEventListener('input', () => dirty('settings'));
 $('super-spawn-overrides').addEventListener('input', () => dirty('settings'));
+$('area-per-mob').addEventListener('input', () => dirty('settings'));
+$('area-per-mob-overrides').addEventListener('input', () => dirty('settings'));
 $('initial-level').addEventListener('input', () => dirty('settings'));
 $('squad-level-limit').addEventListener('input', () => dirty('settings'));
 $('forge-min-seconds').addEventListener('input', () => dirty('settings'));
