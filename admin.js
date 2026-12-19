@@ -29,6 +29,7 @@ const errors = {
   'invalid-inventory': '初始花瓣包含重复项或无效数量。',
   'invalid-level': '等级超出可用范围。',
   'unknown-user': '用户不存在。',
+  'invalid-ban-duration': '封禁时长须为 1 至 4294967295 秒之间的整数。',
   'admin-unavailable': '管理服务暂时不可用，请重试。',
   'invalid-notice': '通知须为 1 至 512 字节的有效文本，不能只含空白或包含控制字符。',
   'invalid-color': '请填写 #RRGGBB 格式的颜色。',
@@ -131,6 +132,12 @@ function renderUsers() {
       mark.textContent = '管理员';
       title.append(mark);
     }
+    if (activeBan(user)) {
+      const mark = document.createElement('span');
+      mark.className = 'ban-mark';
+      mark.textContent = user.ban.permanent ? '永久封禁' : '已封禁';
+      title.append(mark);
+    }
     const id = document.createElement('span');
     id.className = 'user-id';
     id.textContent = user.id.slice(0, 12);
@@ -158,6 +165,7 @@ function renderUsers() {
   $('users-page-info').textContent = `第 ${state.usersPage + 1} / ${pages} 页`;
   $('users-previous-page').disabled = state.usersPage === 0;
   $('users-next-page').disabled = state.usersPage === pages - 1;
+  if (state.user) renderBan();
 }
 
 function setupUserSplitter() {
@@ -397,14 +405,72 @@ $('item-form').addEventListener('submit', (event) => {
 });
 
 let selection = 0;
+function activeBan(user) {
+  return user?.ban && (user.ban.permanent || user.ban.expiresAt * 1000 > Date.now());
+}
+function renderBan() {
+  const banned = activeBan(state.user);
+  $('ban-current').textContent = !banned ? '当前未封禁' : state.user.ban.permanent
+    ? '当前为永久封禁' : '封禁至 ' + new Date(state.user.ban.expiresAt * 1000).toLocaleString('zh-CN', { hour12: false });
+  $('unban-user').hidden = !banned;
+}
+function updateBanMode() {
+  const permanent = $('ban-mode').value === 'permanent';
+  $('ban-duration').disabled = permanent;
+  $('ban-unit').disabled = permanent;
+}
+async function saveBan(durationSeconds) {
+  const user = state.user;
+  if (!user || state.saving) return;
+  state.saving = true;
+  $('ban-fields').disabled = true;
+  $('user-fields').disabled = true;
+  $('close-editor').disabled = true;
+  renderUsers();
+  message('ban-status', '');
+  try {
+    await api('users/' + user.id + '/ban', {
+      method: 'PATCH', body: JSON.stringify({ version: user.banVersion, durationSeconds }),
+    });
+    // Preserve unsaved inventory/level edits and their original concurrency version.
+    const current = await api('users/' + user.id);
+    state.user = { ...user, banVersion: current.banVersion, ban: current.ban };
+    renderBan();
+    message('ban-status', durationSeconds === 0 ? '已解除封禁。' : '已封禁，原客户端将显示 BANNED。');
+    await refreshUsers();
+  } catch (error) {
+    message('ban-status', error.message, true);
+  } finally {
+    state.saving = false;
+    $('ban-fields').disabled = false;
+    $('user-fields').disabled = false;
+    $('close-editor').disabled = false;
+    renderUsers();
+  }
+}
+$('ban-mode').addEventListener('change', updateBanMode);
+$('ban-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const duration = $('ban-mode').value === 'permanent' ? null
+    : Number($('ban-duration').value) * Number($('ban-unit').value);
+  if (duration !== null && (!Number.isSafeInteger(duration) || duration < 1 || duration > 4294967295)) {
+    message('ban-status', errors['invalid-ban-duration'], true);
+    return;
+  }
+  saveBan(duration);
+});
+$('unban-user').addEventListener('click', () => saveBan(0));
 async function loadUser(id) {
   const request = ++selection;
   $('user-fields').disabled = true;
+  $('ban-fields').disabled = true;
+  message('ban-status', '');
   message('user-status', '');
   try {
     const user = await api('users/' + id);
     if (request !== selection) return;
     state.user = user;
+    renderBan();
     $('editor-placeholder').hidden = true;
     $('editor-content').hidden = false;
     $('editor-name').textContent = user.name || '未命名用户';
@@ -418,7 +484,10 @@ async function loadUser(id) {
   } catch (error) {
     message('global-status', error.message, true);
   } finally {
-    if (request === selection) $('user-fields').disabled = false;
+    if (request === selection) {
+      $('user-fields').disabled = false;
+      $('ban-fields').disabled = false;
+    }
   }
 }
 
@@ -623,6 +692,7 @@ $('user-form').addEventListener('submit', async (event) => {
   $('close-editor').disabled = true;
   renderUsers();
   $('user-fields').disabled = true;
+  $('ban-fields').disabled = true;
   try {
     const inventory = inventoryInput('user');
     const before = new Map(user.inventory.map((item) => [`${item.type}:${item.rarity}`, item]));
@@ -649,6 +719,7 @@ $('user-form').addEventListener('submit', async (event) => {
     state.saving = false;
     $('close-editor').disabled = false;
     $('user-fields').disabled = false;
+    $('ban-fields').disabled = false;
     renderUsers();
   }
 });

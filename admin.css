@@ -9,6 +9,12 @@
   font-synthesis: none;
   color-scheme: light;
 }
+.ban-panel { border-bottom: 1px solid #dfe3e1; padding-bottom: 18px; margin-bottom: 20px; }
+.ban-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ban-controls input { width: 90px; min-width: 0; }
+.ban-controls select { max-width: 100%; }
+.ban-mark { color: #ae3434; margin-left: 8px; font-size: 11px; }
+button.danger { color: #a32626; border-color: #d8a4a4; }
 * {
   box-sizing: border-box;
   letter-spacing: 0;
