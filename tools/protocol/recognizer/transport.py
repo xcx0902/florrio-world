@@ -229,9 +229,24 @@ def _reliable_key_sites(module, world):
 
 def _snapshot_framing(body):
     result = {}
+    clamped = []
     for index, op in enumerate(body):
         if op != 'i32.store offset=8':
             continue
+        # Newer compilers clamp a fixed cursor advance to the bytes remaining
+        # before adding it. The same lowered form is used at two snapshot
+        # boundaries, so a repeated value identifies all framing widths.
+        for start in (index-6, index-7):
+            if (start < 0 or body[start] != body[start+2]
+                    or not body[start].startswith('i32.const ')
+                    or not body[start+1].startswith('local.get ')
+                    or body[start+3:start+6] != ('i32.lt_u', 'select', 'i32.add')):
+                continue
+            if start + 6 == index or (start + 7 == index and body[start+6].startswith('local.tee ')):
+                number = _constant(body, start)
+                if number is not None and 0 <= number < 256:
+                    clamped.append((index, number))
+                break
         if body[index-1] == 'i32.add':
             number = _constant(body, index-2)
             if number is None or not 0 <= number < 256 or not body[index-3].startswith('local.get '):
@@ -247,23 +262,39 @@ def _snapshot_framing(body):
             if number is not None and 0 <= number < 256 and body[index+6:index+9] == ('i32.eqz', 'br_if 2', 'loop'):
                 result.setdefault('snapshot_deletion_prefix_bytes', []).append((index, number))
     framing = {name: rows[0][1] for name, rows in result.items() if len(rows) == 1}
+    clamped_values = {number for _, number in clamped}
+    if len(clamped) >= 2 and len(clamped_values) == 1:
+        number = next(iter(clamped_values))
+        framing.update(snapshot_trailer_bytes=number,
+                      snapshot_entity_prefix_bytes=number,
+                      snapshot_deletion_prefix_bytes=number)
     entity_starts = result.get('snapshot_entity_prefix_bytes', [])
     if len(entity_starts) != 1:
-        return framing, None
-    start = entity_starts[0][0]
-    # Handle reconstruction tests all four wire bytes for zero before
-    # extracting the entity index. A typed rotation, if any, occurs there.
-    window = body[start:start+160]
-    rotation = None
-    for index, _ in section_match(window, ('i32.const 24', 'i32.shl', 'i32.or', None, 'i32.eqz')):
-        for cursor, _ in section_match(window[index:index+54], (None, 'i32.shl', None, None,
-                                                                'i32.shr_u', 'i32.or')):
-            left = _constant(window, index+cursor)
-            right = _constant(window, index+cursor+3)
-            if left is not None and right is not None and left+right == 32:
-                rotation = right
-        if rotation is None and 'i32.const 32767' in window[index:index+55]:
-            rotation = 0
+        rotation = None
+    else:
+        start = entity_starts[0][0]
+        # Handle reconstruction tests all four wire bytes for zero before
+        # extracting the entity index. A typed rotation, if any, occurs there.
+        window = body[start:start+160]
+        rotation = None
+        for index, _ in section_match(window, ('i32.const 24', 'i32.shl', 'i32.or', None, 'i32.eqz')):
+            for cursor, _ in section_match(window[index:index+54], (None, 'i32.shl', None, None,
+                                                                    'i32.shr_u', 'i32.or')):
+                left = _constant(window, index+cursor)
+                right = _constant(window, index+cursor+3)
+                if left is not None and right is not None and left+right == 32:
+                    rotation = right
+            if rotation is None and 'i32.const 32767' in window[index:index+55]:
+                rotation = 0
+    if rotation is None:
+        rotations = []
+        for _, window in section_match(body, ('i32.const 15', 'i32.shl', None, None,
+                                               'i32.shr_u', 'i32.or')):
+            right = _constant(window, 3)
+            if right is not None and 15 + right == 32:
+                rotations.append(right)
+        if len(set(rotations)) == 1:
+            rotation = rotations[0]
     return framing, rotation
 
 

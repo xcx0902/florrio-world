@@ -9,7 +9,9 @@ from tools.protocol.recognizer.commands import (
 )
 from tools.protocol.recognizer.entity import _damage_marker, _full_geometry, _header
 from tools.protocol.recognizer.instructions import if_ranges, sparse_switch, switches
-from tools.protocol.recognizer.transport import _initial_states, _rounds, identify_handshake
+from tools.protocol.recognizer.transport import (
+    _initial_states, _rounds, _snapshot_framing, identify_handshake,
+)
 
 
 def initializer(offset, tx, rx, local=3):
@@ -118,6 +120,47 @@ class TransportStrategyTests(unittest.TestCase):
             with self.subTest(store=store):
                 self.assertEqual(_rounds(arithmetic + (store, 'end'), 0), 1)
         self.assertIsNone(_rounds(arithmetic + ('i64.store32 offset=8', 'end'), 0))
+
+    def test_snapshot_framing_accepts_clamped_cursor_updates_and_global_rotation(self):
+        body = (
+            'nop', 'nop',
+            'local.get 3', 'i32.const 2', 'local.get 1', 'i32.const 2', 'i32.lt_u',
+            'select', 'i32.add', 'i32.store offset=8',
+            'block', 'loop',
+            'local.get 3', 'i32.const 2', 'local.get 2', 'i32.const 2', 'i32.lt_u',
+            'select', 'i32.add', 'local.tee 4', 'i32.store offset=8',
+            'local.get 5', 'i32.const 15', 'i32.shl', 'local.get 6', 'i32.const 17',
+            'i32.shr_u', 'i32.or',
+        )
+        framing, rotation = _snapshot_framing(body)
+        self.assertEqual(framing, {
+            'snapshot_trailer_bytes': 2,
+            'snapshot_entity_prefix_bytes': 2,
+            'snapshot_deletion_prefix_bytes': 2,
+        })
+        self.assertEqual(rotation, 17)
+
+    def test_snapshot_framing_keeps_legacy_cursor_shapes(self):
+        body = (
+            'nop', 'nop',
+            'local.get 3', 'i32.const 1', 'i32.add', 'local.tee 4',
+            'i32.store offset=8', 'i32.const 0', 'local.set 5', 'i32.const 0',
+            'local.set 7', 'local.get 2', 'i32.eqz', 'br_if 2', 'loop',
+            'nop', 'nop',
+            'local.get 3', 'local.get 4', 'i32.const 1', 'i32.add',
+            'i32.store offset=8', 'loop', 'block (result i32)', 'local.get 3',
+            'i32.load offset=12', 'i32.eqz',
+            'nop', 'nop',
+            'local.get 3', 'local.get 1', 'i32.const 2', 'i32.add',
+            'i32.store offset=8', 'i32.const 0', 'local.set 1', 'loop',
+        )
+        framing, rotation = _snapshot_framing(body)
+        self.assertEqual(framing, {
+            'snapshot_deletion_prefix_bytes': 1,
+            'snapshot_entity_prefix_bytes': 1,
+            'snapshot_trailer_bytes': 2,
+        })
+        self.assertIsNone(rotation)
 
 
 class EntityHeaderStrategyTests(unittest.TestCase):

@@ -20,14 +20,26 @@ def _const(body, index):
 
 def _component_switch(body):
     for index, labels, ranges in switches(body):
-        if not 20 <= len(labels) <= 32 or labels != list(range(1, len(labels))) + [0]:
+        if not 20 <= len(labels) <= 32:
             continue
         if body[index-1] != 'i32.sub' or not all(label in ranges for label in labels):
             continue
         first = _const(body, index-2)
-        if first is None or first < 2 or ranges[labels[-1]][1] != ranges[labels[0]][0]:
+        old_layout = labels == list(range(1, len(labels))) + [0]
+        new_layout = labels == list(range(len(labels)))
+        explicit = [ranges[label] for label in labels[:-1]]
+        if (first is None or not (old_layout or new_layout)
+                or (old_layout and ranges[labels[-1]][1] != ranges[labels[0]][0])
+                or (new_layout and max(end for _, end in explicit) != ranges[labels[-1]][0])):
             continue
-        return {first - 1: ranges[labels[-1]],
+        if old_layout:
+            if first < 2:
+                continue
+            return {first - 1: ranges[labels[-1]],
+                    **{i: ranges[label] for i, label in enumerate(labels[:-1], first)}}
+        if first != 1:
+            continue
+        return {0: ranges[labels[-1]],
                 **{i: ranges[label] for i, label in enumerate(labels[:-1], first)}}
     return {}
 
@@ -54,14 +66,27 @@ def _header(module, body):
             if (value := _const(decoded, j)) is not None:
                 xor, raw = value & 255, decoded[j-1] if j else None
         if xor is None:
-            local = decoded[0].replace('.get ', '.set ')
-            assignments = {local, local.replace('.set ', '.tee ')}
+            local = decoded[0].replace('.get ', '.set ') if decoded[0].startswith('local.get ') else None
+            assignments = {local, local.replace('.set ', '.tee ')
+                           if local is not None else None}
             source = only((value & 255, body[j-1])
                           for j in range(max(1, arriving_at-950), arriving_at-1)
                           if body[j+1] == 'i32.xor' and body[j+2] in assignments
                           and (value := _const(body, j)) is not None)
             if source:
                 xor, raw = source
+        if xor is None:
+            # Recent builds fold the wire XOR immediately before the arriving
+            # mask and keep the transformed value in a tee before masking it.
+            for _, row in section_match(
+                    body[max(0, arriving_at-64):arriving_at],
+                    (None, None, 'i32.xor', None, 'i32.const 255', 'i32.and', None)):
+                value = _const(row, 1)
+                if (value is not None and row[0].startswith('local.get ')
+                        and row[3].startswith(('local.set ', 'local.tee '))
+                        and row[6].startswith('local.set ')):
+                    xor, raw = value & 255, row[0]
+                    break
         if xor is None:
             continue
         # LLVM can test the raw sign bit and put the full reader in the else

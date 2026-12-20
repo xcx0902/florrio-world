@@ -91,19 +91,33 @@ def switches(body):
 def sparse_switch(body):
     """Find the accumulating sparse-tag switch and derive its integer case IDs."""
     for index, labels, ranges in switches(body):
-        if len(labels) < 64 or labels != list(range(1, len(labels))) + [0]:
+        if len(labels) < 64:
             continue
         subtract = immediate(body[index-2], 'i32.const')
         if subtract is None or body[index-1] != 'i32.sub' or body[index-4] != 'i32.add':
             continue
         if not all(label in ranges for label in labels):
             continue
-        # Positive accumulated tags start at one. The default case opens before
-        # the first explicit case, so accept it only when it directly precedes it.
-        if subtract <= 1 or ranges[labels[-1]][1] != ranges[labels[0]][0]:
+        old_layout = labels == list(range(1, len(labels))) + [0]
+        new_layout = labels == list(range(len(labels)))
+        if not (old_layout or new_layout):
             continue
-        fields = {number + subtract: ranges[label] for number, label in enumerate(labels[:-1])}
-        fields[subtract-1] = ranges[labels[-1]]
+        # Older builds put the default case before the explicit cases; newer
+        # builds append it after the zero-based explicit labels.
+        explicit = [ranges[label] for label in labels[:-1]]
+        if (old_layout and ranges[labels[-1]][1] != ranges[labels[0]][0]
+                or new_layout and max(end for _, end in explicit) != ranges[labels[-1]][0]):
+            continue
+        if old_layout:
+            if subtract <= 1:
+                continue
+            fields = {number + subtract: ranges[label] for number, label in enumerate(labels[:-1])}
+            fields[subtract-1] = ranges[labels[-1]]
+        else:
+            if subtract != 1:
+                continue
+            fields = {number + subtract: ranges[label] for number, label in enumerate(labels[:-1])}
+            fields[0] = ranges[labels[-1]]
         return index, fields
 
 
