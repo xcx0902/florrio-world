@@ -335,9 +335,10 @@ test(
       );
       const maps = await (await request('maps')).json();
       assert.equal(maps.maxSpawnCount, 100);
+      assert.ok(maps.maps.every((map) => !/^(mound-|crystal_room)/.test(map.id)));
       const publicMaps = await (await fetch(host.url + 'world/mobs')).json();
       assert.ok(publicMaps.maps.some((map) => map.id === 'garden'));
-      assert.ok(publicMaps.maps.every((map) => !map.id.startsWith('crystal_room')));
+      assert.ok(publicMaps.maps.every((map) => !/^(mound-|crystal_room)/.test(map.id)));
       for (const id of ['missing-map', 'crystal_room', 'crystal_room:1']) {
         assert.equal((await fetch(host.url + 'world/mobs/' + id)).status, 404);
       }

@@ -189,7 +189,7 @@ std::string maps_json(const app::Sessions& sessions, bool admin) {
   if (const auto* router = sessions.router()) {
     for (const auto& [id, resource] : router->maps()) maps.emplace(id, nullptr);
     for (const auto& [id, instance] : router->worlds()) {
-      if (!id.starts_with("crystal_room:")) maps[id] = instance;
+      if (!id.starts_with("mound-") && !id.starts_with("crystal_room:")) maps[id] = instance;
     }
   } else if (const auto* instance = sessions.world()) {
     maps.emplace(instance->map().map_id(), instance);

@@ -1,6 +1,7 @@
 #include "app/session.hpp"
 #include "app/world_router.hpp"
 #include "core/json.hpp"
+#include "net/admin_routes.hpp"
 #include "wire/combat_projection.hpp"
 #include "wire/identity.hpp"
 #include "wire/protocol.hpp"
@@ -486,6 +487,14 @@ void termite_mound_projection(florr::store::Guests& guests,
   router.step(0.001);
   auto* inside = router.world_for(account);
   check(inside != &garden, "Mound touch did not transfer authority");
+  const auto listing = florr::net::public_mobs("/world/mobs", sessions, *catalog);
+  check(listing.status == 200, "Mob map listing must remain available during a mound encounter");
+  const auto maps = core::parse_json(listing.body);
+  for (const auto& entry : maps.at("maps").items()) {
+    const auto& id = entry.at("id").as_string();
+    check(!id.starts_with("mound-") && !id.starts_with("crystal_room"),
+          "Mob map listing must hide private encounter instances");
+  }
   client.tick();
   const auto arrival = client.state();
   check(arrival.at("mapId").as_string() == "ant_hole3" &&

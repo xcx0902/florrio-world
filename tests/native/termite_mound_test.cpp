@@ -3,6 +3,7 @@
 #include "world/world_catalog.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <iostream>
@@ -56,10 +57,10 @@ std::map<w::Mob, unsigned> population(const w::WorldInstance& instance) {
 }
 struct Fixture {
   w::WorldInstance outside{core::WorldInstanceId(1), exterior(), 19, catalog()};
-  app::WorldRouter router{outside, catalog(), 1};
+  app::WorldRouter router;
   std::vector<w::MobDefeat> defeats;
 
-  Fixture() {
+  explicit Fixture(std::size_t threads = 1) : router(outside, catalog(), threads) {
     router.load_maps(root / "data/maps/index.json");
     const auto initialize = [this](w::WorldInstance& instance) {
       instance.set_mob_defeat_handler([this](const w::MobDefeat& defeat) {
@@ -149,6 +150,39 @@ void entrance_and_private_population() {
   check(population(inside) == counts &&
             population(fixture.outside)[w::Mob::termite_overmind] == 0,
         "waiting inside must not grow the finite population or spawn Overminds outside");
+}
+
+void private_performance_groups(std::size_t threads) {
+  Fixture fixture(threads);
+  fixture.join(1);
+  fixture.enter(1, fixture.mound());
+  fixture.join(2);
+  fixture.enter(2, fixture.mound(w::Rarity::rare, {4500, 4500}));
+  for (const auto id : {3, 4}) {
+    check(fixture.router.restore_map(core::AccountId(id), "crystal_room"),
+          "performance fixture must create distinct Crystal Rooms");
+  }
+  const auto samples = [&](const std::string& group) {
+    const auto& timings = fixture.router.map_timings();
+    const auto found = timings.find(group);
+    return found == timings.end()
+               ? std::size_t{}
+               : found->second.summarize(std::chrono::milliseconds(40)).samples;
+  };
+  const auto mounds_before = samples("mound");
+  const auto exterior_before = samples("jungle");
+  fixture.router.step(.001);
+  check(samples("mound") == mounds_before + 2 && samples("crystal_room") == 2 &&
+            samples("jungle") == exterior_before + 1 && fixture.router.map_timings().size() == 3,
+        "each private instance contributes one sample to its type's pooled timing window");
+  for (const auto id : {3, 4}) fixture.router.reset_document(core::AccountId(id), "jungle");
+  fixture.router.step(.001);
+  check(!fixture.router.find_world("crystal_room:3") && !fixture.router.find_world("crystal_room:4") &&
+            samples("crystal_room") == 4,
+        "retiring private worlds preserves the pooled rolling samples");
+  fixture.router.step(.001);
+  check(samples("crystal_room") == 4,
+        "closed private worlds stop contributing samples to the pooled window");
 }
 
 void clearing_returns_players_and_private_drops() {
@@ -293,6 +327,8 @@ void blocked_evacuation_retains_survivors_until_space_is_available() {
 int main() {
   try {
     entrance_and_private_population();
+    private_performance_groups(1);
+    private_performance_groups(2);
     clearing_returns_players_and_private_drops();
     timeout_releases_only_the_survivors_once();
     every_rarity_has_room_for_its_population();

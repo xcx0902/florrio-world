@@ -19,6 +19,12 @@ constexpr std::size_t entities_per_helper = 512;
 bool is_main_map(std::string_view map) {
   return std::ranges::find(main_maps, map) != main_maps.end();
 }
+const std::string& timing_group(const std::string& route) {
+  static const std::string mound = "mound", crystal_room = "crystal_room";
+  if (route.starts_with("mound-")) return mound;
+  if (route.starts_with("crystal_room:")) return crystal_room;
+  return route;
+}
 }  // namespace
 class WorldRouter::Workers {
  public:
@@ -50,7 +56,7 @@ class WorldRouter::Workers {
       concurrency = std::max(concurrency, 1 + entities / entities_per_helper);
       auto job = std::make_unique<Job>();
       job->instance = instance;
-      job->timing = &timings[name];
+      job->timing = &timings[timing_group(name)];
       job->dt = dt;
       jobs.push_back(std::move(job));
     }
@@ -846,7 +852,7 @@ void WorldRouter::simulate_step(double dt,
       try { instance->step(dt); }
       catch (...) { instance->set_callback_dispatcher({}); throw; }
       instance->set_callback_dispatcher({});
-      map_timings_[name].record(TimingWindow::Clock::now() - started);
+      map_timings_[timing_group(name)].record(TimingWindow::Clock::now() - started);
     }
   }
 }
@@ -966,7 +972,10 @@ void WorldRouter::finish_step(std::exception_ptr error) {
   update_marks();
   update_termite_mounds();
   prune_private_worlds();
-  std::erase_if(map_timings_, [&](const auto& item) { return !worlds_.contains(item.first); });
+  // Keep pooled private-world samples for the window after their instances close.
+  std::erase_if(map_timings_, [&](const auto& item) {
+    return item.first != "mound" && item.first != "crystal_room" && !worlds_.contains(item.first);
+  });
   struct Trigger {
     core::AccountId account;
     core::ConnectionId connection;

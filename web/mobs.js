@@ -134,10 +134,7 @@ async function update() {
       const previous = selector.value;
       if (!maps.length) throw new Error('暂无可用地图');
       if (maps.length !== selector.length || maps.some(({ id }, i) => selector.options[i].value !== id)) {
-        selector.replaceChildren(...maps.map(({ id }) => {
-          const name = id.startsWith('mound-') ? '白蚁丘' : mapName(id);
-          return new Option(`${name} · ${id}`, id);
-        }));
+        selector.replaceChildren(...maps.map(({ id }) => new Option(`${mapName(id)} · ${id}`, id)));
       }
       if (maps.some(({ id }) => id === previous)) selector.value = previous;
       else if (maps.some(({ id }) => id === 'garden')) selector.value = 'garden';
