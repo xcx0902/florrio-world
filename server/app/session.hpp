@@ -127,6 +127,8 @@ struct LogicalSession {
   // session state is the server's authority over that transition; it is not
   // inferred from a view flag or written into browser memory.
   bool playing{}, spawn_pending{}, start_page_pending{}, start_page_map_pending{};
+  // Projection/reconnect may run before the queued join's next simulation step.
+  std::optional<std::uint64_t> join_requested_at;
   core::AccountId account;
   std::uint64_t control_connection{};
   // The socket that last established the ordered world projection stream.

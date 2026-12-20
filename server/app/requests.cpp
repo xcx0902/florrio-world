@@ -245,14 +245,15 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
         // Entering the world is the authoritative session transition; it
         // is never inferred from a client-side gate or written into the
         // browser. The next publisher tick commits the spawn records.
+        if (auto* world = state_->world; world != nullptr) {
+          world->enqueue_join(state_->account, core::ConnectionId(connection_));
+          state_->join_requested_at = world->tick();
+          // Effects before the Ready transition are not part of this view.
+          state_->event_cursor = world->event_cursor();
+        }
         state_->playing = true;
         state_->spawn_pending = true;
         state_->control_connection = connection_;
-        if (auto* world = state_->world; world != nullptr) {
-          // Effects before the Ready transition are not part of this view.
-          state_->event_cursor = world->event_cursor();
-          world->enqueue_join(state_->account, core::ConnectionId(connection_));
-        }
       }
       break;
     case client_command::continue_after_death:

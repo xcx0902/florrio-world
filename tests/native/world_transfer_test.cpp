@@ -325,8 +325,8 @@ void completed_history_does_not_replace_pending_confirmations() {
     return fixture.router.operations().at({account, key}).phase;
   };
 
-  // Grow the retained table while both active entries must keep their identity.
-  for (int i = 0; i < 1024; ++i) {
+  // Evict terminal history while both active entries must keep their identity.
+  for (std::size_t i = 0; i < 3 * app::WorldRouter::transfer_history_limit; ++i) {
     const auto rejected = fixture.router.transfer(fixture.account, fixture.connection, {}, "garden",
                                                   "", "history-" + std::to_string(i));
     check(rejected.phase == app::TransferPhase::rejected && !rejected.replayed,
@@ -375,6 +375,63 @@ void completed_history_does_not_replace_pending_confirmations() {
                                              source.players().find_account(fixture.account)->life,
                                              "desert", "", "third");
   check(third.committed(), "completed current transfer retained its pending entry");
+}
+
+void terminal_history_is_bounded_without_blocking_transfers() {
+  constexpr auto limit = app::WorldRouter::transfer_history_limit;
+  const auto map = [](const std::string& name) {
+    return std::make_shared<const world::GardenMap>(world::GardenMap::load_from_text(
+        R"({"schema":"world.compiled-map/1","mapId":")" + name + R"(",
+        "source":{"sha256":"test"},"grid":{"width":8,"height":8,"tileWidth":512},
+        "bounds":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
+        "playableRegion":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
+        "spawn":[256,256],"collision":[],"spawnAreas":[],"checkpoints":[],
+        "warps":[],"respawnAreas":[]})"));
+  };
+  world::WorldInstance garden(core::WorldInstanceId(1), map("garden"), 1, catalog());
+  app::WorldRouter router(garden, catalog(), 1);
+  router.register_map(map("desert"));
+  const core::AccountId account(17), other(18);
+  const core::ConnectionId connection(23), other_connection(24);
+  garden.enqueue_join(account, connection);
+  garden.enqueue_join(other, other_connection);
+  garden.step(.0001);
+  const auto pending =
+      router.transfer(other, other_connection, garden.players().find_account(other)->life, "desert",
+                      "", "unconfirmed");
+  check(pending.committed(), "concurrent transfer did not start");
+  app::TransferOperation first, last;
+  for (unsigned i = 0; i < 17000; ++i) {
+    auto* source = router.world_for(account);
+    last = router.transfer(account, connection, source->players().find_account(account)->life,
+                           source == &garden ? "desert" : "garden", "",
+                           "bounded-" + std::to_string(i));
+    check(last.committed(), "terminal history blocked a later transfer");
+    if (i == 0) {
+      first = last;
+    }
+    router.confirm_projection(account, *router.world_for(account));
+    check(router.operations().size() <= limit + 1,
+          "terminal history exceeded its bound plus the unconfirmed transfer");
+  }
+  check(!router.operations().contains({account, first.key}) &&
+            router.operations().at({other, pending.key}).phase == app::TransferPhase::active,
+        "history pruning retained the oldest result or erased an active transfer");
+  const auto replay =
+      router.transfer(account, connection, last.source_life, last.destination, "", last.key);
+  check(replay.replayed && replay.phase == app::TransferPhase::completed &&
+            replay.destination_life == last.destination_life,
+        "recent completed transfer lost its idempotent result");
+  const auto expired =
+      router.transfer(account, connection, first.source_life, first.destination, "", first.key);
+  check(!expired.committed() && expired.reason == "stale-life-or-controller" &&
+            router.world_for(account)->players().find_account(account)->life ==
+                last.destination_life,
+        "an expired retry repeated the old ownership mutation");
+  router.confirm_projection(other, *router.world_for(other));
+  check(router.operations().at({other, pending.key}).phase == app::TransferPhase::completed &&
+            router.operations().size() <= limit,
+        "pruning broke the outstanding confirmation or terminal history bound");
 }
 
 void every_static_source_warp_triggers_and_arrival_is_debounced() {
@@ -717,6 +774,13 @@ void refused_attachment_restores_the_source() {
   check(replay.phase == app::TransferPhase::rolled_back && replay.replayed &&
             source.players().find_account(fixture.account)->life == restored->life,
         "rollback retry repeated the handoff");
+  for (std::size_t i = 0; i < 2 * app::WorldRouter::transfer_history_limit; ++i) {
+    fixture.router.transfer(fixture.account, fixture.connection, {}, "desert", "",
+                            "rejected-" + std::to_string(i));
+  }
+  check(!fixture.router.operations().contains({fixture.account, result.key}) &&
+            fixture.router.operations().size() <= app::WorldRouter::transfer_history_limit,
+        "rejected and rolled-back transfers must share the bounded terminal history");
 }
 void crystal_rooms_are_private_and_released_after_projection() {
   Fixture fixture;
@@ -789,6 +853,7 @@ int main() {
     all_enabled_spatial_indices_match_exhaustive_geometry();
     every_static_edge_commits_once_and_changes_life();
     completed_history_does_not_replace_pending_confirmations();
+    terminal_history_is_bounded_without_blocking_transfers();
     every_static_source_warp_triggers_and_arrival_is_debounced();
     recorded_portal_vortex_matches_battery_tail();
     portal_vortex_moves_without_input_and_stops_pulling_after_exit();

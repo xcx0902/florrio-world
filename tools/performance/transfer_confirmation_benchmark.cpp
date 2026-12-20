@@ -1,5 +1,6 @@
 #include "app/world_router.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <iostream>
@@ -38,13 +39,14 @@ int main() {
           router.confirm_projection(observer, primary);
         }
         const auto elapsed = std::chrono::steady_clock::now() - started;
-        if (router.operations().size() != history) {
+        const auto retained = std::min(history, app::WorldRouter::transfer_history_limit);
+        if (router.operations().size() != retained) {
           throw std::runtime_error("Confirmation changed retained transfer history");
         }
         const auto total_ms = std::chrono::duration<double, std::milli>(elapsed).count();
         std::cout << "{\"historyScope\":\"" << (same_account ? "same-account" : "other-accounts")
-                  << "\",\"history\":" << history << ",\"confirmations\":" << confirmations
-                  << ",\"totalMs\":" << total_ms
+                  << "\",\"history\":" << history << ",\"retained\":" << retained
+                  << ",\"confirmations\":" << confirmations << ",\"totalMs\":" << total_ms
                   << ",\"confirmMeanUs\":" << total_ms * 1000 / confirmations << "}" << std::endl;
       }
     }

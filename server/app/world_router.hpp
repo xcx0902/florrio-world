@@ -5,6 +5,7 @@
 #include "world/world_instance.hpp"
 
 #include <array>
+#include <deque>
 #include <filesystem>
 #include <functional>
 #include <map>
@@ -50,6 +51,7 @@ struct TransferOperation {
 // ownership is independent of physical sockets and survives socket replacement.
 class WorldRouter {
  public:
+  static constexpr std::size_t transfer_history_limit = 1024;
   explicit WorldRouter(world::WorldInstance& primary,
                        std::shared_ptr<const world::WorldCatalog> catalog = nullptr,
                        std::size_t simulation_threads = 0,
@@ -129,6 +131,7 @@ class WorldRouter {
                                 std::optional<core::Vec2> position, bool immediate);
   void update_termite_mounds();
   void update_marks();
+  void retain_terminal_transfer(const TransferOperation& operation);
   struct TermiteMound {
     world::WorldInstance* source{};
     world::WorldInstance* interior{};
@@ -169,8 +172,9 @@ class WorldRouter {
   };
   std::map<core::AccountId, PendingMark> pending_marks_;
   std::map<std::pair<core::AccountId, std::string>, TransferOperation> operations_;
-  // History preserves idempotent results; receipts only consult active transfers.
-  // std::map keeps these operation addresses stable across history insertions.
+  // Only terminal entries enter this bounded FIFO. Active entries keep stable
+  // addresses until confirmation, independently of history insertion/eviction.
+  std::deque<std::pair<core::AccountId, std::string>> terminal_transfers_;
   std::map<core::AccountId, TransferOperation*> active_transfers_;
   std::map<core::AccountId, bool> warp_armed_;
   std::map<core::AccountId, core::LifeId> warp_lives_;

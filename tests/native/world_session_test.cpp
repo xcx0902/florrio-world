@@ -101,6 +101,7 @@ struct Client {
     std::uint32_t death_source_variant{}, death_source_value{};
     std::uint8_t mob_flags{}, projectile_type{}, shield{}, native_web_flags{};
     std::uint8_t gaze{}, render_layer{}, style_flags{}, health{}, health_flags{}, collected{}, mob_state{};
+    std::uint8_t view_flags{};
     std::uint8_t petal_slot{}, petal_health{}, petal_flags{};
     std::uint8_t mana{}, native_petal_flags{};
     std::uint32_t actions{};
@@ -316,7 +317,7 @@ struct Client {
           entity.mana = reader.u8();
           break;
         case entity_field::view_flags:
-          (void)reader.u8();
+          entity.view_flags = reader.u8();
           break;
         case entity_field::health:
           entity.health = reader.u8();
@@ -774,6 +775,77 @@ const sim::PlayerRecord& sole_player(const w::WorldInstance& world) {
 void advance(w::WorldInstance& world, Client& client, bool acknowledge = true) {
   world.step(0.05);
   client.publish(acknowledge);
+}
+
+void rejected_ready_can_retry(const std::filesystem::path& path, bool routed) {
+  florr::store::Guests guests(path);
+  auto map = w::GardenMap::load_from_text(R"({
+    "schema":"world.compiled-map/1","mapId":"garden","source":{"sha256":"test"},
+    "grid":{"width":1,"height":1,"tileWidth":64},
+    "bounds":{"minX":0,"minY":0,"maxX":64,"maxY":64},
+    "playableRegion":{"minX":0,"minY":0,"maxX":64,"maxY":64},
+    "spawn":[32,32],"collision":[],"spawnAreas":[],"checkpoints":[],
+    "warps":[],"respawnAreas":[]
+  })");
+  w::WorldInstance world(core::WorldInstanceId(1), std::move(map), 71, content_catalog());
+  const core::AccountId blocker(999);
+  world.enqueue_join(blocker, core::ConnectionId(999));
+  world.step(.05);
+  require(world.players().find_account(blocker) != nullptr, "Spawn blocker did not join");
+  app::WorldRouter router(world, content_catalog(), 1);
+  app::Sessions sessions(guests, &world, {}, routed ? &router : nullptr);
+  Client initial(sessions);
+  initial.identify();
+  initial.send(requests({{1, client_command::ready, {1}}}));
+  initial.publish();
+  require(initial.diagnostic().at("playing").as_bool(),
+          "Publication before simulation must preserve the queued Ready request");
+  initial.session.disconnect();
+  Client client(sessions);
+  client.identity = initial.identity;
+  require(
+      !client.send(
+                 wire::Writer{}.u8(transport::resume_hello).cstring(initial.connection_token).bytes)
+              .close &&
+          client.diagnostic().at("playing").as_bool(),
+      "Reconnect before simulation must preserve the queued Ready request");
+  advance(world, client);
+  require(!client.diagnostic().at("playing").as_bool() &&
+              client.diagnostic().at("life").as_integer() == 0 &&
+              (client.entities.at(32770).view_flags & 4) != 0,
+          "Rejected spawn must return to the native Ready state");
+  client.send(requests({{2, client_command::ready, {1}}}));
+  advance(world, client);
+  require(!client.diagnostic().at("playing").as_bool(),
+          "A second blocked Ready must remain retryable");
+  world.expire_account(blocker);
+  client.send(requests({{3, client_command::ready, {1}}}));
+  advance(world, client);
+  const auto* joined = world.players().find_account(client.session.account());
+  require(joined != nullptr, "Ready retry did not create a player record");
+  const auto player = *joined;
+  require(client.diagnostic().at("playing").as_bool() && player.phase == sim::PlayerPhase::alive &&
+              player.life.valid() && world.players().live_count() == 1 &&
+              (client.entities.at(32770).view_flags & 4) == 0 &&
+              client.diagnostic().at("life").as_integer() ==
+                  static_cast<std::int64_t>(player.life.value()),
+          "Ready after freeing the spawn must create and project one live body");
+  client.send(requests({{4, client_command::leave_run, {}}}));
+  advance(world, client);
+  world.enqueue_join(blocker, core::ConnectionId(999));
+  world.step(.05);
+  client.send(requests({{5, client_command::ready, {1}}}));
+  advance(world, client);
+  require(!client.diagnostic().at("playing").as_bool() &&
+              client.diagnostic().at("life").as_integer() == 0,
+          "A rejected reentry must not reuse the departed life");
+  world.expire_account(blocker);
+  client.send(requests({{6, client_command::ready, {1}}}));
+  advance(world, client);
+  joined = world.players().find_account(client.session.account());
+  require(joined && joined->phase == sim::PlayerPhase::alive && joined->life != player.life &&
+              world.players().live_count() == 1,
+          "A rejected reentry must allow the next Ready without leaving again");
 }
 
 void ready_input_death_continue(w::WorldInstance& world, Client& client) {
@@ -4151,6 +4223,8 @@ int main(int argc, char** argv) {
   frozen_publication = argc == 2 && std::string_view(argv[1]) == "--frozen";
   try {
     TemporaryDirectory temporary;
+    rejected_ready_can_retry(temporary.path / "rejected-ready.sqlite", false);
+    rejected_ready_can_retry(temporary.path / "rejected-ready-routed.sqlite", true);
     crowded_map_publish(temporary.path / "crowded.sqlite");
     player_face_visibility(temporary.path / "faces.sqlite");
     abandon_and_reenter(temporary.path / "abandon.sqlite");

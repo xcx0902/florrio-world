@@ -74,6 +74,7 @@ void Session::leave_world() {
   state_->body = {};
   state_->pending_input.reset();
   state_->playing = false;
+  state_->join_requested_at.reset();
   state_->last_confirmed_tick = 0;
   state_->receipt_floor = state_->world_tick + 1;
   state_->spawn_pending = false;
@@ -91,7 +92,29 @@ void Session::leave_world() {
 }
 
 void Session::sync_world() {
-  if (!state_ || !sessions_.router_) {
+  if (!state_) {
+    return;
+  }
+  if (state_->join_requested_at && state_->world &&
+      state_->world->tick() > *state_->join_requested_at) {
+    state_->join_requested_at.reset();
+    const auto* player = state_->world->players().find_account(state_->account);
+    if (!player || !player->life.valid() || player->phase == sim::PlayerPhase::departed) {
+      // The join was processed but rejected. Restore the native Ready view;
+      // queuing a leave here would detach a retry joining on the next step.
+      state_->playing = false;
+      state_->spawn_pending = false;
+      state_->life = {};
+      state_->body = {};
+      state_->pending_input.reset();
+      state_->follow_pending = false;
+      state_->world_baseline = false;
+      state_->last_confirmed_tick = 0;
+      state_->receipt_floor = state_->world_tick + 1;
+      state_->start_page_pending = true;
+    }
+  }
+  if (!sessions_.router_) {
     return;
   }
   auto* destination = sessions_.router_->world_for(state_->account);

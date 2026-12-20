@@ -742,14 +742,12 @@ TransferOperation WorldRouter::transfer_to(core::AccountId account,
     result.phase = TransferPhase::rejected;
     result.reason = std::move(reason);
     operations_.emplace(identity, result);
+    retain_terminal_transfer(result);
     return result;
   };
-  // Bound the audit table without forgetting old idempotency keys and allowing
-  // an expired key to become a new mutation. Capacity is an explicit rejection.
-  if (operations_.size() >= 16384) {
-    result.phase = TransferPhase::rejected;
-    result.reason = "transfer-capacity";
-    return result;
+  // Historical traffic must never exhaust capacity for outstanding handoffs.
+  if (active_transfers_.size() >= 16384) {
+    return reject("transfer-capacity");
   }
   if (destination != "hel" && hel_locked(account)) return reject("hel-locked");
   const auto snapshot = source->transfer_snapshot(account);
@@ -802,6 +800,7 @@ TransferOperation WorldRouter::transfer_to(core::AccountId account,
     result.phase = TransferPhase::rolled_back;
     result.reason = "destination-refused";
     operations_.emplace(identity, result);
+    retain_terminal_transfer(result);
     return result;
   }
   result.phase = TransferPhase::active;
@@ -833,6 +832,14 @@ void WorldRouter::confirm_projection(core::AccountId account,
     release_private_world(account);
   }
   active_transfers_.erase(active);
+  retain_terminal_transfer(operation);
+}
+void WorldRouter::retain_terminal_transfer(const TransferOperation& operation) {
+  terminal_transfers_.emplace_back(operation.account, operation.key);
+  if (terminal_transfers_.size() > transfer_history_limit) {
+    operations_.erase(terminal_transfers_.front());
+    terminal_transfers_.pop_front();
+  }
 }
 void WorldRouter::begin_step(double dt) {
   if (!(dt > 0) || !std::isfinite(dt) || dt > 1.0 || stepping_) {
@@ -906,7 +913,9 @@ void WorldRouter::update_marks() {
       if (!snapshot) return true;
       if (active_transfers_.contains(account)) return false;
       auto* target = ensure_world("hel");
-      if (!target || (target != source && operations_.size() >= 16384)) return false;
+      if (!target || (target != source && active_transfers_.size() >= 16384)) {
+        return false;
+      }
       const auto spawn = target->available_mark_spawn(account);
       if (!spawn) return false;
       if (target != source) {
