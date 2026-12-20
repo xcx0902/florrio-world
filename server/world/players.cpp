@@ -518,9 +518,11 @@ void WorldInstance::update_knockback(double dt) {
   const double retention = std::pow(0.992, dt * 1000);
   for (auto& [entity, value] : profiles_) {
     value.knockback_displacement = {};
+    const bool ground_uranium = value.kind == EntityKind::petal &&
+                                value.petal == Petal::uranium && !value.orbit;
     if (value.kind != EntityKind::player && value.kind != EntityKind::mob &&
         value.kind != EntityKind::npc &&
-        value.petal != Petal::moon) {
+        value.petal != Petal::moon && value.petal != Petal::wax && !ground_uranium) {
       continue;
     }
     const bool charging = value.kind == EntityKind::player && value.portal_charging &&
@@ -575,7 +577,10 @@ void WorldInstance::update_knockback(double dt) {
       }
     } else {
       const auto travel = value.knockback * ((drag_scale - retention * drag_scale) / 1000);
-      body->position = value.kind == EntityKind::mob || value.petal == Petal::moon
+      body->position = ground_uranium
+                           ? before + travel
+                       : value.kind == EntityKind::mob || value.petal == Petal::moon ||
+                                 value.petal == Petal::wax
                            ? map_->resolve_mob_move(before, travel, value.radius)
                            : map_->resolve_move(before, travel, value.radius);
       value.knockback = value.knockback * retention;

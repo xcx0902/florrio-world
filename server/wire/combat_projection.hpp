@@ -127,7 +127,7 @@ inline std::vector<std::uint8_t> health_delta(std::uint32_t handle, double healt
   }
   const auto fraction = std::clamp(health / max_health, 0.0, 1.0);
   const auto amount =
-      static_cast<std::uint8_t>(health > 0 ? std::max(1.0, std::round(fraction * 255.0)) : 0.0);
+      static_cast<std::uint8_t>(health > 0 ? std::max(1.0, std::floor(fraction * 255.0)) : 0.0);
   const auto shield_amount = static_cast<std::uint8_t>(
       std::clamp(std::round(shield / max_health * 255.0), 0.0, 255.0));
   return SparseEntity(handle)
@@ -348,11 +348,12 @@ inline std::vector<std::uint8_t> petal_flags_delta(std::uint32_t handle, std::ui
 // projectile_type selects the native projectile renderer:
 // 1 Dandelion, 2 Hornet missile, 3 Scorpion poison missile, 5 Bumble Bee pollen,
 // 6 Mantis pea, 7 Wasp missile, 8 Shell pearl, 9 Hel Wasp missile,
-// 10 Hel Beetle pentagram, 11 Mecha Wasp missile (Hel recording, 52618cae).
+// 10 Hel Beetle pentagram, 11 Mecha Wasp missile (Hel recording, 52618cae),
+// 13 Broccoli pellet (Coral-Brocolli recording, 212d14f1).
 inline std::vector<std::uint8_t> mob_projectile_appearance_delta(
     std::uint32_t handle, std::uint8_t type, std::uint32_t source_handle = 0,
     bool attached = false) {
-  if (!handle || (type != 1 && type != 2 && type != 3 &&
+  if (!handle || (type != 1 && type != 2 && type != 3 && type != 13 &&
                  (type < 5 || type > 11)) ||
       (attached && !source_handle)) {
     throw std::runtime_error("Invalid mob projectile appearance");

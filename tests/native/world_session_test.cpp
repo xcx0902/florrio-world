@@ -1177,7 +1177,7 @@ void leech_health_projection(const std::filesystem::path& path) {
   auto* profile = world.profile(head);
   profile->health = profile->max_health / 2;
   advance(world, client);
-  check(128);
+  check(127);
 }
 
 void petal_damage_feedback(const std::filesystem::path& path) {
@@ -2538,6 +2538,180 @@ void sewers_damage_feedback(const std::filesystem::path& path) {
           "A physical flower impact must retain its flash while omitting numeric damage");
 }
 
+void desert_sponge_health_feedback(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  w::WorldInstance world(core::WorldInstanceId(105), garden(), 37, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(.05);
+  app::Sessions sessions(guests, &world);
+  Client actor(sessions);
+  actor.identify();
+  actor.receipt(actor.tick);
+  actor.send(requests({{1, client_command::ready, {1}}}));
+  advance(world, actor);
+  const auto player = sole_player(world);
+  const auto handle =
+      static_cast<std::uint32_t>(actor.diagnostic().at("entityHandle").as_integer());
+  world.enqueue_loadout(player.account, {});
+  advance(world, actor);
+  const auto center = world.bodies().find(player.body)->position;
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::sponge, w::Rarity::unusual};
+  world.enqueue_loadout(player.account, loadout);
+  core::EntityId sponge;
+  for (unsigned tick = 0; tick < 60 && !sponge.valid(); ++tick) {
+    advance(world, actor);
+    sponge = world.petal_states().front().entity;
+  }
+  require(sponge.valid(), "Equipped Sponge must complete its initial recharge");
+  world.profile(player.body)->status.invulnerable_until = 0;
+  const double full_health = world.profile(player.body)->health;
+  const auto hit = [&](w::Petal kind = w::Petal::missile) {
+    const auto projectile = world.spawn_entity(
+        w::EntityKind::projectile, "incoming", center, 1, 100);
+    auto* source = world.profile(projectile);
+    source->petal = kind;
+    source->hostile = true;
+    source->damage = 1;
+    source->lifetime = world.elapsed() + 1;
+  };
+  actor.hit_flashes.clear();
+  hit();
+  advance(world, actor);
+  require(world.profile(player.body)->health == full_health &&
+              world.profile(sponge)->petal_counter > 0 &&
+              std::ranges::count(actor.hit_flashes, handle) == 1,
+          "Sponge must store the hit while retaining its initial native flower impact");
+  actor.hit_flashes.clear();
+  advance(world, actor);
+  require(world.profile(player.body)->health < full_health &&
+              actor.entities.at(handle).health == 254 && actor.hit_flashes.empty(),
+          "Tiny Sponge repayment must reveal the nearly full native health bar without flashing");
+  for (unsigned tick = 0; tick < 8; ++tick) advance(world, actor);
+  require(actor.hit_flashes.empty(), "Continuous Sponge repayment must not shake the camera");
+  const double before_shielded_repayment = world.profile(player.body)->health;
+  world.profile(player.body)->status.shield = 1;
+  world.profile(player.body)->status.shield_max = 1;
+  advance(world, actor);
+  require(world.profile(player.body)->health == before_shielded_repayment &&
+              world.profile(player.body)->status.shield > 0 &&
+              world.profile(player.body)->status.shield < 1 && actor.hit_flashes.empty(),
+          "Sponge repayment absorbed by a shield must not produce a new impact flash");
+  world.profile(player.body)->status.shield = 0;
+  const double before_hit = world.profile(player.body)->health;
+  const double before_debt = world.profile(sponge)->petal_counter;
+  hit(w::Petal::blueberries);
+  advance(world, actor);
+  require(world.profile(player.body)->health < before_hit &&
+              world.profile(sponge)->petal_counter > before_debt &&
+              std::ranges::any_of(world.profile(sponge)->sponge_damage,
+                                  [](const auto& debt) { return debt.lightning; }) &&
+              std::ranges::count(actor.hit_flashes, handle) == 1,
+          "Absorbing an electrical projectile must flash even while earlier debt is being repaid");
+  actor.hit_flashes.clear();
+  advance(world, actor);
+  require(actor.hit_flashes.empty(), "Repaying both Sponge hits must remain free of impact flashes");
+  const auto* flower = world.profile(player.body);
+  const double before_release = flower->health / flower->max_health;
+  world.enqueue_loadout(player.account, {});
+  advance(world, actor);
+  flower = world.profile(player.body);
+  require(!world.profile(sponge) && world.petal_states().empty() &&
+              flower->health / flower->max_health < before_release &&
+              std::ranges::count(actor.hit_flashes, handle) == 1,
+          "Unequipping Sponge must immediately repay its remaining debt with one native hit flash");
+  actor.hit_flashes.clear();
+  hit();
+  advance(world, actor);
+  require(std::ranges::count(actor.hit_flashes, handle) == 1 &&
+              !actor.damage_numbers.contains(handle),
+          "A later unabsorbed physical hit must still flash normally");
+}
+
+void coral_broccoli_projection(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  w::WorldInstance world(core::WorldInstanceId(106), garden(), 37, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(.05);
+  app::Sessions sessions(guests, &world);
+  Client actor(sessions);
+  actor.identify();
+  actor.receipt(actor.tick);
+  actor.send(requests({{1, client_command::ready, {1}}}));
+  advance(world, actor);
+  const auto player = sole_player(world);
+  const auto flower_handle =
+      static_cast<std::uint32_t>(actor.diagnostic().at("entityHandle").as_integer());
+  world.enqueue_loadout(player.account, {});
+  advance(world, actor);
+  const auto equip = [&](w::Petal kind) {
+    w::Loadout loadout{};
+    loadout[0] = {kind, w::Rarity::rare};
+    world.enqueue_loadout(player.account, loadout);
+    for (unsigned tick = 0; tick < 80; ++tick) {
+      advance(world, actor);
+      const auto slots = world.petal_states();
+      if (!slots.empty() && slots.front().entity.valid()) return slots.front().entity;
+    }
+    throw std::runtime_error("Split petal did not complete its equipped recharge");
+  };
+  const auto live_petals = [&](w::Petal kind, std::uint8_t depth) {
+    std::vector<std::uint32_t> result;
+    for (const auto& [handle, value] : actor.entities) {
+      if (value.petal && value.petal_type == w::client_petal(kind) &&
+          value.native_petal_flags == depth && value.health > 0 && value.style_flags == 0) {
+        result.push_back(handle);
+      }
+    }
+    return result;
+  };
+  const auto coral = equip(w::Petal::coral);
+  require(live_petals(w::Petal::coral, 0).size() == 1,
+          "Intact Coral must use its existing native petal descriptor");
+  world.profile(coral)->health = 0;
+  advance(world, actor);
+  const auto halves = live_petals(w::Petal::coral, 1);
+  require(halves.size() == 2 && std::ranges::all_of(halves, [&](auto handle) {
+            const auto& value = actor.entities.at(handle);
+            return value.radius > 10.606f && value.radius < 10.607f &&
+                   value.petal_owner == flower_handle;
+          }),
+          "Coral halves must publish the recorded native depth, radius and flower link");
+  require(std::ranges::any_of(actor.entities, [&](const auto& entry) {
+            const auto& value = entry.second;
+            return value.petal_slot == 0 && value.petal_health == 255 &&
+                   value.recharge_progress == 65535 &&
+                   std::ranges::all_of(halves, [&](auto handle) {
+                     return std::ranges::find(value.slot_petals, handle) != value.slot_petals.end();
+                   });
+          }),
+          "The original Coral slot must link both living halves without recharging");
+  const auto split_petals = world.petal_slot_status(player.life)[0].petals;
+  for (const auto piece : split_petals) {
+    if (piece.valid()) world.profile(piece)->health = 0;
+  }
+  advance(world, actor);
+  require(live_petals(w::Petal::coral, 2).size() == 4,
+          "Second Coral split must publish four native depth-two pieces");
+  world.enqueue_loadout(player.account, {});
+  advance(world, actor);
+  const auto broccoli = equip(w::Petal::broccoli);
+  const auto parents = live_petals(w::Petal::broccoli, 0);
+  require(parents.size() == 1, "Broccoli must publish before its hit-triggered split");
+  world.profile(broccoli)->health = 0;
+  advance(world, actor);
+  unsigned pellets{};
+  for (const auto& [handle, value] : actor.entities) {
+    (void)handle;
+    if (value.projectile_type != 13 || value.health == 0 || value.style_flags != 0) continue;
+    ++pellets;
+    require(value.radius == 5 && value.projectile_source == parents.front() &&
+                value.projectile_attachment == 0,
+            "Native Broccoli pellets must retain the destroyed parent handle without attachment");
+  }
+  require(pellets == 3, "Broccoli must publish three existing native type-13 projectiles");
+}
+
 void sewers_miss_and_evade_projection(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
   w::WorldInstance world(core::WorldInstanceId(29), garden(), 37, content_catalog());
@@ -3112,7 +3286,7 @@ void egg_summon_slot_projection(const std::filesystem::path& path, w::Petal kind
   advance(world, client);
   const auto slot = std::find_if(client.entities.begin(), client.entities.end(),
       [](const auto& entry) {
-        return entry.second.petal_slot == 0 && entry.second.petal_health == 128;
+        return entry.second.petal_slot == 0 && entry.second.petal_health == 127;
       });
   require(slot != client.entities.end() && slot->second.recharge_progress == 65535,
           "The original slot protocol must show hatchling health with a full ready mask");
@@ -3192,7 +3366,7 @@ void equipment_lifecycle(const std::filesystem::path& path) {
     require(rose_profile != nullptr, "A recharged petal must have a combat profile");
     rose_profile->health = rose_profile->max_health * .5;
     advance(world, client);
-    require(client.entities.at(slot_handle).petal_health == 128 &&
+    require(client.entities.at(slot_handle).petal_health == 127 &&
                 client.entities.at(slot_handle).recharge_progress == 65535,
             "An equipped petal at half health must show a half mask with no recharge");
     const auto depleted = rose->entity;
@@ -4260,6 +4434,8 @@ int main(int argc, char** argv) {
     pyramid_bandage_projection(temporary.path / "bandage.sqlite");
     bandage_equipment_lock(temporary.path / "bandage-lock.sqlite");
     sewers_damage_feedback(temporary.path / "sewers-damage.sqlite");
+    desert_sponge_health_feedback(temporary.path / "desert-sponge.sqlite");
+    coral_broccoli_projection(temporary.path / "coral-broccoli.sqlite");
     sewers_miss_and_evade_projection(temporary.path / "miss-evade.sqlite");
     restart_profile(database, identity);
     admin_profile_refresh(temporary.path / "admin-profile.sqlite");

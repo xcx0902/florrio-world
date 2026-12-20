@@ -118,6 +118,10 @@ const WorldInstance::PetalSlot* WorldInstance::active_root(core::LifeId life) co
 void WorldInstance::recompute_player_stats(core::LifeId life) {
   PlayerStats result;
   const auto* owner = players_.find_life(life);
+  const auto* owner_body = owner ? store_.find(owner->body) : nullptr;
+  // Shovel removes contact bodies, not the equipped health/size modifiers.
+  const bool equipment_enabled = owner && owner->phase == sim::PlayerPhase::alive &&
+                                 owner_body && !map_->petals_disabled(owner_body->position);
   const auto talent = owner ? talent_stats(owner->account) : TalentEffects{};
   result.luck = talent.luck;
   result.vision_delta = 0;
@@ -132,7 +136,7 @@ void WorldInstance::recompute_player_stats(core::LifeId life) {
   for (const auto i : petal_indices(life)) {
     auto& slot = petal_slots_[i];
     if (slot.kind == Petal::none || slot.copy_index > 0 ||
-        !petal_enabled(slot) || petals_disabled(life, slot.kind)) {
+        !equipment_enabled || !petal_enabled(slot)) {
       continue;
     }
     const auto& behavior_value = petal_behavior(slot.kind);

@@ -468,13 +468,13 @@ void append_petal_slots(LogicalSession& state, std::vector<Bytes>& records) {
   const auto count = published_world(state)->talent_stats(state.account).slots;
   for (std::size_t slot = 0; slot < std::min(count, slots.size()); ++slot) {
     // Recorded exhausted charge petals send zero alongside their recharge.
-    // Preserve a positive byte for a living petal whose tiny HP rounds to zero:
+    // Preserve a positive byte for a living petal whose tiny HP floors to zero:
     // the original renderer treats a zero health byte as the default full mask.
     const auto health =
         slots[slot].health_fraction <= 0
             ? std::uint8_t{0}
             : static_cast<std::uint8_t>(
-                  std::clamp(std::lround(slots[slot].health_fraction * full_health), 1L, 255L));
+                  std::clamp(std::floor(slots[slot].health_fraction * full_health), 1.0, 255.0));
     const auto recharge =
         static_cast<std::uint16_t>(std::clamp(slots[slot].recharge_progress, 0.0, 1.0) * ready);
     const auto counter = slots[slot].counter;

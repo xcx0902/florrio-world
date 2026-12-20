@@ -217,9 +217,10 @@ void WorldInstance::enqueue_name(core::AccountId account, std::string name) {
 void WorldInstance::rebuild_snapshot(bool bodies_only) {
   snapshot_grid_.clear();
   for (const auto& [id, value] : profiles_) {
-    // Ground effects can initiate hits, but only moving petals can receive them.
+    // Ground Wax is a solid damageable body; other ground effects only initiate hits.
     const bool target_body = value.kind == EntityKind::player || value.kind == EntityKind::mob ||
-                             value.health_owner.valid();
+                             value.health_owner.valid() ||
+                             (value.kind == EntityKind::petal && value.petal == Petal::wax);
     if (!target_body) {
       if (bodies_only || value.kind == EntityKind::drop) {
         continue;

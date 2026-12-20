@@ -2464,12 +2464,63 @@ void super_bubble_children_do_not_reproduce() {
 }
 
 void desert_beetle_turn_and_nazar_mitigation() {
+  for (const auto rarity : {w::Rarity::common, w::Rarity::unusual, w::Rarity::rare,
+                            w::Rarity::epic}) {
+    auto instance = calibration_world();
+    instance->enqueue_loadout(player(*instance).account, {});
+    step(*instance, 1);
+    const auto beetle = instance->spawn_mob_from_catalog(w::Mob::beetle, rarity, {4000, 3000});
+    instance->profile(beetle)->damage = 0;
+    const double sight = 16 * instance->profile(beetle)->radius;
+    auto* flower = instance->bodies().find(player(*instance).body);
+    flower->position = {4000, 3000 + sight + 40};
+    step(*instance, 2);
+    check(instance->view(beetle)->mob_state == 0,
+          "an unprovoked Beetle does not acquire a flower beyond its size-scaled sight");
+    flower->position = instance->bodies().find(beetle)->position + core::Vec2{0, sight - 40};
+    step(*instance, 2);
+    check(instance->view(beetle)->mob_state == 1,
+          "Beetle acquires beyond the former fixed550 range at every observed rarity");
+  }
+
+  auto motion = calibration_world();
+  motion->enqueue_loadout(player(*motion).account, {});
+  step(*motion, 1);
+  const auto driven = motion->spawn_mob_from_catalog(w::Mob::beetle, w::Rarity::common,
+                                                     {3000, 3000});
+  motion->profile(driven)->damage = 0;
+  motion->bodies().find(driven)->facing = {1, 0};
+  core::Vec2 velocity;
+  const double pi = std::acos(-1);
+  for (const double error : {pi / 3, pi / 3, -pi / 3, 5 * pi / 6, -5 * pi / 6,
+                             pi / 2 + .07}) {
+    const auto* before = motion->bodies().find(driven);
+    const auto origin = before->position;
+    const auto direction = core::rotate(before->facing, error);
+    const auto heading = core::rotate(before->facing, error > 0 ? .07 : -.07);
+    motion->bodies().find(player(*motion).body)->position = origin + direction * 300;
+    const double drive = 350 * std::abs(heading.dot(direction));
+    const double retention = std::pow(.992, 50);
+    velocity += heading * (drive * 8 * .05);
+    const auto expected = origin + velocity * (.125 * (1 - retention));
+    velocity = velocity * retention;
+    step(*motion, 1);
+    const auto* after = motion->bodies().find(driven);
+    check((after->facing - heading).length() < 1e-9,
+          "Beetle keeps steering at1.4rad/s, including perpendicular zero-drive turns");
+    check((after->position - expected).length() < 1e-8,
+          "Beetle applies the current heading's cosine drive before native tick drag");
+  }
+
   auto turning = calibration_world();
   turning->enqueue_loadout(player(*turning).account, {});
   step(*turning, 1);
   const auto beetle = turning->spawn_mob_from_catalog(w::Mob::beetle, w::Rarity::epic,
                                                        {4000, 3000});
   turning->bodies().find(player(*turning).body)->position = {4000, 4000};
+  step(*turning, 2);
+  check(turning->view(beetle)->mob_state == 1,
+        "the Epic Beetle turn regression actually has a target1000 units away");
   for (int tick = 0; tick < 15; ++tick) {
     const auto before = turning->bodies().find(beetle)->facing;
     step(*turning, 1);

@@ -57,7 +57,7 @@ Ultra Triangle 与 Mythic Faster 只出现在 reserve，不能计为本次使用
 | Antennae /17/ Ultra | extraVision1.857142925 | 穿戴在头部，非轨道攻击实体；不叠加，与 Antennae talent 取较强效果。Shovel 地下仍保留视野用途。不能把 ExtraVision 数值直接当世界坐标距离。 |
 | Leaf /22/ Ultra | HP8748；damage11664；heal420.888336/s；reload1.8 | 活花瓣持续按dt给自己回血，受 Basil/Medic 加成。接触仍会受损；损伤中的输出按花瓣剩余 HP 比例缩放。 |
 | Sand /26/ Ultra | 每颗 HP911.25；damage3645；4颗；reload1.5 | 同槽紧簇中的四颗独立接触花瓣，非四发投射物。是否吸附、簇内几何与轨道中心必须分别处理。 |
-| Yucca /28/ Mythic、Ultra | Mythic HP2430、damage1215、heal546.75/s；Ultra HP7290、damage3645、heal946.998779/s；reload2.5 | 仅防御姿态回血；被普通攻击摧毁后，装备带来的防御回血仍在。Basil 被摧毁时加成会失效，因此不能给二者共用“必须实体存活”的被动开关。Shovel 将全套花瓣移除期间不沿用该回血。 |
+| Yucca /28/ Mythic、Ultra | Mythic HP2430、damage1215、heal546.75/s；Ultra HP7290、damage3645、heal946.998779/s；reload2.5 | 仅防御姿态回血；首次就绪后，普通破碎、Shovel 地下及出土重载期间均保留装备带来的防御回血。Basil 被摧毁时加成会失效，不能给二者共用“必须实体存活”的开关。此处按 Desert-2 修正。 |
 | Sponge /40/ Ultra | period21；flowerHealth×0.5；reload2.5 | 符合条件的命中全额延期，每笔D在21秒独立按D/21偿还；不是承伤30%，也不是花瓣HP池。Poison、自己的还款等不再次延期。换出、销毁和Shovel释放欠伤；普通地下免疫不能吞掉由销毁产生的这笔账。 |
 | Third Eye /43/ Mythic | attackRange+90 | 与 Reach 加算且不可叠加，仅扩展攻击姿态的攻击花瓣。中立/防御、投射物、防御花瓣、穿戴物与 Sawblade 不因此扩展。Desert末段主动替掉一件Lentil，为“轨道半径变化”和“Lentil件数变化”同时发生的窗口，不能只归因于其中一项。 |
 | Stick /45/ Legendary | activation5；reload4；tooltip count4；召唤物HP2430、damage2430；duration20 | 完成装填后，每5秒生成一只己方Sandstorm，Stick继续存在。四只表示无损耗情况下逐渐建立的稳态数量。每只独立20秒寿命；下节给出直接证据。 |
@@ -147,7 +147,7 @@ field50 bit3（值8）是原生地下状态，不能由flower变暗的画面时�
 
 `4×946.998779296875 + 546.75 = 4334.7451171875 HP/s`。
 
-四件Mythic Basil与Medic1的倍率为 `1 + 4×0.44999998807907104 + 0.15 ≈ 2.95`，正常地上、防御、加成生效且无减疗时约 **12787.497889 HP/s**。这是导出参数组合得到的理论值，不能把饱和到最大HP后的净血量变化当作独立测得该速率。地下移除期间不沿用整套治疗；普通Yucca被碰碎但仍装备时则保留防御回血。
+四件Mythic Basil与Medic1的倍率为 `1 + 4×0.44999998807907104 + 0.15 ≈ 2.95`，正常地上、防御、加成生效且无减疗时约 **12787.497889 HP/s**。这是导出参数组合得到的理论值，不能把饱和到最大HP后的净血量变化当作独立测得该速率。按 [Desert-2 修正](../recording/desert2-health-shovel.md)，地下移除期间 Basil 加成失效，但已就绪 Yucca 的防御回血仍保留，出土重载也不中断。
 
 Shovel的其他机制按当前wiki校准：地下Worm/Desert Centipede可命中、普通实体可穿过、Magnet停止、Antennae仍有用、接触可拾取。录像没有隔离地下减速常数、视觉小圆点与Air/Soil的完整半径关系，因此本报告不声称恢复这些参数。
 

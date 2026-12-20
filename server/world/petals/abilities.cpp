@@ -84,12 +84,15 @@ void WorldInstance::apply_ability(PetalAction& action) {
     case PetalAbility::radiation: {
       action.advance_orbit();
       if (slot.active_seconds + 1e-9 >= slot.activation_seconds) {
-        value->effect_radius = behavior_value.param("radius", 220);
+        // LOCAL-FIT: first-life Desert-2 health/distance samples bracket
+        // roughly 740..777 units; see docs/recording/desert2-deployment.md.
+        value->effect_radius = behavior_value.param("radius", 750);
         if (player->attack || player->defend) {
           // Attack or defend places the same native entity on the ground.
           // Unlike Honey, Uranium frees the slot immediately: it can reload
           // and deploy further copies, and survives removal from the loadout.
           value->orbit = false;
+          value->knockback = value->orbit_velocity * 1000;
           value->orbit_velocity = {};
           value->lifetime =
               elapsed_ + behavior_value.param("groundLifetime", local_uranium_ground_seconds);

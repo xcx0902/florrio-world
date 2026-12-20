@@ -63,7 +63,10 @@ double WorldInstance::petal_rotation_speed(core::LifeId life) const {
          player->orbit_speed_control * direction;
 }
 
-void WorldInstance::disable_slot(PetalSlot& slot) {
+void WorldInstance::disable_slot(PetalSlot& slot, bool retain_healing) {
+  if (!retain_healing) {
+    slot.healing_ready = false;
+  }
   if (slot.disabled) {
     return;
   }
@@ -73,6 +76,10 @@ void WorldInstance::disable_slot(PetalSlot& slot) {
   remove_petal_summons(slot);
   erase_entity(slot.entity);
   slot.entity = {};
+  if (slot.kind == Petal::wax) {
+    erase_entity(slot.placed);
+    slot.placed = {};
+  }
   slot.active_seconds = 0;
   slot.attack_timer = 0;
   slot.ability_timer = 0;
@@ -80,7 +87,6 @@ void WorldInstance::disable_slot(PetalSlot& slot) {
     slot.charges = 0;
   }
   slot.start_reload(slot.reload_seconds * stats(slot.owner_life).reload_multiplier);
-  slot.healing_ready = false;
 }
 
 void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& tasks) {
@@ -149,36 +155,20 @@ void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& 
     if (!player || !owner || player->phase != sim::PlayerPhase::alive) {
       continue;
     }
-    if (!enabled[i] || petals_disabled(slot.owner_life, slot.kind)) {
-      disable_slot(slot);
-      continue;
-    }
-    if (slot.disabled) {
-      // A re-enabled petal starts its complete recharge now. Time spent
-      // disabled cannot finish either an existing reload or an ability delay.
-      slot.disabled = false;
-      slot.start_reload(slot.reload_seconds * stats(slot.owner_life).reload_multiplier);
-      if (slot.reload_remaining > 0) {
-        continue;
-      }
-    }
-    const auto& behavior_value = petal_behavior(slot.kind);
-    if (slot.behavior == nullptr && behavior_value.defined) {
-      slot.behavior = &behavior_value;
-    }
     const auto* owner_profile = profile(player->body);
     if (!owner_profile) {
       continue;
     }
     const auto& life_stats = stats(player->life);
+    const bool burrowed = owner_profile->status.burrow_until > elapsed_;
+    const bool equipment_enabled = enabled[i] && !map_->petals_disabled(owner->position);
     // After first becoming ready, these petals heal even during ordinary
-    // breakage/recharge. Forced recharge must finish before healing resumes.
+    // breakage, Shovel and its post-burrow recharge.
     const bool equipped_healing =
         slot.kind == Petal::leaf ||
         (slot.kind == Petal::yucca && player->defend && !player->attack) ||
         (slot.kind == Petal::starfish && owner_profile->health < owner_profile->max_health * 0.75);
-    if (equipped_healing && slot.healing_ready && slot.copy_index == 0 &&
-        owner_profile->status.burrow_until <= elapsed_ &&
+    if (equipment_enabled && equipped_healing && slot.healing_ready && slot.copy_index == 0 &&
         petal_healing_capacity(*owner_profile, life_stats, elapsed_) > 0) {
       const auto* rules = definition_for_rarity(slot.kind, slot.rarity);
       if (rules) {
@@ -189,6 +179,23 @@ void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& 
                                      DamageKind::true_damage, "petal-heal-aura"});
         }
       }
+    }
+    if (!enabled[i] || petals_disabled(slot.owner_life, slot.kind)) {
+      disable_slot(slot, equipment_enabled && burrowed);
+      continue;
+    }
+    if (slot.disabled) {
+      // A re-enabled petal starts its complete recharge now. Time spent
+      // disabled cannot finish either an existing reload or an ability delay.
+      slot.disabled = false;
+      slot.start_reload(slot.reload_seconds * life_stats.reload_multiplier);
+      if (slot.reload_remaining > 0) {
+        continue;
+      }
+    }
+    const auto& behavior_value = petal_behavior(slot.kind);
+    if (slot.behavior == nullptr && behavior_value.defined) {
+      slot.behavior = &behavior_value;
     }
 
     const double orbit_speed = orbit_speeds.at(slot.owner_life);
@@ -214,8 +221,9 @@ void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& 
         slot.start_reload(std::max(talent_stats(player->account).swap_reload_seconds,
                                    slot.reload_seconds * life_stats.reload_multiplier));
       }
-      if (behavior_value.ability == PetalAbility::summon &&
-          behavior_value.activation == PetalActivation::on_break && !slot.summons.empty()) {
+      if (((behavior_value.ability == PetalAbility::summon &&
+            behavior_value.activation == PetalActivation::on_break) ||
+           slot.kind == Petal::coral) && !slot.summons.empty()) {
         continue;
       }
       // A placed (ground) petal keeps the slot occupied without recharging.

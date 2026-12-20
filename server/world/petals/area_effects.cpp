@@ -105,7 +105,8 @@ void WorldInstance::apply_radiation(std::vector<core::EntityId>& radiation_sourc
     store_.for_each([&](const sim::Body& body) {
       const auto* value = profile(body.id);
       if (body.alive && value &&
-          (value->kind == EntityKind::mob || value->kind == EntityKind::player)) {
+          (value->kind == EntityKind::player ||
+           (value->kind == EntityKind::mob && !value->owner.valid()))) {
         snapshot_grid_.insert(body.id.slot, core::aabb_around(body.position, value->radius));
       }
     });
@@ -136,6 +137,12 @@ void WorldInstance::apply_radiation(std::vector<core::EntityId>& radiation_sourc
           (target->kind != EntityKind::mob && target->kind != EntityKind::player)) {
         continue;
       }
+      const bool owner = target->kind == EntityKind::player &&
+                         target->owner_life == value->owner_life;
+      const bool wild_mob = target->kind == EntityKind::mob && !target->owner.valid();
+      if (!owner && !wild_mob) {
+        continue;
+      }
       const double distance = (other->position - body->position).length();
       if (distance >= value->effect_radius) {
         continue;
@@ -146,12 +153,7 @@ void WorldInstance::apply_radiation(std::vector<core::EntityId>& radiation_sourc
         continue;
       }
       auto event = area_hit(source, *value, other->id, elapsed_, dt);
-      // Distance falloff is documented; this linear curve and 220-unit range
-      // remain LOCAL. The 75% reduction applies only to other flowers: the
-      // owner and every mob receive the full rate before poison mitigation.
-      const bool other_flower = target->kind == EntityKind::player && target->owner != value->owner;
-      event.amount =
-          -damage * dt * (1.0 - distance / value->effect_radius) * (other_flower ? 0.25 : 1.0);
+      event.amount = -damage * dt * (1.0 - distance / value->effect_radius);
       event.kind = DamageKind::poison;
       event.cause = "radiation";
       radiation_hits.insert_or_assign(key, RadiationHit{distance, std::move(event)});

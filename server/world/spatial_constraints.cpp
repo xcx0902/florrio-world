@@ -12,7 +12,8 @@ namespace florr::world {
 namespace {
 bool solid(const EntityProfile& value) {
   return value.kind == EntityKind::player || value.kind == EntityKind::npc ||
-         (value.kind == EntityKind::petal && value.petal == Petal::moon) ||
+         (value.kind == EntityKind::petal &&
+          (value.petal == Petal::moon || value.petal == Petal::wax)) ||
          (value.kind == EntityKind::mob && value.mob != Mob::fire_ant_burrow &&
           value.mob != Mob::termite_mound);
 }
@@ -350,7 +351,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
     if (!entry.dynamic) return;
     auto& body = *entry.body;
     const auto& value = *entry.profile;
-    if (value.kind == EntityKind::mob || value.petal == Petal::moon) {
+    if (value.kind == EntityKind::mob || value.petal == Petal::moon || value.petal == Petal::wax) {
       body.position = map_->resolve_mob_move(body.position, displacement, value.radius);
     } else if (value.kind == EntityKind::player) {
       body.position = map_->resolve_move(body.position, displacement, value.radius);
@@ -412,7 +413,8 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
       // Garden-3 Soldier Ants and Ant-Hell Beetles meet their own siblings
       // at the sum of their radii, but cross their owner's flower and petals.
       if (a.owner.valid() && a.owner == b.owner &&
-          (a.kind != EntityKind::mob || b.kind != EntityKind::mob)) continue;
+          (a.kind != EntityKind::mob || b.kind != EntityKind::mob) &&
+          a.petal != Petal::wax && b.petal != Petal::wax) continue;
       // The native changelog separately exempts other squad members' mobs.
       if (a.kind == EntityKind::mob && b.kind == EntityKind::mob &&
           a.owner.valid() && b.owner.valid() && a.owner != b.owner && squad_handler_) {

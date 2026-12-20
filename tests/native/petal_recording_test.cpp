@@ -916,8 +916,9 @@ void continuous_healing_requires_first_recharge() {
     world->step(.05);
     world->profile(flower)->status.burrow_until = 0;
     world->step(.05);
-    check(near(world->profile(flower)->health, 10), "suppression immediately stops healing");
-    finish_recharge(*world, "re-enabling");
+    check(near(world->profile(flower)->health, 10 + .1 * rate) &&
+              !world->petal_states()[0].entity.valid(),
+          "Shovel preserves ready healing underground and during the emergence recharge");
 
     const auto incoming = world->transfer_snapshot(core::AccountId(1));
     check(incoming.has_value(), "healing fixture can transfer between maps");
@@ -1625,6 +1626,56 @@ void shovel_preserves_decorative_petals() {
   check(checked == 15, "Shovel regression covers every native decorative petal kind");
 }
 
+void shovel_preserves_equipped_health_and_healing() {
+  for (const auto kind : {w::Petal::leaf, w::Petal::yucca, w::Petal::starfish}) {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::shovel, w::Rarity::common};
+    loadout[1] = {kind, w::Rarity::unusual};
+    loadout[2] = {w::Petal::soil, w::Rarity::rare};
+    loadout[3] = {w::Petal::cactus, w::Rarity::rare};
+    loadout[4] = {w::Petal::relic, w::Rarity::rare};
+    auto world = make_world(loadout);
+    const auto life = player(*world).life;
+    const auto flower = player(*world).body;
+    const auto initial = *world->profile(flower);
+    const double rate = attribute(kind, w::Rarity::unusual, "heal_per_second");
+    world->profile(flower)->health = initial.max_health * .25;
+    action(*world, 1, sim::input_defend_bit);
+    bool buried = false;
+    bool emerging_reload = false;
+    for (unsigned tick = 0; tick < 60; ++tick) {
+      const double before = world->profile(flower)->health;
+      world->step(.05);
+      const auto* current = world->profile(flower);
+      const auto slots = world->petal_states();
+      buried |= current->status.burrow_until > world->elapsed();
+      emerging_reload |= current->status.burrow_until <= world->elapsed() &&
+                         !slots[1].entity.valid() && slots[1].reload_remaining > 0;
+      check(near(current->health, before + .05 * rate),
+            "ready continuous healing never pauses at Shovel entry, underground or emergence");
+      check(near(current->max_health, initial.max_health) &&
+                near(current->radius, initial.radius) &&
+                near(world->player_stats(life).max_health_bonus,
+                     attribute(w::Petal::soil, w::Rarity::rare, "flower_health") +
+                     attribute(w::Petal::cactus, w::Rarity::rare, "flower_health")),
+            "Shovel retains Soil size and Soil/Cactus/Relic health without rescaling current HP");
+    }
+    check(buried && emerging_reload,
+          "continuous-healing regression spans a real Shovel and its forced emergence recharge");
+
+    loadout = {};
+    loadout[0] = {kind, w::Rarity::unusual};
+    auto unready = make_world(loadout, false);
+    spawn(*unready, w::Petal::shovel);
+    const auto unready_flower = player(*unready).body;
+    unready->profile(unready_flower)->health = 10;
+    action(*unready, 1, sim::input_defend_bit);
+    steps(*unready, 45);
+    check(near(unready->profile(unready_flower)->health, 10),
+          "Shovel cannot activate continuous healing before its first successful recharge");
+  }
+}
+
 void uranium_rate_and_activation() {
   auto world = make_world();
   auto rules = world->combat_rules();
@@ -1644,14 +1695,14 @@ void uranium_rate_and_activation() {
   const double separation = (world->bodies().find(uranium)->position -
                              world->bodies().find(rock)->position).length();
   const double expected = attribute(w::Petal::uranium, w::Rarity::common,
-                                    "poison_per_second") * .05 * (1 - separation / 220.0);
+                                    "poison_per_second") * .05 * (1 - separation / 750.0);
   check(near(100000 - world->profile(rock)->health, expected),
         "Uranium integrates the exported per-second rate at the petal's position");
   const double owner_separation = (world->bodies().find(uranium)->position -
                                    world->bodies().find(flower)->position).length();
   check(near(flower_before - world->profile(flower)->health,
              attribute(w::Petal::uranium, w::Rarity::common, "poison_per_second") *
-                 .05 * (1 - owner_separation / 220.0)),
+                 .05 * (1 - owner_separation / 750.0)),
         "Uranium's owner receives its full rate rather than the other-flower reduction");
 }
 
@@ -1670,10 +1721,10 @@ void uranium_ground_lifecycle() {
               world->profile(uranium)->lifetime > world->elapsed(),
           "either attack or defend deploys the same native Uranium entity");
     if (!world->profile(uranium)) continue;
-    const auto ground = world->bodies().find(uranium)->position;
+    const auto drop = world->bodies().find(uranium)->position;
     const double expiry = world->profile(uranium)->lifetime;
     action(*world, 2, 0);
-    world->bodies().find(player(*world).body)->position = ground + core::Vec2{600, 0};
+    world->bodies().find(player(*world).body)->position = drop + core::Vec2{600, 0};
     steps(*world, 51);
     check(world->profile(uranium) && world->petal_states().front().entity.valid() &&
               world->petal_states().front().entity != uranium,
@@ -1681,14 +1732,16 @@ void uranium_ground_lifecycle() {
     world->enqueue_loadout(core::AccountId(1), {});
     world->step(.05);
     check(world->profile(uranium) &&
-              (world->bodies().find(uranium)->position - ground).length() < 1e-6,
-          "ground Uranium survives unequip and remains at its drop position");
+              (world->bodies().find(uranium)->position - drop).length() > .01 &&
+              world->profile(uranium)->knockback.length() < .001,
+          "ground Uranium survives unequip and settles after retaining its drop inertia");
+    const auto ground = world->bodies().find(uranium)->position;
     const auto rock = world->spawn_mob(w::Mob::rock, ground + core::Vec2{0, 80}, 10, 100000);
     world->profile(rock)->damage = 0;
     world->step(.05);
     check(near(100000 - world->profile(rock)->health,
                attribute(w::Petal::uranium, w::Rarity::common, "poison_per_second") *
-                   .05 * (1 - 80.0 / 220.0)),
+                   .05 * (1 - 80.0 / 750.0)),
           "an unequipped ground Uranium continues its exported radiation rate");
     if (flag == sim::input_attack_bit) {
       const auto ant = world->spawn_mob(w::Mob::ant_worker, ground, 10, 100000);
@@ -1741,7 +1794,7 @@ void uranium_owner_groups_and_poison_talent() {
   const double rate = attribute(w::Petal::uranium, w::Rarity::common, "poison_per_second") * .05;
   const double poison = world->talent_stats(core::AccountId(1)).poison;
   const auto falloff = [](core::Vec2 a, core::Vec2 b) {
-    return std::max(0.0, 1 - (a - b).length() / 220.0);
+    return std::max(0.0, 1 - (a - b).length() / 750.0);
   };
   const auto rock_position = world->bodies().find(rock)->position;
   check(near(100000 - world->profile(rock)->health,
@@ -1749,16 +1802,11 @@ void uranium_owner_groups_and_poison_talent() {
                      falloff(independent_position, rock_position))),
         "only the nearest Uranium from one owner applies, while another owner's radiation stacks");
   check(near(owner_before - world->profile(flower)->health,
-             rate * (poison * falloff(source_position, world->bodies().find(flower)->position) +
-                     .25 * falloff(independent_position,
-                                   world->bodies().find(flower)->position))),
-        "poison talent increases Uranium self damage and other-owner damage is reduced to 25%");
+             rate * poison * falloff(source_position, world->bodies().find(flower)->position)),
+        "poison talent increases Uranium self damage without allowing foreign radiation");
   check(near(other_before - world->profile(other_flower)->health,
-             rate * (.25 * poison * falloff(source_position,
-                                            world->bodies().find(other_flower)->position) +
-                     falloff(independent_position,
-                             world->bodies().find(other_flower)->position))),
-        "another flower receives the documented reduction for a foreign Uranium only");
+             rate * falloff(independent_position, world->bodies().find(other_flower)->position)),
+        "each flower receives only its own Uranium, never another flower's radiation");
 }
 
 void uranium_deploys_before_shovel() {
@@ -2550,6 +2598,7 @@ int main() {
   ability_queries_preserve_magnet_timing_and_powder_edges();
   shell_shield_and_shovel_burrow();
   shovel_preserves_decorative_petals();
+  shovel_preserves_equipped_health_and_healing();
   orange_defense_and_attraction();
   defensive_petals_and_moving_shell();
   uranium_rate_and_activation();

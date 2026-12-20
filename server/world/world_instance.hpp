@@ -439,7 +439,7 @@ class WorldInstance {
     double reload_remaining{};
     double reload_duration{};
     bool pending_swap_reload{};
-    // Forced recharge pauses continuous healing; ordinary breakage preserves it.
+    // Swaps/forced suppression pause healing; breakage and Shovel preserve it.
     bool healing_ready{};
     double active_seconds{};
     double attack_timer{};
@@ -572,7 +572,7 @@ class WorldInstance {
   void configure_petal(PetalSlot& slot, Petal kind, Rarity rarity);
   struct PetalPass;
   struct PetalAction;
-  void disable_slot(PetalSlot& slot);
+  void disable_slot(PetalSlot& slot, bool retain_healing = false);
   void prepare_petals(PetalPass& pass, double dt, const TickTasks& tasks);
   void consume_petal(PetalAction& action, const char* cause);
   void apply_ability(PetalAction& action);

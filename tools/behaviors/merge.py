@@ -376,7 +376,8 @@ PETAL_PARAMS = {
     "square": {"count": 1},
     "sacrifice": {"count": 1},
     "champion_crown": {"count": 1},
-    "uranium": {"radius": 220, "tickScale": 1.0},
+    # LOCAL-FIT: Desert-2 first-life health/distance window; see desert2-deployment.md.
+    "uranium": {"radius": 750, "tickScale": 1.0},
     "leaf": {"radius": 220, "healPerSecond": 3},
     "starfish": {"radius": 240, "healPerSecond": 6.8},
     "monstera": {"radius": 260, "healPerSecond": 6.8},

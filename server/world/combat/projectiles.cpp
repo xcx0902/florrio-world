@@ -97,11 +97,11 @@ void WorldInstance::update_projectiles(double dt) {
     const bool native_launch_clock =
         value.native_projectile_type == 2 || value.native_projectile_type == 3 ||
         value.native_projectile_type == 6 || value.native_projectile_type == 7 ||
-        value.native_projectile_type == 9;
+        value.native_projectile_type == 9 || value.native_projectile_type == 13;
     if (native_launch_clock || missile_flight || mecha_flight) {
       // Release is observed at this step's time. TTL starts there even though
       // the launch interval already advances the position.
-      if (value.projectile_age > 0) {
+      if (value.projectile_age > 0 || value.native_projectile_type == 13) {
         value.lifetime -= dt;
       }
       value.projectile_age += dt;
@@ -639,6 +639,67 @@ void WorldInstance::update_ground_petals(double dt) {
 
 void WorldInstance::explode_petal(core::EntityId entity, EntityProfile& petal,
                                   core::Vec2 position) {
+  if (petal.petal == Petal::coral) {
+    if (petal.coral_depth >= 2) return;
+    auto slot = std::ranges::find_if(petal_slots_, [&](const auto& candidate) {
+      return candidate.kind == Petal::coral &&
+             (candidate.entity == entity ||
+              std::ranges::find(candidate.summons, entity) != candidate.summons.end());
+    });
+    if (slot == petal_slots_.end()) return;
+    const auto parent = petal;
+    for (std::uint8_t index = 0; index < 2; ++index) {
+      const auto child = spawn_entity(EntityKind::petal, parent.name, position,
+                                       parent.radius * std::sqrt(.5), parent.max_health * .5,
+                                       parent.owner, parent.owner_life);
+      auto& piece = profiles_.at(child);
+      piece.petal = Petal::coral;
+      piece.rarity = parent.rarity;
+      piece.damage = parent.damage * .5;
+      piece.orbit = true;
+      piece.orbit_radius = parent.orbit_radius;
+      piece.orbit_phase = parent.orbit_phase;
+      piece.orbit_velocity = parent.orbit_velocity;
+      piece.previous_position = position;
+      piece.coral_depth = parent.coral_depth + 1;
+      piece.coral_branch = parent.coral_branch * 2 + index;
+      slot->summons.push_back(child);
+    }
+    record("petal-split", entity, parent.owner_life, position, parent.coral_depth + 1, "coral");
+    return;
+  }
+  if (petal.petal == Petal::broccoli) {
+    const auto parent = petal;
+    const auto* rules = definition_for_rarity(Petal::broccoli, parent.rarity);
+    core::EntityId ignored;
+    if (const auto last_hit = last_damage_.find(entity); last_hit != last_damage_.end()) {
+      ignored = last_hit->second.attacker;
+      if (const auto* attacker = profile(ignored);
+          attacker && attacker->kind == EntityKind::projectile &&
+          attacker->projectile_source.valid()) {
+        ignored = attacker->projectile_source;
+      }
+    }
+    const auto heading = core::normalized_or(parent.orbit_velocity, {1, 0}, 1e-9);
+    const double base = std::atan2(heading.y, heading.x);
+    for (int index = 0; index < 3; ++index) {
+      const double angle = base + tau * index / 3;
+      const core::Vec2 direction{std::cos(angle), std::sin(angle)};
+      const auto child = spawn_effect_petal(Petal::broccoli, parent.rarity, parent.name, position,
+                                            5, direction * 2000, 1, parent.owner_life, parent.owner);
+      auto& pellet = profiles_.at(child);
+      pellet.health = pellet.max_health =
+          rarity_attribute(rules, "missile_health", parent.max_health / 3);
+      pellet.damage = rarity_attribute(rules, "missile_damage", parent.damage / 3);
+      pellet.native_projectile_type = 13;
+      pellet.projectile_source = entity;
+      pellet.projectile_cruise_speed = 600;
+      pellet.projectile_speed_response = -1000 * std::log(.992);
+      pellet.ignore = ignored;
+    }
+    record("petal-explode", entity, parent.owner_life, position, 3, "broccoli");
+    return;
+  }
   const auto& behavior_value = petal_behavior(petal.petal);
   const int count = std::max(1, static_cast<int>(behavior_value.param("children", 3)));
   const double speed = behavior_value.param("childSpeed", 380);
@@ -659,7 +720,8 @@ void WorldInstance::explode_petal(core::EntityId entity, EntityProfile& petal,
 
 bool WorldInstance::pvp_target(core::AccountId owner, const EntityProfile& target) const {
   return map_->map_id() == "hel" && owner.valid() && target.owner.valid() &&
-         owner != target.owner && target.native_projectile_type != 10 && !target.native_web &&
+         owner != target.owner && target.native_projectile_type != 10 &&
+         target.native_projectile_type != 13 && !target.native_web &&
          is_friendly_target_body(target);
 }
 

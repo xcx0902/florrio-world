@@ -176,6 +176,8 @@ struct EntityProfile {
   std::vector<SpongeDamage> sponge_damage;
   std::vector<double> healing_stack_expiry;
   double petal_counter{};
+  std::uint8_t coral_depth{};
+  std::uint8_t coral_branch{};
   std::uint32_t death_appearance_flags{};
   // Source portal charge keeps this flower authoritative and movable until
   // the cancelable one-second entrance completes. The native renderer owns spin.
@@ -316,6 +318,8 @@ struct MobBrain {
 }
 [[nodiscard]] inline bool is_friendly_target_body(const EntityProfile& profile) {
   return profile.kind == EntityKind::player ||
+         (profile.kind == EntityKind::petal && profile.petal == Petal::wax &&
+          profile.health > 0 && !profile.hostile) ||
          (profile.kind == EntityKind::petal && (profile.orbit || profile.web_flight) &&
           profile.health > 0 && !profile.hostile) ||
          ((profile.kind == EntityKind::mob || profile.kind == EntityKind::projectile) &&

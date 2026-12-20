@@ -118,10 +118,13 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
       player ? player_level(player->account) : 1,
       player && body->alive && mana_.contains(body->life) ? mana_.at(body->life) : 0,
       player && body->alive ? player_stats(body->life).max_mana : 0,
-      static_cast<std::uint8_t>(value->kind == EntityKind::projectile &&
-                                        value->petal == Petal::mecha_missile && value->homing
-                                    ? 1
-                                    : 0),
+      static_cast<std::uint8_t>(
+          value->petal == Petal::coral
+              ? value->coral_depth
+              : value->kind == EntityKind::projectile &&
+                        value->petal == Petal::mecha_missile && value->homing
+                    ? 1
+                    : 0),
       player ? petal_rotation_speed(body->life) : npc ? npc->rotation_speed : 0,
       static_cast<std::uint8_t>((value->owner.valid() ? 1 : 0) |
                                 (value->mob == Mob::barrel && brain && brain->aura_open ? 2 : 0)),
@@ -189,8 +192,23 @@ WorldInstance::petal_slot_status(core::LifeId life) const {
     }
     auto& current = status[slot.loadout_slot];
     const bool suppressed = petals_disabled(life, slot.kind);
+    const auto active_entity = slot.kind == Petal::wax ? slot.placed : slot.entity;
     if (slot.copy_index < current.petals.size()) {
-      current.petals[slot.copy_index] = slot.entity;
+      current.petals[slot.copy_index] = active_entity;
+    }
+    if (slot.kind == Petal::coral && !slot.summons.empty()) {
+      current.petals.fill({});
+      current.health_fraction = 0;
+      std::size_t index{};
+      for (const auto entity : slot.summons) {
+        const auto* piece = profile(entity);
+        if (!piece || piece->health <= 0) continue;
+        if (index < current.petals.size()) current.petals[index++] = entity;
+        current.health_fraction += std::ldexp(
+            std::clamp(piece->health / piece->max_health, 0.0, 1.0), -piece->coral_depth);
+      }
+      current.recharge_progress = petal_enabled(slot) && !suppressed ? 1 : 0;
+      continue;
     }
     if (slot.behavior && slot.behavior->ability == PetalAbility::summon &&
         slot.behavior->activation == PetalActivation::on_break) {
@@ -213,7 +231,7 @@ WorldInstance::petal_slot_status(core::LifeId life) const {
     if (&slot == root) {
       current.counter = static_cast<std::uint32_t>(std::max(0, slot.charges));
     }
-    if (const auto* petal = profile(slot.entity)) {
+    if (const auto* petal = profile(active_entity)) {
       current.health_fraction = petal->health / petal->max_health;
       if (slot.kind == Petal::battery || slot.kind == Petal::nazar) {
         const auto* rules = definition_for_rarity(slot.kind, slot.rarity);

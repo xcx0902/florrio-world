@@ -507,21 +507,24 @@
     "status": "",
     "move": "",
     "attack": "",
-    "summary": "Periodic radiation aura that poisons everything in range, including the owner.",
-    "notes": "While alive, Uranium ticks poison damage roughly every second to every mob in a large radius, including underground mobs such as Worm and through walls, and the same tick hits the owner's flower. Its damage falls off with distance from the petal and is reduced by 75% against other flowers, and all neutral mobs in range except Sandstorm, Bubble, Cactus, Bush, Dandelion, Barrel, Rock and Sponge are made aggressive. Uranium can be dropped on the ground, and a dropped Uranium keeps poisoning the owner until it despawns even after the petal leaves the loadout.",
+    "summary": "Radiation aura affecting its owner's flower and wild mobs.",
+    "notes": "While alive, Uranium poisons wild mobs in a large radius, including underground mobs such as Worm and through walls, and the owner's flower. Damage falls off with distance from the petal. The requested server rules exclude every foreign flower and all owned summons, including Hel; the wiki's other-flower multiplier is not used. All neutral mobs in range except Sandstorm, Bubble, Cactus, Bush, Dandelion, Barrel, Rock and Sponge are made aggressive. Dropped Uranium retains its orbit inertia and continues radiating after removal from the loadout. Radius750 is a local fit of Desert-2 first-life health and distance samples, not a decoded server constant.",
     "rarityGates": [],
     "unknowns": [
-      "aura radius",
+      "exact aura radius (750 is a local fit)",
       "distance falloff curve",
-      "whether the listed /s value is a per-second tick or a poison pool with duration"
+      "whether the listed /s value is a per-second tick or a poison pool with duration",
+      "ground lifetime (the server retains its local 30-second value pending calibration)"
     ],
     "evidence": [
-      "reference/wiki/en/petals/Uranium.md"
+      "reference/wiki/en/petals/Uranium.md",
+      "docs/recording/desert2-deployment.md"
     ],
     "ability": "radiation",
     "activation": "always",
     "params": {
       "poisonPerSecond": 450,
+      "radius": 750,
       "tickSeconds": 1,
       "poisonPerSecondByRarity": {
         "common": 50,
@@ -536,7 +539,6 @@
         "unique": 328050
       },
       "damageFalloffWithDistance": true,
-      "flowerDamageMultiplier": 0.25,
       "damagesOwner": true,
       "aggrosNeutralMobs": true,
       "hitsUndergroundMobs": true,

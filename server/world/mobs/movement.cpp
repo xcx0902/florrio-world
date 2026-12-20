@@ -175,9 +175,10 @@ void WorldInstance::MobMotion::advance_motion(core::Vec2 desired, double respons
   const double response =
       response_override >= 0 ? response_override : behavior.mechanic("movementResponse", 0);
   core::Vec2 displacement = desired * mob_dt;
-  if (mob.mob == Mob::starfish || (mob.mob == Mob::sandstorm && mob.owner.valid())) {
-    // Ocean-2 and Desert positions resolve the drive at the start of the tick,
-    // followed by the same 125 ms drag integral as contact impulses.
+  if (mob.mob == Mob::starfish || mob.mob == Mob::beetle ||
+      (mob.mob == Mob::sandstorm && mob.owner.valid())) {
+    // Ocean-2 and Desert-2 resolve the current heading's drive before the
+    // same 125 ms drag integral used by contact impulses.
     const double retention = std::pow(.992, mob_dt * 1000);
     brain.movement_velocity += desired * (response * mob_dt);
     displacement = brain.movement_velocity * (.125 * (1 - retention));
@@ -214,9 +215,9 @@ void WorldInstance::MobMotion::advance_motion(core::Vec2 desired, double respons
     // still carrying the body backward. Only the firing windup below
     // overrides this tracking with the locked, rear-facing shot direction.
     body->facing = core::normalized_or(target_body->position - body->position, body->facing, 1e-9);
-  } else if (behavior.mechanic("faceMovementDrive", 0) != 0 && desired.squared_length() > 1e-9) {
+  } else if (behavior.mechanic("faceMovementDrive", 0) != 0) {
     // The recorded Bee turns into the oscillating drive before its
-    // velocity catches up; direct Ladybug pursuit also faces its target.
+    // velocity catches up. Zero drive must not undo a Beetle's slow turn.
     body->facing = core::normalized_or(desired, body->facing, 1e-9);
   } else if (brain.movement_velocity.squared_length() > 1e-9) {
     body->facing = core::normalized_or(brain.movement_velocity, body->facing, 1e-9);

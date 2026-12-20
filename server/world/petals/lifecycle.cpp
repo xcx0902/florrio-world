@@ -97,6 +97,15 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     value.slow_seconds = behavior_value.param("slowSeconds", 1.0);
   }
   slot.entity = entity;
+  if (slot.kind == Petal::wax) {
+    // Wax materializes under its flower and keeps this slot until destroyed.
+    value.orbit = false;
+    value.orbit_radius = 0;
+    value.orbit_velocity = {};
+    slot.placed = entity;
+    slot.entity = {};
+    record("ground-petal", entity, slot.owner_life, position, value.radius, "wax");
+  }
   if (slot.kind == Petal::beetle_egg || slot.kind == Petal::ant_egg) {
     slot.entering_orbit = true;
   }
@@ -121,6 +130,9 @@ void WorldInstance::configure_petal(PetalSlot& slot, Petal kind, Rarity rarity) 
                     : definition.simulation_radius;
   if (kind == Petal::moon) {
     slot.radius = 25 * (std::min(client_rarity(rarity), 8u) + 1);
+  }
+  if (kind == Petal::coral || kind == Petal::broccoli) {
+    slot.radius = 15;
   }
   slot.health = rules.health.value_or(1.0);
   slot.damage = rules.damage.value_or(kind == Petal::blueberries ||
@@ -219,8 +231,9 @@ void WorldInstance::break_petal(core::EntityId entity, std::string cause,
     }
   }
   for (auto& slot : petal_slots_) {
-    if (slot.entity == entity) {
-      slot.entity = {};
+    if (slot.entity == entity || (slot.kind == Petal::wax && slot.placed == entity)) {
+      if (slot.entity == entity) slot.entity = {};
+      if (slot.placed == entity) slot.placed = {};
       if (slot.kind == Petal::card && value->health <= 0) {
         slot.card_suit = static_cast<std::uint8_t>(rng_.unit(core::RngStream::effects) * 4);
         configure_petal(slot, slot.kind, slot.rarity);
@@ -230,7 +243,8 @@ void WorldInstance::break_petal(core::EntityId entity, std::string cause,
       }
       const auto* player = players_.find_life(slot.owner_life);
       const double reload = player ? player_stats(player->life).reload_multiplier : 1;
-      slot.start_reload(summoned.valid() ? 0 : slot.reload_seconds * reload);
+      const bool coral_pieces = slot.kind == Petal::coral && !slot.summons.empty();
+      slot.start_reload(summoned.valid() || coral_pieces ? 0 : slot.reload_seconds * reload);
       slot.active_seconds = 0;
       break;
     }

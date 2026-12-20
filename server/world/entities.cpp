@@ -90,10 +90,11 @@ bool WorldInstance::erase_entity_impl(core::EntityId entity, bool compact_drops)
   pyramid_light_radii_.erase(entity);
   refresh_entity_query(entity);
   if (const auto* value = profile(entity);
-      value && value->kind == EntityKind::mob && value->owner.valid()) {
+      value && value->owner.valid() &&
+      (value->kind == EntityKind::mob || value->petal == Petal::coral)) {
     for (auto& slot : petal_slots_) {
       if (std::erase(slot.summons, entity) == 0 || !slot.summons.empty() || !slot.behavior ||
-          slot.behavior->activation != PetalActivation::on_break) {
+          (slot.behavior->activation != PetalActivation::on_break && slot.kind != Petal::coral)) {
         continue;
       }
       const auto* player = players_.find_life(slot.owner_life);

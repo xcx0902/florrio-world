@@ -398,6 +398,20 @@ if(BUILD_TESTING)
   )
   add_test(NAME world_petal_recording COMMAND world_petal_recording_test)
 
+  add_executable(world_coral_broccoli_test tests/native/coral_broccoli_test.cpp)
+  target_link_libraries(world_coral_broccoli_test PRIVATE world_core)
+  target_compile_definitions(
+    world_coral_broccoli_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  add_test(NAME world_coral_broccoli COMMAND world_coral_broccoli_test)
+
+  add_executable(world_desert_deploy_test tests/native/desert_deploy_test.cpp)
+  target_link_libraries(world_desert_deploy_test PRIVATE world_core)
+  target_compile_definitions(
+    world_desert_deploy_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  add_test(NAME world_desert_deploy COMMAND world_desert_deploy_test)
+
   add_executable(world_desert_physics_test tests/native/desert_physics_test.cpp)
   target_link_libraries(world_desert_physics_test PRIVATE world_core)
   target_compile_definitions(

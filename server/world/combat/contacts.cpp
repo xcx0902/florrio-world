@@ -13,11 +13,13 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
   struct Source {
     const sim::Body* body;
     EntityProfile* profile;
-    bool orbiting_petal, mob_cog, gambler_petal, ground_pollen, ground_honey, ground_uranium;
+    bool orbiting_petal, mob_cog, gambler_petal, ground_pollen, ground_honey, ground_uranium,
+        ground_wax;
     bool projectile, summon_projectile, petal_projectile, player, summon, gambler_body;
   };
   std::vector<Source> sources;
   std::vector<core::EntityId> spent_projectiles;
+  std::set<core::EntityId> consumed_projectiles;
   std::vector<core::EntityId> broken_petals;
   std::map<core::AccountId, std::vector<core::AccountId>> summon_squads;
   // Damage contacts and body separation use the same pre-impact positions.
@@ -44,6 +46,8 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
     const bool ground_uranium = first_profile->kind == EntityKind::petal && !first_profile->orbit &&
                                 first_profile->petal == Petal::uranium &&
                                 first_profile->lifetime > elapsed_;
+    const bool ground_wax = first_profile->kind == EntityKind::petal && !first_profile->orbit &&
+                            first_profile->petal == Petal::wax && first_profile->health > 0;
     const bool projectile = first_profile->kind == EntityKind::projectile;
     // Flowers, petals and summons queue both sides of native missile contacts.
     // Hostile missiles and passive Pearls need no duplicate attacking pass.
@@ -65,7 +69,8 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
     const bool summon = first_profile->kind == EntityKind::mob && is_friendly_body(*first_profile);
     const bool gambler_body = first_profile->kind == EntityKind::mob &&
                               first_profile->mob == Mob::gambler;
-    if (!orbiting_petal && !ground_pollen && !ground_honey && !ground_uranium && !projectile &&
+    if (!orbiting_petal && !ground_pollen && !ground_honey && !ground_uranium && !ground_wax &&
+        !projectile &&
         !player && !summon && !gambler_body) {
       continue;
     }
@@ -90,9 +95,9 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
         mob_underground(entity)) {
       continue;
     }
-    sources.push_back({first, first_profile, orbiting_petal, mob_cog, gambler_petal, ground_pollen, ground_honey,
-                       ground_uranium, projectile, summon_projectile, petal_projectile, player,
-                       summon, gambler_body});
+    sources.push_back({first, first_profile, orbiting_petal, mob_cog, gambler_petal, ground_pollen,
+                       ground_honey, ground_uranium, ground_wax, projectile, summon_projectile,
+                       petal_projectile, player, summon, gambler_body});
   }
 
   const auto detect = [&](std::size_t i, auto& pool) {
@@ -159,10 +164,11 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
   };
 
   const auto resolve = [&](std::size_t i, std::span<const std::size_t> candidates) {
-    const auto& [first, first_profile, orbiting_petal, mob_cog, gambler_petal, ground_pollen, ground_honey,
-                 ground_uranium, projectile, summon_projectile, petal_projectile, player,
-                 summon, gambler_body] = sources[i];
+    const auto& [first, first_profile, orbiting_petal, mob_cog, gambler_petal, ground_pollen,
+                 ground_honey, ground_uranium, ground_wax, projectile, summon_projectile,
+                 petal_projectile, player, summon, gambler_body] = sources[i];
     const auto entity = first->id;
+    if (projectile && consumed_projectiles.contains(entity)) return;
     const bool hostile_projectile = projectile && first_profile->hostile;
     const bool durable_projectile =
         petal_projectile || (projectile && first_profile->native_projectile_type != 0);
@@ -180,6 +186,11 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
       }
       if (second_profile->kind == EntityKind::player &&
           (second_profile->status.burrow_until > elapsed_ || map_->shortcut(second->position))) {
+        continue;
+      }
+      if ((first_profile->native_projectile_type == 13 &&
+           second_profile->kind == EntityKind::player) ||
+          (second_profile->native_projectile_type == 13 && player)) {
         continue;
       }
       if (mob_underground(target)) {
@@ -228,7 +239,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
                        !is_mecha_mob(second_profile->mob) &&
                        behavior(second_profile->mob).aggro != MobAggro::npc &&
                        behavior(second_profile->mob).aggro != MobAggro::object;
-      } else if (ground_pollen || ground_honey || ground_uranium) {
+      } else if (ground_pollen || ground_honey || ground_uranium || ground_wax) {
         valid_target =
             first_profile->hostile
                 ? is_friendly_target_body(*second_profile)
@@ -238,7 +249,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
       } else if (hostile_projectile) {
         valid_target = is_friendly_target_body(*second_profile) &&
                        !(second_profile->kind == EntityKind::petal && !second_profile->orbit &&
-                         !second_profile->web_flight) &&
+                         !second_profile->web_flight && second_profile->petal != Petal::wax) &&
                        second_profile->kind != EntityKind::projectile;
         if (second_profile->kind == EntityKind::player) {
           valid_target = true;
@@ -299,13 +310,37 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
       }
 
       const auto cause = projectile ? "projectile-contact"
-                         : orbiting_petal || ground_pollen || ground_honey || ground_uranium
+                         : orbiting_petal || ground_pollen || ground_honey || ground_uranium ||
+                               ground_wax
                              ? "petal-contact"
                              : "body-contact";
       const auto source_life =
           first_profile->owner_life.valid() ? first_profile->owner_life : first->life;
       record("collision", second->id, second->life, second->position, 0, cause, first->id,
              first_profile->owner, source_life);
+      if (ground_wax && second_profile->kind == EntityKind::projectile &&
+          second_profile->hostile && !second_profile->projectile_attached) {
+        if (!consumed_projectiles.insert(target).second) continue;
+        // Wax blocks the shot without dealing damage itself. Native hostile
+        // projectiles have no attacker pass, so the ground body owns this hit.
+        DamageEvent absorbed;
+        absorbed.target = entity;
+        absorbed.attacker = target;
+        absorbed.owner = second_profile->owner;
+        absorbed.attacker_life = second_profile->owner_life;
+        absorbed.amount = -second_profile->damage;
+        absorbed.kind = DamageKind::physical;
+        absorbed.cause = "projectile-contact";
+        absorbed.poison_dps = second_profile->poison_on_hit;
+        absorbed.poison_seconds = second_profile->poison_seconds;
+        absorbed.poison_mob = second_profile->mob;
+        if (const auto* shooter = profile(second_profile->projectile_source)) {
+          absorbed.poison_mob = shooter->mob;
+        }
+        apply_damage(absorbed);
+        spent_projectiles.push_back(target);
+        continue;
+      }
       if (orbiting_petal && first_profile->petal == Petal::lightning) {
         spawn_lightning(first->id, first_profile->owner, source_life, second->position,
                         first_profile->chain_damage, first_profile->chain_bounces, 260, 0.3,
@@ -493,6 +528,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
                  "projectile-contact");
           continue;
         }
+        consumed_projectiles.insert(first->id);
         spent_projectiles.push_back(first->id);
         break;
       }

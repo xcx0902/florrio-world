@@ -492,6 +492,7 @@ void WorldInstance::apply_pending_loadouts() {
           if (slot.owner_life == player->life && slot.loadout_slot == index) {
             remove_petal_summons(slot);
             removed.push_back(slot.entity);
+            if (slot.kind == Petal::wax) removed.push_back(slot.placed);
           }
         }
         for (const auto entity : removed) {

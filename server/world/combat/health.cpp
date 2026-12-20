@@ -204,7 +204,7 @@ void WorldInstance::HealthPass::resolve_hit(Hit hit) {
     victim.status.shield = std::max(0.0, victim.status.shield);
     world.record("shield-absorb", body.id, body.life, body.position, absorbed, "shield",
                  change.attacker, change.owner, change.attacker_life,
-                 absorbed == amount ? hit_damage : 0);
+                 absorbed == amount && change.cause != "sponge-repayment" ? hit_damage : 0);
     world.events_.back().damage_kind = change.kind;
     amount -= absorbed;
   }

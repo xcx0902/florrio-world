@@ -71,6 +71,34 @@ bool activation_satisfied(PetalActivation activation, const sim::PlayerRecord& p
 void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
   PetalPass pass(*this);
   prepare_petals(pass, dt, tasks);
+  for (const auto& slot : petal_slots_) {
+    if (slot.kind != Petal::coral || slot.summons.empty() || slot.disabled) continue;
+    for (const auto entity : slot.summons) {
+      const auto* piece = profile(entity);
+      if (!piece) continue;
+      PetalSlot view;
+      view.owner_life = slot.owner_life;
+      view.entity = entity;
+      view.loadout_slot = slot.loadout_slot;
+      view.kind = slot.kind;
+      view.rarity = slot.rarity;
+      view.effect = slot.effect;
+      view.behavior = slot.behavior;
+      view.radius = slot.radius;
+      view.health = piece->max_health;
+      view.damage = piece->damage;
+      view.copies = 1u << piece->coral_depth;
+      view.copy_index = piece->coral_branch;
+      view.phase = slot.phase;
+      view.active_seconds = slot.active_seconds;
+      pass.coral_pieces.push_back(std::move(view));
+    }
+  }
+  // Split Coral pieces share their equipped slot's phase and the ordinary
+  // spring/attraction path, without becoming extra equipped slots.
+  for (auto& piece : pass.coral_pieces) {
+    pass.active_petals.emplace_back(&piece, piece.behavior);
+  }
   // Reloads can create or retire an anchor in this pass. Resolve it only after
   // preparation, and retain its identity so Bubble uses the same live body.
   for (const auto& [slot, behavior] : pass.active_petals) {
@@ -195,7 +223,8 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       value->orbit = has_body && owner_profile->status.burrow_until <= elapsed_;
     }
     if (!wearable && slot.copies > 1 && slot.kind != Petal::orange &&
-        !separate_orbit_copies(slot.kind, slot.rarity, rules ? &*rules : nullptr)) {
+        (slot.kind == Petal::coral ||
+         !separate_orbit_copies(slot.kind, slot.rarity, rules ? &*rules : nullptr))) {
       const double angle = tau * static_cast<double>(slot.copy_index) / slot.copies;
       const double radius = slot.copies == 2 ? slot.radius : slot.radius * 1.35;
       orbit_target += core::Vec2{std::cos(angle), std::sin(angle)} * radius;
@@ -406,9 +435,11 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       continue;
     }
     value->status.burrow_until = std::max(value->status.burrow_until, until);
+    const auto* body = store_.find(owner->body);
+    const bool retain_healing = body && !map_->petals_disabled(body->position);
     for (auto& slot : petal_slots_) {
       if (slot.owner_life == life && petals_disabled(life, slot.kind)) {
-        disable_slot(slot);
+        disable_slot(slot, retain_healing && petal_enabled(slot));
       }
     }
     recompute_player_stats(life);

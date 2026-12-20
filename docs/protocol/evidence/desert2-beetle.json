@@ -1,0 +1,386 @@
+{
+  "schema": "world.desert2-beetle-audit/1",
+  "recording": "data/local/recording/Desert-2/events.ndjson",
+  "recordingSha256": "9cd14f49b78e0ff2a7752403422a7f9fac0bb5b29b8fed93dcca0d3007e17eea",
+  "requestedBuildSpec": "data/local/build-spec/212d14f1de18e2c7d78b5debf568416cfb14e2d0.json",
+  "scope": {
+    "identifiedBeetles": 65,
+    "flowerHandle": 17894063,
+    "motionWindowRelativeMs": [
+      345000,
+      365000
+    ],
+    "maximumMotionTargetDistance": 450,
+    "notes": [
+      "Input is the existing factory_wire.py entity export with named plain component readers.",
+      "The protocol export is partial; unrecognized records are not interpreted or negative evidence.",
+      "Only healthy same-full adjacent explicit geometry intervals use the native world clock.",
+      "Inverse drive uses successive interval-average velocities, so its magnitude is an approximation.",
+      "Acquisition witnesses are state transitions, not a uniquely recovered exact sight boundary."
+    ]
+  },
+  "motion": {
+    "cleanTurningSamples": 525,
+    "alignedDriveSamples": 523,
+    "medianAbsoluteAngularVelocity": 1.3999174594269113,
+    "medianDriveHeadingErrorDegrees": 0.007959042170902335,
+    "driveAlignmentByTurnSign": [
+      {
+        "sign": -1,
+        "samples": 356,
+        "medianErrorDegrees": 0.005405699828635904
+      },
+      {
+        "sign": 1,
+        "samples": 167,
+        "medianErrorDegrees": 0.018609942863931778
+      }
+    ],
+    "errorBins": [
+      {
+        "minimumDegrees": 0,
+        "samples": 122,
+        "medianSpeed": 344.24359496697224,
+        "medianForwardDrive": 348.4831500073162
+      },
+      {
+        "minimumDegrees": 10,
+        "samples": 83,
+        "medianSpeed": 335.046447090791,
+        "medianForwardDrive": 342.47199661736227
+      },
+      {
+        "minimumDegrees": 20,
+        "samples": 72,
+        "medianSpeed": 308.1833068838409,
+        "medianForwardDrive": 324.9171892583022
+      },
+      {
+        "minimumDegrees": 30,
+        "samples": 72,
+        "medianSpeed": 279.3666266183876,
+        "medianForwardDrive": 295.49683820605765
+      },
+      {
+        "minimumDegrees": 40,
+        "samples": 79,
+        "medianSpeed": 244.4039125132617,
+        "medianForwardDrive": 256.10499431589034
+      },
+      {
+        "minimumDegrees": 50,
+        "samples": 57,
+        "medianSpeed": 223.87113176413342,
+        "medianForwardDrive": 224.42157561957515
+      },
+      {
+        "minimumDegrees": 60,
+        "samples": 40,
+        "medianSpeed": 194.65413455531282,
+        "medianForwardDrive": 168.27106878307328
+      },
+      {
+        "minimumDegrees": 70,
+        "samples": 0,
+        "medianSpeed": null,
+        "medianForwardDrive": null
+      },
+      {
+        "minimumDegrees": 80,
+        "samples": 0,
+        "medianSpeed": null,
+        "medianForwardDrive": null
+      }
+    ],
+    "behindTargetWitnesses": [
+      {
+        "handle": 21768378,
+        "rarity": 1,
+        "radius": 48,
+        "tick": 1103613,
+        "sequence": 46118,
+        "offset": 85,
+        "relativeMs": 359239,
+        "nativeSeconds": 38179.53161000021,
+        "dt": 0.035649999997986015,
+        "position": [
+          31467.87109375,
+          29315.099609375
+        ],
+        "previousPosition": [
+          31472.98046875,
+          29316.57421875
+        ],
+        "targetPosition": [
+          32146.935546875,
+          29681.162109375
+        ],
+        "angle": 3.4009312805417093,
+        "targetError": -2.9065192181976762,
+        "speed": 149.1700359120008,
+        "angularVelocity": -1.4011290156619367,
+        "targetDistance": 771.4468778886887,
+        "inferredDrive": [
+          -329.424031815624,
+          -87.39372920550736
+        ],
+        "forwardDrive": 340.8193899963679,
+        "driveHeadingError": -0.000019597208892623325
+      },
+      {
+        "handle": 21768378,
+        "rarity": 1,
+        "radius": 48,
+        "tick": 1103614,
+        "sequence": 46139,
+        "offset": 85,
+        "relativeMs": 359331,
+        "nativeSeconds": 38179.56627400021,
+        "dt": 0.03466399999888381,
+        "position": [
+          31461.359375,
+          29313.42578125
+        ],
+        "previousPosition": [
+          31467.87109375,
+          29315.099609375
+        ],
+        "targetPosition": [
+          32136.630859375,
+          29678.072265625
+        ],
+        "angle": 3.352419138124826,
+        "targetError": -2.8572860090179315,
+        "speed": 193.95930970596675,
+        "angularVelocity": -1.3994963771764801,
+        "targetDistance": 767.436405298226,
+        "inferredDrive": [
+          -326.5597163751861,
+          -69.85299257224109
+        ],
+        "forwardDrive": 333.94713337907785,
+        "driveHeadingError": -0.00009648733351108332
+      },
+      {
+        "handle": 21768378,
+        "rarity": 1,
+        "radius": 48,
+        "tick": 1103615,
+        "sequence": 46121,
+        "offset": 85,
+        "relativeMs": 359239,
+        "nativeSeconds": 38179.601275000205,
+        "dt": 0.03500099999655504,
+        "position": [
+          31453.587890625,
+          29311.69140625
+        ],
+        "previousPosition": [
+          31461.359375,
+          29313.42578125
+        ],
+        "targetPosition": [
+          32126.28125,
+          29674.705078125
+        ],
+        "angle": 3.3034276267117284,
+        "targetError": -2.808571485878535,
+        "speed": 227.49820023875122,
+        "angularVelocity": -1.3997174771554992,
+        "targetDistance": 764.3920994590361,
+        "inferredDrive": [
+          -327.33580790343103,
+          -53.44869379951253
+        ],
+        "forwardDrive": 331.6707613850916,
+        "driveHeadingError": 0.00002064795955422027
+      },
+      {
+        "handle": 21768378,
+        "rarity": 1,
+        "radius": 48,
+        "tick": 1103616,
+        "sequence": 46126,
+        "offset": 85,
+        "relativeMs": 359259,
+        "nativeSeconds": 38179.63638300021,
+        "dt": 0.03510800000367453,
+        "position": [
+          31444.921875,
+          29310.0625
+        ],
+        "previousPosition": [
+          31453.587890625,
+          29311.69140625
+        ],
+        "targetPosition": [
+          32116.064453125,
+          29670.89453125
+        ],
+        "angle": 3.254244367700145,
+        "targetError": -2.7609413282944946,
+        "speed": 251.16142656587667,
+        "angularVelocity": -1.4009131538804735,
+        "targetDistance": 761.9922013697205,
+        "inferredDrive": [
+          -322.9743879246022,
+          -36.711821026326696
+        ],
+        "forwardDrive": 325.0541236981599,
+        "driveHeadingError": 0.0005304035145249686
+      }
+    ]
+  },
+  "acquisitionWitnesses": [
+    {
+      "handle": 18820048,
+      "rarity": 0,
+      "radius": 40,
+      "tick": 1103126,
+      "sequence": 43624,
+      "offset": 134,
+      "relativeMs": 342132,
+      "nativeSeconds": 38162.45327000024,
+      "dt": 0.03575299999647541,
+      "position": [
+        33071.84765625,
+        30130.904296875
+      ],
+      "previousPosition": [
+        33071.72265625,
+        30125.755859375
+      ],
+      "targetPosition": [
+        32568.70703125,
+        30527.09765625
+      ],
+      "angle": 1.5800960853214532,
+      "targetError": 0.8944608469764179,
+      "speed": 144.04259020584826,
+      "angularVelocity": 1.3997740947529627,
+      "targetDistance": 640.405860793168,
+      "previousTargetDistance": 647.4026183464597
+    },
+    {
+      "handle": 21768378,
+      "rarity": 1,
+      "radius": 48,
+      "tick": 1103612,
+      "sequence": 46103,
+      "offset": 85,
+      "relativeMs": 359115,
+      "nativeSeconds": 38179.49596000021,
+      "dt": 0.03539299999829382,
+      "position": [
+        31472.98046875,
+        29316.57421875
+      ],
+      "previousPosition": [
+        31475.869140625,
+        29317.498046875
+      ],
+      "targetPosition": [
+        32157.666015625,
+        29684.025390625
+      ],
+      "angle": 3.4508815299472357,
+      "targetError": -2.958328942153563,
+      "speed": 85.68929676698362,
+      "angularVelocity": -1.400467725565627,
+      "targetDistance": 777.0551214758375,
+      "previousTargetDistance": 784.7260243331338
+    },
+    {
+      "handle": 11812567,
+      "rarity": 1,
+      "radius": 48,
+      "tick": 1103659,
+      "sequence": 46346,
+      "offset": 163,
+      "relativeMs": 360821,
+      "nativeSeconds": 38181.126819000216,
+      "dt": 0.03241900000284659,
+      "position": [
+        31268.798828125,
+        28818.4765625
+      ],
+      "previousPosition": [
+        31265.111328125,
+        28817.2734375
+      ],
+      "targetPosition": [
+        31881.611328125,
+        29293.884765625
+      ],
+      "angle": 0.33201096677799846,
+      "targetError": 0.32778675883482705,
+      "speed": 119.64619114385606,
+      "angularVelocity": 1.3988188111258029,
+      "targetDistance": 775.597911133592,
+      "previousTargetDistance": 786.2578723167676
+    },
+    {
+      "handle": 21991885,
+      "rarity": 2,
+      "radius": 60,
+      "tick": 1104468,
+      "sequence": 50470,
+      "offset": 115,
+      "relativeMs": 388856,
+      "nativeSeconds": 38209.23490400022,
+      "dt": 0.03363299999909941,
+      "position": [
+        29516.712890625,
+        26763.94921875
+      ],
+      "previousPosition": [
+        29516.36328125,
+        26764.43359375
+      ],
+      "targetPosition": [
+        30227.259765625,
+        27390.546875
+      ],
+      "angle": 5.258869636068949,
+      "targetError": 1.7470136717346227,
+      "speed": 17.761298836745624,
+      "angularVelocity": 1.3996383144382338,
+      "targetDistance": 947.3655495057114,
+      "previousTargetDistance": 954.0471475055052
+    },
+    {
+      "handle": 18194819,
+      "rarity": 3,
+      "radius": 76,
+      "tick": 1107474,
+      "sequence": 65816,
+      "offset": 49,
+      "relativeMs": 495609,
+      "nativeSeconds": 38315.98271300015,
+      "dt": 0.035671999998157844,
+      "position": [
+        30680.25390625,
+        6659.0361328125
+      ],
+      "previousPosition": [
+        30677.6171875,
+        6656.94287109375
+      ],
+      "targetPosition": [
+        31785.947265625,
+        7140.21533203125
+      ],
+      "angle": 0.6986323750826667,
+      "targetError": -0.28816816069489454,
+      "speed": 94.37668684157815,
+      "angularVelocity": -1.4002648970650846,
+      "targetDistance": 1205.8570507016038,
+      "previousTargetDistance": 1213.7324383177227
+    }
+  ],
+  "reconstructionChoices": {
+    "aggroRadiusPerBodyRadius": 16,
+    "impulseResponse": 8,
+    "turnSpeedEnvelope": "350 * abs(cos(heading-target error))"
+  }
+}

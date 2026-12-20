@@ -157,7 +157,7 @@ ffprobe -v error -select_streams v:0 -show_frames -show_streams \
 | Antennae | Ultra | 穿戴视野效果；与 Antennae talent 取强项，不按普通轨道花瓣生成攻击实体。地下仍有视野用途。 |
 | Leaf | Ultra | 花瓣存活时持续给自己回血；按 dt 结算，受 Basil/Medic 加算；有独立接触生命和输出。 |
 | Sand | Ultra | 四颗紧簇中的独立接触花瓣；不是四发投射物。簇中心、簇内几何与物理弹簧分别处理。 |
-| Yucca | Mythic、Ultra | 防御姿态回血；普通破碎时装备带来的回血仍在，Shovel 移除花瓣期间不沿用。 |
+| Yucca | Mythic、Ultra | 防御姿态回血；首次就绪后，普通破碎、Shovel 地下及出土重载期间仍保留。此处按 [Desert-2 修正](desert2-health-shovel.md)。 |
 | Sponge | Ultra | 符合条件的命中全额延期，在21秒内分别偿还；换出、销毁和 Shovel 释放欠伤，不能用普通地下免疫吞掉。 |
 | Third Eye | Mythic | 攻击半径 +90，与 Reach 加算且同类不叠加；不扩张中立/防御或全部工具。末段同时减少一件 Lentil，两个变量必须分离。 |
 | Stick | Legendary | 完成装填后每5秒生成一只己方 Sandstorm，Stick 本体保留；各召唤物独立20秒寿命，四只是无损耗稳态。 |
@@ -243,7 +243,7 @@ Cog 的1rad离散目标仍须经过物理弹簧。它与旋转设置共同影响
 
 本局关键天赋包括完整 Reload1–6（装填倍率 **0.419904**）、Reach1–3（攻击距离+150）、Medic1（治疗加成+15%），以及 Health、Inventory、Second Chance、Magnetism。天赋状态 field25 按 little-endian bit index 解读，不能把同数字的 petal id 与 talent id 当作同一机制。
 
-防御组合的四件Ultra Yucca与一件Mythic Yucca，理论基础回血 **4334.745117 HP/s**；四件Mythic Basil与Medic1加算至约2.95倍，在正常地上、防御、生效且无减疗时约 **12787.497889 HP/s**。这是当前导出组合的理论值；到达最大HP后的净变化不能独立测出它。Basil、Yucca、Rubber、Talisman 的普通破碎规则不同，Shovel 又是真正移除花瓣，不能共用一个“只要装备就全生效”开关。
+防御组合的四件Ultra Yucca与一件Mythic Yucca，理论基础回血 **4334.745117 HP/s**；四件Mythic Basil与Medic1加算至约2.95倍，在正常地上、防御、生效且无减疗时约 **12787.497889 HP/s**。这是当前导出组合的理论值；到达最大HP后的净变化不能独立测出它。按 [Desert-2 修正](desert2-health-shovel.md)，Shovel 销毁 Basil 后其加成失效，但已就绪 Yucca 的防御回血继续；各类装备增益仍需分别处理。
 
 伤害也按来源分流：身体碰撞、投射物、Poison、lightning、Sponge欠伤各有适用规则。Disc只减身体碰撞，Talisman不闪避持续/还款类，Sponge还款不能重新无限延期，Nazar逐实例耗充能。原生计数器、Evade、地下状态、实体及death事件继续通过原client已有显示逻辑，本轮没有新增原client画面。
 

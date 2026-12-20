@@ -272,8 +272,10 @@ void Session::tick_world(Publication& publication, PhaseDurations& phases, Publi
       // Recorded snapshots keep every damage number, but flash each target
       // only for its first hit in that projection (before later hits merge).
       // Command58 also shakes the followed flower's camera. Continuous poison
-      // uses effect50's purple state rather than an impact pulse every tick.
+      // and periodic Sponge repayments have no fresh impact; initial absorption
+      // and immediate debt release still flash.
       if (pending.event.damage_kind != world::DamageKind::poison &&
+          pending.event.cause != "sponge-repayment" &&
           flashed.insert(pending.handle).second) {
         commands.push_back(wire::hit_flash_command(pending.handle, damage, pending.max_health));
       }
