@@ -1752,8 +1752,8 @@
     {
       "path": "mobs.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 6250,
-      "sha256": "76dc01771456f3081c70d4aa07102f5c21833c4bf8af1586944fce2f757f581a"
+      "bytes": 6151,
+      "sha256": "f447403130478847cc42df08e2184ebf549ef9979f5b6dc6875f61652f46bd18"
     },
     {
       "path": "register.css",
