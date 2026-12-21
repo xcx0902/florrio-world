@@ -134,13 +134,14 @@ void WorldInstance::apply_ability(PetalAction& action) {
                                              behavior_value.param("healPerSecond", slot.heal)) *
                             healing_seconds;
         for (const auto& [account, other] : players_.records()) {
-          (void)account;
           if (other.phase != sim::PlayerPhase::alive) {
             continue;
           }
           // Only Monstera shares this passive healing with nearby flowers.
           if (other.life != slot.owner_life &&
-              (slot.kind != Petal::monstera || map_->map_id() == "hel")) {
+              (slot.kind != Petal::monstera ||
+               action.pass.interactions.relation(player->account, account) ==
+                   InteractionRules::Relation::enemy)) {
             continue;
           }
           const auto* other_body = store_.find(other.body);
@@ -335,7 +336,7 @@ void WorldInstance::approach_corpse(PetalAction& action) {
   const bool mark = slot.kind == Petal::mark;
   // Pyramid: acquire immediately after recharge, then charge on the corpse.
   // An acquired leaf stays there when its flower moves out of search range.
-  if (!mark && map_->map_id() == "hel") {
+  if (!mark && !action.pass.interactions.allows_revival()) {
     action.advance_orbit();
     return;
   }
@@ -443,8 +444,8 @@ void WorldInstance::heal_burst(PetalAction& action) {
     heal_target = player->body;
   }
   const double radius = behavior_value.param("searchRadius", 220);
-  if (!heal_target.valid() && map_->map_id() != "hel" && map_->map_id() != "rift" &&
-      !(flower_appearance(slot.owner_life) & 512u)) {
+  if (!heal_target.valid() && action.pass.interactions.allows_team_healing() &&
+      !action.pass.interactions.corrupted(slot.owner_life)) {
     for (const auto& [account, other] : players_.records()) {
       (void)account;
       if (other.phase != sim::PlayerPhase::alive || other.life == slot.owner_life) {
@@ -461,7 +462,7 @@ void WorldInstance::heal_burst(PetalAction& action) {
       const double current_missing = healing_capacity(other.body, *other_profile, other.life);
       // Appearance scans equipped slots. Only a better candidate needs
       // the Corruption check, after range and pending heals are known.
-      if (current_missing > missing && !(flower_appearance(other.life) & 512u)) {
+      if (current_missing > missing && !action.pass.interactions.corrupted(other.life)) {
         missing = current_missing;
         heal_target = other.body;
       }
@@ -561,7 +562,7 @@ void WorldInstance::update_contact_petal(PetalAction& action) {
       const auto* ally_body = store_.find(ally.body);
       const auto* ally_profile = profile(ally.body);
       if (ally.phase == sim::PlayerPhase::alive && ally_body && ally_profile &&
-          !pvp_target(player->account, *ally_profile) &&
+          !action.pass.interactions.pvp_target(player->account, *ally_profile) &&
           !ally_profile->status.undead(elapsed_) &&
           ally_profile->status.burrow_until <= elapsed_ &&
           (ally_body->position - owner->position).length() < search_radius &&

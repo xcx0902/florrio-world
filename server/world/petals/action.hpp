@@ -1,5 +1,6 @@
 #pragma once
 
+#include "world/interactions.hpp"
 #include "world/world_instance.hpp"
 
 namespace florr::world {
@@ -30,17 +31,11 @@ inline double petal_healing_capacity(const EntityProfile& profile, const PlayerS
   return health + shield;
 }
 
-inline bool can_attract_petals(const EntityProfile& profile, bool enemy_player = false) {
-  return (is_hostile_mob_body(profile) ||
-          (enemy_player && (profile.kind == EntityKind::player || profile.kind == EntityKind::mob))) &&
-         profile.health > 0 && profile.mob != Mob::assembler &&
-         profile.mob != Mob::termite_mound && profile.mob != Mob::fire_ant_burrow;
-}
-
 // Shared for one tick. Delayed effects run after the last active petal moves.
 struct WorldInstance::PetalPass {
-  explicit PetalPass(WorldInstance& world) : targets(world) {}
+  explicit PetalPass(WorldInstance& world) : targets(world), interactions(world) {}
   EntityQuery targets;
+  InteractionRules interactions;
   std::vector<std::size_t> nearby_targets;
   std::optional<std::map<core::LifeId, std::size_t>> magic_summons;
   std::map<core::LifeId, core::EntityId> orbit_anchors;

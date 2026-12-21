@@ -42,6 +42,7 @@ add_library(
   server/sim/state_digest.cpp
   server/world/behavior_catalog.cpp
   server/world/behavior_types.cpp
+  server/world/combat/contact_rules.cpp
   server/world/combat/contacts.cpp
   server/world/combat/deaths.cpp
   server/world/combat/health.cpp
@@ -54,6 +55,7 @@ add_library(
   server/world/fixtures.cpp
   server/world/garden_map.cpp
   server/world/instances.cpp
+  server/world/interactions.cpp
   server/world/mobs/ai.cpp
   server/world/mobs/attacks.cpp
   server/world/mobs/missiles.cpp
@@ -371,6 +373,13 @@ if(BUILD_TESTING)
   target_link_libraries(world_combat_test PRIVATE world_core)
   target_compile_definitions(world_combat_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME world_combat COMMAND world_combat_test)
+
+  add_executable(world_interactions_test tests/native/interactions_test.cpp)
+  target_link_libraries(world_interactions_test PRIVATE world_core)
+  target_compile_definitions(
+    world_interactions_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  add_test(NAME world_interactions COMMAND world_interactions_test)
 
   add_executable(world_talents_test tests/native/talents_test.cpp)
   target_link_libraries(world_talents_test PRIVATE world_core)

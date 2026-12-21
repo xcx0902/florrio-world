@@ -395,6 +395,7 @@ class WorldInstance {
 
  private:
   friend class WorldSnapshot;
+  friend class InteractionRules;
   [[nodiscard]] std::vector<core::EntityId> interest_ids_impl(
       core::Vec2 center, core::Vec2 half_extents, std::optional<double> circular_radius) const;
   template <typename Callback>
@@ -582,7 +583,7 @@ class WorldInstance {
   void apply_petal_on_death(core::LifeId life);
   void apply_petal_on_hit(core::LifeId life);
   void explode_petal(core::EntityId entity, EntityProfile& petal, core::Vec2 position);
-  EntityProfile* ground_effect_target(EntityProfile& part, const EntityProfile& source);
+  EntityProfile& health_owner(EntityProfile& part);
   void update_ground_petals(double dt);
   void refresh_web_slow();
   [[nodiscard]] const MobBehavior& behavior(Mob kind) const;
@@ -600,10 +601,6 @@ class WorldInstance {
   void provoke_mobs(core::EntityId source, core::AccountId owner, core::LifeId life, core::Vec2 pos,
                     double radius, bool force);
   void update_knockback(double dt);
-  [[nodiscard]] bool pvp_target(core::AccountId owner, const EntityProfile& target) const;
-  [[nodiscard]] bool
-  summon_target(const EntityProfile& summon, const EntityProfile& candidate,
-                std::map<core::AccountId, std::vector<core::AccountId>>& squads) const;
   void resolve_contacts(double dt, const TickTasks& tasks);
   struct HealthPass;
   void apply_health_changes();

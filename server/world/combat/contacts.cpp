@@ -3,6 +3,7 @@
 #include "world/combat_math.hpp"
 #include "world/combat/candidates.hpp"
 #include "world/combat/damage.hpp"
+#include "world/interactions.hpp"
 
 #include <algorithm>
 
@@ -10,94 +11,35 @@ namespace florr::world {
 
 void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
   std::optional<EntityQuery> lightning_targets(std::in_place, *this);
+  InteractionRules interactions(*this);
+  using Role = InteractionRules::Source;
   struct Source {
     const sim::Body* body;
     EntityProfile* profile;
-    bool orbiting_petal, mob_cog, gambler_petal, ground_pollen, ground_honey, ground_uranium,
-        ground_wax;
-    bool projectile, summon_projectile, petal_projectile, player, summon, gambler_body;
+    Role role;
+    bool deferred_sweep() const { return role == Role::summon || role == Role::summon_projectile; }
   };
   std::vector<Source> sources;
   std::vector<core::EntityId> spent_projectiles;
   std::set<core::EntityId> consumed_projectiles;
   std::vector<core::EntityId> broken_petals;
-  std::map<core::AccountId, std::vector<core::AccountId>> summon_squads;
   // Damage contacts and body separation use the same pre-impact positions.
   rebuild_snapshot();
 
   for (auto& [entity, value] : profiles_) {
-    auto* first_profile = &value;
-    if (first_profile->native_projectile_type == 10) continue;
-    const bool orbiting_petal = first_profile->kind == EntityKind::petal &&
-                                (first_profile->orbit || first_profile->web_flight);
-    const auto* petal_source = orbiting_petal ? profile(first_profile->projectile_source) : nullptr;
-    if (petal_source && petal_source->kind == EntityKind::npc) {
-      continue;
-    }
-    const bool mob_cog = orbiting_petal && first_profile->petal == Petal::cog && petal_source &&
-                         petal_source->mob == Mob::mecha_flower;
-    const bool gambler_petal = orbiting_petal && petal_source &&
-                              petal_source->mob == Mob::gambler;
-    const bool ground_pollen = first_profile->kind == EntityKind::petal && !first_profile->orbit &&
-                               first_profile->petal == Petal::pollen &&
-                               first_profile->lifetime > elapsed_;
-    const bool ground_honey = first_profile->kind == EntityKind::petal && !first_profile->orbit &&
-                              first_profile->petal == Petal::honey;
-    const bool ground_uranium = first_profile->kind == EntityKind::petal && !first_profile->orbit &&
-                                first_profile->petal == Petal::uranium &&
-                                first_profile->lifetime > elapsed_;
-    const bool ground_wax = first_profile->kind == EntityKind::petal && !first_profile->orbit &&
-                            first_profile->petal == Petal::wax && first_profile->health > 0;
-    const bool projectile = first_profile->kind == EntityKind::projectile;
-    // Flowers, petals and summons queue both sides of native missile contacts.
-    // Hostile missiles and passive Pearls need no duplicate attacking pass.
-    if (projectile && first_profile->native_projectile_type != 0 &&
-        (first_profile->hostile || first_profile->native_projectile_type == 8)) continue;
-    const auto* projectile_source =
-        projectile ? profile(first_profile->projectile_source) : nullptr;
-    const bool summon_projectile =
-        projectile && first_profile->owner.valid() &&
-        (first_profile->native_projectile_type != 0 ||
-         (projectile_source && projectile_source->kind == EntityKind::mob &&
-          projectile_source->owner == first_profile->owner));
-    const bool petal_projectile =
-        projectile && !summon_projectile && first_profile->owner_life.valid() &&
-        (first_profile->petal == Petal::missile || first_profile->petal == Petal::magic_missile ||
-         first_profile->petal == Petal::mecha_missile ||
-         first_profile->petal == Petal::blueberries);
-    const bool player = first_profile->kind == EntityKind::player;
-    const bool summon = first_profile->kind == EntityKind::mob && is_friendly_body(*first_profile);
-    const bool gambler_body = first_profile->kind == EntityKind::mob &&
-                              first_profile->mob == Mob::gambler;
-    if (!orbiting_petal && !ground_pollen && !ground_honey && !ground_uranium && !ground_wax &&
-        !projectile &&
-        !player && !summon && !gambler_body) {
-      continue;
-    }
     const auto* first = store_.find(entity);
-    if (!first || !first->alive) {
+    if (!first) {
       continue;
     }
-    if (first_profile->petal == Petal::glass) {
-      std::erase_if(first_profile->contact_cooldowns,
+    const auto role = interactions.contact_source(*first, value);
+    if (role == Role::none) {
+      continue;
+    }
+    if (value.petal == Petal::glass) {
+      std::erase_if(value.contact_cooldowns,
                     [&](const auto& pair) { return pair.second <= elapsed_; });
     }
-    if (projectile && (first_profile->projectile_attached ||
-                       (!first_profile->owner.valid() && !first_profile->hostile))) {
-      continue;
-    }
-    if (projectile && first_profile->lifetime <= 0) {
-      continue;
-    }
-
-    if ((player &&
-         (first_profile->status.burrow_until > elapsed_ || map_->shortcut(first->position))) ||
-        mob_underground(entity)) {
-      continue;
-    }
-    sources.push_back({first, first_profile, orbiting_petal, mob_cog, gambler_petal, ground_pollen,
-                       ground_honey, ground_uranium, ground_wax, projectile, summon_projectile,
-                       petal_projectile, player, summon, gambler_body});
+    sources.push_back({first, &value, role});
   }
 
   const auto detect = [&](std::size_t i, auto& pool) {
@@ -118,7 +60,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
       if (!target) return;
       // Summons can request a squad callback before the geometry test. Keep
       // that order even for a near miss. All other sweeps are read-only.
-      if (source.summon || source.summon_projectile ||
+      if (source.deferred_sweep() ||
           swept_overlap(previous, first->position, target->previous_position,
                         second->position, first_profile->radius + target->radius)) {
         pool.push_back(slot);
@@ -126,7 +68,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
     });
     auto candidates = std::span(pool).subspan(start);
     std::sort(candidates.begin(), candidates.end());
-    if (source.projectile) {
+    if (first_profile->kind == EntityKind::projectile) {
       std::stable_sort(candidates.begin(), candidates.end(), [&](auto left, auto right) {
         const auto* left_body = store_.find_slot(left);
         const auto* right_body = store_.find_slot(right);
@@ -164,145 +106,35 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
   };
 
   const auto resolve = [&](std::size_t i, std::span<const std::size_t> candidates) {
-    const auto& [first, first_profile, orbiting_petal, mob_cog, gambler_petal, ground_pollen,
-                 ground_honey, ground_uranium, ground_wax, projectile, summon_projectile,
-                 petal_projectile, player, summon, gambler_body] = sources[i];
+    const auto& [first, first_profile, role] = sources[i];
     const auto entity = first->id;
-    if (projectile && consumed_projectiles.contains(entity)) return;
-    const bool hostile_projectile = projectile && first_profile->hostile;
+    const bool projectile = first_profile->kind == EntityKind::projectile;
+    if (projectile && consumed_projectiles.contains(entity)) {
+      return;
+    }
+    const bool player = role == Role::flower;
+    const bool summon = role == Role::summon;
+    const bool gambler_petal = role == Role::gambler_petal;
+    const bool orbiting_petal = first_profile->kind == EntityKind::petal && role != Role::ground;
+    const bool ground_pollen = role == Role::ground && first_profile->petal == Petal::pollen;
+    const bool ground_wax = role == Role::ground && first_profile->petal == Petal::wax;
+    const bool petal_projectile = role == Role::petal_projectile;
     const bool durable_projectile =
         petal_projectile || (projectile && first_profile->native_projectile_type != 0);
     for (const auto candidate : candidates) {
       const auto* second = store_.find_slot(candidate);
       const auto target = second->id;
       const auto* second_profile = profile(target);
-      if (!second_profile ||
-          second_profile->native_projectile_type == 10 ||
-          (second_profile->mob == Mob::tomb && second_profile->health <= 0)) {
+      if (!second_profile) {
         continue;
       }
-      if (second_profile->kind == EntityKind::drop) {
+      const auto contact =
+          interactions.damage_contact(role, *first, *first_profile, *second, *second_profile);
+      if (!contact) {
         continue;
       }
-      if (second_profile->kind == EntityKind::player &&
-          (second_profile->status.burrow_until > elapsed_ || map_->shortcut(second->position))) {
-        continue;
-      }
-      if ((first_profile->native_projectile_type == 13 &&
-           second_profile->kind == EntityKind::player) ||
-          (second_profile->native_projectile_type == 13 && player)) {
-        continue;
-      }
-      if (mob_underground(target)) {
-        continue;
-      }
-      if (second_profile->mob == Mob::leech) {
-        const auto* brain = mob_brains_.find(target);
-        // Ocean-3: the attaching head exchanges body damage once, then drains
-        // its victim once per second without repeated body-contact damage.
-        if (brain && brain->attached == entity && brain->attachment_tick != tick_) continue;
-      }
-
-      bool valid_target{};
-      const bool target_cog = second_profile->kind == EntityKind::petal &&
-                              second_profile->petal == Petal::cog && second_profile->hostile &&
-                              second_profile->orbit && second_profile->projectile_source.valid();
-      const auto* target_petal_source = second_profile->orbit
-                                           ? profile(second_profile->projectile_source) : nullptr;
-      const bool target_gambler_petal = target_petal_source &&
-                                         target_petal_source->mob == Mob::gambler &&
-                                         second_profile->hostile;
-      const bool enemy_player = pvp_target(first_profile->owner, *second_profile);
-      if (gambler_body) {
-        valid_target = is_hostile_mob_body(*second_profile) &&
-                       second_profile->map_object == MapObjectKind::none &&
-                       behavior(second_profile->mob).aggro != MobAggro::npc &&
-                       behavior(second_profile->mob).aggro != MobAggro::object &&
-                       (second_profile->mob != Mob::gambler || entity < target);
-      } else if (gambler_petal) {
-        // Flowers, their petals and summons own the reciprocal exchange.
-        // The Gambler's pass covers wild bodies and other hostile petals.
-        valid_target = (is_hostile_mob_body(*second_profile) &&
-                        second_profile->map_object == MapObjectKind::none &&
-                        target != first_profile->projectile_source &&
-                        behavior(second_profile->mob).aggro != MobAggro::npc &&
-                        behavior(second_profile->mob).aggro != MobAggro::object) ||
-                       ((target_cog || target_gambler_petal) &&
-                        second_profile->projectile_source != first_profile->projectile_source &&
-                        (!target_gambler_petal || entity < target));
-      } else if (mob_cog && first_profile->hostile) {
-        // Friendly bodies run the reciprocal contact below. Wild mobs have no
-        // attacker pass, so the hostile Cog owns only their contact exchange.
-        valid_target = second_profile->kind == EntityKind::mob && !second_profile->owner.valid() &&
-                       target != first_profile->projectile_source &&
-                       second_profile->map_object == MapObjectKind::none &&
-                       !is_mecha_mob(second_profile->mob) &&
-                       behavior(second_profile->mob).aggro != MobAggro::npc &&
-                       behavior(second_profile->mob).aggro != MobAggro::object;
-      } else if (ground_pollen || ground_honey || ground_uranium || ground_wax) {
-        valid_target =
-            first_profile->hostile
-                ? is_friendly_target_body(*second_profile)
-                : is_hostile_mob_body(*second_profile) ||
-                      (second_profile->kind == EntityKind::projectile && second_profile->hostile) ||
-                      enemy_player;
-      } else if (hostile_projectile) {
-        valid_target = is_friendly_target_body(*second_profile) &&
-                       !(second_profile->kind == EntityKind::petal && !second_profile->orbit &&
-                         !second_profile->web_flight && second_profile->petal != Petal::wax) &&
-                       second_profile->kind != EntityKind::projectile;
-        if (second_profile->kind == EntityKind::player) {
-          valid_target = true;
-        }
-      } else if (summon || first_profile->owner.valid() || player || orbiting_petal) {
-        // Mounted seeds/missiles have their own HP, just like released shots.
-        // Keeping them out of the attacking-projectile pass must not exclude
-        // them from ordinary flower, petal and interceptor damage.
-        valid_target = is_hostile_mob_body(*second_profile) || target_cog || target_gambler_petal ||
-                       (second_profile->kind == EntityKind::projectile && second_profile->hostile &&
-                        second_profile->health > 0 && !second_profile->native_web) || enemy_player;
-        if ((summon || summon_projectile) &&
-            (second_profile->kind == EntityKind::mob ||
-             second_profile->kind == EntityKind::player)) {
-          valid_target = summon_target(*first_profile, *second_profile, summon_squads);
-          // Each contact already queues both sides of the damage exchange.
-          if (summon && !enemy_player && second_profile->owner.valid() && target < entity) {
-            continue;
-          }
-        }
-      }
-      if (!valid_target) {
-        continue;
-      }
-      if (enemy_player) {
-        // One source owns the reciprocal exchange. Shots precede petals, then
-        // flowers/summons; attached and passive missiles have no attacking pass.
-        const auto priority = [](const EntityProfile& value) {
-          if (value.kind == EntityKind::projectile) {
-            return value.projectile_attached || value.native_projectile_type == 8 ? 3 : 0;
-          }
-          if (value.kind == EntityKind::petal) return 1;
-          return 2;
-        };
-        const int first_priority = priority(*first_profile);
-        const int second_priority = priority(*second_profile);
-        if (first_priority > second_priority ||
-            (first_priority == second_priority && target < entity)) {
-          continue;
-        }
-      }
-      if (orbiting_petal && first_profile->petal == Petal::lightning &&
-          second_profile->kind != EntityKind::mob && second_profile->kind != EntityKind::player) {
-        continue;
-      }
-      if (first_profile->petal == Petal::glass &&
-          first_profile->contact_cooldowns.contains(target)) {
-        continue;
-      }
-      if (first_profile->ignore.valid() && first_profile->ignore == target) {
-        continue;
-      }
-      if ((summon || summon_projectile) &&
+      const auto [enemy_player, target_cog, target_gambler_petal] = *contact;
+      if (sources[i].deferred_sweep() &&
           !swept_overlap(first_profile->previous_position, first->position,
                          second_profile->previous_position, second->position,
                          first_profile->radius + second_profile->radius)) {
@@ -310,17 +142,16 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
       }
 
       const auto cause = projectile ? DamageCause::projectile_contact
-                         : orbiting_petal || ground_pollen || ground_honey || ground_uranium ||
-                               ground_wax
-                             ? DamageCause::petal_contact
-                             : DamageCause::body_contact;
+                         : first_profile->kind == EntityKind::petal ? DamageCause::petal_contact
+                                                                    : DamageCause::body_contact;
       const auto source_life =
           first_profile->owner_life.valid() ? first_profile->owner_life : first->life;
-      record(event::Collision{cause, {first->id, first_profile->owner, source_life}},
-             second->id, second->life, second->position);
+      record(event::Collision{cause, {first->id, first_profile->owner, source_life}}, second->id,
+             second->life, second->position);
       if (ground_wax && second_profile->kind == EntityKind::projectile &&
           second_profile->hostile && !second_profile->projectile_attached) {
-        if (!consumed_projectiles.insert(target).second) continue;
+        if (!consumed_projectiles.insert(target).second)
+          continue;
         // Wax blocks the shot without dealing damage itself. Native hostile
         // projectiles have no attacker pass, so the ground body owns this hit.
         DamageEvent absorbed;

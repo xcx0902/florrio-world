@@ -313,16 +313,6 @@ struct MobBrain {
 [[nodiscard]] inline bool has_shooter_specials(Mob kind) {
   return kind == Mob::hornet || kind == Mob::wasp || kind == Mob::wasp_mecha;
 }
-[[nodiscard]] inline bool is_friendly_target_body(const EntityProfile& profile) {
-  return profile.kind == EntityKind::player ||
-         (profile.kind == EntityKind::petal && profile.petal == Petal::wax &&
-          profile.health > 0 && !profile.hostile) ||
-         (profile.kind == EntityKind::petal && (profile.orbit || profile.web_flight) &&
-          profile.health > 0 && !profile.hostile) ||
-         ((profile.kind == EntityKind::mob || profile.kind == EntityKind::projectile) &&
-          is_friendly_body(profile));
-}
-
 struct WorldEntityView {
   core::EntityId id;
   core::LifeId life;

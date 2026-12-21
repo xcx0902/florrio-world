@@ -2,6 +2,7 @@
 
 #include "world/combat/candidates.hpp"
 #include "world/combat_math.hpp"
+#include "world/interactions.hpp"
 #include "world/rarity_radius.hpp"
 
 #include <algorithm>
@@ -10,17 +11,6 @@
 
 namespace florr::world {
 namespace {
-bool solid(const EntityProfile& value) {
-  return value.kind == EntityKind::player || value.kind == EntityKind::npc ||
-         (value.kind == EntityKind::petal &&
-          (value.petal == Petal::moon || value.petal == Petal::wax)) ||
-         (value.kind == EntityKind::mob && value.mob != Mob::fire_ant_burrow &&
-          value.mob != Mob::termite_mound);
-}
-bool blocks_body_overlap(const EntityProfile& value) {
-  return solid(value) && value.mob != Mob::ant_hole;
-}
-
 double wall_clearance(double radius, const EntityProfile* existing) {
   // New flowers enter with the standard radius. Air can grow an existing one.
   if (existing && existing->kind == EntityKind::player) return radius;
@@ -87,7 +77,9 @@ core::QuadTree* WorldInstance::prepare_mob_placement(MobPlacementIndex* placemen
   if (!placement->ready) {
     entity_index_.clear();
     for (const auto& [id, value] : profiles_) {
-      if (!blocks_body_overlap(value)) continue;
+      if (!InteractionRules::blocks_placement(value)) {
+        continue;
+      }
       if (const auto* body = store_.find(id); body && body->alive) {
         entity_index_.insert(id.slot, core::aabb_around(body->position, value.radius));
       }
@@ -108,7 +100,8 @@ bool WorldInstance::position_available(core::Vec2 position, double radius, core:
       return false;
     }
     const auto* other = profile(body.id);
-    return other && blocks_body_overlap(*other) && mob_underground(body.id) == underground_worm &&
+    return other && InteractionRules::blocks_placement(*other) &&
+           mob_underground(body.id) == underground_worm &&
            (!underground_worm || other->mob == Mob::worm) &&
            core::overlaps(position, radius + 0.01, body.position, other->radius);
   };
@@ -192,7 +185,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
   // Repair external attachment/teleport writes independently of contact response.
   std::vector<core::EntityId> misplaced;
   for (auto& [id, value] : profiles_) {
-    if (!solid(value) || value.projectile_attached) {
+    if (!InteractionRules::solid(value) || value.projectile_attached) {
       continue;
     }
     const auto* body = store_.find(id);
@@ -217,7 +210,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
   if (!misplaced.empty()) {
     entity_index_.clear();
     for (const auto& [id, value] : profiles_) {
-      if (!solid(value)) {
+      if (!InteractionRules::solid(value)) {
         continue;
       }
       if (const auto* body = store_.find(id); body && body->alive) {
@@ -259,55 +252,30 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
     sim::Body* body;
     EntityProfile* profile;
     core::Vec2 velocity;
-    bool dynamic;
-    bool underground;
-    bool ordinary_flower;
+    InteractionRules::Collider collider;
   };
+  InteractionRules interactions(*this);
   std::vector<ContactBody> bodies;
   std::vector<std::size_t> body_by_slot(profiles_.slot_count());
   bodies.reserve(store_.size());
   for (auto& [id, value] : profiles_) {
-    // Glass still participates in swept damage contacts, but its shard passes
-    // through bodies without receiving impulses or projecting out of them.
-    if (value.kind == EntityKind::petal && value.petal == Petal::glass) continue;
-    // The native pentagram is a fixed destination preview, without a hitbox.
-    if (value.native_projectile_type == 10) continue;
-    const bool body_solid = solid(value);
-    if (!body_solid && !(value.kind == EntityKind::petal && (value.orbit || value.web_flight)) &&
-        !(value.kind == EntityKind::projectile && value.lifetime > 0 &&
-          !value.native_web && !value.projectile_attached)) continue;
     auto* body = store_.find(id);
-    if (!body || !body->alive || value.health <= 0 || value.radius <= 0) {
+    if (!body) {
       continue;
     }
-    const auto* state = mob_brains_.find(id);
-    if (state && state->hatch_time > 0 && state->hatch_time == elapsed_) {
+    const auto collider = interactions.collider(*body, value);
+    if (!collider) {
       continue;
     }
-    const bool underground = state ? state->underground : value.mob == Mob::worm;
-    if (value.status.burrow_until > elapsed_ ||
-        (underground && value.mob != Mob::worm)) continue;
-    // Fixed bodies participate in contact response without receiving impulses.
-    const bool fixed = value.projectile_attached ||
-        (body_solid && ((value.map_object != MapObjectKind::none &&
-                        value.map_object != MapObjectKind::trader) ||
-                       value.mob == Mob::ant_hole ||
-                       value.mob == Mob::rock ||
-                       value.mob == Mob::cactus || value.mob == Mob::sponge ||
-                       (value.kind == EntityKind::mob &&
-                        behavior(value.mob).mechanic("immovable", 0) != 0) ||
-                       (value.mob == Mob::worm && !underground)));
-    const auto velocity = body_solid
-        ? (body->position - value.previous_position - value.knockback_displacement) *
-              retained_per_travel +
-              value.knockback
-        : value.kind == EntityKind::petal && !value.web_flight
-            ? value.orbit_velocity * 1000 : value.velocity;
-    // Corruption remains active even while its equipped slot is disabled.
-    const bool ordinary_flower = value.kind == EntityKind::player &&
-                                 (flower_appearance(body->life) & 512u) == 0;
+    const auto velocity =
+        collider->solid
+            ? (body->position - value.previous_position - value.knockback_displacement) *
+                      retained_per_travel +
+                  value.knockback
+        : value.kind == EntityKind::petal && !value.web_flight ? value.orbit_velocity * 1000
+                                                               : value.velocity;
     body_by_slot[id.slot] = bodies.size() + 1;
-    bodies.push_back({body, &value, velocity, !fixed, underground, ordinary_flower});
+    bodies.push_back({body, &value, velocity, *collider});
   }
 
   // Freeze candidate lists before any correction in this contact pass.
@@ -324,33 +292,10 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
     });
     std::sort(pool.begin() + static_cast<std::ptrdiff_t>(start), pool.end());
   });
-  const auto maternal_egg = [&](const ContactBody& egg, const ContactBody& queen) {
-    if (egg.profile->mob != Mob::ant_egg) {
-      return false;
-    }
-    auto* brain = mob_brains_.find(egg.body->id);
-    return brain && brain->summoner == queen.body->id;
-  };
-  const auto maternal_fly = [&](const ContactBody& fly, const ContactBody& garbage) {
-    if (fly.profile->mob != Mob::fly || garbage.profile->mob != Mob::garbage) {
-      return false;
-    }
-    auto* brain = mob_brains_.find(fly.body->id);
-    return brain && brain->summoner == garbage.body->id;
-  };
-  const auto linked_to = [&](const ContactBody& segment, const ContactBody& other) {
-    if (segment.profile->mob == Mob::leech) {
-      const auto* brain = mob_brains_.find(segment.body->id);
-      if (brain && brain->attached == other.body->id) return true;
-    }
-    if (!segment.profile->segment || other.profile->kind != EntityKind::mob) {
-      return false;
-    }
-    const auto* brain = mob_brains_.find(segment.body->id);
-    return brain && brain->segment_index && brain->leader == other.body->id;
-  };
   const auto push = [&](ContactBody& entry, core::Vec2 displacement) {
-    if (!entry.dynamic) return;
+    if (!entry.collider.dynamic) {
+      return;
+    }
     auto& body = *entry.body;
     const auto& value = *entry.profile;
     if (value.kind == EntityKind::mob || value.petal == Petal::moon || value.petal == Petal::wax) {
@@ -362,13 +307,17 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
     }
   };
   const auto impulse = [](ContactBody& entry, core::Vec2 delta) {
-    if (!entry.dynamic) return;
+    if (!entry.collider.dynamic) {
+      return;
+    }
     entry.velocity += delta;
     auto& value = *entry.profile;
-    if (solid(value)) value.knockback += delta;
-    else if (value.kind == EntityKind::petal && !value.web_flight)
+    if (entry.collider.solid) {
+      value.knockback += delta;
+    } else if (value.kind == EntityKind::petal && !value.web_flight) {
       value.orbit_velocity += delta / 1000;
-    else value.velocity += delta;
+    } else
+      value.velocity += delta;
   };
   const auto response_scale = [](const ContactBody& flower, const ContactBody& other) {
     // Reduced Leech-body response is stated by the wiki; 0.25 remains local.
@@ -394,66 +343,16 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
     }
     return kick;
   };
-  std::map<core::AccountId, std::vector<core::AccountId>> summon_squads;
   for (std::size_t first = 0; first < bodies.size(); ++first) {
     auto& left = bodies[first];
     for (const auto second : pairs[first]) {
       auto& right = bodies[second];
       auto& a = *left.profile;
       auto& b = *right.profile;
-      if (left.underground != right.underground || (!left.dynamic && !right.dynamic)) continue;
-      if ((a.kind == EntityKind::mob && a.owner.valid() && right.ordinary_flower) ||
-          (b.kind == EntityKind::mob && b.owner.valid() && left.ordinary_flower)) continue;
-      // Native en_US/changelog.txt, February 6th 2025: Sandstorms phase
-      // through non-flower entities while retaining their contact damage.
-      if ((a.mob == Mob::sandstorm && b.kind != EntityKind::player) ||
-          (b.mob == Mob::sandstorm && a.kind != EntityKind::player)) continue;
-      // Ocean-3 bodies cross wild Shells/Crabs, while the head meets their
-      // full collision radii. Flowers, petals and enemy summons still hit bodies.
-      if ((a.mob == Mob::leech_body && is_hostile_mob_body(b)) ||
-          (b.mob == Mob::leech_body && is_hostile_mob_body(a))) continue;
-      // Garden-3 Soldier Ants and Ant-Hell Beetles meet their own siblings
-      // at the sum of their radii, but cross their owner's flower and petals.
-      if (a.owner.valid() && a.owner == b.owner &&
-          (a.kind != EntityKind::mob || b.kind != EntityKind::mob) &&
-          a.petal != Petal::wax && b.petal != Petal::wax) continue;
-      // The native changelog separately exempts other squad members' mobs.
-      if (a.kind == EntityKind::mob && b.kind == EntityKind::mob &&
-          a.owner.valid() && b.owner.valid() && a.owner != b.owner && squad_handler_) {
-        auto [entry, inserted] = summon_squads.try_emplace(a.owner);
-        if (inserted) {
-          entry->second = squad_for(a.owner);
-        }
-        if (std::ranges::find(entry->second, b.owner) != entry->second.end()) continue;
-      }
-      // Garden-3 pins flower contacts to holeRadius + flowerRadius. Wild
-      // mobs, including the hole's centre-spawned ants, share its allegiance
-      // and can cross it; a summoned enemy mob still meets the solid rim.
-      if ((a.mob == Mob::ant_hole || b.mob == Mob::ant_hole) &&
-          a.kind == EntityKind::mob && b.kind == EntityKind::mob && a.owner == b.owner) continue;
-      const auto family_a = a.health_owner.valid() ? a.health_owner : left.body->id;
-      const auto family_b = b.health_owner.valid() ? b.health_owner : right.body->id;
-      if (family_a == family_b) continue;
-      // Native links set adjacent segment and attached head/victim spacing.
-      if (linked_to(left, right) || linked_to(right, left)) {
+      const auto response = interactions.collision(left.collider, right.collider);
+      if (response == InteractionRules::Response::ignore) {
         continue;
       }
-      // Effects use the same PvE target gates as the damage pass. Friendly
-      // petals must not push another flower or interfere with healing flights.
-      const auto hits = [](const EntityProfile& effect, const EntityProfile& target) {
-        if (solid(effect)) return false;
-        if (effect.hostile) {
-          return is_friendly_target_body(target) && target.kind != EntityKind::projectile;
-        }
-        return effect.owner.valid() && is_hostile_mob_body(target);
-      };
-      if ((!solid(a) || !solid(b)) && !hits(a, b) && !hits(b, a)) continue;
-      if (a.projectile_source == right.body->id || b.projectile_source == left.body->id ||
-          a.ignore == right.body->id || b.ignore == left.body->id) continue;
-      if (maternal_egg(left, right) || maternal_egg(right, left)) continue;
-      // Recorded Flies cross their own living Garbage, while siblings and
-      // unrelated Garbage still meet at the sum of their collision radii.
-      if (maternal_fly(left, right) || maternal_fly(right, left)) continue;
 
       // Admit contacts with the wire's binary32 geometry, then respond in f64.
       const float admission_x = static_cast<float>(right.body->position.x) -
@@ -470,7 +369,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
                               ? delta / distance : core::Vec2{1, 0};
       const double reach = a.radius + b.radius;
       const double overlap = squared < reach * reach ? reach - distance : 0;
-      const bool mass_path = left.dynamic && right.dynamic;
+      const bool mass_path = left.collider.dynamic && right.collider.dynamic;
       // Radius-squared weighting is consistent with the recorded separation
       // and velocity-change samples (docs/recording/sewers-knockback.md).
       const double effective_a = a.radius * a.radius;
@@ -492,10 +391,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
       // their spring velocity. Petal-Attraction-2's continuous replay reproduces
       // surface circulation and brief lift/recontact with this position-only
       // correction (docs/recording/petal-attraction2.md).
-      const bool training_petal =
-          (a.map_object == MapObjectKind::target_dummy && b.kind == EntityKind::petal) ||
-          (b.map_object == MapObjectKind::target_dummy && a.kind == EntityKind::petal);
-      if (!training_petal) {
+      if (response == InteractionRules::Response::impulse) {
         impulse(left, normal * (-response_a * received_a));
         impulse(right, normal * (response_b * received_b));
       }

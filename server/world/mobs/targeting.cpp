@@ -68,9 +68,7 @@ void WorldInstance::collect_mob_targets(MobTargets& candidates) {
     if (candidate.kind == EntityKind::mob && is_friendly_body(candidate)) {
       candidates.summoned_targets.push_back(entity);
     }
-    if (candidate.kind == EntityKind::mob && candidate.map_object == MapObjectKind::none &&
-        !is_mecha_mob(candidate.mob) && behavior(candidate.mob).aggro != MobAggro::npc &&
-        behavior(candidate.mob).aggro != MobAggro::object) {
+    if (!is_mecha_mob(candidate.mob) && candidates.interactions.combat_mob(candidate)) {
       candidates.non_mecha_targets.push_back(entity);
     }
     if (candidate.kind == EntityKind::petal && candidate.petal == Petal::honey &&
@@ -90,13 +88,14 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
     return nullptr;
   }
   auto& targets = candidates.targets;
+  auto& interactions = candidates.interactions;
   const double aggro_memory = value.mechanic("aggroMemorySeconds", aggro_memory_seconds);
   // Aggression gate: Common/Unusual bees are passive even though the record's
   // base state is neutral.
   const bool rarity_allows_aggro =
       !value.aggro_min_rarity ||
       client_rarity(mob.rarity) >= client_rarity(*value.aggro_min_rarity);
-  const bool friendly = mob.owner.valid() || value.aggro == MobAggro::ally;
+  const bool friendly = InteractionRules::uses_summon_ai(mob, value);
   const bool always_passive = value.mechanic("neverLeavesPassive", 0) != 0;
   if (always_passive) {
     brain.target = {};
@@ -163,15 +162,8 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
     const bool valid =
         target_profile && target_profile->health > 0 &&
         visible_target(*target, *target_profile) &&
-        (friendly ? summon_target(mob, *target_profile, candidates.summon_squads)
-                  : target_profile->kind == EntityKind::player ||
-                        (target_profile->kind == EntityKind::mob &&
-                         (is_friendly_body(*target_profile) ||
-                          ((mob.mob == Mob::mecha_flower || mob.mob == Mob::gambler) &&
-                           target_profile->map_object == MapObjectKind::none &&
-                           (mob.mob == Mob::gambler || !is_mecha_mob(target_profile->mob)) &&
-                           behavior(target_profile->mob).aggro != MobAggro::npc &&
-                           behavior(target_profile->mob).aggro != MobAggro::object))) ||
+        (friendly ? interactions.summon_target(mob, *target_profile)
+                  : interactions.wild_target(mob.mob, *target_profile) ||
                         honey_target(brain.target, *target_profile));
     if (!valid) {
       target = nullptr;
@@ -316,10 +308,7 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
         for (const auto slot : candidates.nearby_targets) {
           const auto* other = store_.find_slot(slot);
           const auto* other_profile = other ? profile(other->id) : nullptr;
-          if (other && other_profile && other_profile->kind == EntityKind::mob &&
-              other_profile->map_object == MapObjectKind::none &&
-              behavior(other_profile->mob).aggro != MobAggro::npc &&
-              behavior(other_profile->mob).aggro != MobAggro::object) {
+          if (other && other_profile && interactions.combat_mob(*other_profile)) {
             consider(*other, *other_profile, 1);
           }
         }
@@ -345,7 +334,7 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
       }
       const auto* candidate_profile = profile(other->id);
       if (!candidate_profile || candidate_profile->health <= 0 ||
-          !summon_target(mob, *candidate_profile, candidates.summon_squads)) {
+          !interactions.summon_target(mob, *candidate_profile)) {
         continue;
       }
       const double distance = (other->position - body->position).length();

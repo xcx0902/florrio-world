@@ -99,7 +99,7 @@ void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& 
     if (player.phase == sim::PlayerPhase::alive) {
       lives.push_back(player.life);
       orbit_speeds.emplace(player.life, 0);
-      if (flower_appearance(player.life) & 512u) corrupt_summoned_beetles(player.life);
+      if (pass.interactions.corrupted(player.life)) corrupt_summoned_beetles(player.life);
     }
   }
   tasks.for_each(lives.size(), 16, [&](std::size_t i) {
@@ -114,7 +114,8 @@ void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& 
   if (!petal_slots_.empty()) {
     snapshot_grid_.clear();
     for (const auto& [id, candidate] : profiles_) {
-      if (!can_attract_petals(candidate, map_->map_id() == "hel" && candidate.owner.valid())) {
+      if (!pass.interactions.can_target(AttackSource::any_player(), candidate,
+                                        InteractionRules::Attack::attraction)) {
         continue;
       }
       if (mob_underground(id)) {

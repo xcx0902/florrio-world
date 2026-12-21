@@ -1,6 +1,7 @@
 #include "world/world_instance.hpp"
 
 #include "world/combat/damage.hpp"
+#include "world/interactions.hpp"
 
 #include <algorithm>
 #include <utility>
@@ -21,15 +22,14 @@ DamageEvent area_hit(core::EntityId source, const EntityProfile& petal, core::En
 }  // namespace
 
 void WorldInstance::apply_lasers(const std::vector<core::EntityId>& laser_sources, double dt) {
+  const InteractionRules interactions(*this);
   if (!laser_sources.empty()) {
     snapshot_grid_.clear();
     store_.for_each([&](const sim::Body& body) {
       const auto* target = profile(body.id);
       if (body.alive && target && target->health > 0 && !mob_underground(body.id) &&
-          (is_hostile_mob_body(*target) ||
-           (target->kind == EntityKind::projectile && target->hostile) ||
-           (map_->map_id() == "hel" && target->owner.valid() &&
-            !target->native_web && is_friendly_target_body(*target)))) {
+          interactions.can_target(AttackSource::any_player(), *target,
+                                  InteractionRules::Attack::area)) {
         snapshot_grid_.insert(body.id.slot, core::aabb_around(body.position, target->radius));
       }
     });
@@ -63,9 +63,8 @@ void WorldInstance::apply_lasers(const std::vector<core::EntityId>& laser_source
       const auto* other = store_.find_slot(candidate);
       const auto* target = other ? profile(other->id) : nullptr;
       if (!other || !target || !other->alive || target->health <= 0 ||
-          !(is_hostile_mob_body(*target) ||
-            (target->kind == EntityKind::projectile && target->hostile) ||
-            pvp_target(value->owner, *target))) {
+          !interactions.can_target(AttackSource::player(value->owner), *target,
+                                   InteractionRules::Attack::area)) {
         continue;
       }
       const double fraction =
@@ -104,9 +103,7 @@ void WorldInstance::apply_radiation(std::vector<core::EntityId>& radiation_sourc
     snapshot_grid_.clear();
     store_.for_each([&](const sim::Body& body) {
       const auto* value = profile(body.id);
-      if (body.alive && value &&
-          (value->kind == EntityKind::player ||
-           (value->kind == EntityKind::mob && !value->owner.valid()))) {
+      if (body.alive && value && InteractionRules::radiation_target(std::nullopt, *value)) {
         snapshot_grid_.insert(body.id.slot, core::aabb_around(body.position, value->radius));
       }
     });
@@ -134,13 +131,7 @@ void WorldInstance::apply_radiation(std::vector<core::EntityId>& radiation_sourc
       const auto* other = store_.find_slot(candidate);
       const auto* target = other ? profile(other->id) : nullptr;
       if (!target || !other->alive ||
-          (target->kind != EntityKind::mob && target->kind != EntityKind::player)) {
-        continue;
-      }
-      const bool owner = target->kind == EntityKind::player &&
-                         target->owner_life == value->owner_life;
-      const bool wild_mob = target->kind == EntityKind::mob && !target->owner.valid();
-      if (!owner && !wild_mob) {
+          !InteractionRules::radiation_target(value->owner_life, *target)) {
         continue;
       }
       const double distance = (other->position - body->position).length();

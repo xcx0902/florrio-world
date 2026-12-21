@@ -1,6 +1,7 @@
 #include "world/world_instance.hpp"
 
 #include "world/combat_math.hpp"
+#include "world/interactions.hpp"
 #include "world/rarity_radius.hpp"
 
 #include <algorithm>
@@ -489,6 +490,8 @@ void WorldInstance::MobAttack::laser(const MobAbility& ability, double range) {
     const auto heading = core::normalized_or(target_position - origin, {1, 0}, 1e-9);
     world.store_.find(entity)->facing = heading;
     const auto end = origin + heading * beam_range;
+    const InteractionRules interactions(world);
+    const auto source = AttackSource::owned_or_wild(mob.owner);
     const double half_width = behavior.mechanic("laserHalfWidth", 42);
     world.entity_query_->query(
         {std::min(origin.x, end.x) - half_width, std::min(origin.y, end.y) - half_width,
@@ -500,8 +503,8 @@ void WorldInstance::MobAttack::laser(const MobAbility& ability, double range) {
         continue;
       }
       const auto* victim = world.profile(other->id);
-      if (!victim || !other->alive || victim->health <= 0 || victim->kind == EntityKind::petal ||
-          !(mob.owner.valid() ? is_hostile_mob_body(*victim) : is_friendly_target_body(*victim))) {
+      if (!victim || !other->alive || victim->health <= 0 ||
+          !interactions.can_target(source, *victim, InteractionRules::Attack::mob_laser)) {
         continue;
       }
       const auto offset = other->position - origin;
@@ -662,6 +665,8 @@ void WorldInstance::MobAttack::aura(const MobAbility& ability) {
                                             ? mob.radius * behavior.mechanic("auraRadiusPerRadius")
                                         : ability.radius > 0 ? ability.radius
                                                              : 120);
+    const InteractionRules interactions(world);
+    const auto source = AttackSource::owned_or_wild(mob.owner);
     world.entity_query_->query(core::aabb_around(origin, radius), nearby);
     for (const auto slot : nearby) {
       const auto* other = world.store_.find_slot(slot);
@@ -670,7 +675,7 @@ void WorldInstance::MobAttack::aura(const MobAbility& ability) {
       }
       const auto* victim = world.profile(other->id);
       if (!victim || !other->alive || victim->health <= 0 ||
-          !(mob.owner.valid() ? is_hostile_mob_body(*victim) : is_friendly_body(*victim)) ||
+          !interactions.can_target(source, *victim, InteractionRules::Attack::mob_aura) ||
           (other->position - origin).length() > radius + victim->radius) {
         continue;
       }

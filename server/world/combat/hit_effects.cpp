@@ -219,7 +219,7 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
                      {change.attacker, victim.owner, body.life}},
                    body.id, body.life, body.position);
     }
-    if (amount >= before && (world.flower_appearance(body.life) & 512u) == 0 &&
+    if (amount >= before && !interactions.corrupted(body.life) &&
         !world.petals_disabled(body.life, Petal::bandage)) {
       const PetalRarityRules* bandage = nullptr;
       std::optional<std::size_t> bandage_slot;
@@ -295,7 +295,7 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
     }
     credit_damage(hit, applied, digger_attack);
   } else if (victim.kind == EntityKind::player &&
-             world.pvp_target(change.owner, victim)) {
+             interactions.pvp_target(change.owner, victim)) {
     credit_damage(hit, applied, false);
   }
   if (change.lifesteal > 0 && change.attacker.valid()) {

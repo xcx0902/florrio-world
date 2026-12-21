@@ -220,8 +220,8 @@ double WorldInstance::HealthPass::mitigate_player_hit(Hit hit, double amount) {
     }
     auto attacker_id = change.attacker;
     bool enemy_flower = false;
-    if (change.cause != DamageCause::salt_reflect && world.map_->map_id() == "hel" &&
-        change.owner.valid() && change.owner != victim.owner) {
+    if (change.cause != DamageCause::salt_reflect &&
+        interactions.relation(change.owner, victim.owner) == InteractionRules::Relation::enemy) {
       const auto* source = world.players_.find_life(change.attacker_life);
       if (source && source->account == change.owner && source->phase == sim::PlayerPhase::alive) {
         attacker_id = source->body;

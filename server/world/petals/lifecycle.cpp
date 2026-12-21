@@ -1,5 +1,6 @@
 #include "world/world_instance.hpp"
 
+#include "world/interactions.hpp"
 #include "world/rarity_radius.hpp"
 
 #include <algorithm>
@@ -197,7 +198,7 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
     const auto life = value->owner_life;
     const auto rarity = value->rarity;
     auto summon_kind = ability.summon_kind;
-    if (summon_kind == Mob::beetle && (flower_appearance(life) & 512u)) {
+    if (summon_kind == Mob::beetle && InteractionRules(*this).corrupted(life)) {
       summon_kind = Mob::beetle_hel;
     }
     if (value->petal == Petal::ant_egg && !petals_disabled(life) &&

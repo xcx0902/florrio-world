@@ -2,6 +2,7 @@
 
 #include "world/combat_math.hpp"
 #include "world/fixture_names.hpp"
+#include "world/interactions.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -210,17 +211,8 @@ void WorldInstance::enqueue_name(core::AccountId account, std::string name) {
 void WorldInstance::rebuild_snapshot(bool bodies_only) {
   snapshot_grid_.clear();
   for (const auto& [id, value] : profiles_) {
-    // Ground Wax is a solid damageable body; other ground effects only initiate hits.
-    const bool target_body = value.kind == EntityKind::player || value.kind == EntityKind::mob ||
-                             value.health_owner.valid() ||
-                             (value.kind == EntityKind::petal && value.petal == Petal::wax);
-    if (!target_body) {
-      if (bodies_only || value.kind == EntityKind::drop) {
-        continue;
-      }
-      if (value.kind == EntityKind::petal && !value.orbit && !value.web_flight) {
-        continue;
-      }
+    if (!InteractionRules::in_contact_index(value, bodies_only)) {
+      continue;
     }
     if (const auto* body = store_.find(id); body && body->alive) {
       snapshot_grid_.insert(id.slot, core::aabb_around(body->position, value.radius));

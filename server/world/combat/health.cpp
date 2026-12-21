@@ -290,37 +290,12 @@ void WorldInstance::HealthPass::collect_connections(std::span<const DamageEvent>
       const auto* body = world.store_.find(player.body);
       const auto* candidate = world.profile(player.body);
       if (player.phase == sim::PlayerPhase::alive && body && candidate && candidate->health > 0 &&
-          allied(*source_profile, *candidate) &&
+          interactions.shares_damage(*source_profile, *candidate) &&
           (body->position - source_body->position).squared_length() <= 2000 * 2000) {
         psionic_players.insert(player.life);
       }
     }
   }
-}
-
-bool WorldInstance::HealthPass::allied(const EntityProfile& first, const EntityProfile& second) {
-  if (!first.owner.valid() || !second.owner.valid()) {
-    return !first.owner.valid() && !second.owner.valid();
-  }
-  if (first.owner == second.owner) {
-    return true;
-  }
-  if (world.map_->map_id() == "hel") {
-    return false;
-  }
-  if (world.map_->map_id() != "rift" &&
-      !(world.flower_appearance(first.owner_life) & 512u) &&
-      !(world.flower_appearance(second.owner_life) & 512u)) {
-    return true;
-  }
-  if (!world.squad_handler_) {
-    return false;
-  }
-  auto [entry, inserted] = psionic_squads.try_emplace(first.owner);
-  if (inserted) {
-    entry->second = world.squad_for(first.owner);
-  }
-  return std::ranges::find(entry->second, second.owner) != entry->second.end();
 }
 
 bool WorldInstance::HealthPass::connected(const EntityProfile& candidate) const {
@@ -346,7 +321,7 @@ void WorldInstance::HealthPass::split_damage(Hit hit) {
       const auto* other = world.store_.find_slot(slot);
       const auto* candidate = other ? world.profile(other->id) : nullptr;
       if (!other || other->id == body.id || !other->alive || !candidate || candidate->health <= 0 ||
-          !connected(*candidate) || !allied(victim, *candidate) ||
+          !connected(*candidate) || !interactions.shares_damage(victim, *candidate) ||
           (other->position - body.position).squared_length() > radius * radius) {
         continue;
       }

@@ -1,6 +1,7 @@
 #include "world/world_instance.hpp"
 
 #include "world/combat_math.hpp"
+#include "world/interactions.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -10,6 +11,8 @@
 namespace florr::world {
 
 namespace {
+using Attack = InteractionRules::Attack;
+
 int rarity_gap(Rarity stronger, Rarity weaker) {
   return static_cast<int>(client_rarity(stronger)) - static_cast<int>(client_rarity(weaker));
 }
@@ -33,6 +36,7 @@ double web_slow_factor(Rarity web, Rarity target, bool electric, bool hostile) {
 
 }  // namespace
 void WorldInstance::update_projectiles(double dt) {
+  const InteractionRules interactions(*this);
   EntityQuery targets(*this);
   std::vector<std::size_t> nearby;
   std::map<core::LifeId, std::uint32_t> antennae;
@@ -151,10 +155,7 @@ void WorldInstance::update_projectiles(double dt) {
             mob_underground(other->id)) {
           continue;
         }
-        const bool candidate = value.hostile ? is_friendly_target_body(*other_profile)
-                                             : is_hostile_mob_body(*other_profile) ||
-                                                   pvp_target(value.owner, *other_profile);
-        if (!candidate) {
+        if (!interactions.can_target(AttackSource::effect(value), *other_profile, Attack::direct)) {
           continue;
         }
         const double distance = (other->position - body->position).length();
@@ -272,6 +273,8 @@ void WorldInstance::update_projectiles(double dt) {
 bool WorldInstance::spawn_lightning(core::EntityId source, core::AccountId owner, core::LifeId life,
                                     core::Vec2 position, double damage, int bounces, double radius,
                                     double shock_seconds, core::EntityId first_target) {
+  const InteractionRules interactions(*this);
+  const auto origin_side = AttackSource::owned_or_wild(owner);
   std::set<core::EntityId> hit;
   if (source.valid()) {
     hit.insert(source);
@@ -305,8 +308,7 @@ bool WorldInstance::spawn_lightning(core::EntityId source, core::AccountId owner
       if (first && first->alive && target && target->health > 0 &&
           !(target->kind == EntityKind::mob &&
             behavior(target->mob).mechanic("immuneMobEffects", 0) != 0) &&
-          (owner.valid() ? is_hostile_mob_body(*target) || pvp_target(owner, *target)
-                         : is_friendly_target_body(*target))) {
+          interactions.can_target(origin_side, *target, Attack::direct)) {
         best = first_target;
       }
     }
@@ -339,12 +341,7 @@ bool WorldInstance::spawn_lightning(core::EntityId source, core::AccountId owner
           return;
         }
       }
-      const bool missile = target->kind == EntityKind::projectile || target->native_projectile_type;
-      const bool candidate =
-          owner.valid() ? is_hostile_mob_body(*target) || (missile && target->hostile) ||
-                              pvp_target(owner, *target)
-                        : (is_friendly_target_body(*target) || (missile && target->owner.valid()));
-      if (!candidate || target->health <= 0 ||
+      if (!interactions.can_target(origin_side, *target, Attack::chain) || target->health <= 0 ||
           (target->kind == EntityKind::mob &&
            behavior(target->mob).mechanic("immuneMobEffects", 0) != 0)) {
         return;
@@ -465,22 +462,13 @@ core::EntityId WorldInstance::spawn_ground_petal(Petal kind, Rarity rarity, core
 }
 
 // Range checks use the body that was touched. Faction and status belong to its health owner.
-EntityProfile* WorldInstance::ground_effect_target(EntityProfile& part,
-                                                    const EntityProfile& source) {
-  auto* target = profile(part.health_owner);
-  if (!target) {
-    target = &part;
-  }
-  if (target->kind != EntityKind::mob && target->kind != EntityKind::player) {
-    return nullptr;
-  }
-  const bool affected = source.hostile ? is_friendly_body(*target)
-                                       : is_hostile_mob_body(*target) ||
-                                             pvp_target(source.owner, *target);
-  return affected ? target : nullptr;
+EntityProfile& WorldInstance::health_owner(EntityProfile& part) {
+  auto* head = profile(part.health_owner);
+  return head ? *head : part;
 }
 
 void WorldInstance::refresh_web_slow() {
+  const InteractionRules interactions(*this);
   std::vector<std::pair<core::EntityId, const EntityProfile*>> webs;
   std::vector<EntityProfile*> shared_health;
   for (auto& [entity, value] : profiles_) {
@@ -520,8 +508,8 @@ void WorldInstance::refresh_web_slow() {
           (other->position - body->position).length() > radius + part->radius) {
         continue;
       }
-      auto* target = ground_effect_target(*part, web);
-      if (!target) {
+      auto* target = &health_owner(*part);
+      if (!interactions.can_target(AttackSource::effect(web), *target, Attack::ground)) {
         continue;
       }
       if (target->kind == EntityKind::mob) {
@@ -550,6 +538,7 @@ void WorldInstance::refresh_web_slow() {
 }
 
 void WorldInstance::update_ground_petals(double dt) {
+  const InteractionRules interactions(*this);
   std::vector<core::EntityId> expired;
   std::vector<std::size_t> candidates;
   std::map<std::tuple<core::EntityId, core::LifeId, core::EntityId>, DamageEvent> electric_damage;
@@ -586,8 +575,8 @@ void WorldInstance::update_ground_petals(double dt) {
       if (!part || (other.position - body->position).length() > radius + part->radius) {
         return;
       }
-      const auto* target = ground_effect_target(*part, value);
-      if (!target) {
+      const auto* target = &health_owner(*part);
+      if (!interactions.can_target(AttackSource::effect(value), *target, Attack::ground)) {
         return;
       }
       if (target->kind == EntityKind::mob) {
@@ -727,45 +716,6 @@ void WorldInstance::explode_petal(core::EntityId entity, EntityProfile& petal,
   }
   record(event::PetalExplode{event::PetalExplode::Method::explode, count},
          entity, petal.owner_life, position);
-}
-
-bool WorldInstance::pvp_target(core::AccountId owner, const EntityProfile& target) const {
-  return map_->map_id() == "hel" && owner.valid() && target.owner.valid() &&
-         owner != target.owner && target.native_projectile_type != 10 &&
-         target.native_projectile_type != 13 && !target.native_web &&
-         is_friendly_target_body(target);
-}
-
-bool WorldInstance::summon_target(
-    const EntityProfile& summon, const EntityProfile& candidate,
-    std::map<core::AccountId, std::vector<core::AccountId>>& squads) const {
-  if (candidate.kind == EntityKind::player) {
-    return pvp_target(summon.owner, candidate);
-  }
-  if (candidate.kind != EntityKind::mob || candidate.mob == Mob::termite_mound ||
-      candidate.mob == Mob::assembler) {
-    return false;
-  }
-  if (candidate.owner.valid()) {
-    if (!summon.owner.valid() || summon.owner == candidate.owner) {
-      return false;
-    }
-    if (map_->map_id() != "hel" && squad_handler_) {
-      auto [entry, inserted] = squads.try_emplace(summon.owner);
-      if (inserted) {
-        entry->second = squad_for(summon.owner);
-      }
-      if (std::ranges::find(entry->second, candidate.owner) != entry->second.end()) {
-        return false;
-      }
-    }
-    return true;
-  }
-  if (candidate.mob == Mob::none) {
-    return true;
-  }
-  const auto allegiance = catalog_->mob_behavior(candidate.mob).aggro;
-  return allegiance != MobAggro::ally && allegiance != MobAggro::npc;
 }
 
 }  // namespace florr::world

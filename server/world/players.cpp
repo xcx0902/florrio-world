@@ -1,6 +1,7 @@
 #include "world/world_instance.hpp"
 
 #include "world/combat_math.hpp"
+#include "world/interactions.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -424,7 +425,8 @@ bool WorldInstance::mark_respawn(core::LifeId life, std::optional<core::Vec2> re
 
 bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target_life,
                                   double protection, double cooldown, bool attached) {
-  if (map_->map_id() == "hel" || rescuer_life == target_life) {
+  const InteractionRules interactions(*this);
+  if (!interactions.allows_revival() || rescuer_life == target_life) {
     return false;
   }
   const auto* rescuer = players_.find_life(rescuer_life);
@@ -445,7 +447,7 @@ bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target
   if ((!npc_rescuer && (!rescuer || rescuer->phase != sim::PlayerPhase::alive)) || !source_body ||
       !source_body->alive || !target || target->phase != sim::PlayerPhase::dead ||
       !target->controller.valid() || !target_body || !target_profile ||
-      (flower_appearance(target_life) & 512u) != 0 ||
+      interactions.corrupted(target_life) ||
       (!attached && (source_body->position - target_body->position).length() > 250) ||
       unrevivable_until_[target->account] > elapsed_) {
     return false;

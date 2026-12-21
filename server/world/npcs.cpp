@@ -219,6 +219,7 @@ void WorldInstance::update_npc_chat(core::EntityId entity) {
 }
 
 void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
+  const InteractionRules interactions(*this);
   auto* owner_profile = profile(entity);
   auto* owner = store_.find(entity);
   auto* state = npc_states_.find(entity);
@@ -364,7 +365,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
           (behavior_value.ability == PetalAbility::heal_burst || item.kind == Petal::shell)) {
         core::EntityId recipient;
         double best = item.kind == Petal::shell ? std::numeric_limits<double>::max() : 0;
-        if (map_->map_id() != "hel" && map_->map_id() != "rift") {
+        if (interactions.allows_team_healing()) {
           const double search = behavior_value.param("searchRadius", 220);
           for (const auto& [account, player] : players_.records()) {
             (void)account;
@@ -374,7 +375,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
                 candidate_profile->status.burrow_until > elapsed_ ||
                 candidate_profile->status.undead(elapsed_) ||
                 (candidate->position - owner->position).squared_length() > search * search ||
-                (flower_appearance(player.life) & 512u)) continue;
+                interactions.corrupted(player.life)) continue;
             double missing = petal_healing_capacity(*candidate_profile, stats(player.life), elapsed_);
             for (const auto& change : pending_health_) {
               if (change.target == player.body && change.amount > 0) missing -= change.amount;
@@ -408,7 +409,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
           continue;
         }
       }
-      if (titan && behavior_value.ability == PetalAbility::revive && map_->map_id() != "hel") {
+      if (titan && behavior_value.ability == PetalAbility::revive && interactions.allows_revival()) {
         const auto eligible = [&](const sim::PlayerRecord* player) {
           return player && player->phase == sim::PlayerPhase::dead && player->controller.valid() &&
                  store_.find(player->body) &&

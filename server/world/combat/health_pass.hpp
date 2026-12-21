@@ -1,5 +1,6 @@
 #pragma once
 
+#include "world/interactions.hpp"
 #include "world/world_instance.hpp"
 
 #include <tuple>
@@ -9,7 +10,7 @@ namespace florr::world {
 // A Battery discharge can resolve another batch during a hit. Each invocation
 // owns its own scratch buffers, retaliation state and interval budgets.
 struct WorldInstance::HealthPass {
-  explicit HealthPass(WorldInstance& instance) : world(instance) {}
+  explicit HealthPass(WorldInstance& instance) : world(instance), interactions(instance) {}
   void resolve(std::span<DamageEvent> changes);
 
  private:
@@ -20,7 +21,6 @@ struct WorldInstance::HealthPass {
   };
 
   void collect_connections(std::span<const DamageEvent> changes);
-  bool allied(const EntityProfile& first, const EntityProfile& second);
   bool connected(const EntityProfile& candidate) const;
   void split_damage(Hit hit);
   bool begin_contact(DamageEvent& change);
@@ -39,11 +39,11 @@ struct WorldInstance::HealthPass {
   void credit_damage(Hit hit, double applied, bool digger_attack, bool healing = true);
 
   WorldInstance& world;
+  InteractionRules interactions;
   bool contact_exchange_active{};
   double contact_retaliation_scale{};
   std::vector<DamageEvent> followups;
   std::set<core::LifeId> psionic_players;
-  std::map<core::AccountId, std::vector<core::AccountId>> psionic_squads;
   std::vector<std::size_t> psionic_candidates;
   std::vector<core::EntityId> psionic_neighbors;
   std::vector<const PetalSlot*> absorbers;

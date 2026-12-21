@@ -257,8 +257,9 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
   }
   if (behavior_value.summon_kind != Mob::none) {
     const auto summon_kind = behavior_value.summon_kind == Mob::beetle &&
-                                     (flower_appearance(slot.owner_life) & 512u)
-                                 ? Mob::beetle_hel : behavior_value.summon_kind;
+                                     action.pass.interactions.corrupted(slot.owner_life)
+                                 ? Mob::beetle_hel
+                                 : behavior_value.summon_kind;
     const bool continuous = slot.kind == Petal::stick || slot.kind == Petal::magic_stick;
     const bool magic = slot.kind == Petal::magic_stick;
     // The native crown spawn payload explicitly names Mythic Mummy Beetles,
