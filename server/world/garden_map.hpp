@@ -5,6 +5,7 @@
 #include "world/catalog_types.hpp"
 #include "world/map_objects.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -12,6 +13,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 namespace florr::world {
@@ -37,9 +39,12 @@ struct MapMobWeight {
 // portals use an explicit local interaction radius; polygons/ellipses retain
 // their exact transformed shape rather than their enclosing rectangle.
 struct MapShape {
-  std::string kind{"rectangle"};
-  std::vector<core::Vec2> points;
-  core::Vec2 center, u, v;
+  struct Point { core::Vec2 location; };
+  struct Rectangle { std::array<core::Vec2, 4> points; };
+  struct Polygon { std::vector<core::Vec2> points; };
+  struct Polyline { std::vector<core::Vec2> points; };
+  struct Ellipse { core::Vec2 center, u, v; };
+  std::variant<std::monostate, Point, Rectangle, Polygon, Polyline, Ellipse> geometry;
   [[nodiscard]] bool contains(core::Vec2 position, double point_radius = 96) const;
 };
 
@@ -74,8 +79,9 @@ struct MapCheckpoint {
 };
 
 struct MapWarp {
+  enum class Kind : std::uint8_t { destination, portal };
   std::string name;
-  std::string kind;
+  Kind kind{Kind::destination};
   core::Vec2 position;
   std::string map;
   std::string warp_point;

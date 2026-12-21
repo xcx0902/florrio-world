@@ -87,13 +87,13 @@ void WorldInstance::update_checkpoints() {
         committed = false;
       }
       if (!committed) {
-        record("checkpoint-pending", player.body, player.life, body->position, checkpoint.level,
-               checkpoint.id);
+        record(event::CheckpointPending{checkpoint.level, checkpoint.id},
+               player.body, player.life, body->position);
         continue;
       }
       checkpoints_[account] = next;
-      record("checkpoint", player.body, player.life, body->position, checkpoint.level,
-             checkpoint.id);
+      record(event::Checkpoint{checkpoint.level, checkpoint.id},
+             player.body, player.life, body->position);
     }
   }
 }
@@ -247,7 +247,7 @@ bool WorldInstance::detach_transfer_impl(core::AccountId account, core::LifeId e
   remove_orphans();
   unrevivable_until_.erase(account);
   unrevivable_duration_.erase(account);
-  record("transfer-detached", {}, expected_life, map_->spawn_point());
+  record(event::TransferDetached{}, {}, expected_life, map_->spawn_point());
   interest_index_state_ = InterestIndex::unavailable;
   return true;
 }
@@ -325,7 +325,7 @@ bool WorldInstance::accept_transfer(const TransferPlayer& incoming, core::Vec2 p
   recharge_petals(result.life);
   mana_[result.life] = std::clamp(mana_[result.life], 0.0, player_stats(result.life).max_mana);
   input_queue_.erase(incoming.connection);
-  record("transfer-accepted", result.body, result.life, position, 0, map_->map_id());
+  record(event::TransferAccepted{map_->map_id()}, result.body, result.life, position);
   interest_index_state_ = InterestIndex::unavailable;
   return true;
 }

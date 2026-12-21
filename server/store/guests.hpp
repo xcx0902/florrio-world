@@ -303,9 +303,32 @@ struct PublishProfile {
   std::string invite_tag, invite_name;
 };
 using PublishProfiles = std::map<std::string, PublishProfile>;
+enum class SocialError : std::uint8_t {
+  none,
+  not_in_guild,
+  must_be_leader,
+  target_not_in_guild,
+  unknown_account,
+  name_required,
+  already_in_guild,
+  invalid_guild_name,
+  invalid_guild_tag,
+  guild_tag_taken,
+  target_self,
+  invalid_invite_lifetime,
+  guild_full,
+  target_not_found,
+  pending_guild_invite,
+  guild_invite_expired,
+  leader_cannot_leave,
+  guild_cannot_kick_self,
+  invalid_guild_motd,
+  block_list_full,
+  blocked_player_not_found,
+};
 struct SocialResult {
   bool committed{};
-  std::string error;
+  SocialError error{SocialError::none};
 };
 
 struct OperationCache;

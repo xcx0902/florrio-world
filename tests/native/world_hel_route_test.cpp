@@ -173,7 +173,7 @@ void lifecycle_and_restart(const std::filesystem::path& path) {
             "Mark did not atomically save home and current main map");
     const auto rejected = fixture.router.transfer(account, revived->controller, revived->life,
                                                     "garden", "", "confined");
-    require(!rejected.committed() && rejected.reason == "hel-locked" &&
+    require(!rejected.committed() && rejected.reason == app::TransferReason::hel_locked &&
                 !fixture.router.select_start_map(account, "garden"),
             "A confined flower escaped through transfer or home selection");
     target.request(command::leave_run);

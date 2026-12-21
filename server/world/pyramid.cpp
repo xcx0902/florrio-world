@@ -74,7 +74,7 @@ void WorldInstance::rebuild_pyramid_lights() const {
     pyramid_light_index_->insert(index, core::aabb_around(body->position, radius));
   }
   for (const auto& warp : map_->warps()) {
-    if (warp.kind != "warp" || warp.map.empty()) continue;
+    if (warp.kind != MapWarp::Kind::portal || warp.map.empty()) continue;
     const auto index = pyramid_lights_.size();
     constexpr double radius = flower_light + 100 + light_fringe;
     pyramid_lights_.push_back({warp.position, radius});
@@ -110,7 +110,7 @@ void WorldInstance::begin_pyramid_shift() {
     return;
   }
   pyramid_reset_at_ = elapsed_ + limits::pyramid_shift_warning;
-  record("pyramid-changing", {}, {}, spawn_point());
+  record(event::PyramidChanging{}, {}, {}, spawn_point());
 }
 
 void WorldInstance::update_pyramid() {
@@ -215,7 +215,7 @@ void WorldInstance::reset_pyramid() {
     if (auto* value = profile(body->id)) {
       value->previous_position = destination;
     }
-    record("pyramid-return", body->id, player.life, destination);
+    record(event::PyramidReturn{}, body->id, player.life, destination);
   }
   const auto& areas = map_->spawn_areas();
   const MapSpawnArea* farthest{};
@@ -283,7 +283,7 @@ void WorldInstance::reset_pyramid() {
   pyramid_reset_at_ = 0;
   pyramid_next_shift_ = elapsed_ + limits::pyramid_shift_interval;
   pyramid_next_map_ = elapsed_ + limits::pyramid_map_spawn_interval;
-  record("pyramid-reset", {}, {}, spawn_point(), seed);
+  record(event::PyramidReset{seed}, {}, {}, spawn_point());
 }
 
 }  // namespace florr::world

@@ -107,8 +107,9 @@ void WorldRouter::update_termite_mounds() {
     }
     for (auto event = mound.interior->events_after(mound.event_cursor);
          event != mound.interior->events().end(); ++event) {
-      if (event->type == "reward-contribution" && event->owner.valid()) {
-        mound.contributions[event->owner] += event->value;
+      if (const auto* contribution = event->get<world::event::RewardContribution>();
+          contribution && contribution->contributor.valid()) {
+        mound.contributions[contribution->contributor] += contribution->damage;
       }
     }
     mound.event_cursor = mound.interior->event_cursor();

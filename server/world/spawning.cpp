@@ -210,8 +210,7 @@ void WorldInstance::update_spawn_areas() {
       }
       if (choice->kind == Mob::none && choice->map_object == MapObjectKind::none) {
         ++slot.unsupported_spawns;
-        record("spawn-unsupported", {}, {}, area.points.front(), 0,
-               area.id + ":" + choice->source_sid);
+        record(event::SpawnUnsupported{area.id, choice->source_sid}, {}, {}, area.points.front());
         break;
       }
       const auto* definition =
@@ -253,8 +252,8 @@ void WorldInstance::update_spawn_areas() {
             : area.force_rarity.value_or(Rarity::common);
         if (!rarity) {
           ++slot.unsupported_spawns;
-          record("spawn-unsupported", {}, {}, position, 0,
-                 area.id + ":" + std::string(mob_sid(choice->kind)));
+          record(event::SpawnUnsupported{area.id, std::string(mob_sid(choice->kind))},
+                 {}, {}, position);
           supported = false;
           break;
         }
@@ -298,10 +297,12 @@ void WorldInstance::update_spawn_areas() {
         }
         ++population;
         spawned = true;
-        record(special ? "npc-spawn" : "mob-spawn", entity, {}, position, client_rarity(*rarity),
-               area.id);
+        record(special
+               ? WorldEventPayload{event::NpcSpawn{*rarity, area.id}}
+               : WorldEventPayload{event::MobSpawn{*rarity, area.id}},
+               entity, {}, position);
         if (*rarity >= Rarity::ultra && (!special || choice->map_object == MapObjectKind::assembler)) {
-          record("rare-spawn", entity, {}, position, client_rarity(*rarity), area.id);
+          record(event::RareSpawn{*rarity, area.id}, entity, {}, position);
         }
       }
       if (!spawned) {
@@ -431,7 +432,7 @@ void WorldInstance::update_npcs(double dt) {
           if (!path_inside) continue;
           value->velocity = delta / delta.length() * 180;
           value->next_action_time = elapsed_ - dt + delta.length() / 180;
-          record("npc-reposition", entity, body->life, body->position, 180, "oracle");
+          record(event::NpcReposition{180}, entity, body->life, body->position);
           rushing = true;
         }
         if (!rushing) drift(value->npc_origin - body->position);
@@ -489,7 +490,7 @@ void WorldInstance::update_npcs(double dt) {
             hit.attacker = entity;
             hit.amount = -1e30;
             hit.kind = DamageKind::true_damage;
-            hit.cause = "titan-contact";
+            hit.cause = DamageCause::titan_contact;
             apply_damage(hit);
           }
         }
@@ -537,7 +538,7 @@ void WorldInstance::announce_spawn(Mob kind, Rarity rarity) {
   // Called after placement/ownership is final. Allied summons, body segments
   // and mobs relocated from another world are not new wild spawns.
   if (rarity >= Rarity::super) {
-    queue_chat({ChatEvent::Kind::spawned, kind, rarity});
+    queue_chat(MobSpawnAnnouncement{{kind, rarity}});
   }
 }
 
@@ -730,7 +731,7 @@ core::EntityId WorldInstance::spawn_mob_with_radius(Mob kind, Rarity rarity, cor
         previous_radius = segment_radius;
         brain.attack_timer = elapsed_ + 0.6;
         leader = segment;
-        record("mob-segment", segment, {}, position, static_cast<double>(part), "segment");
+        record(event::MobSegment{static_cast<std::size_t>(part)}, segment, {}, position);
       }
     }
   }

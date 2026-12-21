@@ -253,8 +253,9 @@ void privet_bursts_existing_poison_once() {
     double burst{};
     unsigned hits{};
     for (const auto& event : instance->events()) {
-      if (event.type == "health-change" && event.cause == "privet" && event.entity == target) {
-        burst -= event.value;
+      const auto* health = event.get<w::event::HealthChange>();
+      if (health && event.entity == target && health->hit.cause == w::DamageCause::privet) {
+        burst -= health->delta;
         ++hits;
       }
     }
@@ -288,7 +289,7 @@ void chip_evades_damage_except_lightning() {
     instance->profile(chip)->status.poison_until = 0;
     unsigned dodges{};
     for (auto event = instance->events_after(cursor); event != instance->events().end(); ++event) {
-      if (event->type == "damage-dodged" && event->entity == chip) ++dodges;
+      if (event->template is<florr::world::event::DamageDodged>() && event->entity == chip) ++dodges;
     }
     check(kind == w::DamageKind::lightning ? dodges == 0 : dodges > 150 && dodges < 200,
           "Chip evades about 90 percent of physical and poison hits, but never lightning");
@@ -355,7 +356,7 @@ void lightning_chain_measures_body_edges() {
     instance->profile(first)->damage = instance->profile(next)->damage = 0;
     instance->step(.001);
     const bool chained = std::any_of(instance->events().begin(), instance->events().end(),
-        [&](const auto& event) { return event.type == "lightning-arc" && event.entity == next; });
+        [&](const auto& event) { return event.template is<florr::world::event::LightningArc>() && event.entity == next; });
     check(chained == (gap < 300), "Lightning shares Battery's 300-unit edge-to-edge chain range");
   }
 }
@@ -375,7 +376,7 @@ void egg_hatch_probability_position_and_target() {
     instance->step(.001);
     std::vector<core::Vec2> centers;
     for (const auto& event : instance->events()) {
-      if (event.type == "death" && std::find(eggs.begin(), eggs.end(), event.entity) != eggs.end()) {
+      if (event.template is<florr::world::event::Death>() && std::find(eggs.begin(), eggs.end(), event.entity) != eggs.end()) {
         centers.push_back(event.position);
       }
     }

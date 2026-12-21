@@ -3,6 +3,7 @@
 #include "core/id.hpp"
 #include "core/math.hpp"
 #include "world/behavior_types.hpp"
+#include "world/event_causes.hpp"
 #include "world/map_objects.hpp"
 #include "world/status_effects.hpp"
 
@@ -390,26 +391,6 @@ struct PetalStateView {
   std::size_t loadout_slot{};
 };
 
-struct WorldEvent {
-  std::uint64_t tick{};
-  std::string type;
-  core::EntityId entity;
-  core::LifeId life;
-  core::Vec2 position;
-  double value{};
-  std::uint64_t sequence{};
-  std::string cause;
-  core::EntityId attacker;
-  core::AccountId owner;
-  core::LifeId attacker_life;
-  double health_after{};
-  core::Vec2 source_position;
-  // Native feedback retains armor-adjusted damage before shields, Undead and
-  // remaining health reduce HP loss. Health-change value is the actual delta.
-  double hit_damage{};
-  DamageKind damage_kind{DamageKind::physical};
-};
-
 struct DroppedItem {
   core::EntityId entity;
   Rarity rarity{Rarity::common};
@@ -435,7 +416,7 @@ struct DamageEvent {
   core::LifeId attacker_life;
   double amount{};
   DamageKind kind{DamageKind::physical};
-  std::string cause;
+  DamageCause cause{DamageCause::unspecified};
   double armor_pierce{};
   double lifesteal{};
   double slow_factor{1};

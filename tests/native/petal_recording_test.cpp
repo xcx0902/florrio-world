@@ -1,4 +1,5 @@
 #include "core/json.hpp"
+#include "world/world_event_debug.hpp"
 #include "world/world_catalog.hpp"
 #include "world/world_instance.hpp"
 
@@ -607,7 +608,7 @@ void simultaneous_buttons_activate_petals() {
                         : kind == w::Petal::ankh ? "petal-anchor"
                         : kind == w::Petal::web ? "web-launched" : "petal-propel";
     const bool activated = std::ranges::any_of(world->events(), [&](const auto& value) {
-      return value.type == event && value.entity == petal;
+      return world_event_name(value) == event && value.entity == petal;
     });
     check(activated, "both buttons activate attack, defend and either-button petals: " +
           std::string(w::petal_sid(kind)));
@@ -714,7 +715,7 @@ void psionic_disabling_clears_summons_without_hatching_shells() {
   steps(*world, 25);
   check(owned_summons(*world).size() == 3 &&
             std::none_of(world->events_after(gambler_cursor), world->events().end(),
-                         [](const auto& event) { return event.type == "petal-disabled"; }),
+                         [](const auto& event) { return event.template is<florr::world::event::PetalDisabled>(); }),
         "Gambler proximity cannot reset the loadout or remove summons");
   world->erase_entity(gambler);
   // Keep the Overmind's contact circle away from the unhatched eggs.
@@ -727,7 +728,7 @@ void psionic_disabling_clears_summons_without_hatching_shells() {
   for (unsigned tick = 0; tick < 60 && !disabled; ++tick) {
     world->step(.05);
     disabled = std::any_of(world->events_after(cursor), world->events().end(),
-        [](const auto& event) { return event.type == "petal-disabled"; });
+        [](const auto& event) { return event.template is<florr::world::event::PetalDisabled>(); });
   }
   const auto life = player(*world).life;
   const auto status = world->petal_slot_status(life);
@@ -740,7 +741,7 @@ void psionic_disabling_clears_summons_without_hatching_shells() {
     }
   }
   check(std::none_of(world->events_after(cursor), world->events().end(),
-            [](const auto& event) { return event.type == "petal-summon"; }),
+            [](const auto& event) { return event.template is<florr::world::event::PetalSummon>(); }),
         "psionic deletion of unhatched shells cannot trigger their hatch effects");
   steps(*world, 40);
   check(std::ranges::none_of(world->petal_slot_status(life), &w::PetalSlotStatus::disabled),
@@ -760,7 +761,7 @@ void summoned_mob_deaths_do_not_roll_loot() {
     check(!world->profile(id) && world->drops().empty(),
           "health-depleted owned Beetles, Soldier Ants and Sandstorms die without drops");
     check(std::ranges::any_of(world->events(), [&](const auto& event) {
-            return event.entity == id && event.type == "death";
+            return event.entity == id && event.template is<florr::world::event::Death>();
           }), "summon death still records the native death event");
   }
   const auto wild = world->spawn_mob_from_catalog(w::Mob::beetle, w::Rarity::common, {4500, 4500});
@@ -1174,7 +1175,7 @@ void disabling_resets_petals_without_break_effects() {
             near(world->player_stats(life).armor, 0),
         "burrowing retains Air's size while suppressing ordinary petal bonuses");
   check(std::none_of(world->events().begin(), world->events().end(),
-                     [](const auto& event) { return event.type == "petal-summon"; }),
+                     [](const auto& event) { return event.template is<florr::world::event::PetalSummon>(); }),
         "disabling an Egg does not count as breaking or hatching it");
   world->profile(flower)->status.burrow_until = 0;
   world->step(.05);
@@ -1295,7 +1296,7 @@ void orb_activation_and_projectile_radius() {
   const auto orb = spawn(*world, w::Petal::orb);
   const auto received_mana = [&] {
     return std::any_of(world->events().begin(), world->events().end(),
-        [](const auto& event) { return event.type == "mana-grant" && event.cause == "orb"; });
+        [](const auto& event) { return event.template is<w::event::ManaGrant>(); });
   };
   steps(*world, 20);
   check(!received_mana() && world->bodies().find(orb),
@@ -2333,7 +2334,10 @@ void desert_stick_sequential_summons_and_lifetime() {
   check(world->drops().empty(), "expiration of an allied summon grants no wild-mob loot");
   bool native_death = false;
   for (const auto& event : world->events()) {
-    if (event.entity == first && event.type == "death" && event.cause == "summon-expired") {
+    using Death = w::event::Death;
+    const auto* death = event.get<Death>();
+    if (death && event.entity == first &&
+        death->cause == decltype(death->cause){Death::OtherCause::summon_expired}) {
       native_death = true;
     }
   }

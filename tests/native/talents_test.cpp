@@ -173,9 +173,10 @@ void healing_summons_reload_and_pickup() {
   }
   bool healed = false;
   for (const auto& event : value->events()) {
-    if (event.type == "health-change" && event.cause == "petal-heal") {
+    const auto* health = event.get<w::event::HealthChange>();
+    if (health && health->hit.cause == w::DamageCause::petal_heal) {
       healed = true;
-      check(near(event.value, 7.5 * 1.15), "medic modifies authoritative rose healing");
+      check(near(health->delta, 7.5 * 1.15), "medic modifies authoritative rose healing");
     }
   }
   check(healed, "rose actually healed through the damage pipeline");

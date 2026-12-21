@@ -1,5 +1,6 @@
 #include "app/session.hpp"
 #include "app/world_router.hpp"
+#include "core/overload.hpp"
 #include "wire/localized_chat.hpp"
 
 namespace florr::app {
@@ -12,6 +13,10 @@ constexpr std::array<wire::ChatColor, world::rarity_count> rarity_colors{{
 }};
 constexpr wire::ChatColor damage_color{0x66, 0x66, 0xff};
 constexpr std::uint32_t spawn_notice_level = 75;
+
+wire::ChatMob chat_mob(world::AnnouncedMob mob) {
+  return {world::client_mob(mob.mob), world::client_rarity(mob.rarity)};
+}
 }  // namespace
 
 void Sessions::announce_craft(const LogicalSession& player, std::uint32_t type, int rarity,
@@ -36,26 +41,38 @@ void Sessions::announce_craft(const LogicalSession& player, std::uint32_t type, 
 }
 
 void Sessions::publish_announcements(world::WorldInstance& instance) {
-  using Kind = world::ChatEvent::Kind;
-  for (const auto& event : instance.take_chat_events()) {
-    const auto actor = known_accounts_.find(event.actor);
-    const wire::ChatMob mob{world::client_mob(event.mob), world::client_rarity(event.rarity)};
-    if (event.kind == Kind::spawned || event.kind == Kind::summoned) {
-      const std::string_view special = event.kind == Kind::summoned ? "sacrifice" : "";
-      const std::array<wire::ChatArgument, 2> arguments{mob, special};
-      const auto color = rarity_colors[mob.rarity];
-      const auto here = wire::localized_notice("Chat/MobSpawnedHere", arguments, color);
-      const auto elsewhere = wire::localized_notice("Chat/MobSpawnedSomewhere", arguments, color);
-      for (const auto& [identity, weak] : by_identity_) {
-        const auto recipient = weak.lock();
-        if (!recipient || recipient->connections.empty()) continue;
-        const auto* location = social_world(*recipient);
-        if (!location || location->player_level(recipient->account) < spawn_notice_level) continue;
-        queue_social(*recipient, location == &instance ? here : elsewhere);
-      }
-      continue;
+  const auto spawn = [&](world::AnnouncedMob announced, std::string_view special) {
+    const auto mob = chat_mob(announced);
+    const std::array<wire::ChatArgument, 2> arguments{mob, special};
+    const auto color = rarity_colors[mob.rarity];
+    const auto here = wire::localized_notice("Chat/MobSpawnedHere", arguments, color);
+    const auto elsewhere = wire::localized_notice("Chat/MobSpawnedSomewhere", arguments, color);
+    for (const auto& [identity, weak] : by_identity_) {
+      const auto recipient = weak.lock();
+      if (!recipient || recipient->connections.empty()) continue;
+      const auto* location = social_world(*recipient);
+      if (!location || location->player_level(recipient->account) < spawn_notice_level) continue;
+      queue_social(*recipient, location == &instance ? here : elsewhere);
     }
-    if (event.kind == Kind::defeated) {
+  };
+  const auto player_for = [&](core::AccountId account) -> std::shared_ptr<LogicalSession> {
+    const auto known = known_accounts_.find(account);
+    return known == known_accounts_.end() ? nullptr : online(known->second);
+  };
+  const auto notify_player = [&](core::AccountId target, core::AccountId source,
+                                 std::string_view key, const char* fallback) {
+    const auto recipient = player_for(target);
+    if (!recipient) return;
+    const auto actor = player_for(source);
+    queue_social(*recipient, wire::localized_notice(
+        key, {actor && !actor->name.empty() ? actor->name : fallback}));
+  };
+  const auto project = core::Overload{
+    [&](const world::MobSpawnAnnouncement& event) { spawn(event.mob, ""); },
+    [&](const world::MobSacrificeAnnouncement& event) { spawn(event.mob, "sacrifice"); },
+    [&](const world::MobDefeatAnnouncement& event) {
+      const auto actor = known_accounts_.find(event.top_contributor);
+      const auto mob = chat_mob(event.mob);
       // Highest individual damage wins attribution. Loot can go to several other squads.
       std::vector<std::string> names;
       const auto add_name = [&](const std::string& identity) {
@@ -78,22 +95,23 @@ void Sessions::publish_announcements(world::WorldInstance& instance) {
       std::vector<wire::ChatArgument> arguments{mob, static_cast<std::int32_t>(names.size())};
       for (const auto& name : names) arguments.emplace_back(name);
       broadcast_chat(wire::localized_notice("Chat/MobDefeated", arguments, rarity_colors[mob.rarity]));
-      continue;
-    }
-    const auto target = known_accounts_.find(event.target);
-    if (target == known_accounts_.end()) continue;
-    const auto recipient = online(target->second);
-    if (!recipient) continue;
-    if (event.kind == Kind::damage_done) {
-      const std::array<wire::ChatArgument, 2> arguments{event.damage, mob};
-      queue_social(*recipient, wire::localized_notice("Chat/DamageDone/Self", arguments, damage_color));
-      continue;
-    }
-    const auto source = actor != known_accounts_.end() ? online(actor->second) : nullptr;
-    const auto name = source && !source->name.empty() ? source->name
-                      : event.mob == world::Mob::titan ? "Titan" : "Guest";
-    queue_social(*recipient, wire::localized_notice(
-        event.kind == Kind::revived ? "Chat/Revived" : "Chat/Marked", {name}));
+    },
+    [&](const world::MobDamageAnnouncement& event) {
+      if (const auto recipient = player_for(event.contributor)) {
+        const std::array<wire::ChatArgument, 2> arguments{event.damage, chat_mob(event.mob)};
+        queue_social(*recipient, wire::localized_notice("Chat/DamageDone/Self", arguments, damage_color));
+      }
+    },
+    [&](const world::PlayerRevivedAnnouncement& event) {
+      notify_player(event.player, event.rescuer, "Chat/Revived",
+                    event.rescuer_mob == world::Mob::titan ? "Titan" : "Guest");
+    },
+    [&](const world::PlayerMarkedAnnouncement& event) {
+      notify_player(event.player, event.marker, "Chat/Marked", "Guest");
+    },
+  };
+  for (const auto& event : instance.take_chat_events()) {
+    std::visit(project, event);
   }
 }
 

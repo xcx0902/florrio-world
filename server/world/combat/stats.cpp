@@ -37,7 +37,7 @@ double WorldInstance::mana_cost(const PetalSlot& slot) const {
   return cost;
 }
 
-bool WorldInstance::spend_mana(const PetalSlot& slot, double cost, std::string_view cause) {
+bool WorldInstance::spend_mana(const PetalSlot& slot, double cost, ManaUse cause) {
   if (cost <= 0) {
     return true;
   }
@@ -45,13 +45,13 @@ bool WorldInstance::spend_mana(const PetalSlot& slot, double cost, std::string_v
   const auto* body = player ? store_.find(player->body) : nullptr;
   auto& mana = mana_[slot.owner_life];
   if (mana + 1e-9 < cost) {
-    record("mana-blocked", slot.entity, slot.owner_life, body ? body->position : core::Vec2{}, cost,
-           std::string(cause));
+    record(event::ManaBlocked{cause, cost},
+           slot.entity, slot.owner_life, body ? body->position : core::Vec2{});
     return false;
   }
   mana = std::max(0.0, mana - cost);
-  record("mana-spent", slot.entity, slot.owner_life, body ? body->position : core::Vec2{}, cost,
-         std::string(cause));
+  record(event::ManaSpent{cause, cost},
+         slot.entity, slot.owner_life, body ? body->position : core::Vec2{});
   return true;
 }
 
@@ -366,8 +366,8 @@ void WorldInstance::provoke_mobs(core::EntityId source, core::AccountId owner, c
       continue;
     }
     if (!provoke_target(brain, entity, player->body)) continue;
-    record("provoked", entity, body->life, body->position, radius, force ? "forced" : "aura",
-           source, owner, life);
+    record(event::Provoked{radius, force, {source, owner, life}},
+           entity, body->life, body->position);
   }
 }
 
@@ -388,7 +388,7 @@ void WorldInstance::update_statuses(double dt) {
         value.status.undead_until <= elapsed_ + 1e-9) {
       value.health = 0;
       value.status.undead_until = 0;
-      record("mob-undead-expired", entity, body->life, body->position, 0, "undead-expired");
+      record(event::MobUndeadExpired{}, entity, body->life, body->position);
       continue;
     }
     // The head alone integrates poison; segment status is a mirrored view.
@@ -412,7 +412,7 @@ void WorldInstance::update_statuses(double dt) {
           // Retain electricity so Rubber can absorb delayed lightning. Other
           // repayments bypass armor/evasion and cannot charge another Sponge.
           event.kind = debt.lightning ? DamageKind::lightning : DamageKind::true_damage;
-          event.cause = "sponge-repayment";
+          event.cause = DamageCause::sponge_repayment;
           apply_damage(event);
         }
       }
@@ -455,7 +455,7 @@ void WorldInstance::update_statuses(double dt) {
           event.kind = DamageKind::poison;
           event.interval_seconds = width;
           event.interval_start = interval_start;
-          event.cause = "poison";
+          event.cause = DamageCause::poison;
           apply_damage(event);
         }
       }
@@ -475,7 +475,7 @@ void WorldInstance::update_statuses(double dt) {
       event.kind = DamageKind::poison;
       event.interval_seconds = width;
       event.interval_start = start;
-      event.cause = "poison";
+      event.cause = DamageCause::poison;
       apply_damage(event);
     }
     value.status.expire(elapsed_);
@@ -499,8 +499,8 @@ void WorldInstance::update_statuses(double dt) {
           value.npc_next_chat = elapsed_;
         }
         if (chat.next_line && elapsed_ + 1e-9 >= value.npc_next_chat) {
-          record("npc-chat", entity, body->life, body->position, 0,
-                 "Chat/TargetDummy/Damaged/" + std::to_string(chat.next_line));
+          record(event::NpcChat{event::NpcChat::Topic::dummy_damaged, chat.next_line},
+                 entity, body->life, body->position);
           value.npc_next_chat += 1;
           if (++chat.next_line > 4) {
             chat.next_line = 0;
@@ -539,7 +539,7 @@ void WorldInstance::release_petal_effects(core::EntityId entity) {
     event.attacker = entity;
     event.amount = -debt.remaining;
     event.kind = debt.lightning ? DamageKind::lightning : DamageKind::true_damage;
-    event.cause = "sponge-destroyed";
+    event.cause = DamageCause::sponge_destroyed;
     apply_damage(event);
   }
   // Clearing before erasure also makes nested cleanup idempotent.

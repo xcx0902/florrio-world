@@ -63,9 +63,10 @@ double damage(const w::WorldInstance& world, core::EntityId target,
               core::EntityId attacker = {}) {
   double total = 0;
   for (const auto& event : world.events()) {
-    if (event.tick == world.tick() && event.type == "health-change" && event.entity == target &&
-        event.value < 0 && (!attacker.valid() || event.attacker == attacker)) {
-      total -= event.value;
+    const auto* health = event.get<w::event::HealthChange>();
+    if (health && event.tick == world.tick() && event.entity == target && health->delta < 0 &&
+        (!attacker.valid() || health->hit.source.entity == attacker)) {
+      total -= health->delta;
     }
   }
   return total;
@@ -208,9 +209,10 @@ void fang_and_salt() {
   const auto fang = petal(*world, 1, w::Petal::fang, {6500, 6000}, 5);
   world->step(.05);
   require(std::ranges::any_of(world->events(), [&](const auto& event) {
-    return event.tick == world->tick() && event.type == "health-change" &&
-           event.entity == first && event.attacker == fang && event.cause == "fang-heal" &&
-           event.value > 0;
+    const auto* health = event.template get<w::event::HealthChange>();
+    return health && event.tick == world->tick() && event.entity == first &&
+           health->hit.source.entity == fang && health->hit.cause == w::DamageCause::fang_heal &&
+           health->delta > 0;
   }), "Fang heals from damage dealt to an enemy player");
 
   world = fixture();

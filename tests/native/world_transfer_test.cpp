@@ -106,7 +106,9 @@ void developer_fixtures_stay_clear_of_live_return_warps() {
     const auto before = *source.players().find_account(fixture.account);
     const auto returning =
         std::find_if(source.map().warps().begin(), source.map().warps().end(),
-                     [](const auto& warp) { return warp.kind == "warp" && warp.map == "garden"; });
+                     [](const auto& warp) {
+                       return warp.kind == world::MapWarp::Kind::portal && warp.map == "garden";
+                     });
     check(returning != source.map().warps().end() &&
               returning->contains(source.map().spawn_point()),
           name + ": fixture regression requires a spawn inside the return warp");
@@ -135,7 +137,7 @@ void developer_fixtures_stay_clear_of_live_return_warps() {
       check(!source.map().blocked(position, 25) &&
                 std::none_of(source.map().warps().begin(), source.map().warps().end(),
                              [&](const auto& warp) {
-                               return warp.kind == "warp" && !warp.map.empty() &&
+                               return warp.kind == world::MapWarp::Kind::portal && !warp.map.empty() &&
                                       warp.contains(position);
                              }),
             name + ": fixture put the player in a wall or warp");
@@ -248,7 +250,8 @@ void every_static_edge_commits_once_and_changes_life() {
           "cannot queue source input");
     const auto result = fixture.router.transfer(fixture.account, fixture.connection, before.life,
                                                 target_name, point, "static-edge");
-    check(result.committed(), label + ": transfer rejected: " + result.reason);
+    check(result.committed(), label + ": transfer rejected: " +
+                                  app::transfer_reason_name(result.reason));
     check(result.phase == app::TransferPhase::active,
           label + ": transfer closed before destination consumption");
     check(result.source == source_name && result.destination == target_name,
@@ -282,11 +285,11 @@ void every_static_edge_commits_once_and_changes_life() {
           label + ": replay created a second body");
     const auto conflict = fixture.router.transfer(fixture.account, fixture.connection, after.life,
                                                   source_name, "", "static-edge");
-    check(!conflict.committed() && conflict.reason == "operation-conflict",
+    check(!conflict.committed() && conflict.reason == app::TransferReason::operation_conflict,
           label + ": reused key with another destination was accepted");
     const auto pending = fixture.router.transfer(fixture.account, fixture.connection, after.life,
                                                  source_name, "", "too-early");
-    check(!pending.committed() && pending.reason == "transfer-pending",
+    check(!pending.committed() && pending.reason == app::TransferReason::transfer_pending,
           label + ": a second transfer started before destination confirmation");
     fixture.router.confirm_projection(fixture.account, source);
     check(fixture.router.operations().at({fixture.account, "static-edge"}).phase ==
@@ -354,12 +357,13 @@ void completed_history_does_not_replace_pending_confirmations() {
                                                 "ocean", "", "first");
   check(replay.replayed && replay.phase == app::TransferPhase::completed &&
             replay.destination_life == first.destination_life && conflict.replayed &&
-            conflict.reason == "operation-conflict",
+            conflict.reason == app::TransferReason::operation_conflict,
         "completed result lost its idempotent replay or conflict result");
   const auto pending = fixture.router.transfer(fixture.account, fixture.connection,
                                                source.players().find_account(fixture.account)->life,
                                                "ocean", "", "pending");
-  check(pending.reason == "transfer-pending", "historical replay replaced the current transfer");
+  check(pending.reason == app::TransferReason::transfer_pending,
+        "historical replay replaced the current transfer");
   fixture.router.confirm_projection(fixture.account, desert);
   fixture.router.confirm_projection(other, ocean);
   check(phase(fixture.account, "second") == app::TransferPhase::active &&
@@ -424,7 +428,7 @@ void terminal_history_is_bounded_without_blocking_transfers() {
         "recent completed transfer lost its idempotent result");
   const auto expired =
       router.transfer(account, connection, first.source_life, first.destination, "", first.key);
-  check(!expired.committed() && expired.reason == "stale-life-or-controller" &&
+  check(!expired.committed() && expired.reason == app::TransferReason::stale_life_or_controller &&
             router.world_for(account)->players().find_account(account)->life ==
                 last.destination_life,
         "an expired retry repeated the old ownership mutation");
@@ -484,7 +488,7 @@ void every_static_source_warp_triggers_and_arrival_is_debounced() {
       for (const auto& [identity, operation] : fixture.router.operations()) {
         (void)identity;
         detail += "; " + operation.destination + "/" + operation.destination_point + ":" +
-                  operation.reason;
+                  app::transfer_reason_name(operation.reason);
       }
       check(false, detail);
     }
@@ -510,7 +514,7 @@ core::Vec2 outside_portal(const world::WorldInstance& instance, const world::Map
 
 const world::MapWarp& portal_to(const world::WorldInstance& instance, const std::string& map) {
   const auto found = std::find_if(instance.map().warps().begin(), instance.map().warps().end(),
-      [&](const auto& warp) { return warp.kind == "warp" && warp.map == map; });
+      [&](const auto& warp) { return warp.kind == world::MapWarp::Kind::portal && warp.map == map; });
   check(found != instance.map().warps().end(), "Missing test portal to " + map);
   return *found;
 }
@@ -729,7 +733,8 @@ void failure_and_reconnect_keep_one_authoritative_source() {
   // allows a safe adjacent landing instead of overlapping or blocking the warp.
   target.profile(blocker_player->body)->radius = 1000;
   const auto blocked = reject("desert", "to_garden", before.life, fixture.connection, "occupied");
-  check(blocked.reason == "destination-blocked", "occupied target failed for an unrelated reason");
+  check(blocked.reason == app::TransferReason::destination_blocked,
+        "occupied target failed for an unrelated reason");
 
   source.enqueue_leave(fixture.connection, sim::LeaveKind::disconnected);
   source.step(0.0001);
@@ -758,7 +763,8 @@ void refused_attachment_restores_the_source() {
   target.step(0.0001);
   const auto result = fixture.router.transfer(fixture.account, fixture.connection, before.life,
                                               "desert", "to_garden", "refused-attachment");
-  check(result.phase == app::TransferPhase::rolled_back && result.reason == "destination-refused",
+  check(result.phase == app::TransferPhase::rolled_back &&
+            result.reason == app::TransferReason::destination_refused,
         "destination refusal did not run source rollback");
   const auto* restored = source.players().find_account(fixture.account);
   check(fixture.router.world_for(fixture.account) == &source && restored &&

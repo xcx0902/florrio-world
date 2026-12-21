@@ -164,7 +164,7 @@ void coral_contact_damage_and_cleanup() {
   check(remaining.empty(), "the last Coral generation does not split again; count=" +
                               std::to_string(remaining.size()));
   check(std::ranges::count_if(world->events(), [&](const auto& event) {
-          return event.sequence > before && event.type == "petal-broken";
+          return event.sequence > before && event.template is<florr::world::event::PetalBroken>();
         }) == 7,
         "the complete contact chain destroys exactly seven Coral segments");
 

@@ -227,7 +227,7 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
         (void)reader.varuint();
         (void)reader.cstring();
         break;
-      case protocol::client_command::chat_command:  // f1961: server slash command, including '/'.
+      case protocol::client_command::chat_command:  // Legacy text event; consume but do not execute.
       case protocol::client_command::guild_invite:
       case protocol::client_command::guild_kick:
       case protocol::client_command::guild_transfer:

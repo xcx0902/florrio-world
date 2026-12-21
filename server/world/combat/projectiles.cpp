@@ -257,7 +257,7 @@ void WorldInstance::update_projectiles(double dt) {
       body->position += value.velocity * dt;
     }
     if (value.lifetime <= (missile_flight || mecha_flight ? 1e-9 : 0)) {
-      record("projectile-expired", entity, body->life, body->position, 0, "lifetime");
+      record(event::ProjectileExpired{}, entity, body->life, body->position);
       expired.push_back(entity);
     }
   }
@@ -265,7 +265,7 @@ void WorldInstance::update_projectiles(double dt) {
     erase_entity(entity);
   }
   for (const auto entity : landed_webs) {
-    break_petal(entity, "web-landed");
+    break_petal(entity, PetalBreakCause::web_landed);
   }
 }
 
@@ -393,7 +393,7 @@ bool WorldInstance::spawn_lightning(core::EntityId source, core::AccountId owner
       event.attacker_life = life;
       event.amount = -damage;
       event.kind = DamageKind::lightning;
-      event.cause = "lightning";
+      event.cause = DamageCause::lightning;
       apply_damage(event);
       if (shock_seconds > 0) {
         if (auto* head = profile(target->health_owner)) {
@@ -404,9 +404,10 @@ bool WorldInstance::spawn_lightning(core::EntityId source, core::AccountId owner
         target->velocity = {};
       }
     }
-    record("lightning-arc", best, body->life, body->position, missile ? 0 : damage, "chain", last,
-           owner, life);
-    events_.back().source_position = visual_origin;
+    record(event::LightningArc{visual_origin, missile
+             ? 0 : damage, event::LightningArc::Origin::chain, {last, owner, life}},
+           best, body->life, body->position);
+
     origin = body->position;
     visual_origin = body->position;
     last = best;
@@ -459,7 +460,7 @@ core::EntityId WorldInstance::spawn_ground_petal(Petal kind, Rarity rarity, core
       value.health = value.max_health;
     }
   }
-  record("ground-petal", entity, {}, position, radius, std::string(petal_sid(kind)));
+  record(event::GroundPetal{kind, radius}, entity, {}, position);
   return entity;
 }
 
@@ -562,7 +563,7 @@ void WorldInstance::update_ground_petals(double dt) {
       continue;
     }
     if (value.lifetime > 0 && elapsed_ >= value.lifetime) {
-      record("ground-petal-expired", entity, {}, body->position, 0, "lifetime");
+      record(event::GroundPetalExpired{}, entity, {}, body->position);
       expired.push_back(entity);
       continue;
     }
@@ -607,7 +608,7 @@ void WorldInstance::update_ground_petals(double dt) {
       event.interval_seconds = dt;
       if (ability == PetalAbility::web) {
         event.kind = DamageKind::lightning;
-        event.cause = "electric-web";
+        event.cause = DamageCause::electric_web;
         const auto key = std::tuple{other.id, value.owner_life,
                                     value.owner_life.valid() ? core::EntityId{} : entity};
         auto [entry, inserted] = electric_damage.try_emplace(key, event);
@@ -616,7 +617,7 @@ void WorldInstance::update_ground_petals(double dt) {
         }
       } else {
         event.kind = DamageKind::poison;
-        event.cause = value.hostile ? "mob-pollen" : "pollen-poison";
+        event.cause = value.hostile ? DamageCause::mob_pollen : DamageCause::pollen_poison;
         apply_damage(event);
       }
     };
@@ -673,7 +674,7 @@ void WorldInstance::explode_petal(core::EntityId entity, EntityProfile& petal,
       piece.coral_branch = parent.coral_branch * 2 + index;
       slot->summons.push_back(child);
     }
-    record("petal-split", entity, parent.owner_life, position, parent.coral_depth + 1, "coral");
+    record(event::PetalSplit{parent.coral_depth + 1}, entity, parent.owner_life, position);
     return;
   }
   if (petal.petal == Petal::broccoli) {
@@ -705,7 +706,8 @@ void WorldInstance::explode_petal(core::EntityId entity, EntityProfile& petal,
       pellet.projectile_speed_response = -1000 * std::log(.992);
       pellet.ignore = ignored;
     }
-    record("petal-explode", entity, parent.owner_life, position, 3, "broccoli");
+    record(event::PetalExplode{event::PetalExplode::Method::broccoli, 3},
+           entity, parent.owner_life, position);
     return;
   }
   const auto& behavior_value = petal_behavior(petal.petal);
@@ -723,7 +725,8 @@ void WorldInstance::explode_petal(core::EntityId entity, EntityProfile& petal,
     child_profile.damage = damage;
     child_profile.chain_bounces = static_cast<int>(behavior_value.param("childChain", 0));
   }
-  record("petal-explode", entity, petal.owner_life, position, count, "explode");
+  record(event::PetalExplode{event::PetalExplode::Method::explode, count},
+         entity, petal.owner_life, position);
 }
 
 bool WorldInstance::pvp_target(core::AccountId owner, const EntityProfile& target) const {

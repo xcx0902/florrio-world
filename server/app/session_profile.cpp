@@ -285,7 +285,6 @@ void Sessions::bind_identity(LogicalSession& state, const std::string& identity)
     state.social_projection.clear();
     state.guild_tag_projection.clear();
     state.pending_forge.reset();
-    state.whisper_reply.clear();
   }
   state.identity = identity;
   state.public_id = store::public_account_id(identity);

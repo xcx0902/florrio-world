@@ -28,7 +28,7 @@ void WorldInstance::HealthPass::provoke_mob(Hit hit, bool digger_attack) {
   const bool firefly_radiation =
       (victim.mob == Mob::firefly || victim.mob == Mob::firefly_magic) &&
       (change.kind == DamageKind::radiation ||
-       (change.kind == DamageKind::poison && change.cause == "radiation"));
+       (change.kind == DamageKind::poison && change.cause == DamageCause::radiation));
   const bool gated =
       !firefly_radiation && brain.behavior->aggro_min_rarity &&
       client_rarity(victim.rarity) < client_rarity(*brain.behavior->aggro_min_rarity);
@@ -186,9 +186,9 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
       // toward loot contribution without creating damage-based healing.
       credit_damage(hit, -amount, digger_attack, false);
       world.last_damage_[change.target] = change;
-      world.record("damage-blocked", body.id, body.life, body.position, amount, "mob-undead",
-                   change.attacker, change.owner, change.attacker_life, hit_damage);
-      world.events_.back().damage_kind = change.kind;
+      world.record(event::DamageBlocked{event::DamageBlocked::Reason::mob_undead, amount,
+                     {change.attacker, change.owner, change.attacker_life}, change.kind, hit_damage},
+                   body.id, body.life, body.position);
       return;
     }
     if (brain && brain->behavior && brain->undead_until == 0 && amount >= before &&
@@ -202,8 +202,9 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
       victim.status.shield = 0;
       amount = std::max(0.0, before - 1);
       world.last_damage_[change.target] = change;
-      world.record("mob-undead", body.id, body.life, body.position, duration, "fatal-damage",
-                   change.attacker, change.owner, change.attacker_life);
+      world.record(event::MobUndead{event::MobUndead::Trigger::fatal_damage, duration,
+                     {change.attacker, change.owner, change.attacker_life}},
+                   body.id, body.life, body.position);
     }
   }
   if (victim.kind == EntityKind::player && amount >= before) {
@@ -214,8 +215,9 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
       victim.status.invulnerable_until = world.elapsed_ + talent.second_chance_seconds;
       victim.status.second_chance_until = victim.status.invulnerable_until;
       amount = std::max(0.0, before - 1.0);
-      world.record("second-chance", body.id, body.life, body.position, talent.second_chance_seconds,
-                   "fatal-damage", change.attacker, victim.owner, body.life);
+      world.record(event::SecondChance{talent.second_chance_seconds,
+                     {change.attacker, victim.owner, body.life}},
+                   body.id, body.life, body.position);
     }
     if (amount >= before && (world.flower_appearance(body.life) & 512u) == 0 &&
         !world.petals_disabled(body.life, Petal::bandage)) {
@@ -243,17 +245,17 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
         victim.status.undead_slot = bandage_slot;
         victim.status.shield = 0;
         amount = std::max(0.0, before - 1.0);
-        world.record("bandage-undead", body.id, body.life, body.position, duration,
-                     "fatal-damage", change.attacker, victim.owner, body.life);
+        world.record(event::BandageUndead{duration, {change.attacker, victim.owner, body.life}},
+                     body.id, body.life, body.position);
       }
     }
   }
   victim.health = std::clamp(before - amount, 0.0, victim.max_health);
   const auto applied = victim.health - before;
+  const event::Hit recorded_hit{{change.attacker, change.owner, change.attacker_life},
+                                change.cause, change.kind, hit_damage};
   if (applied == 0) {
-    world.record("damage-hit", body.id, body.life, body.position, 0, change.cause,
-                 change.attacker, change.owner, change.attacker_life, hit_damage);
-    world.events_.back().damage_kind = change.kind;
+    world.record(event::DamageHit{recorded_hit}, body.id, body.life, body.position);
     return;
   }
   if (applied < 0 && victim.kind == EntityKind::mob && victim.mob == Mob::dandelion) {
@@ -262,9 +264,8 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
       brain->attack_timer = world.elapsed_;
     }
   }
-  world.record("health-change", body.id, body.life, body.position, applied, change.cause,
-               change.attacker, change.owner, change.attacker_life, hit_damage);
-  world.events_.back().damage_kind = change.kind;
+  world.record(event::HealthChange{applied, recorded_hit}, body.id, body.life, body.position);
+
   world.last_damage_[change.target] = change;
   if (victim.health == 0 && victim.kind == EntityKind::player) {
     victim.killer_mob.reset();
@@ -284,7 +285,7 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
       }
     }
     for (const auto powder : powders) {
-      world.break_petal(powder, "powder-flower-damaged");
+      world.break_petal(powder, PetalBreakCause::powder_flower_damaged);
     }
   }
   if (victim.kind == EntityKind::mob) {
@@ -304,7 +305,7 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
       followup.target = change.attacker;
       followup.amount = healed;
       followup.kind = DamageKind::true_damage;
-      followup.cause = "lifesteal";
+      followup.cause = DamageCause::lifesteal;
       followups.push_back(followup);
     }
   }
@@ -333,7 +334,7 @@ void WorldInstance::HealthPass::credit_damage(Hit hit, double applied, bool digg
     const auto* flower = world.players_.find_life(change.attacker_life);
     if (healing && attacking_petal && attacking_petal->petal == Petal::fang && flower &&
         flower->phase == sim::PlayerPhase::alive &&
-        (change.cause == "petal-contact" || change.cause == "projectile-contact")) {
+        (change.cause == DamageCause::petal_contact || change.cause == DamageCause::projectile_contact)) {
       const auto* rules = world.definition_for_rarity(Petal::fang, attacking_petal->rarity);
       const double raw = rarity_attribute(rules, "damage_healed", 0.35);
       const double share = raw > 1 ? raw / 100.0 : raw;
@@ -344,7 +345,7 @@ void WorldInstance::HealthPass::credit_damage(Hit hit, double applied, bool digg
       heal.attacker_life = change.attacker_life;
       heal.amount =
           -applied * std::clamp(share, 0.0, 1.0) * world.player_stats(flower->life).heal_multiplier;
-      heal.cause = "fang-heal";
+      heal.cause = DamageCause::fang_heal;
       world.apply_damage(heal);
     }
   } else if (digger_attack) {

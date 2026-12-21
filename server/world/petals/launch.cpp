@@ -53,7 +53,7 @@ void WorldInstance::launch_petal(PetalAction& action) {
       // HP and handle. Dropping it never starts a projectile TTL/reload.
       if (slot.placed != slot.entity) {
         slot.placed = slot.entity;
-        record("pearl-deployed", slot.entity, slot.owner_life, body->position);
+        record(event::PearlDeployed{}, slot.entity, slot.owner_life, body->position);
       }
       // A deployed Pearl's far leash follows a rotating target.
       // Jungle-2 measures radius 215 for this owner. Interpreting
@@ -67,7 +67,7 @@ void WorldInstance::launch_petal(PetalAction& action) {
     } else {
       if (slot.placed == slot.entity) {
         slot.placed = {};
-        record("pearl-return", slot.entity, slot.owner_life, body->position);
+        record(event::PearlReturn{}, slot.entity, slot.owner_life, body->position);
       }
       action.advance_orbit();
     }
@@ -162,8 +162,8 @@ void WorldInstance::launch_petal(PetalAction& action) {
     value->effect_radius = behavior_value.param("homingRange", 500);
     value->projectile_source = player->body;
     body->facing = aim;
-    record("projectile-launched", launched, slot.owner_life, body->position, value->damage,
-           "petal-launch", launched, player->account, slot.owner_life);
+    record(event::ProjectileLaunched{value->damage, {launched, player->account, slot.owner_life}},
+           launched, slot.owner_life, body->position);
     action.detach();
     slot.active_seconds = 0;
     return;
@@ -192,11 +192,11 @@ void WorldInstance::launch_petal(PetalAction& action) {
     if (store_.find(projectile)) {
       store_.find(projectile)->facing = direction;
     }
-    record("projectile-launched", projectile, slot.owner_life, body->position,
-           projectile_profile.damage, "petal-launch", slot.entity, player->account,
-           slot.owner_life);
+    record(event::ProjectileLaunched{projectile_profile.damage,
+             {slot.entity, player->account, slot.owner_life}},
+           projectile, slot.owner_life, body->position);
   }
-  consume_petal(action, "petal-launch");
+  consume_petal(action, PetalBreakCause::petal_launch);
 }
 
 void WorldInstance::corrupt_summoned_beetles(core::LifeId life) {
@@ -250,8 +250,7 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
       const auto quantity = base_drop_multiplier();
       spawn_drop(Petal::basic, Rarity::super, other_body->position, account, quantity);
       ++granted;
-      record("champion-grant", slot.entity, slot.owner_life, other_body->position, quantity,
-             "champion-crown");
+      record(event::ChampionGrant{quantity}, slot.entity, slot.owner_life, other_body->position);
     }
     slot.attack_timer = elapsed_ + 60.0;
     return;
@@ -300,7 +299,7 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
         continue;
       }
       if (magic && !spend_mana(slot, rarity_attribute(action.rules, "spawn_mana_cost", 0),
-                               "sandstorm-spawn")) {
+                               ManaUse::sandstorm_spawn)) {
         erase_entity(summoned);
         continue;
       }
@@ -322,15 +321,14 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
         summoned_profile.lifetime = elapsed_ + duration;
       }
       slot.summons.push_back(summoned);
-      record("petal-summon", summoned, slot.owner_life, spawn_position, 1,
-             std::string(mob_sid(summon_kind)));
+      record(event::PetalSummon{summon_kind}, summoned, slot.owner_life, spawn_position);
     }
     if (continuous) {
       slot.active_seconds = std::max(0.0, slot.active_seconds - slot.activation_seconds);
       return;
     }
   }
-  consume_petal(action, "petal-summon");
+  consume_petal(action, PetalBreakCause::petal_summon);
 }
 
 }  // namespace florr::world

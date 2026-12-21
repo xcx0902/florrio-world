@@ -53,7 +53,7 @@ void WorldInstance::update_mecha_cogwheels(core::EntityId entity, EntityProfile&
       petal.hostile = !mob.owner.valid();
       petal.orbit = true;
       petal.projectile_source = entity;
-      record("mob-cogwheel", cog, mob.owner_life, origin, radius, "cog");
+      record(event::MobCogwheel{radius}, cog, mob.owner_life, origin);
     }
     auto& petal = profiles_.at(cog);
     petal.orbit_radius = orbit_radius;
@@ -109,7 +109,8 @@ void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {
       // Keep the native death/retirement projection, without rolling wild-mob
       // drops or granting a kill for a summon whose duration simply elapsed.
       if (value->mob != Mob::tomb) {
-        record("death", entity, value->owner_life, body->position, 0, "summon-expired");
+        record(event::Death{event::Death::OtherCause::summon_expired, {}},
+               entity, value->owner_life, body->position);
       }
     }
     erase_entity(entity);
@@ -234,7 +235,7 @@ void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {
       decay.target = entity;
       decay.amount = -mob.max_health * mob_dt / value.mechanic("lifespanSeconds", 180);
       decay.kind = DamageKind::true_damage;
-      decay.cause = "digger-decay";
+      decay.cause = DamageCause::digger_decay;
       apply_damage(decay);
     }
     if (mob.mob == Mob::moth && brain.last_damage_time > 0 &&
@@ -254,7 +255,7 @@ void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {
         heal.target = entity;
         heal.amount = mob.max_health *
                       value.mechanic("regenPercentMaxHealthPerSecond", 100.0 / 3) / 100 * mob_dt;
-        heal.cause = "starfish-regeneration";
+        heal.cause = DamageCause::starfish_regeneration;
         apply_damage(heal);
       }
     }
@@ -306,7 +307,7 @@ void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {
         carried_profile.knockback_displacement += attached_position - carried_body->position;
         carried_body->position = attached_position;
         targets.refresh(carried);
-        record("carry-acquired", carried, life, origin, 0, "garbage");
+        record(event::CarryAcquired{}, carried, life, origin);
       }
     }
 

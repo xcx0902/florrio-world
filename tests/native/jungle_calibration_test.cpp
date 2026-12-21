@@ -234,7 +234,7 @@ void worm_emerges_at_wall_endpoints() {
       for (unsigned tick = 0; tick < 300 && !surfaced; ++tick) {
         world->step(.03);
         for (const auto& event : world->events())
-          surfaced |= event.entity == worm && event.type == "mob-surface";
+          surfaced |= event.entity == worm && event.template is<florr::world::event::MobSurface>();
       }
       check(surfaced, "Worm commits its emergence at a wall/corner for radius " +
                          std::to_string(radius));

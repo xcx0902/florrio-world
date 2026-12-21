@@ -110,8 +110,8 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
       brain.honey_exposure_seconds < local_honey_immunity_exposure_seconds) {
     brain.honey_exposure_seconds += mob_dt;
     if (brain.honey_exposure_seconds >= local_honey_immunity_exposure_seconds) {
-      record("mob-honey-immune", entity, mob.owner_life, body->position,
-             brain.honey_exposure_seconds, "cumulative-exposure");
+      record(event::MobHoneyImmune{brain.honey_exposure_seconds},
+             entity, mob.owner_life, body->position);
     }
   }
   const bool accepts_honey = !friendly && !(mob.mob == Mob::moth && brain.fled) &&
@@ -231,8 +231,7 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
     if (distance < retention) {
       brain.memory_until = elapsed_ + aggro_memory;
     } else if (aggro_memory <= 0 || elapsed_ >= brain.memory_until) {
-      record("mob-disengage", entity, mob.owner_life, body->position, distance - target_radius,
-             "out-of-sight");
+      record(event::MobDisengage{distance - target_radius}, entity, mob.owner_life, body->position);
       target = nullptr;
       brain.target = {};
       brain.aggro = false;

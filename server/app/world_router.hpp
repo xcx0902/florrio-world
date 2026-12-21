@@ -32,11 +32,25 @@ enum class TransferPhase {
   rejected,
   rolled_back
 };
+enum class TransferReason : std::uint8_t {
+  none,
+  operation_conflict,
+  transfer_capacity,
+  hel_locked,
+  stale_life_or_controller,
+  transfer_pending,
+  destination_unavailable,
+  destination_point_missing,
+  destination_blocked,
+  source_changed,
+  destination_refused,
+};
 struct TransferOperation {
-  std::string key, source, destination, destination_point, reason;
+  std::string key, source, destination, destination_point;
   core::AccountId account;
   core::LifeId source_life, destination_life;
   TransferPhase phase{TransferPhase::requested};
+  TransferReason reason{TransferReason::none};
   bool replayed{};
   core::Vec2 source_position;
   std::optional<core::Vec2> source_portal;
@@ -47,6 +61,7 @@ struct TransferOperation {
   }
 };
 [[nodiscard]] const char* transfer_phase_name(TransferPhase phase);
+[[nodiscard]] const char* transfer_reason_name(TransferReason reason);
 
 // One process owns every loaded instance. Routes select resources; account
 // ownership is independent of physical sockets and survives socket replacement.

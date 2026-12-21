@@ -309,15 +309,15 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
         continue;
       }
 
-      const auto cause = projectile ? "projectile-contact"
+      const auto cause = projectile ? DamageCause::projectile_contact
                          : orbiting_petal || ground_pollen || ground_honey || ground_uranium ||
                                ground_wax
-                             ? "petal-contact"
-                             : "body-contact";
+                             ? DamageCause::petal_contact
+                             : DamageCause::body_contact;
       const auto source_life =
           first_profile->owner_life.valid() ? first_profile->owner_life : first->life;
-      record("collision", second->id, second->life, second->position, 0, cause, first->id,
-             first_profile->owner, source_life);
+      record(event::Collision{cause, {first->id, first_profile->owner, source_life}},
+             second->id, second->life, second->position);
       if (ground_wax && second_profile->kind == EntityKind::projectile &&
           second_profile->hostile && !second_profile->projectile_attached) {
         if (!consumed_projectiles.insert(target).second) continue;
@@ -330,7 +330,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
         absorbed.attacker_life = second_profile->owner_life;
         absorbed.amount = -second_profile->damage;
         absorbed.kind = DamageKind::physical;
-        absorbed.cause = "projectile-contact";
+        absorbed.cause = DamageCause::projectile_contact;
         absorbed.poison_dps = second_profile->poison_on_hit;
         absorbed.poison_seconds = second_profile->poison_seconds;
         absorbed.poison_mob = second_profile->mob;
@@ -384,9 +384,10 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
                      ? DamageKind::lightning
                      : DamageKind::physical;
       if (first_profile->petal == Petal::blueberries) {
-        record("lightning-arc", target, second->life, second->position, -hit.amount, "blueberries",
-               first->id, first_profile->owner, source_life);
-        events_.back().source_position = first->position;
+        record(event::LightningArc{first->position, -hit.amount,
+                 event::LightningArc::Origin::blueberries, {first->id, first_profile->owner, source_life}},
+               target, second->life, second->position);
+
       }
       hit.cause = cause;
       hit.slow_factor = first_profile->slow_on_hit;
@@ -421,7 +422,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
         const double chance = std::clamp(0.05 + 0.04 * luck, 0.0, 1.0);
         if (rng_.unit(core::RngStream::effects) < chance) {
           hit.amount *= 35;
-          record("dice-critical", first->id, first->life, first->position, -hit.amount, "luck");
+          record(event::DiceCritical{-hit.amount}, first->id, first->life, first->position);
         }
       }
       hit.chain = first_profile->chain_bounces;
@@ -457,13 +458,13 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
                        second_profile->rarity == Rarity::unique)
                   ? DamageKind::lightning
                   : DamageKind::physical;
-          retaliation.cause = target_cog ? "cogwheel-contact"
+          retaliation.cause = target_cog ? DamageCause::cogwheel_contact
                               : enemy_player && second_profile->kind == EntityKind::player
-                                  ? "body-contact"
+                                  ? DamageCause::body_contact
                               : enemy_player && second_profile->kind == EntityKind::petal
-                                  ? "petal-contact"
+                                  ? DamageCause::petal_contact
                               : second_profile->kind == EntityKind::projectile
-                                  ? "projectile-contact" : "mob-contact";
+                                  ? DamageCause::projectile_contact : DamageCause::mob_contact;
           retaliation.poison_dps = second_profile->poison_on_hit;
           retaliation.poison_seconds = second_profile->poison_seconds;
           retaliation.poison_mob = second_profile->mob;
@@ -520,12 +521,11 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
         }
       }
       if (target_projectile && !second_profile->projectile_attached) {
-        record("projectile-hit", target, second->life, second->position, 0, "projectile-contact");
+        record(event::ProjectileHit{}, target, second->life, second->position);
       }
       if (projectile) {
         if (durable_projectile) {
-          record("projectile-hit", first->id, first->life, first->position, 0,
-                 "projectile-contact");
+          record(event::ProjectileHit{}, first->id, first->life, first->position);
           continue;
         }
         consumed_projectiles.insert(first->id);
@@ -551,7 +551,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
     auto* body = store_.find(entity);
     auto* value = profile(entity);
     if (body) {
-      record("projectile-hit", entity, body->life, body->position, 0, "projectile-contact");
+      record(event::ProjectileHit{}, entity, body->life, body->position);
       if (value && value->chain_bounces > 0) {
         // Chain lightning travels from the impact.
         // The hit target already queued its own damage above.
@@ -560,7 +560,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
     erase_entity(entity);
   }
   for (const auto entity : broken_petals) {
-    break_petal(entity, "lightning-contact");
+    break_petal(entity, PetalBreakCause::lightning_contact);
   }
 }
 

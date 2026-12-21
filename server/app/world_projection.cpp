@@ -356,7 +356,7 @@ void append_map_portals(LogicalSession& state, std::vector<Bytes>& records) {
     return;
   }
   for (const auto& warp : published_world(state)->map().warps()) {
-    if (warp.kind != "warp" || warp.map.empty()) {
+    if (warp.kind != world::MapWarp::Kind::portal || warp.map.empty()) {
       continue;
     }
     try {
@@ -996,13 +996,16 @@ std::vector<Bytes> world_delta_records(LogicalSession& state, PhaseDurations& ph
         auto pickup_count = cached->second.drop_count;
         for (auto event = world->events_after(state.event_cursor); event != world->events().end();
              ++event) {
-          if (event->entity == it->first &&
-              (event->type == "pickup" || event->type == "drop-merged")) {
-            pickup_target = event->attacker;
-            pickup_count = static_cast<std::uint32_t>(event->value);
-            if (event->type == "drop-merged") {
-              pickup_position = event->position;
-            }
+          if (event->entity != it->first) continue;
+          if (const auto* pickup = event->get<world::event::Pickup>()) {
+            pickup_target = pickup->collector.entity;
+            pickup_count = static_cast<std::uint32_t>(pickup->count());
+            break;
+          }
+          if (const auto* merge = event->get<world::event::DropMerged>()) {
+            pickup_target = merge->destination;
+            pickup_count = static_cast<std::uint32_t>(merge->count);
+            pickup_position = event->position;
             break;
           }
         }

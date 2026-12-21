@@ -154,7 +154,9 @@ void safe_spawn_fallback() {
 
   world.enqueue_join(second, second_connection);
   world.step(0.05);
-  check(!world.players().find_account(second) && world.events().back().cause == "no-safe-spawn",
+  const auto* join = world.events().back().get<w::event::JoinRejected>();
+  check(!world.players().find_account(second) && join &&
+            join->reason == w::event::SpawnRejection::no_safe_spawn,
         "a full map rejects admission without changing active players or throwing");
 
   world.enqueue_kill(life);
@@ -164,8 +166,9 @@ void safe_spawn_fallback() {
   world.enqueue_respawn(first_connection, life);
   world.step(0.05);
   player = world.players().find_account(first);
+  const auto* respawn = world.events().back().get<w::event::RespawnRejected>();
   check(player && player->life == life && player->phase == sim::PlayerPhase::dead &&
-            world.events().back().cause == "no-safe-spawn",
+            respawn && respawn->reason == w::event::SpawnRejection::no_safe_spawn,
         "an unavailable respawn preserves the existing dead life for retry");
 
   world.enqueue_leave(second_connection, sim::LeaveKind::voluntary);

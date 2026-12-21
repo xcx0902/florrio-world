@@ -1,4 +1,5 @@
 #include "core/json.hpp"
+#include "world/world_event_debug.hpp"
 #include "world/world_instance.hpp"
 
 #include <cmath>
@@ -102,11 +103,11 @@ void wasp_windup_and_recoil() {
     world->step(.01);
     for (const auto& event : world->events()) {
       if (event.entity != wasp) continue;
-      if (event.type == "mob-shot-windup" && windup == 0) {
+      if (event.template is<florr::world::event::MobShotWindup>() && windup == 0) {
         windup = world->elapsed();
         shot = world->bodies().find(wasp)->facing * -1;
       }
-      if (event.type == "mob-attack" && release == 0) {
+      if (event.template is<florr::world::event::MobAttack>() && release == 0) {
         release = world->elapsed();
         const double travel = (world->bodies().find(wasp)->position - before).dot(shot);
         check(std::abs(travel + 400 * .125 * (1 - std::pow(.992, 10))) < 1e-6,
@@ -158,8 +159,8 @@ void shooter_lock_hysteresis() {
                     << " alive=" << target->alive << " invisible=" << world->profile(flower)->invisible
                     << " elapsed=" << world->elapsed() << '\n';
           for (const auto& event : world->events()) {
-            if (event.entity == mob && event.type == "mob-disengage") {
-              std::cerr << event.tick << ' ' << event.type << ' ' << event.value << ' ' << event.cause << '\n';
+            if (event.entity == mob && event.template is<florr::world::event::MobDisengage>()) {
+              std::cerr << event.tick << ' ' << world_event_name(event) << ' ' << describe_world_event(event).value << ' ' << describe_world_event(event).cause << '\n';
             }
           }
         }

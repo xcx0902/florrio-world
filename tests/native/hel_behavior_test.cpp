@@ -109,7 +109,7 @@ void beetle_warning_and_fixed_destination() {
   check(world->view(beetle)->teleport_revision == 1,
         "teleport publishes a durable revision for native interpolation snapping");
   const auto teleported = std::ranges::find_if(world->events(), [&](const auto& event) {
-    return event.type == "mob-teleport" && event.entity == beetle &&
+    return event.template is<florr::world::event::MobTeleport>() && event.entity == beetle &&
            (event.position - warning.position).length() < 1e-6;
   });
   check(teleported != world->events().end(), "Beetle lands at its warned point after losing the target");
@@ -199,7 +199,7 @@ void centipede_independent_links_and_split() {
   world->profile(dead)->health = 0;
   world->step(.05);
   const auto promotions = std::ranges::count_if(world->events(), [](const auto& event) {
-    return event.type == "mob-promoted";
+    return event.template is<florr::world::event::MobPromoted>();
   });
   check(promotions > 0, "destroying a middle link promotes its surviving tail into an independent chain");
 }
@@ -324,14 +324,16 @@ void gambler_rewards_require_player_damage() {
       world->step(.01);
       check(!world->profile(victim), "wild body or Gambler petal contact must kill the fixture mob");
       check(std::ranges::any_of(world->events(), [&](const auto& event) {
-        return event.type == "death" && event.entity == victim && event.attacker == attacker &&
-               !event.owner.valid();
+        const auto* death = event.template get<w::event::Death>();
+        return death && event.entity == victim && death->source.entity == attacker &&
+               !death->source.account.valid();
       }), "the final blow must belong to the wild mob rather than the player");
       unsigned contributions{};
       for (const auto& event : world->events()) {
-        if (event.type != "reward-contribution" || event.entity != victim) continue;
+        const auto* reward = event.get<w::event::RewardContribution>();
+        if (!reward || event.entity != victim) continue;
         ++contributions;
-        check(event.owner == owner && near(event.value, player_damage),
+        check(reward->contributor == owner && near(reward->damage, player_damage),
               "damage ranking must contain only the player's own applied damage");
       }
       check(contributions == (player_damage > 0 ? 1u : 0u),

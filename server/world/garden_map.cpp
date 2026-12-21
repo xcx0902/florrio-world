@@ -3,6 +3,7 @@
 #include "core/hash.hpp"
 #include "core/id.hpp"
 #include "core/json.hpp"
+#include "core/overload.hpp"
 
 #include <algorithm>
 #include <array>
@@ -10,6 +11,7 @@
 #include <cmath>
 #include <limits>
 #include <map>
+#include <span>
 #include <stdexcept>
 #include <string>
 
@@ -62,28 +64,35 @@ core::Aabb box(const core::JsonValue& value, std::string_view context) {
 }
 MapShape parse_shape(const core::JsonValue& entry) {
   const auto& raw = require(entry, "shape", "object");
-  MapShape result;
-  result.kind = text(require(raw, "kind", "shape"), "shape.kind", 32);
-  if (result.kind == "ellipse") {
-    result.center = point(require(raw, "center", "shape"), "shape.center");
-    result.u = point(require(raw, "u", "shape"), "shape.u");
-    result.v = point(require(raw, "v", "shape"), "shape.v");
-    if (std::abs(result.u.x * result.v.y - result.u.y * result.v.x) < 1e-12) {
+  const auto kind = text(require(raw, "kind", "shape"), "shape.kind", 32);
+  if (kind == "ellipse") {
+    const MapShape::Ellipse ellipse{point(require(raw, "center", "shape"), "shape.center"),
+                                    point(require(raw, "u", "shape"), "shape.u"),
+                                    point(require(raw, "v", "shape"), "shape.v")};
+    if (std::abs(ellipse.u.x * ellipse.v.y - ellipse.u.y * ellipse.v.x) < 1e-12) {
       throw core::JsonError("Degenerate trigger ellipse");
     }
-    return result;
+    return {ellipse};
   }
   const auto& vertices = require(raw, "points", "shape").items();
-  const auto count = vertices.size();
-  if (!((result.kind == "point" && count == 1) ||
-        (result.kind == "rectangle" && count == 4) ||
-        (result.kind == "polygon" && count >= 3) ||
-        (result.kind == "polyline" && count >= 2))) {
-    throw core::JsonError("Invalid trigger shape: " + result.kind);
+  const auto vertex = [](const core::JsonValue& value) { return point(value, "shape.points"); };
+  if (kind == "point" && vertices.size() == 1) {
+    return {MapShape::Point{vertex(vertices.front())}};
   }
-  result.points.reserve(count);
-  for (const auto& vertex : vertices) result.points.push_back(point(vertex, "shape.points"));
-  return result;
+  if (kind == "rectangle" && vertices.size() == 4) {
+    MapShape::Rectangle rectangle;
+    std::ranges::transform(vertices, rectangle.points.begin(), vertex);
+    return {rectangle};
+  }
+  const bool polygon = kind == "polygon" && vertices.size() >= 3;
+  if (polygon || (kind == "polyline" && vertices.size() >= 2)) {
+    std::vector<core::Vec2> points;
+    points.reserve(vertices.size());
+    for (const auto& value : vertices) points.push_back(vertex(value));
+    if (polygon) return {MapShape::Polygon{std::move(points)}};
+    return {MapShape::Polyline{std::move(points)}};
+  }
+  throw core::JsonError("Invalid trigger shape: " + kind);
 }
 std::string stable_id(const core::JsonValue& entry) {
   auto id = text(require(entry, "id", "object"), "object.id", 256);
@@ -200,7 +209,7 @@ double edge_distance_squared(core::Vec2 value, core::Vec2 first, core::Vec2 seco
   const auto closest = first + edge * t;
   return (value - closest).squared_length();
 }
-bool inside_polygon(core::Vec2 value, const std::vector<core::Vec2>& points) {
+bool inside_polygon(core::Vec2 value, std::span<const core::Vec2> points) {
   bool inside = false;
   for (std::size_t i = 0, j = points.size() - 1; i < points.size(); j = i++) {
     const auto& left = points[i];
@@ -317,29 +326,31 @@ bool MapShape::contains(core::Vec2 position, double point_radius) const {
   if (!position.finite() || !(point_radius >= 0)) {
     return false;
   }
-  if (kind == "ellipse") {
-    const auto offset = position - center;
-    const double determinant = u.x * v.y - u.y * v.x;
-    if (std::abs(determinant) < 1e-12) {
-      return false;
-    }
-    const double a = (offset.x * v.y - offset.y * v.x) / determinant;
-    const double b = (u.x * offset.y - u.y * offset.x) / determinant;
-    return a * a + b * b <= 1;
-  }
-  if (kind == "point") {
-    return !points.empty() && (position - points.front()).length() <= point_radius;
-  }
-  if (kind == "polyline") {
-    for (std::size_t i = 1; i < points.size(); ++i) {
-      if (edge_distance_squared(position, points[i - 1], points[i]) <=
-          point_radius * point_radius) {
-        return true;
+  return std::visit(core::Overload{
+    [](std::monostate) { return false; },
+    [&](const Ellipse& ellipse) {
+      const auto& [center, u, v] = ellipse;
+      const auto offset = position - center;
+      const double determinant = u.x * v.y - u.y * v.x;
+      if (std::abs(determinant) < 1e-12) return false;
+      const double a = (offset.x * v.y - offset.y * v.x) / determinant;
+      const double b = (u.x * offset.y - u.y * offset.x) / determinant;
+      return a * a + b * b <= 1;
+    },
+    [&](const Point& point) { return (position - point.location).length() <= point_radius; },
+    [&](const Polyline& line) {
+      for (std::size_t i = 1; i < line.points.size(); ++i) {
+        if (edge_distance_squared(position, line.points[i - 1], line.points[i]) <=
+            point_radius * point_radius) {
+          return true;
+        }
       }
-    }
-    return false;
-  }
-  return points.size() >= 3 && inside_polygon(position, points);
+      return false;
+    },
+    [&](const auto& polygon) {
+      return polygon.points.size() >= 3 && inside_polygon(position, polygon.points);
+    },
+  }, geometry);
 }
 bool MapSpawnArea::contains(core::Vec2 position) const {
   if (!spawn_rectangles.empty()) {
@@ -500,7 +511,9 @@ GardenMap GardenMap::load_from_text(std::string_view text_value, std::string_vie
   for (const auto& entry : require(root, "warps", "root").items()) {
     MapWarp warp;
     warp.name = text(require(entry, "name", "warps[]"), "warps[].name", 128);
-    warp.kind = text(require(entry, "kind", "warps[]"), "warps[].kind", 64);
+    if (text(require(entry, "kind", "warps[]"), "warps[].kind", 64) == "warp") {
+      warp.kind = MapWarp::Kind::portal;
+    }
     warp.position = {number(require(entry, "x", "warps[]"), "warps[].x"),
                      number(require(entry, "y", "warps[]"), "warps[].y")};
     warp.id = stable_id(entry);
@@ -534,10 +547,13 @@ GardenMap GardenMap::load_from_text(std::string_view text_value, std::string_vie
     for (const auto& entry : entries->items()) {
       const auto bounds = box(require(entry, "bounds", key), key);
       auto source_shape = parse_shape(entry);
-      if (source_shape.kind != "rectangle" && source_shape.kind != "polygon") {
+      if (const auto* rect = std::get_if<MapShape::Rectangle>(&source_shape.geometry)) {
+        output.push_back({bounds, {rect->points.begin(), rect->points.end()}, true});
+      } else if (auto* polygon = std::get_if<MapShape::Polygon>(&source_shape.geometry)) {
+        output.push_back({bounds, std::move(polygon->points), false});
+      } else {
         throw core::JsonError("Unsupported shortcut/resting shape");
       }
-      output.push_back({bounds, std::move(source_shape.points), source_shape.kind == "rectangle"});
     }
   };
   triggers("shortcuts", map.shortcuts_);

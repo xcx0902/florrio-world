@@ -174,12 +174,12 @@ void offspring(w::Mob kind, w::Rarity rarity) {
     world->step(.05);
     for (const auto& event : world->events()) {
       if (event.sequence <= sequence) continue;
-      if (event.type == "mob-summon-windup") {
+      if (event.template is<florr::world::event::MobSummonWindup>()) {
         check(world->view(event.entity)->mob_state == 3,
               "summoning uses the native antenna warning and excludes spin warning");
         warnings[event.entity] = world->elapsed();
-      } else if (event.type == "mob-summon") {
-        const auto parent = event.attacker;
+      } else if (const auto* summon = event.get<w::event::MobSummon>()) {
+        const auto parent = summon->summoner;
         const double delay = world->elapsed() - warnings[parent];
         check(delay >= .8 - 1e-8 && delay < .85 + 1e-8,
               "one child is released after the 0.8-second antenna warning");

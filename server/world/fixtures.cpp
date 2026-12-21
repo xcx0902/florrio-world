@@ -57,7 +57,7 @@ void WorldInstance::apply_fixture(fixtures::Kind kind) {
                kind != fixtures::Kind::target_dummy) ||
               !map_->blocked(point + core::Vec2{target_offset, 0}, 30)) &&
              std::none_of(map_->warps().begin(), map_->warps().end(), [&](const auto& warp) {
-               return warp.kind == "warp" && !warp.map.empty() && warp.contains(point);
+               return warp.kind == MapWarp::Kind::portal && !warp.map.empty() && warp.contains(point);
              });
     };
     if (clear(origin)) {
@@ -315,7 +315,7 @@ void WorldInstance::apply_fixture(fixtures::Kind kind) {
     const auto reachable = map_->resolve_move(spawn, {300, 0}, player_radius);
     spawn_drop(Petal::basic, Rarity::unusual, reachable);
   }
-  record("fixture", {}, {}, spawn, 0, std::string(fixtures::name(kind)));
+  record(event::Fixture{kind}, {}, {}, spawn);
 }
 
 }  // namespace florr::world

@@ -132,9 +132,10 @@ void sequential_contacts() {
         "each outgoing hit reads new petal health and applies the target armor separately");
   int hits = 0, retaliation = 0;
   for (const auto& event : world->events()) {
-    if (event.type != "health-change") continue;
-    hits += event.entity == dummy && event.attacker == corn;
-    retaliation += event.entity == corn && event.attacker == dummy;
+    const auto* health = event.get<w::event::HealthChange>();
+    if (!health) continue;
+    hits += event.entity == dummy && health->hit.source.entity == corn;
+    retaliation += event.entity == corn && health->hit.source.entity == dummy;
   }
   check(hits == 10 && retaliation == 10, "native feedback retains individual exchanges");
 
@@ -170,9 +171,10 @@ void sequential_contacts() {
         "the lethal exchange retaliates once, then a dead mob cannot start another round");
   hits = retaliation = 0;
   for (const auto& event : lethal_world->events()) {
-    if (event.type != "health-change") continue;
-    hits += event.entity == victim && event.attacker == attacker;
-    retaliation += event.entity == attacker && event.attacker == victim;
+    const auto* health = event.get<w::event::HealthChange>();
+    if (!health) continue;
+    hits += event.entity == victim && health->hit.source.entity == attacker;
+    retaliation += event.entity == attacker && health->hit.source.entity == victim;
   }
   check(hits == 1 && retaliation == 1, "dead mobs do not emit the nine remaining exchanges");
 }

@@ -93,8 +93,8 @@ bool WorldInstance::HealthPass::begin_contact(DamageEvent& change) {
           std::clamp(0.05 + 0.04 * world.player_stats(petal->owner_life).luck, 0.0, 1.0);
       if (world.rng_.unit(core::RngStream::effects) < chance) {
         change.amount *= 35;
-        world.record("dice-critical", change.attacker, petal->owner_life,
-                     world.store_.find(change.attacker)->position, -change.amount, "luck");
+        world.record(event::DiceCritical{-change.amount},
+                     change.attacker, petal->owner_life, world.store_.find(change.attacker)->position);
       }
     }
   } else if (!contact_exchange_active || !petal || petal->health <= 0 || !mob) {
@@ -121,7 +121,7 @@ void WorldInstance::HealthPass::resolve_hit(Hit hit) {
     return;
   }
   // Entry and transfer discard the provisional shells before the first reload.
-  if (change.cause == "blood-stinger-spawn" && !world.profile(change.attacker)) {
+  if (change.cause == DamageCause::blood_stinger_spawn && !world.profile(change.attacker)) {
     return;
   }
   if (change.amount <= 0 && change.kind == DamageKind::physical && !change.psionic_shared) {
@@ -132,7 +132,7 @@ void WorldInstance::HealthPass::resolve_hit(Hit hit) {
       change.amount = -dps * rarity_attribute(
           world.definition_for_rarity(Petal::privet, source->rarity), "extra_poison", 0.2);
       change.kind = DamageKind::poison;
-      change.cause = "privet";
+      change.cause = DamageCause::privet;
     }
   }
   if (change.amount <= 0 && change.kind == DamageKind::physical && !change.psionic_shared) {
@@ -161,7 +161,7 @@ void WorldInstance::HealthPass::resolve_hit(Hit hit) {
   }
   split_damage(hit);
   double amount = -change.amount * multiplier.value();
-  if (change.cause == "body-contact") {
+  if (change.cause == DamageCause::body_contact) {
     if (const auto* source = world.profile(change.attacker);
         source && source->kind == EntityKind::player && source->status.undead(world.elapsed_)) {
       amount *= 0.25;
@@ -171,7 +171,8 @@ void WorldInstance::HealthPass::resolve_hit(Hit hit) {
   if (const auto* owner = world.players_.find_life(change.attacker_life)) {
     source_talents = world.talent_stats(owner->account);
   }
-  if (change.kind == DamageKind::poison && change.cause != "poison" && change.cause != "privet") {
+  if (change.kind == DamageKind::poison && change.cause != DamageCause::poison &&
+      change.cause != DamageCause::privet) {
     amount *= source_talents.poison;
   }
   if (victim.kind == EntityKind::player) {
@@ -179,8 +180,9 @@ void WorldInstance::HealthPass::resolve_hit(Hit hit) {
   }
   if (victim.kind == EntityKind::petal && victim.petal == Petal::glass) {
     // Glass never loses health while it is out; it only expires on reload.
-    world.record("damage-blocked", body.id, body.life, body.position, 0, "glass", change.attacker,
-                 change.owner, change.attacker_life);
+    world.record(event::DamageBlocked{event::DamageBlocked::Reason::glass, 0,
+                   {change.attacker, change.owner, change.attacker_life}},
+                 body.id, body.life, body.position);
     return;
   }
   amount = apply_resistance(hit, amount);
@@ -202,13 +204,15 @@ void WorldInstance::HealthPass::resolve_hit(Hit hit) {
     const double absorbed = std::min(victim.status.shield, amount);
     victim.status.shield -= absorbed;
     victim.status.shield = std::max(0.0, victim.status.shield);
-    world.record("shield-absorb", body.id, body.life, body.position, absorbed, "shield",
-                 change.attacker, change.owner, change.attacker_life,
-                 absorbed == amount && change.cause != "sponge-repayment" ? hit_damage : 0);
-    world.events_.back().damage_kind = change.kind;
+    const auto shown_damage =
+        absorbed == amount && change.cause != DamageCause::sponge_repayment ? hit_damage : 0;
+    world.record(event::ShieldAbsorb{absorbed,
+                     {{change.attacker, change.owner, change.attacker_life},
+                      change.cause, change.kind, shown_damage}},
+                 body.id, body.life, body.position);
     amount -= absorbed;
   }
-  if (change.cause == "blood-stinger-spawn") {
+  if (change.cause == DamageCause::blood_stinger_spawn) {
     // Shields and damage absorbers pay first. The remaining cost cannot kill
     // the flower or consume Second Chance, even when several copies spawn.
     amount = std::min(amount, std::max(0.0, victim.health - 1.0));
@@ -241,8 +245,9 @@ void WorldInstance::HealthPass::heal(Hit hit) {
     }
   }
   if (applied_heal > 0) {
-    world.record("health-change", body.id, body.life, body.position, applied_heal, change.cause,
-                 change.attacker, change.owner, change.attacker_life);
+    world.record(event::HealthChange{applied_heal,
+                   {{change.attacker, change.owner, change.attacker_life}, change.cause}},
+                 body.id, body.life, body.position);
   }
   const auto life_stats = world.stats_.find(body.life);
   if (life_stats != world.stats_.end() && life_stats->second.shield_conversion > 0) {
@@ -251,8 +256,8 @@ void WorldInstance::HealthPass::heal(Hit hit) {
       const double granted = overheal * life_stats->second.shield_conversion;
       victim.status.shield = std::min(victim.max_health, victim.status.shield + granted);
       victim.status.shield_max = std::max(victim.status.shield_max, victim.status.shield);
-      world.record("shield-grant", body.id, body.life, body.position, granted, "overheal",
-                   change.attacker, change.owner, change.attacker_life);
+      world.record(event::ShieldGrant{granted, {change.attacker, change.owner, change.attacker_life}},
+                   body.id, body.life, body.position);
     }
   }
 }
@@ -330,8 +335,8 @@ void WorldInstance::HealthPass::split_damage(Hit hit) {
   // Split before each recipient's armor, Sponge and other absorption. The
   // explicit marker prevents cycles even when several wearers overlap.
   if (change.amount < 0 && !change.psionic_shared && connected(victim) &&
-      change.cause != "sponge-repayment" && change.cause != "sponge-destroyed" &&
-      change.cause != "salt-reflect") {
+      change.cause != DamageCause::sponge_repayment && change.cause != DamageCause::sponge_destroyed &&
+      change.cause != DamageCause::salt_reflect) {
     const double radius = victim.kind == EntityKind::mob
                               ? world.behavior(victim.mob).mechanic("psionicRadius", 2000)
                               : 2000;
@@ -365,8 +370,9 @@ void WorldInstance::HealthPass::split_damage(Hit hit) {
         split.psionic_shared = true;
         followups.push_back(split);
       }
-      world.record("psionic-split", body.id, body.life, body.position, -change.amount, "connection",
-                   change.attacker, change.owner, change.attacker_life);
+      world.record(event::PsionicSplit{-change.amount,
+                     {change.attacker, change.owner, change.attacker_life}},
+                   body.id, body.life, body.position);
     }
   }
 }

@@ -8,6 +8,7 @@
 #include "sim/entity_table.hpp"
 #include "sim/player_input.hpp"
 #include "sim/player_session.hpp"
+#include "world/announcements.hpp"
 #include "world/entities.hpp"
 #include "world/fixture_names.hpp"
 #include "world/garden_map.hpp"
@@ -16,6 +17,7 @@
 #include "world/level_stats.hpp"
 #include "world/world_limits.hpp"
 #include "world/world_catalog.hpp"
+#include "world/world_events.hpp"
 
 #include <algorithm>
 #include <array>
@@ -97,15 +99,6 @@ struct HelScoreEntry {
 struct HelScoreboard {
   std::uint32_t alive{};
   std::vector<HelScoreEntry> leaders;
-};
-
-struct ChatEvent {
-  enum class Kind { spawned, summoned, defeated, damage_done, revived, marked };
-  Kind kind;
-  Mob mob{Mob::none};
-  Rarity rarity{Rarity::common};
-  core::AccountId actor{}, target{};
-  double damage{};
 };
 
 struct SpawnAreaStatus {
@@ -497,7 +490,8 @@ class WorldInstance {
                                       std::size_t slot) const;
   void space_equipped_petals(core::LifeId life, double phase, bool preserve_phase = false);
   core::EntityId materialize_petal(PetalSlot& slot);
-  void break_petal(core::EntityId entity, std::string cause, core::QuadTree* placement = nullptr);
+  void break_petal(core::EntityId entity, PetalBreakCause cause,
+                   core::QuadTree* placement = nullptr);
   void remove_petal_summons(PetalSlot& slot);
   void remove_owned_entities(core::LifeId life);
   void release_petal_effects(core::EntityId entity);
@@ -569,13 +563,13 @@ class WorldInstance {
   void update_mana(double dt);
   void resolve_mimics(core::LifeId life, bool swapped = false);
   [[nodiscard]] double mana_cost(const PetalSlot& slot) const;
-  bool spend_mana(const PetalSlot& slot, double cost, std::string_view cause);
+  bool spend_mana(const PetalSlot& slot, double cost, ManaUse cause);
   void configure_petal(PetalSlot& slot, Petal kind, Rarity rarity);
   struct PetalPass;
   struct PetalAction;
   void disable_slot(PetalSlot& slot, bool retain_healing = false);
   void prepare_petals(PetalPass& pass, double dt, const TickTasks& tasks);
-  void consume_petal(PetalAction& action, const char* cause);
+  void consume_petal(PetalAction& action, PetalBreakCause cause);
   void apply_ability(PetalAction& action);
   void approach_corpse(PetalAction& action);
   void heal_burst(PetalAction& action);
@@ -668,9 +662,8 @@ class WorldInstance {
   std::optional<core::Vec2> safe_near(core::Vec2 center, double radius,
                                       const MapShape* region = nullptr,
                                       core::EntityId ignore = {}) const;
-  void record(std::string type, core::EntityId entity, core::LifeId life, core::Vec2 position,
-              double value = 0, std::string cause = {}, core::EntityId attacker = {},
-              core::AccountId owner = {}, core::LifeId attacker_life = {}, double hit_damage = 0);
+  void record(WorldEventPayload payload, core::EntityId entity, core::LifeId life,
+              core::Vec2 position);
 
   core::WorldInstanceId id_;
   std::shared_ptr<const GardenMap> map_;

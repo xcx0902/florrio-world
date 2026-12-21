@@ -206,7 +206,7 @@ std::size_t WorldSnapshot::owned_bytes() const {
   for (const auto& view : views_) bytes += view.name.capacity();
   bytes += hel_scoreboard_.leaders.capacity() * sizeof(HelScoreEntry);
   for (const auto& leader : hel_scoreboard_.leaders) bytes += leader.name.capacity();
-  for (const auto& event : events_) bytes += event.type.capacity() + event.cause.capacity();
+  for (const auto& event : events_) bytes += world_event_owned_bytes(event);
   for (const auto& [account, interest] : interests_) {
     (void)account;
     bytes += sizeof(interest) + 4 * sizeof(void*) + interest.ids.capacity() * sizeof(core::EntityId);

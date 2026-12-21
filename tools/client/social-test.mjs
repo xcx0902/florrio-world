@@ -198,8 +198,6 @@ try {
   await bob.page.screenshot({ path: path.join(output, 'chat-overhead.png') });
   await say(bob, '/w Social_Alice 私聊🌸');
   await until(() => drawn(alice), values => values.some(value => value.includes('私聊🌸')), 'received native whisper');
-  await say(alice, '/help');
-  await until(() => drawn(alice), values => values.some(value => value.includes('/squad-invite')), 'native command help');
   await say(alice, '/guild-create Flowers FL');
   await until(() => drawn(alice), values => values.includes('Guild created.'), 'guild creation committed');
   await say(alice, '/guild-invite Social_Bob');

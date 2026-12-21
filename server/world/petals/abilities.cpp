@@ -15,7 +15,7 @@ namespace {
 constexpr double local_uranium_ground_seconds = 30.0;
 }  // namespace
 
-void WorldInstance::consume_petal(PetalAction& action, const char* cause) {
+void WorldInstance::consume_petal(PetalAction& action, PetalBreakCause cause) {
   auto& slot = action.slot;
   break_petal(slot.entity, cause);
   slot.attack_timer = elapsed_ + slot.reload_seconds * action.life_stats.reload_multiplier;
@@ -51,8 +51,8 @@ void WorldInstance::apply_ability(PetalAction& action) {
           value->orbit_velocity * 1000 + outward * behavior_value.param("launchImpulse", 2200);
       value->web_flight = true;
       value->orbit = false;
-      record("web-launched", slot.entity, slot.owner_life, body->position, value->velocity.length(),
-             "petal-web");
+      record(event::WebLaunched{value->velocity.length()},
+             slot.entity, slot.owner_life, body->position);
       break;
     }
     case PetalAbility::summon: {
@@ -66,7 +66,7 @@ void WorldInstance::apply_ability(PetalAction& action) {
         break;
       }
       // Place the anchor on the ground and free the orbit slot.
-      record("petal-anchor", slot.entity, slot.owner_life, owner->position, 0, "ankh");
+      record(event::PetalAnchor{}, slot.entity, slot.owner_life, owner->position);
       slot.placed = spawn_entity(EntityKind::petal, slot.name, owner->position, value->radius,
                                  value->health, player->account, slot.owner_life);
       {
@@ -96,8 +96,8 @@ void WorldInstance::apply_ability(PetalAction& action) {
           value->orbit_velocity = {};
           value->lifetime =
               elapsed_ + behavior_value.param("groundLifetime", local_uranium_ground_seconds);
-          record("ground-petal", slot.entity, slot.owner_life, body->position, value->effect_radius,
-                 "uranium");
+          record(event::GroundPetal{Petal::uranium, value->effect_radius},
+                 slot.entity, slot.owner_life, body->position);
           slot.placed = {};
           action.detach();
           slot.active_seconds = 0;
@@ -160,7 +160,7 @@ void WorldInstance::apply_ability(PetalAction& action) {
                                              : action.talents.medic;
           pending_health_.push_back({other.body, slot.entity, player->account, slot.owner_life,
                                      heal * heal_multiplier, DamageKind::true_damage,
-                                     "petal-heal-aura"});
+                                     DamageCause::petal_heal_aura});
         }
       }
       break;
@@ -176,8 +176,8 @@ void WorldInstance::apply_ability(PetalAction& action) {
           value->lifetime = 0;
           slot.placed = slot.entity;
           action.detach();
-          record("ground-petal", slot.placed, slot.owner_life, body->position, value->effect_radius,
-                 "honey");
+          record(event::GroundPetal{Petal::honey, value->effect_radius},
+                 slot.placed, slot.owner_life, body->position);
         }
         break;
       }
@@ -221,8 +221,8 @@ void WorldInstance::apply_ability(PetalAction& action) {
                 : outward * -1;
         const double speed = behavior_value.param("propelSpeed", 1400);
         action.pass.bubble_impulses[slot.owner_life] += direction * speed;
-        record("petal-propel", slot.entity, slot.owner_life, anchor_body->position, speed, "bubble");
-        consume_petal(action, "petal-propel");
+        record(event::PetalPropel{speed}, slot.entity, slot.owner_life, anchor_body->position);
+        consume_petal(action, PetalBreakCause::petal_propel);
       }
       break;
     }
@@ -236,8 +236,8 @@ void WorldInstance::apply_ability(PetalAction& action) {
         // a ready Uranium's simultaneous defensive deployment.
         action.pass.pending_burrows[slot.owner_life] =
             std::max(action.pass.pending_burrows[slot.owner_life], elapsed_ + seconds);
-        record("petal-burrow", slot.entity, slot.owner_life, owner->position, seconds, "shovel");
-        consume_petal(action, "petal-burrow");
+        record(event::PetalBurrow{seconds}, slot.entity, slot.owner_life, owner->position);
+        consume_petal(action, PetalBreakCause::petal_burrow);
       }
       break;
     }
@@ -398,15 +398,13 @@ void WorldInstance::approach_corpse(PetalAction& action) {
                               action.player->account, slot.rarity,
                               rarity_attribute(action.rules, "lock_in_hel",
                                                slot.rarity >= Rarity::eternal ? 3600 : 300)});
-    queue_chat({.kind = ChatEvent::Kind::marked,
-                .actor = action.player->account,
-                .target = fallen->account});
-    consume_petal(action, "dark-mark");
+    queue_chat(PlayerMarkedAnnouncement{fallen->account, action.player->account});
+    consume_petal(action, PetalBreakCause::dark_mark);
     return;
   }
   rescue_queue_.push_back({action.player->controller, action.player->life, fallen->life,
                            rarity_attribute(action.rules, "unrevivable_duration", 600), true});
-  consume_petal(action, "yggdrasil-rescue");
+  consume_petal(action, PetalBreakCause::yggdrasil_rescue);
 }
 
 void WorldInstance::heal_burst(PetalAction& action) {
@@ -492,10 +490,10 @@ void WorldInstance::heal_burst(PetalAction& action) {
                                                                : action.talents.medic);
   if (heal > 0) {
     pending_health_.push_back({heal_target, slot.entity, player->account, slot.owner_life, heal,
-                               DamageKind::true_damage, "petal-heal"});
-    record("petal-heal", slot.entity, slot.owner_life, body->position, heal);
+                               DamageKind::true_damage, DamageCause::petal_heal});
+    record(event::PetalHeal{heal}, slot.entity, slot.owner_life, body->position);
   }
-  consume_petal(action, "petal-heal");
+  consume_petal(action, PetalBreakCause::petal_heal);
 }
 
 void WorldInstance::update_contact_petal(PetalAction& action) {
@@ -521,7 +519,8 @@ void WorldInstance::update_contact_petal(PetalAction& action) {
       value->orbit_velocity = {};
       value->previous_position = body->position;
       value->lifetime = elapsed_ + behavior_value.param("groundLifetime", 5);
-      record("ground-petal", slot.entity, slot.owner_life, body->position, value->radius, "pollen");
+      record(event::GroundPetal{Petal::pollen, value->radius},
+             slot.entity, slot.owner_life, body->position);
       slot.placed = {};
       action.detach();
       slot.active_seconds = 0;
@@ -539,7 +538,7 @@ void WorldInstance::update_contact_petal(PetalAction& action) {
                               action.life_stats.damage_multiplier,
                           static_cast<int>(rarity_attribute(action.rules, "bounces", 7)),
                           behavior_value.param("range", 600), 0.3)) {
-        spend_mana(slot, cost, "magic-eye");
+        spend_mana(slot, cost, ManaUse::magic_eye);
         slot.ability_timer = elapsed_ + slot.activation_seconds;
       }
     }
@@ -585,9 +584,8 @@ void WorldInstance::update_contact_petal(PetalAction& action) {
     recipient_profile->status.shield += shield;
     recipient_profile->status.shield_max =
         std::max(recipient_profile->status.shield_max, recipient_profile->status.shield);
-    record("petal-shield", slot.entity, slot.owner_life, body->position, shield, "shell",
-           recipient);
-    consume_petal(action, "shell-shield");
+    record(event::PetalShield{shield, recipient}, slot.entity, slot.owner_life, body->position);
+    consume_petal(action, PetalBreakCause::shell_shield);
     return;
   }
   if (slot.kind != Petal::orb) {
@@ -612,8 +610,8 @@ void WorldInstance::update_contact_petal(PetalAction& action) {
   const double gain =
       std::min(rarity_attribute(action.rules, "mana", 0), current_stats.max_mana - mana);
   mana += gain;
-  record("mana-grant", slot.entity, slot.owner_life, body->position, gain, "orb");
-  consume_petal(action, "orb");
+  record(event::ManaGrant{gain}, slot.entity, slot.owner_life, body->position);
+  consume_petal(action, PetalBreakCause::orb);
 }
 
 }  // namespace florr::world

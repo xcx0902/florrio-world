@@ -103,34 +103,34 @@ SocialResult as_guild_leader(sqlite3* db, const std::string& actor, auto change,
   Transaction transaction(db);
   const auto guild = read_guild(db, member_guild(db, actor));
   if (!guild) {
-    return {false, "not-in-guild"};
+    return {false, SocialError::not_in_guild};
   }
   if (guild->leader != actor) {
-    return {false, "must-be-leader"};
+    return {false, SocialError::must_be_leader};
   }
   if (required_member && member_guild(db, *required_member) != guild->id) {
-    return {false, "target-not-in-guild"};
+    return {false, SocialError::target_not_in_guild};
   }
-  if (auto error = change(*guild); !error.empty()) {
+  if (const auto error = change(*guild); error != SocialError::none) {
     return {false, error};
   }
   transaction.commit();
   return {true, {}};
 }
 
-std::string guild_join_error(sqlite3* db, const std::string& actor,
-                             const char* missing = "unknown-account") {
+SocialError guild_join_error(sqlite3* db, const std::string& actor,
+                             SocialError missing = SocialError::unknown_account) {
   const auto name = social_name(db, actor);
   if (!name) {
     return missing;
   }
   if (name->empty()) {
-    return "name-required";
+    return SocialError::name_required;
   }
   if (!member_guild(db, actor).empty()) {
-    return "already-in-guild";
+    return SocialError::already_in_guild;
   }
-  return {};
+  return SocialError::none;
 }
 
 void join_guild(sqlite3* db, const std::string& actor, const std::string& id) {
@@ -235,19 +235,19 @@ std::optional<Guild> Guests::guild_invite(const std::string& token) const {
 SocialResult Guests::create_guild(const std::string& actor, const std::string& name_value,
                                   const std::string& tag) {
   if (!valid_nickname(name_value)) {
-    return {false, "invalid-guild-name"};
+    return {false, SocialError::invalid_guild_name};
   }
   if (!valid_guild_tag(tag)) {
-    return {false, "invalid-guild-tag"};
+    return {false, SocialError::invalid_guild_tag};
   }
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
-  if (auto error = guild_join_error(db_, actor); !error.empty()) {
+  if (const auto error = guild_join_error(db_, actor); error != SocialError::none) {
     return {false, error};
   }
   Statement taken(db_, "SELECT id FROM guilds WHERE tag=?1 COLLATE NOCASE", tag);
   if (taken.step() == SQLITE_ROW) {
-    return {false, "guild-tag-taken"};
+    return {false, SocialError::guild_tag_taken};
   }
   const auto id = core::random_token();
   run(db_, "INSERT INTO guilds(id,name,tag,leader) VALUES(?1,?2,?3,?4)", id, name_value, tag,
@@ -261,37 +261,38 @@ SocialResult Guests::create_guild(const std::string& actor, const std::string& n
 SocialResult Guests::invite_guild(const std::string& actor, const std::string& target,
                                   std::int64_t lifetime_seconds) {
   if (actor == target) {
-    return {false, "target-self"};
+    return {false, SocialError::target_self};
   }
   if (lifetime_seconds < 1 || lifetime_seconds > 86400) {
-    return {false, "invalid-invite-lifetime"};
+    return {false, SocialError::invalid_invite_lifetime};
   }
   std::lock_guard lock(mutex_);
-  return as_guild_leader(db_, actor, [&](const Guild& guild) -> std::string {
+  return as_guild_leader(db_, actor, [&](const Guild& guild) {
     if (guild.members.size() >= limits::maximum_guild_members) {
-      return "guild-full";
+      return SocialError::guild_full;
     }
-    if (auto error = guild_join_error(db_, target, "target-not-found"); !error.empty()) {
+    if (const auto error = guild_join_error(db_, target, SocialError::target_not_found);
+        error != SocialError::none) {
       return error;
     }
     const auto now = social_now(db_);
     Statement pending(db_, "SELECT expires_at FROM guild_invites WHERE account=?1", target);
     if (pending.step() == SQLITE_ROW && sqlite3_column_int64(pending.value, 0) > now) {
-      return "pending-guild-invite";
+      return SocialError::pending_guild_invite;
     }
     run(db_,
         "INSERT INTO guild_invites(account,guild_id,expires_at) VALUES(?1,?2,?3) "
         "ON CONFLICT(account) DO UPDATE SET guild_id=excluded.guild_id, "
         "expires_at=excluded.expires_at",
         target, guild.id, now + lifetime_seconds);
-    return {};
+    return SocialError::none;
   });
 }
 
 SocialResult Guests::accept_guild(const std::string& actor) {
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
-  if (auto error = guild_join_error(db_, actor); !error.empty()) {
+  if (const auto error = guild_join_error(db_, actor); error != SocialError::none) {
     return {false, error};
   }
   Statement invite(db_,
@@ -299,14 +300,14 @@ SocialResult Guests::accept_guild(const std::string& actor) {
                    "expires_at>CAST(strftime('%s','now') AS INTEGER)",
                    actor);
   if (invite.step() != SQLITE_ROW) {
-    return {false, "guild-invite-expired"};
+    return {false, SocialError::guild_invite_expired};
   }
   const auto current = read_guild(db_, column_text(invite.value, 0));
   if (!current) {
-    return {false, "guild-invite-expired"};
+    return {false, SocialError::guild_invite_expired};
   }
   if (current->members.size() >= limits::maximum_guild_members) {
-    return {false, "guild-full"};
+    return {false, SocialError::guild_full};
   }
   join_guild(db_, actor, current->id);
   transaction.commit();
@@ -319,11 +320,11 @@ SocialResult Guests::leave_guild(const std::string& actor) {
   Transaction transaction(db_);
   const auto current = read_guild(db_, member_guild(db_, actor));
   if (!current) {
-    return {false, "not-in-guild"};
+    return {false, SocialError::not_in_guild};
   }
   if (current->leader == actor) {
     if (current->members.size() != 1) {
-      return {false, "leader-cannot-leave"};
+      return {false, SocialError::leader_cannot_leave};
     }
     run(db_, "DELETE FROM guilds WHERE id=?1", current->id);
   } else {
@@ -336,14 +337,14 @@ SocialResult Guests::leave_guild(const std::string& actor) {
 
 SocialResult Guests::kick_guild(const std::string& actor, const std::string& target) {
   if (actor == target) {
-    return {false, "guild-cannot-kick-self"};
+    return {false, SocialError::guild_cannot_kick_self};
   }
   std::lock_guard lock(mutex_);
   const auto result = as_guild_leader(
       db_, actor,
-      [&](const Guild&) -> std::string {
+      [&](const Guild&) {
         run(db_, "DELETE FROM guild_members WHERE account=?1", target);
-        return {};
+        return SocialError::none;
       },
       &target);
   if (result.committed) {
@@ -354,26 +355,26 @@ SocialResult Guests::kick_guild(const std::string& actor, const std::string& tar
 
 SocialResult Guests::transfer_guild(const std::string& actor, const std::string& target) {
   if (actor == target) {
-    return {false, "target-self"};
+    return {false, SocialError::target_self};
   }
   std::lock_guard lock(mutex_);
   return as_guild_leader(
       db_, actor,
-      [&](const Guild& guild) -> std::string {
+      [&](const Guild& guild) {
         run(db_, "UPDATE guilds SET leader=?1 WHERE id=?2", target, guild.id);
-        return {};
+        return SocialError::none;
       },
       &target);
 }
 
 SocialResult Guests::set_guild_motd(const std::string& actor, const std::string& text) {
   if (!core::valid_guild_motd(text)) {
-    return {false, "invalid-guild-motd"};
+    return {false, SocialError::invalid_guild_motd};
   }
   std::lock_guard lock(mutex_);
-  return as_guild_leader(db_, actor, [&](const Guild& guild) -> std::string {
+  return as_guild_leader(db_, actor, [&](const Guild& guild) {
     run(db_, "UPDATE guilds SET motd=?1 WHERE id=?2", text, guild.id);
-    return {};
+    return SocialError::none;
   });
 }
 
@@ -391,15 +392,15 @@ std::vector<std::string> Guests::blocked_accounts(const std::string& actor) cons
 SocialResult Guests::set_blocked(const std::string& actor, const std::string& target,
                                  bool blocked) {
   if (actor == target) {
-    return {false, "target-self"};
+    return {false, SocialError::target_self};
   }
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   if (!social_name(db_, actor)) {
-    return {false, "unknown-account"};
+    return {false, SocialError::unknown_account};
   }
   if (!social_name(db_, target)) {
-    return {false, "target-not-found"};
+    return {false, SocialError::target_not_found};
   }
   if (blocked) {
     Statement count(db_, "SELECT count(*) FROM blocked_accounts WHERE account=?1 AND target<>?2",
@@ -407,7 +408,7 @@ SocialResult Guests::set_blocked(const std::string& actor, const std::string& ta
     count.step();
     if (sqlite3_column_int64(count.value, 0) >=
         static_cast<std::int64_t>(limits::maximum_social_storage)) {
-      return {false, "block-list-full"};
+      return {false, SocialError::block_list_full};
     }
     run(db_,
         "INSERT INTO blocked_accounts(account,target) VALUES(?1,?2) "
@@ -416,7 +417,7 @@ SocialResult Guests::set_blocked(const std::string& actor, const std::string& ta
   } else {
     run(db_, "DELETE FROM blocked_accounts WHERE account=?1 AND target=?2", actor, target);
     if (sqlite3_changes(db_) == 0) {
-      return {false, "blocked-player-not-found"};
+      return {false, SocialError::blocked_player_not_found};
     }
   }
   transaction.commit();

@@ -171,7 +171,7 @@ void destruction_and_sacrifice() {
   auto sacrificed = fixture("garden", w::Rarity::unique, false, true);
   core::EntityId summoned;
   for (const auto& event : sacrificed->events()) {
-    if (event.type == "sacrifice") summoned = event.entity;
+    if (event.template is<florr::world::event::Sacrifice>()) summoned = event.entity;
   }
   auto* mob = sacrificed->profile(summoned);
   require(mob && mob->health > 0, "Sacrifice fixture must retain its summoned mob");

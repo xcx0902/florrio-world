@@ -102,14 +102,14 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
       child_brain.underground = true;
       child_brain.surface_at = elapsed_ + brain.behavior->mechanic("summonBurrowSeconds", .5);
       child_brain.hatch_time = elapsed_;
-      record("mob-undead", spawned, child.owner_life, position, duration, "pharaoh-summon");
+      record(event::MobUndead{event::MobUndead::Trigger::pharaoh_summon, duration, {}},
+             spawned, child.owner_life, position);
     }
     if (mob.mob == Mob::rock) {
       child.knockback = core::Vec2{std::cos(angle), std::sin(angle)} *
                         brain.behavior->mechanic("rockEjectSpeed", 400);
     }
-    record("mob-summon", spawned, mob.owner_life, store_.find(spawned)->position, 1,
-           std::string(mob_sid(kind)), entity);
+    record(event::MobSummon{kind, entity}, spawned, mob.owner_life, store_.find(spawned)->position);
     return spawned;
   };
 
@@ -196,8 +196,8 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
         mob.radius *= brain.behavior->mechanic("triggeredRadiusScale", 0.5);
         mob.display_radius = mob.radius;
         brain.summon_timer = elapsed_ + brain.behavior->mechanic("soldierReleaseInterval", 0.05);
-        record("mob-burrow-trigger", entity, mob.owner_life, origin, mob.radius,
-               "finite-fire-ant-swarm", candidate_body->id);
+        record(event::MobBurrowTrigger{mob.radius, candidate_body->id},
+               entity, mob.owner_life, origin);
         // The current English wiki gives 5%; a single recording cannot infer it.
         if (rng_.unit(core::RngStream::ecology) <
             brain.behavior->mechanic("diggerSpawnChance", 0.05)) {
@@ -244,7 +244,7 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
     }
     if (!alive && mob.health > 0) {
       mob.health = 0;
-      record("mob-burrow-cleared", entity, mob.owner_life, origin, released, "swarm-cleared");
+      record(event::MobBurrowCleared{released}, entity, mob.owner_life, origin);
     }
     return;
   }
@@ -493,7 +493,7 @@ bool WorldInstance::hatch_ant_egg(core::EntityId egg, MobPlacementIndex* placeme
   if (index) {
     index->remove(egg.slot);
   }
-  record("mob-hatch", soldier, life, position, 1, "ant_soldier");
+  record(event::MobHatch{}, soldier, life, position);
   return true;
 }
 

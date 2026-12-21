@@ -46,8 +46,9 @@ void WorldInstance::announce_super_craft() {
     const auto* value = profile(entity);
     const auto* body = store_.find(entity);
     if (!value || !body || value->map_object != MapObjectKind::oracle) continue;
-    record("npc-chat", entity, body->life, body->position,
-           std::floor(rng_.unit(core::RngStream::effects) * 3), "Chat/Oracle/Prediction");
+    const auto line = static_cast<std::uint32_t>(rng_.unit(core::RngStream::effects) * 3);
+    record(event::NpcChat{event::NpcChat::Topic::oracle_prediction, line}, entity, body->life,
+           body->position);
   }
 }
 
@@ -186,19 +187,20 @@ void WorldInstance::update_npc_chat(core::EntityId entity) {
   auto* value = profile(entity);
   const auto* body = store_.find(entity);
   if (!value || !body || elapsed_ < value->npc_next_chat) return;
-  std::string_view key;
+  using Topic = event::NpcChat::Topic;
+  Topic topic;
   unsigned count{};
   if (value->map_object == MapObjectKind::trader) {
-    key = "Chat/Trader/Idle";
+    topic = Topic::trader_idle;
     count = 3;
   } else if (value->map_object == MapObjectKind::oracle) {
-    key = "Chat/Oracle/Idle";
+    topic = Topic::oracle_idle;
     count = 41;
   } else if (value->map_object == MapObjectKind::titan) {
-    key = "Chat/Titan/Idle";
+    topic = Topic::titan_idle;
     count = 8;
   } else if (value->mob == Mob::gambler) {
-    key = "Chat/Gambler/Idle";
+    topic = Topic::gambler_idle;
     count = 10;
   } else {
     return;
@@ -212,8 +214,8 @@ void WorldInstance::update_npc_chat(core::EntityId entity) {
            listener_body && (listener_body->position - body->position).squared_length() <= 1800 * 1800;
   });
   if (!listener) return;
-  record("npc-chat", entity, body->life, body->position,
-         std::floor(rng_.unit(core::RngStream::effects) * count), std::string(key));
+  const auto line = static_cast<std::uint32_t>(rng_.unit(core::RngStream::effects) * count);
+  record(event::NpcChat{topic, line}, entity, body->life, body->position);
 }
 
 void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
@@ -393,13 +395,13 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
               recipient_profile->status.shield += shield;
               recipient_profile->status.shield_max =
                   std::max(recipient_profile->status.shield_max, recipient_profile->status.shield);
-              record("petal-shield", slot.entity, owner->life, body->position, shield, "shell",
-                     recipient);
+              record(event::PetalShield{shield, recipient},
+                     slot.entity, owner->life, body->position);
             } else {
               const double heal = rules->heal.value_or(0);
               pending_health_.push_back({recipient, slot.entity, {}, owner->life, heal,
-                                         DamageKind::true_damage, "petal-heal"});
-              record("petal-heal", slot.entity, owner->life, body->position, heal);
+                                         DamageKind::true_damage, DamageCause::petal_heal});
+              record(event::PetalHeal{heal}, slot.entity, owner->life, body->position);
             }
             consume();
           }
@@ -474,7 +476,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
   }
   for (const auto& [recipient, heal] : aura_healing) {
     pending_health_.push_back({recipient, entity, {}, owner->life, heal, DamageKind::true_damage,
-                               "petal-heal-aura"});
+                               DamageCause::petal_heal_aura});
   }
 }
 }  // namespace florr::world

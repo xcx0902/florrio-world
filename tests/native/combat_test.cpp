@@ -1,4 +1,5 @@
 #include "sim/player_input.hpp"
+#include "world/world_event_debug.hpp"
 #include "world/garden_map.hpp"
 #include "world/world_instance.hpp"
 #include "test_world.hpp"
@@ -60,7 +61,7 @@ std::size_t events(const w::WorldInstance& instance, const std::string& type,
                    core::EntityId entity = {}) {
   return static_cast<std::size_t>(
       std::count_if(instance.events().begin(), instance.events().end(), [&](const auto& event) {
-        return event.type == type && (!entity.valid() || event.entity == entity);
+        return world_event_name(event) == type && (!entity.valid() || event.entity == entity);
       }));
 }
 void step(w::WorldInstance& instance, unsigned count) {
@@ -142,14 +143,17 @@ void collision_death_recharge_and_pickup() {
   bool traced{};
   bool body_contact{};
   for (const auto& event : instance->events()) {
-    if (event.type == "health-change" && event.entity == target && event.value < 0) {
-      if (event.cause == "petal-contact" && original_petals.contains(event.attacker)) {
-        old_petal = event.attacker;
+    const auto* health = event.get<w::event::HealthChange>();
+    if (health && event.entity == target && health->delta < 0) {
+      const auto& [entity, account, owner_life] = health->hit.source;
+      const bool petal_contact = health->hit.cause == w::DamageCause::petal_contact;
+      if (petal_contact && original_petals.contains(entity)) {
+        old_petal = entity;
       }
-      traced |= event.cause == "petal-contact" && event.attacker == old_petal &&
-                event.owner == core::AccountId(1) && event.attacker_life == life &&
+      traced |= petal_contact && entity == old_petal &&
+                account == core::AccountId(1) && owner_life == life &&
                 event.tick == instance->tick();
-      body_contact |= event.cause == "body-contact";
+      body_contact |= health->hit.cause == w::DamageCause::body_contact;
     }
   }
   check(traced && body_contact,
@@ -747,9 +751,10 @@ void summon_body_contacts() {
   check(instance->profile(target)->health == 85 && instance->profile(summon)->health == 93,
         "summon and hostile mob exchange body damage exactly once per contact");
   check(std::ranges::any_of(instance->events(), [&](const auto& event) {
-          return event.type == "health-change" && event.entity == target &&
-                 event.attacker == summon && event.owner == owner &&
-                 event.attacker_life == owner_life && event.value == -15;
+          const auto* health = event.template get<w::event::HealthChange>();
+          return health && event.entity == target && health->hit.source.entity == summon &&
+                 health->hit.source.account == owner && health->hit.source.life == owner_life &&
+                 health->delta == -15;
         }),
         "summon damage records its owner's account and life for credit");
   instance->profile(target)->status.shock_until = instance->elapsed();
@@ -766,11 +771,13 @@ void summon_body_contacts() {
   instance->step(0.05);
   check(!instance->bodies().find(target), "a summon can kill its hostile contact target");
   check(std::ranges::any_of(instance->events(), [&](const auto& event) {
-          return event.type == "death" && event.entity == target && event.attacker == summon &&
-                 event.owner == owner && event.attacker_life == owner_life;
+          const auto* death = event.template get<w::event::Death>();
+          return death && event.entity == target && death->source.entity == summon &&
+                 death->source.account == owner && death->source.life == owner_life;
         }) && std::ranges::any_of(instance->events(), [&](const auto& event) {
-          return event.type == "reward-contribution" && event.entity == target &&
-                 event.owner == owner && event.value == 25;
+          const auto* reward = event.template get<w::event::RewardContribution>();
+          return reward && event.entity == target && reward->contributor == owner &&
+                 reward->damage == 25;
         }),
         "summon kills preserve owner attribution and applied-damage contribution");
 
@@ -868,9 +875,10 @@ void opposing_summon_contacts_and_targets() {
       const auto target = summons[1 - index];
       const auto damage = index == 0 ? 15 : 7;
       check(std::ranges::count_if(instance->events(), [&](const auto& event) {
-              return event.type == "health-change" && event.entity == target &&
-                     event.attacker == summons[index] && event.owner == account &&
-                     event.attacker_life == owner->life && event.value == -damage;
+              const auto* health = event.template get<w::event::HealthChange>();
+              return health && event.entity == target && health->hit.source.entity == summons[index] &&
+                     health->hit.source.account == account && health->hit.source.life == owner->life &&
+                     health->delta == -damage;
             }) == 1,
             "each side of opposing summon contact retains its own owner attribution");
       check(instance->profile(owner->body)->health == 200,
@@ -971,9 +979,10 @@ void summoned_projectile_contacts() {
           "summoned missile retains its durability after a nonlethal hostile contact");
     if (!allied) {
       check(std::ranges::count_if(instance->events(), [&](const auto& event) {
-              return event.type == "health-change" && event.entity == target &&
-                     event.attacker == shot && event.owner == core::AccountId(1) &&
-                     event.attacker_life == owner_life && event.value == -9;
+              const auto* health = event.template get<w::event::HealthChange>();
+              return health && event.entity == target && health->hit.source.entity == shot &&
+                     health->hit.source.account == core::AccountId(1) &&
+                     health->hit.source.life == owner_life && health->delta == -9;
             }) == 1,
             "summoned missile damage preserves owner attribution after its source dies");
     }

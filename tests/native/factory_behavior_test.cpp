@@ -130,9 +130,9 @@ void flower_native_cogs_and_contacts() {
     const auto cursor = world->event_cursor();
     world->step(.001);
     check(std::ranges::any_of(world->events(), [&](const auto& event) {
-            return event.sequence > cursor && event.type == "health-change" &&
-                   event.entity == body && event.attacker == cog &&
-                   event.cause == "cogwheel-contact";
+            const auto* health = event.template get<w::event::HealthChange>();
+            return health && event.sequence > cursor && event.entity == body &&
+                   health->hit.source.entity == cog && health->hit.cause == w::DamageCause::cogwheel_contact;
           }), "Cog damage requires an actual moving petal contact");
     world->bodies().find(body)->position = flower_position;
     const double reload = catalog()->petal(w::Petal::cog).rarities[rarity]->reload_seconds.value_or(0);
@@ -276,8 +276,9 @@ void spider_lightning_contact() {
   freeze(*world, source);
   world->step(.01);
   check(std::ranges::any_of(world->events(), [&](const auto& event) {
-          return event.type == "health-change" && event.entity == body &&
-                 event.cause == "mob-contact" && event.damage_kind == w::DamageKind::lightning;
+          const auto* health = event.template get<w::event::HealthChange>();
+          return health && event.entity == body && health->hit.cause == w::DamageCause::mob_contact &&
+                 health->hit.kind == w::DamageKind::lightning;
         }), "Mecha Spider body contact reaches the lightning path despite physical armor");
 }
 
@@ -295,7 +296,7 @@ void super_mecha_specials_use_native_entities() {
                    value.petal == w::Petal::electric_web && value.rarity == w::Rarity::super &&
                    value.radius > world->profile(source)->radius * .7 + 1;
           }) && std::ranges::any_of(world->events(), [&](const auto& event) {
-            return event.entity == source && event.type == "mob-giant-web";
+            return event.entity == source && event.template is<florr::world::event::MobGiantWeb>();
           }), "Super Mecha Spider spin produces a large native Electric Web");
   }
 }
@@ -311,7 +312,8 @@ void barrel_opens_once_and_stays_open() {
   check(world->bodies().find(barrel)->position == closed_position &&
             world->view(barrel)->mob_flags == 0 &&
             !std::ranges::any_of(world->events(), [](const auto& event) {
-              return event.cause == "poison-aura";
+              const auto* health = event.template get<w::event::HealthChange>();
+              return health && health->hit.cause == w::DamageCause::poison_aura;
             }), "an untouched Barrel remains closed and emits no aura");
   hit(*world, barrel);
   const auto opened_position = world->bodies().find(barrel)->position;
@@ -321,8 +323,9 @@ void barrel_opens_once_and_stays_open() {
   world->step(.01);
   check((world->view(barrel)->mob_flags & 2) != 0 &&
             std::ranges::any_of(world->events(), [&](const auto& event) {
-              return event.entity == body && event.cause == "poison-aura" &&
-                     event.damage_kind == w::DamageKind::poison;
+              const auto* health = event.template get<w::event::HealthChange>();
+              return health && event.entity == body && health->hit.cause == w::DamageCause::poison_aura &&
+                     health->hit.kind == w::DamageKind::poison;
             }), "healing back to full leaves the Barrel open with a continuous poison aura");
   check(world->bodies().find(barrel)->position == opened_position,
         "an opened Barrel has no autonomous movement");
@@ -351,13 +354,14 @@ void crab_continuous_native_beam() {
   check(world->profile(petal) && near(world->profile(petal)->health, health),
         "Mecha Crab's beam passes through an orbiting petal without damaging it");
   const auto count = std::ranges::count_if(world->events(), [&](const auto& event) {
-    return event.type == "health-change" && event.entity == body &&
-           event.cause == "laser" && event.damage_kind == w::DamageKind::lightning;
+    const auto* health = event.template get<w::event::HealthChange>();
+    return health && event.entity == body && health->hit.cause == w::DamageCause::laser &&
+           health->hit.kind == w::DamageKind::lightning;
   });
   check(count == 10 && (world->view(crab)->mob_state & 1) != 0,
         "Mecha Crab's native active beam applies lightning every simulation step");
   const auto beam = std::ranges::find_if(world->events(), [&](const auto& event) {
-    return event.type == "mob-laser" && event.entity == crab;
+    return event.template is<florr::world::event::MobLaser>() && event.entity == crab;
   });
   check(beam != world->events().end() &&
             near((beam->position - world->bodies().find(crab)->position).length(), 410),
@@ -367,7 +371,8 @@ void crab_continuous_native_beam() {
   steps(*world, 5, .05);
   check(!std::ranges::any_of(world->events().begin() + static_cast<std::ptrdiff_t>(before),
                             world->events().end(), [&](const auto& event) {
-          return event.entity == body && event.cause == "laser" && event.type == "health-change";
+          const auto* health = event.template get<w::event::HealthChange>();
+          return health && event.entity == body && health->hit.cause == w::DamageCause::laser;
         }), "the retained target outside the beam's endpoint receives no laser contact");
 }
 
@@ -502,8 +507,9 @@ void crab_query_keeps_caps_and_target_radii() {
   world->step(.01);
   for (std::size_t index = 0; index < victims.size(); ++index) {
     const bool hit = std::ranges::any_of(world->events(), [&](const auto& event) {
-      return event.type == "health-change" && event.entity == victims[index] &&
-             event.attacker == crab && event.cause == "laser";
+      const auto* health = event.template get<w::event::HealthChange>();
+      return health && event.entity == victims[index] && health->hit.source.entity == crab &&
+             health->hit.cause == w::DamageCause::laser;
     });
     check(hit == (index < 2), "beam queries preserve tangent hitboxes and rounded endpoint caps");
   }
@@ -539,7 +545,7 @@ void batch_deaths_preserve_segment_cleanup_and_promotion() {
   }
   check(world->profile(segments[1]) &&
             std::ranges::any_of(world->events(), [&](const auto& event) {
-              return event.type == "mob-promoted" && event.entity == segments[1];
+              return event.template is<florr::world::event::MobPromoted>() && event.entity == segments[1];
             }), "consecutive cuts in one settlement promote the next surviving body");
 }
 

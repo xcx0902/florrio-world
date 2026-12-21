@@ -93,7 +93,7 @@ void WorldInstance::move_mob(MobTargets& candidates, core::EntityId entity, Enti
     if (carried == nullptr || !carried->alive) {
       brain.carrying = {};
       brain.flee_until = elapsed_ + value.carry_flee_seconds;
-      record("carry-lost", entity, body->life, body->position, value.carry_flee_seconds, "garbage");
+      record(event::CarryLost{value.carry_flee_seconds}, entity, body->life, body->position);
     }
   }
   const bool fleeing =
@@ -140,10 +140,11 @@ bool WorldInstance::MobMotion::step(bool fleeing) {
       brain.movement_velocity = {};
       ++mob.teleport_revision;
       teleported = true;
-      world.record("mob-teleport", entity, body->life, destination, 0, "teleport");
+      world.record(event::MobTeleport{}, entity, body->life, destination);
     }
     if (const auto* warning = world.store_.find(brain.teleport_warning)) {
-      world.record("death", warning->id, warning->life, warning->position, 0, "teleport-warning");
+      world.record(event::Death{event::Death::OtherCause::teleport_warning, {}},
+                   warning->id, warning->life, warning->position);
     }
     world.erase_entity(brain.teleport_warning);
     brain.teleport_warning = {};
@@ -415,7 +416,8 @@ bool WorldInstance::MobMotion::burrow() {
     }
     brain.underground = false;
     brain.surface_at = 0;
-    world.record("mob-surface", entity, body->life, body->position, 0, "pharaoh-summon");
+    world.record(event::MobSurface{event::BurrowMechanism::pharaoh_summon},
+                 entity, body->life, body->position);
   }
   if (mob.mob == Mob::centipede_desert ||
       (mob.mob == Mob::centipede_desert_body && !brain.leader.valid())) {
@@ -437,8 +439,10 @@ bool WorldInstance::MobMotion::burrow() {
                                 : std::lerp(behavior.mechanic("surfaceMinSeconds", 7.2),
                                             behavior.mechanic("surfaceMaxSeconds", 9),
                                             world.rng_.unit(core::RngStream::ecology)));
-      world.record(brain.underground ? "mob-burrow" : "mob-surface", entity, body->life,
-                   body->position, 0, "desert-cycle");
+      world.record(brain.underground
+             ? WorldEventPayload{event::MobBurrow{event::BurrowMechanism::desert_cycle}}
+             : WorldEventPayload{event::MobSurface{event::BurrowMechanism::desert_cycle}},
+             entity, body->life, body->position);
     }
   }
 
@@ -451,7 +455,8 @@ bool WorldInstance::MobMotion::burrow() {
       brain.underground = false;
       brain.surface_at = 0;
       brain.burrow_until = world.elapsed_ + behavior.mechanic("surfaceSeconds", 1.5);
-      world.record("mob-surface", entity, body->life, body->position, 0, "burrow");
+      world.record(event::MobSurface{event::BurrowMechanism::burrow},
+                   entity, body->life, body->position);
     }
     return true;
   }
@@ -463,7 +468,8 @@ bool WorldInstance::MobMotion::burrow() {
     }
     brain.underground = true;
     brain.burrow_until = world.elapsed_ + behavior.mechanic("burrowSeconds", 2.0);
-    world.record("mob-burrow", entity, body->life, body->position, 0, "burrow");
+    world.record(event::MobBurrow{event::BurrowMechanism::burrow},
+                 entity, body->life, body->position);
   }
   return false;
 }
@@ -708,7 +714,7 @@ bool WorldInstance::MobMotion::seek_cargo() {
         picked.knockback_displacement += attached_position - picked_body->position;
         picked_body->position = attached_position;
         candidates.targets.refresh(best);
-        world.record("carry-acquired", best, body->life, body->position, 0, "garbage");
+        world.record(event::CarryAcquired{}, best, body->life, body->position);
       }
       return true;
     }
@@ -751,7 +757,8 @@ void WorldInstance::MobMotion::pursue(bool fleeing) {
       brain.dash_direction = direction;
       brain.dash_until = world.elapsed_ + windup + duration;
       brain.dash_cooldown = world.elapsed_ + behavior.mechanic("dashInterval");
-      world.record("mob-dash", entity, body->life, body->position, windup, "dash");
+      world.record(event::MobDash{event::MobDash::Windup{windup}},
+                   entity, body->life, body->position);
     }
     // Ocean-2 holds one heading through a short backstep, rush and coast.
     const double remaining = brain.dash_until - world.elapsed_;
@@ -830,8 +837,8 @@ void WorldInstance::MobMotion::pursue(bool fleeing) {
           brain.dash_direction = direction;
           brain.movement_velocity = direction * behavior.mechanic("dashImpulseSpeed", 3000);
           brain.dash_cooldown = world.elapsed_ + behavior.mechanic("dashInterval", 1.8);
-          world.record("mob-dash", entity, body->life, body->position,
-                       brain.movement_velocity.length(), "shell-impulse");
+          world.record(event::MobDash{event::MobDash::ShellImpulse{brain.movement_velocity.length()}},
+                       entity, body->life, body->position);
         }
         const double drag = behavior.mechanic("dashDrag", -std::log(0.72) / 0.04);
         const double decay = std::exp(-drag * mob_dt);
@@ -854,7 +861,7 @@ void WorldInstance::MobMotion::pursue(bool fleeing) {
         brain.dash_until = world.elapsed_ + behavior.mechanic("dashSeconds", 0.35);
         brain.dash_direction = direction;
         brain.dash_cooldown = world.elapsed_ + behavior.mechanic("dashInterval", 1.6);
-        world.record("mob-dash", entity, body->life, body->position, 0, "dash");
+        world.record(event::MobDash{event::MobDash::Windup{0}}, entity, body->life, body->position);
       } else {
         if (mob.mob == Mob::shell) {
           brain.movement_velocity = {};
@@ -895,8 +902,8 @@ void WorldInstance::MobMotion::pursue(bool fleeing) {
         if (remaining <= surface_range || corner_arrival) {
           brain.surface_at = std::max(
               brain.burrow_until, world.elapsed_ + behavior.mechanic("surfaceWindupSeconds", 1.0));
-          world.record("mob-burrow-wait", entity, body->life, stopping_point,
-                       brain.surface_at - world.elapsed_, "burrow");
+          world.record(event::MobBurrowWait{brain.surface_at - world.elapsed_},
+                       entity, body->life, stopping_point);
         }
       }
       break;
@@ -915,7 +922,7 @@ void WorldInstance::MobMotion::pursue(bool fleeing) {
         brain.attached = target_body->id;
         brain.attachment_tick = world.tick_;
         brain.drain_timer = world.elapsed_ + behavior.mechanic("lifestealTickIntervalSeconds", 1);
-        world.record("mob-attach", entity, body->life, body->position, 0, "attach");
+        world.record(event::MobAttach{}, entity, body->life, body->position);
       }
       // Ocean-3: predecessor becomes the flower, with a changing bearing and
       // a 47.5/62.5-unit centre distance for Legendary/Mythic heads. This is
@@ -938,7 +945,7 @@ void WorldInstance::MobMotion::pursue(bool fleeing) {
           event.attacker = entity;
           event.attacker_life = body->life;
           event.amount = -rarity_attribute(rules, "lifesteal", 0);
-          event.cause = "lifesteal";
+          event.cause = DamageCause::lifesteal;
           event.lifesteal = 1.0;
           world.apply_damage(event);
           brain.drain_timer += std::max(interval, .001);
@@ -987,8 +994,7 @@ void WorldInstance::MobMotion::pursue(bool fleeing) {
           warning.hostile = !mob.owner.valid();
           warning.damage = 0;
           world.store_.find(brain.teleport_warning)->facing = {1, 0};
-          world.record("mob-teleport-warning", entity, body->life, destination, windup,
-                       "predicted-destination");
+          world.record(event::MobTeleportWarning{windup}, entity, body->life, destination);
         }
       }
       break;

@@ -1,7 +1,8 @@
 #include "app/session.hpp"
 #include "app/world_projection.hpp"
-#include "core/text.hpp"
 #include "app/world_router.hpp"
+#include "core/overload.hpp"
+#include "core/text.hpp"
 #include "wire/projection.hpp"
 #include "wire/identity.hpp"
 #include "wire/localized_chat.hpp"
@@ -15,8 +16,18 @@
 #include <limits>
 #include <sstream>
 #include <string_view>
+#include <variant>
 
 namespace florr::app {
+enum class ChatChannel : std::uint32_t {
+  local = 0,
+  squad = 1,
+  guild = 2,
+  whisper = 3,
+  map = 4,
+  global = 5,
+};
+
 using wire::localized_notice;
 namespace {
 // Local server policy. These bounds are independent of unverified official
@@ -30,12 +41,50 @@ std::string_view trim(std::string_view value) {
   const auto last = value.find_last_not_of(" \t\r\n");
   return value.substr(first, last - first + 1);
 }
-std::pair<std::string_view, std::string_view> word(std::string_view value) {
-  value = trim(value);
-  const auto space = value.find_first_of(" \t\r\n");
-  return space == std::string_view::npos
-             ? std::pair{value, std::string_view{}}
-             : std::pair{value.substr(0, space), trim(value.substr(space + 1))};
+struct ChatPost {
+  std::string message;
+  ChatChannel channel;
+  std::string target;
+};
+struct GuildCreate { std::string name, tag; };
+struct GuildInvite { std::string target; };
+struct GuildTransfer { std::string target; };
+struct GuildMotd { std::string text; };
+struct GuildKick { std::string target; };
+struct GuildAccept {};
+struct GuildLeave {};
+struct SquadInviteRequest { std::string target; };
+struct SquadAccept {};
+struct SquadIgnore {};
+struct SquadLeave {};
+using SocialRequest =
+    std::variant<ChatPost, GuildCreate, GuildInvite, GuildTransfer, GuildMotd, GuildKick,
+                 GuildAccept, GuildLeave, SquadInviteRequest, SquadAccept, SquadIgnore, SquadLeave>;
+
+std::optional<SocialRequest> decode_social(std::uint32_t code,
+                                           std::span<const std::uint8_t> payload) {
+  namespace client = wire::protocol::client_command;
+  wire::Reader reader(payload);
+  const auto request = [&]() -> std::optional<SocialRequest> {
+    switch (code) {
+      case client::chat:
+        return ChatPost{reader.cstring(), static_cast<ChatChannel>(reader.varuint()), reader.cstring()};
+      case client::guild_create: return GuildCreate{reader.cstring(), reader.cstring()};
+      case client::guild_invite: return GuildInvite{reader.cstring()};
+      case client::guild_transfer: return GuildTransfer{reader.cstring()};
+      case client::guild_motd: return GuildMotd{reader.cstring()};
+      case client::guild_kick: return GuildKick{reader.cstring()};
+      case client::guild_accept: return GuildAccept{};
+      case client::guild_leave: return GuildLeave{};
+      case client::squad_invite: return SquadInviteRequest{reader.cstring()};
+      case client::squad_accept: return SquadAccept{};
+      case client::squad_ignore: return SquadIgnore{};
+      case client::squad_leave: return SquadLeave{};
+      default: return std::nullopt;
+    }
+  }();
+  if (request && !reader.empty()) throw std::runtime_error("Trailing social request fields");
+  return request;
 }
 core::Vec2 social_position(const LogicalSession& state) {
   if (state.world) {
@@ -61,31 +110,34 @@ std::uint32_t social_id(std::string_view digest) {
   std::from_chars(digest.data(), digest.data() + 8, value, 16);
   return value ? value : 1;
 }
-std::string_view guild_error(std::string_view command, std::string_view error) {
-  if (error == "must-be-leader") {
-    return command == "guild-invite" ? "Chat/CommandError/MustBeLeaderToInvite"
-                                     : "Chat/CommandError/MustBeLeaderToDoThat";
+enum class GuildAction { other, create, invite };
+
+std::string_view guild_error(GuildAction command, store::SocialError error) {
+  using Error = store::SocialError;
+  switch (error) {
+    case Error::must_be_leader:
+      return command == GuildAction::invite ? "Chat/CommandError/MustBeLeaderToInvite"
+                                            : "Chat/CommandError/MustBeLeaderToDoThat";
+    case Error::already_in_guild:
+      return command == GuildAction::invite ? "Chat/CommandError/PlayerAlreadyInGuild"
+                                            : "Chat/CommandError/AlreadyInGuild";
+    case Error::name_required:
+      return command == GuildAction::create ? "Chat/CommandError/MustHaveNameToCreateGuild"
+                                            : "Chat/CommandError/MustHaveNameToJoinGuild";
+    case Error::leader_cannot_leave: return "Chat/CommandError/CannotLeaveGuildAsLeader";
+    case Error::not_in_guild: return "Chat/CommandError/NotInGuild";
+    case Error::invalid_guild_name: return "Chat/CommandError/InvalidGuildName";
+    case Error::invalid_guild_tag: return "Chat/CommandError/InvalidGuildTag";
+    case Error::guild_tag_taken: return "Chat/CommandError/GuildTagAlreadyInUse";
+    case Error::guild_full: return "Chat/CommandError/GuildFull";
+    case Error::pending_guild_invite: return "Chat/CommandError/PlayerHasPendingGuildInvite";
+    case Error::guild_invite_expired: return "Chat/CommandError/GuildInviteExpired";
+    case Error::target_not_found:
+    case Error::target_not_in_guild: return "Chat/CommandError/TargetNotFound";
+    default:
+      return command == GuildAction::create ? "Chat/CommandError/GuildCreateFailed"
+                                            : "Chat/CommandError/InternalError";
   }
-  if (error == "already-in-guild") {
-    return command == "guild-invite" ? "Chat/CommandError/PlayerAlreadyInGuild"
-                                     : "Chat/CommandError/AlreadyInGuild";
-  }
-  if (error == "name-required") {
-    return command == "guild-create" ? "Chat/CommandError/MustHaveNameToCreateGuild"
-                                     : "Chat/CommandError/MustHaveNameToJoinGuild";
-  }
-  if (error == "leader-cannot-leave") return "Chat/CommandError/CannotLeaveGuildAsLeader";
-  if (error == "not-in-guild") return "Chat/CommandError/NotInGuild";
-  if (error == "invalid-guild-name") return "Chat/CommandError/InvalidGuildName";
-  if (error == "invalid-guild-tag") return "Chat/CommandError/InvalidGuildTag";
-  if (error == "guild-tag-taken") return "Chat/CommandError/GuildTagAlreadyInUse";
-  if (error == "guild-full") return "Chat/CommandError/GuildFull";
-  if (error == "pending-guild-invite") return "Chat/CommandError/PlayerHasPendingGuildInvite";
-  if (error == "guild-invite-expired") return "Chat/CommandError/GuildInviteExpired";
-  if (error == "target-not-found" || error == "target-not-in-guild")
-    return "Chat/CommandError/TargetNotFound";
-  return command == "guild-create" ? "Chat/CommandError/GuildCreateFailed"
-                                   : "Chat/CommandError/InternalError";
 }
 }  // namespace
 
@@ -276,33 +328,9 @@ std::size_t Sessions::broadcast_chat(const Bytes& command, std::uint32_t copies)
 
 void Sessions::receive_social(LogicalSession& state, std::uint32_t command,
                                std::span<const std::uint8_t> payload) {
+  auto request = decode_social(command, payload);
+  if (!request) return;
   reconcile_squads();
-  namespace client = wire::protocol::client_command;
-  std::string action;
-  wire::Reader fields(payload);
-  if (command == client::guild_create) {
-    const auto name = fields.cstring();
-    const auto tag = fields.cstring();
-    action = "/guild-create " + name + " " + tag;
-  } else if (command == client::guild_invite) action = "/guild-invite " + fields.cstring();
-  else if (command == client::guild_transfer) action = "/guild-transfer-leader " + fields.cstring();
-  else if (command == client::guild_motd) action = "/guild-motd " + fields.cstring();
-  else if (command == client::guild_kick) action = "/guild-kick " + fields.cstring();
-  else if (command == client::guild_accept) action = "/guild-accept";
-  else if (command == client::guild_leave) action = "/guild-leave";
-  else if (command == client::squad_invite) action = "/squad-invite " + fields.cstring();
-  else if (command == client::squad_leave) action = "/squad-leave";
-  else if (command == client::squad_accept) action = "/squad-accept";
-  else if (command == client::squad_ignore) action = "/squad-ignore";
-  const bool slash = command == wire::protocol::client_command::chat_command;
-  if (command != wire::protocol::client_command::chat && !slash && action.empty()) return;
-  if (!action.empty() && !fields.empty()) throw std::runtime_error("Trailing social request fields");
-  wire::Reader reader(payload);
-  auto text = action.empty() ? reader.cstring() : std::move(action);
-  const auto channel = command == client::chat ? reader.varuint() : 0;
-  auto target = command == client::chat ? reader.cstring() : std::string{};
-  if ((command == client::chat || slash) && !reader.empty())
-    throw std::runtime_error("Trailing chat request fields");
   const auto now = std::chrono::steady_clock::now();
   state.chat_credit = std::min(8.0, state.chat_credit +
       std::chrono::duration<double>(now - state.chat_refilled).count());
@@ -315,60 +343,147 @@ void Sessions::receive_social(LogicalSession& state, std::uint32_t command,
     return;
   }
   state.chat_credit -= 1;
-  text = std::string(trim(text));
-  const bool is_command = slash || (!text.empty() && text.front() == '/');
-  if (!core::valid_message(text, is_command ? 384 : 200, is_command ? 1152 : 512, is_command)) {
-    social_notice(state, "Message is empty, too long, or contains invalid text.");
-    return;
-  }
-  if (slash && text.front() != '/') social_notice(state, "Invalid command, type /help to list all commands.");
-  else if (text.front() == '/') chat_command(state, text);
-  else chat_message(state, std::move(text), channel, std::move(target));
+  const auto fail_arguments = [&] {
+    queue_social(state, localized_notice("Chat/CommandError/InvalidNumArguments"));
+  };
+  const auto guild_result = [&](const store::SocialResult& result, std::string_view success,
+                                GuildAction action = GuildAction::other) {
+    queue_social(state, localized_notice(result.committed ? success : guild_error(action, result.error)));
+    return result.committed;
+  };
+  const auto notify_guild = [&](const std::optional<store::Guild>& guild, const Bytes& notice) {
+    if (!guild) return;
+    for (const auto& member : guild->members) {
+      if (member.account != state.identity) {
+        if (auto player = online(member.account)) queue_social(*player, notice);
+      }
+    }
+  };
+  const auto resolve_target = [&](std::string_view name, bool kicking = false)
+      -> std::optional<std::string> {
+    if (trim(name).empty()) {
+      fail_arguments();
+      return std::nullopt;
+    }
+    auto target = social_target(name);
+    if (!target) {
+      queue_social(state, localized_notice("Chat/CommandError/TargetNotFound"));
+    } else if (*target == state.identity) {
+      queue_social(state, localized_notice(kicking ? "Chat/CommandError/GuildCannotKickSelf"
+                                                    : "Chat/CommandError/TargetSelf"));
+      return std::nullopt;
+    }
+    return target;
+  };
+  std::visit(core::Overload{
+    [&](const ChatPost& post) {
+      if (post.channel > ChatChannel::global) {
+        social_notice(state, "Invalid chat channel.");
+        return;
+      }
+      chat_message(state, std::string(trim(post.message)), post.channel, post.target);
+    },
+    [&](const GuildCreate& create) {
+      if (create.name.empty() || create.tag.empty()) return fail_arguments();
+      if (!guests_.has_passkey(state.identity) &&
+          world::level_from_experience(guests_.experience(state.identity)) < 25) {
+        queue_social(state, localized_notice("Chat/CommandError/MustLevelToCreateGuild", {25}));
+        return;
+      }
+      guild_result(guests_.create_guild(state.identity, create.name, create.tag),
+                   "Chat/Guild/Created", GuildAction::create);
+    },
+    [&](const GuildInvite& invite) {
+      const auto target = resolve_target(invite.target);
+      if (!target) return;
+      auto player = online(*target);
+      if (!player || !nearby(state, *player)) {
+        queue_social(state, localized_notice("Chat/CommandError/TargetNotFound"));
+        return;
+      }
+      if (state.world && (!state.playing || !player->playing)) {
+        queue_social(state, localized_notice(state.playing ? "Chat/CommandError/TargetMustHaveFlower"
+                                                           : "Chat/CommandError/MustHaveFlower"));
+        return;
+      }
+      const auto blocked = guests_.blocked_accounts(*target);
+      if (std::find(blocked.begin(), blocked.end(), state.identity) != blocked.end()) {
+        queue_social(state, localized_notice("Chat/CommandError/TargetNotFound"));
+        return;
+      }
+      if (guild_result(guests_.invite_guild(state.identity, *target), "Chat/Guild/InviteSent",
+                       GuildAction::invite)) {
+        if (const auto guild = guests_.guild(state.identity)) {
+          queue_social(*player, localized_notice("Chat/Guild/Invited", {guild->name}));
+        }
+      }
+    },
+    [&](const GuildTransfer& transfer) {
+      const auto target = resolve_target(transfer.target);
+      if (target && guild_result(guests_.transfer_guild(state.identity, *target),
+                                 "Chat/Guild/LeadershipTransferred")) {
+        notify_guild(guests_.guild(state.identity),
+                     localized_notice("Chat/Guild/NewLeader", {guests_.name(*target)}));
+      }
+    },
+    [&](const GuildMotd& motd) {
+      if (!core::valid_guild_motd(motd.text)) return fail_arguments();
+      guild_result(guests_.set_guild_motd(state.identity, motd.text), "Chat/Guild/MOTDUpdated");
+    },
+    [&](const GuildKick& kick) {
+      const auto target = resolve_target(kick.target, true);
+      if (target && guild_result(guests_.kick_guild(state.identity, *target), "Chat/Guild/Kicked")) {
+        notify_guild(guests_.guild(state.identity),
+                     localized_notice("Chat/Guild/PlayerLeft", {guests_.name(*target)}));
+        if (auto player = online(*target)) queue_social(*player, localized_notice("Chat/Guild/Left"));
+      }
+    },
+    [&](GuildAccept) {
+      if (guild_result(guests_.accept_guild(state.identity), "Chat/Guild/Welcome")) {
+        notify_guild(guests_.guild(state.identity),
+                     localized_notice("Chat/Guild/PlayerJoined", {display_name(state)}));
+      }
+    },
+    [&](GuildLeave) {
+      const auto guild = guests_.guild(state.identity);
+      if (guild_result(guests_.leave_guild(state.identity), "Chat/Guild/Left")) {
+        notify_guild(guild, localized_notice("Chat/Guild/PlayerLeft", {display_name(state)}));
+      }
+    },
+    [&](const SquadInviteRequest& invite) {
+      if (const auto target = resolve_target(invite.target)) invite_squad(state, *target);
+    },
+    [&](SquadAccept) { accept_squad(state); },
+    [&](SquadIgnore) { squad_invites_.erase(state.identity); },
+    [&](SquadLeave) {
+      if (!squad_members_.contains(state.identity)) {
+        queue_social(state, localized_notice("Chat/CommandError/NotInSquad"));
+      } else {
+        leave_squad(state.identity);
+      }
+    }
+  }, *request);
 }
 
-void Sessions::chat_message(LogicalSession& state, std::string message, std::uint32_t channel,
-                            std::string target) {
-  if (guests_.is_admin(state.identity) && message.starts_with("!all ")) {
-    if (!core::valid_message(message)) {
-      social_notice(state, "Message is empty, too long, or contains invalid text.");
-      return;
-    }
-    const auto text = "[ADMIN] " + display_name(state) + ": " + message.substr(5);
-    broadcast_notice(text, {255, 0, 0});
-    return;
-  }
-  if (channel == 5 && guests_.is_admin(state.identity)) {
-    if (!core::valid_message(message)) {
-      social_notice(state, "Message is empty, too long, or contains invalid text.");
-      return;
-    }
-    const auto text = "[ADMIN] " + display_name(state) + ": " + message;
-    broadcast_notice(text, {255, 0, 0});
-    return;
-  }
-  if (state.admin_broadcast && guests_.is_admin(state.identity)) {
-    if (!core::valid_message(message)) {
-      social_notice(state, "Message is empty, too long, or contains invalid text.");
-      return;
-    }
-    const auto text = "[ADMIN] " + display_name(state) + ": " + message;
-    broadcast_notice(text, {255, 0, 0});
-    return;
-  }
+void Sessions::chat_message(LogicalSession& state, std::string message, ChatChannel channel,
+                            const std::string& target) {
   if (!core::valid_message(message)) {
     social_notice(state, "Message is empty, too long, or contains invalid text.");
     return;
   }
-  if (channel > 5) {
-    social_notice(state, "Invalid chat channel.");
+  const bool broadcast_prefix = message.starts_with("!all ");
+  if ((broadcast_prefix || channel == ChatChannel::global) && guests_.is_admin(state.identity)) {
+    const auto text = "[ADMIN] " + display_name(state) + ": " +
+                      (broadcast_prefix ? message.substr(5) : message);
+    broadcast_notice(text, {255, 0, 0});
     return;
   }
-  if (channel == 3 && !state.social_settings.whispers) {
+  if (channel == ChatChannel::whisper && !state.social_settings.whispers) {
     social_notice(state, "Enable whispers in settings before sending one.");
     return;
   }
   std::vector<std::shared_ptr<LogicalSession>> recipients;
-  if (channel == 3) {
+  if (channel == ChatChannel::whisper) {
     const auto identity = social_target(target);
     auto recipient = identity ? online(*identity) : nullptr;
     if (!recipient || recipient.get() == &state) {
@@ -376,7 +491,7 @@ void Sessions::chat_message(LogicalSession& state, std::string message, std::uin
       return;
     }
     recipients.push_back(std::move(recipient));
-  } else if (channel == 1) {
+  } else if (channel == ChatChannel::squad) {
     const auto membership = squad_members_.find(state.identity);
     if (membership == squad_members_.end()) {
       queue_social(state, localized_notice("Chat/SquadChannelNotInSquad"));
@@ -385,7 +500,7 @@ void Sessions::chat_message(LogicalSession& state, std::string message, std::uin
     for (const auto& identity : squads_.at(membership->second).members) {
       if (auto recipient = online(identity)) recipients.push_back(std::move(recipient));
     }
-  } else if (channel == 2) {
+  } else if (channel == ChatChannel::guild) {
     const auto guild = guests_.guild(state.identity);
     if (!guild) {
       queue_social(state, localized_notice("Chat/GuildChannelNotInGuild"));
@@ -402,24 +517,27 @@ void Sessions::chat_message(LogicalSession& state, std::string message, std::uin
     for (const auto& [identity, weak] : by_identity_) {
       (void)identity;
       if (auto recipient = weak.lock(); recipient && !recipient->connections.empty() &&
-          (channel == 5 || (channel == 4 && recipient->world == state.world) ||
-           (channel == 0 && nearby(state, *recipient)))) {
+          (channel == ChatChannel::global ||
+           (channel == ChatChannel::map && recipient->world == state.world) ||
+           (channel == ChatChannel::local && nearby(state, *recipient)))) {
         recipients.push_back(std::move(recipient));
       }
     }
   }
   wire::SocialChat chat;
-  chat.channel = channel;
+  chat.channel = static_cast<std::uint32_t>(channel);
   chat.message = message;
   chat.sender_name = display_name(state);
   chat.sender_account = store::public_account_id(state.identity);
   chat.level = world::level_from_experience(guests_.experience(state.identity));
-  if (channel == 3) chat.whisper_target = display_name(*recipients.front());
+  if (channel == ChatChannel::whisper) chat.whisper_target = display_name(*recipients.front());
   std::size_t delivered{};
   for (const auto& recipient : recipients) {
     const auto& settings = recipient->social_settings;
-    if ((channel == 0 && !settings.local_chat) || (channel == 1 && !settings.squad_chat) ||
-        (channel == 2 && !settings.guild_chat) || (channel == 3 && !settings.whispers)) continue;
+    if ((channel == ChatChannel::local && !settings.local_chat) ||
+        (channel == ChatChannel::squad && !settings.squad_chat) ||
+        (channel == ChatChannel::guild && !settings.guild_chat) ||
+        (channel == ChatChannel::whisper && !settings.whispers)) continue;
     const auto blocked = guests_.blocked_accounts(recipient->identity);
     if (std::find(blocked.begin(), blocked.end(), state.identity) != blocked.end()) continue;
     const auto flower = recipient->world == state.world
@@ -432,10 +550,9 @@ void Sessions::chat_message(LogicalSession& state, std::string message, std::uin
                                ? std::optional{social_position(state)} : std::nullopt;
     chat.bubble_region = chat.bubble_position ? region_handle : 0;
     queue_social(*recipient, wire::chat_message_command(chat));
-    if (channel == 3) recipient->whisper_reply = chat.sender_account;
     ++delivered;
   }
-  if (channel == 3) {
+  if (channel == ChatChannel::whisper) {
     if (!delivered) social_notice(state, "Whisper target is unavailable.");
     else {
       chat.sender_flower = state.playing ? state.entity_handle : 0;
@@ -631,208 +748,6 @@ void Sessions::leave_squad(const std::string& identity) {
     squads_.erase(id);
     std::erase_if(squad_invites_, [&](const auto& entry) { return entry.second.squad == id; });
   }
-}
-
-void Sessions::chat_command(LogicalSession& state, std::string_view message) {
-  const auto [command, arguments] = word(message.substr(1));
-  const auto [first, rest] = word(arguments);
-  const auto fail_arguments = [&] {
-    queue_social(state, localized_notice("Chat/CommandError/InvalidNumArguments"));
-  };
-  if (command == "help") {
-    social_notice(state, "/local /map /global /squad /guild /w <name> <message> /r <message>  (admin: /global = red server-wide)");
-    social_notice(state, "/squad-invite <name> /squad-leave /guild-create <name> <tag> /guild-invite <name>");
-    social_notice(state, "/guild-transfer-leader <name> /guild-motd <text> /unblock <name> /unblock-all /print-players");
-    return;
-  }
-  constexpr std::array<std::string_view, 6> channel_commands{"local", "squad", "guild", "whisper", "map", "global"};
-  for (std::uint32_t channel = 0; channel < channel_commands.size(); ++channel) {
-    if (command == channel_commands[channel] || (command == "w" && channel == 3)) {
-      if (channel == 3) {
-        if (first.empty() || rest.empty()) return fail_arguments();
-        chat_message(state, std::string(rest), channel, std::string(first));
-      } else chat_message(state, std::string(arguments), channel);
-      return;
-    }
-  }
-  if (command == "reply" || command == "r") {
-    if (state.whisper_reply.empty()) social_notice(state, "No whisper to reply to.");
-    else chat_message(state, std::string(arguments), 3, state.whisper_reply);
-    return;
-  }
-  if (command == "admin") {
-    if (!guests_.is_admin(state.identity)) {
-      social_notice(state, "Unknown command.");
-      return;
-    }
-    if (!arguments.empty()) {
-      const auto text = "[ADMIN] " + display_name(state) + ": " + std::string(arguments);
-      const auto recipients = broadcast_notice(text, {255, 0, 0});
-      social_notice(state, "Broadcast sent to " + std::to_string(recipients) + " players.");
-      return;
-    }
-    state.admin_broadcast = !state.admin_broadcast;
-    social_notice(state, state.admin_broadcast
-                             ? "Admin broadcast ON: chat lines now reach every player."
-                             : "Admin broadcast OFF: back to nearby chat.");
-    return;
-  }
-  if (command == "squad-create") {
-    if (!arguments.empty()) return fail_arguments();
-    if (!squads_allowed(read_world(social_world(state)))) {
-      queue_social(state, localized_notice("Chat/CommandError/SquadsNotAllowedInThisMode"));
-      return;
-    }
-    if (!squad_eligible(state)) {
-      queue_social(state, localized_notice("Chat/CommandError/MustHaveFlower"));
-      return;
-    }
-    if (squad_members_.contains(state.identity)) {
-      queue_social(state, localized_notice("Chat/Squad/Error/CannotJoin"));
-    } else {
-      const auto id = next_squad_++;
-      squads_.emplace(id, Squad{id, {state.identity}, squad_scope(social_world(state))});
-      squad_members_[state.identity] = id;
-      queue_social(state, localized_notice("Chat/Squad/Created"));
-    }
-    return;
-  }
-  if (command == "squad-accept") {
-    if (!arguments.empty()) return fail_arguments();
-    accept_squad(state);
-    return;
-  }
-  if (command == "squad-ignore") {
-    if (!arguments.empty()) return fail_arguments();
-    squad_invites_.erase(state.identity);
-    return;
-  }
-  if (command == "squad-leave") {
-    if (!arguments.empty()) return fail_arguments();
-    if (!squad_members_.contains(state.identity)) {
-      queue_social(state, localized_notice("Chat/CommandError/NotInSquad"));
-    } else {
-      leave_squad(state.identity);
-    }
-    return;
-  }
-  if (command == "squad-public" || command == "squad-private" || command == "squad-find-public") {
-    queue_social(state, localized_notice("Chat/CommandError/Invalid"));
-    return;
-  }
-  const auto guild_result = [&](const store::SocialResult& result, std::string_view success) {
-    queue_social(state, localized_notice(result.committed ? success : guild_error(command, result.error)));
-    return result.committed;
-  };
-  const auto notify_guild = [&](const std::optional<store::Guild>& guild, const Bytes& notice) {
-    if (!guild) return;
-    for (const auto& member : guild->members) {
-      if (member.account == state.identity) continue;
-      if (auto player = online(member.account)) queue_social(*player, notice);
-    }
-  };
-  if (command == "guild-create") {
-    if (first.empty() || rest.empty() || word(rest).second.size()) return fail_arguments();
-    if (!guests_.has_passkey(state.identity) &&
-        world::level_from_experience(guests_.experience(state.identity)) < 25) {
-      queue_social(state, localized_notice("Chat/CommandError/MustLevelToCreateGuild", {25}));
-      return;
-    }
-    const auto result = guests_.create_guild(state.identity, std::string(first), std::string(rest));
-    guild_result(result, "Chat/Guild/Created");
-    return;
-  }
-  if (command == "guild-motd") {
-    if (!core::valid_guild_motd(arguments)) return fail_arguments();
-    const auto result = guests_.set_guild_motd(state.identity, std::string(arguments));
-    guild_result(result, "Chat/Guild/MOTDUpdated");
-    return;
-  }
-  if (command == "guild-accept" || command == "guild-leave") {
-    if (!arguments.empty()) return fail_arguments();
-    if (command == "guild-accept") {
-      if (guild_result(guests_.accept_guild(state.identity), "Chat/Guild/Welcome")) {
-        notify_guild(guests_.guild(state.identity),
-                     localized_notice("Chat/Guild/PlayerJoined", {display_name(state)}));
-      }
-    } else {
-      const auto guild = guests_.guild(state.identity);
-      if (guild_result(guests_.leave_guild(state.identity), "Chat/Guild/Left")) {
-        notify_guild(guild, localized_notice("Chat/Guild/PlayerLeft", {display_name(state)}));
-      }
-    }
-    return;
-  }
-  if (command == "unblock-all") {
-    if (!arguments.empty()) return fail_arguments();
-    social_notice(state, "Removed " + std::to_string(guests_.clear_blocks(state.identity)) + " players from block list.");
-    return;
-  }
-  if (command == "print-players") {
-    if (!arguments.empty()) return fail_arguments();
-    for (const auto& [identity, weak] : by_identity_) {
-      if (auto player = weak.lock(); player && !player->connections.empty() && nearby(state, *player))
-        social_notice(state, display_name(*player) + " " + store::public_account_id(identity));
-    }
-    return;
-  }
-  if (command == "squad-invite" || command == "guild-invite" || command == "guild-kick" ||
-      command == "guild-transfer-leader" || command == "block" || command == "unblock") {
-    if (first.empty() || !rest.empty()) return fail_arguments();
-    const auto target = social_target(first);
-    if (!target) {
-      queue_social(state, localized_notice("Chat/CommandError/TargetNotFound"));
-      return;
-    }
-    if (*target == state.identity) {
-      queue_social(state, localized_notice(command == "guild-kick"
-          ? "Chat/CommandError/GuildCannotKickSelf" : "Chat/CommandError/TargetSelf"));
-      return;
-    }
-    if (command == "squad-invite") { invite_squad(state, *target); return; }
-    if (command == "guild-invite") {
-      auto player = online(*target);
-      if (!player || !nearby(state, *player)) {
-        queue_social(state, localized_notice("Chat/CommandError/TargetNotFound"));
-        return;
-      }
-      if (state.world && (!state.playing || !player->playing)) {
-        queue_social(state, localized_notice(state.playing ? "Chat/CommandError/TargetMustHaveFlower"
-                                                         : "Chat/CommandError/MustHaveFlower"));
-        return;
-      }
-      const auto blocked = guests_.blocked_accounts(*target);
-      if (std::find(blocked.begin(), blocked.end(), state.identity) != blocked.end()) {
-        queue_social(state, localized_notice("Chat/CommandError/TargetNotFound"));
-        return;
-      }
-      if (guild_result(guests_.invite_guild(state.identity, *target), "Chat/Guild/InviteSent")) {
-        if (const auto guild = guests_.guild(state.identity)) {
-          queue_social(*player, localized_notice("Chat/Guild/Invited", {guild->name}));
-        }
-      }
-      return;
-    }
-    if (command == "guild-kick") {
-      if (guild_result(guests_.kick_guild(state.identity, *target), "Chat/Guild/Kicked")) {
-        notify_guild(guests_.guild(state.identity),
-                     localized_notice("Chat/Guild/PlayerLeft", {guests_.name(*target)}));
-        if (auto player = online(*target)) queue_social(*player, localized_notice("Chat/Guild/Left"));
-      }
-      return;
-    }
-    if (command == "guild-transfer-leader") {
-      if (guild_result(guests_.transfer_guild(state.identity, *target), "Chat/Guild/LeadershipTransferred")) {
-        notify_guild(guests_.guild(state.identity),
-                     localized_notice("Chat/Guild/NewLeader", {guests_.name(*target)}));
-      }
-      return;
-    }
-    const auto result = guests_.set_blocked(state.identity, *target, command == "block");
-    social_notice(state, result.committed ? "Done." : "Action rejected: " + result.error);
-    return;
-  }
-  social_notice(state, "Invalid command, type /help to list all commands.");
 }
 
 LogicalSession::PendingProjection Sessions::project_guild_tags(

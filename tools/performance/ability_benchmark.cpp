@@ -379,9 +379,9 @@ void run(const Options& opts) {
     std::size_t actions{};
     for (auto event = world.events().rbegin(); event != world.events().rend() &&
          event->tick == world.tick(); ++event) {
-      if (event->type == "lightning-arc") { ++lightning_arcs; ++actions; }
-      if (event->type == "projectile-launched") { ++launches; ++actions; }
-      if (event->type == "petal-summon") { ++summons; ++actions; }
+      if (event->is<w::event::LightningArc>()) { ++lightning_arcs; ++actions; }
+      if (event->is<w::event::ProjectileLaunched>()) { ++launches; ++actions; }
+      if (event->is<w::event::PetalSummon>()) { ++summons; ++actions; }
     }
     if (actions) {
       ++action_ticks;
@@ -410,7 +410,7 @@ void run(const Options& opts) {
   };
   std::size_t laser_events{};
   for (const auto& event : world.events()) {
-    if (event.tick == world.tick() && event.type == "mob-laser") ++laser_events;
+    if (event.tick == world.tick() && event.is<w::event::MobLaser>()) ++laser_events;
   }
   if (opts.scenario == "crab-active" && laser_events != opts.sources) {
     throw std::runtime_error("Not every Crab was firing during measurement");

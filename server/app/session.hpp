@@ -39,6 +39,7 @@ class Session;
 class PublishViews;
 struct CachedProfile;
 struct GuildRoster;
+enum class ChatChannel : std::uint32_t;
 
 using Bytes = std::vector<std::uint8_t>;
 struct Result {
@@ -96,8 +97,6 @@ struct LogicalSession {
   std::vector<core::AccountId> squad_accounts, guild_accounts;
   store::SocialSettings social_settings;
   bool hide_other_petals{};
-  bool admin_broadcast{};
-  std::string whisper_reply;
   double chat_credit{8};
   std::chrono::steady_clock::time_point chat_refilled{std::chrono::steady_clock::now()};
   std::chrono::steady_clock::time_point squad_auto_after{};
@@ -389,9 +388,8 @@ class Sessions {
   void social_notice(LogicalSession& state, std::string_view message);
   void receive_social(LogicalSession& state, std::uint32_t command,
                       std::span<const std::uint8_t> payload);
-  void chat_message(LogicalSession& state, std::string message, std::uint32_t channel,
-                    std::string target = {});
-  void chat_command(LogicalSession& state, std::string_view message);
+  void chat_message(LogicalSession& state, std::string message, ChatChannel channel,
+                    const std::string& target);
   bool invite_squad(LogicalSession& state, const std::string& target);
   void join_squad(Squad& squad, LogicalSession& state);
   void accept_squad(LogicalSession& state);

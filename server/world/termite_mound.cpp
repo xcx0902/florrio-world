@@ -198,7 +198,7 @@ void WorldInstance::complete_termite_mound(core::EntityId mound,
   }
   contributions_[mound] = contributions;
   value->health = 0;
-  record("termite-mound-cleared", mound, {}, store_.find(mound)->position);
+  record(event::TermiteMoundCleared{}, mound, {}, store_.find(mound)->position);
   settle_deaths();
 }
 

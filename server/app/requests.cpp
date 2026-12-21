@@ -114,6 +114,7 @@ Result Session::receive_reliable(const Bytes& frame) {
                request.command != client_command::input &&
                request.command != client_command::renderer_state &&
                request.command != client_command::renderer_scale &&
+               request.command != client_command::chat_command &&
                request.command != client_command::ready;
       })) {
     // Bound retained feedback before accepting any new durable side effects.
@@ -379,6 +380,8 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
       feedback.profile_changed = true;
       break;
     }
+    case client_command::chat_command:
+      break;  // Recognize the legacy record for sequencing only.
     default:
       sessions_.receive_social(*state_, request.command, request.payload);
       break;

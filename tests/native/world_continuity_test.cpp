@@ -1,4 +1,5 @@
 #include "world/world_instance.hpp"
+#include "world/world_event_debug.hpp"
 #include "core/npc_rules.hpp"
 
 #include <algorithm>
@@ -73,7 +74,7 @@ void move_to(w::WorldInstance& world, core::Vec2 position, std::uint64_t account
 }
 std::size_t events(const w::WorldInstance& world, std::string_view kind) {
   return static_cast<std::size_t>(
-      std::ranges::count_if(world.events(), [&](const auto& event) { return event.type == kind; }));
+      std::ranges::count_if(world.events(), [&](const auto& event) { return world_event_name(event) == kind; }));
 }
 void all_original_maps_load() {
   const auto directory = std::filesystem::path(WORLD_SOURCE_ROOT) / "data/maps/world";
@@ -302,8 +303,8 @@ void npc_equipment_and_allied_effects() {
   for (int tick = 0; tick < 240 && player(world).life == before_death; ++tick) world.step(.05);
   check(player(world).phase == sim::PlayerPhase::alive && player(world).life != before_death &&
             std::ranges::any_of(world.events(), [&](const auto& event) {
-              return event.type == "rescue" && event.attacker == titan &&
-                     event.attacker_life == titan_life;
+              const auto* rescue = event.template get<w::event::Rescue>();
+              return rescue && rescue->rescuer.entity == titan && rescue->rescuer.life == titan_life;
             }),
         "Titan Unique Yggdrasil revives through the existing authoritative player lifecycle");
   const std::array mimic_pool{w::Petal::light, w::Petal::mimic};
@@ -332,16 +333,17 @@ void npc_equipment_and_allied_effects() {
   world.profile(trader)->npc_next_chat = 0;
   world.step(.05);
   check(std::ranges::any_of(world.events(), [&](const auto& event) {
-          return event.type == "npc-chat" && event.entity == trader &&
-                 event.cause == "Chat/Trader/Idle" && event.value >= 0 && event.value < 3;
+          const auto* chat = event.template get<w::event::NpcChat>();
+          return chat && event.entity == trader &&
+                 chat->topic == w::event::NpcChat::Topic::trader_idle && chat->line < 3;
         }), "Nearby live controllers receive canonical NPC ambient chat events");
   const auto oracle = world.spawn_npc(w::MapObjectKind::oracle, w::Rarity::common, {3200, 3200});
   const auto super_cursor = world.event_cursor();
   world.announce_super_craft();
   check(std::ranges::any_of(world.events(), [&](const auto& event) {
-          return event.sequence > super_cursor && event.type == "npc-chat" &&
-                 event.entity == oracle &&
-                 event.cause == "Chat/Oracle/Prediction" && event.value >= 0 && event.value < 3;
+          const auto* chat = event.template get<w::event::NpcChat>();
+          return chat && event.sequence > super_cursor && event.entity == oracle &&
+                 chat->topic == w::event::NpcChat::Topic::oracle_prediction && chat->line < 3;
         }), "Oracle reacts to a committed Super craft with its dedicated native chat line");
   world.erase_entity(trader);
   check(std::ranges::none_of(world.visible_entities(), [&](const auto& entity) {
@@ -360,7 +362,7 @@ void oracle_periodic_reposition() {
       const auto after = std::as_const(world).bodies().find(oracle)->position;
       stayed_inside = stayed_inside && inside(after);
       for (const auto& event : world.events()) {
-        if (event.sequence > cursor && event.type == "npc-reposition" &&
+        if (event.sequence > cursor && event.template is<florr::world::event::NpcReposition>() &&
             event.entity == oracle) ++relocations;
       }
       const auto velocity = world.profile(oracle)->velocity;
@@ -588,8 +590,10 @@ void map_only_targets() {
   for (int line = 1; line <= 4; ++line) {
     check(events(world, "npc-chat") == static_cast<std::size_t>(line) &&
               std::ranges::any_of(world.events(), [&](const auto& event) {
-                return event.type == "npc-chat" && event.entity == target.id &&
-                       event.cause == "Chat/TargetDummy/Damaged/" + std::to_string(line);
+                const auto* chat = event.template get<w::event::NpcChat>();
+                return chat && event.entity == target.id &&
+                       chat->topic == w::event::NpcChat::Topic::dummy_damaged &&
+                       chat->line == static_cast<std::uint32_t>(line);
               }), "dummy speech must follow cumulative damage at one-second intervals");
     for (int tick = 0; tick < 20; ++tick) world.step(.05);
   }

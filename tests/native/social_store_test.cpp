@@ -286,7 +286,8 @@ void invitation_expiry(const std::filesystem::path& path) {
           guests.invite_guild(leader, member).committed, "Expiry fixture");
   execute(path, "UPDATE guild_invites SET expires_at=0");
   require(!guests.guild_invite(member) &&
-          guests.accept_guild(member).error == "guild-invite-expired" && !guests.guild(member),
+          guests.accept_guild(member).error == florr::store::SocialError::guild_invite_expired &&
+          !guests.guild(member),
           "Expired invitations never grant membership");
   require(guests.invite_guild(leader, member).committed && guests.accept_guild(member).committed,
           "An expired invite may be replaced by a valid new invite");

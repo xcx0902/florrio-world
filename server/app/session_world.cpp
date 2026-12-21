@@ -257,7 +257,7 @@ std::string Session::request_transfer(std::string map, std::string warp, std::st
          result.key + "\",\"replayed\":" + (result.replayed ? "true" : "false") + ",\"mapId\":\"" +
          state_->world->map().map_id() +
          "\",\"worldInstance\":" + std::to_string(state_->world->id().value()) + ",\"reason\":\"" +
-         result.reason + "\"}";
+         transfer_reason_name(result.reason) + "\"}";
 }
 
 bool Session::position_at_warp(std::uint32_t object) {

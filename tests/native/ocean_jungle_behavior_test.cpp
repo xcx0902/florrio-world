@@ -1,4 +1,5 @@
 #include "world/world_catalog.hpp"
+#include "world/world_event_debug.hpp"
 #include "world/world_instance.hpp"
 
 #include <algorithm>
@@ -73,7 +74,7 @@ core::EntityId contact(w::WorldInstance& world, core::Vec2 position, double dama
 }
 bool has_event(const w::WorldInstance& world, std::string_view type, core::EntityId entity) {
   return std::ranges::any_of(world.events(), [&](const auto& event) {
-    return event.type == type && event.entity == entity;
+    return world_event_name(event) == type && event.entity == entity;
   });
 }
 std::size_t pearls(const w::WorldInstance& world, core::EntityId shell) {
@@ -198,7 +199,7 @@ void leech_shared_health_and_status() {
             rewards.front().account == player(*world).account,
         "a Leech death awards XP exactly once to the flower that hit its body");
   check(std::ranges::count_if(world->events(), [&](const auto& event) {
-          return event.type == "death" && (event.entity == head ||
+          return event.template is<florr::world::event::Death>() && (event.entity == head ||
               std::ranges::find(segments, event.entity) != segments.end());
         }) == 1, "Leech bodies never settle independent mob deaths or loot rolls");
 }
@@ -256,7 +257,7 @@ void leech_tail_web_and_lightning_chain() {
   world->erase_entity(hit);
   std::set<core::EntityId> struck;
   for (const auto& event : world->events()) {
-    if (event.sequence > cursor && event.type == "lightning-arc") struck.insert(event.entity);
+    if (event.sequence > cursor && event.template is<florr::world::event::LightningArc>()) struck.insert(event.entity);
   }
   check(struck.size() == 2 && struck.contains(tail) && !struck.contains(head),
         "Common Lightning chains through two distinct tail segments without directly reaching the head");
@@ -302,12 +303,13 @@ void leech_attachment_and_lifesteal() {
   if (!world->profile(head)) return;
   std::size_t drains{}, heals{};
   for (const auto& event : world->events()) {
-    if (event.sequence <= cursor || event.cause != "lifesteal") continue;
-    if (event.entity == flower && event.value < 0) {
+    const auto* health = event.get<w::event::HealthChange>();
+    if (!health || event.sequence <= cursor || health->hit.cause != w::DamageCause::lifesteal) continue;
+    if (event.entity == flower && health->delta < 0) {
       ++drains;
-      check(near(event.value, -7), "Common Leech drains its catalog lifesteal, not body damage");
+      check(near(health->delta, -7), "Common Leech drains its catalog lifesteal, not body damage");
     }
-    if (event.entity == head && event.value > 0) ++heals;
+    if (event.entity == head && health->delta > 0) ++heals;
   }
   check(drains == 3 && heals == 3 && near(world->profile(head)->health, 71),
         "Leech lifesteal heals the shared pool once per second without coarse-step timer drift");
@@ -385,12 +387,13 @@ void leech_initial_damage_and_drain_phase() {
     body_hits = drains = 0;
     body_damage = 0;
     for (const auto& event : world->events()) {
-      if (event.sequence <= cursor || event.entity != flower || event.value >= 0) continue;
-      if (event.cause == "mob-contact" && event.attacker == head) {
+      const auto* health = event.get<w::event::HealthChange>();
+      if (!health || event.sequence <= cursor || event.entity != flower || health->delta >= 0) continue;
+      if (health->hit.cause == w::DamageCause::mob_contact && health->hit.source.entity == head) {
         ++body_hits;
-        body_damage -= event.value;
+        body_damage -= health->delta;
       }
-      if (event.cause == "lifesteal") ++drains;
+      if (health->hit.cause == w::DamageCause::lifesteal) ++drains;
     }
   };
   count();
@@ -864,7 +867,7 @@ void jellyfish_chain_priority() {
   for (int tick = 0; tick < 30 && arcs.empty(); ++tick) {
     world->step(.05);
     for (const auto& event : world->events()) {
-      if (event.type == "lightning-arc") arcs.push_back(event.entity);
+      if (event.template is<florr::world::event::LightningArc>()) arcs.push_back(event.entity);
     }
   }
   check(arcs == std::vector<core::EntityId>{rubber, player(*world).body},
@@ -886,7 +889,8 @@ void jellyfish_range_and_cadence() {
     world->bodies().find(jelly)->position = center(*world) + core::Vec2{range + 1, 0};
     const auto arcs = [&] {
       return std::ranges::count_if(world->events(), [&](const auto& event) {
-        return event.type == "lightning-arc" && event.attacker == jelly;
+        const auto* arc = event.template get<w::event::LightningArc>();
+        return arc && arc->source.entity == jelly;
       });
     };
     steps(*world, 21);
@@ -1099,14 +1103,14 @@ void firefly_lightning_requires_body_contact() {
       world->step(.05);
     }
     check(!std::ranges::any_of(world->events(), [](const auto& event) {
-            return event.type == "lightning-arc";
+            return event.template is<florr::world::event::LightningArc>();
           }), "a nearby Firefly does not discharge periodic lightning without body contact");
 
     const auto petal = contact(*world, world->bodies().find(firefly)->position, 0);
     world->step(.001);
     world->erase_entity(petal);
     check(!std::ranges::any_of(world->events(), [](const auto& event) {
-            return event.type == "lightning-arc";
+            return event.template is<florr::world::event::LightningArc>();
           }), "petal contact alone does not trigger a Firefly's body-contact discharge");
 
     const auto friend_id = world->spawn_mob(w::Mob::rock,
@@ -1122,7 +1126,7 @@ void firefly_lightning_requires_body_contact() {
               near(friendly->health, 987),
           "even a passive Common Firefly discharges its separate 13-damage lightning on body contact");
     check(std::ranges::count_if(world->events(), [](const auto& event) {
-            return event.type == "lightning-arc";
+            return event.template is<florr::world::event::LightningArc>();
           }) == 2, "Firefly contact lightning hits the flower and chains to a nearby friendly unit");
   }
 }
@@ -1161,7 +1165,7 @@ void mantis_sequential_burst_and_aim() {
       move_up(*world, static_cast<std::uint32_t>(tick));
       world->step(dt);
       for (const auto& event : world->events()) {
-        if (event.tick == world->tick() && event.entity == mantis && event.type == "mob-shot-windup") {
+        if (event.tick == world->tick() && event.entity == mantis && event.template is<florr::world::event::MobShotWindup>()) {
           lock = {world->elapsed(), event.position, center(*world), {}};
         }
       }
@@ -1339,7 +1343,7 @@ void bubble_death_force_has_no_invented_damage() {
   check(world->profile(player(*world).body)->knockback.x < 0,
         "Bubble's death force pushes the nearby flower away from its center");
   const auto burst = std::ranges::find_if(world->events(), [&](const auto& event) {
-    return event.type == "mob-knockback-burst" && event.entity == bubble;
+    return event.template is<florr::world::event::MobKnockbackBurst>() && event.entity == bubble;
   });
   if (burst != world->events().end()) {
     // Fatal contact can displace Bubble before death; use the actual burst center.

@@ -525,11 +525,12 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
         const auto& mob = first_player ? right : left;
         const auto flower_before = first_player ? before_a : before_b;
         const auto mob_before = first_player ? before_b : before_a;
-        record("knockback", flower.body->id, flower.body->life, flower.body->position,
-               (flower.body->position - flower_before).length(), "mob-contact", mob.body->id);
-        record("knockback", mob.body->id, mob.body->life, mob.body->position,
-               (mob.body->position - mob_before).length(), "body-contact", flower.body->id,
-               flower.profile->owner, flower.body->life);
+        record(event::Knockback{(flower.body->position - flower_before).length(),
+                 DamageCause::mob_contact, {mob.body->id, {}, {}}},
+               flower.body->id, flower.body->life, flower.body->position);
+        record(event::Knockback{(mob.body->position - mob_before).length(),
+                 DamageCause::body_contact, {flower.body->id, flower.profile->owner, flower.body->life}},
+               mob.body->id, mob.body->life, mob.body->position);
       }
     }
   }

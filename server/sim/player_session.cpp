@@ -60,7 +60,7 @@ void PlayerRegistry::bind_controller(PlayerRecord& record, core::ConnectionId co
 JoinResult PlayerRegistry::join(core::AccountId account, core::ConnectionId connection,
                                 core::Vec2 spawn) {
   if (!account.valid() || !connection.valid()) {
-    return {false, false, PlayerPhase::none, {}, {}, "invalid-identity"};
+    return {false, false, PlayerPhase::none, {}, {}, PlayerError::invalid_identity};
   }
   auto& record = records_[account];
   const bool new_life = record.phase == PlayerPhase::none || record.phase == PlayerPhase::departed;
@@ -136,16 +136,16 @@ InputApplyStatus PlayerRegistry::advance_player(const PlayerRecord& record, doub
 DeathResult PlayerRegistry::kill(core::LifeId life) {
   auto* record = find_life_mut(life);
   if (record == nullptr) {
-    return {false, life, {}, {}, "unknown-life"};
+    return {false, life, {}, {}, PlayerError::unknown_life};
   }
   if (record->phase == PlayerPhase::dead) {
-    return {false, life, {}, record->body, "already-dead"};
+    return {false, life, {}, record->body, PlayerError::already_dead};
   }
   if (record->phase != PlayerPhase::alive) {
-    return {false, life, {}, record->body, "not-alive"};
+    return {false, life, {}, record->body, PlayerError::not_alive};
   }
   if (!authority_.kill(life)) {
-    return {false, life, {}, record->body, "unknown-body"};
+    return {false, life, {}, record->body, PlayerError::unknown_body};
   }
   record->phase = PlayerPhase::dead;
   record->attack = false;
@@ -158,16 +158,16 @@ RespawnResult PlayerRegistry::respawn(core::ConnectionId connection, core::LifeI
                                       core::Vec2 spawn) {
   auto* record = find_connection_mut(connection);
   if (record == nullptr) {
-    return {false, PlayerPhase::none, {}, {}, "unauthorized-connection"};
+    return {false, PlayerPhase::none, {}, {}, PlayerError::unauthorized_connection};
   }
   if (record->life != life) {
-    return {false, record->phase, record->life, record->body, "stale-life"};
+    return {false, record->phase, record->life, record->body, PlayerError::stale_life};
   }
   if (record->phase != PlayerPhase::dead) {
-    return {false, record->phase, record->life, record->body, "not-dead"};
+    return {false, record->phase, record->life, record->body, PlayerError::not_dead};
   }
   if (!spawn.finite()) {
-    return {false, record->phase, record->life, record->body, "invalid-spawn"};
+    return {false, record->phase, record->life, record->body, PlayerError::invalid_spawn};
   }
   authority_.release(connection);
   connections_.erase(connection);
@@ -182,7 +182,7 @@ RespawnResult PlayerRegistry::respawn(core::ConnectionId connection, core::LifeI
 LeaveResult PlayerRegistry::leave(core::ConnectionId connection, LeaveKind kind) {
   auto* record = find_connection_mut(connection);
   if (record == nullptr) {
-    return {false, false, PlayerPhase::none, "unauthorized-connection"};
+    return {false, false, PlayerPhase::none, PlayerError::unauthorized_connection};
   }
   return release_player(*record, kind);
 }
@@ -190,7 +190,7 @@ LeaveResult PlayerRegistry::leave(core::ConnectionId connection, LeaveKind kind)
 LeaveResult PlayerRegistry::expire(core::AccountId account) {
   auto* record = find_account_mut(account);
   if (record == nullptr) {
-    return {false, false, PlayerPhase::none, "unknown-account"};
+    return {false, false, PlayerPhase::none, PlayerError::unknown_account};
   }
   return release_player(*record, LeaveKind::expired);
 }

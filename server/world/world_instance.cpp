@@ -386,28 +386,14 @@ void WorldInstance::queue_chat(ChatEvent event) {
   }
 }
 
-void WorldInstance::record(std::string type, core::EntityId entity, core::LifeId life,
-                           core::Vec2 position, double value, std::string cause,
-                           core::EntityId attacker, core::AccountId owner,
-                           core::LifeId attacker_life, double hit_damage) {
+void WorldInstance::record(WorldEventPayload payload, core::EntityId entity, core::LifeId life,
+                           core::Vec2 position) {
   if (event_sequence_ == std::numeric_limits<std::uint64_t>::max()) {
     throw std::overflow_error("World event sequence exhausted");
   }
   const auto* entity_profile = profile(entity);
-  events_.push_back({tick_,
-                     std::move(type),
-                     entity,
-                     life,
-                     position,
-                     value,
-                     ++event_sequence_,
-                     std::move(cause),
-                     attacker,
-                     owner,
-                     attacker_life,
-                     entity_profile ? entity_profile->health : 0,
-                     {},
-                     hit_damage});
+  events_.push_back({tick_, ++event_sequence_, entity, life, position,
+                     entity_profile ? entity_profile->health : 0, std::move(payload)});
   if (events_.size() > maximum_event_log) {
     events_.pop_front();
   }

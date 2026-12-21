@@ -1,4 +1,5 @@
 #include "sim/player_input.hpp"
+#include "world/world_event_debug.hpp"
 #include "world/garden_map.hpp"
 #include "world/world_catalog.hpp"
 #include "world/world_instance.hpp"
@@ -63,7 +64,7 @@ void action(w::WorldInstance& instance, std::uint32_t tick, std::uint8_t buttons
 
 std::size_t events(const w::WorldInstance& instance, std::string_view type) {
   return static_cast<std::size_t>(std::ranges::count_if(
-      instance.events(), [&](const auto& event) { return event.type == type; }));
+      instance.events(), [&](const auto& event) { return world_event_name(event) == type; }));
 }
 
 core::EntityId first_mob_named(const w::WorldInstance& instance, const std::string& name) {
@@ -612,8 +613,8 @@ void summons_ignore_world_structures() {
           "touching a Termite Mound or Assembler cannot damage or swallow a summon");
     check(std::ranges::none_of(instance->events(),
                                [&](const auto& event) {
-                                 return event.type == "collision" && event.attacker == summon &&
-                                        event.entity == structure;
+                                 const auto* contact = event.template get<w::event::Collision>();
+                                 return contact && contact->source.entity == summon && event.entity == structure;
                                }),
           "summons never exchange contact damage with these structures");
 
@@ -753,7 +754,7 @@ void queen_laying_and_hatch_positions() {
   for (int index = 0; index < 4 && !hatchling.valid(); ++index) {
     step(*instance, 1);
     for (const auto& event : instance->events()) {
-      if (event.type != "mob-hatch") continue;
+      if (!event.template is<florr::world::event::MobHatch>()) continue;
       const auto* soldier = instance->bodies().find(event.entity);
       check(soldier && (soldier->position - egg_position).length() < 1e-7,
             "the first hatchling snapshot uses the egg's exact position");
@@ -800,7 +801,7 @@ void worm_surface_cycle() {
   for (int index = 0; index < 60 && !surfaced; ++index) {
     step(*instance, 1);
     for (const auto& event : instance->events()) {
-      if (event.type != "mob-surface") continue;
+      if (!event.template is<florr::world::event::MobSurface>()) continue;
       surface_position = event.position;
       surfaced = true;
     }
@@ -1326,7 +1327,7 @@ void garden_ant_hole_births_home_and_no_impulse() {
     }
   }
   for (const auto& event : initial_events) {
-    if (event.type == "mob-summon") {
+    if (event.template is<florr::world::event::MobSummon>()) {
       check((event.position - centre).length() < 1e-8,
             "each initial Ant Hole birth is at the exact centre");
     }
@@ -1347,7 +1348,7 @@ void garden_ant_hole_births_home_and_no_impulse() {
   }
   check(same && lower, "hole-born ordinary ants include both parent rarity and one lower");
   for (const auto& event : instance->events()) {
-    if (event.type == "mob-summon") {
+    if (event.template is<florr::world::event::MobSummon>()) {
       check((event.position - centre).length() < 1e-8,
             "damage waves also spawn at the exact hole centre before ant-ant separation");
     }
@@ -2156,7 +2157,7 @@ void oracle_combat_immunity_and_drift() {
         "Oracle rejects poison, Web, Electric Web, armor/heal debuffs and Lightning shock");
   check(events(*instance, "lightning-arc") > 0 &&
             std::ranges::none_of(instance->events(), [&](const auto& event) {
-              return event.type == "lightning-arc" && event.entity == oracle;
+              return event.template is<florr::world::event::LightningArc>() && event.entity == oracle;
             }), "real Lightning arcs skip Oracle instead of consuming a chain bounce");
   check((instance->bodies().find(oracle)->position -
          control->bodies().find(baseline)->position).length() < 1e-8 &&
@@ -2542,7 +2543,9 @@ void desert_beetle_turn_and_nazar_mitigation() {
     const int maximum = rarity == w::Rarity::super ? 15 : 3;
     const auto mitigated = [&]() {
       return std::ranges::count_if(instance->events(), [](const auto& event) {
-        return event.type == "damage-mitigated" && event.cause == "charges";
+        using Mitigated = w::event::DamageMitigated;
+        const auto* blocked = event.template get<Mitigated>();
+        return blocked && blocked->method == Mitigated::Method::charges;
       });
     };
     const auto hit_many = [&](int count) {

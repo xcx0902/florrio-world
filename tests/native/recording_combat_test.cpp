@@ -168,8 +168,8 @@ void mitigated_mob_armor() {
           "three charged hits and seven ordinary hits each subtract the target armor");
     const auto recorded = std::count_if(world->events().begin(), world->events().end(),
         [&](const auto& event) {
-          return event.entity == target && event.type == "health-change" &&
-                 near(event.value, -applied);
+          const auto* health = event.template get<w::event::HealthChange>();
+          return health && event.entity == target && near(health->delta, -applied);
         });
     check(recorded == (applied > 0 ? 3 : 0),
           "mitigated hits record only their actual health loss for native feedback and credit");
@@ -261,7 +261,7 @@ void native_projectile_durability() {
     expiring->lifetime = .01;
     world->step(.05);
     check(!world->profile(expired) && std::ranges::count_if(world->events(), [&](const auto& event) {
-            return event.type == "projectile-expired" && event.entity == expired;
+            return event.template is<florr::world::event::ProjectileExpired>() && event.entity == expired;
           }) == 1,
           "a surviving missile still expires at the end of its lifetime");
   }
@@ -298,7 +298,7 @@ void lightning_factions_and_projectile_bounces() {
         "Lightning's projectile hop neither damages nor stuns the projectile");
   check(!world->profile(source), "one Lightning contact consumes its petal exactly once");
   const auto arcs = std::count_if(world->events().begin(), world->events().end(),
-                                  [](const auto& event) { return event.type == "lightning-arc"; });
+                                  [](const auto& event) { return event.template is<florr::world::event::LightningArc>(); });
   check(arcs == 3, "one Lightning activation emits exactly its three native arcs");
 }
 
@@ -340,7 +340,7 @@ void catalog_lightning_contact_chain() {
   intercepted->step(.001);
   check(intercepted->profile(petal) &&
             std::ranges::none_of(intercepted->events(), [](const auto& event) {
-              return event.type == "lightning-arc";
+              return event.template is<florr::world::event::LightningArc>();
             }), "projectile contact alone cannot consume or discharge Lightning");
   if (!intercepted->profile(petal)) return;
   intercepted->bodies().find(petal)->position = point;
@@ -989,9 +989,12 @@ void sewers_sponge_debt_and_release() {
   buried->step(.05);
   double released{};
   for (auto it = buried->events_after(cursor); it != buried->events().end(); ++it) {
-    if (it->entity == buried_flower && it->type == "health-change" &&
-        (it->cause == "sponge-destroyed" || it->cause == "sponge-repayment"))
-      released -= it->value;
+    const auto* health = it->get<w::event::HealthChange>();
+    if (health && it->entity == buried_flower &&
+        (health->hit.cause == w::DamageCause::sponge_destroyed ||
+         health->hit.cause == w::DamageCause::sponge_repayment)) {
+      released -= health->delta;
+    }
   }
   check(!buried->profile(buried_sponge) && near(released, 60),
         "Shovel suppression destroys Sponge and returns its full debt through burrow protection");
@@ -1006,7 +1009,7 @@ void sewers_battery_contacts_and_charges() {
     hostile_hit(*world, 5);
     world->step(.05);
     check(std::none_of(world->events().begin(), world->events().end(),
-                      [](const auto& event) { return event.type == "lightning-arc"; }),
+                      [](const auto& event) { return event.template is<florr::world::event::LightningArc>(); }),
           "a hostile projectile hit never activates Battery");
     const auto one = dummy(*world, center(*world) + core::Vec2{20, 0});
     world->profile(one)->damage = 5;
@@ -1018,13 +1021,13 @@ void sewers_battery_contacts_and_charges() {
     // contact-time flower center, not the flower's pre-step position.
     const auto flower_position = center(*world);
     const auto arcs = std::count_if(world->events().begin(), world->events().end(),
-        [](const auto& event) { return event.type == "lightning-arc"; });
+        [](const auto& event) { return event.template is<florr::world::event::LightningArc>(); });
     check(arcs == 2 && near(world->petal_slot_status(player(*world).life)[0].health_fraction, 2.0 / 3),
           "one physical body hit spends one Battery charge for two targets, including through Sponge");
     const auto first_arcs = std::count_if(world->events().begin(), world->events().end(),
         [&](const auto& event) {
-          return event.type == "lightning-arc" && event.attacker == battery &&
-                 (event.source_position - flower_position).length() < 1e-6;
+          const auto* arc = event.template get<w::event::LightningArc>();
+          return arc && arc->source.entity == battery && (arc->from - flower_position).length() < 1e-6;
         });
     check(first_arcs == 1,
           "Battery's initial native lightning arc begins at the flower center");
@@ -1086,11 +1089,12 @@ void battery_surface_ranges_and_electric_evasion() {
     world->profile(fly)->damage = 0;
     world->step(.001);
     const auto landed = std::any_of(world->events().begin(), world->events().end(), [&](const auto& e) {
-      return e.type == "health-change" && e.entity == fly && e.damage_kind == w::DamageKind::lightning;
+      const auto* health = e.template get<w::event::HealthChange>();
+      return health && e.entity == fly && health->hit.kind == w::DamageKind::lightning;
     });
     check(landed == (gap < 300), "Battery jumps use the 300-unit gap between both collision discs");
     check(std::none_of(world->events().begin(), world->events().end(), [&](const auto& e) {
-      return e.entity == fly && e.type == "damage-dodged";
+      return e.entity == fly && e.template is<florr::world::event::DamageDodged>();
     }), "Fly evasion cannot cancel a lightning hit, even with an evasion fixture of 100 percent");
   }
   w::Loadout loadout{};
@@ -1214,7 +1218,7 @@ void sewers_talisman_equipped_evasion() {
     world->step(.05);
   }
   const auto dodges = std::count_if(world->events().begin(), world->events().end(),
-      [&](const auto& event) { return event.type == "damage-dodged" && event.entity == flower; });
+      [&](const auto& event) { return event.template is<florr::world::event::DamageDodged>() && event.entity == flower; });
   check(dodges > 0 && dodges < 100,
         "Talisman produces distinct damage-dodged events while physical hits can still land");
   const double before_poison = world->profile(flower)->health;
@@ -1276,13 +1280,14 @@ void sewers_bulb_exported_radius_and_activation() {
   world->profile(moth)->damage = 0;
   for (int tick = 0; tick < 7; ++tick) world->step(.05);
   check(std::none_of(world->events().begin(), world->events().end(),
-      [&](const auto& event) { return event.type == "provoked" && event.entity == moth; }),
+      [&](const auto& event) { return event.template is<florr::world::event::Provoked>() && event.entity == moth; }),
       "Bulb waits for its exported activation delay before provoking a distant mob");
   for (int tick = 0; tick < 3; ++tick) world->step(.05);
   check(std::any_of(world->events().begin(), world->events().end(),
       [&](const auto& event) {
-        return event.type == "provoked" && event.entity == moth &&
-               near(event.value, attr(w::Petal::bulb, w::Rarity::ultra, "radius"));
+        const auto* provoked = event.template get<w::event::Provoked>();
+        return provoked && event.entity == moth &&
+               near(provoked->radius, attr(w::Petal::bulb, w::Rarity::ultra, "radius"));
       }), "Ultra Bulb uses its exported 2100-unit radius rather than the Common radius");
 }
 

@@ -7,13 +7,25 @@
 #include <cstdint>
 #include <map>
 #include <optional>
-#include <string_view>
 #include <utility>
 
 namespace florr::sim {
 
 enum class PlayerPhase : std::uint8_t { none, alive, dead, departed };
 enum class LeaveKind : std::uint8_t { voluntary, disconnected, expired, transfer };
+enum class PlayerError : std::uint8_t {
+  none,
+  invalid_identity,
+  unknown_life,
+  already_dead,
+  not_alive,
+  unknown_body,
+  unauthorized_connection,
+  stale_life,
+  not_dead,
+  invalid_spawn,
+  unknown_account,
+};
 
 struct PlayerRecord {
   core::AccountId account;
@@ -37,7 +49,7 @@ struct JoinResult {
   PlayerPhase phase{PlayerPhase::none};
   core::LifeId life;
   core::EntityId body;
-  std::string_view reason;
+  PlayerError reason{PlayerError::none};
 };
 
 struct RespawnResult {
@@ -45,7 +57,7 @@ struct RespawnResult {
   PlayerPhase phase{PlayerPhase::none};
   core::LifeId life;
   core::EntityId body;
-  std::string_view reason;
+  PlayerError reason{PlayerError::none};
 };
 
 struct DeathResult {
@@ -53,14 +65,14 @@ struct DeathResult {
   core::LifeId life;
   core::LifeId successor;
   core::EntityId body;
-  std::string_view reason;
+  PlayerError reason{PlayerError::none};
 };
 
 struct LeaveResult {
   bool ok{};
   bool bodyRemoved{};
   PlayerPhase phase{PlayerPhase::none};
-  std::string_view reason;
+  PlayerError reason{PlayerError::none};
 };
 
 // Player life/control state machine. It owns no wire handle and no browser

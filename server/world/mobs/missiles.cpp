@@ -197,8 +197,7 @@ core::EntityId WorldInstance::spawn_mob_projectile(core::EntityId source, const 
       store_.find(entity)->facing = aim;
     }
   }
-  record("mob-attack", source, mob.owner_life, origin, damage,
-         std::string(mob_ability_name(ability.kind)));
+  record(event::MobAttack{ability.kind, damage}, source, mob.owner_life, origin);
   return first;
 }
 
@@ -387,7 +386,8 @@ void WorldInstance::release_dandelion_missiles(core::EntityId entity, EntityProf
     projectile->projectile_cruise_speed = speed;
     projectile->projectile_speed_response = brain.behavior->mechanic("missileSpeedResponse", 0);
     projectile->lifetime = default_missile_lifetime;
-    record("mob-attack", entity, mob.owner_life, origin, projectile->damage, "dandelion_missile");
+    record(event::MobAttack{MobAbilityKind::dandelion_missile, projectile->damage},
+           entity, mob.owner_life, origin);
     if (!all) {
       break;
     }

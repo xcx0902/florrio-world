@@ -139,24 +139,41 @@ void Session::tick_world(Publication& publication, PhaseDurations& phases, Publi
     state_->receipt_floor = state_->world_tick + 1;
   }
   struct FeedbackEvent {
-    world::WorldEvent event;
+    core::EntityId entity;
+    world::event::Hit hit;
+    double health_delta{};
     std::uint32_t handle{};
     double max_health{};
     world::EntityKind kind{world::EntityKind::projectile};
-    bool target_dummy{};
+    bool sponge{};
   };
   std::vector<FeedbackEvent> feedback_events;
   for (auto next = world->events_after(state_->event_cursor); next != world->events().end();
        ++next) {
     const auto& event = *next;
-    const bool instant_heal =
-        event.value > 0 &&
-        (event.cause == "petal-heal" || event.cause == "fang-heal" || event.cause == "lifesteal");
-    if (event.hit_damage <= 0 &&
-        (event.type != "health-change" || (event.value >= 0 && !instant_heal))) {
+    using world::DamageCause;
+    FeedbackEvent feedback{event.entity, {{}, DamageCause::unspecified}};
+    if (const auto* health = event.get<world::event::HealthChange>()) {
+      const bool instant_heal = health->delta > 0 &&
+          (health->hit.cause == DamageCause::petal_heal ||
+           health->hit.cause == DamageCause::fang_heal ||
+           health->hit.cause == DamageCause::lifesteal);
+      if (health->hit.damage <= 0 && health->delta >= 0 && !instant_heal) continue;
+      feedback.hit = health->hit;
+      feedback.health_delta = health->delta;
+    } else if (const auto* hit = event.get<world::event::DamageHit>()) {
+      feedback.hit = hit->hit;
+    } else if (const auto* sponge = event.get<world::event::SpongeHit>()) {
+      feedback.hit = sponge->hit;
+      feedback.sponge = true;
+    } else if (const auto* shield = event.get<world::event::ShieldAbsorb>()) {
+      feedback.hit = shield->hit;
+    } else if (const auto* blocked = event.get<world::event::DamageBlocked>()) {
+      feedback.hit = {blocked->source, DamageCause::unspecified, blocked->kind, blocked->hit_damage};
+    } else {
       continue;
     }
-    FeedbackEvent feedback{event};
+    if (feedback.hit.damage <= 0 && feedback.health_delta == 0) continue;
     if (const auto known = state_->wire_handles.find(event.entity);
         known != state_->wire_handles.end()) {
       feedback.handle = known->second;
@@ -165,7 +182,6 @@ void Session::tick_world(Publication& publication, PhaseDurations& phases, Publi
         cached != state_->last_entities.end()) {
       feedback.max_health = cached->second.max_health;
       feedback.kind = cached->second.kind;
-      feedback.target_dummy = cached->second.map_object == world::MapObjectKind::target_dummy;
     }
     feedback_events.push_back(std::move(feedback));
   }
@@ -205,7 +221,8 @@ void Session::tick_world(Publication& publication, PhaseDurations& phases, Publi
     for (auto next = world->events_after(state_->event_cursor); next != world->events().end();
          ++next) {
       const auto& event = *next;
-      if (event.type == "npc-chat" && state_->social_settings.local_chat && player) {
+      if (const auto* chat = event.get<world::event::NpcChat>();
+          chat && state_->social_settings.local_chat && player) {
         const auto source = state_->last_entities.find(event.entity);
         const auto handle = state_->wire_handles.find(event.entity);
         const auto* listener = std::as_const(*world).bodies().find(player->body);
@@ -215,18 +232,18 @@ void Session::tick_world(Publication& publication, PhaseDurations& phases, Publi
           const auto type = world::client_entity_type(speaker.kind, speaker.petal, speaker.mob,
                                                        speaker.map_object);
           commands.push_back(wire::npc_chat_command(
-              {type, event.cause, handle->second, region_handle, event.position,
-               static_cast<std::uint32_t>(event.value)}));
+              {type, chat->key(), handle->second, region_handle, event.position, chat->argument()}));
         }
       }
-      if (event.type == "lightning-arc" && (state_->last_entities.contains(event.entity) ||
-                                            state_->last_entities.contains(event.attacker))) {
-        commands.push_back(wire::lightning_arc_command(static_cast<float>(event.source_position.x),
-                                                       static_cast<float>(event.source_position.y),
+      if (const auto* arc = event.get<world::event::LightningArc>();
+          arc && (state_->last_entities.contains(event.entity) ||
+                  state_->last_entities.contains(arc->source.entity))) {
+        commands.push_back(wire::lightning_arc_command(static_cast<float>(arc->from.x),
+                                                       static_cast<float>(arc->from.y),
                                                        static_cast<float>(event.position.x),
                                                        static_cast<float>(event.position.y)));
       }
-      if (event.type == "damage-dodged" && event.cause == "evasion") {
+      if (event.is<world::event::DamageDodged>()) {
         const auto target = state_->last_entities.find(event.entity);
         const auto handle = state_->wire_handles.find(event.entity);
         if (target != state_->last_entities.end() && handle != state_->wire_handles.end()) {
@@ -243,32 +260,30 @@ void Session::tick_world(Publication& publication, PhaseDurations& phases, Publi
   std::set<std::uint32_t> flashed;
   for (auto& pending : feedback_events) {
     if (!pending.handle) {
-      if (const auto known = state_->wire_handles.find(pending.event.entity);
+      if (const auto known = state_->wire_handles.find(pending.entity);
           known != state_->wire_handles.end()) {
         pending.handle = known->second;
       }
     }
     if (!pending.max_health) {
-      if (const auto cached = state_->last_entities.find(pending.event.entity);
+      if (const auto cached = state_->last_entities.find(pending.entity);
           cached != state_->last_entities.end()) {
         pending.max_health = cached->second.max_health;
         pending.kind = cached->second.kind;
-        pending.target_dummy = cached->second.map_object == world::MapObjectKind::target_dummy;
       }
     }
     if (!pending.handle || pending.max_health <= 0) {
       continue;
     }
-    if (pending.event.hit_damage > 0 || pending.event.value < 0) {
-      const auto damage =
-          pending.event.hit_damage > 0 ? pending.event.hit_damage : -pending.event.value;
+    if (pending.hit.damage > 0 || pending.health_delta < 0) {
+      const auto damage = pending.hit.damage > 0 ? pending.hit.damage : -pending.health_delta;
       // Both Sewers recordings omit numeric flower damage, while retaining
       // native Evade and healing labels. Mob damage retains its original color.
       // Native damage labels and dummy statistics belong to the damage owner.
-      if (pending.kind == world::EntityKind::mob && pending.event.owner == state_->account) {
-        const auto kind = pending.event.damage_kind == world::DamageKind::poison      ? 1
-                          : pending.event.damage_kind == world::DamageKind::lightning ? 2
-                                                                                      : 0;
+      if (pending.kind == world::EntityKind::mob && pending.hit.source.account == state_->account) {
+        const auto kind = pending.hit.kind == world::DamageKind::poison      ? 1
+                          : pending.hit.kind == world::DamageKind::lightning ? 2
+                                                                            : 0;
         commands.push_back(wire::combat_number_command(pending.handle, damage, kind));
       }
       // Recorded snapshots keep every damage number, but flash each target
@@ -276,16 +291,16 @@ void Session::tick_world(Publication& publication, PhaseDurations& phases, Publi
       // Hit flash also shakes the followed flower's camera. Continuous poison
       // and periodic Sponge repayments have no fresh impact; initial absorption
       // and immediate debt release still flash.
-      if (pending.event.damage_kind != world::DamageKind::poison &&
-          pending.event.cause != "sponge-repayment" &&
+      if (pending.hit.kind != world::DamageKind::poison &&
+          pending.hit.cause != world::DamageCause::sponge_repayment &&
           flashed.insert(pending.handle).second) {
-        commands.push_back(pending.event.type == "sponge-hit"
+        commands.push_back(pending.sponge
                                ? wire::hit_flash_command(pending.handle, std::uint8_t{0})
                                : wire::hit_flash_command(pending.handle, damage, pending.max_health));
       }
     } else if (pending.kind == world::EntityKind::player ||
                pending.kind == world::EntityKind::mob) {
-      commands.push_back(wire::healing_number_command(pending.handle, pending.event.value));
+      commands.push_back(wire::healing_number_command(pending.handle, pending.health_delta));
     }
   }
   state_->event_cursor = world->event_cursor();

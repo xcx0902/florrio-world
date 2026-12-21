@@ -296,8 +296,7 @@ void WorldInstance::resolve_mimics(core::LifeId life, bool swapped) {
       slot.pending_swap_reload = swapped && !petal_definition(kind).passive;
       append_petal_slot(std::move(slot));
     }
-    record("mimic", {}, life, store_.find(player->body)->position, 0,
-           kind == Petal::mimic ? "inactive" : "copied", {}, player->account, life);
+    record(event::Mimic{kind, player->account}, {}, life, store_.find(player->body)->position);
   }
   if (changed) {
     space_equipped_petals(life, 0, true);
@@ -490,7 +489,7 @@ void WorldInstance::apply_pending_loadouts() {
           const auto* value = profile(entity);
           if (value && petal_behavior(value->petal).ability == PetalAbility::web &&
               !value->native_web) {
-            break_petal(entity, "web-unequipped");
+            break_petal(entity, PetalBreakCause::web_unequipped);
           } else {
             erase_entity(entity);
           }

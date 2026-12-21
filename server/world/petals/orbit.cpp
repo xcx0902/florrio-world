@@ -120,7 +120,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
     }
     EntityQuery::Track track{pass.targets, slot.entity};
     if (value->health <= 0) {
-      break_petal(slot.entity, "health-depleted");
+      break_petal(slot.entity, PetalBreakCause::health_depleted);
       continue;
     }
     const auto& behavior_value = *behavior;
@@ -280,7 +280,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
         }
       }
       if (disabled) {
-        break_petal(slot.entity, "powder-mob-rarity");
+        break_petal(slot.entity, PetalBreakCause::powder_mob_rarity);
         recompute_player_stats(slot.owner_life);
         continue;
       }

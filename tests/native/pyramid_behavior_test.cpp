@@ -80,7 +80,9 @@ std::vector<core::EntityId> mobs(const w::WorldInstance& world, w::Mob kind) {
 double contributions(const w::WorldInstance& world, core::EntityId entity) {
   double result = 0;
   for (const auto& event : world.events()) {
-    if (event.type == "reward-contribution" && event.entity == entity) result += event.value;
+    if (const auto* reward = event.get<w::event::RewardContribution>(); reward && event.entity == entity) {
+      result += reward->damage;
+    }
   }
   return result;
 }
@@ -124,7 +126,7 @@ void mummy_catalog_undead_lifecycle() {
     check(contributions(*world, mob) >= maximum * 1.9,
           "Hits resisted during Undead still count toward damage contribution");
     const auto death_count = std::ranges::count_if(world->events(), [&](const auto& event) {
-      return event.type == "death" && event.entity == mob;
+      return event.template is<florr::world::event::Death>() && event.entity == mob;
     });
     check(death_count == 1, "Each Mummy settles death exactly once");
   }

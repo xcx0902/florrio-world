@@ -260,12 +260,9 @@ std::array<unsigned, maze_size * maze_size> node_distances(const Edges& edges) {
   return result;
 }
 
-MapShape rectangle_shape(core::Aabb bounds) {
-  MapShape shape;
-  shape.kind = "rectangle";
-  shape.points = {{bounds.min_x, bounds.min_y}, {bounds.max_x, bounds.min_y},
-                  {bounds.max_x, bounds.max_y}, {bounds.min_x, bounds.max_y}};
-  return shape;
+MapShape::Rectangle rectangle_shape(core::Aabb bounds) {
+  return {{core::Vec2{bounds.min_x, bounds.min_y}, {bounds.max_x, bounds.min_y},
+           {bounds.max_x, bounds.max_y}, {bounds.min_x, bounds.max_y}}};
 }
 
 }  // namespace
@@ -316,8 +313,9 @@ GardenMap GardenMap::generate_pyramid(std::uint32_t seed) {
       area.bounds.max_x = std::max(area.bounds.max_x, rectangle.max_x);
       area.bounds.max_y = std::max(area.bounds.max_y, rectangle.max_y);
     }
-    area.shape = rectangle_shape(area.bounds);
-    area.points = area.shape.points;
+    const auto rectangle = rectangle_shape(area.bounds);
+    area.shape = {rectangle};
+    area.points.assign(rectangle.points.begin(), rectangle.points.end());
     area.area = static_cast<double>(rectangles.size()) * 1536 * 1536;
     area.spawn_rectangles = std::move(rectangles);
     area.density = 1.3 * std::clamp(1 + (difficulty - 40) / 10, 1.0, 10.0);
@@ -345,13 +343,11 @@ GardenMap GardenMap::generate_pyramid(std::uint32_t seed) {
   pharaoh.mobs = {{Mob::beetle_pharaoh, 1, "beetle_pharaoh"}};
   result.spawn_areas_.push_back(std::move(pharaoh));
 
-  MapWarp portal{"to_desert", "warp", result.spawn_, "desert", "to_pyramid",
-                 "pyramid/to_desert", {}};
-  portal.shape.kind = "point";
-  portal.shape.points = {portal.position};
+  MapWarp portal{"to_desert", MapWarp::Kind::portal, result.spawn_, "desert", "to_pyramid",
+                 "pyramid/to_desert", {MapShape::Point{result.spawn_}}};
   result.warps_.push_back(std::move(portal));
   const core::Aabb respawn{15872, 31616, 16896, 32640};
-  result.respawns_.push_back({respawn, result.spawn_, rectangle_shape(respawn)});
+  result.respawns_.push_back({respawn, result.spawn_, {rectangle_shape(respawn)}});
   result.build_index();
   return result;
 }

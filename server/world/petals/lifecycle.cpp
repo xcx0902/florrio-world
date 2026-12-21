@@ -16,7 +16,7 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     return {};
   }
   if (slot.kind == Petal::mimic || !petal_enabled(slot) ||
-      !spend_mana(slot, mana_cost(slot), "petal-spawn")) {
+      !spend_mana(slot, mana_cost(slot), ManaUse::petal_spawn)) {
     return {};
   }
   const auto position = owner->position;
@@ -51,7 +51,7 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     const double damage = rarity_attribute(rules, "self_damage", 0);
     if (damage > 0) {
       apply_damage({player->body, entity, player->account, slot.owner_life, -damage,
-                    DamageKind::true_damage, "blood-stinger-spawn"});
+                    DamageKind::true_damage, DamageCause::blood_stinger_spawn});
     }
   }
   switch (behavior_value.ability) {
@@ -104,7 +104,7 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     value.orbit_velocity = {};
     slot.placed = entity;
     slot.entity = {};
-    record("ground-petal", entity, slot.owner_life, position, value.radius, "wax");
+    record(event::GroundPetal{Petal::wax, value.radius}, entity, slot.owner_life, position);
   }
   if (slot.kind == Petal::beetle_egg || slot.kind == Petal::ant_egg) {
     slot.entering_orbit = true;
@@ -154,14 +154,14 @@ void WorldInstance::remove_petal_summons(PetalSlot& slot) {
   }
 }
 
-void WorldInstance::break_petal(core::EntityId entity, std::string cause,
+void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
                                 core::QuadTree* placement) {
   auto* value = profile(entity);
   const auto* body = store_.find(entity);
   if (!value || !body) {
     return;
   }
-  record("petal-broken", entity, body->life, body->position, 0, std::move(cause));
+  record(event::PetalBroken{cause}, entity, body->life, body->position);
   const auto& ability = petal_behavior(value->petal);
   if (ability.ability == PetalAbility::web && !value->native_web) {
     // Both a completed flight and destruction of the unlaunched petal deploy
@@ -226,7 +226,7 @@ void WorldInstance::break_petal(core::EntityId entity, std::string cause,
       minion.max_health *= talent_stats(owner).summoner;
       minion.damage *= talent_stats(owner).summoner;
       minion.health = minion.max_health;
-      record("petal-summon", summoned, life, position, 1, std::string(mob_sid(summon_kind)));
+      record(event::PetalSummon{summon_kind}, summoned, life, position);
     }
   }
   for (auto& slot : petal_slots_) {

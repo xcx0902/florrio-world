@@ -4,10 +4,12 @@
 #include "app/startup.hpp"
 #include "catalog/build_info.hpp"
 #include "core/hash.hpp"
+#include "core/json.hpp"
 #include "net/account_routes.hpp"
 #include "net/admin_routes.hpp"
 #include "net/bug_routes.hpp"
 #include "net/dev_routes.hpp"
+#include "world/world_event_debug.hpp"
 
 #include <boost/asio.hpp>
 #include <boost/beast.hpp>
@@ -451,15 +453,17 @@ struct Host {
         value += ',';
       }
       first = false;
+      const auto detail = florr::world::describe_world_event(event);
       value += "{\"sequence\":" + std::to_string(event.sequence) +
-               ",\"tick\":" + std::to_string(event.tick) + ",\"type\":\"" + event.type +
-               "\",\"cause\":\"" + event.cause +
-               "\",\"slot\":" + std::to_string(event.entity.slot) +
+               ",\"tick\":" + std::to_string(event.tick) +
+               ",\"type\":" + florr::core::quote_json(florr::world::world_event_name(event)) +
+               ",\"cause\":" + florr::core::quote_json(detail.cause) +
+               ",\"slot\":" + std::to_string(event.entity.slot) +
                ",\"generation\":" + std::to_string(event.entity.generation) +
                ",\"life\":" + std::to_string(event.life.value()) +
-               ",\"attackerSlot\":" + std::to_string(event.attacker.slot) +
-               ",\"attackerLife\":" + std::to_string(event.attacker_life.value()) +
-               ",\"value\":" + std::to_string(event.value) +
+               ",\"attackerSlot\":" + std::to_string(detail.source.entity.slot) +
+               ",\"attackerLife\":" + std::to_string(detail.source.life.value()) +
+               ",\"value\":" + std::to_string(detail.value) +
                ",\"healthAfter\":" + std::to_string(event.health_after) + "}";
     }
     return value + "]}";

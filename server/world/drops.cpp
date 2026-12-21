@@ -126,8 +126,8 @@ void WorldInstance::update_drops(double dt, const TickTasks& tasks) {
                                                                            source_profile->lifetime)
                                                                 : 0;
       }
-      record("drop-merged", source.entity, {}, target->position,
-             static_cast<double>(source.count), target->key, target->entity, source.owner);
+      record(event::DropMerged{source.count, target->entity, source.owner, target->key},
+             source.entity, {}, target->position);
       retired[source.entity.slot] = 1;
       merged.push_back(source.entity);
     }
@@ -185,8 +185,8 @@ void WorldInstance::collect_drops() {
           continue;
         }
         pyramid_maps_.insert(account);
-        record("pickup", drop.entity, player.life, drop.position, 1, "pyramid-map",
-               player.body, account, player.life);
+        record(event::Pickup{{player.body, account, player.life}, event::Pickup::PyramidMap{}},
+               drop.entity, player.life, drop.position);
         collected.push_back(drop.entity);
         break;
       }
@@ -257,13 +257,12 @@ void WorldInstance::commit_pickups() {
       const auto& [drop, account, life, body] = pending_pickups_.front();
       if (auto* value = profile(drop.entity)) {
         if (i < results->size() && (*results)[i]) {
-          record("pickup", drop.entity, life, drop.position, static_cast<double>(drop.count),
-                 drop.key, body, account, life);
+          record(event::Pickup{{body, account, life}, event::Pickup::Item{drop.count, drop.key}},
+                 drop.entity, life, drop.position);
           collected.push_back(drop.entity);
         } else {
           value->next_action_time = elapsed_ + limits::drop_retry_seconds;
-          record("pickup-pending", drop.entity, life, drop.position, 0,
-                 "commit-not-successful", body, account, life);
+          record(event::PickupPending{{body, account, life}}, drop.entity, life, drop.position);
         }
       }
       reserved_drops_.erase(drop.entity);

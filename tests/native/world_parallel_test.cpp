@@ -1,4 +1,5 @@
 #include "app/world_router.hpp"
+#include "world/world_event_debug.hpp"
 #include "world/world_snapshot.hpp"
 
 #include <algorithm>
@@ -234,8 +235,8 @@ void identical_simulation_and_external_effects(std::size_t threads, double dt, b
       check(instance->event_cursor() == other->event_cursor(), "event count changed");
       auto first = instance->events().begin();
       for (const auto& event : other->events()) {
-        check(first->type == event.type && first->cause == event.cause &&
-                  first->owner == event.owner && first->value == event.value &&
+        check(world_event_name(*first) == world_event_name(event) && describe_world_event(*first).cause == describe_world_event(event).cause &&
+                  describe_world_event(*first).source.account == describe_world_event(event).source.account && describe_world_event(*first).value == describe_world_event(event).value &&
                   first->entity == event.entity && first->tick == event.tick,
               "event content changed");
         ++first;
@@ -290,10 +291,10 @@ void crowded_world(std::size_t threads) {
     auto expected = serial.events().begin();
     check(serial.events().size() == parallel.events().size(), "different event count");
     for (const auto& event : parallel.events()) {
-      contact |= event.type == "collision";
-      check(expected->sequence == event.sequence && expected->type == event.type &&
-                expected->entity == event.entity && expected->attacker == event.attacker &&
-                expected->value == event.value,
+      contact |= event.template is<florr::world::event::Collision>();
+      check(expected->sequence == event.sequence && world_event_name(*expected) == world_event_name(event) &&
+                expected->entity == event.entity && describe_world_event(*expected).source.entity == describe_world_event(event).source.entity &&
+                describe_world_event(*expected).value == describe_world_event(event).value,
             "intra-world event order changed");
       ++expected;
     }

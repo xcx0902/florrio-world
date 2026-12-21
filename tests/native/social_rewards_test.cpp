@@ -506,7 +506,7 @@ void reward_capacities() {
   require(drops.world.drops().size() == w::maximum_drops && drops.defeats.size() == 96,
           "Squad loot exceeded drop capacity or prevented XP when the drop pool was full");
   require(std::any_of(drops.world.events().begin(), drops.world.events().end(),
-                      [](const auto& event) { return event.type == "drop-capacity"; }),
+                      [](const auto& event) { return event.template is<florr::world::event::DropCapacity>(); }),
           "Saturated squad loot did not report capacity");
 
   Fixture entities{1, 2, 3, 4};
@@ -521,7 +521,7 @@ void reward_capacities() {
   require(entities.world.bodies().size() == w::maximum_entities &&
               entities.world.drops().size() == 1 && entities.defeats.size() == 4 &&
               std::any_of(entities.world.events().begin(), entities.world.events().end(),
-                          [](const auto& event) { return event.type == "drop-capacity"; }),
+                          [](const auto& event) { return event.template is<florr::world::event::DropCapacity>(); }),
           "Independent squad rolls exceeded entity capacity or lost member defeat credit");
 }
 }  // namespace

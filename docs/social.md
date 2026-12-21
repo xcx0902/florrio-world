@@ -4,7 +4,7 @@ World 通过固定版本 `52618cae` 原客户端已有的聊天栏、小队邀�
 
 ## 使用
 
-按 **Enter** 打开聊天栏，再按 Enter 发送；输入时可用 **Tab** 切换可用频道。输入 `/help` 查看原客户端命令提示。私聊目标可使用永久昵称或 `/print-players` 输出的公开账号 ID。
+按 **Enter** 打开聊天栏，再按 Enter 发送；输入时可用 **Tab** 切换可用频道。私聊目标可使用永久昵称。`/` 命令由原客户端识别：聊天命令选择频道或目标，公会和小队操作发送各自的事件。服务端不执行聊天正文里的斜杠命令。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -19,11 +19,9 @@ World 通过固定版本 `52618cae` 原客户端已有的聊天栏、小队邀�
 | `/guild-invite 昵称` | 会长邀请附近玩家；接收方打开原生公会菜单并点击 **Accept** |
 | `/guild-transfer-leader 昵称` | 把会长转给现有成员 |
 | `/guild-motd 公告` | 会长设置公告；省略公告可清空，`<n/>` 可换行 |
-| `/unblock 昵称`、`/unblock-all` | 解除屏蔽 |
-| `/print-players` | 查看附近玩家的公开账号 ID |
 | `/rot-speed 0到1` | 原客户端本地设置花瓣转速，服务端按原生输入字段执行 |
 
-World 另提供 `/map 消息`、`/global 消息`、`/block 昵称`，以及 `/squad-create`、`/squad-accept`、`/squad-ignore`、`/guild-accept`、`/guild-leave`、`/guild-kick 昵称`。其中 map/global 是本地服务的扩展权限规则。旧版 public/private 小队命令只返回说明，不建立旧制小队。
+管理员可以在聊天框输入 `!all 消息`，向所有在线玩家发送红色系统通知。普通玩家发送相同文本时，仍按所选频道投递普通聊天。
 
 公会菜单是顶部青色城堡图标。菜单显示名称、标签、公告、名单、在线状态和成员地图；会长始终排第一，其余成员按在线、离线分组，各组内按昵称的 ASCII 大小写不敏感字典序排序。会长可使用原生成员操作。公会标签也通过原客户端的名称 metadata 显示在花朵旁。会长有其他成员时须先转让才能退出；最后一名会长退出会解散公会。
 
@@ -41,7 +39,7 @@ World 另提供 `/map 消息`、`/global 消息`、`/block 昵称`，以及 `/sq
 
 ## 证据与本地规则
 
-协议依据原 `client.wasm` 静态消费者和导出探针，见[字段及命令证据](protocol/social-52618cae.json)、[原 Wasm 执行记录](protocol/social-runtime-52618cae.json)。探针把 C++ writer 实际生成的字节送进原客户端解析器，核对聊天边界、首尾槽位、清空和实体删除。没有修改原客户端代码或新增画面。
+协议依据原 `client.wasm` 静态消费者和导出探针，见[字段及命令证据](protocol/social-52618cae.json)、[原 Wasm 执行记录](protocol/social-runtime-52618cae.json)。旧文本命令事件 `51` 仅保留帧边界和 ACK，不执行命令。探针把 C++ writer 实际生成的字节送进原客户端解析器，核对聊天边界、首尾槽位、清空和实体删除。没有修改原客户端代码或新增画面。
 
 玩法参考本地英文维基的 [Squads](../reference/wiki/en/mechanics/Squads.md)、[Guilds](../reference/wiki/en/community/Guilds.md)、[Chat](../reference/wiki/en/mechanics/Chat.md)。以下数值和细节是 World 当前的明确本地选择：
 

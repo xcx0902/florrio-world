@@ -79,7 +79,7 @@ void WorldInstance::apply_lasers(const std::vector<core::EntityId>& laser_source
       auto event = area_hit(source, *value, other->id, elapsed_, dt);
       event.amount = -rate->second * dt * stats(value->owner_life).damage_multiplier;
       event.kind = DamageKind::lightning;
-      event.cause = "laser-beam";
+      event.cause = DamageCause::laser_beam;
       apply_damage(event);
     }
   }
@@ -155,7 +155,7 @@ void WorldInstance::apply_radiation(std::vector<core::EntityId>& radiation_sourc
       auto event = area_hit(source, *value, other->id, elapsed_, dt);
       event.amount = -damage * dt * (1.0 - distance / value->effect_radius);
       event.kind = DamageKind::poison;
-      event.cause = "radiation";
+      event.cause = DamageCause::radiation;
       radiation_hits.insert_or_assign(key, RadiationHit{distance, std::move(event)});
     }
   }

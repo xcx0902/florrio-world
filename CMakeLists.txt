@@ -77,6 +77,7 @@ add_library(
   server/world/travel.cpp
   server/world/visibility.cpp
   server/world/world_catalog.cpp
+  server/world/world_events.cpp
   server/world/world_instance.cpp
   server/world/world_snapshot.cpp
 )

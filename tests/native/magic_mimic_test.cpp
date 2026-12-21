@@ -1,4 +1,5 @@
 #include "wire/combat_projection.hpp"
+#include "world/world_event_debug.hpp"
 #include "wire/reader.hpp"
 #include "world/world_instance.hpp"
 
@@ -87,7 +88,7 @@ double attribute(w::Petal kind, w::Rarity rarity, const std::string& name) {
   return catalog()->petal(kind).rarities[rarity]->attributes.at(name);
 }
 std::size_t events(const w::WorldInstance& world, const std::string& type) {
-  return std::ranges::count_if(world.events(), [&](const auto& event) { return event.type == type; });
+  return std::ranges::count_if(world.events(), [&](const auto& event) { return world_event_name(event) == type; });
 }
 core::EntityId dummy(w::WorldInstance& world, core::Vec2 point) {
   const auto id = world.spawn_mob(w::Mob::rock, point, 5, 1000000);
@@ -828,8 +829,8 @@ void missile_launch_and_durability() {
     melee->step(.05);
     double dealt = 0;
     for (const auto& event : melee->events()) {
-      if (event.type == "health-change" && event.entity == mob && event.attacker == orbiting)
-        dealt -= event.value;
+      const auto* health = event.get<w::event::HealthChange>();
+      if (health && event.entity == mob && health->hit.source.entity == orbiting) dealt -= health->delta;
     }
     check(near(dealt, *catalog()->petal(kind).rarities[w::Rarity::rare]->damage * 2),
           "unlaunched Missile variants deal twenty percent damage on each of ten contacts");

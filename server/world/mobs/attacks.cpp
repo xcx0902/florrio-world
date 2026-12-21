@@ -34,8 +34,8 @@ struct WorldInstance::MobAttack {
   void use_abilities();
   bool shooter_special();
   const sim::Body* active_body(const sim::PlayerRecord& player) const;
-  void damage_per_second(core::EntityId victim, double rate, DamageKind kind, const char* cause);
-  void hit_player(core::EntityId victim, double damage, DamageKind kind, const char* cause);
+  void damage_per_second(core::EntityId victim, double rate, DamageKind kind, DamageCause cause);
+  void hit_player(core::EntityId victim, double damage, DamageKind kind, DamageCause cause);
   void fire_missiles(const MobAbility& ability, double range);
   void recoil(core::Vec2 aim, double impulse = -1);
   void lightning(const MobAbility& ability, double range);
@@ -100,8 +100,7 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
       brain.special_cooldown = brain.special_until + value.mechanic("specialIntervalSeconds", 8.0);
       brain.shot_release_at = 0;
       brain.movement_velocity = {};
-      record("mob-special-start", entity, mob.owner_life, origin, 0,
-             mob.mob == Mob::spider_mecha ? "mecha-spider-spin" : "spider-spin");
+      record(event::MobSpecialStart{mob.mob}, entity, mob.owner_life, origin);
     }
     if (brain.special_until > 0) {
       if (elapsed_ < brain.special_until) {
@@ -121,8 +120,8 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
           web->native_web = true;
           web->projectile_source = entity;
         }
-        record("mob-giant-web", entity, mob.owner_life, origin,
-               value.mechanic("giantWebRadius", 500), "spider-spin");
+        record(event::MobGiantWeb{value.mechanic("giantWebRadius", 500)},
+               entity, mob.owner_life, origin);
       }
       brain.special_until = 0;
       brain.attack_timer = elapsed_ + 0.5;
@@ -145,9 +144,7 @@ bool WorldInstance::MobAttack::shooter_special() {
       const double maximum = behavior.mechanic("specialIntervalMaxSeconds", 15);
       brain.special_cooldown = brain.special_until + minimum +
           world.rng_.unit(core::RngStream::ecology) * std::max(0.0, maximum - minimum);
-      world.record("mob-special-start", entity, mob.owner_life, origin, 0,
-                   mob.mob == Mob::hornet ? "hornet-spin"
-                   : mob.mob == Mob::wasp ? "wasp-spin" : "mecha-wasp-spin");
+      world.record(event::MobSpecialStart{mob.mob}, entity, mob.owner_life, origin);
     } else if (world.elapsed_ + 1e-9 >= brain.summon_timer) {
       const auto* summon = behavior.ability(MobAbilityKind::summon);
       if (summon && summon->active_for(mob.rarity)) {
@@ -163,8 +160,8 @@ bool WorldInstance::MobAttack::shooter_special() {
           brain.shooter_special = ShooterSpecial::summon;
           brain.special_started = world.elapsed_ + behavior.mechanic("summonWindupSeconds", .8);
           brain.special_until = brain.special_started;
-          world.record("mob-summon-windup", entity, mob.owner_life, origin,
-                       behavior.mechanic("summonWindupSeconds", .8), "antennae");
+          world.record(event::MobSummonWindup{behavior.mechanic("summonWindupSeconds", .8)},
+                       entity, mob.owner_life, origin);
         }
       }
     }
@@ -273,7 +270,7 @@ const sim::Body* WorldInstance::MobAttack::active_body(const sim::PlayerRecord& 
 }
 
 void WorldInstance::MobAttack::damage_per_second(core::EntityId victim, double rate,
-                                                 DamageKind kind, const char* cause) {
+                                                 DamageKind kind, DamageCause cause) {
   DamageEvent event;
   event.target = victim;
   event.attacker = entity;
@@ -287,7 +284,7 @@ void WorldInstance::MobAttack::damage_per_second(core::EntityId victim, double r
 }
 
 void WorldInstance::MobAttack::hit_player(core::EntityId victim, double damage, DamageKind kind,
-                                          const char* cause) {
+                                          DamageCause cause) {
   DamageEvent event;
   event.target = victim;
   event.attacker = entity;
@@ -336,7 +333,7 @@ void WorldInstance::MobAttack::fire_missiles(const MobAbility& ability, double r
       brain.shot_release_at = world.elapsed_ + windup;
       brain.burst_timer = world.elapsed_ + behavior.mechanic("peaBurstSpacingSeconds");
       brain.shot_recovery_until = brain.burst_timer;
-      world.record("mob-shot-windup", entity, mob.owner_life, origin, windup, "mantis");
+      world.record(event::MobShotWindup{Mob::mantis, windup}, entity, mob.owner_life, origin);
       return;
     }
     auto shot = ability;
@@ -407,8 +404,7 @@ void WorldInstance::MobAttack::fire_missiles(const MobAbility& ability, double r
     brain.shot_direction = aim;
     brain.shot_release_at = world.elapsed_ + windup;
     brain.shot_recovery_until = world.elapsed_ + behavior.mechanic("missileHoldSeconds", 0.5);
-    world.record("mob-shot-windup", entity, mob.owner_life, origin, windup,
-                 std::string(mob_sid(mob.mob)));
+    world.record(event::MobShotWindup{mob.mob, windup}, entity, mob.owner_life, origin);
     return;
   }
   world.spawn_mob_projectile(entity, mob, ability_value, aim,
@@ -514,9 +510,9 @@ void WorldInstance::MobAttack::laser(const MobAbility& ability, double range) {
       if ((offset - heading * along).squared_length() > radius * radius) {
         continue;
       }
-      damage_per_second(other->id, per_second, DamageKind::lightning, "laser");
+      damage_per_second(other->id, per_second, DamageKind::lightning, DamageCause::laser);
     }
-    world.record("mob-laser", entity, life, end, 0, "laser");
+    world.record(event::MobLaser{0}, entity, life, end);
     return;
   }
   if (!has_target || distance > range || world.elapsed_ < brain.lightning_timer) {
@@ -542,9 +538,9 @@ void WorldInstance::MobAttack::laser(const MobAbility& ability, double range) {
     if (off > 42 + player_radius) {
       continue;
     }
-    hit_player(player.body, damage, DamageKind::lightning, "laser");
+    hit_player(player.body, damage, DamageKind::lightning, DamageCause::laser);
   }
-  world.record("mob-laser", entity, life, end, damage, "laser");
+  world.record(event::MobLaser{damage}, entity, life, end);
   brain.lightning_timer = world.elapsed_ + std::max(0.8, ability.interval_seconds);
 }
 
@@ -678,7 +674,7 @@ void WorldInstance::MobAttack::aura(const MobAbility& ability) {
           (other->position - origin).length() > radius + victim->radius) {
         continue;
       }
-      damage_per_second(other->id, per_second, DamageKind::poison, "poison-aura");
+      damage_per_second(other->id, per_second, DamageKind::poison, DamageCause::poison_aura);
     }
     return;
   }
@@ -698,7 +694,7 @@ void WorldInstance::MobAttack::aura(const MobAbility& ability) {
     }
     const bool poison = ability.kind == MobAbilityKind::poison_aura;
     hit_player(player.body, damage, poison ? DamageKind::poison : DamageKind::radiation,
-               poison ? "poison-aura" : "radiation-aura");
+               poison ? DamageCause::poison_aura : DamageCause::radiation_aura);
   }
   brain.aura_timer = world.elapsed_ + std::max(0.3, ability.interval_seconds);
 }
@@ -764,8 +760,7 @@ void WorldInstance::MobAttack::psionic(const MobAbility& ability) {
       }
     }
     world.recompute_player_stats(player.life);
-    world.record("petal-disabled", {}, player.life, player_body->position,
-                 static_cast<double>(index), "psionic");
+    world.record(event::PetalDisabled{index}, {}, player.life, player_body->position);
   }
   brain.aura_timer = world.elapsed_ + std::max(3.0, ability.interval_seconds);
 }
@@ -791,9 +786,9 @@ void WorldInstance::MobAttack::swallow(const MobAbility& ability) {
   event.kind = DamageKind::poison;
   event.poison_dps = ability.poison_per_second > 0 ? ability.poison_per_second : mob.damage * 0.5;
   event.poison_seconds = 3.0;
-  event.cause = "swallowed";
+  event.cause = DamageCause::swallowed;
   world.apply_damage(event);
-  world.record("swallowed", brain.target, life, target_position, 1, "swallow");
+  world.record(event::Swallowed{}, brain.target, life, target_position);
   brain.attack_timer = world.elapsed_ + 1.0;
 }
 

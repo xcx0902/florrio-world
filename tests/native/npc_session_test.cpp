@@ -559,12 +559,13 @@ void native_npc_chat(const std::filesystem::path& path) {
   fixture.world.profile(oracle)->npc_next_chat = fixture.world.elapsed();
   fixture.advance();
   const auto line = std::ranges::find_if(fixture.world.events(), [oracle](const auto& event) {
-    return event.type == "npc-chat" && event.entity == oracle;
+    return event.template is<world::event::NpcChat>() && event.entity == oracle;
   });
   require(line != fixture.world.events().end(), "Nearby Oracle must emit a canonical chat event");
-  require(line->cause == "Chat/Oracle/Idle", "Unexpected Oracle localization key");
+  const auto& chat = *line->get<world::event::NpcChat>();
+  require(chat.topic == world::event::NpcChat::Topic::oracle_idle, "Unexpected Oracle dialogue");
   const auto prefix = wire::Writer{}.varuint(sc::chat).u8(0).varuint(0).varuint(1)
-      .varuint(614).varuint(1).varuint(7).varuint(static_cast<std::uint32_t>(line->value))
+      .varuint(614).varuint(1).varuint(7).varuint(chat.line)
       .varuint(1).varuint(64).bytes;
   require(fixture.client.has_snapshot_command(prefix),
           "Localized NPC chat must reach the original snapshot command stream");

@@ -6,6 +6,7 @@
 #include "core/rng.hpp"
 #include "wire/identity.hpp"
 #include "wire/protocol.hpp"
+#include "world/world_event_debug.hpp"
 
 #include <algorithm>
 #include <array>
@@ -560,7 +561,7 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
         for (const auto& [name, instance] : router.worlds()) {
           for (auto event = instance->events().rbegin();
                event != instance->events().rend() && event->tick == instance->tick(); ++event) {
-            ++slow.events[name + ":" + event->type];
+            ++slow.events[name + ":" + std::string(world::world_event_name(*event))];
           }
         }
         slowest.push_back(std::move(slow));

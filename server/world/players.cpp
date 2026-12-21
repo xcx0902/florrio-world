@@ -131,12 +131,12 @@ void WorldInstance::apply_join(const JoinQueueEntry& entry) {
   const bool new_life = !previous || previous->phase == sim::PlayerPhase::departed;
   const auto spawn = new_life ? available_spawn(entry.account) : std::optional{map_->spawn_point()};
   if (!spawn) {
-    record("join-rejected", {}, {}, map_->spawn_point(), 0, "no-safe-spawn");
+    record(event::JoinRejected{event::SpawnRejection::no_safe_spawn}, {}, {}, map_->spawn_point());
     return;
   }
   const auto result = players_.join(entry.account, entry.connection, *spawn);
   if (!result.ok) {
-    record("join-rejected", {}, {}, map_->spawn_point());
+    record(event::JoinRejected{event::SpawnRejection::player_state}, {}, {}, map_->spawn_point());
     return;
   }
   if (!profile(result.body)) {
@@ -151,8 +151,10 @@ void WorldInstance::apply_join(const JoinQueueEntry& entry) {
     recharge_petals(result.life);
   }
   const auto* body = store_.find(result.body);
-  record(previous_life == result.life ? "reattach" : "join", result.body, result.life,
-         body ? body->position : map_->spawn_point());
+  record(previous_life == result.life
+         ? WorldEventPayload{event::Reattach{}}
+         : WorldEventPayload{event::Join{}},
+         result.body, result.life, body ? body->position : map_->spawn_point());
 }
 
 void WorldInstance::remove_owned_entities(core::LifeId life) {
@@ -218,8 +220,7 @@ void WorldInstance::apply_leave(const LeaveQueueEntry& entry) {
     remove_owned_entities(life);
     remove_orphans();
   }
-  record("leave", {}, life, map_->spawn_point(),
-         static_cast<double>(static_cast<std::uint8_t>(entry.kind)));
+  record(event::Leave{entry.kind}, {}, life, map_->spawn_point());
 }
 
 void WorldInstance::try_sacrifice(const sim::PlayerRecord& player, const PetalSlot& slot,
@@ -272,9 +273,9 @@ void WorldInstance::try_sacrifice(const sim::PlayerRecord& player, const PetalSl
   }
   const auto summoned = spawn_mob_with_radius(kind, rarity, placement->position, placement->radius);
   sacrifice_mobs_[player.life] = summoned;
-  queue_chat({ChatEvent::Kind::summoned, kind, rarity, player.account});
-  record("sacrifice", summoned, player.life, position, 0, std::string(mob_sid(kind)));
-  break_petal(slot.entity, "sacrifice");
+  queue_chat(MobSacrificeAnnouncement{{kind, rarity}});
+  record(event::Sacrifice{kind}, summoned, player.life, position);
+  break_petal(slot.entity, PetalBreakCause::sacrifice);
 }
 
 void WorldInstance::apply_death(core::LifeId life) {
@@ -327,9 +328,12 @@ void WorldInstance::apply_death(core::LifeId life) {
   const auto damage = last_damage_.find(result.body);
   const auto detail = damage == last_damage_.end() ? DamageEvent{} : damage->second;
   const auto* body = store_.find(result.body);
-  record("death", result.body, life, body ? body->position : map_->spawn_point(), 0,
-         detail.cause.empty() ? "development-kill" : detail.cause, detail.attacker, detail.owner,
-         detail.attacker_life);
+  using Cause = decltype(event::Death::cause);
+  const auto cause = detail.cause == DamageCause::unspecified
+                         ? Cause{event::Death::OtherCause::development_kill}
+                         : Cause{detail.cause};
+  record(event::Death{cause, {detail.attacker, detail.owner, detail.attacker_life}},
+         result.body, life, body ? body->position : map_->spawn_point());
   remove_owned_entities(life);
   resize_loadout(player->account, slots, talent_stats(player->account).slots);
 }
@@ -337,19 +341,22 @@ void WorldInstance::apply_death(core::LifeId life) {
 void WorldInstance::apply_respawn(const RespawnQueueEntry& entry) {
   const auto* previous = players_.find_connection(entry.connection);
   if (!previous || previous->life != entry.life || previous->phase != sim::PlayerPhase::dead) {
-    record("respawn-rejected", {}, entry.life, map_->spawn_point());
+    record(event::RespawnRejected{event::SpawnRejection::player_state},
+           {}, entry.life, map_->spawn_point());
     return;
   }
   const auto spawn = available_spawn(previous->account);
   if (!spawn) {
-    record("respawn-rejected", {}, entry.life, map_->spawn_point(), 0, "no-safe-spawn");
+    record(event::RespawnRejected{event::SpawnRejection::no_safe_spawn},
+           {}, entry.life, map_->spawn_point());
     return;
   }
   const auto previous_body = previous->body;
   const auto account = previous->account;
   const auto result = players_.respawn(entry.connection, entry.life, *spawn);
   if (!result.ok) {
-    record("respawn-rejected", {}, entry.life, map_->spawn_point());
+    record(event::RespawnRejected{event::SpawnRejection::player_state},
+           {}, entry.life, map_->spawn_point());
     return;
   }
   remove_owned_entities(entry.life);
@@ -364,7 +371,7 @@ void WorldInstance::apply_respawn(const RespawnQueueEntry& entry) {
   unrevivable_duration_.erase(account);
   input_queue_.erase(entry.connection);
   if (const auto* body = store_.find(result.body)) {
-    record("respawn", result.body, result.life, body->position);
+    record(event::Respawn{}, result.body, result.life, body->position);
   }
 }
 
@@ -410,7 +417,7 @@ bool WorldInstance::mark_respawn(core::LifeId life, std::optional<core::Vec2> re
   std::erase_if(rescue_queue_, [&](const auto& request) {
     return request.rescuer_life == life || request.target_life == life;
   });
-  record("respawn", result.body, result.life, *spawn, 0, "dark-mark");
+  record(event::Respawn{event::Respawn::Method::dark_mark}, result.body, result.life, *spawn);
   interest_index_state_ = InterestIndex::unavailable;
   return true;
 }
@@ -472,12 +479,9 @@ bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target
   prevent_revival(target_account, cooldown);
   input_queue_.erase(target_connection);
   respawn_queue_.erase(target_connection);
-  record("rescue", revived.body, revived.life, *spawn, protection, "yggdrasil", source_id,
-         source_account, rescuer_life);
-  queue_chat({.kind = ChatEvent::Kind::revived,
-              .mob = source_mob,
-              .actor = source_account,
-              .target = target_account});
+  record(event::Rescue{protection, {source_id, source_account, rescuer_life}},
+         revived.body, revived.life, *spawn);
+  queue_chat(PlayerRevivedAnnouncement{target_account, source_account, source_mob});
   return true;
 }
 
@@ -498,15 +502,16 @@ bool WorldInstance::apply_input(const InputQueueEntry& entry, double dt, bool co
           ? players_.continue_input(entry.connection, entry.life, dt, speed, 100.0, 1e-3)
           : players_.apply_input(entry.connection, entry.life, entry.input, dt, speed, 100.0, 1e-3);
   if (status == sim::InputApplyStatus::rejected) {
-    record("input-rejected", {}, entry.life, map_->spawn_point(),
-           static_cast<double>(entry.input.sequence));
+    record(event::InputRejected{entry.input.sequence}, {}, entry.life, map_->spawn_point());
     return false;
   }
   const auto* player = players_.find_connection(entry.connection);
   const auto* body = player ? store_.find(player->body) : nullptr;
   if (body) {
-    record(status == sim::InputApplyStatus::applied ? "move" : "stop", body->id, entry.life,
-           body->position, entry.input.distance);
+    record(status == sim::InputApplyStatus::applied
+           ? WorldEventPayload{event::Move{entry.input.distance}}
+           : WorldEventPayload{event::Stop{entry.input.distance}},
+           body->id, entry.life, body->position);
   }
   return true;
 }

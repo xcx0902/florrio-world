@@ -1400,11 +1400,12 @@ void recorded_damage_feedback(const std::filesystem::path& directory) {
     std::size_t hits{};
     double health_loss{};
     for (auto event = world.events_after(cursor); event != world.events().end(); ++event) {
-      if (event->entity != mob || event->type != "health-change" || event->value >= 0) continue;
+      const auto* health = event->get<w::event::HealthChange>();
+      if (event->entity != mob || !health || health->delta >= 0) continue;
       require(hits < expected_hits.size() &&
-                  std::abs(event->hit_damage - expected_hits[hits]) < 1e-6,
+                  std::abs(health->hit.damage - expected_hits[hits]) < 1e-6,
               "Combat events must retain damage before clipping it to remaining health");
-      health_loss -= event->value;
+      health_loss -= health->delta;
       ++hits;
     }
     require(hits == expected_hits.size() &&
@@ -1668,9 +1669,10 @@ void equipped_lightning_projection(const std::filesystem::path& directory) {
     const double damage = w::rarity_attribute(rules, "lightning", 0);
     std::vector<std::array<float, 4>> expected;
     for (auto event = world.events_after(cursor); event != world.events().end(); ++event) {
-      if (event->type != "lightning-arc") continue;
-      expected.push_back({static_cast<float>(event->source_position.x),
-                          static_cast<float>(event->source_position.y),
+      const auto* arc = event->get<w::event::LightningArc>();
+      if (!arc) continue;
+      expected.push_back({static_cast<float>(arc->from.x),
+                          static_cast<float>(arc->from.y),
                           static_cast<float>(event->position.x),
                           static_cast<float>(event->position.y)});
     }
@@ -1735,14 +1737,15 @@ void recorded_native_projection(const std::filesystem::path& path) {
   require(client.entities.at(player_handle).shield > 0,
           "Shell shield did not reach the original health component");
   require(std::any_of(world.events().begin(), world.events().end(), [](const auto& event) {
-            return event.type == "petal-shield" && event.cause == "shell";
+            return event.template is<w::event::PetalShield>();
           }), "Fixture did not exercise the actual Shell ability");
 
   std::vector<std::array<float, 4>> expected;
   for (const auto& event : world.events()) {
-    if (event.type != "lightning-arc") continue;
-    expected.push_back({static_cast<float>(event.source_position.x),
-                        static_cast<float>(event.source_position.y),
+    const auto* arc = event.get<w::event::LightningArc>();
+    if (!arc) continue;
+    expected.push_back({static_cast<float>(arc->from.x),
+                        static_cast<float>(arc->from.y),
                         static_cast<float>(event.position.x),
                         static_cast<float>(event.position.y)});
   }
@@ -2932,7 +2935,7 @@ void sacrifice_consumption(const std::filesystem::path& path) {
   world.enqueue_kill(player.life);
   advance(world, actor);
   require(std::ranges::count_if(world.events(), [](const auto& event) {
-            return event.type == "sacrifice";
+            return event.template is<florr::world::event::Sacrifice>();
           }) == 1 && guests.profile_version(identity) == version + 1 &&
               actor.inventory[1087] == 1 && actor.entities.at(handle).equipment[2].type == 0 &&
               actor.entities.at(handle).equipment[7] == wire::EquippedPetal{108, 7} &&
@@ -3164,7 +3167,7 @@ void slow_reward_writer(const std::filesystem::path& path) {
   world.step(.05);
   require(!world.rewards_pending() && queue.empty() && guests.experience(client.identity) == 2 &&
               std::ranges::count_if(world.events(), [&](const auto& event) {
-                return event.type == "pickup" && event.entity == drop && event.life == player.life;
+                return event.template is<florr::world::event::Pickup>() && event.entity == drop && event.life == player.life;
               }) == 1,
           "Deferred rewards must settle once for the original collector");
 

@@ -176,7 +176,7 @@ void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& 
         if (healing != rules->attributes.end()) {
           pending_health_.push_back({player->body, slot.entity, player->account, slot.owner_life,
                                      healing->second * dt * life_stats.heal_multiplier,
-                                     DamageKind::true_damage, "petal-heal-aura"});
+                                     DamageKind::true_damage, DamageCause::petal_heal_aura});
         }
       }
     }
@@ -211,7 +211,7 @@ void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& 
     auto* body = store_.find(slot.entity);
     if (const auto* current = profile(slot.entity); body && current && current->health <= 0) {
       // Depleted petals must reload before any activation can use them again.
-      break_petal(slot.entity, "health-depleted");
+      break_petal(slot.entity, PetalBreakCause::health_depleted);
       continue;
     }
     if (!body) {
@@ -237,7 +237,7 @@ void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& 
       }
       const auto entity = materialize_petal(slot);
       if (entity.valid()) {
-        record("petal-recharged", entity, slot.owner_life, owner->position, 0, "reload");
+        record(event::PetalRecharged{}, entity, slot.owner_life, owner->position);
       }
       body = store_.find(slot.entity);
       if (!body) {

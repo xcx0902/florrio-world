@@ -27,7 +27,7 @@ void WorldInstance::apply_petal_on_death(core::LifeId life) {
         behavior_value.activation != PetalActivation::passive) {
       continue;
     }
-    record("petal-on-death", slot.entity, life, {}, 0, std::string(petal_sid(slot.kind)));
+    record(event::PetalOnDeath{slot.kind}, slot.entity, life, {});
     break;
   }
 }
@@ -67,7 +67,7 @@ void WorldInstance::settle_deaths() {
       continue;
     }
     if (kind == EntityKind::petal) {
-      break_petal(id, "contact-damage");
+      break_petal(id, PetalBreakCause::contact_damage);
       continue;
     }
     if (kind != EntityKind::mob) {
@@ -75,8 +75,7 @@ void WorldInstance::settle_deaths() {
       continue;
     }
     if (value->map_object != MapObjectKind::none) {
-      record("map-object-destroyed", id, life, position, 0,
-             std::string(map_object_definition(value->map_object).sid));
+      record(event::MapObjectDestroyed{value->map_object}, id, life, position);
       erase_entity(id);
       continue;  // Map-only targets never grant mob XP or catalogue drops.
     }
@@ -118,7 +117,7 @@ void WorldInstance::settle_deaths() {
           }
           target.knockback += core::normalized_or(offset, {1, 0}, 1e-9) * impulse;
         }
-        record("mob-knockback-burst", id, life, position, reach, "bubble-death");
+        record(event::MobKnockbackBurst{reach}, id, life, position);
       }
       if (const auto* explode = mob_behavior.ability(MobAbilityKind::explode_on_death)) {
         const double radius = explode->radius > 0 ? explode->radius : 120;
@@ -138,10 +137,10 @@ void WorldInstance::settle_deaths() {
           event.target = other.id;
           event.attacker = id;
           event.amount = -explode->damage;
-          event.cause = "explode";
+          event.cause = DamageCause::explode;
           apply_damage(event);
         }
-        record("mob-explode", id, life, position, radius, "death");
+        record(event::MobExplode{radius}, id, life, position);
       }
       for (const auto& ability : mob_behavior.abilities) {
         if (ability.kind == MobAbilityKind::summon && ability.trigger == MobTrigger::on_death) {
@@ -195,9 +194,8 @@ void WorldInstance::settle_deaths() {
         totem->healing_stack_expiry.push_back(elapsed_ + duration);
         totem->petal_counter = static_cast<double>(totem->healing_stack_expiry.size());
         const auto* totem_body = store_.find(slot.entity);
-        record("totem-stack", slot.entity, killer->life,
-               totem_body ? totem_body->position : killer_body->position, totem->petal_counter,
-               "mob-last-hit", id, killer->account, killer->life);
+        record(event::TotemStack{totem->petal_counter, id, killer->account},
+               slot.entity, killer->life, totem_body ? totem_body->position : killer_body->position);
       }
     }
     if (!relationships_ready) {
@@ -245,11 +243,11 @@ void WorldInstance::settle_deaths() {
           other_brain.sampled_target = {};
           other_brain.movement_velocity = {};
         }
-        record("mob-promoted", other, {}, position, 0, "segment-leader");
+        record(event::MobPromoted{}, other, {}, position);
       }
     }
-    record("death", id, life, position, 0, detail.cause, detail.attacker, detail.owner,
-           detail.attacker_life);
+    record(event::Death{detail.cause, {detail.attacker, detail.owner, detail.attacker_life}},
+           id, life, position);
     if (value->owner.valid()) {
       erase_entity(id);
       continue;
@@ -265,7 +263,7 @@ void WorldInstance::settle_deaths() {
     std::vector<std::pair<core::AccountId, double>> ranked;
     const auto& contributions = contributions_[id];
     for (const auto& [account, contribution] : contributions) {
-      record("reward-contribution", id, life, position, contribution, "mob-damage", {}, account);
+      record(event::RewardContribution{account, contribution}, id, life, position);
       if (contribution > 0 && contribution + 1e-9 >= minimum_damage) {
         ranked.emplace_back(account, contribution);
       }
@@ -282,10 +280,10 @@ void WorldInstance::settle_deaths() {
           top_contributor = account;
         }
       }
-      queue_chat({ChatEvent::Kind::defeated, mob, rarity, top_contributor});
+      queue_chat(MobDefeatAnnouncement{{mob, rarity}, top_contributor});
       for (const auto& [account, amount] : totals) {
         if (amount <= 0) continue;
-        queue_chat({ChatEvent::Kind::damage_done, mob, rarity, {}, account, amount});
+        queue_chat(MobDamageAnnouncement{{mob, rarity}, account, amount});
       }
     }
     // Loot, gallery and XP share the same contribution ranking and squad
@@ -364,7 +362,7 @@ void WorldInstance::settle_deaths() {
       shell.damage = 0;
       shell.status.poison_effects.clear();
       shell.status.poison_dps = 0;
-      record("mob-tomb-open", id, life, position, shell.lifetime - elapsed_, "tomb-shell");
+      record(event::MobTombOpen{shell.lifetime - elapsed_}, id, life, position);
     } else {
       erase_entity(id);
     }
@@ -405,7 +403,7 @@ void WorldInstance::settle_deaths() {
       }
       if (!definition.drops.empty() &&
           (drops_.size() >= maximum_drops || store_.size() >= maximum_entities)) {
-        record("drop-capacity", id, life, position, 0, "mob-death");
+        record(event::DropCapacity{}, id, life, position);
         break;
       }
       std::map<std::pair<Petal, Rarity>, std::uint64_t> quantities;
@@ -430,15 +428,14 @@ void WorldInstance::settle_deaths() {
         auto remaining = quantities.at(reward);
         while (remaining > 0) {
           if (drops_.size() >= maximum_drops || store_.size() >= maximum_entities) {
-            record("drop-capacity", id, life, position, 0, "mob-death");
+            record(event::DropCapacity{}, id, life, position);
             capacity_reached = true;
             break;
           }
           const auto count = std::min(
               remaining, static_cast<std::uint64_t>(std::numeric_limits<std::uint32_t>::max()));
           const auto drop = spawn_drop(reward.first, reward.second, position, account, count);
-          record("drop-created", drop, {}, position, static_cast<double>(count),
-                 "mob-death", id, account);
+          record(event::DropCreated{count, id, account}, drop, {}, position);
           remaining -= count;
         }
         if (capacity_reached) {

@@ -391,6 +391,24 @@ const char* transfer_phase_name(TransferPhase phase) {
   }
   return "unknown";
 }
+
+const char* transfer_reason_name(TransferReason reason) {
+  switch (reason) {
+    case TransferReason::none: return "";
+    case TransferReason::operation_conflict: return "operation-conflict";
+    case TransferReason::transfer_capacity: return "transfer-capacity";
+    case TransferReason::hel_locked: return "hel-locked";
+    case TransferReason::stale_life_or_controller: return "stale-life-or-controller";
+    case TransferReason::transfer_pending: return "transfer-pending";
+    case TransferReason::destination_unavailable: return "destination-unavailable";
+    case TransferReason::destination_point_missing: return "destination-point-missing";
+    case TransferReason::destination_blocked: return "destination-blocked";
+    case TransferReason::source_changed: return "source-changed";
+    case TransferReason::destination_refused: return "destination-refused";
+  }
+  return "unknown";
+}
+
 WorldRouter::WorldRouter(world::WorldInstance& primary,
                          std::shared_ptr<const world::WorldCatalog> catalog,
                          std::size_t simulation_threads,
@@ -725,7 +743,7 @@ TransferOperation WorldRouter::transfer_to(core::AccountId account,
     result.replayed = true;
     if (result.destination != destination || result.destination_point != destination_point) {
       result.phase = TransferPhase::rejected;
-      result.reason = "operation-conflict";
+      result.reason = TransferReason::operation_conflict;
     }
     return result;
   }
@@ -744,37 +762,37 @@ TransferOperation WorldRouter::transfer_to(core::AccountId account,
     }
   }
   result.immediate = immediate;
-  const auto reject = [&](std::string reason) {
+  const auto reject = [&](TransferReason reason) {
     result.phase = TransferPhase::rejected;
-    result.reason = std::move(reason);
+    result.reason = reason;
     operations_.emplace(identity, result);
     retain_terminal_transfer(result);
     return result;
   };
   // Historical traffic must never exhaust capacity for outstanding handoffs.
   if (active_transfers_.size() >= 16384) {
-    return reject("transfer-capacity");
+    return reject(TransferReason::transfer_capacity);
   }
-  if (destination != "hel" && hel_locked(account)) return reject("hel-locked");
+  if (destination != "hel" && hel_locked(account)) return reject(TransferReason::hel_locked);
   const auto snapshot = source->transfer_snapshot(account);
   if (!snapshot || snapshot->life != expected_life || snapshot->connection != connection) {
-    return reject("stale-life-or-controller");
+    return reject(TransferReason::stale_life_or_controller);
   }
   result.source_position = snapshot->position;
   for (const auto& warp : source->map().warps()) {
-    if (warp.kind == "warp" && warp.map == destination &&
+    if (warp.kind == world::MapWarp::Kind::portal && warp.map == destination &&
         warp.warp_point == destination_point && warp.contains(snapshot->position)) {
       result.source_portal = warp.position;
       break;
     }
   }
   if (active_transfers_.contains(account)) {
-    return reject("transfer-pending");
+    return reject(TransferReason::transfer_pending);
   }
   auto* target = destination == "crystal_room" ? ensure_crystal_room(account)
                                                 : ensure_world(destination);
   if (!target || target == source) {
-    return reject("destination-unavailable");
+    return reject(TransferReason::destination_unavailable);
   }
   auto origin = position.value_or(target->spawn_point());
   if (!destination_point.empty()) {
@@ -783,7 +801,7 @@ TransferOperation WorldRouter::transfer_to(core::AccountId account,
       return warp.name == destination_point;
     });
     if (found == warps.end()) {
-      return reject("destination-point-missing");
+      return reject(TransferReason::destination_point_missing);
     }
     origin = found->position;
   }
@@ -791,11 +809,11 @@ TransferOperation WorldRouter::transfer_to(core::AccountId account,
   const auto reserved =
       map_point ? target->available_transfer_point(account, *map_point) : std::nullopt;
   if (!reserved) {
-    return reject("destination-blocked");
+    return reject(TransferReason::destination_blocked);
   }
   result.phase = TransferPhase::reserved;
   if (!source->detach_transfer(account, expected_life)) {
-    return reject("source-changed");
+    return reject(TransferReason::source_changed);
   }
   result.phase = TransferPhase::detached;
   if (!target->accept_transfer(*snapshot, *reserved)) {
@@ -804,7 +822,7 @@ TransferOperation WorldRouter::transfer_to(core::AccountId account,
       throw std::runtime_error("Transfer rollback could not restore the reserved source");
     }
     result.phase = TransferPhase::rolled_back;
-    result.reason = "destination-refused";
+    result.reason = TransferReason::destination_refused;
     operations_.emplace(identity, result);
     retain_terminal_transfer(result);
     return result;
@@ -1029,7 +1047,8 @@ void WorldRouter::finish_step(std::exception_ptr error) {
       }
       const world::MapWarp* entered{};
       for (const auto& warp : instance->map().warps()) {
-        if (warp.kind == "warp" && !warp.map.empty() && warp.contains(body->position)) {
+        if (warp.kind == world::MapWarp::Kind::portal && !warp.map.empty() &&
+            warp.contains(body->position)) {
           entered = &warp;
           break;
         }
@@ -1091,7 +1110,8 @@ bool WorldRouter::position_at_warp(core::AccountId account, std::uint32_t object
     return false;
   }
   for (const auto& warp : source->map().warps()) {
-    if (!warp.id.ends_with("/" + std::to_string(object_id)) || warp.kind != "warp") {
+    if (!warp.id.ends_with("/" + std::to_string(object_id)) ||
+        warp.kind != world::MapWarp::Kind::portal) {
       continue;
     }
     if (source->map().blocked(warp.position, 25)) {

@@ -218,9 +218,6 @@ struct Client {
   void control(std::uint32_t command, const Bytes& payload = {}) {
     consume(send(request(++sequence, command, payload)));
   }
-  void slash(std::string_view message) {
-    control(client_command::chat_command, wire::Writer{}.cstring(message).bytes);
-  }
   void settings(const wire::PlayerSettings& update) {
     const auto command = wire::player_settings_command(update);
     wire::Reader fields(command);
@@ -338,12 +335,12 @@ void channel_delivery(const std::filesystem::path& path) {
           "Whisper leaked to a nearby unrelated account");
   require(alice->consumer.message("private-one").sender_flower == 32770,
           "The outgoing whisper echo must also use the local view identity");
-  bob->chat("/r private-reply");
+  bob->chat("private-reply", 3, "Alice");
   drain({alice.get(), bob.get(), eve.get()});
   require(alice->consumer.has("private-reply") && !eve->consumer.has("private-reply"),
           "Whisper reply did not retain its recipient scope");
-  bob->chat("/block Alice");
-  drain({bob.get()});
+  require(guests.set_blocked(bob->identity, alice->identity, true).committed,
+          "Cannot prepare blocked account");
   clear({alice.get(), bob.get(), eve.get()});
   alice->chat("blocked-local");
   alice->chat("blocked-private", 3, "Bobby");
@@ -351,8 +348,8 @@ void channel_delivery(const std::filesystem::path& path) {
   require(!bob->consumer.has("blocked-local") && !bob->consumer.has("blocked-private") &&
               eve->consumer.has("blocked-local") && !eve->consumer.has("blocked-private"),
           "Block list did not filter local and private chat independently");
-  bob->chat("/unblock Alice");
-  drain({bob.get()});
+  require(guests.set_blocked(bob->identity, alice->identity, false).committed,
+          "Cannot clear blocked account");
   clear({alice.get(), bob.get(), eve.get()});
   const auto duplicate = alice->chat_frame(++alice->sequence, "exactly-once", 5);
   alice->consume(alice->send(duplicate));
@@ -378,6 +375,73 @@ void channel_delivery(const std::filesystem::path& path) {
           "An offline whisper was leaked or delivered as fresh chat after a new login");
 }
 
+world::GardenMap map(std::string_view id);
+
+void slash_text_and_admin_broadcast(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  const auto catalog = florr::test::current_catalog();
+  world::WorldInstance garden(core::WorldInstanceId(1), map("garden"), 1, catalog);
+  app::WorldRouter router(garden, catalog);
+  router.register_map(std::make_shared<const world::GardenMap>(map("desert")));
+  app::Sessions sessions(guests, &garden, "social-test/1", &router);
+  auto alice = named(sessions, guests, "Alice");
+  {
+    sqlite3* db{};
+    require(sqlite3_open(path.string().c_str(), &db) == SQLITE_OK, "Cannot open admin fixture");
+    const auto promoted = sqlite3_exec(db, "UPDATE guests SET is_admin=1", nullptr, nullptr, nullptr);
+    sqlite3_close(db);
+    require(promoted == SQLITE_OK, "Cannot promote broadcast fixture");
+  }
+  auto bob = named(sessions, guests, "Bobby");
+  auto eve = named(sessions, guests, "Evelyn");
+  const auto remote_account = eve->session.account();
+  require(router.select_start_map(remote_account, "desert"), "Cannot select the remote map");
+  eve->poll();
+  eve->control(client_command::ready, {1});
+  router.step(0.05);
+  eve->poll();
+  const auto* remote = eve->session.active_world();
+  const auto* player = remote ? remote->players().find_account(remote_account) : nullptr;
+  require(remote && remote->map().map_id() == "desert" && player &&
+              player->phase == florr::sim::PlayerPhase::alive,
+          "Cannot prepare cross-map broadcast recipient");
+  wire::PlayerSettings silent;
+  silent.local_chat = false;
+  eve->settings(silent);
+  clear({alice.get(), bob.get(), eve.get()});
+
+  bob->chat("/guild-create Accidental AC");
+  const auto ignored = "/guild-create Legacy LG";
+  bob->control(client_command::chat_command, wire::Writer{}.cstring(ignored).bytes);
+  drain({alice.get(), bob.get(), eve.get()});
+  require(!guests.guild(bob->identity) && bob->consumer.ack == bob->sequence &&
+              alice->consumer.message("/guild-create Accidental AC").chat &&
+              !alice->consumer.has(ignored) && !bob->consumer.has(ignored),
+          "Slash chat executed a command or an ignored text event failed to ACK");
+  wire::Writer records;
+  records.varuint(++bob->sequence).varuint(client_command::chat_command).cstring(ignored);
+  records.varuint(++bob->sequence).varuint(client_command::guild_create).cstring("Native").cstring("NT");
+  wire::transform_reliable_body(records.bytes);
+  bob->consume(bob->send(wire::Writer{}.u8(transport::client_reliable).varuint(0)
+                             .append(records.bytes).bytes));
+  drain({bob.get()});
+  const auto guild = guests.guild(bob->identity);
+  require(guild && guild->name == "Native" && bob->consumer.ack == bob->sequence,
+          "The ignored text event interrupted a subsequent guild event in the same batch");
+
+  clear({alice.get(), bob.get(), eve.get()});
+  bob->chat("!all ordinary");
+  alice->chat("!all announcement");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(alice->consumer.message("!all ordinary").chat && !eve->consumer.has("ordinary"),
+          "A non-administrator used the broadcast prefix");
+  for (const auto* recipient : {alice.get(), bob.get(), eve.get()}) {
+    const auto& message = recipient->consumer.message("[ADMIN] Alice: announcement");
+    require(!message.chat && message.color == std::array<std::uint8_t, 3>{255, 0, 0},
+            "Administrator !all did not send the original red server-wide notice");
+  }
+}
+
 void squads_and_guilds(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
   auto world = florr::test::empty_world();
@@ -389,11 +453,11 @@ void squads_and_guilds(const std::filesystem::path& path) {
   auto fifth = named(sessions, guests, "Fifth");
   enter(world, {alice.get(), bob.get(), eve.get(), dana.get(), fifth.get()});
   alice->control(client_command::squad_invite, wire::Writer{}.cstring("Bobby").bytes);
-  bob->slash("/squad-accept");
+  bob->control(client_command::squad_accept);
   alice->control(client_command::squad_invite, wire::Writer{}.cstring("Evelyn").bytes);
-  eve->slash("/squad-accept");
+  eve->control(client_command::squad_accept);
   alice->control(client_command::squad_invite, wire::Writer{}.cstring("Dana").bytes);
-  dana->slash("/squad-accept");
+  dana->control(client_command::squad_accept);
   alice->control(client_command::squad_invite, wire::Writer{}.cstring("Fifth").bytes);
   drain({alice.get(), bob.get(), fifth.get()});
   require(alice->consumer.localized("Chat/Squad/Created") &&
@@ -803,12 +867,11 @@ void hel_forbids_squads(const std::filesystem::path& path) {
     require(client->consumer.localized("Chat/CommandError/SquadsNotAllowedInThisMode"),
             "Invitations must reject either sender or recipient being in Hel");
   }
-  bob->slash("/squad-create");
   bob->control(client_command::squad_accept);
   bob->poll();
   require(bob->consumer.localized("Chat/Squad/Error/NotAllowed") &&
               sessions.reward_squad(bob->session.account()).empty(),
-          "Explicit create and accept must not create a squad in Hel");
+          "Accepting an invitation must not create a squad in Hel");
   // Bob is not a squad member while holding this invitation. Entering Hel
   // must invalidate it even if he returns before pressing Accept.
   router.remember(bob->session.account(), garden);
@@ -1282,7 +1345,7 @@ void distant_squad_and_transfer_replay(const std::filesystem::path& path) {
   for (unsigned step = 0; step < 80; ++step) garden.step(0.05);
   alice->poll();
   const auto solo_count = core::parse_json(alice->session.diagnostic()).at("wireEntities").as_integer();
-  alice->slash("/squad-invite Bobby");
+  alice->control(client_command::squad_invite, wire::Writer{}.cstring("Bobby").bytes);
   bob->control(client_command::squad_accept);
   alice->poll();
   const auto squad_count = core::parse_json(alice->session.diagnostic()).at("wireEntities").as_integer();
@@ -1456,7 +1519,7 @@ void termite_mound_squad(const std::filesystem::path& path) {
   bob->control(client_command::ready, {1});
   router.step(0.01);
   drain({alice.get(), bob.get()});
-  alice->slash("/squad-invite Bobby");
+  alice->control(client_command::squad_invite, wire::Writer{}.cstring("Bobby").bytes);
   bob->control(client_command::squad_accept);
   drain({alice.get(), bob.get()});
 
@@ -1617,6 +1680,7 @@ int main() {
     TemporaryDirectory temporary;
     native_request_boundaries();
     channel_delivery(temporary.path / "channels.sqlite");
+    slash_text_and_admin_broadcast(temporary.path / "chat-boundary.sqlite");
     squads_and_guilds(temporary.path / "groups.sqlite");
     singleton_squads(temporary.path / "singletons.sqlite");
     settings_filtering_and_restart(temporary.path / "settings.sqlite");

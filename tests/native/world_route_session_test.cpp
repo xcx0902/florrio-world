@@ -164,7 +164,8 @@ void checkpoint_and_document_reentry(florr::store::Guests& guests,
     const auto result = router.transfer(account, player->controller, player->life,
                                          destination, "entrance", key);
     if (!result.committed()) {
-      throw std::runtime_error("Cannot transfer the reentry fixture " + key + ": " + result.reason);
+      throw std::runtime_error("Cannot transfer the reentry fixture " + key + ": " +
+                               app::transfer_reason_name(result.reason));
     }
     router.confirm_projection(account, *router.world_for(account));
   };
@@ -385,7 +386,9 @@ void automatic_portal_projection(florr::store::Guests& guests, app::WorldRouter&
   const auto handle = static_cast<std::uint32_t>(source.at("entityHandle").as_integer());
   const auto flags = garden.view(before.body)->appearance_flags;
   const auto entrance = std::find_if(garden.map().warps().begin(), garden.map().warps().end(),
-      [](const auto& warp) { return warp.kind == "warp" && warp.map == "sewers"; });
+      [](const auto& warp) {
+        return warp.kind == world::MapWarp::Kind::portal && warp.map == "sewers";
+      });
   check(entrance != garden.map().warps().end(), "Automatic session test has no Sewers entrance");
   core::Vec2 outside;
   bool found{};
