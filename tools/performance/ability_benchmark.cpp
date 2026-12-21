@@ -75,7 +75,8 @@ w::GardenMap fixture_map() {
     "spawn":[60000,60000],"collision":[],"spawnAreas":[],
     "checkpoints":[],"warps":[],
     "respawnAreas":[{"x":59000,"y":59000,"width":2000,"height":2000,
-                    "center":[60000,60000]}]
+                    "center":[60000,60000],
+                    "shape":{"kind":"rectangle","points":[[59000,59000],[61000,59000],[61000,61000],[59000,61000]]}}]
   })");
 }
 

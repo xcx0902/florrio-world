@@ -477,12 +477,10 @@ void WorldCatalog::load_behaviors(const std::filesystem::path& behavior_path) {
   const auto load_table = [&](std::string_view key, std::string_view kind_name, auto& table,
                               const auto& index, const auto& registry, auto parse) {
     const auto& rows = behavior_root.at(key);
-    if (!rows.is_object() || rows.size() > registry.size()) {
-      throw core::JsonError("Behavior package " + std::string(key) + " must be a bounded object");
+    if (!rows.is_object() || rows.size() != registry.size()) {
+      throw core::JsonError("Behavior package " + std::string(key) + " must cover every identity");
     }
-    if (rows.size()) {
-      table.resize(index.size());
-    }
+    table.resize(index.size());
     for (const auto& [sid, value] : rows.members()) {
       const auto kind = detail::from_sid(registry, sid);
       if (!kind || !index[static_cast<std::size_t>(*kind)]) {

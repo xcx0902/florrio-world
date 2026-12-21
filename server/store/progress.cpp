@@ -1,5 +1,6 @@
 #include "store/guests.hpp"
 
+#include "core/id.hpp"
 #include "store/account_queries.hpp"
 #include "store/operations.hpp"
 #include "store/sqlite.hpp"
@@ -347,10 +348,10 @@ void Guests::mark_in_hel(const std::string& token, double until) {
 }
 
 void Guests::save_world_progress(const std::string& token, const WorldProgress& progress) {
-  if (!bounded_text(progress.map_id, limits::map_id_bytes) ||
-      progress.checkpoint_map.size() > limits::map_id_bytes ||
-      progress.checkpoint_id.size() > limits::checkpoint_id_bytes ||
-      progress.selected_map.size() > limits::map_id_bytes || progress.tier < 0 ||
+  if (!bounded_text(progress.map_id, core::map_id_bytes) ||
+      progress.checkpoint_map.size() > core::map_id_bytes ||
+      progress.checkpoint_id.size() > core::checkpoint_id_bytes ||
+      progress.selected_map.size() > core::map_id_bytes || progress.tier < 0 ||
       progress.last_touched > static_cast<std::uint64_t>(limits::maximum_version) ||
       progress.death_count > static_cast<std::uint64_t>(limits::maximum_version)) {
     throw std::invalid_argument("Invalid world progress");

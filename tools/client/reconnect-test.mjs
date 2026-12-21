@@ -117,10 +117,11 @@ export async function runReconnectCase({ browser, host, output }) {
           readNative,
           (value) =>
             gameSessions(value).some(
-              (item) =>
-                item.session.playing && item.session.requestAck >= 3 && item.session.tick >= 3,
+              ({ session }) =>
+                session.playing && session.life && session.wireEntities > 0 &&
+                session.confirmedTick >= session.lastProjectionTick,
             ),
-          'Ready spawn, request ACK and advancing world',
+          'Original client confirmed an authoritative Ready spawn',
           2000,
         );
         break;
@@ -137,7 +138,9 @@ export async function runReconnectCase({ browser, host, output }) {
     );
     const token = await page.evaluate(() => localStorage.getItem('cp6_player_id'));
     const marker = await page.evaluate(() => window.__worldProbe.events.length);
-    const beforeSession = gameSessions(before)[0].session;
+    const beforeSession = gameSessions(before).find(
+      ({ session }) => session.playing && session.life,
+    ).session;
     const response = await fetch(host.url + 'world/test/disconnect', { method: 'POST' });
     assert.equal(response.status, 200);
     closure = await response.json();
@@ -217,15 +220,20 @@ export async function runReconnectCase({ browser, host, output }) {
     assert.deepEqual(observed.external, [], 'Unexpected external requests');
     assert.equal(runtime.observer.dropped, 0, 'Observation buffer overflow');
     assert.equal(runtime.errorDialog, false, 'Original error dialog became visible');
-    const resumed = gameSessions(after)[0].session;
+    const resumed = gameSessions(after).find((item) => !oldConnections.has(item.id)).session;
+    assert.equal(resumed.group, beforeSession.group, 'Physical reconnect must retain the logical group');
+    assert.equal(resumed.life, beforeSession.life, 'Physical reconnect must retain the life');
     // Periodic input and renderer telemetry may arrive on either side
     // of reconnect; exclude both when checking one-time startup/Ready effects.
+    const nonTelemetryRequests = (session) =>
+      session.acceptedRequests - session.inputRequests -
+      session.scaleTelemetryRequests - session.rendererStateRequests;
     assert.equal(
-      resumed.acceptedRequests - resumed.inputRequests - resumed.scaleTelemetryRequests,
-      beforeSession.acceptedRequests - beforeSession.inputRequests - beforeSession.scaleTelemetryRequests,
+      nonTelemetryRequests(resumed),
+      nonTelemetryRequests(beforeSession),
       'Reconnect repeated an accepted startup side effect',
     );
-    await page.screenshot({ path: path.join(output, 'W1-reconnect.png') });
+    await page.screenshot({ path: path.join(output, 'session-reconnect.png') });
     return {
       status: 'passed',
       before,
@@ -235,13 +243,13 @@ export async function runReconnectCase({ browser, host, output }) {
       frames,
       navigations,
       runtimeErrors,
-      limitations: ['This case proves transport recovery; visible world UI is a separate W1 case.'],
+      limitations: ['This case proves transport recovery; world rendering is covered by the live-world tests.'],
     };
   } finally {
     const runtime = await readRuntime(page).catch(() => null);
     frames ??= await decodeObservedFrames(page).catch(() => []);
     await writeFile(
-      path.join(output, 'W1-reconnect-evidence.json'),
+      path.join(output, 'session-reconnect-evidence.json'),
       JSON.stringify(
         {
           before,
@@ -264,10 +272,10 @@ export async function runReconnectCase({ browser, host, output }) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const output = path.join(root, 'reports/local/w1-reconnect');
+  const output = path.join(root, 'reports/local/session-reconnect');
   const temporary = await mkdtemp(path.join(tmpdir(), 'world-reconnect-'));
   let host, browser;
-  const report = { name: 'W1-reconnect', status: 'failed', timestamp: new Date().toISOString() };
+  const report = { name: 'session-reconnect', status: 'failed', timestamp: new Date().toISOString() };
   try {
     host = await startWorldHost({
       nativeBinary: path.join(root, 'build/world/native/world_host_dev'),
@@ -275,11 +283,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     });
     browser = await launchBrowser();
     Object.assign(report, await runReconnectCase({ browser, host, output }));
-    console.log('W1-reconnect: passed');
+    console.log('session-reconnect: passed');
   } catch (error) {
     report.failure = { message: error.message, stack: error.stack };
     process.exitCode = 1;
-    console.error(`W1-reconnect: failed (${error.message})`);
+    console.error(`session-reconnect: failed (${error.message})`);
   } finally {
     await browser?.close();
     await host?.close();

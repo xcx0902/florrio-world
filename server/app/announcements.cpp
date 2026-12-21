@@ -21,7 +21,7 @@ void Sessions::announce_craft(const LogicalSession& player, std::uint32_t type, 
   if (*tier >= world::Rarity::super) {
     if (router_) {
       for (const auto& [route, instance] : router_->worlds()) instance->announce_super_craft();
-    } else if (world_) {
+    } else {
       world_->announce_super_craft();
     }
   } else if (type != world::client_petal(world::Petal::square) || *tier < world::Rarity::rare) {

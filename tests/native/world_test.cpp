@@ -3,6 +3,7 @@
 #include "sim/player_input.hpp"
 #include "world/garden_map.hpp"
 #include "world/world_instance.hpp"
+#include "test_world.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -35,7 +36,7 @@ void rejects(F&& action, const std::string& message) {
   check(rejected, message);
 }
 std::string compiled_path() {
-  return std::string(WORLD_SOURCE_ROOT) + "/data/maps/garden.compiled.json";
+  return std::string(WORLD_SOURCE_ROOT) + "/data/maps/world/garden.compiled.json";
 }
 w::GardenMap garden() { return w::GardenMap::load(compiled_path()); }
 std::shared_ptr<const w::WorldCatalog> content_catalog() {
@@ -132,9 +133,10 @@ void safe_spawn_fallback() {
     "playableRegion":{"minX":0,"minY":0,"maxX":160,"maxY":160},"spawn":[96,96],
     "collision":[[[70,70],[160,70],[160,160],[70,160]]],
     "spawnAreas":[],"checkpoints":[],"warps":[],
-    "respawnAreas":[{"x":5,"y":5,"width":60,"height":60,"center":[35,35]}]
+    "respawnAreas":[{"x":5,"y":5,"width":60,"height":60,"center":[35,35],
+                    "shape":{"kind":"rectangle","points":[[5,5],[65,5],[65,65],[5,65]]}}]
   })");
-  w::WorldInstance world(core::WorldInstanceId(1), std::move(map));
+  w::WorldInstance world(core::WorldInstanceId(1), std::move(map), 1, content_catalog());
   const core::AccountId first(1), second(2);
   const core::ConnectionId first_connection(1), second_connection(2);
   world.enqueue_name(first, "Petal_1");
@@ -186,11 +188,14 @@ void spawn_area_metrics() {
     "playableRegion":{"minX":0,"minY":0,"maxX":512,"maxY":512},"spawn":[55,55],
     "collision":[[[330,330],[495,330],[495,495],[330,495]]],
     "spawnAreas":[
-      {"points":[[160,160],[288,160],[288,288],[160,288]],"mobs":"rock",
+      {"id":"rock-a","points":[[160,160],[288,160],[288,288],[160,288]],"mobs":"rock",
+       "shape":{"kind":"rectangle","points":[[160,160],[288,160],[288,288],[160,288]]},
        "density":0.25,"difficulty":0,"team":0,"extraSpawnDelay":0},
-      {"points":[[160,160],[288,160],[288,288],[160,288]],"mobs":"rock",
+      {"id":"rock-b","points":[[160,160],[288,160],[288,288],[160,288]],"mobs":"rock",
+       "shape":{"kind":"rectangle","points":[[160,160],[288,160],[288,288],[160,288]]},
        "density":0.25,"difficulty":1,"team":0,"extraSpawnDelay":0},
-      {"points":[[350,350],[478,350],[478,478],[350,478]],"mobs":"rock",
+      {"id":"enclosed","points":[[350,350],[478,350],[478,478],[350,478]],"mobs":"rock",
+       "shape":{"kind":"rectangle","points":[[350,350],[478,350],[478,478],[350,478]]},
        "density":0.25,"difficulty":0,"team":0,"extraSpawnDelay":0}],
     "checkpoints":[],"warps":[],"respawnAreas":[]
   })");
@@ -246,7 +251,7 @@ void map_contract() {
   check(map.checkpoints().size() == 20, "Garden checkpoints are retained");
   check(map.warps().size() == 8, "Garden warp points are retained");
   check(map.spawn_point() == core::Vec2{20736, 24320},
-        "respawn_area center matches the W1 consumer camera sample");
+        "respawn_area center matches the current Garden resource");
   check(!map.blocked(map.spawn_point(), 25), "Garden spawn is walkable");
   // The first water edge polygon north of spawn covers (20736, 22200); this is
   // a direct sample from the compiled tileset objectgroup, not a hand box.
@@ -281,13 +286,15 @@ void map_contract() {
             basic.rarities[w::Rarity::common]->damage == 10,
         "basic common tooltip values are derived");
   const auto& rose = catalog->petal(w::Petal::rose);
-  check(rose.kind == w::Petal::rose && rose.effect == w::PetalEffect::heal && rose.rarities[w::Rarity::common] &&
+  check(rose.kind == w::Petal::rose && catalog->petal_behavior(rose.kind).ability ==
+            w::PetalAbility::heal_burst && rose.rarities[w::Rarity::common] &&
             rose.rarities[w::Rarity::common]->heal == 7.5,
         "rose keeps its heal family and tooltip value");
   const auto& rock = catalog->mob(w::Mob::rock);
-  check(rock.kind == w::Mob::rock && rock.ai == w::MobAI::stationary && rock.rarities[w::Rarity::common] &&
+  check(rock.kind == w::Mob::rock && catalog->mob_behavior(rock.kind).idle ==
+            w::MobIdle::stationary && rock.rarities[w::Rarity::common] &&
             rock.rarities[w::Rarity::common]->health == 75,
-        "rock keeps its id, local ai and midpoint health");
+        "rock keeps its id, stationary behavior and midpoint health");
 }
 
 void catalog_spawns_every_entity() {
@@ -451,7 +458,8 @@ void ant_hell_summon_radii() {
 void join_move_and_duplicate() {
   w::WorldInstance instance(core::WorldInstanceId(1), garden(), 7, content_catalog());
   check(instance.spawn_area_count() == 41, "world retains all Garden spawn containers");
-  instance.ensure_dev_fixture(instance.spawn_point());
+  instance.enqueue_fixture("empty");
+  instance.enqueue_loadout(core::AccountId(1), florr::test::basic_loadout());
   instance.enqueue_join(core::AccountId(1), core::ConnectionId(1));
   instance.step(0.05);
   const auto* record = instance.players().find_connection(core::ConnectionId(1));
@@ -505,6 +513,7 @@ void join_move_and_duplicate() {
 
 void death_respawn_and_leave() {
   w::WorldInstance instance(core::WorldInstanceId(2), garden(), 11, content_catalog());
+  instance.enqueue_loadout(core::AccountId(2), florr::test::basic_loadout());
   instance.enqueue_join(core::AccountId(2), core::ConnectionId(10));
   instance.step(0.05);
   const auto* initial = instance.players().find_connection(core::ConnectionId(10));
@@ -537,7 +546,7 @@ void death_respawn_and_leave() {
             std::ranges::all_of(restored_petals, [&](const auto& slot) {
               return slot.kind == w::Petal::basic && slot.owner_life == respawned->life;
             }),
-        "new life restores five Basic slots without Rose or Missile placeholders");
+        "new life restores the saved five Basic slots");
   check(instance.enqueue_input(core::ConnectionId(10), old_life, input(2, 0, 100)),
         "old-life input is queued");
   const auto respawn_position = instance.bodies().find(respawned->body)->position;
@@ -693,7 +702,7 @@ void held_input_moves_until_release() {
     "playableRegion":{"minX":0,"minY":0,"maxX":2000,"maxY":2000},"spawn":[1000,1000],
     "collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],"respawnAreas":[]
   })");
-  w::WorldInstance world(core::WorldInstanceId(1), std::move(map));
+  w::WorldInstance world(core::WorldInstanceId(1), std::move(map), 1, content_catalog());
   const core::AccountId account(1);
   const core::ConnectionId connection(1), replacement(2);
   world.enqueue_join(account, connection);
@@ -737,7 +746,8 @@ void held_input_moves_until_release() {
 void rotation_control_lifecycle() {
   check(sim::PlayerInput{}.orbit_speed_multiplier() == 1,
         "an input without an explicit rotation setting uses native full speed");
-  w::WorldInstance world(core::WorldInstanceId(1), garden());
+  w::WorldInstance world(core::WorldInstanceId(1), garden(), 1, content_catalog());
+  world.enqueue_fixture("empty");
   const core::AccountId account(1);
   const core::ConnectionId connection(1), replacement(2);
   world.enqueue_join(account, connection);
@@ -825,6 +835,6 @@ int main() {
     std::cerr << failures << " world failure(s)\n";
     return 1;
   }
-  std::cout << "world G2/G3 contracts passed\n";
+  std::cout << "World simulation contracts passed\n";
   return 0;
 }

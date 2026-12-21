@@ -25,6 +25,7 @@ w::GardenMap fixture(std::string_view biome, std::string_view mobs, int difficul
     "playableRegion":{"minX":0,"minY":0,"maxX":8192,"maxY":8192},
     "spawn":[500,500],"collision":[],"checkpoints":[],"warps":[],"respawnAreas":[],
     "spawnAreas":[{"id":"pool","points":[[1000,1000],[6000,1000],[6000,6000],[1000,6000]],
+      "shape":{"kind":"rectangle","points":[[1000,1000],[6000,1000],[6000,6000],[1000,6000]]},
       "mobs":")"
        << mobs << R"(","density":1.4,"difficulty":)" << difficulty
        << (difficulty == 0 ? R"(,"forceRarity":0)" : "") << R"(,
@@ -89,7 +90,8 @@ void failed_spawn_retries(const std::shared_ptr<const w::WorldCatalog>& catalog)
       "bounds":{"minX":0,"minY":0,"maxX":512,"maxY":512},
       "playableRegion":{"minX":0,"minY":0,"maxX":512,"maxY":512},
       "spawn":[55,55],"collision":[],"checkpoints":[],"warps":[],"respawnAreas":[],
-      "spawnAreas":[{"points":[[255,255],[256,255],[256,256],[255,256]],
+      "spawnAreas":[{"id":"small-pool","points":[[255,255],[256,255],[256,256],[255,256]],
+        "shape":{"kind":"rectangle","points":[[255,255],[256,255],[256,256],[255,256]]},
         "mobs":"rock","density":2,"difficulty":0,"forceRarity":0,
         "team":0,"extraSpawnDelay":)" << delay << R"(}]})";
     w::WorldInstance world(core::WorldInstanceId(1), w::GardenMap::load_from_text(text.str()),

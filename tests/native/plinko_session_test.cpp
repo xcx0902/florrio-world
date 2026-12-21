@@ -1,5 +1,6 @@
 #include "app/session.hpp"
 #include "core/plinko.hpp"
+#include "test_world.hpp"
 #include "wire/identity.hpp"
 #include "wire/requests.hpp"
 
@@ -64,7 +65,8 @@ struct Fixture {
   bool profile{};
   Fixture(const std::filesystem::path& path, const std::string& name)
       : guests(path), account(guests.identify("").token),
-        world(core::WorldInstanceId(501), map(name), 1), sessions(guests, &world), session(sessions) {
+        world(core::WorldInstanceId(501), map(name), 1, test::current_catalog()),
+        sessions(guests, &world), session(sessions) {
     identify(session, codec);
   }
   void identify(app::Session& target, wire::Codec& sender) {

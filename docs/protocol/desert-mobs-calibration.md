@@ -353,7 +353,7 @@ Light Bulb、仇恨保留和蚁群出生目标都能产生同样状态。主角�
 | `server/world/world_instance.cpp/.hpp` | type3 正确局部朝向、逐节状态时间、减伤初始化状态 |
 | `server/wire/combat_projection.hpp` | 接纳已由原客户端支持的 projectile type3，避免 Desert 基线投影被旧允许集拒绝 |
 | `tools/catalog/generate.py` | 各物种基准半径/随机范围，Scorpion 毒数组的数值派生 |
-| `data/behaviors/raw/mobs-g1/g2/g4.json`、`tools/behaviors/merge.py` | 证据化参数与未定项，生成 `behaviors.json` |
+| `data/behaviors/raw/mobs.json`、`tools/behaviors/merge.py` | 证据化参数与未定项，生成 `behaviors.json` |
 | `tools/recording/audit/desert_mob.py` | 五连接原生时钟轨迹、群体归属、尾弹、埋地波和摆头统计 |
 | `tests/native/behavior_test.cpp` | 下面四组回归 |
 | `tests/native/world_route_session_test.cpp` | 真实会话的 type3 源/附着字段，以及同一尾弹 handle 释放投影 |

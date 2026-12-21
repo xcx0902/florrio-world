@@ -5,7 +5,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { startWorldHost } from './serve.mjs';
 import { launchBrowser, observedPage } from './browser.mjs';
-import { readCombatScene } from './w2-observation.mjs';
+import { readCombatScene } from './combat-observation.mjs';
 import { readNativeUi } from './native-ui.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
 

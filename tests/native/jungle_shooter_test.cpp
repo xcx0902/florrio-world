@@ -31,7 +31,8 @@ std::unique_ptr<w::WorldInstance> make_world() {
     "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "spawn":[3200,3200],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-    "respawnAreas":[{"x":3100,"y":3100,"width":200,"height":200,"center":[3200,3200]}]
+    "respawnAreas":[{"x":3100,"y":3100,"width":200,"height":200,"center":[3200,3200],
+                    "shape":{"kind":"rectangle","points":[[3100,3100],[3300,3100],[3300,3300],[3100,3300]]}}]
   })");
   auto result = std::make_unique<w::WorldInstance>(core::WorldInstanceId(94),
                                                   std::move(map), 7, catalog());
@@ -169,6 +170,7 @@ void shooter_lock_hysteresis() {
             "an idle shooter does not acquire a flower in its wider retention band");
       place_at(acquisition);
       world->step(.03);
+      if (rarity == w::Rarity::legendary) world->step(.03);  // Half-rate AI can skip one tick.
       verify(world->view(mob)->mob_state == 1,
             "Common and Legendary shooters acquire flowers at their recorded body-size range");
       for (unsigned tick = 0; tick < 300; ++tick) {

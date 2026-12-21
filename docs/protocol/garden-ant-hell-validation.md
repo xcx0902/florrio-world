@@ -64,7 +64,7 @@ Dandelion 回归还验证十枚真实种子的旋转跟随、附着种子可被�
 钻地和中毒标志独立叠加、清除。Shovel 换装测试保留真实十五秒冷却后再等待激活。
 真实 Dandelion 命中回归验证减疗叠加、部分到期、全部恢复及 100% 上限，防止多次命中仍只有一层的错误。
 
-## 原客户端验收
+## 历史原客户端验收
 
 六组验收均在 2026-12-03 使用 fresh `world_host_dev` 与隔离 Chrome 158.0.8127.89 通过；
 截图已逐张检查。观察器保留原 Canvas 调用和参数，不添加绘图、不写入客户端 Wasm 内存。
@@ -78,7 +78,7 @@ Dandelion 回归还验证十枚真实种子的旋转跟随、附着种子可被�
 | `W2-02` | 双客户端独立移动/攻击、双方花朵同步、本地五个 petal 层级；修复新玩家完整实体必须先于装备字段发送的回归 | `reports/local/recorded-regression-w2-02/report.json` |
 | `W2-03` | 实体碰撞、击退、地图阻挡，以及真实左键下 petal 接触伤害 | `reports/local/recorded-regression-w2-03/report.json` |
 
-命令、只读观测细节、JSON 与截图名见[独立证据审计](evidence/recorded-behavior-audit.md#original-client-acceptance-on-2026-12-03)。
+当前复跑命令、只读观测细节及历史截图名见[独立证据审计](evidence/recorded-behavior-audit.md#original-client-acceptance-on-2026-12-03)。
 Shovel 验收只在临时服务端数据库准备装备，然后重启 host 并通过原客户端正常进入与操作。
 六项通过不等于已逐帧重放全部 mob/petal 的所有状态。
 

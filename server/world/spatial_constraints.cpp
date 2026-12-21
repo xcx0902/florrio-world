@@ -294,7 +294,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
                        value.mob == Mob::ant_hole ||
                        value.mob == Mob::rock ||
                        value.mob == Mob::cactus || value.mob == Mob::sponge ||
-                       (value.kind == EntityKind::mob && catalog_ &&
+                       (value.kind == EntityKind::mob &&
                         behavior(value.mob).mechanic("immovable", 0) != 0) ||
                        (value.mob == Mob::worm && !underground)));
     const auto velocity = body_solid

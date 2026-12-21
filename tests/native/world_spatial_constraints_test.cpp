@@ -166,7 +166,8 @@ void crowded_placement_keeps_living_mobs() {
       "bounds":{"minX":0,"minY":0,"maxX":1280,"maxY":160},
       "playableRegion":{"minX":0,"minY":0,"maxX":1280,"maxY":160},"spawn":[80,80],
       "collision":[],"spawnAreas":[
-        {"id":"crowded-ant","points":[[400,80]],"mobs":"ant_soldier","density":0,
+        {"id":"crowded-ant","points":[[400,80]],"shape":{"kind":"point","points":[[400,80]]},
+         "mobs":"ant_soldier","density":0,
          "difficulty":0,"team":0,"extraSpawnDelay":0,"forceRarity":0}
       ],"checkpoints":[],"warps":[],"respawnAreas":[]
     })");
@@ -550,9 +551,9 @@ void shortcuts_are_flower_only() {
     "playableRegion":{"minX":0,"minY":0,"maxX":1024,"maxY":768},"spawn":[100,100],
     "collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],"respawnAreas":[],
     "shortcuts":[{"bounds":{"minX":400,"minY":100,"maxX":500,"maxY":500},
-                   "center":[450,300]}],
+                   "shape":{"kind":"rectangle","points":[[400,100],[500,100],[500,500],[400,500]]}}],
     "disablePetals":[{"bounds":{"minX":600,"minY":100,"maxX":700,"maxY":500},
-                       "center":[650,300]}]
+                       "shape":{"kind":"rectangle","points":[[600,100],[700,100],[700,500],[600,500]]}}]
   })");
   check(level.shortcut({450, 300}) && level.petals_disabled({450, 300}),
         "shortcut trigger was discarded");

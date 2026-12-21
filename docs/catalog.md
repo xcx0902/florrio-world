@@ -15,7 +15,7 @@ npm run catalog:check
 
 ## 运行时枚举
 
-运行时通过 `florr::world::Petal`、`Mob`、`Rarity` 管理内容身份；`PetalEffect`、`MobAI`、`MobRole`、`CatalogStatus` 管理行为族和分类。Catalog 查询、起始装备、生态、生成接口、掉落与花瓣重生状态均使用枚举，不接受显示名、字符串 sid 或裸 ID。
+运行时通过 `florr::world::Petal`、`Mob`、`Rarity` 管理内容身份，使用 `MobRole`、`CatalogStatus` 管理目录分类，行为由 `MobBehavior`、`PetalBehavior` 描述。Catalog 查询、装备、生态、生成接口、掉落与花瓣重生状态均使用枚举，不接受显示名、字符串 sid 或裸 ID。
 
 ```cpp
 using namespace florr::world;
@@ -62,15 +62,14 @@ JSON 加载时用 `petal_from_client` / `mob_from_client` / `rarity_from_client`
 
 `localSimulation` 明确标为 `LOCAL-CHOICE`：
 
-- `startingPetals`：五个 `basic` 活动槽。账号首次登录获得 5 Common Basic 和 1 Common Rose；库存数量包含装备中的副本，Rose 保留在库存。赠送规则是本项目的明确产品选择，取代旧的 Basic/Rose/Missile 占位。
-- `petalEffect` / `mobAi`：W3 的占位分类，只服务旧显示与旧生成路径。W4 起真实机理由
-  `data/behaviors/behaviors.json` 驱动（见 [behaviors.md](behaviors.md)），这两个字段不再决定行为。
+- 初始赠送及装备由 SQLite 账号存档和管理员配置决定，与内容目录分离。
+- 所有怪物和花瓣的机理由 `data/behaviors/behaviors.json` 驱动（见 [behaviors.md](behaviors.md)）；缺少行为记录时拒绝加载。
 - 每个条目的 `simulation.radius` 是 Common 碰撞/显示基础半径，不是 tooltip 导出字段。Ant-Hell 录制（含前段 Garden）的 4,252 条通过布局与下一记录边界检查的 full 记录覆盖 17 种 Mob，现按实测修正 Bee 25、Baby Ant 17.5、Worker/Soldier Ant 20、Queen Ant/Ant Hole 40、Centipede 及身体 35、Spider 17、Ant Egg 30；Ladybug、Hornet、Bumble Bee、Dandelion、Worm 的 30 与录制一致。
 - Rock 在同稀有度下有不同半径；`simulation.radiusMin/Max` 的 Common 范围 25–50 与均匀抽样是录制分布支持的本地拟合，未声称官方精确端点。每次出生只消耗一次种子 RNG，空间预检与最终碰撞/显示使用同一半径。
 - Common–Super 普通野生实体使用 `1/1.2/1.5/1.9/3/5/8/13` 尺寸倍率。2026-12-11 全录像校准后，玩家 Soldier Ant、Beetle、Sandstorm 改为 Common 基础半径乘该倍率的立方根，中间倍率按 float32 舍入；Square 和野生子代保留完整倍率。Desert 野生 Beetle Common40..Ultra320 提供独立基础半径对照，原来的固定0.25召唤缩放只匹配Ultra。固定尺寸75个记录精确匹配，沙暴216个记录符合随机范围；未观察档位仍为外推，Eternal/Unique 保留已有野生回退倍率。见[全录像尺寸证据](recording/summon-sizes.md)及原 [Ant-Hell 半径证据](protocol/evidence/ant-hell-radii.json)。
 
-这些字段让 118/83 个条目都能被目录驱动地创建、查询和投影。W4 已把 118/118 花瓣、
-83/83 怪物的机理记录进 `data/behaviors/behaviors.json`，由 `mob_ai.cpp`、`petal_abilities.cpp`
+这些字段让 118/83 个条目都能被目录驱动地创建、查询和投影。118/118 花瓣、
+83/83 怪物的机理记录在 `data/behaviors/behaviors.json`，由 `server/world/mobs/`、`server/world/petals/`
 与战斗模块执行；具体实现及尚存近似见 [behaviors.md](behaviors.md)，本次修正见 [玩法修复记录](protocol/gameplay-fixes-52618cae.md)。尚未还原的部分（Transform、部分区域规则）
 逐条列在 [behaviors.md](behaviors.md) §6，不能把"能生成实体"当成"行为已同版"。
 

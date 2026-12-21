@@ -6,7 +6,7 @@ import { startWorldHost } from './serve.mjs';
 import { launchBrowser, observedPage } from './browser.mjs';
 import { readNativeUi } from './native-ui.mjs';
 import { readWorld, waitWorld } from './world-observation.mjs';
-import { waitMapScene } from './w3-observation.mjs';
+import { waitMapScene } from './map-observation.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');

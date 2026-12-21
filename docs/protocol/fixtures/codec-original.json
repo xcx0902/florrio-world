@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "status": "passed",
   "buildHash": "52618caec8c835bda88ce34c17aa6214ef3f7f84",
-  "timestamp": "2026-12-19T17:03:56.271Z",
+  "timestamp": "2026-12-21T13:09:37.589Z",
   "manifestSha256": "89ab475b8993701e7c90aee5fb9f4dfb17900055cd69d28b83d5ca8dada6042a",
   "wasmSha256": "049ab99c570f9209b7b4ebfdd3f772c05751bebf1ab0fb78618e40c376262f42",
   "producer": "tools/client/codec-probe.mjs",
   "specification": "protocol/builds/52618cae.json",
-  "specSha256": "2d222967c8b5c536e56288bd0d5f371ec59857a34269f556771a3aca64514616",
+  "specSha256": "053cfa08eb20b5599061010013fb57ae89dfab2ece6e3ec32237ba07aa24bd09",
   "operations": [
     {
       "name": "encode_client",
@@ -7570,9 +7570,5 @@
         473167653
       ]
     }
-  ],
-  "specificationUpdate": {
-    "previousSpecSha256": "40e744e678d189fb6d736a101c84b9aca76d5d0e5ff49f3962ae70015d6bdce8",
-    "reason": "Add Hel scoreboard ECS field metadata; original codec samples and code are unchanged. No codec probes were rerun."
-  }
+  ]
 }

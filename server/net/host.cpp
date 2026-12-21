@@ -58,7 +58,6 @@ struct Connection : std::enable_shared_from_this<Connection> {
   void dispatch_request(std::chrono::steady_clock::time_point retry_until);
   void read();
   void receive_frame(florr::app::Bytes bytes, bool paused);
-  void schedule();
   void deliver(florr::app::Result result);
   void write();
   void close();
@@ -116,14 +115,11 @@ struct Host {
         world(florr::core::WorldInstanceId(1), startup.garden, florr::core::random_seed(),
               startup.content),
         router(world, startup.content, world_threads, florr::core::random_seed),
-        sessions(guests, &world, "w2-local-pickup/1:" + startup.rules.identity().sha256, &router,
+        sessions(guests, &world, "pickup/1:" + startup.rules.identity().sha256, &router,
                  florr::auth::PasskeyConfig::for_origin(origin)),
         world_timer(io), cpu_timer(io), startup(startup), intervals(startup.intervals),
         origin(std::move(origin)) {
     pipeline_enabled = pipeline;
-    if (!startup.garden) {
-      throw std::runtime_error("The host requires a compiled Garden map");
-    }
     florr::world::CombatRules combat_rules;
     combat_rules.orbit_speed = startup.rules.numeric_parameter("combat.orbit_speed");
     combat_rules.neutral_radius = startup.rules.numeric_parameter("combat.neutral_radius");
@@ -135,15 +131,8 @@ struct Host {
     combat_rules.projectile_speed = startup.rules.numeric_parameter("combat.projectile_speed");
     combat_rules.projectile_lifetime =
         startup.rules.numeric_parameter("combat.projectile_lifetime");
-    combat_rules.missile_activation = startup.rules.numeric_parameter("combat.missile_activation");
-    combat_rules.rose_activation = startup.rules.numeric_parameter("combat.rose_activation");
-    combat_rules.rose_heal = startup.rules.numeric_parameter("combat.rose_heal");
     combat_rules.respawn_protection = startup.rules.numeric_parameter("combat.respawn_protection");
-    const auto world_index = startup.map_path.parent_path() / "index.json";
-    if (!std::filesystem::exists(world_index)) {
-      throw std::runtime_error("The world map index is missing");
-    }
-    router.load_maps(world_index);
+    router.load_maps(startup.world_index_path);
     account_store = guests.open_account_store();
     guests.enable_nonblocking_writes();
     reward_writer = guests.open_reward_writer();
@@ -551,7 +540,7 @@ void Host::configure_dev_access() {
         continue;
       }
       for (std::size_t count = 0; count < 130 && !connection->stopped; ++count) {
-        connection->deliver(connection->app.notice("W2 bounded transport fixture"));
+        connection->deliver(connection->app.notice("Local transport capacity test"));
       }
     }
     return diagnostic();
@@ -651,9 +640,6 @@ void Connection::start() {
             std::cout << "{\"event\":\"socket-open\",\"connection\":" << self->id << ",\"kind\":\""
                       << (self->latency ? "latency" : "game") << "\"}" << std::endl;
             self->read();
-            if (!self->latency) {
-              self->schedule();
-            }
           });
           return;
         }
@@ -888,23 +874,6 @@ void Connection::receive_frame(florr::app::Bytes bytes, bool paused) {
     blocked.insert(key);
   }
   host.pending_frames.push_back({shared_from_this(), std::move(bytes), paused});
-}
-void Connection::schedule() {
-  // G2/G3 run one authoritative world timer in the host. Per-connection timers
-  // are retained only for the legacy W1 fixture used by native session tests.
-  if (host.sessions.world() != nullptr) {
-    return;
-  }
-  timer.expires_after(std::chrono::nanoseconds(host.intervals.simulation_step));
-  timer.async_wait([self = shared_from_this()](beast::error_code error) {
-    if (error || self->stopped || self->closing) {
-      return;
-    }
-    self->deliver(self->app.tick());
-    if (!self->stopped && !self->closing) {
-      self->schedule();
-    }
-  });
 }
 void Connection::deliver(florr::app::Result result) {
   if (stopped || closing) {

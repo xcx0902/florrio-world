@@ -63,7 +63,7 @@ struct LeaveResult {
   std::string_view reason;
 };
 
-// G3 player life/control state machine. It owns no wire handle and no browser
+// Player life/control state machine. It owns no wire handle and no browser
 // state. The world instance supplies spawn positions and calls it only at tick
 // boundaries.
 //

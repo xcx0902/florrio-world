@@ -1,4 +1,5 @@
 #include "app/session.hpp"
+#include "test_world.hpp"
 #include "app/world_router.hpp"
 #include "core/hash.hpp"
 #include "core/json.hpp"
@@ -252,6 +253,11 @@ void clear(std::initializer_list<Client*> clients) {
 void drain(std::initializer_list<Client*> clients) {
   for (auto* client : clients) client->poll();
 }
+void enter(world::WorldInstance& world, std::initializer_list<Client*> clients) {
+  for (auto* client : clients) client->control(client_command::ready, {1});
+  world.step(.05);
+  drain(clients);
+}
 std::optional<wire::SocialSquadProjection> squad_update(const std::vector<Bytes>& frames,
                                                        std::uint32_t* handle = nullptr) {
   std::optional<wire::SocialSquadProjection> result;
@@ -303,7 +309,8 @@ std::optional<wire::SocialSquadProjection> squad_update(const std::vector<Bytes>
 
 void channel_delivery(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
-  app::Sessions sessions(guests);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
   auto alice = named(sessions, guests, "Alice");
   auto bob = named(sessions, guests, "Bobby");
   auto eve = named(sessions, guests, "Evelyn");
@@ -373,12 +380,14 @@ void channel_delivery(const std::filesystem::path& path) {
 
 void squads_and_guilds(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
-  app::Sessions sessions(guests);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
   auto alice = named(sessions, guests, "Alice");
   auto bob = named(sessions, guests, "Bobby");
   auto eve = named(sessions, guests, "Evelyn");
   auto dana = named(sessions, guests, "Dana");
   auto fifth = named(sessions, guests, "Fifth");
+  enter(world, {alice.get(), bob.get(), eve.get(), dana.get(), fifth.get()});
   alice->control(client_command::squad_invite, wire::Writer{}.cstring("Bobby").bytes);
   bob->slash("/squad-accept");
   alice->control(client_command::squad_invite, wire::Writer{}.cstring("Evelyn").bytes);
@@ -480,12 +489,14 @@ void squads_and_guilds(const std::filesystem::path& path) {
 
 void singleton_squads(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
-  app::Sessions sessions(guests);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
   auto alice = named(sessions, guests, "Alice");
   auto bob = named(sessions, guests, "Bobby");
   auto eve = named(sessions, guests, "Evelyn");
   auto dana = named(sessions, guests, "Dana");
   auto fifth = named(sessions, guests, "Fifth");
+  enter(world, {alice.get(), bob.get(), eve.get(), dana.get(), fifth.get()});
   alice->control(client_command::squad_invite, wire::Writer{}.cstring("Bobby").bytes);
   bob->control(client_command::squad_accept);
   alice->control(client_command::squad_invite, wire::Writer{}.cstring("Dana").bytes);
@@ -521,10 +532,12 @@ void settings_filtering_and_restart(const std::filesystem::path& path) {
   disable.squad_chat = false;
   disable.guild_chat = false;
   {
-    app::Sessions sessions(guests);
+    auto world = florr::test::empty_world();
+    app::Sessions sessions(guests, &world);
     auto alice = named(sessions, guests, "Alice");
     auto bob = named(sessions, guests, "Bobby");
     auto eve = named(sessions, guests, "Evelyn");
+    enter(world, {alice.get(), bob.get(), eve.get()});
     alice_identity = alice->identity; bob_identity = bob->identity; eve_identity = eve->identity;
     bob->settings(disable);
     clear({alice.get(), bob.get(), eve.get()});
@@ -577,9 +590,11 @@ void settings_filtering_and_restart(const std::filesystem::path& path) {
   {
     // Rebuild the logical session manager so these flags can only come from
     // persisted settings, independently of retained physical-socket state.
-    app::Sessions sessions(guests);
+    auto world = florr::test::empty_world();
+    app::Sessions sessions(guests, &world);
     Client alice(sessions), bob(sessions), eve(sessions);
     alice.identify(alice_identity); bob.identify(bob_identity); eve.identify(eve_identity);
+    enter(world, {&alice, &bob, &eve});
     require(bob.consumer.settings && bob.consumer.settings->receive_squad_invites == false &&
                 bob.consumer.settings->local_chat == false && bob.consumer.settings->whispers == false &&
                 bob.consumer.settings->squad_chat == false && bob.consumer.settings->guild_chat == false,
@@ -655,7 +670,8 @@ void native_request_boundaries() {
 
 void validation_and_flood(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
-  app::Sessions sessions(guests);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
   auto alice = named(sessions, guests, "Alice");
   auto bob = named(sessions, guests, "Bobby");
   alice->chat(std::string("bad-") + char(0xc0) + char(0xaf));
@@ -677,7 +693,8 @@ void validation_and_flood(const std::filesystem::path& path) {
 void pooled_handoff(const std::filesystem::path& path) {
   for (const bool confirm_baseline : {false, true}) {
     florr::store::Guests guests(path.string() + (confirm_baseline ? ".confirmed" : ".unconfirmed"));
-    app::Sessions sessions(guests);
+    auto world = florr::test::empty_world();
+    app::Sessions sessions(guests, &world);
     auto primary = named(sessions, guests, "Alice");
     if (!confirm_baseline) {
       // Fresh identity without a receipt exercises the rebuild path after the
@@ -719,7 +736,8 @@ void pooled_handoff(const std::filesystem::path& path) {
 
 void replaced_document(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
-  app::Sessions sessions(guests);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
   auto old_document = named(sessions, guests, "Alice");
   auto peer = named(sessions, guests, "Bobby");
   Client current_document(sessions);
@@ -904,7 +922,8 @@ void automatic_squads(const std::filesystem::path& path) {
   }
   {
     florr::store::Guests guests(path.string() + ".capacity");
-    app::Sessions sessions(guests);
+    auto world = florr::test::empty_world();
+    app::Sessions sessions(guests, &world);
     auto alice = named(sessions, guests, "Alice");
     auto bob = named(sessions, guests, "Bobby");
     auto eve = named(sessions, guests, "Evelyn");
@@ -912,8 +931,7 @@ void automatic_squads(const std::filesystem::path& path) {
     auto fifth = named(sessions, guests, "Fifth");
     for (auto* client : {alice.get(), bob.get(), eve.get(), dana.get(), fifth.get()}) {
       client->settings(automatic);
-      client->control(client_command::ready, {1});
-      client->poll();
+      enter(world, {client});
     }
     clear({alice.get(), bob.get(), eve.get(), dana.get(), fifth.get()});
     alice->chat("four-automatic-seats", 1);
@@ -927,7 +945,8 @@ void automatic_squads(const std::filesystem::path& path) {
   }
   for (const std::uint32_t peer_level : {21u, 22u}) {
     florr::store::Guests guests(path.string() + ".level" + std::to_string(peer_level));
-    app::Sessions sessions(guests);
+    auto world = florr::test::empty_world();
+    app::Sessions sessions(guests, &world);
     auto alice = named(sessions, guests, "Alice", 0);
     auto bob = named(sessions, guests, "Bobby", 0);
     guests.record_mob_defeat(bob->identity, "squad-level-fixture", 1, 0,
@@ -936,7 +955,7 @@ void automatic_squads(const std::filesystem::path& path) {
                 core::level_from_experience(guests.experience(bob->identity)) == peer_level,
             "Automatic squad fixture did not create the expected level difference");
     alice->settings(automatic); bob->settings(automatic);
-    alice->control(client_command::ready, {1}); bob->control(client_command::ready, {1});
+    enter(world, {alice.get(), bob.get()});
     clear({alice.get(), bob.get()});
     alice->chat("automatic-level-boundary", 1);
     drain({alice.get(), bob.get()});
@@ -954,7 +973,8 @@ void configurable_squad_levels(const std::filesystem::path& path) {
   for (const bool automatic : {false, true}) {
     const auto database = path.string() + (automatic ? ".automatic" : ".manual");
     florr::store::Guests guests(database);
-    app::Sessions sessions(guests);
+    auto world = florr::test::empty_world();
+    app::Sessions sessions(guests, &world);
     auto alice = named(sessions, guests, "Alice", 0);
     auto bob = named(sessions, guests, "Bobby",
         static_cast<std::uint32_t>(core::level_experience_thresholds[2]));
@@ -969,8 +989,7 @@ void configurable_squad_levels(const std::filesystem::path& path) {
                                            true, 1, std::nullopt, value).committed,
               "Cannot update squad level policy");
     };
-    alice->control(client_command::ready, {1});
-    bob->control(client_command::ready, {1});
+    enter(world, {alice.get(), bob.get()});
     if (automatic) {
       limit(0);
       wire::PlayerSettings settings;
@@ -984,6 +1003,7 @@ void configurable_squad_levels(const std::filesystem::path& path) {
                   alice->consumer.localized("Chat/SquadChannelNotInSquad"),
               "Automatic matching must use the configured limit instead of the previous default");
       limit(2);
+      drain({alice.get(), bob.get()});
       clear({alice.get(), bob.get()});
       alice->chat("live-policy-matched", 1);
       drain({alice.get(), bob.get()});

@@ -1,8 +1,9 @@
 #include "store/guests.hpp"
 
+#include "core/id.hpp"
+#include "core/level_stats.hpp"
 #include "store/account_queries.hpp"
 #include "store/sqlite.hpp"
-#include "core/level_stats.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -377,7 +378,7 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
       (area_per_mob_overrides &&
        (area_per_mob_overrides->size() > limits::maximum_area_overrides ||
         std::ranges::any_of(*area_per_mob_overrides, [](const auto& entry) {
-          return entry.first.empty() || entry.first.size() > limits::map_id_bytes || !entry.second;
+          return entry.first.empty() || entry.first.size() > core::map_id_bytes || !entry.second;
         })))) {
     return {false, "invalid-area-per-mob"};
   }

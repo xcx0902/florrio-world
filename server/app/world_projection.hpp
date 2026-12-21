@@ -68,9 +68,7 @@ void append_shop_projection(LogicalSession& state, std::vector<Bytes>& records, 
 void append_pyramid_map_command(LogicalSession& state, std::vector<Bytes>& commands,
                                 bool force = false);
 void append_transfer_motion(LogicalSession& state, double seconds, std::vector<Bytes>& records);
-std::vector<Bytes> spawned_world_records(const LogicalSession& state);
 std::vector<Bytes> start_page_records(LogicalSession& state);
-std::vector<Bytes> current_world_records(LogicalSession& state);
 void recycle_wire_handles(LogicalSession& state, std::span<const std::uint32_t> deleted);
 void clear_petal_slots(LogicalSession& state, std::vector<std::uint32_t>& deleted);
 std::vector<Bytes> world_baseline_records(LogicalSession& state, PhaseDurations& phases,
@@ -81,6 +79,5 @@ std::vector<Bytes> world_delta_records(LogicalSession& state, PhaseDurations& ph
 void clear_entity_cache(LogicalSession& state);
 void collect_region_deletions(LogicalSession& state, std::vector<std::uint32_t>& deleted);
 std::uint32_t next_player_handle(std::uint32_t handle);
-void check_projection_capacity(const LogicalSession& state, std::size_t additional);
 
 }  // namespace florr::app

@@ -295,6 +295,7 @@ if(BUILD_TESTING)
 
   add_executable(world_account_test tests/native/account_test.cpp)
   target_link_libraries(world_account_test PRIVATE world_server)
+  target_compile_definitions(world_account_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME world_account COMMAND world_account_test)
 
   add_executable(world_bonus_test tests/native/bonus_test.cpp)
@@ -332,14 +333,17 @@ if(BUILD_TESTING)
 
   add_executable(world_passkey_test tests/native/passkey_test.cpp)
   target_link_libraries(world_passkey_test PRIVATE world_server)
+  target_compile_definitions(world_passkey_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME world_passkey COMMAND world_passkey_test)
 
   add_executable(world_session_test tests/native/session_test.cpp)
   target_link_libraries(world_session_test PRIVATE world_server)
+  target_compile_definitions(world_session_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME world_session COMMAND world_session_test)
 
   add_executable(world_reliable_feedback_test tests/native/reliable_feedback_test.cpp)
   target_link_libraries(world_reliable_feedback_test PRIVATE world_server)
+  target_compile_definitions(world_reliable_feedback_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME world_reliable_feedback COMMAND world_reliable_feedback_test)
 
   add_executable(world_world_session_test tests/native/world_session_test.cpp)
@@ -529,22 +533,20 @@ if(BUILD_TESTING)
     world_layering_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
   )
   add_test(NAME world_layering COMMAND world_layering_test)
-
-  add_test(
-    NAME world_standalone_paths
-    COMMAND
-      "${CMAKE_COMMAND}" -DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR} -P
-      "${CMAKE_CURRENT_SOURCE_DIR}/cmake/StandaloneCheck.cmake"
-  )
 endif()
 
-# Standalone export: a source-only tree that must not reference the sibling
-# checkouts. `cmake --build . --target world_standalone_check` fails when a
-# forbidden path appears outside documentation.
-add_custom_target(
-  world_standalone_check
-  COMMAND
+# Standalone export: code and data must not depend on sibling checkouts or
+# historical plans. The check fails when a forbidden path appears in source.
+set(world_standalone_check_command
     "${CMAKE_COMMAND}" -DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}
     -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/StandaloneCheck.cmake"
-  COMMENT "Checking that the build does not read sibling repositories"
 )
+add_custom_target(
+  world_standalone_check
+  COMMAND ${world_standalone_check_command}
+  COMMENT "Checking that the build is independent of sibling repositories and historical plans"
+  VERBATIM
+)
+if(BUILD_TESTING)
+  add_test(NAME world_standalone_paths COMMAND ${world_standalone_check_command})
+endif()

@@ -52,7 +52,8 @@ std::unique_ptr<w::WorldInstance> make_world(w::Mob kind, bool spin_only = false
     "bounds":{"minX":0,"minY":0,"maxX":20480,"maxY":20480},
     "playableRegion":{"minX":0,"minY":0,"maxX":20480,"maxY":20480},
     "spawn":[10000,10000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-    "respawnAreas":[{"x":9900,"y":9900,"width":200,"height":200,"center":[10000,10000]}]
+    "respawnAreas":[{"x":9900,"y":9900,"width":200,"height":200,"center":[10000,10000],
+                    "shape":{"kind":"rectangle","points":[[9900,9900],[10100,9900],[10100,10100],[9900,10100]]}}]
   })");
   auto world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(97), std::move(map), 7,
                                                   std::move(content));

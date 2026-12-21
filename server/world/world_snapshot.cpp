@@ -101,10 +101,6 @@ WorldSnapshot::WorldSnapshot(const WorldInstance& world, std::uint64_t event_flo
     for (const auto& [account, record] : world.players_.records()) capture_player(record);
   }
   events_.insert(events_.end(), world.events_after(event_floor), world.events().end());
-  // Only legacy fixture loadouts use this fallback.
-  if (std::ranges::any_of(players_, [](const auto& item) { return !item.second.loadout; })) {
-    petals_ = world.petal_states();
-  }
 }
 
 const WorldSnapshot::Entity* WorldSnapshot::entity(core::EntityId id) const {
@@ -206,7 +202,7 @@ std::size_t WorldSnapshot::owned_bytes() const {
                       players_.size() * (sizeof(Player) + 4 * sizeof(void*)) +
                       lives_.size() * (sizeof(core::LifeId) + sizeof(core::AccountId) +
                                        4 * sizeof(void*)) +
-                      events_.size() * sizeof(WorldEvent) + petals_.capacity() * sizeof(PetalStateView);
+                      events_.size() * sizeof(WorldEvent);
   for (const auto& view : views_) bytes += view.name.capacity();
   bytes += hel_scoreboard_.leaders.capacity() * sizeof(HelScoreEntry);
   for (const auto& leader : hel_scoreboard_.leaders) bytes += leader.name.capacity();

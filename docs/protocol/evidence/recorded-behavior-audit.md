@@ -227,14 +227,10 @@ These samples are visual checks of selected states. They do not prove every AI t
 
 All six cases below passed against fresh `world_host_dev` processes and isolated Chrome 158.0.8127.89 contexts. Each case used ordinary frozen-client hello/Ready and controls; development routes arranged only server fixtures and clock steps. Dandelion uses real Basic-petal attack and movement for its normal shot and death burst. Poison uses real movement into a Common Spider, then retreat and natural status expiry. The Shovel case seeded equipment in its temporary server SQLite database, restarted the host, then restored the original guest and activated the actual equipped ability with a real right-button press. Contexts and hosts closed at completion.
 
-```sh
-node tools/client/browser-test.mjs --case W2-recorded-native --output reports/local/recorded-native
-node tools/client/browser-test.mjs --case W2-recorded-dandelion --output reports/local/recorded-dandelion
-node tools/client/browser-test.mjs --case W2-recorded-poison --output reports/local/recorded-poison
-node tools/client/browser-test.mjs --case W2-recorded-shovel --output reports/local/recorded-shovel
-node tools/client/browser-test.mjs --case W2-02 --output reports/local/recorded-regression-w2-02
-node tools/client/browser-test.mjs --case W2-03 --output reports/local/recorded-regression-w2-03
-```
+To rerun comparable checks on the selected build, use
+`npm run test:browser -- --case 'recorded-*'`, `--case multiplayer`, and
+`--case collision`, with distinct output directories. The table retains the
+original case names and artifacts from December 3, 2026.
 
 | Case | Actual observations | Reports and inspected screenshots |
 | --- | --- | --- |

@@ -1,4 +1,5 @@
 #include "app/session.hpp"
+#include "test_world.hpp"
 #include "app/world_router.hpp"
 #include "core/json.hpp"
 #include "net/account_routes.hpp"
@@ -327,11 +328,13 @@ void spawn_area_settings_migration(const std::filesystem::path& path) {
             "bounds":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
             "playableRegion":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},"spawn":[512,512],
             "collision":[],"checkpoints":[],"warps":[],"respawnAreas":[],
-            "spawnAreas":[{"points":[[2500,2500],[3500,2500],[3500,3500],[2500,3500]],
+            "spawnAreas":[{"id":"rock-area","points":[[2500,2500],[3500,2500],[3500,3500],[2500,3500]],
+              "shape":{"kind":"rectangle","points":[[2500,2500],[3500,2500],[3500,3500],[2500,3500]]},
               "mobs":"rock","density":2,"difficulty":0,"team":0,"extraSpawnDelay":0}]})"));
   };
-  florr::world::WorldInstance primary(florr::core::WorldInstanceId(1), map("garden"));
-  florr::app::WorldRouter router(primary, nullptr, 1);
+  const auto catalog = florr::test::current_catalog();
+  florr::world::WorldInstance primary(florr::core::WorldInstanceId(1), map("garden"), 1, catalog);
+  florr::app::WorldRouter router(primary, catalog, 1);
   for (const auto* name : {"jungle", "ocean", "crystal_room"}) router.register_map(map(name));
   auto* jungle = router.admin_world("jungle");
   florr::app::Sessions sessions(reopened, &primary, "test", &router);

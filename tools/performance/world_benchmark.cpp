@@ -347,9 +347,6 @@ world::CombatRules combat_rules(const app::StartupIdentity& identity) {
       {"mob_aggro_radius", &world::CombatRules::mob_aggro_radius},
       {"projectile_speed", &world::CombatRules::projectile_speed},
       {"projectile_lifetime", &world::CombatRules::projectile_lifetime},
-      {"missile_activation", &world::CombatRules::missile_activation},
-      {"rose_activation", &world::CombatRules::rose_activation},
-      {"rose_heal", &world::CombatRules::rose_heal},
       {"respawn_protection", &world::CombatRules::respawn_protection},
   };
   for (const auto& [name, member] : fields) {

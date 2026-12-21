@@ -27,7 +27,7 @@ std::shared_ptr<const w::WorldCatalog> catalog() {
 std::unique_ptr<w::WorldInstance> make_world(w::TalentSet talents = {}, w::Loadout loadout = {}) {
   auto value = std::make_unique<w::WorldInstance>(
       core::WorldInstanceId(61),
-      w::GardenMap::load(std::string(WORLD_SOURCE_ROOT) + "/data/maps/garden.compiled.json"), 73,
+      w::GardenMap::load(std::string(WORLD_SOURCE_ROOT) + "/data/maps/world/garden.compiled.json"), 73,
       catalog());
   value->enqueue_talents(core::AccountId(1), talents);
   value->enqueue_loadout(core::AccountId(1), loadout);
@@ -126,7 +126,6 @@ void toxicity_poison_and_second_chance() {
   const auto position = value->bodies().find(body)->position;
   const auto mob = value->spawn_mob(w::Mob::rock, position + core::Vec2{35, 0}, 35, 10000);
   value->profile(mob)->damage = 0;
-  value->profile(mob)->speed = 0;
   value->step(.05);
   check(near(value->profile(mob)->status.poison_dps, 25 * .6 * 1.0625 * 1.2),
         "body toxicity and poison damage apply to actual contact");

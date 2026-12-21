@@ -1,6 +1,6 @@
-# 模拟契约：单位、时间、身份与随机性（G1）
+# 模拟契约：单位、时间、身份与随机性
 
-本文件是 W2.2/G1 的产物，规定 `server/core` 与 `server/sim` 的公共契约。它是**本地工程契约**，不是官方服务器行为的推断：每个数值都带状态标记，`UNKNOWN` 表示没有证据、代码必须拒绝使用而不是填 0。
+本文件规定 `server/core` 与 `server/sim` 的公共契约。这是**本地工程契约**，并非对官方服务器行为的推断。规则包的数值带证据状态；`UNKNOWN` 表示代码必须显式处理缺值，而不是填 0。
 
 状态词：
 
@@ -31,7 +31,7 @@
 1. 零值表示“未设置”，分配器从不返回零；耗尽时抛错而不是回绕（回绕会让旧身份复活）。
 2. 内部代际与 wire 代际**分离**：`EntityId.generation` 只在服务器内比较；`WireHandle` 的代际属于某次投影，同一身体在重建后可能换号。
 3. 实体身份跨连接存活；连接只持有“当前生命/身体”的票据。
-4. slot 0 保留。`WireHandle` 的 slot 上限为 `2^15-1`、代际上限为 `2^17-1`，这是当前 W1 浏览器证据（32769→slot 1 gen 1，65537→slot 1 gen 2）能表达的范围；更大范围未经证实。
+4. slot 0 保留。`WireHandle` 的 slot 上限为 `2^15-1`、代际上限为 `2^17-1`，与原客户端句柄布局一致（32769→slot 1 gen 1，65537→slot 1 gen 2）；更大范围未经证实。
 5. 长期世界不以“第几波”决定所有权；实例注册表 `world/instances` 只按 `WorldInstanceId` 分配与恢复。
 
 ## 2. 坐标空间
@@ -47,10 +47,10 @@
 
 `core/coordinates.hpp` 的 `Scale` 只在状态为 `MEASURED` 或 `LOCAL-CHOICE` 且有正值时才返回数值；`UNKNOWN` 时 `tile_to_sim()`、`sim_to_tile()`、`sim_to_wire()` 全部返回空值，调用方必须显式处理，不能当 0 用。
 
-G2 已恢复两个比例（`data/rules/rules.json`）：
+当前规则包 `data/rules/rules.json` 登记两个比例：
 
-- `coordinates.tileToSimulationUnits = 512`，`MEASURED`。证据是 TMJ 的 `tileWidth=512` 与 `respawn_area` 中心 `(20736,24320)`；W1 原件消费的相机/实体值与之相同。`docs/garden-map.md` 记录完整的 121×121 编译资产。
-- `coordinates.simulationToWireUnits = 1`，`MEASURED`。W1 `reports/local/w1-all/W1-world-stages.json` 中组件 4 的 x/y 与相机 94/95 都使用 `20736/24320` 并在原件画面落到同一世界点。
+- `coordinates.tileToSimulationUnits = 512`，`MEASURED`。当前 Garden TMJ 的 `tileWidth=512`，`respawn_area` 的中心为 `(20736,24320)`。完整的 121×121 编译资产见 [Garden 地图](garden-map.md)。
+- `coordinates.simulationToWireUnits = 1`，`MEASURED`。原版消费的实体位置与相机位置使用同一世界单位；移动录像与实测见 [花朵移动校准](protocol/evidence/flower-movement-calibration.json)。
 
 **禁止**：从旧项目乘 5、从 512 像素 tile 猜游戏半径、或用自绘截图拟合出的比例冒充官方值。没有独立证据的其余换算仍保持 `UNKNOWN`。
 
@@ -58,13 +58,13 @@ G2 已恢复两个比例（`data/rules/rules.json`）：
 
 两套时钟严格分离：
 
-- `core::MonotonicClock`（生产实现为 `steady_clock`）驱动模拟、投影、AI、保存批。测试用 `ManualMonotonicClock` 得到逐位可重放的调度结果。
+- `core::MonotonicClock`（生产实现为 `steady_clock`）驱动模拟与投影调度。测试用 `ManualMonotonicClock` 得到可重放的调度结果。AI 在世界步进中执行，存储提交遵循各自的事务契约。
 - `core::WallClock`（`system_clock`，毫秒 Unix 时间）只用于到期类语义：日挑战、商店轮换、凭证过期。暂停或挂起不会让过去的时间被无限补做。
 
 `core::FixedScheduler` 的契约：
 
 1. 首次 `advance()` 只建立基线，不产生 step。
-2. 四个间隔（`simulation_step`、`publish`、`ai`、`save_batch`）独立配置，互不推导。
+2. 模拟步长 `simulation_step` 与发布间隔 `publish` 独立配置。
 3. `max_catch_up_steps` 限制单次追赶步数；超出部分计入 `discarded_steps` 并产生一次 `resyncs`，绝不补做。
 4. 时钟回退只做重新基线并计入 `backward_jumps`，不重放该区间。
 5. 整型溢出用饱和加法（`core/numeric.hpp` 的 `saturating_add`），不静默回绕；tick 用 `uint64`。
@@ -76,8 +76,6 @@ G2 已恢复两个比例（`data/rules/rules.json`）：
 | --- | --- | --- |
 | `simulation.stepMs` | 30 | 本地固定步长，启动时可用 `--tick-ms` 覆盖 |
 | `publish.intervalMs` | 30 | 独立配置，启动时可用 `--publish-ms` 覆盖 |
-| `ai.intervalMs` | 100 | G2 生态占位节奏 |
-| `save.batchIntervalMs` | 5000 | W5 才定义真正事务边界 |
 | `simulation.maxCatchUpSteps` | 8 | 单次最多追赶 8 步 |
 
 30/30 ms 是当前默认模拟/发布配置，不是恢复出的原服常数。启动参数只对本次运行生效，
@@ -109,20 +107,20 @@ G2 已恢复两个比例（`data/rules/rules.json`）：
 
 ## 6. 控制权限与生命
 
-`sim::LifeAuthority` 是 G1 的最小控制权威，G3 在其上扩展状态机：
+`sim::LifeAuthority` 管理控制票据，`PlayerRegistry` 在其上管理玩家生命周期：
 
 1. 一条连接同时只持有一张票据（`AccountId + LifeId + EntityId`）；换生命即吊销旧票据。
 2. 一个生命同时只被一条连接控制；被占用时 `activate` 返回 `life_owned`。
 3. 输入必须同时匹配连接票据与 `LifeId`：旧生命输入返回 `stale_life`，被 `kill` 后返回 `dead`，断线释放后返回 `unauthorized_connection`。
 4. 输入的距离上限 `max_input_distance` 可注入；超出返回 `invalid_distance`，且**不移动**身体。
 5. 零方向是显式 `stopped`，不会通过归一化产生 NaN。
-6. 死亡只把身体标记为 `alive = false`；G3 的 `PlayerRegistry` 在重生时删除尸体；召唤物/弹体存续规则留给 G4。
+6. 死亡撤销输入和所属花瓣、弹体，保留零血尸体供原客户端消费；离场或重生清除尸体。权威生命状态与投影分开，详见[玩家生命](player-life.md)。
 
 ## 7. 单位与输入的未知项
 
-G2/G3 已恢复/登记：
+当前证据：
 
-- command 65 的字段边界与相对极坐标语义（`angle`、`distance`）；按钮位 bit0/bit1 的左右键标签仍是 LOCAL-CHOICE。见 `docs/player-life.md`。
+- 当前 `input` 命令的字段边界、相对极坐标语义（`angle`、`distance`）及原客户端左右键位，见[玩家输入](player-life.md#2-输入命令)。
 - Garden 出生点 `(20736,24320)`、可移动区域样本与 3345 个碰撞多边形；见 `docs/garden-map.md`。
 
 仍未恢复：
@@ -135,22 +133,22 @@ G2/G3 已恢复/登记：
 
 `sim::ReplayLog` + `sim::run_replay()` 是确定性夹具：
 
-- 输入是固定 JSON（`tests/fixtures/replay-g1.json`），包含种子、生命列表与按文件顺序应用的运动命令；
+- 输入是固定 JSON（`tests/fixtures/authority-replay.json`），包含种子、生命列表与按文件顺序应用的运动命令；
 - 输出 `StateDigest`：规范文本（`world.state-digest/1`）+ SHA-256，身体按 `EntityId` 排序、票据按 `ConnectionId` 排序，坐标按 IEEE-754 位模式输出；
-- `tests/fixtures/replay-g1.expected.json` 固定了期望摘要；只有伴随本文件的显式契约变更才可重新生成；
-- 验收：同一日志重复运行必须得到相同摘要（`world_simulation` 测试），移动改变摘要，改变 G1 种子不影响运动结果（G1 运动不抽样）。
+- `tests/fixtures/authority-replay.expected.json` 固定了期望摘要；只有伴随本文件的显式契约变更才可重新生成；
+- `world_simulation` 验证同一日志重复运行得到相同摘要、移动改变摘要，及这组不包含随机事件的运动命令不受种子影响。
 
 摘要用于同一可执行文件内的一致性比较，不宣称跨编译器/跨浮点收缩设置逐位相等。
 
-## 9. G2/G3 扩展
+## 9. 世界与地图
 
-- 地图：`florr::world::GardenMap` 只依赖 `core`，从 `data/maps/garden.compiled.json` 加载 121×121、512 单位的 Garden；碰撞由 tileset 的 tile objectgroup（非 `covers_everything`）加 map 的 `collisions` objectgroup 生成，经 `QuadTree` 索引。
+- 地图：宿主从 `data/maps/index.json` 读取当前编译地图；Garden 与其他地图共用加载器和编译器。碰撞由原资源的 tile 和碰撞对象生成。生成方式见[世界地图](world-maps.md)。
 - 世界：`florr::world::WorldInstance` 拥有 `EntityStore`、`LifeAuthority`、`PlayerRegistry`、实体 profile、掉落容器、事件日志和有界队列。网络层只调用 `enqueue_join/leave/input/kill/respawn`；`step(dt)` 是唯一改变权威状态的入口。
 - 生命：`PlayerRegistry` 实现 `alive → dead → alive(new LifeId)`、`disconnected` 保留、`voluntary/expired` 删除；重复账号连接重绑控制票据而不是创建第二身体。详见 `docs/player-life.md`。
 
-## 10. 退出条件对照（W2.2 / G1）
+## 10. 契约回归
 
-| 退出条件 | 证据 |
+| 契约 | 证据 |
 | --- | --- |
 | 固定输入重放一致 | `tests/native/simulation_test.cpp` 重复运行 + 已提交期望摘要 |
 | 官方未知参数显式登记 | `data/rules/rules.json` 的 `status: UNKNOWN` 项，加载器拒绝“有值但标 UNKNOWN”与“标 MEASURED 无证据” |
@@ -160,7 +158,7 @@ G2/G3 已恢复/登记：
 ## 11. 残余未知
 
 1. 官方 tick 率、投影节奏、AI 节奏与保存节奏均未采集。
-2. 官方 movement speed/acceleration、停止阈值与 command 65 按钮标签未测；G2/G3 的 512 tile 比例与 1:1 wire 比例已登记为 MEASURED。
+2. 官方精确速度、加速度和停止阈值仍未知；移动速度使用录像拟合值，不从客户端绘制速度推导服务端常数。
 3. 官方 PRNG 与种子派生未知；当前仅保证本地流分离与可重放。
-4. 官方对同时连接、旧 epoch、权限票据的具体策略未采集；G1 只实现“一生命一控制者”的本地规则。
+4. 官方对同时连接、旧 epoch、权限票据的具体策略未采集；当前实现采用“一生命一控制者”规则。
 5. 浮点收缩/FMA 与跨平台逐位一致性未验证。

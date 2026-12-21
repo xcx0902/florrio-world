@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { launchBrowser, observedPage } from './browser.mjs';
 import { readNativeUi } from './native-ui.mjs';
-import { readCombatScene } from './w2-observation.mjs';
+import { readCombatScene } from './combat-observation.mjs';
 import { readWorld } from './world-observation.mjs';
 import { startWorldHost } from './serve.mjs';
 

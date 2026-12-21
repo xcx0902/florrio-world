@@ -90,9 +90,9 @@ struct MapRespawnArea {
   MapShape shape;
 };
 
-// The compiled Garden map. Collision comes from the original tilesets' per-tile
+// A compiled world map. Collision comes from the original tilesets' per-tile
 // objectgroups (non-`covers_everything` tiles) plus the map's explicit
-// collisions objectgroup; see tools/maps/compile_garden.mjs. This class is
+// collisions objectgroup; see tools/maps/compile_world.py. This class is
 // deliberately independent of wire and of the original-client runtime.
 class GardenMap {
  public:

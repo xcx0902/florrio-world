@@ -469,7 +469,7 @@ test('World resource host and native socket boundaries', { timeout: 30000 }, asy
       );
       assert.equal(
         (await fetch(host.url + 'world/test/projection?step=delta', { method: 'POST' })).status,
-        404,
+        405,
       );
       assert.equal((await fetch(host.url + 'world/test/notice', { method: 'POST' })).status, 404);
       assert.equal((await fetch(host.url + 'world/discovery/server/unknown')).status, 404);
@@ -562,18 +562,18 @@ test('World resource host and native socket boundaries', { timeout: 30000 }, asy
       },
     );
     await t.test(
-      'projection control rejects requests without an identified publisher',
+      'development notice has no recipients and synthetic projection routes are absent',
       async () => {
         const notice = await fetch(dev.url + 'world/test/notice', { method: 'POST' });
         assert.equal(notice.status, 200);
         assert.deepEqual(await notice.json(), { delivered: 0 });
         assert.equal(
           (await fetch(dev.url + 'world/test/projection?step=delta', { method: 'POST' })).status,
-          409,
+          405,
         );
         assert.equal(
           (await fetch(dev.url + 'world/test/projection?step=unknown', { method: 'POST' })).status,
-          400,
+          405,
         );
       },
     );

@@ -140,6 +140,7 @@ void WorldInstance::apply_join(const JoinQueueEntry& entry) {
     return;
   }
   if (!profile(result.body)) {
+    loadouts_.try_emplace(entry.account);
     profiles_[result.body] = new_player_profile(entry.account, result.life);
     start_hel_second_chance_cooldown(entry.account);
     equip_initial_petals(result.life);
@@ -544,7 +545,7 @@ void WorldInstance::update_knockback(double dt) {
     if (value.status.burrow_until > elapsed_ ||
         (brain && (brain->underground || value.mob == Mob::worm)) || value.mob == Mob::sponge ||
         (value.kind == EntityKind::npc && value.map_object != MapObjectKind::trader) ||
-        (value.kind == EntityKind::mob && catalog_ &&
+        (value.kind == EntityKind::mob &&
          behavior(value.mob).mechanic("immovable", 0) != 0)) {
       value.knockback = {};
       continue;

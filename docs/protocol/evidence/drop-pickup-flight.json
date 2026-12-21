@@ -105,5 +105,5 @@
     "Repeated full observations are not distinct item creation counts.",
     "The 0.3/0.4 second windows and direct collector position are local presentation choices; no exact official movement constant is claimed."
   ],
-  "browserRegression": "tools/client/w2-cases.mjs W2-drop-flight observes the unmodified native Canvas: ground card, collected count, transform endpoint, flight samples approaching the flower, delayed deletion and one inventory commit."
+  "browserRegression": "npm run test:browser -- --case drop-flight observes the unmodified native Canvas: ground card, collected count, transform endpoint, flight samples approaching the flower, delayed deletion and one inventory commit."
 }

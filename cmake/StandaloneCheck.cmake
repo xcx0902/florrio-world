@@ -1,6 +1,5 @@
-# Fails when the source tree (outside documentation) refers to the sibling
-# checkouts. Documentation is allowed to cite them as audit references; build
-# inputs and code are not.
+# Build inputs and code must not refer to sibling checkouts or the historical
+# implementation-plan directory.
 if(NOT DEFINED SOURCE_ROOT)
   message(FATAL_ERROR "StandaloneCheck requires -DSOURCE_ROOT")
 endif()
@@ -10,8 +9,10 @@ endif()
 string(CONCAT sibling_parent "../" "florrio-")
 string(CONCAT wave_repo "florrio-" "wave/")
 string(CONCAT legacy_repo "florrio-" "legacy/")
-set(forbidden "${sibling_parent}" "${wave_repo}" "${legacy_repo}")
-set(scan_directories server cmake data tools tests web)
+string(CONCAT plan_dir "go" "als")
+set(forbidden "${sibling_parent}" "${wave_repo}" "${legacy_repo}"
+    "${plan_dir}/" "${plan_dir}\\" "\"${plan_dir}\"" "'${plan_dir}'")
+set(scan_directories server cmake data tools tests web protocol .github)
 set(scan_files CMakeLists.txt package.json)
 
 set(violations "")
@@ -57,6 +58,6 @@ endforeach()
 
 if(violations)
   string(REPLACE ";" "\n  " rendered "${violations}")
-  message(FATAL_ERROR "Sibling repository references found:\n  ${rendered}")
+  message(FATAL_ERROR "Non-standalone source references found:\n  ${rendered}")
 endif()
-message(STATUS "Standalone check passed: no sibling repository references")
+message(STATUS "Standalone check passed: no sibling repository or historical plan references")

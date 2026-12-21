@@ -85,7 +85,7 @@ std::optional<double> WorldInstance::HealthPass::hit_multiplier(Hit hit) {
       return std::nullopt;
     }
     // Read the catalog directly: effects can arrive before the first AI tick.
-    if (world.catalog_ && change.amount <= 0 &&
+    if (change.amount <= 0 &&
         world.behavior(victim.mob).mechanic("invulnerable", 0) != 0) {
       world.record("damage-blocked", body.id, body.life, body.position, 0, "invulnerable",
                    change.attacker, change.owner, change.attacker_life);

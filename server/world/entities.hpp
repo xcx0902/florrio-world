@@ -63,9 +63,6 @@ struct CombatRules {
   double mob_aggro_radius{550};
   double projectile_speed{500};
   double projectile_lifetime{1.8};
-  double missile_activation{0.5};
-  double rose_activation{1.5};
-  double rose_heal{7.5};
   double respawn_protection{3};
 };
 
@@ -101,7 +98,6 @@ struct EntityProfile {
   std::uint8_t card_suit{};
   std::optional<std::uint8_t> domino_tile;
   double damage{};
-  double speed{};
   double aggro_radius{};
   core::Vec2 velocity;
   // Orbit spring velocity uses units/millisecond in the recorded motion fit.

@@ -54,7 +54,7 @@ class WorldRouter {
  public:
   static constexpr std::size_t transfer_history_limit = limits::maximum_reliable_commands;
   explicit WorldRouter(world::WorldInstance& primary,
-                       std::shared_ptr<const world::WorldCatalog> catalog = nullptr,
+                       std::shared_ptr<const world::WorldCatalog> catalog,
                        std::size_t simulation_threads = 0,
                        std::function<std::uint64_t()> seed_source = {});
   ~WorldRouter();

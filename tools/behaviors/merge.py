@@ -2,8 +2,8 @@
 """Merge wiki-derived behavior records into data/behaviors/behaviors.json.
 
 Inputs (evidence, committed):
-  data/behaviors/raw/mobs-g1..g4.json
-  data/behaviors/raw/petals-p1..p5.json
+  data/behaviors/raw/mobs.json
+  data/behaviors/raw/petals.json
 
 Output (runtime source of truth): data/behaviors/behaviors.json
 
@@ -409,14 +409,14 @@ def load_catalog() -> dict:
     return json.loads(CATALOG.read_text())
 
 
-def load_raw(prefix: str) -> dict:
+def load_raw(kind: str) -> dict:
     records: dict[str, dict] = {}
-    for path in sorted(RAW.glob(f"{prefix}-*.json")):
-        for record in json.loads(path.read_text()):
-            sid = record["sid"]
-            if sid in records:
-                raise SystemExit(f"duplicate {prefix} record: {sid}")
-            records[sid] = record
+    path = RAW / f"{kind}.json"
+    for record in json.loads(path.read_text()):
+        sid = record["sid"]
+        if sid in records:
+            raise SystemExit(f"duplicate {kind} record: {sid}")
+        records[sid] = record
     return records
 
 

@@ -24,7 +24,7 @@ endpoint 响应的根 `servers` 为 object，按 region 取具有字符串 `id`�
 | `ws://127.0.0.1:443/` | 同源 `/world/socket/world-map-0` |
 | `ws(s)://<id>.s.m28n.net/` | 同源 `/world/socket/<id>`；宿主提供 `world-map-0` 与 `world-latency` |
 
-当前八图由同一游戏宿主中的 `WorldRouter` 执行转移，不依赖额外的官方 endpoint。latency socket 独立于游戏 codec，宿主原样 echo 并响应关闭。
+当前世界由同一游戏宿主中的 `WorldRouter` 执行转移，不依赖额外的官方 endpoint。latency socket 独立于游戏 codec，宿主原样 echo 并响应关闭。
 
 ## 原件适配
 
@@ -48,6 +48,6 @@ Node 入口支持 `--host` / `WORLD_PREVIEW_HOST`，默认 `127.0.0.1`。WebSock
 
 `node --test tests/client-adapter.test.mjs` 直接执行新版 `4612512` bridge，检查 hostname 处理、原消息数组入队和同步字节副本。真实客户端的发现失败、邀请、Ready、持续输入和物理恢复由 `tools/client/browser-test.mjs` 验证，实际本版结果登记在 [更新报告](../../reports/client-update-52618cae.json)。
 
-`node tools/client/browser-test.mjs --case W1-addresses` 通过 IPv4 回环、所有 IPv4 网卡上的本机局域网 IP（可用时）及 IPv6 回环访问原客户端，验证游客登录、Ready 入图和实际 socket 地址。
+`node tools/client/browser-test.mjs --case session-addresses` 通过 IPv4 回环、所有 IPv4 网卡上的本机局域网 IP（可用时）及 IPv6 回环访问原客户端，验证游客登录、Ready 入图和实际 socket 地址。
 
-升级前 build `8446a535` 的详细函数号、内存地址和 W1 证据保存在 [迁移前文档](../../reference/4b854d78/evidence/migration/baseline-docs/docs/protocol/discovery.md)。更早的 [discovery-static.json](evidence/discovery-static.json) 明确绑定 `b7216fcf`，其中地址只适用于对应旧客户端。本次升级前的文档见[基线归档](../../reference/52618cae/evidence/client-update/baseline-docs/docs/protocol/discovery.md)。本版两个 URL 桥由原 JS 字节和派生审计绑定，导出绑定见[原件导出记录](../../reference/52618cae/exports/provenance.json)。
+早期 build `8446a535` 的详细函数号、内存地址和验证证据保存在[迁移前文档](../../reference/4b854d78/evidence/migration/baseline-docs/docs/protocol/discovery.md)。更早的 [discovery-static.json](evidence/discovery-static.json) 明确绑定 `b7216fcf`，其中地址只适用于对应旧客户端。本次升级前的文档见[基线归档](../../reference/52618cae/evidence/client-update/baseline-docs/docs/protocol/discovery.md)。本版两个 URL 桥由原 JS 字节和派生审计绑定，导出绑定见[原件导出记录](../../reference/52618cae/exports/provenance.json)。

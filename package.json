@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Current florr.io client snapshot and independent server implementation plan",
+  "description": "Current florr.io client snapshot and independent authoritative server",
   "scripts": {
     "fetch:client": "python3 tools/client/fetch.py",
     "test:client-fetch": "python3 tests/client_fetch_test.py",
@@ -40,7 +40,6 @@
     "start": "node tools/client/serve.mjs",
     "compile:world": "python3 tools/maps/compile_world.py",
     "test:world-maps": "python3 tests/world_maps_test.py",
-    "compile:map": "node tools/maps/compile_garden.mjs",
     "map:import": "python3 tools/maps/import.py",
     "test:maps": "python3 tests/tiled_import_test.py && python3 tests/world_maps_test.py",
     "test:store": "python3 -m unittest discover -s tests -p 'store_*_test.py'",

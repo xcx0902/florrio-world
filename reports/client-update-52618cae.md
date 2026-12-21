@@ -81,6 +81,8 @@ Passkey原构造器把首个challenge标为已请求，首次注册前需要服�
 
 ## 复现与边界
 
+以下使用当前用例名复跑；上面的迁移结果和归档保留原来的用例名。
+
 ```sh
 npm run protocol:check
 npm run verify:reference
@@ -91,9 +93,9 @@ ctest --test-dir build/world/native --output-on-failure
 npm run test:unit
 npm run test:recording
 npm run test:maps
-node tools/client/browser-test.mjs --case '*' --output reports/local/client-update-52618cae/browser-complete
-node tools/client/browser-test.mjs --case W2-G3 --output reports/local/client-update-52618cae/browser-movement-final
-WORLD_PASSKEY_OUTPUT=reports/local/client-update-52618cae/passkey-complete node tools/client/passkey-test.mjs
+node tools/client/browser-test.mjs --case '*' --output reports/local/browser-current/all
+node tools/client/browser-test.mjs --case player-life --output reports/local/browser-current/player-life
+WORLD_PASSKEY_OUTPUT=reports/local/browser-current/passkey node tools/client/passkey-test.mjs
 ```
 
 8个不透明命令仍不发送，只支持审计过的full mask72。内容相同与兼容测试不证明官方服务端任意算法相同。原件导出探针只在内存新增export，实际应用不使用这些导出。`reference/*/evidence/`和`reports/local/`沿用既有忽略规则；未强制暂存，未修改无关mob-collision工作。

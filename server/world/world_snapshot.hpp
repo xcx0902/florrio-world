@@ -72,7 +72,6 @@ class WorldSnapshot {
   std::map<core::AccountId, Player> players_;
   std::map<core::LifeId, core::AccountId> lives_;
   std::deque<WorldEvent> events_;
-  std::vector<PetalStateView> petals_;
   std::map<core::AccountId, SnapshotInterest> interests_;
   HelScoreboard hel_scoreboard_;
 };
@@ -134,9 +133,6 @@ class WorldRead {
   petal_slot_status(core::LifeId life) const;
   [[nodiscard]] std::optional<WorldEntityView> nearby_npc(core::AccountId account) const;
   [[nodiscard]] const EntityProfile* profile(core::EntityId id) const;
-  [[nodiscard]] std::vector<PetalStateView> petal_states() const {
-    return frozen_ ? frozen_->petals_ : live_->petal_states();
-  }
   struct Players {
     const WorldInstance* live;
     const WorldSnapshot* frozen;

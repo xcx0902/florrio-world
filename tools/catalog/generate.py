@@ -70,17 +70,6 @@ RARITIES = [
     {"id": 9, "key": "unique", "name": "Unique"},
 ]
 
-# LOCAL-CHOICE classification used by the W2 simulation.  It only selects a
-# behavior family for catalog-driven spawning; it is not recovered AI.
-PROJECTILE_PETALS = {
-    "missile",
-    "mecha_missile",
-    "magic_missile",
-    "peas",
-    "grapes",
-    "broccoli",
-}
-HEAL_PETALS = {"rose", "dahlia"}
 # Boundary-validated full entity records in both Ant-Hell and Garden. These
 # display radii stay constant across the rarities actually observed; see
 # docs/protocol/evidence/garden-recording-audit.json and sewers-petal-radii.json.
@@ -199,12 +188,6 @@ MOB_RADIUS = {"default": 30.0, "rock": 37.5, "ladybug": 33.5, "bee": 25.0, "ant_
               "dandelion": 31.8,
               "mecha_flower": 25.0, "wasp_mecha": 30.0, "spider_mecha": 17.0, "crab_mecha": 35.0,
               "assembler": 40.0, "barrel": 32.6}
-STATIONARY_MOBS = {
-    "rock", "cactus", "ant_hole", "fire_ant_burrow", "termite_mound", "tomb", "barrel",
-    "sponge", "assembler", "dummy",
-}
-
-
 def camel_to_snake(value: str) -> str:
     value = value.replace("/", "_")
     value = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", value)
@@ -382,14 +365,6 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def petal_effect(sid: str, rarities: list[dict[str, Any]]) -> str:
-    if sid in PROJECTILE_PETALS:
-        return "projectile"
-    if sid in HEAL_PETALS:
-        return "heal"
-    return "contact"
-
-
 def petal_radius(sid: str) -> float:
     return float(PETAL_RADIUS.get(sid, PETAL_RADIUS["default"]))
 
@@ -420,10 +395,6 @@ def mob_simulation(sid: str) -> dict[str, Any]:
         # Tier-normalized wire radii span 27.537..54.926. Bounds are a fit.
         result.update(radiusMin=27.5, radiusMax=55.0)
     return result
-
-
-def mob_ai(sid: str) -> str:
-    return "stationary" if sid in STATIONARY_MOBS else "chase"
 
 
 def build_catalog() -> dict[str, Any]:
@@ -468,7 +439,6 @@ def build_catalog() -> dict[str, Any]:
             "id": record["id"],
             "sid": sid,
             "name": candidate_petals.get(sid, {}).get("name", sid),
-            "effect": petal_effect(sid, record["rarities"]),
             "simulation": {"radius": petal_radius(sid)},
             "evidence": {
                 "source": str(PETALS_SOURCE.relative_to(ROOT)),
@@ -502,7 +472,6 @@ def build_catalog() -> dict[str, Any]:
                     "idStatus": "name-order-inferred",
                     "role": gap["role"],
                     **({"parentId": gap["parentId"]} if "parentId" in gap else {}),
-                    "ai": mob_ai(gap["sid"]),
                     "simulation": mob_simulation(gap["sid"]),
                     "evidence": {
                         "source": str(CANDIDATES_SOURCE.relative_to(ROOT)),
@@ -535,7 +504,6 @@ def build_catalog() -> dict[str, Any]:
                 "name": candidate.get("name") or sid.replace("_", " ").title(),
                 "status": "exported",
                 "role": "mob",
-                "ai": mob_ai(sid),
                 "simulation": mob_simulation(sid),
                 "evidence": {
                     "source": str(MOBS_SOURCE.relative_to(ROOT)),
@@ -549,7 +517,7 @@ def build_catalog() -> dict[str, Any]:
 
     catalog = {
         "schema": "world.content-catalog/1",
-        "version": "2026-12-07-w4.2",
+        "version": CLIENT_BUILD,
         "clientBuild": CLIENT_BUILD,
         "sources": {
             "petals": {
@@ -591,13 +559,9 @@ def build_catalog() -> dict[str, Any]:
             "status": "LOCAL-CHOICE",
             "note": (
                 "Only ids/sids/names and displayed tooltip/drop values come from the frozen client. "
-                "Starting loadout and default ai values are local development choices. "
                 "Selected mob radii use recording evidence; fitted and unmeasured values remain "
                 "local choices. See docs/catalog.md and docs/protocol/evidence/ant-hell-radii.json."
             ),
-            "startingPetals": ["basic"] * 5,
-            "petalEffect": "derived from tooltip family / sid and used only for the local W2 behavior dispatch",
-            "mobAi": "stationary for a small local list, chase otherwise",
         },
         "petals": petals,
         "mobs": mobs,

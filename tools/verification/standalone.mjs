@@ -6,13 +6,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Proves the repository builds, tests and starts from a copy that contains no
-// sibling checkout, no existing build directory and no node_modules. It also
-// checks that the production host binary contains no development route while
-// the development host does.
+// sibling checkout, historical plans, existing build directory or node_modules.
+// The production host must omit the development routes.
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const keep = process.argv.includes('--keep');
-const reportPath = path.join(repoRoot, 'reports/local/w2-g0g1/standalone.json');
+const reportPath = path.join(repoRoot, 'reports/local/standalone/standalone.json');
 
 const COPY_ENTRIES = [
   'CMakeLists.txt',
@@ -29,21 +28,26 @@ const COPY_ENTRIES = [
   '.clang-format',
   '.cmake-format.yaml',
   '.editorconfig',
+  '.github',
   '.gitignore',
   '.prettierrc.json',
 ];
 const SKIP_NAMES = new Set(['build', 'node_modules', '.git', 'reports', 'reference', '.codegraph']);
-// Native catalog tests compare generated recharge rules with the frozen export.
-// Include that input explicitly; the rest of the investigation archive is not a
-// build dependency and can be much larger than the standalone source tree.
-const TEST_REFERENCE_FILES = ['exports/petals.jsonl'];
-const SCAN_DIRECTORIES = ['server', 'cmake', 'data', 'tools', 'tests'];
+// Native tests use the current client's protocol readers and recharge export.
+// Copy only those inputs, not the rest of the investigation archive.
+const TEST_REFERENCE_FILES = ['client.wasm', 'exports/petals.jsonl'];
+const SCAN_DIRECTORIES = ['server', 'cmake', 'data', 'tools', 'tests', 'web', 'protocol', '.github'];
 // Path-like references only: a provenance comment may name the original
-// repository, but the build must never resolve a path into a sibling checkout.
+// repository, but the build must never resolve a path into a sibling checkout
+// or the historical plan directory.
 // The needles are assembled at runtime so this file does not match itself.
-const FORBIDDEN = ['../' + 'florrio-', 'florrio-' + 'wave/', 'florrio-' + 'legacy/'];
+const planDir = 'go' + 'als';
+const FORBIDDEN = [
+  '../' + 'florrio-', 'florrio-' + 'wave/', 'florrio-' + 'legacy/',
+  `${planDir}/`, `${planDir}\\`, `"${planDir}"`, `'${planDir}'`,
+];
 const SKIP_SCAN_FILES = new Set(['tools/verification/standalone.mjs', 'cmake/StandaloneCheck.cmake']);
-const TEXT_EXTENSIONS = new Set(['.cpp', '.hpp', '.h', '.c', '.cc', '.cmake', '.json', '.mjs', '.js', '.md', '.txt', '.in']);
+const TEXT_EXTENSIONS = new Set(['.cpp', '.hpp', '.h', '.c', '.cc', '.cmake', '.json', '.mjs', '.js', '.py', '.md', '.txt', '.in', '.yaml', '.yml', '.html', '.css']);
 
 function log(stage, message) {
   process.stdout.write(`[${stage}] ${message}\n`);
@@ -219,7 +223,13 @@ async function main() {
       cpSync(path.join(repoRoot, relative), target);
     }
     const copiedFiles = shell('find', ['.', '-type', 'f'], { cwd: worldRoot });
-    stageResults.copy = { exitCode: copiedFiles.exitCode, files: copiedFiles.stdout.trim().split('\n').filter(Boolean).length };
+    const hasPlan = existsSync(path.join(worldRoot, planDir));
+    if (hasPlan) throw new Error('standalone copy contains the historical plan');
+    stageResults.copy = {
+      exitCode: copiedFiles.exitCode,
+      files: copiedFiles.stdout.trim().split('\n').filter(Boolean).length,
+      historicalPlanIncluded: hasPlan,
+    };
 
     boostArchive = findBoostArchive();
     const configureArgs = ['-S', worldRoot, '-B', path.join(worldRoot, 'build/native'), '-DCMAKE_BUILD_TYPE=Release'];
@@ -264,7 +274,7 @@ async function main() {
     sibling = scanTree(worldRoot);
     stageResults.siblingScan = { exitCode: sibling.hardFailures.length === 0, ...sibling };
     if (sibling.hardFailures.length !== 0) {
-      throw new Error(`sibling references found: ${JSON.stringify(sibling.hardFailures)}`);
+      throw new Error(`non-standalone source references found: ${JSON.stringify(sibling.hardFailures)}`);
     }
 
     const hostProcess = spawn(

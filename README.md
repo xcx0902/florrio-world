@@ -1,6 +1,6 @@
 # florrio-world
 
-当前版本 florr.io 的服务端重建项目：使用固定的原版客户端，实现独立的 C++20 权威服务端。玩法与兼容性仍在持续完善，进度见[实施计划](goals/README.md)。
+当前版本 florr.io 的服务端重建项目：使用固定的原版客户端，实现独立的 C++20 权威服务端。客户端身份由 `data/client.json` 选择，地图、协议、内容与玩法规则分别从各自的当前版本数据加载。
 
 ## 本地运行
 
@@ -55,13 +55,12 @@ Bug 报告页面位于 **`/report-bug`**。所有人可查看报告，已登录�
 
 ## 主要入口
 
-- [实施计划与进度](goals/README.md)：阶段目标、任务与验收记录。
-- [版本与证据边界](goals/00-current-version-and-evidence.md)：当前客户端基线、已确认信息与待解问题。
 - [原版资源与提取结果](reference/52618cae/README.md)：当前客户端快照和研究材料（历史快照各自保留 README）。
 - [协议说明](docs/protocol/transport.md)：传输、消息与客户端对接。
 - [协议版本层](protocol/README.md)：共享 build 定义、生成绑定与后续升级步骤。
 - [52618cae 迁移验收](reports/client-update-52618cae.md)：本次变化、迁移范围及实际验证报告（[8dc46ade](reports/client-update-8dc46ade.md) 等历史报告保持原身份）。
 - [内容目录](docs/catalog.md)、[世界地图](docs/world-maps.md)、[经济与配装](docs/economy.md)：主要玩法说明。
+- [模拟契约](docs/simulation-contract.md)、[怪物与花瓣机理](docs/behaviors.md)：运行时规则及校准证据边界。
 - [商店与 Stars](docs/shop.md)：20 小时轮换、锁定报价、购买与每日登录赠送。
 - [小队、公会与聊天](docs/social.md)：原生社交入口、聊天命令、保存与结算规则。
 - [账号注册与登录](docs/accounts.md)：注册、登录、重设密码与原有登录链接兼容。
@@ -79,5 +78,7 @@ npm run test:browser      # 原版浏览器验收
 ```
 
 浏览器验收使用已安装的 Chrome，可通过 `WORLD_BROWSER` 指定路径；报告保存到 `reports/local/`。其余命令见 [package.json](package.json)。
+浏览器用例按功能命名，例如 `--case session-*`、`--case multiplayer`、`--case map-garden`、`--case portals`；使用 `--case '*'` 运行全部用例。
+`npm run verify:standalone` 在不含历史计划、已编译产物和相邻仓库的副本中构建、测试并启动宿主。
 
 原始游戏资源归其原权利人，仅作为兼容性研究输入；字体许可随快照保存。

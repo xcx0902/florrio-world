@@ -1,6 +1,6 @@
-# 怪物 AI 与花瓣机理层（W4）
+# 怪物 AI 与花瓣机理层
 
-本文描述 W4 引入的**行为数据层**与**运行时行为引擎**：它把 wiki 上逐条记录的怪物 AI 与花瓣机理，
+本文描述当前的**行为数据层**与**运行时行为引擎**：它把 wiki 与录像中记录的怪物 AI 与花瓣机理，
 变成服务器可加载、可验证、可复现的数据，并驱动 `WorldInstance` 的移动、攻击与花瓣能力。
 
 ## 1. 分层
@@ -8,7 +8,7 @@
 ```
 reference/wiki/{en,zh}           证据（人工阅读，不做运行时依赖）
         │
-        ├── data/behaviors/raw/*.json      逐条摘录（8 个分片，保留 unknown/evidence）
+        ├── data/behaviors/raw/{mobs,petals}.json  逐条证据（保留 unknown/evidence）
         │
         └── tools/behaviors/merge.py       机械合并 + 引擎词表映射
                     │
@@ -20,7 +20,7 @@ reference/wiki/{en,zh}           证据（人工阅读，不做运行时依赖�
                                 └── server/world/petal_abilities.cpp 花瓣能力
 ```
 
-* **raw 分片**是证据载体：每条记录都带 `page`/`evidence`/`unknowns`，冲突时保留 `unknowns` 说明。
+* **raw 数据**是证据载体：每条记录都带 `page`/`evidence`/`unknowns`，冲突时保留 `unknowns` 说明。
 * **behaviors.json** 是运行时输入：按 sid 索引，只允许引擎词表中的枚举值；未知键、未知 sid、非法枚举
   都会让 `WorldCatalog::load` 直接失败，而不是静默降级。
 * **merge.py** 是可重放的工具：`python3 tools/behaviors/merge.py` 重建，`--check` 校验提交文件是否最新。
@@ -43,7 +43,7 @@ reference/wiki/{en,zh}           证据（人工阅读，不做运行时依赖�
 ```jsonc
 {
   "schema": "world.behaviors/1",
-  "version": "2026-12-02-w4.2",
+  "version": "2026-12-19-hel-recording",
   "mobs": {
     "bee": {
       "aggro": "neutral",            // aggressive | neutral | passive | ally | npc | object
@@ -192,7 +192,7 @@ reference/wiki/{en,zh}           证据（人工阅读，不做运行时依赖�
 ## 7. 验证
 
 ```bash
-python3 tools/behaviors/merge.py --check   # 行为表与 raw 分片一致
+python3 tools/behaviors/merge.py --check   # 行为表与 raw 数据一致
 npm run build                              # world_core 重新编译
 ctest --test-dir build/world/native -R world_behavior --output-on-failure
 ctest --test-dir build/world/native -R world_magic_mimic --output-on-failure
@@ -209,7 +209,7 @@ Magic Eye 冷却与连锁、Magic Stick 上限/寿命、Magic Bubble、私有魔
 三种 Missile 的径向发射、起射辅助瞄准、耐久交换和 Mecha Antennae 门控。
 `world_petal_recording` 覆盖 Egg 孵化后的占槽、死亡后独立装填、同类花瓣按槽清理、禁用与 Mimic/天赋清理，
 以及召唤物无死亡掉落；`world_world_session` 验证 Egg 召唤物血量和死亡装填通过原生槽位协议同步。
-`W2-magic-petals` 用原客户端验证原生 mana 条、Pollen 地面生命周期和三种 Missile 的投影。
+`magic-petals` 用原客户端验证原生 mana 条、Pollen 地面生命周期和三种 Missile 的投影。
 
 ## 8. 证据索引
 
@@ -217,4 +217,4 @@ Magic Eye 冷却与连锁、Magic Stick 上限/寿命、Magic Bubble、私有魔
 * 数值来源：`data/catalog/catalog.json` 的 `derived.attributes`（由 `tools/catalog` 从客户端提取物生成）。
 * 客户端显示约束：`docs/protocol/combat-projection.md`（field 96 效果染色、field 53 怪物状态位）。
 * Ant-Hell 录制：`docs/protocol/ant-hell-calibration.md`，半径与 AI 原始测量在相邻 `evidence/ant-hell-*.json`。
-* 旧版目录说明：`docs/catalog.md`（W3 阶段只区分 stationary/chase 的历史描述已在 W4 更新）。
+* 内容目录说明：`docs/catalog.md`。

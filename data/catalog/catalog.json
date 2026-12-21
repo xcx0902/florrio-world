@@ -1,6 +1,6 @@
 {
   "schema": "world.content-catalog/1",
-  "version": "2026-12-07-w4.2",
+  "version": "52618caec8c835bda88ce34c17aa6214ef3f7f84",
   "clientBuild": "52618caec8c835bda88ce34c17aa6214ef3f7f84",
   "sources": {
     "petals": {
@@ -108,23 +108,13 @@
   ],
   "localSimulation": {
     "status": "LOCAL-CHOICE",
-    "note": "Only ids/sids/names and displayed tooltip/drop values come from the frozen client. Starting loadout and default ai values are local development choices. Selected mob radii use recording evidence; fitted and unmeasured values remain local choices. See docs/catalog.md and docs/protocol/evidence/ant-hell-radii.json.",
-    "startingPetals": [
-      "basic",
-      "basic",
-      "basic",
-      "basic",
-      "basic"
-    ],
-    "petalEffect": "derived from tooltip family / sid and used only for the local W2 behavior dispatch",
-    "mobAi": "stationary for a small local list, chase otherwise"
+    "note": "Only ids/sids/names and displayed tooltip/drop values come from the frozen client. Selected mob radii use recording evidence; fitted and unmeasured values remain local choices. See docs/catalog.md and docs/protocol/evidence/ant-hell-radii.json."
   },
   "petals": [
     {
       "id": 1,
       "sid": "basic",
       "name": "Basic",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -405,7 +395,6 @@
       "id": 2,
       "sid": "light",
       "name": "Light",
-      "effect": "contact",
       "simulation": {
         "radius": 7.0
       },
@@ -691,7 +680,6 @@
       "id": 3,
       "sid": "rock",
       "name": "Rock",
-      "effect": "contact",
       "simulation": {
         "radius": 14.0
       },
@@ -971,7 +959,6 @@
       "id": 4,
       "sid": "square",
       "name": "Square",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -1064,7 +1051,6 @@
       "id": 5,
       "sid": "rose",
       "name": "Rose",
-      "effect": "heal",
       "simulation": {
         "radius": 10.0
       },
@@ -1401,7 +1387,6 @@
       "id": 6,
       "sid": "stinger",
       "name": "Stinger",
-      "effect": "contact",
       "simulation": {
         "radius": 7.0
       },
@@ -1666,7 +1651,6 @@
       "id": 7,
       "sid": "iris",
       "name": "Iris",
-      "effect": "contact",
       "simulation": {
         "radius": 6.0
       },
@@ -2056,7 +2040,6 @@
       "id": 8,
       "sid": "wing",
       "name": "Wing",
-      "effect": "contact",
       "simulation": {
         "radius": 15.0
       },
@@ -2336,7 +2319,6 @@
       "id": 9,
       "sid": "missile",
       "name": "Missile",
-      "effect": "projectile",
       "simulation": {
         "radius": 10.0
       },
@@ -2621,7 +2603,6 @@
       "id": 10,
       "sid": "grapes",
       "name": "Grapes",
-      "effect": "projectile",
       "simulation": {
         "radius": 16.0
       },
@@ -3014,7 +2995,6 @@
       "id": 11,
       "sid": "cactus",
       "name": "Cactus",
-      "effect": "contact",
       "simulation": {
         "radius": 15.0
       },
@@ -3340,7 +3320,6 @@
       "id": 12,
       "sid": "faster",
       "name": "Faster",
-      "effect": "contact",
       "simulation": {
         "radius": 7.0
       },
@@ -3665,7 +3644,6 @@
       "id": 13,
       "sid": "bubble",
       "name": "Bubble",
-      "effect": "contact",
       "simulation": {
         "radius": 12.0
       },
@@ -3809,7 +3787,6 @@
       "id": 14,
       "sid": "pollen",
       "name": "Pollen",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -4097,7 +4074,6 @@
       "id": 15,
       "sid": "dandelion",
       "name": "Dandelion",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -4437,7 +4413,6 @@
       "id": 16,
       "sid": "beetle_egg",
       "name": "Egg",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -4879,7 +4854,6 @@
       "id": 17,
       "sid": "antennae",
       "name": "Antennae",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -5062,7 +5036,6 @@
       "id": 18,
       "sid": "heavy",
       "name": "Heavy",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -5344,7 +5317,6 @@
       "id": 19,
       "sid": "yin_yang",
       "name": "Yin Yang",
-      "effect": "contact",
       "simulation": {
         "radius": 12.0
       },
@@ -5626,7 +5598,6 @@
       "id": 20,
       "sid": "web",
       "name": "Web",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -6018,7 +5989,6 @@
       "id": 21,
       "sid": "honey",
       "name": "Honey",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -6347,7 +6317,6 @@
       "id": 22,
       "sid": "leaf",
       "name": "Leaf",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -6684,7 +6653,6 @@
       "id": 23,
       "sid": "salt",
       "name": "Salt",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -7160,7 +7128,6 @@
       "id": 24,
       "sid": "rice",
       "name": "Rice",
-      "effect": "contact",
       "simulation": {
         "radius": 5.0
       },
@@ -7440,7 +7407,6 @@
       "id": 25,
       "sid": "corn",
       "name": "Corn",
-      "effect": "contact",
       "simulation": {
         "radius": 17.0
       },
@@ -7720,7 +7686,6 @@
       "id": 26,
       "sid": "sand",
       "name": "Sand",
-      "effect": "contact",
       "simulation": {
         "radius": 5.0
       },
@@ -8002,7 +7967,6 @@
       "id": 27,
       "sid": "pincer",
       "name": "Pincer",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -8446,7 +8410,6 @@
       "id": 28,
       "sid": "yucca",
       "name": "Yucca",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -8782,7 +8745,6 @@
       "id": 29,
       "sid": "magnet",
       "name": "Magnet",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -9110,7 +9072,6 @@
       "id": 30,
       "sid": "yggdrasil",
       "name": "Yggdrasil",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -9421,7 +9382,6 @@
       "id": 31,
       "sid": "starfish",
       "name": "Starfish",
-      "effect": "contact",
       "simulation": {
         "radius": 15.0
       },
@@ -9757,7 +9717,6 @@
       "id": 32,
       "sid": "pearl",
       "name": "Pearl",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -10041,7 +10000,6 @@
       "id": 33,
       "sid": "lightning",
       "name": "Lightning",
-      "effect": "contact",
       "simulation": {
         "radius": 20.0
       },
@@ -10350,7 +10308,6 @@
       "id": 34,
       "sid": "jelly",
       "name": "Jelly",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -10675,7 +10632,6 @@
       "id": 35,
       "sid": "claw",
       "name": "Claw",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -11000,7 +10956,6 @@
       "id": 36,
       "sid": "shell",
       "name": "Shell",
-      "effect": "contact",
       "simulation": {
         "radius": 12.0
       },
@@ -11327,7 +11282,6 @@
       "id": 37,
       "sid": "cutter",
       "name": "Cutter",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -11508,7 +11462,6 @@
       "id": 38,
       "sid": "dahlia",
       "name": "Dahlia",
-      "effect": "heal",
       "simulation": {
         "radius": 7.0
       },
@@ -11848,7 +11801,6 @@
       "id": 39,
       "sid": "uranium",
       "name": "Uranium",
-      "effect": "contact",
       "simulation": {
         "radius": 12.0
       },
@@ -12114,7 +12066,6 @@
       "id": 40,
       "sid": "sponge",
       "name": "Sponge",
-      "effect": "contact",
       "simulation": {
         "radius": 12.0
       },
@@ -12343,7 +12294,6 @@
       "id": 41,
       "sid": "soil",
       "name": "Soil",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -12713,7 +12663,6 @@
       "id": 42,
       "sid": "fang",
       "name": "Fang",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -13040,7 +12989,6 @@
       "id": 43,
       "sid": "third_eye",
       "name": "Third Eye",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -13188,7 +13136,6 @@
       "id": 44,
       "sid": "peas",
       "name": "Peas",
-      "effect": "projectile",
       "simulation": {
         "radius": 7.0
       },
@@ -13473,7 +13420,6 @@
       "id": 45,
       "sid": "stick",
       "name": "Stick",
-      "effect": "contact",
       "simulation": {
         "radius": 25.0
       },
@@ -13893,7 +13839,6 @@
       "id": 46,
       "sid": "clover",
       "name": "Clover",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -14224,7 +14169,6 @@
       "id": 47,
       "sid": "powder",
       "name": "Powder",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -14597,7 +14541,6 @@
       "id": 48,
       "sid": "air",
       "name": "Air",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -14782,7 +14725,6 @@
       "id": 49,
       "sid": "basil",
       "name": "Basil",
-      "effect": "contact",
       "simulation": {
         "radius": 13.0
       },
@@ -14965,7 +14907,6 @@
       "id": 50,
       "sid": "orange",
       "name": "Orange",
-      "effect": "contact",
       "simulation": {
         "radius": 12.0
       },
@@ -15249,7 +15190,6 @@
       "id": 51,
       "sid": "ant_egg",
       "name": "Egg",
-      "effect": "contact",
       "simulation": {
         "radius": 14.0
       },
@@ -15693,7 +15633,6 @@
       "id": 52,
       "sid": "poo",
       "name": "Poo",
-      "effect": "contact",
       "simulation": {
         "radius": 13.0
       },
@@ -16021,7 +15960,6 @@
       "id": 53,
       "sid": "relic",
       "name": "Relic",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -16208,7 +16146,6 @@
       "id": 54,
       "sid": "lotus",
       "name": "Lotus",
-      "effect": "contact",
       "simulation": {
         "radius": 12.0
       },
@@ -16389,7 +16326,6 @@
       "id": 55,
       "sid": "bulb",
       "name": "Bulb",
-      "effect": "contact",
       "simulation": {
         "radius": 5.0
       },
@@ -16725,7 +16661,6 @@
       "id": 56,
       "sid": "cotton",
       "name": "Cotton",
-      "effect": "contact",
       "simulation": {
         "radius": 14.0
       },
@@ -16943,7 +16878,6 @@
       "id": 57,
       "sid": "carrot",
       "name": "Carrot",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -17225,7 +17159,6 @@
       "id": 58,
       "sid": "bone",
       "name": "Bone",
-      "effect": "contact",
       "simulation": {
         "radius": 14.0
       },
@@ -17550,7 +17483,6 @@
       "id": 59,
       "sid": "plank",
       "name": "Plank",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -17830,7 +17762,6 @@
       "id": 60,
       "sid": "tomato",
       "name": "Tomato",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -18166,7 +18097,6 @@
       "id": 61,
       "sid": "mark",
       "name": "Mark",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -18446,7 +18376,6 @@
       "id": 62,
       "sid": "rubber",
       "name": "Rubber",
-      "effect": "contact",
       "simulation": {
         "radius": 12.0
       },
@@ -18771,7 +18700,6 @@
       "id": 63,
       "sid": "blood_stinger",
       "name": "Stinger",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -19076,7 +19004,6 @@
       "id": 64,
       "sid": "bur",
       "name": "Bur",
-      "effect": "contact",
       "simulation": {
         "radius": 9.0
       },
@@ -19455,7 +19382,6 @@
       "id": 65,
       "sid": "root",
       "name": "Root",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -19727,7 +19653,6 @@
       "id": 66,
       "sid": "ankh",
       "name": "Ankh",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -19962,7 +19887,6 @@
       "id": 67,
       "sid": "dice",
       "name": "Dice",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -20242,7 +20166,6 @@
       "id": 68,
       "sid": "talisman",
       "name": "Talisman",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -20567,7 +20490,6 @@
       "id": 69,
       "sid": "battery",
       "name": "Battery",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -20838,7 +20760,6 @@
       "id": 70,
       "sid": "amulet",
       "name": "Amulet",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -21100,7 +21021,6 @@
       "id": 71,
       "sid": "compass",
       "name": "Compass",
-      "effect": "contact",
       "simulation": {
         "radius": 14.0
       },
@@ -21432,7 +21352,6 @@
       "id": 72,
       "sid": "disc",
       "name": "Disc",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -21613,7 +21532,6 @@
       "id": 73,
       "sid": "shovel",
       "name": "Shovel",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -21733,7 +21651,6 @@
       "id": 74,
       "sid": "coin",
       "name": "Coin",
-      "effect": "contact",
       "simulation": {
         "radius": 13.0
       },
@@ -22012,7 +21929,6 @@
       "id": 75,
       "sid": "chip",
       "name": "Chip",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -22336,7 +22252,6 @@
       "id": 76,
       "sid": "card",
       "name": "Card",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -22744,7 +22659,6 @@
       "id": 77,
       "sid": "moon",
       "name": "Moon",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -23027,7 +22941,6 @@
       "id": 78,
       "sid": "privet",
       "name": "Privet",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -23159,7 +23072,6 @@
       "id": 79,
       "sid": "glass",
       "name": "Glass",
-      "effect": "contact",
       "simulation": {
         "radius": 13.0
       },
@@ -23421,7 +23333,6 @@
       "id": 80,
       "sid": "corruption",
       "name": "Corruption",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -23539,7 +23450,6 @@
       "id": 81,
       "sid": "orb",
       "name": "Orb",
-      "effect": "contact",
       "simulation": {
         "radius": 9.0
       },
@@ -23885,7 +23795,6 @@
       "id": 82,
       "sid": "blueberries",
       "name": "Blueberries",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -24170,7 +24079,6 @@
       "id": 83,
       "sid": "magic_cotton",
       "name": "Cotton",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -24352,7 +24260,6 @@
       "id": 84,
       "sid": "magic_stinger",
       "name": "Stinger",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -24651,7 +24558,6 @@
       "id": 85,
       "sid": "magic_leaf",
       "name": "Leaf",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -25024,7 +24930,6 @@
       "id": 86,
       "sid": "magic_cactus",
       "name": "Cactus",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -25350,7 +25255,6 @@
       "id": 87,
       "sid": "magic_eye",
       "name": "Magic Eye",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -25581,7 +25485,6 @@
       "id": 88,
       "sid": "magic_missile",
       "name": "Missile",
-      "effect": "projectile",
       "simulation": {
         "radius": 10.0
       },
@@ -25884,7 +25787,6 @@
       "id": 89,
       "sid": "magic_stick",
       "name": "Stick",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -26349,7 +26251,6 @@
       "id": 90,
       "sid": "coral",
       "name": "Coral",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -26629,7 +26530,6 @@
       "id": 91,
       "sid": "magic_bubble",
       "name": "Bubble",
-      "effect": "contact",
       "simulation": {
         "radius": 12.0
       },
@@ -26780,7 +26680,6 @@
       "id": 92,
       "sid": "nazar",
       "name": "Nazar",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -26914,7 +26813,6 @@
       "id": 93,
       "sid": "mimic",
       "name": "Mimic",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -26999,7 +26897,6 @@
       "id": 94,
       "sid": "mjolnir",
       "name": "Mjolnir",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -27308,7 +27205,6 @@
       "id": 95,
       "sid": "mecha_missile",
       "name": "Missile",
-      "effect": "projectile",
       "simulation": {
         "radius": 11.0
       },
@@ -27593,7 +27489,6 @@
       "id": 96,
       "sid": "wax",
       "name": "Wax",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -27867,7 +27762,6 @@
       "id": 97,
       "sid": "golden_leaf",
       "name": "Leaf",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -28195,7 +28089,6 @@
       "id": 98,
       "sid": "cog",
       "name": "Cog",
-      "effect": "contact",
       "simulation": {
         "radius": 13.0
       },
@@ -28475,7 +28368,6 @@
       "id": 99,
       "sid": "monstera",
       "name": "Monstera",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -28751,7 +28643,6 @@
       "id": 100,
       "sid": "mecha_antennae",
       "name": "Antennae",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -29076,7 +28967,6 @@
       "id": 101,
       "sid": "laser",
       "name": "Laser",
-      "effect": "contact",
       "simulation": {
         "radius": 15.0
       },
@@ -29401,7 +29291,6 @@
       "id": 102,
       "sid": "domino",
       "name": "Domino",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -29735,7 +29624,6 @@
       "id": 103,
       "sid": "bandage",
       "name": "Bandage",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -30008,7 +29896,6 @@
       "id": 104,
       "sid": "pharaoh_crown",
       "name": "Crown",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -30113,7 +30000,6 @@
       "id": 105,
       "sid": "totem",
       "name": "Totem",
-      "effect": "contact",
       "simulation": {
         "radius": 13.0
       },
@@ -30359,7 +30245,6 @@
       "id": 106,
       "sid": "triangle",
       "name": "Triangle",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -30774,7 +30659,6 @@
       "id": 107,
       "sid": "electric_web",
       "name": "Web",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -31211,7 +31095,6 @@
       "id": 108,
       "sid": "sacrifice",
       "name": "Sacrifice",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -31547,7 +31430,6 @@
       "id": 109,
       "sid": "sawblade",
       "name": "Sawblade",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -31829,7 +31711,6 @@
       "id": 110,
       "sid": "clay",
       "name": "Clay",
-      "effect": "contact",
       "simulation": {
         "radius": 5.0
       },
@@ -32163,7 +32044,6 @@
       "id": 111,
       "sid": "dust",
       "name": "Dust",
-      "effect": "contact",
       "simulation": {
         "radius": 7.0
       },
@@ -32445,7 +32325,6 @@
       "id": 112,
       "sid": "broccoli",
       "name": "Broccoli",
-      "effect": "projectile",
       "simulation": {
         "radius": 16.0
       },
@@ -32860,7 +32739,6 @@
       "id": 113,
       "sid": "lentil",
       "name": "Lentil",
-      "effect": "contact",
       "simulation": {
         "radius": 10.0
       },
@@ -33185,7 +33063,6 @@
       "id": 114,
       "sid": "dead_leaf",
       "name": "Leaf",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -33558,7 +33435,6 @@
       "id": 115,
       "sid": "splitter",
       "name": "Splitter",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -33637,7 +33513,6 @@
       "id": 116,
       "sid": "goggles",
       "name": "Goggles",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -33950,7 +33825,6 @@
       "id": 117,
       "sid": "bean",
       "name": "Bean",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -34248,7 +34122,6 @@
       "id": 118,
       "sid": "champion_crown",
       "name": "Crown",
-      "effect": "contact",
       "simulation": {
         "radius": 16.0
       },
@@ -34334,7 +34207,6 @@
       "name": "Rock",
       "status": "exported",
       "role": "mob",
-      "ai": "stationary",
       "simulation": {
         "radius": 37.5,
         "radiusMin": 25.0,
@@ -34756,7 +34628,6 @@
       "name": "Cactus",
       "status": "exported",
       "role": "mob",
-      "ai": "stationary",
       "simulation": {
         "radius": 50.0,
         "radiusMin": 40.0,
@@ -35170,7 +35041,6 @@
       "name": "Ladybug",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 33.5
       },
@@ -35525,7 +35395,6 @@
       "name": "Bee",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 25.0
       },
@@ -35882,7 +35751,6 @@
       "name": "Baby Ant",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 17.5
       },
@@ -36241,7 +36109,6 @@
       "name": "Worker Ant",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 20.0
       },
@@ -36594,7 +36461,6 @@
       "name": "Soldier Ant",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 20.0
       },
@@ -36949,7 +36815,6 @@
       "name": "Queen Ant",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -37302,7 +37167,6 @@
       "name": "Ant Hole",
       "status": "exported",
       "role": "mob",
-      "ai": "stationary",
       "simulation": {
         "radius": 40.0
       },
@@ -37657,7 +37521,6 @@
       "name": "Beetle",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -38012,7 +37875,6 @@
       "name": "Hornet",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -38461,7 +38323,6 @@
       "name": "Centipede",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 38.5
       },
@@ -38816,7 +38677,6 @@
       "idStatus": "name-order-inferred",
       "role": "segment",
       "parentId": 12,
-      "ai": "chase",
       "simulation": {
         "radius": 38.5
       },
@@ -38875,7 +38735,6 @@
       "name": "Centipede",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 38.5
       },
@@ -39230,7 +39089,6 @@
       "idStatus": "name-order-inferred",
       "role": "segment",
       "parentId": 14,
-      "ai": "chase",
       "simulation": {
         "radius": 38.5
       },
@@ -39289,7 +39147,6 @@
       "name": "Centipede",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 38.5
       },
@@ -39644,7 +39501,6 @@
       "idStatus": "name-order-inferred",
       "role": "segment",
       "parentId": 16,
-      "ai": "chase",
       "simulation": {
         "radius": 38.5
       },
@@ -39703,7 +39559,6 @@
       "name": "Square",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -40040,7 +39895,6 @@
       "name": "Ladybug",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 33.5
       },
@@ -40393,7 +40247,6 @@
       "name": "Ladybug",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -40750,7 +40603,6 @@
       "name": "Spider",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 17.0
       },
@@ -41217,7 +41069,6 @@
       "name": "Scorpion",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -41770,7 +41621,6 @@
       "name": "Soldier Fire Ant",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 20.0
       },
@@ -42125,7 +41975,6 @@
       "name": "Fire Ant Burrow",
       "status": "exported",
       "role": "mob",
-      "ai": "stationary",
       "simulation": {
         "radius": 20.0
       },
@@ -42239,7 +42088,6 @@
       "name": "Sandstorm",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 62.5,
         "radiusMin": 50.0,
@@ -42598,7 +42446,6 @@
       "name": "Bubble",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 62.5,
         "radiusMin": 50.0,
@@ -42955,7 +42802,6 @@
       "name": "Bumble Bee",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -43402,7 +43248,6 @@
       "name": "Shell",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -43849,7 +43694,6 @@
       "name": "Starfish",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 32.0
       },
@@ -44206,7 +44050,6 @@
       "name": "Crab",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 35.0
       },
@@ -44559,7 +44402,6 @@
       "name": "Jellyfish",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 50.0
       },
@@ -45021,7 +44863,6 @@
       "name": "Digger",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 50.0
       },
@@ -45374,7 +45215,6 @@
       "name": "Sponge",
       "status": "exported",
       "role": "mob",
-      "ai": "stationary",
       "simulation": {
         "radius": 62.5,
         "radiusMin": 50.0,
@@ -45729,7 +45569,6 @@
       "name": "Leech",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 12.5
       },
@@ -46131,7 +45970,6 @@
       "idStatus": "name-order-inferred",
       "role": "segment",
       "parentId": 34,
-      "ai": "chase",
       "simulation": {
         "radius": 12.5
       },
@@ -46190,7 +46028,6 @@
       "name": "Dandelion",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 31.8
       },
@@ -46674,7 +46511,6 @@
       "name": "Baby Fire Ant",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 17.5
       },
@@ -47033,7 +46869,6 @@
       "name": "Worker Fire Ant",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 20.0
       },
@@ -47386,7 +47221,6 @@
       "name": "Queen Fire Ant",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -47739,7 +47573,6 @@
       "name": "Ant Egg",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -48088,7 +47921,6 @@
       "name": "Fire Ant Egg",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -48437,7 +48269,6 @@
       "name": "Fly",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 14.0
       },
@@ -48841,7 +48672,6 @@
       "name": "Leafbug",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 50.0
       },
@@ -49196,7 +49026,6 @@
       "name": "Mantis",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -49731,7 +49560,6 @@
       "name": "Baby Termite",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 17.5
       },
@@ -50120,7 +49948,6 @@
       "name": "Worker Termite",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 20.0
       },
@@ -50509,7 +50336,6 @@
       "name": "Soldier Termite",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 20.0
       },
@@ -50898,7 +50724,6 @@
       "name": "Termite Overmind",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 90.0
       },
@@ -51293,7 +51118,6 @@
       "name": "Termite Mound",
       "status": "exported",
       "role": "mob",
-      "ai": "stationary",
       "simulation": {
         "radius": 40.0
       },
@@ -51416,7 +51240,6 @@
       "name": "Termite Egg",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -51769,7 +51592,6 @@
       "name": "Bush",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 60.0,
         "radiusMin": 40.0,
@@ -52191,7 +52013,6 @@
       "name": "Roach",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -52544,7 +52365,6 @@
       "name": "Moth",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 15.0
       },
@@ -52899,7 +52719,6 @@
       "name": "Firefly",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 25.0
       },
@@ -53387,7 +53206,6 @@
       "name": "Beetle",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -53744,7 +53562,6 @@
       "name": "Wasp",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -54193,7 +54010,6 @@
       "name": "Spider",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 17.0
       },
@@ -54658,7 +54474,6 @@
       "name": "Centipede",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 41.25,
         "radiusMin": 27.5,
@@ -55013,7 +54828,6 @@
       "idStatus": "name-order-inferred",
       "role": "segment",
       "parentId": 59,
-      "ai": "chase",
       "simulation": {
         "radius": 41.25,
         "radiusMin": 27.5,
@@ -55074,7 +54888,6 @@
       "name": "Wasp",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -55524,7 +55337,6 @@
       "status": "name-only",
       "idStatus": "name-order-inferred",
       "role": "npc",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -55583,7 +55395,6 @@
       "name": "Gambler",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 25.0
       },
@@ -55951,7 +55762,6 @@
       "status": "name-only",
       "idStatus": "name-order-inferred",
       "role": "npc",
-      "ai": "chase",
       "simulation": {
         "radius": 70.0
       },
@@ -56010,7 +55820,6 @@
       "name": "Firefly",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 25.0
       },
@@ -56495,7 +56304,6 @@
       "status": "name-only",
       "idStatus": "name-order-inferred",
       "role": "boss",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -56554,7 +56362,6 @@
       "name": "Beetle",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -57003,7 +56810,6 @@
       "name": "Worm",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -57376,7 +57182,6 @@
       "idStatus": "name-order-inferred",
       "role": "segment",
       "parentId": 68,
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -57435,7 +57240,6 @@
       "name": "Mecha Flower",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 25.0
       },
@@ -57798,7 +57602,6 @@
       "name": "Wasp",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -58249,7 +58052,6 @@
       "name": "Spider",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 17.0
       },
@@ -58592,7 +58394,6 @@
       "name": "Leafbug",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 50.0
       },
@@ -58945,7 +58746,6 @@
       "name": "Crab",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 35.0
       },
@@ -59353,7 +59153,6 @@
       "name": "Assembler",
       "status": "exported",
       "role": "mob",
-      "ai": "stationary",
       "simulation": {
         "radius": 40.0
       },
@@ -59685,7 +59484,6 @@
       "name": "Barrel",
       "status": "exported",
       "role": "mob",
-      "ai": "stationary",
       "simulation": {
         "radius": 32.6
       },
@@ -60083,7 +59881,6 @@
       "name": "Beetle",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -60519,7 +60316,6 @@
       "name": "Beetle",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -60955,7 +60751,6 @@
       "name": "Tomb",
       "status": "exported",
       "role": "mob",
-      "ai": "stationary",
       "simulation": {
         "radius": 40.0
       },
@@ -61314,7 +61109,6 @@
       "name": "Silverfish",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -61669,7 +61463,6 @@
       "name": "Garbage",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },
@@ -62024,7 +61817,6 @@
       "name": "Soldier Ant",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -62377,7 +62169,6 @@
       "name": "Ghost",
       "status": "exported",
       "role": "mob",
-      "ai": "chase",
       "simulation": {
         "radius": 30.0
       },
@@ -62715,7 +62506,6 @@
       "status": "name-only",
       "idStatus": "name-order-inferred",
       "role": "object",
-      "ai": "chase",
       "simulation": {
         "radius": 40.0
       },

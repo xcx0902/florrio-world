@@ -310,7 +310,7 @@ def audit(frames, case, recording):
     camera = next(r for r in source if r['tick'] == end and r['handle'] == case['sourceView'])
     assert camera['fields']['67'] == 0
     assert all(d['flowerPrefix'] and d['flowerPrefix']['flowerFlags'] == 260 for d in destination)
-    map_data = json.loads((ROOT / 'data/maps/garden.compiled.json').read_text())
+    map_data = json.loads((ROOT / 'data/maps/world/garden.compiled.json').read_text())
     portal = next(w for w in map_data['warps'] if w['name'] == 'to_sewers')
     boundary, current_flags, flag_witness = [], None, None
     for row in source:
@@ -345,7 +345,7 @@ def audit(frames, case, recording):
                                 convenientConstant=1000),
         warpCommands=sorted(commands, key=lambda r: (r['relativeMs'], r['sequence'])),
         destination=destination,
-        mapPortalReference=dict(path='data/maps/garden.compiled.json', portal=portal,
+        mapPortalReference=dict(path='data/maps/world/garden.compiled.json', portal=portal,
             status='Map extract coordinate reference; flower orbit is not native self-rotation.'),
         entranceBoundary=dict(endpoints=boundary, localRadius=100,
             interpretation='Battery previous endpoints bracket a radius100 gate: '

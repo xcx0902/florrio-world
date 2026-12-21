@@ -1,6 +1,7 @@
 #include "world/garden_map.hpp"
 
 #include "core/hash.hpp"
+#include "core/id.hpp"
 #include "core/json.hpp"
 
 #include <algorithm>
@@ -59,44 +60,35 @@ core::Aabb box(const core::JsonValue& value, std::string_view context) {
   }
   return result;
 }
-MapShape parse_shape(const core::JsonValue& entry, core::Aabb fallback, core::Vec2 center) {
+MapShape parse_shape(const core::JsonValue& entry) {
+  const auto& raw = require(entry, "shape", "object");
   MapShape result;
-  result.center = center;
-  if (const auto* raw = entry.find("shape")) {
-    result.kind = text(require(*raw, "kind", "shape"), "shape.kind", 32);
-    if (const auto* vertices = raw->find("points")) {
-      for (const auto& vertex : vertices->items()) {
-        result.points.push_back(point(vertex, "shape.points"));
-      }
-    }
-    if (result.kind == "ellipse") {
-      result.center = point(require(*raw, "center", "shape"), "shape.center");
-      result.u = point(require(*raw, "u", "shape"), "shape.u");
-      result.v = point(require(*raw, "v", "shape"), "shape.v");
-      if (std::abs(result.u.x * result.v.y - result.u.y * result.v.x) < 1e-12) {
-        throw core::JsonError("Degenerate trigger ellipse");
-      }
-    } else if (result.kind != "point" && result.kind != "rectangle" && result.kind != "polygon" &&
-               result.kind != "polyline") {
-      throw core::JsonError("Unsupported trigger shape: " + result.kind);
+  result.kind = text(require(raw, "kind", "shape"), "shape.kind", 32);
+  if (result.kind == "ellipse") {
+    result.center = point(require(raw, "center", "shape"), "shape.center");
+    result.u = point(require(raw, "u", "shape"), "shape.u");
+    result.v = point(require(raw, "v", "shape"), "shape.v");
+    if (std::abs(result.u.x * result.v.y - result.u.y * result.v.x) < 1e-12) {
+      throw core::JsonError("Degenerate trigger ellipse");
     }
     return result;
   }
-  result.points = {{fallback.min_x, fallback.min_y},
-                   {fallback.max_x, fallback.min_y},
-                   {fallback.max_x, fallback.max_y},
-                   {fallback.min_x, fallback.max_y}};
-  if (fallback.min_x == fallback.max_x && fallback.min_y == fallback.max_y) {
-    result.kind = "point";
-    result.points = {center};
+  const auto& vertices = require(raw, "points", "shape").items();
+  const auto count = vertices.size();
+  if (!((result.kind == "point" && count == 1) ||
+        (result.kind == "rectangle" && count == 4) ||
+        (result.kind == "polygon" && count >= 3) ||
+        (result.kind == "polyline" && count >= 2))) {
+    throw core::JsonError("Invalid trigger shape: " + result.kind);
   }
+  result.points.reserve(count);
+  for (const auto& vertex : vertices) result.points.push_back(point(vertex, "shape.points"));
   return result;
 }
-std::string stable_id(const core::JsonValue& entry, const std::string& map, std::string_view kind,
-                      std::size_t ordinal) {
-  const auto* id = entry.find("id");
-  return id && id->is_string() ? text(*id, "object.id", 256)
-                               : map + "/" + std::string(kind) + "/" + std::to_string(ordinal);
+std::string stable_id(const core::JsonValue& entry) {
+  auto id = text(require(entry, "id", "object"), "object.id", 256);
+  if (id.empty()) throw core::JsonError("Compiled map object id is empty");
+  return id;
 }
 std::optional<Rarity> optional_rarity(const core::JsonValue& entry, std::string_view key) {
   const auto* value = entry.find(key);
@@ -336,7 +328,7 @@ bool MapShape::contains(core::Vec2 position, double point_radius) const {
     return a * a + b * b <= 1;
   }
   if (kind == "point") {
-    return (position - (points.empty() ? center : points.front())).length() <= point_radius;
+    return !points.empty() && (position - points.front()).length() <= point_radius;
   }
   if (kind == "polyline") {
     for (std::size_t i = 1; i < points.size(); ++i) {
@@ -380,7 +372,7 @@ GardenMap GardenMap::load(const std::filesystem::path& path, std::string_view ex
 
 GardenMap GardenMap::load_from_text(std::string_view text_value, std::string_view expected_sha256) {
   if (!expected_sha256.empty() && core::sha256_hex(text_value) != expected_sha256) {
-    throw core::JsonError("Compiled Garden map digest does not match the map package");
+    throw core::JsonError("Compiled map digest does not match the world index");
   }
   const auto root = core::parse_json(text_value);
   if (!root.is_object()) {
@@ -390,7 +382,7 @@ GardenMap GardenMap::load_from_text(std::string_view text_value, std::string_vie
     throw core::JsonError("Unsupported compiled map schema");
   }
   GardenMap map;
-  map.map_id_ = text(require(root, "mapId", "root"), "mapId", 64);
+  map.map_id_ = text(require(root, "mapId", "root"), "mapId", core::map_id_bytes);
   const auto& source = require(root, "source", "root");
   map.source_sha256_ = text(require(source, "sha256", "source"), "source.sha256", 64);
   const auto& grid = require(root, "grid", "root");
@@ -472,17 +464,13 @@ GardenMap GardenMap::load_from_text(std::string_view text_value, std::string_vie
         static_cast<int>(number(require(entry, "team", "spawnAreas[]"), "spawnAreas[].team"));
     area.extra_spawn_delay =
         number(require(entry, "extraSpawnDelay", "spawnAreas[]"), "spawnAreas[].extraSpawnDelay");
-    area.id = stable_id(entry, map.map_id_, "spawn", map.spawn_areas_.size());
+    area.id = stable_id(entry);
     area.force_rarity = optional_rarity(entry, "forceRarity");
     area.max_rarity = optional_rarity(entry, "maxRarity");
     if (area.force_rarity && area.max_rarity && *area.force_rarity > *area.max_rarity) {
       throw core::JsonError("Forced rarity exceeds maximum rarity");
     }
-    area.shape = parse_shape(entry, area.bounds, area.points.front());
-    if (!entry.find("shape")) {
-      area.shape.kind = area.point_spawn ? "point" : "polygon";
-      area.shape.points = area.points;
-    }
+    area.shape = parse_shape(entry);
     if ((!area.point_spawn && !(area.area > 0)) || !std::isfinite(area.area) || area.density < 0 ||
         area.extra_spawn_delay < 0) {
       throw core::JsonError("Invalid spawn area, density or delay");
@@ -502,8 +490,8 @@ GardenMap GardenMap::load_from_text(std::string_view text_value, std::string_vie
     checkpoint.center = point(require(entry, "center", "checkpoints[]"), "checkpoints[].center");
     checkpoint.level =
         static_cast<int>(number(require(entry, "level", "checkpoints[]"), "checkpoints[].level"));
-    checkpoint.id = stable_id(entry, map.map_id_, "checkpoint", map.checkpoints_.size());
-    checkpoint.shape = parse_shape(entry, checkpoint.bounds, checkpoint.center);
+    checkpoint.id = stable_id(entry);
+    checkpoint.shape = parse_shape(entry);
     if (checkpoint.level < 0 || !checkpoint.bounds.valid()) {
       throw core::JsonError("Invalid checkpoint");
     }
@@ -515,8 +503,8 @@ GardenMap GardenMap::load_from_text(std::string_view text_value, std::string_vie
     warp.kind = text(require(entry, "kind", "warps[]"), "warps[].kind", 64);
     warp.position = {number(require(entry, "x", "warps[]"), "warps[].x"),
                      number(require(entry, "y", "warps[]"), "warps[].y")};
-    warp.id = stable_id(entry, map.map_id_, "warp", map.warps_.size());
-    warp.shape = parse_shape(entry, core::aabb_around(warp.position, 0), warp.position);
+    warp.id = stable_id(entry);
+    warp.shape = parse_shape(entry);
     const auto* target = entry.find("map");
     if (target != nullptr && target->is_string()) {
       warp.map = target->as_string();
@@ -536,7 +524,7 @@ GardenMap GardenMap::load_from_text(std::string_view text_value, std::string_vie
                    number(require(entry, "y", "respawnAreas[]"), "respawnAreas[].y") +
                        number(require(entry, "height", "respawnAreas[]"), "respawnAreas[].height")};
     area.center = point(require(entry, "center", "respawnAreas[]"), "respawnAreas[].center");
-    area.shape = parse_shape(entry, area.bounds, area.center);
+    area.shape = parse_shape(entry);
     map.respawns_.push_back(area);
   }
   const auto triggers = [&](std::string_view key, std::vector<CollisionShape>& output) {
@@ -545,13 +533,11 @@ GardenMap GardenMap::load_from_text(std::string_view text_value, std::string_vie
     if (entries->size() > maximum_polygons) throw core::JsonError("Too many map triggers");
     for (const auto& entry : entries->items()) {
       const auto bounds = box(require(entry, "bounds", key), key);
-      const auto center = point(require(entry, "center", key), key);
-      const auto source_shape = parse_shape(entry, bounds, center);
-      if ((source_shape.kind != "rectangle" && source_shape.kind != "polygon") ||
-          source_shape.points.size() < 3) {
+      auto source_shape = parse_shape(entry);
+      if (source_shape.kind != "rectangle" && source_shape.kind != "polygon") {
         throw core::JsonError("Unsupported shortcut/resting shape");
       }
-      output.push_back({bounds, source_shape.points, source_shape.kind == "rectangle"});
+      output.push_back({bounds, std::move(source_shape.points), source_shape.kind == "rectangle"});
     }
   };
   triggers("shortcuts", map.shortcuts_);

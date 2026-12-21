@@ -66,7 +66,7 @@ void WorldInstance::set_forged_unique_types(std::span<const std::uint32_t> types
 
 void WorldInstance::configure_npc_equipment(core::EntityId entity) {
   auto* value = profile(entity);
-  if (!catalog_ || !value || (value->map_object != MapObjectKind::trader &&
+  if (!value || (value->map_object != MapObjectKind::trader &&
                               value->map_object != MapObjectKind::titan &&
                               value->mob != Mob::gambler)) return;
   auto equipment =

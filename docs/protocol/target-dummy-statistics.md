@@ -58,6 +58,6 @@ The normal world clock and original client own expiry and formatting.
 two accounts hitting the same dummy, initial and later hits, unchanged projection
 replays, and unchanged shared numbers for ordinary mobs.
 
-`node tools/client/browser-test.mjs --case W2-target-dummy` exercises the real
+`node tools/client/browser-test.mjs --case target-dummy` exercises the real
 original client: the three native labels appear below the dummy, persist during
 the idle interval, clear after ten seconds, and reappear on a fresh attack.

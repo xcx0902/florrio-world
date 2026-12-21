@@ -34,7 +34,8 @@ std::unique_ptr<w::WorldInstance> fixture(const std::string& map_id = "hel") {
       "bounds":{"minX":0,"minY":0,"maxX":12800,"maxY":12800},
       "playableRegion":{"minX":0,"minY":0,"maxX":12800,"maxY":12800},
       "spawn":[6000,6000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-      "respawnAreas":[{"x":5900,"y":5900,"width":200,"height":200,"center":[6000,6000]}]})");
+      "respawnAreas":[{"x":5900,"y":5900,"width":200,"height":200,"center":[6000,6000],
+                      "shape":{"kind":"rectangle","points":[[5900,5900],[6100,5900],[6100,6100],[5900,6100]]}}]})");
   auto world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(106), std::move(map),
                                                  42, catalog());
   world->set_squad_handler([](core::AccountId) {

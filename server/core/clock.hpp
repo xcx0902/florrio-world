@@ -45,8 +45,6 @@ class ManualWallClock final : public WallClock {
 struct Intervals {
   Nanoseconds simulation_step{milliseconds(30)};
   Nanoseconds publish{milliseconds(30)};
-  Nanoseconds ai{milliseconds(100)};
-  Nanoseconds save_batch{milliseconds(5000)};
 };
 
 // Keep the original phase through short overruns. A prolonged stall rebases
@@ -62,8 +60,6 @@ inline std::chrono::steady_clock::time_point next_step_deadline(
 struct AdvanceResult {
   std::uint32_t steps{};
   bool publish{};
-  bool ai{};
-  bool save{};
   // Non-zero when a stall exceeded the catch-up cap. The scheduler then
   // resynchronises instead of replaying an unbounded backlog of ticks.
   std::uint64_t resyncs{};
@@ -75,7 +71,7 @@ struct AdvanceResult {
 //  - the first advance only establishes the baseline;
 //  - a backwards clock reading is counted and re-baselined, never replayed;
 //  - a long pause is clamped, counted, and reported as a resync;
-//  - publish/AI/save cadences advance only by simulated time, so a paused
+//  - publish cadence advances only by simulated time, so a paused
 //    process cannot emit a burst of "catch-up" work.
 class FixedScheduler {
  public:
@@ -91,8 +87,6 @@ class FixedScheduler {
   Nanoseconds last_now_{};
   Nanoseconds accumulator_{};
   Nanoseconds publish_accumulator_{};
-  Nanoseconds ai_accumulator_{};
-  Nanoseconds save_accumulator_{};
   std::uint64_t tick_{};
   bool started_{};
 };

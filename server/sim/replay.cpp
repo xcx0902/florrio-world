@@ -115,9 +115,8 @@ ReplayOutcome run_replay(const ReplayLog& log) {
   const core::WorldInstanceId world(1);
   EntityStore store(world);
   LifeAuthority authority(store, log.max_input_distance);
-  // The ecology/combat streams are constructed here so a future step that uses
-  // them shares the same determinism harness; G1 only needs the economy stream
-  // to prove separation from movement.
+  // This authority replay consumes the economy stream independently of movement
+  // to verify RNG stream isolation.
   core::RngStreams rng(log.seed);
 
   std::map<core::LifeId, core::EntityId> bodies;

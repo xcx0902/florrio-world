@@ -11,7 +11,6 @@
 namespace florr::app {
 
 void Sessions::reload_spawn_area_settings() {
-  if (!world_) return;
   auto settings = guests_.world_settings(true);
   world_->set_spawn_area_settings(settings.area_per_mob, std::move(settings.area_per_mob_overrides));
   if (router_) {
@@ -65,8 +64,6 @@ void Session::leave_world() {
     state_->pending_deletions.push_back(handle);
   }
   clear_petal_slots(*state_, state_->pending_deletions);
-  // Also covers the standalone projection fixture, which has no world handles.
-  state_->pending_deletions.push_back(state_->entity_handle);
   unique_deletions(state_->pending_deletions);
   state_->entity_handle = next_handle;
   clear_entity_cache(*state_);
@@ -82,8 +79,6 @@ void Session::leave_world() {
   state_->world_baseline = false;
   state_->transfer_animation = LogicalSession::TransferAnimation::none;
   state_->transfer_source_petals.clear();
-  state_->fixture_mode = false;
-  state_->projection_phase = 0;
   state_->start_page_pending = true;
   settle_equipment_slots();
   if (sessions_.router_ && sessions_.router_->abandon_termite_mound(state_->account)) {

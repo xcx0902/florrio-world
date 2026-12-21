@@ -123,7 +123,6 @@ void WorldInstance::configure_petal(PetalSlot& slot, Petal kind, Rarity rarity) 
   slot.kind = kind;
   slot.rarity = rarity;
   slot.name = definition.name;
-  slot.effect = definition.effect;
   slot.behavior = &petal_behavior(kind);
   slot.radius = kind == Petal::wax && rules.attributes.contains("radius")
                     ? rules.attributes.at("radius")
@@ -265,7 +264,6 @@ core::EntityId WorldInstance::spawn_petal(core::LifeId owner_life, Petal kind, c
   slot.owner_life = owner_life;
   slot.name = definition.name;
   slot.kind = definition.kind;
-  slot.effect = definition.effect;
   slot.radius = radius;
   slot.health = health;
   slot.damage = first && first->damage ? *first->damage : 0.0;

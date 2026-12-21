@@ -401,6 +401,7 @@ WorldRouter::WorldRouter(world::WorldInstance& primary,
                               ? std::clamp(std::thread::hardware_concurrency(), 1u,
                                            static_cast<unsigned>(limits::maximum_simulation_threads))
                               : simulation_threads) {
+  if (!catalog_) throw std::invalid_argument("WorldRouter requires a content catalog");
   if (simulation_threads_ > limits::maximum_simulation_threads) {
     throw std::invalid_argument("World thread limit exceeds 64");
   }
@@ -433,8 +434,9 @@ void WorldRouter::register_map(std::shared_ptr<const world::GardenMap> map) {
 }
 void WorldRouter::load_maps(const std::filesystem::path& index) {
   const auto root = core::load_json(index, 8 * 1024 * 1024);
-  if (root.at("schema").as_string() != "world.map-index/1") {
-    throw core::JsonError("Unsupported world map index");
+  if (root.at("schema").as_string() != "world.map-index/1" ||
+      root.at("snapshot").as_string() != catalog_->client_build().substr(0, 8)) {
+    throw core::JsonError("World map index does not match the content catalog");
   }
   const auto base = std::filesystem::weakly_canonical(index.parent_path());
   for (const auto& entry : root.at("maps").items()) {
@@ -449,9 +451,10 @@ void WorldRouter::load_maps(const std::filesystem::path& index) {
     if (relative.empty() || *relative.begin() == "..") {
       throw core::JsonError("World map path leaves the package");
     }
-    auto map = std::make_shared<world::GardenMap>(
-        world::GardenMap::load(path, entry.at("sha256").as_string()));
-    if (map->map_id() != entry.at("mapId").as_string()) {
+    const auto& digest = entry.at("sha256").as_string();
+    if (digest.size() != 64) throw core::JsonError("World map has no compiled digest");
+    auto map = std::make_shared<world::GardenMap>(world::GardenMap::load(path, digest));
+    if (map->map_id() != name || map->source_sha256() != entry.at("sourceSha256").as_string()) {
       throw core::JsonError("World map identity differs from its index");
     }
     if (mound) {

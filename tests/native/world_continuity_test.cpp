@@ -36,14 +36,20 @@ w::GardenMap fixture(std::string name = "fixture", bool dummy = false, unsigned 
     "playableRegion":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
     "spawn":[256,256],"collision":[],
     "spawnAreas":[
-      {"id":"point-a","points":[[3000,3000]],"mobs":"rock","density":0,"difficulty":75,"team":2,"extraSpawnDelay":0,"forceRarity":0},
-      {"id":"point-b","points":[[3000,3000]],"mobs":"rock","density":0,"difficulty":75,"team":0,"extraSpawnDelay":0,"maxRarity":0}
+      {"id":"point-a","points":[[3000,3000]],"shape":{"kind":"point","points":[[3000,3000]]},
+       "mobs":"rock","density":0,"difficulty":75,"team":2,"extraSpawnDelay":0,"forceRarity":0},
+      {"id":"point-b","points":[[3000,3000]],"shape":{"kind":"point","points":[[3000,3000]]},
+       "mobs":"rock","density":0,"difficulty":75,"team":0,"extraSpawnDelay":0,"maxRarity":0}
     ],
     "checkpoints":[
-      {"id":"a","x":768,"y":768,"width":512,"height":512,"center":[1024,1024],"level":2},
-      {"id":"b","x":1792,"y":768,"width":512,"height":512,"center":[2048,1024],"level":2},
-      {"id":"c","x":2816,"y":768,"width":512,"height":512,"center":[3072,1024],"level":1}
-    ],"warps":[],"respawnAreas":[{"x":128,"y":128,"width":512,"height":512,"center":[256,256]}]})";
+      {"id":"a","x":768,"y":768,"width":512,"height":512,"center":[1024,1024],"level":2,
+       "shape":{"kind":"rectangle","points":[[768,768],[1280,768],[1280,1280],[768,1280]]}},
+      {"id":"b","x":1792,"y":768,"width":512,"height":512,"center":[2048,1024],"level":2,
+       "shape":{"kind":"rectangle","points":[[1792,768],[2304,768],[2304,1280],[1792,1280]]}},
+      {"id":"c","x":2816,"y":768,"width":512,"height":512,"center":[3072,1024],"level":1,
+       "shape":{"kind":"rectangle","points":[[2816,768],[3328,768],[3328,1280],[2816,1280]]}}
+    ],"warps":[],"respawnAreas":[{"x":128,"y":128,"width":512,"height":512,"center":[256,256],
+                                  "shape":{"kind":"rectangle","points":[[128,128],[640,128],[640,640],[128,640]]}}]})";
   if (dummy) {
     for (std::size_t position = 0;
          (position = text.find("\"mobs\":\"rock\"", position)) != std::string::npos;) {
@@ -172,7 +178,7 @@ void original_npc_spawners_and_authority() {
 
   const auto titan = world.spawn_npc(w::MapObjectKind::titan, w::Rarity::unique, {2000, 2000});
   const auto hostile = world.spawn_mob(w::Mob::rock, {2000, 2000}, 25, 1000);
-  world.profile(hostile)->speed = 0;
+  (void)hostile;
   world.step(.05);
   check(world.profile(titan) && !world.profile(hostile),
         "Titan removes a hostile mob touching its body and remains invulnerable");
@@ -383,6 +389,7 @@ void oracle_periodic_reposition() {
     "playableRegion":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
     "spawn":[256,256],"collision":[],
     "spawnAreas":[{"id":"oracle-area","points":[[1024,1024],[3072,1024],[3072,3072],[1024,3072]],
+                   "shape":{"kind":"polygon","points":[[1024,1024],[3072,1024],[3072,3072],[1024,3072]]},
                    "mobs":"oracle","density":0,"difficulty":0,"forceRarity":0,
                    "team":0,"extraSpawnDelay":0}],
     "checkpoints":[],"warps":[],"respawnAreas":[]})");
@@ -459,7 +466,7 @@ void player_cleanup_preserves_wild_mobs() {
     std::vector<double> health;
     for (const auto entity : wild) {
       auto* value = world.profile(entity);
-      value->speed = value->damage = 0;
+      value->damage = 0;
       value->status.shock_until = 1000;
       // A stale lifetime must not turn an unowned mob into an expired summon.
       value->lifetime = world.elapsed() + .01;
@@ -528,9 +535,11 @@ void ecology_indexes_segments() {
     "playableRegion":{"minX":0,"minY":0,"maxX":2048,"maxY":2048},
     "spawn":[256,256],"collision":[],
     "spawnAreas":[
-      {"id":"head","points":[[1000,1000]],"mobs":"centipede","density":0,
+      {"id":"head","points":[[1000,1000]],"shape":{"kind":"point","points":[[1000,1000]]},
+       "mobs":"centipede","density":0,
        "difficulty":0,"team":0,"extraSpawnDelay":0,"forceRarity":0},
-      {"id":"tail","points":[[930,1000]],"mobs":"rock","density":0,
+      {"id":"tail","points":[[930,1000]],"shape":{"kind":"point","points":[[930,1000]]},
+       "mobs":"rock","density":0,
        "difficulty":0,"team":0,"extraSpawnDelay":0,"forceRarity":0}
     ],"checkpoints":[],"warps":[],"respawnAreas":[]
   })");
@@ -631,6 +640,7 @@ void ecology_sampling() {
     "playableRegion":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
     "spawn":[256,256],"collision":[],"checkpoints":[],"warps":[],"respawnAreas":[],
     "spawnAreas":[{"id":"weighted","points":[[1024,1024],[3024,1024],[3024,3024],[1024,3024]],
+      "shape":{"kind":"rectangle","points":[[1024,1024],[3024,1024],[3024,3024],[1024,3024]]},
       "mobs":"rock:1;ladybug:3;","density":2,"difficulty":10,"team":0,"extraSpawnDelay":0}]
   })"));
   std::size_t samples{}, ladybugs{};

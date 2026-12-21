@@ -170,10 +170,10 @@ struct MarkRequest {
 // synchronously before a drop is removed or a pickup event becomes visible.
 class WorldInstance {
  public:
-  WorldInstance(core::WorldInstanceId id, GardenMap map, std::uint64_t seed = 1,
-                std::shared_ptr<const WorldCatalog> catalog = nullptr);
+  WorldInstance(core::WorldInstanceId id, GardenMap map, std::uint64_t seed,
+                std::shared_ptr<const WorldCatalog> catalog);
   WorldInstance(core::WorldInstanceId id, std::shared_ptr<const GardenMap> map,
-                std::uint64_t seed = 1, std::shared_ptr<const WorldCatalog> catalog = nullptr);
+                std::uint64_t seed, std::shared_ptr<const WorldCatalog> catalog);
 
   [[nodiscard]] core::WorldInstanceId id() const { return id_; }
   [[nodiscard]] const GardenMap& map() const { return *map_; }
@@ -348,7 +348,7 @@ class WorldInstance {
                       core::LifeId target_life);
   void enqueue_expire(core::AccountId account);
   void expire_account(core::AccountId account);
-  void enqueue_fixture(fixtures::Kind kind = fixtures::Kind::default_fixture);
+  void enqueue_fixture(fixtures::Kind kind);
   void enqueue_fixture(std::string_view name);
   void step(double dt, const TickTasks& tasks = {});
   // The router runs any returned continuation in map order before publishing.
@@ -392,7 +392,6 @@ class WorldInstance {
   core::EntityId spawn_drop(Petal kind, Rarity rarity, core::Vec2 position, core::AccountId owner = {},
                             std::uint64_t count = 1);
   bool erase_entity(core::EntityId entity);
-  void ensure_dev_fixture(core::Vec2 spawn);
 
   [[nodiscard]] core::Vec2 spawn_point() const { return map_->spawn_point(); }
   [[nodiscard]] std::string digest() const;
@@ -430,7 +429,6 @@ class WorldInstance {
     std::string name;
     Petal kind{Petal::none};
     Rarity rarity{Rarity::common};
-    PetalEffect effect{PetalEffect::contact};
     const PetalBehavior* behavior{};
     double radius{};
     double health{};

@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { startWorldHost } from './serve.mjs';
 import { launchBrowser, observedPage } from './browser.mjs';
-import { readCombatScene } from './w2-observation.mjs';
+import { readCombatScene } from './combat-observation.mjs';
 
 // Real UI input and ordinary server projection into the immutable client.
 // The observer only reads memory; screenshots retain the native face rendering.

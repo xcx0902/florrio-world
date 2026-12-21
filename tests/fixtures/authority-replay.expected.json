@@ -1,7 +1,7 @@
 {
   "schema": "world.replay-expected/1",
-  "replay": "tests/fixtures/replay-g1.json",
-  "engine": "world_core G1 deterministic contract",
+  "replay": "tests/fixtures/authority-replay.json",
+  "engine": "world_core deterministic life-authority contract",
   "digestVersion": "world.state-digest/1",
   "sha256": "abef803c8bb0b84d1e8905c248681a67c9ed2d1ba0e1ce7fe8ada7a9352377c0",
   "tick": 10,

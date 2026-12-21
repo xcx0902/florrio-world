@@ -1,4 +1,4 @@
-# Behavior record schema (extraction stage)
+# Behavior record schema
 
 This directory holds the wiki-derived behavior facts for every catalog mobile
 (`Mob`) and petal (`Petal`). Records are keyed by the catalog `sid` from
@@ -72,7 +72,8 @@ parent behavior and set `segments` to the parent relationship.
 
 ## Output
 
-One JSON array per group file, sorted by catalog id:
+One JSON array per entity kind (`raw/mobs.json`, `raw/petals.json`), in catalog
+order:
 
 ```json
 [
@@ -80,5 +81,5 @@ One JSON array per group file, sorted by catalog id:
 ]
 ```
 
-Only entries asked for in the group list. Do not add entries for wiki pages that
-do not map to a catalog `sid`.
+Include every current catalog `sid` exactly once. Do not add entries for wiki
+pages that do not map to the current catalog.

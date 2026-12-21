@@ -3,14 +3,14 @@ import path from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import { observedPage } from './browser.mjs';
 import { readNativeUi } from './native-ui.mjs';
-import { readCombatScene } from './w2-observation.mjs';
+import { readCombatScene } from './combat-observation.mjs';
 import { waitVisibleWorld } from './world-observation.mjs';
 
 export function targetDummyCases({
   browser, output, temporary, devBinary, startHost, setHost, capture, guest, ready,
 }) {
   return {
-    async 'W2-target-dummy'() {
+    async 'target-dummy'() {
       const host = await startHost({
         nativeBinary: devBinary, database: path.join(temporary, 'target-dummy.sqlite'),
         worldThreads: 1,
@@ -81,7 +81,7 @@ export function targetDummyCases({
                 state.text.every(text => text === '')) return state;
           await observed.page.waitForTimeout(50);
         } while (Date.now() < deadline);
-        await capture(observed, 'W2-target-dummy-timeout');
+        await capture(observed, 'target-dummy-timeout');
         assert.fail(`Native dummy statistics did not become ${present ? 'visible' : 'empty'}: ${
           JSON.stringify(await nativeStats())}`);
       };
@@ -112,7 +112,7 @@ export function targetDummyCases({
           assert.ok(first.text.some(text => text.startsWith(name + ': ')));
         const hitPixels = await statsPixels();
         assert.ok(hitPixels > 20, 'Original statistics must draw text below the dummy');
-        await capture(observed, 'W2-target-dummy-hit');
+        await capture(observed, 'target-dummy-hit');
         const originalX = (await flower()).x;
         await moveToX(originalX - 240);
         await observed.page.waitForTimeout(7000);
@@ -121,14 +121,14 @@ export function targetDummyCases({
         await observed.page.waitForTimeout(700);
         const resetPixels = await statsPixels();
         assert.equal(resetPixels, 0, 'Original statistics text must disappear after idle reset');
-        await capture(observed, 'W2-target-dummy-reset');
+        await capture(observed, 'target-dummy-reset');
         await moveToX(originalX);
         await observed.page.mouse.down({ button: 'left' });
         const restarted = await waitStats(true);
         await observed.page.mouse.up({ button: 'left' });
         assert.ok(restarted.first > first.last, 'Fresh damage must start a new statistics interval');
-        await capture(observed, 'W2-target-dummy-restarted');
-        await writeFile(path.join(output, 'W2-target-dummy-native.json'),
+        await capture(observed, 'target-dummy-restarted');
+        await writeFile(path.join(output, 'target-dummy-native.json'),
           JSON.stringify({ first, reset, restarted, hitPixels, resetPixels }, null, 2) + '\n');
         assert.deepEqual(observed.external, []);
       } finally {

@@ -105,7 +105,7 @@ void Sessions::prune_operations() {
   std::set<std::string> retryable, recipients;
   if (router_) {
     for (const auto& [map, world] : router_->worlds()) world->collect_retryable_rewards(retryable);
-  } else if (world_) {
+  } else {
     world_->collect_retryable_rewards(retryable);
   }
   for (const auto& [token, state] : sessions_) {
@@ -224,7 +224,7 @@ void Sessions::prepare_squads() {
     for (const auto& [route, instance] : router_->worlds()) {
       instance->prepare_drop_snapshot(rates);
     }
-  } else if (world_) {
+  } else {
     world_->prepare_drop_snapshot(rates);
   }
   reconcile_squads();

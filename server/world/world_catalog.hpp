@@ -45,7 +45,6 @@ struct PetalRarityRules {
 struct PetalDefinition {
   Petal kind{Petal::none};
   std::string name;
-  PetalEffect effect{PetalEffect::contact};
   double simulation_radius{16};
   std::optional<double> premium_price;
   bool stackable{true};
@@ -94,7 +93,6 @@ struct MobDefinition {
   std::string name;
   CatalogStatus status{CatalogStatus::name_only};
   MobRole role{MobRole::mob};
-  MobAI ai{MobAI::chase};
   double simulation_radius{30};
   double simulation_radius_min{30};
   double simulation_radius_max{30};
@@ -107,9 +105,8 @@ struct MobDefinition {
 // marked LOCAL-CHOICE in the JSON are development choices, not official rules.
 //
 // `behaviors` is the wiki-derived AI/ability table (data/behaviors/behaviors.json).
-// When the path is omitted the sibling file is used if it exists; a catalog
-// loaded from an isolated copy therefore keeps working without behaviors, while
-// the shipped package always carries them.
+// It is required and must cover every content identity. The default path is
+// the sibling behaviors/behaviors.json package.
 class WorldCatalog {
  public:
   [[nodiscard]] static WorldCatalog load(const std::filesystem::path& path,
@@ -117,8 +114,8 @@ class WorldCatalog {
 
   [[nodiscard]] const std::string& schema() const { return schema_; }
   [[nodiscard]] const std::string& version() const { return version_; }
+  [[nodiscard]] const std::string& client_build() const { return client_build_; }
   [[nodiscard]] const std::string& sha256() const { return sha256_; }
-  [[nodiscard]] bool has_behaviors() const { return !mob_behaviors_.empty(); }
   [[nodiscard]] std::size_t petal_count() const { return petals_.size(); }
   [[nodiscard]] std::size_t mob_count() const { return mobs_.size(); }
   [[nodiscard]] std::size_t exported_mob_count() const;
@@ -131,20 +128,19 @@ class WorldCatalog {
   [[nodiscard]] const PetalDefinition& petal(Petal kind) const;
   [[nodiscard]] const MobDefinition& mob(Mob kind) const;
 
-  // Empty (defined == false) records are only returned for a catalog loaded
-  // without a behavior package; the shipped package defines every identity.
+  // Invalid/sentinel identities return an empty record.
   [[nodiscard]] const MobBehavior& mob_behavior(Mob kind) const;
   [[nodiscard]] const PetalBehavior& petal_behavior(Petal kind) const;
   [[nodiscard]] std::size_t defined_mob_behaviors() const;
   [[nodiscard]] std::size_t defined_petal_behaviors() const;
 
-  [[nodiscard]] const std::vector<Petal>& starting_petals() const { return starting_petals_; }
   [[nodiscard]] const core::ShopRules& shop_rules() const { return shop_rules_; }
 
  private:
   void load_behaviors(const std::filesystem::path& path);
   std::string schema_;
   std::string version_;
+  std::string client_build_;
   std::string sha256_;
   std::vector<PetalDefinition> petals_;
   std::vector<MobDefinition> mobs_;
@@ -153,7 +149,6 @@ class WorldCatalog {
   std::array<std::optional<std::size_t>, detail::kind_extent(mob_registry)> mob_by_kind_{};
   std::vector<PetalBehavior> petal_behaviors_;
   std::vector<MobBehavior> mob_behaviors_;
-  std::vector<Petal> starting_petals_;
   core::ShopRules shop_rules_;
 };
 

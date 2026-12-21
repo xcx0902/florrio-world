@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { launchBrowser, observedPage } from './browser.mjs';
 import { startWorldHost } from './serve.mjs';
-import { readCombatScene } from './w2-observation.mjs';
+import { readCombatScene } from './combat-observation.mjs';
 
 // Only fixture world state and the disposable account database are arranged.
 // Original-client controls, WebSocket decoding and rendering remain unchanged.

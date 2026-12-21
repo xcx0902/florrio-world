@@ -58,7 +58,7 @@ sockets to one logical session; issuing a new independent world for each
 opcode-49 socket is incorrect. An empty connection token prevents this pooling
 and recovery path.
 
-The local `Sessions` registry now implements this shared logical state, with
+The historical local `Sessions` registry implemented this shared logical state, with
 an independent Codec for each physical socket. An opcode-49 join retains the
 epoch, world tick, request ACK and reliable command sequence; it returns a
 newer empty snapshot and does not repeat identity/profile commands or full
@@ -66,12 +66,12 @@ entity creation. The oldest active physical socket publishes the single
 20 Hz world stream; publisher ownership passes to the next socket on close.
 Native tests exercise pooled request deduplication, all-socket disconnect and
 resume, and rejection of an unknown token or a sixth physical socket. The
-original-browser `W1-reconnect` case now passes independently: after normal
+historical `W1-reconnect` case passed independently: after normal
 close 1000 it emits opcode 49 with the same connection token, keeps its
 persisted account identity and ACK, resumes advancing ticks, and does not
-reload or repeat accepted startup effects. The report is generated at
-`reports/local/w1-reconnect/report.json`; visible world UI remains a separate
-release case.
+reload or repeat accepted startup effects. The historical report path is
+`reports/local/w1-reconnect/report.json`. Use `session-reconnect` to retest
+transport on the selected client and `world-reconnect` to retest a playing life.
 
 The registry retains disconnected groups for five minutes and limits its
 size to 1024 groups. These are explicit local limits, not recovered official
@@ -138,7 +138,7 @@ the maximum observed sequence at STATE+1440, but it still calls the command
 consumer `f2108` for an old or repeated sequence. Do not assume that the client
 deduplicates reliable side effects.
 
-Confirmed S→C commands used by W1 are:
+The historical session used these confirmed S→C commands:
 
 | Command | Fields | Consumer |
 | --- | --- | --- |
@@ -193,16 +193,16 @@ After the profile is accepted, `f701` also consults the flags at offset 44 of
 the first component-25 pointer (not offset 44 of its owner entity). Sparse
 field 89 writes this byte through `f730`. The gate tests bit value 4 (`and 4`):
 with that bit set and no player entity the title update selects status 0 and
-draws the Ready start page; with it clear status 5 enters the world. W1-start
-verified both states in the original browser. This is a consumer observation:
+draws the Ready start page; with it clear status 5 enters the world. An early
+original-browser startup test verified both states. This is a consumer observation:
 the host projects view flag 4 on the start page and changes it to 0 in the
 same spawn tick as the player install; it never writes the gate byte into
 browser memory.
 
 The periodic client request 65 is 14 plaintext bytes (`u8`, two f32, `u8`,
 f32). Consecutive observed records step to the next sequence exactly, and the
-client retries it until the world ACK covers that sequence. W1 parses and
-acknowledges the boundary without assigning gameplay meaning. Request 25 has
+client retries it until the world ACK covers that sequence. The initial parser
+acknowledged the boundary before assigning gameplay meaning. Request 25 has
 a one-byte payload; observed value 1 is the Ready button and drives the
 authoritative start-to-world transition.
 
@@ -219,6 +219,5 @@ Still opaque or not integrated here: most client gameplay request variants,
 fingerprint contents, compressed-block edge cases, receipt-driven server
 baseline retention, and the official server's session-token issuance policy.
 The recovered connection token path does not establish official account or
-world-transfer behavior. W2/G3 recovered the command-65 writer and its relative
-polar input semantics; see `docs/player-life.md`. The button-label mapping and
-official movement numbers remain local choices.
+world-transfer behavior. For the current command writer, relative polar input,
+button mapping and measured movement boundaries, see [player-life.md](../player-life.md).

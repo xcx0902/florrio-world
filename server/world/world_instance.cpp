@@ -35,8 +35,8 @@ WorldInstance::WorldInstance(core::WorldInstanceId id, std::shared_ptr<const Gar
       drop_epoch_("replay-" + std::to_string(id.value()) + "-" + std::to_string(seed)),
       entity_index_(map_ ? map_->bounds() : core::Aabb{}, 16, 8),
       snapshot_grid_(entity_index_.bounds()) {
-  if (!id_.valid() || !map_) {
-    throw std::invalid_argument("WorldInstance requires a valid identity");
+  if (!id_.valid() || !map_ || !catalog_) {
+    throw std::invalid_argument("WorldInstance requires an identity, map and content catalog");
   }
   rebuild_spawn_slots();
   authority_.set_movement_filter([this](core::EntityId body, core::Vec2 from, core::Vec2 target) {
@@ -98,16 +98,10 @@ std::uint32_t WorldInstance::drop_multiplier(core::AccountId account) const {
 }
 
 const PetalDefinition& WorldInstance::petal_definition(Petal kind) const {
-  if (!catalog_) {
-    throw std::logic_error("WorldInstance has no content catalog");
-  }
   return catalog_->petal(kind);
 }
 
 const MobDefinition& WorldInstance::mob_definition(Mob kind) const {
-  if (!catalog_) {
-    throw std::logic_error("WorldInstance has no content catalog");
-  }
   return catalog_->mob(kind);
 }
 
@@ -121,7 +115,6 @@ void WorldInstance::set_combat_rules(const CombatRules& rules) {
   const double values[]{rules.orbit_speed,        rules.neutral_radius,   rules.attack_radius,
                         rules.defend_radius,      rules.pickup_radius,    rules.mob_speed,
                         rules.mob_aggro_radius,   rules.projectile_speed, rules.projectile_lifetime,
-                        rules.missile_activation, rules.rose_activation,  rules.rose_heal,
                         rules.respawn_protection};
   for (const auto value : values) {
     if (!std::isfinite(value) || !(value > 0) || value > 10000) {
@@ -446,7 +439,7 @@ std::string WorldInstance::digest() const {
       out << "profile " << value->owner.value() << ' ' << value->owner_life.value() << ' '
           << client_entity_type(value->kind, value->petal, value->mob, value->map_object) << ' '
           << client_rarity(value->rarity) << ' ' << value->radius << ' ' << value->display_radius
-          << ' ' << value->max_health << ' ' << value->damage << ' ' << value->speed << ' '
+          << ' ' << value->max_health << ' ' << value->damage << ' '
           << value->aggro_radius << ' ' << value->velocity.x << ' ' << value->velocity.y << ' '
           << value->lifetime << ' ' << value->next_action_time << ' '
           << value->status.invulnerable_until << ' ' << value->knockback.x << ' '

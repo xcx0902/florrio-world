@@ -52,9 +52,7 @@ std::shared_ptr<LogicalSession> Sessions::create(const std::string& account_toke
   state->last_seen = std::chrono::steady_clock::now();
   sessions_.emplace(state->connection_token, state);
   by_identity_[identity] = state;
-  if (world_) {
-    known_accounts_.try_emplace(state->account, identity);
-  }
+  known_accounts_.try_emplace(state->account, identity);
   return state;
 }
 
@@ -115,7 +113,7 @@ Result Session::unsupported(std::uint64_t code, std::string reason) {
   state_->unsupported.insert(code);
   const std::array<wire::ReliableCommand, 1> commands{{
       {++state_->reliable_sequence,
-       wire::notice_command("W1 local world: this action is not available yet.")},
+       wire::notice_command("This action is not available yet.")},
   }};
   queue_reliable(commands);
   Result result{{}, false, std::move(reason)};
@@ -233,7 +231,8 @@ Result Session::identify(const Bytes& frame) {
   }
   std::vector<wire::ReliableCommand> commands{
       {1, wire::identity_command(state_->identity)},
-      {2, wire::profile_command(stored_profile(sessions_.guests_, *state_, sessions_.router_, sessions_.unix_seconds()))},
+      {2, wire::profile_command(stored_profile(sessions_.guests_, *state_,
+          *sessions_.world_->catalog(), sessions_.router_, sessions_.unix_seconds()))},
       {++state_->reliable_sequence,
        wire::Writer{}.varuint(server_command::initialize).varuint(0).bytes},
       {++state_->reliable_sequence,
@@ -246,13 +245,7 @@ Result Session::identify(const Bytes& frame) {
     commands.push_back({++state_->reliable_sequence,
                         wire::passkey_challenge_command(state_->passkey_challenge.bytes)});
   }
-  auto records = current_world_records(*state_);
-  std::vector<Bytes> snapshot_commands;
-  if (auto* world = state_->world; world != nullptr && state_->playing && state_->life.valid()) {
-    PublishViews views(*state_->world);
-    records = world_baseline_records(*state_, sessions_.phases, true, views);
-    append_pyramid_map_command(*state_, snapshot_commands, true);
-  }
+  auto records = start_page_records(*state_);
   state_->world_tick = 1;
   state_->last_projection_tick = 1;
   state_->publisher_connection = connection_;
@@ -260,7 +253,7 @@ Result Session::identify(const Bytes& frame) {
   return {{codec_.encode_server(wire::reliable_frame(state_->epoch, commands)),
            codec_.encode_server(wire::snapshot_frame(state_->epoch, state_->world_tick,
                                                      state_->request_ack, {}, records,
-                                                     snapshot_commands)),
+                                                     {})),
            codec_.encode_server(wire::connection_token_frame(state_->connection_token))},
           false,
           {}};

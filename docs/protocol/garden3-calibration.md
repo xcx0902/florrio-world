@@ -310,7 +310,7 @@ Poo、Bulb、Powder、Bubble、Shovel及其他玩家的效果会改变场景，�
 | `server/world/world_instance.cpp` | Web落地、普通摧毁、换装共用原生地面释放；reload在破损/落地时开始 |
 | `server/world/spatial_constraints.cpp` | Ant Hole固定体与阵营筛选；飞行Web保留花瓣接触和自身速度 |
 | `server/world/status_effects.hpp` | Web/eWeb取强，再与其它时限减速相乘 |
-| `data/behaviors/raw/mobs-g1.json` | Soldier `16R+targetR`、Spider `60R+targetR`，均标记LOCAL拟合 |
+| `data/behaviors/raw/mobs.json` | Soldier `16R+targetR`、Spider `60R+targetR`，均标记LOCAL拟合 |
 | `tools/behaviors/merge.py`、原始/合并行为JSON | 暴露射击周期/hold参数，Web发射/落地拟合参数与来源同步 |
 
 原生编译通过。`ctest --test-dir build/world/native --output-on-failure --parallel 4`：**22/22通过**；

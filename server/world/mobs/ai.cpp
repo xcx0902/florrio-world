@@ -9,33 +9,6 @@
 
 namespace florr::world {
 
-namespace {
-
-MobBehavior make_fallback(MobAI ai) {
-  MobBehavior behavior;
-  behavior.family = "fallback";
-  behavior.summary = "Catalog has no behavior record; legacy catalog AI is used.";
-  if (ai == MobAI::stationary) {
-    behavior.aggro = MobAggro::passive;
-    behavior.idle = MobIdle::stationary;
-    behavior.pursuit = MobPursuit::none;
-    behavior.speed = MobSpeedClass::very_slow;
-  } else {
-    behavior.aggro = MobAggro::aggressive;
-    behavior.idle = MobIdle::wander;
-    behavior.pursuit = MobPursuit::direct;
-    behavior.speed = MobSpeedClass::moderate;
-  }
-  return behavior;
-}
-
-const MobBehavior& fallback_behavior(MobAI ai) {
-  static const MobBehavior stationary = make_fallback(MobAI::stationary);
-  static const MobBehavior chase = make_fallback(MobAI::chase);
-  return ai == MobAI::stationary ? stationary : chase;
-}
-
-}  // namespace
 void WorldInstance::update_mecha_cogwheels(core::EntityId entity, EntityProfile& mob,
                                            MobBrain& brain, double dt) {
   const auto& behavior = *brain.behavior;
@@ -204,9 +177,7 @@ void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {
       continue;
     }
     if (!brain.behavior) {
-      const auto& definition = mob_definition(mob.mob);
-      const auto& behavior = catalog_->mob_behavior(mob.mob);
-      brain.behavior = behavior.defined ? &behavior : &fallback_behavior(definition.ai);
+      brain.behavior = &catalog_->mob_behavior(mob.mob);
       brain.underground = mob.mob == Mob::worm;
       if (brain.underground) {
         brain.burrow_until = elapsed_ + brain.behavior->mechanic("burrowSeconds", 2.0);

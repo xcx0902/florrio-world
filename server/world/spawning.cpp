@@ -154,7 +154,7 @@ void WorldInstance::balance_super_spawns() {
 }
 
 void WorldInstance::update_spawn_areas() {
-  if (fixture_spawned_ || !catalog_) {
+  if (fixture_spawned_) {
     return;
   }
   if (!ecology_started_) {
@@ -529,7 +529,6 @@ core::EntityId WorldInstance::spawn_mob(Mob kind, core::Vec2 position, double ra
     value.damage = first->attributes.at("damage_lightning");
   }
   value.armor = first && first->armor ? *first->armor : 0.0;
-  value.speed = definition.ai == MobAI::stationary ? 0.0 : combat_rules_.mob_speed;
   value.aggro_radius = combat_rules_.mob_aggro_radius;
   return entity;
 }
@@ -569,7 +568,7 @@ std::vector<core::Vec2> WorldInstance::spawn_mobs_at(Mob kind, Rarity rarity,
   positions.reserve(count);
   for (std::size_t i = 0; i < count; ++i) {
     const auto required = static_cast<std::size_t>(
-        std::max(1, catalog_ ? catalog_->mob_behavior(kind).segment_count : 1));
+        std::max(1, catalog_->mob_behavior(kind).segment_count));
     if (store_.size() + required > maximum_entities) break;
     const auto entity = spawn_mob_near(kind, rarity, position, 1, index);
     if (!entity.valid()) break;
@@ -622,7 +621,7 @@ core::EntityId WorldInstance::spawn_mob_with_radius(Mob kind, Rarity rarity, cor
     value.status.shield = value.status.shield_max = health;
   }
   const auto& behavior_value = catalog_->mob_behavior(kind);
-  if (behavior_value.defined) {
+  {
     if (behavior_value.mechanic("noContactDamage", 0) != 0) {
       value.damage = 0;
     }
@@ -630,10 +629,6 @@ core::EntityId WorldInstance::spawn_mob_with_radius(Mob kind, Rarity rarity, cor
       value.evasion = std::clamp(behavior_value.mechanic("evasion", 0.9), 0.0, 1.0);
     }
     value.invisible = behavior_value.defends(MobDefenseKind::invisible);
-    if (behavior_value.defends(MobDefenseKind::immune_poison) ||
-        behavior_value.defends(MobDefenseKind::immune_lightning)) {
-      value.evasion = value.evasion;
-    }
     const bool poison_contact = behavior_value.ability(MobAbilityKind::poison_contact) != nullptr ||
                                 behavior_value.ability(MobAbilityKind::poison_aura) != nullptr;
     if (poison_contact) {
@@ -641,9 +636,6 @@ core::EntityId WorldInstance::spawn_mob_with_radius(Mob kind, Rarity rarity, cor
       if (const auto found = rules.attributes.find("poison_per_second");
           found != rules.attributes.end()) {
         per_second = found->second;
-      } else if (const auto legacy_poison = rules.attributes.find("poison");
-                 legacy_poison != rules.attributes.end()) {
-        per_second = legacy_poison->second / 3.0;
       }
       if (per_second > 0) {
         value.poison_on_hit = per_second;

@@ -62,13 +62,6 @@ struct PublishOptions {
 struct SnapshotStorage {
   std::size_t worlds{}, entities{}, views{}, bytes{};
 };
-enum class ProjectionStep : std::uint8_t {
-  delta = 1,
-  deleted = 2,
-  reused = 3,
-  old_deleted = 4,
-  stale = 5
-};
 // A client group pools up to five physical sockets. Codec state belongs to
 // each socket; request sequencing and the projected world belong to the group.
 struct LogicalSession {
@@ -222,7 +215,6 @@ struct LogicalSession {
   std::chrono::steady_clock::time_point transfer_animation_started;
   bool world_progress_pending{};
   std::uint32_t receipt_floor{};
-  bool fixture_mode{};
   std::optional<sim::PlayerInput> pending_input;
   world::WorldInstance* world{};
   std::uint32_t next_handle{limits::first_dynamic_entity_handle};
@@ -263,14 +255,13 @@ struct LogicalSession {
     return handle;
   }
   std::vector<std::uint32_t> pending_deletions;
-  std::uint32_t entity_handle{limits::first_fixture_entity_handle};
+  std::uint32_t entity_handle{limits::first_player_entity_handle};
   // Projections committed to this world but not yet acknowledged by a client
   // receipt, in commit order. The original client keeps its retained world
   // across a physical socket close, so a resume replays exactly these records,
   // one frame per projection: re-sending a full world rebuild duplicates its
   // region/view components and crashes the original renderer, and merging the
-  // frames would apply a deleted entity's sparse update after its deletion
-  // (2026-11-30 browser evidence, W1-unconfirmed).
+  // frames would apply a deleted entity's sparse update after its deletion.
   struct PendingProjection {
     std::vector<Bytes> records;
     std::vector<std::uint32_t> deleted;
@@ -279,9 +270,7 @@ struct LogicalSession {
     bool social{};
   };
   std::vector<PendingProjection> pending;
-  // Center of Garden's embedded respawn_area rectangle, a local W1 fixture.
-  float entity_x{20736}, entity_y{24320};
-  std::uint8_t projection_phase{};
+  float entity_x{}, entity_y{};
   std::set<std::uint64_t> connections, unsupported;
   std::string last_unsupported_payload;
   std::uint64_t accepted_requests{}, input_requests{}, renderer_state_requests{},
@@ -292,12 +281,13 @@ struct LogicalSession {
 };
 class Sessions {
  public:
-  explicit Sessions(store::Guests& guests, world::WorldInstance* world = nullptr,
-                    std::string rules_version = "w2-local-pickup/1", WorldRouter* router = nullptr,
+  explicit Sessions(store::Guests& guests, world::WorldInstance* world,
+                    std::string rules_version = "pickup/1", WorldRouter* router = nullptr,
                     auth::PasskeyConfig passkeys = {}, const core::WallClock* clock = nullptr)
-      : guests_(guests), rewards_(world ? guests.simulation_store() : guests),
+      : guests_(guests), rewards_(guests.simulation_store()),
         rules_version_(std::move(rules_version)), world_(world), router_(router),
         passkeys_(std::move(passkeys)), clock_(clock) {
+    if (!world_) throw std::invalid_argument("Sessions require a world instance");
     reload_super_spawn_cooldowns();
     reload_spawn_area_settings();
     configure_marks();
@@ -306,7 +296,6 @@ class Sessions {
   void configure_marks();
   void reload_spawn_area_settings();
   void reload_super_spawn_cooldowns() {
-    if (!world_) return;
     auto settings = guests_.world_settings(true);
     world_->set_super_spawn_cooldowns(settings.super_spawn_cooldown_seconds,
                                       std::move(settings.super_spawn_cooldowns));
@@ -441,12 +430,6 @@ class Session {
   Result tick();
   bool publishes() const;
   Result notice(std::string message);
-  Result project(ProjectionStep step);
-  // Development-only fixture control: forget the consumer's confirmed tick and
-  // the replayable projection backlog so the next resume exercises the
-  // full-rebuild recovery path instead of a pending-record replay. It changes
-  // no projected world state and is only reachable from the dev host.
-  void forget_confirmation();
   void disconnect();
   std::string diagnostic() const;
   core::AccountId account() const { return state_ ? state_->account : core::AccountId{}; }

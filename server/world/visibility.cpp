@@ -108,7 +108,7 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
       segment_leader,
       value->kind == EntityKind::mob &&
           (value->segment ||
-           (catalog_ && catalog_->mob_behavior(value->mob).segment_body != Mob::none)),
+           catalog_->mob_behavior(value->mob).segment_body != Mob::none),
       talent.second_chance_seconds > 0 ? std::max(0.0, value->status.second_chance_until - elapsed_)
                                        : 0,
       talent.second_chance_seconds,

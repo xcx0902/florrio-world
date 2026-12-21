@@ -10,24 +10,6 @@
 
 namespace florr::world {
 
-void WorldInstance::ensure_dev_fixture(core::Vec2 spawn) {
-  if (fixture_spawned_) {
-    return;
-  }
-  fixture_spawned_ = true;
-  spawn_mob(Mob::rock, spawn + core::Vec2{320, 0}, mob_radius, 75);
-  const auto ladybug = spawn_mob(Mob::ladybug, spawn + core::Vec2{-260, 260}, mob_radius, 60);
-  const auto ant = spawn_mob(Mob::ant_baby, spawn + core::Vec2{0, -320}, 24, 25);
-  // G2 retains its static display fixture. The death fixture separately
-  // exercises active pursuit.
-  profiles_.at(ladybug).speed = 0;
-  profiles_.at(ant).speed = 0;
-  const auto missile =
-      spawn_entity(EntityKind::projectile, "Missile", spawn + core::Vec2{120, 120}, 10, 2);
-  profiles_.at(missile).petal = Petal::missile;
-  spawn_drop(Petal::light, Rarity::unusual, spawn + core::Vec2{0, 180});
-}
-
 void WorldInstance::apply_fixture(fixtures::Kind kind) {
   if (kind == fixtures::Kind::pyramid_map || kind == fixtures::Kind::pyramid_shift ||
       kind == fixtures::Kind::pyramid_bulb || kind == fixtures::Kind::pyramid_light) {
@@ -50,10 +32,6 @@ void WorldInstance::apply_fixture(fixtures::Kind kind) {
         enqueue_loadout(account, loadout);
       }
     }
-    return;
-  }
-  if (kind == fixtures::Kind::default_fixture) {
-    ensure_dev_fixture(map_->spawn_point());
     return;
   }
   fixture_spawned_ = true;
@@ -135,7 +113,9 @@ void WorldInstance::apply_fixture(fixtures::Kind kind) {
       auto& flower = profiles_.at(player.body);
       flower.health = flower.max_health = 10000;
       if (dandelion) {
-        spawn_petal_from_catalog(player.life, Petal::basic, Rarity::common,
+        // The test attack has to survive contact with damageable Rare seeds
+        // before it can reach the plant.
+        spawn_petal_from_catalog(player.life, Petal::basic, Rarity::epic,
                                  store_.find(player.body)->position, 58, 0);
       }
     }
@@ -147,7 +127,6 @@ void WorldInstance::apply_fixture(fixtures::Kind kind) {
       const core::Vec2 offset{index < 2 ? -160.0 : 160.0, index % 2 ? 160.0 : -160.0};
       const auto target = spawn_mob(kinds[index], spawn + offset, 30, 10000);
       profiles_.at(target).damage = 0;
-      profiles_.at(target).speed = 0;
     }
   } else if (kind == fixtures::Kind::recorded_sewers_battery) {
     // Keep the equipped loadout and exercise real body-contact discharges in
@@ -180,8 +159,9 @@ void WorldInstance::apply_fixture(fixtures::Kind kind) {
   } else if (dandelion) {
     const auto plant =
         spawn_mob_from_catalog(Mob::dandelion, Rarity::rare, spawn + core::Vec2{220, 0});
+    // Keep the single-shot case alive through the full contact exchange.
     profiles_.at(plant).health = profiles_.at(plant).max_health =
-        kind == fixtures::Kind::recorded_dandelion_death ? 1 : 1000;
+        kind == fixtures::Kind::recorded_dandelion_death ? 1 : 100000;
     profiles_.at(plant).damage = 0;
     prepare_contact_players();
   } else if (kind == fixtures::Kind::disabled_bandage) {

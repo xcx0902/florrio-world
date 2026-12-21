@@ -6,8 +6,8 @@ import path from 'node:path';
 import { launchBrowser, observedPage } from './browser.mjs';
 import { startWorldHost } from './serve.mjs';
 import { readWorld } from './world-observation.mjs';
-import { waitMapScene } from './w3-observation.mjs';
-import { readCombatScene } from './w2-observation.mjs';
+import { waitMapScene } from './map-observation.mjs';
+import { readCombatScene } from './combat-observation.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
 
 // Exercise the frozen client with its original keyboard/mouse handlers. SQLite

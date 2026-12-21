@@ -8,6 +8,7 @@
 #include "wire/player_settings.hpp"
 #include "world/garden_map.hpp"
 #include "shop_reader.hpp"
+#include "test_world.hpp"
 
 #include <algorithm>
 #include <array>
@@ -759,7 +760,7 @@ struct Client {
 };
 
 w::GardenMap garden() {
-  return w::GardenMap::load(std::string(WORLD_SOURCE_ROOT) + "/data/maps/garden.compiled.json");
+  return w::GardenMap::load(std::string(WORLD_SOURCE_ROOT) + "/data/maps/world/garden.compiled.json");
 }
 
 std::shared_ptr<const w::WorldCatalog> content_catalog() {
@@ -775,6 +776,82 @@ const sim::PlayerRecord& sole_player(const w::WorldInstance& world) {
 void advance(w::WorldInstance& world, Client& client, bool acknowledge = true) {
   world.step(0.05);
   client.publish(acknowledge);
+}
+
+void ready_resume_before_simulation() {
+  florr::store::Guests guests(":memory:");
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
+  Client primary(sessions);
+  primary.identify();
+  primary.send(requests({{1, client_command::ready, {1}}}));
+  primary.session.disconnect();
+  Client resumed(sessions);
+  resumed.identity = primary.identity;
+  resumed.send(wire::Writer{}.u8(transport::resume_hello).cstring(primary.connection_token).bytes);
+  require(world.players().records().empty() && resumed.entities.at(32770).view_flags == 4 &&
+              resumed.diagnostic().at("fullResyncs").as_integer() == 1,
+          "Resume before the join step must not fabricate a flower");
+  advance(world, resumed, false);
+  const auto& player = sole_player(world);
+  const auto handle = static_cast<std::uint32_t>(resumed.diagnostic().at("entityHandle").as_integer());
+  const auto* body = world.bodies().find(player.body);
+  require(body && resumed.entities.at(handle).player && resumed.entities.at(handle).x == body->position.x &&
+              resumed.entities.at(32770).view_flags == 0 && resumed.request_ack == 1,
+          "The queued Ready must project the actual simulation body");
+  resumed.session.disconnect();
+  Client rebuilt(sessions);
+  rebuilt.identity = resumed.identity;
+  rebuilt.send(wire::Writer{}.u8(transport::resume_hello).cstring(primary.connection_token).bytes);
+  require(rebuilt.diagnostic().at("fullResyncs").as_integer() == 2 &&
+              rebuilt.entities.at(handle).player && rebuilt.entities.at(32770).view_flags == 0 &&
+              rebuilt.entities.at(handle).x == body->position.x,
+          "Unconfirmed real baseline must rebuild the actual world");
+  rebuilt.receipt(rebuilt.tick);
+  advance(world, rebuilt);
+  require(sole_player(world).life == player.life && rebuilt.entities.at(handle).player,
+          "Resume must retain one authoritative life");
+}
+
+void pooled_world_replay() {
+  florr::store::Guests guests(":memory:");
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
+  Client publisher(sessions);
+  publisher.identify();
+  publisher.receipt(publisher.tick);
+  Client pooled(sessions);
+  pooled.identity = publisher.identity;
+  pooled.send(wire::Writer{}.u8(transport::resume_hello).cstring(publisher.connection_token).bytes);
+  require(pooled.tick == 0 && pooled.session.tick().frames.empty(),
+          "Secondary socket must not advance the publisher's world");
+  pooled.entities = publisher.entities;
+  pooled.tick = publisher.tick;
+  // Leave the real Ready baseline and title-page nickname update unconfirmed.
+  publisher.send(requests({{1, client_command::nickname, wire::Writer{}.cstring("Replay").bytes}}));
+  pooled.send(requests({{2, client_command::ready, {1}}}));
+  advance(world, publisher, false);
+  const auto life = sole_player(world).life;
+  const auto body = sole_player(world).body;
+  const auto handle = static_cast<std::uint32_t>(publisher.diagnostic().at("entityHandle").as_integer());
+  const auto previous_x = publisher.entities.at(handle).x;
+  pooled.send(requests({{3, client_command::input, input(0, 100, 1)}}));
+  for (int i = 0; i < 3; ++i) advance(world, publisher, false);
+  require(publisher.entities.at(handle).x > previous_x,
+          "Unconfirmed movement must be produced by the real simulation");
+  publisher.session.disconnect();
+  pooled.publish(false);
+  require(pooled.entities.at(handle).x == publisher.entities.at(handle).x,
+          "Publisher handoff must replay retained real position deltas");
+  require(pooled.entities.at(handle).name == "Replay",
+          "Publisher handoff must replay the authoritative player's name");
+  require(pooled.profiles > 0, "Publisher handoff must replay unconfirmed profile updates");
+  require(pooled.request_ack == 3 && pooled.diagnostic().at("fullResyncs").as_integer() == 0,
+          "Publisher handoff must preserve the request ACK without rebuilding a confirmed world");
+  pooled.receipt(pooled.tick);
+  advance(world, pooled);
+  require(sole_player(world).life == life && sole_player(world).body == body,
+          "Handoff must not spawn a second life or body");
 }
 
 void rejected_ready_can_retry(const std::filesystem::path& path, bool routed) {
@@ -4416,6 +4493,8 @@ int main(int argc, char** argv) {
     TemporaryDirectory temporary;
     rejected_ready_can_retry(temporary.path / "rejected-ready.sqlite", false);
     rejected_ready_can_retry(temporary.path / "rejected-ready-routed.sqlite", true);
+    ready_resume_before_simulation();
+    pooled_world_replay();
     crowded_map_publish(temporary.path / "crowded.sqlite");
     player_face_visibility(temporary.path / "faces.sqlite");
     abandon_and_reenter(temporary.path / "abandon.sqlite");

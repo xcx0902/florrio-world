@@ -91,7 +91,7 @@ HP、护甲、身体伤害、弹体伤害/生命继续由原客户端catalog提�
 
 ## 实现位置及复现
 
-行为源文件为 `data/behaviors/raw/mobs-g1.json`、`mobs-g2.json`，由
+行为源文件为 `data/behaviors/raw/mobs.json`，由
 `tools/behaviors/merge.py` 生成运行时表；新增数值均有证据说明或LOCAL标注。
 主逻辑在 `server/world/mob_ai.cpp`，弹体积分和受伤启动在 `combat.cpp`，
 洞体重叠/冲量排除在 `spatial_constraints.cpp`。没有添加客户端画面。

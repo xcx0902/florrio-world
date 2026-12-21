@@ -7,7 +7,7 @@
 namespace florr::world {
 
 bool WorldInstance::populate_termite_mound(Rarity rarity) {
-  if (!catalog_ || !map_->map_id().starts_with("ant_hole") || store_.size() != 0) {
+  if (!map_->map_id().starts_with("ant_hole") || store_.size() != 0) {
     return false;
   }
   MobPlacementIndex placement;

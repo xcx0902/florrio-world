@@ -50,13 +50,13 @@ std::string name_feedback(const std::string& error) {
   return "Internal error, try again later.";
 }
 
-bool available_petal(const world::WorldInstance* instance, const store::EquipmentEntry& item) {
-  if (!item.type || !instance || !instance->catalog()) {
+bool available_petal(const world::WorldCatalog& catalog, const store::EquipmentEntry& item) {
+  if (!item.type) {
     return true;
   }
   const auto type = world::petal_from_client(item.type);
   const auto rarity = world::rarity_from_client(item.rarity);
-  return type && rarity && instance->catalog()->petal(*type).rarities[*rarity];
+  return type && rarity && catalog.petal(*type).rarities[*rarity];
 }
 
 std::optional<world::WorldEntityView> usable_npc(const LogicalSession& state,
@@ -127,7 +127,7 @@ Result Session::receive_reliable(const Bytes& frame) {
   Feedback feedback(*state_);
   for (const auto& request : batch.records) {
     if (!request.sequence) {
-      continue;  // known transient records have no W1 side effect.
+      continue;  // Known transient records carry no gameplay side effect.
     }
     if (request.sequence <= state_->request_ack) {
       ++state_->duplicate_requests;
@@ -240,7 +240,8 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
         // Play as guest clears the native account-ready flag even when the
         // preconnected socket has already received its preview profile.
         feedback.send(
-            wire::profile_command(stored_profile(sessions_.guests_, *state_, sessions_.router_, sessions_.unix_seconds())));
+            wire::profile_command(stored_profile(sessions_.guests_, *state_,
+                *sessions_.world_->catalog(), sessions_.router_, sessions_.unix_seconds())));
       }
       break;
     case client_command::ready:
@@ -249,12 +250,11 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
         // Entering the world is the authoritative session transition; it
         // is never inferred from a client-side gate or written into the
         // browser. The next publisher tick commits the spawn records.
-        if (auto* world = state_->world; world != nullptr) {
-          world->enqueue_join(state_->account, core::ConnectionId(connection_));
-          state_->join_requested_at = world->tick();
-          // Effects before the Ready transition are not part of this view.
-          state_->event_cursor = world->event_cursor();
-        }
+        auto& world = *state_->world;
+        world.enqueue_join(state_->account, core::ConnectionId(connection_));
+        state_->join_requested_at = world.tick();
+        // Effects before the Ready transition are not part of this view.
+        state_->event_cursor = world.event_cursor();
         state_->playing = true;
         state_->spawn_pending = true;
         state_->control_connection = connection_;
@@ -299,11 +299,7 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
     }
     case client_command::buy_shop_petal:
     case client_command::lock_shop: {
-      if (!state_->world || !state_->world->catalog()) {
-        feedback.reject("shop-unavailable");
-        break;
-      }
-      const auto& catalog = *state_->world->catalog();
+      const auto& catalog = *sessions_.world_->catalog();
       const auto key = state_->operation_key(request.sequence);
       wire::Reader fields(request.payload);
       store::EconomyResult outcome;
@@ -521,7 +517,7 @@ void Session::handle_settings(const wire::ClientRequest& request, Feedback& feed
         continue;
       }
       loadout.equipment.push_back({slot, item.type, item.rarity});
-      if (!available_petal(state_->world, loadout.equipment.back())) {
+      if (!available_petal(*sessions_.world_->catalog(), loadout.equipment.back())) {
         valid = false;
       }
     }
@@ -561,14 +557,12 @@ void Session::handle_equipment(const wire::ClientRequest& request, Feedback& fee
     const auto selected = fields.varuint();
     const auto observed = fields.varuint();
     const auto item = descriptor(0);
-    bool valid = true;
-    if (const auto* world = state_->world; world && world->catalog()) {
-      const auto type = world::petal_from_client(item.type);
-      const auto from = world::rarity_from_client(item.rarity);
-      const auto to = world::rarity_from_client(item.rarity + 1);
-      valid = type && from && to && world->catalog()->petal(*type).rarities[*from] &&
-              world->catalog()->petal(*type).rarities[*to];
-    }
+    const auto& catalog = *sessions_.world_->catalog();
+    const auto type = world::petal_from_client(item.type);
+    const auto from = world::rarity_from_client(item.rarity);
+    const auto to = world::rarity_from_client(item.rarity + 1);
+    const bool valid = type && from && to && catalog.petal(*type).rarities[*from] &&
+                       catalog.petal(*type).rarities[*to];
     if (valid) {
       std::mt19937 random(std::random_device{}());
       outcome = sessions_.guests_.craft(
@@ -617,7 +611,7 @@ void Session::handle_equipment(const wire::ClientRequest& request, Feedback& fee
       }
     }
     const auto valid = std::all_of(items.begin(), items.end(), [&](const auto& item) {
-      return available_petal(state_->world, item);
+      return available_petal(*sessions_.world_->catalog(), item);
     });
     const auto locked = state_->playing && state_->world
                             ? state_->world->locked_bandage_slot(state_->account)

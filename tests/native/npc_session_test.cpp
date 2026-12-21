@@ -5,6 +5,7 @@
 #include "core/json.hpp"
 #include "core/npc_rules.hpp"
 #include "net/admin_routes.hpp"
+#include "test_world.hpp"
 #include "wire/combat_projection.hpp"
 #include "wire/identity.hpp"
 #include "wire/npc_projection.hpp"
@@ -160,7 +161,7 @@ struct Fixture {
   Client client;
   Fixture(const std::filesystem::path& path, const std::string& name)
       : guests(path), account(guests.identify("").token),
-        world(core::WorldInstanceId(501), map(name), 1),
+        world(core::WorldInstanceId(501), map(name), 1, test::current_catalog()),
         sessions(guests, &world, "npc-session", nullptr, {}, &clock), client(sessions) {
     client.hello(account);
   }
@@ -232,7 +233,7 @@ void native_profile_fields(const std::filesystem::path& path) {
   app::LogicalSession state;
   state.identity = fixture.account;
   state.world = &fixture.world;
-  const auto profile = app::stored_profile(fixture.guests, state, nullptr);
+  const auto profile = app::stored_profile(fixture.guests, state, *fixture.world.catalog(), nullptr);
   const auto profile_bytes = wire::profile_command(profile);
   require(fixture.client.has_reliable_command(profile_bytes),
           "Oracle response must publish its updated inventory and native cooldown profile");
@@ -265,7 +266,7 @@ void absorption_requests(const std::filesystem::path& path) {
   state.identity = fixture.account;
   state.world = &fixture.world;
   const auto extensions = profile_extensions(
-      wire::profile_command(app::stored_profile(fixture.guests, state, nullptr)));
+      wire::profile_command(app::stored_profile(fixture.guests, state, *fixture.world.catalog(), nullptr)));
   wire::Reader crystal(extensions.at(16));
   require(crystal.u8() == 1 && crystal.f64() == 1000 && crystal.varint64() == 1 &&
               crystal.empty(),

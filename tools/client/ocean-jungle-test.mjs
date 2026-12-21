@@ -4,9 +4,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { launchBrowser, observedPage } from './browser.mjs';
 import { startWorldHost } from './serve.mjs';
-import { readCombatScene, installNativeCanvasProbe, readNativeCanvasProbe } from './w2-observation.mjs';
+import { readCombatScene, installNativeCanvasProbe, readNativeCanvasProbe } from './combat-observation.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
-import { waitMapScene } from './w3-observation.mjs';
+import { waitMapScene } from './map-observation.mjs';
 
 // Original f1429 constructor stores. Only read these addresses; all
 // entities and links enter the unmodified client through ordinary socket data.

@@ -38,10 +38,13 @@ world::GardenMap map(const std::string& name, const std::string& mob = "ant_baby
     "playableRegion":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
     "spawn":[512,512],"collision":[],
     "spawnAreas":[{"id":"ecology","points":[[2500,2500],[3500,2500],[3500,3500],[2500,3500]],
+      "shape":{"kind":"rectangle","points":[[2500,2500],[3500,2500],[3500,3500],[2500,3500]]},
       "mobs":")" + mob + R"(","density":2,"difficulty":0,"team":0,"extraSpawnDelay":0,"forceRarity":)"
       + std::to_string(rarity) + R"(}],
     "checkpoints":[{"id":"checkpoint","x":256,"y":256,"width":512,"height":512,
-      "center":[512,512],"level":1}],"warps":[],"respawnAreas":[]})");
+      "center":[512,512],"level":1,
+      "shape":{"kind":"rectangle","points":[[256,256],[768,256],[768,768],[256,768]]}}],
+    "warps":[],"respawnAreas":[]})");
 }
 
 void natural_super_cooldowns(std::size_t threads) {

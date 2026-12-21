@@ -17,7 +17,7 @@ WorldRouter::TermiteMound* WorldRouter::open_termite_mound(
   }
   const auto* mound = source.profile(entrance);
   const auto* body = std::as_const(source).bodies().find(entrance);
-  if (!catalog_ || !mound || !body || mound->mob != world::Mob::termite_mound) return nullptr;
+  if (!mound || !body || mound->mob != world::Mob::termite_mound) return nullptr;
   const int tier = world::client_rarity(mound->rarity);
   const auto name = "ant_hole" + std::to_string(5 - std::clamp(tier - 2, 0, 4));
   const auto resource = mound_maps_.find(name);

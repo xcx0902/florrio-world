@@ -1,7 +1,7 @@
 {
   "schema": "world.rules/1",
   "packageId": "world-rules",
-  "version": "2026.12.10-runtime-intervals",
+  "version": "2026.12.21-current-runtime",
   "description": "Local development rules package. Every numeric value states its evidence status; UNKNOWN values are intentionally null and must not be replaced by a guess.",
   "parameters": {
     "craft.materialCount": {
@@ -42,18 +42,6 @@
       "note": "Default local publish interval of 30 ms, configured independently of the simulation step; --publish-ms overrides it for one host run. This is a local choice, not a recovered original scheduling policy.",
       "evidence": "docs/simulation-contract.md"
     },
-    "ai.intervalMs": {
-      "value": 100,
-      "unit": "ms",
-      "status": "LOCAL-CHOICE",
-      "note": "Placeholder cadence for the G2 ecology; no original AI cadence has been recovered."
-    },
-    "save.batchIntervalMs": {
-      "value": 5000,
-      "unit": "ms",
-      "status": "LOCAL-CHOICE",
-      "note": "Reserved batch cadence for noncritical saves; W2 pickup inventory/ledger/outbox commits synchronously in one SQLite transaction."
-    },
     "simulation.maxCatchUpSteps": {
       "value": 8,
       "unit": "steps",
@@ -64,64 +52,58 @@
       "value": 512,
       "unit": "simulation-units/tile",
       "status": "MEASURED",
-      "note": "Garden embedded grid has 512-unit tiles; the spawn rectangle center agrees with the original consumer. This is a current Garden coordinate measurement.",
-      "evidence": "data/maps/garden.compiled.json#grid.tileWidth=512; the respawn_area center (20736,24320) is the same value the W1 original browser consumed"
+      "note": "The current Garden embedded grid has 512-unit tiles.",
+      "evidence": "data/maps/world/garden.compiled.json#grid.tileWidth"
     },
     "coordinates.simulationToWireUnits": {
       "value": 1,
       "unit": "simulation-units/wire-unit",
       "status": "MEASURED",
-      "note": "W1/W2 original consumer observations confirm 1:1 simulation-to-transform values at the sampled Garden points.",
-      "evidence": "reports/local/w1-all/W1-world-stages.json: component 4 x/y and camera 94/95 were sent as 20736/24320 and rendered at the world point; simulation and wire units are 1:1 in the W1 consumer sample"
+      "note": "Recorded positions and current transform fields use the same world units as the compiled map.",
+      "evidence": "docs/protocol/evidence/flower-movement-calibration.json; docs/garden-map.md"
     },
     "movement.maxSpeed": {
       "value": 312.5,
       "unit": "simulation-units/s",
       "status": "MEASURED",
-      "note": "Fit to 3–4 second straight movement in Garden-Shortcut (median 311.98) and Ant-Hell-2 (median 309.39), using median same-tick socket arrival wall times. This is a calibrated default, not an exact recovered official server constant. Near-pointer speed follows frozen f1937 clamp(distance/100,0,1).",
+      "note": "Fit to 3–4 second straight movement in Garden-Shortcut (median 311.98) and Ant-Hell-2 (median 309.39), using median same-tick socket arrival wall times. This is a calibrated default, not an exact recovered official server constant. Near-pointer speed follows the native input writer's clamp(distance/100,0,1).",
       "evidence": "docs/protocol/evidence/flower-movement-calibration.json"
     },
     "movement.inputTargetStop": {
       "value": 0.001,
       "unit": "simulation-units",
       "status": "LOCAL-CHOICE",
-      "note": "Distance from the reconstructed command-65 target below which the player is treated as stopped."
+      "note": "Distance from the native input target below which the player is treated as stopped."
     },
     "player.radius": {
       "value": 25.0,
       "unit": "simulation-units",
       "status": "LOCAL-CHOICE",
-      "note": "W1 browser projection radius that the original renderer consumed; exact collision radius is not separately measured."
+      "note": "Base flower collision radius used by the simulation; exact collision radius is not separately measured."
     },
     "player.maxHealth": {
       "value": 100.0,
       "unit": "health",
       "status": "LOCAL-CHOICE",
-      "note": "W2 player health local choice; the original consumer receives a normalized health byte."
-    },
-    "player.respawnDelayMs": {
-      "value": 0,
-      "unit": "ms",
-      "status": "LOCAL-CHOICE",
-      "note": "No automatic respawn delay. Only a valid original Continue request 91 can request a new life; damage protection is combat.respawn_protection."
+      "note": "Base player health; the original consumer receives a normalized health byte."
     },
     "input.attackBit": {
       "value": 1,
       "unit": "bit",
       "status": "LOCAL-CHOICE",
-      "note": "Command 65 field0 bit 0 is treated as attack; the client bitmask is observed, the left/right label mapping is local."
+      "note": "The input button mask uses bit 0 for attack, verified with left-click in the native client."
     },
     "input.defendBit": {
       "value": 2,
       "unit": "bit",
       "status": "LOCAL-CHOICE",
-      "note": "Command 65 field0 bit 1 is treated as defend; the client bitmask is observed, the left/right label mapping is local."
+      "note": "The input button mask uses bit 1 for defend, verified with right-click in the native client."
     },
     "input.baselineBit": {
       "value": 4,
       "unit": "bit",
       "status": "LOCAL-CHOICE",
-      "note": "Baseline bit observed in every in-world command 65 sample."
+      "note": "The native input button mask uses bit 2 for tutorial state."
     },
     "combat.orbit_speed": {
       "value": 2.5,
@@ -155,49 +137,31 @@
       "value": 65,
       "unit": "simulation-units",
       "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
+      "note": "Local pickup range, consumed by the world simulation. The official value is not recovered."
     },
     "combat.mob_speed": {
       "value": 65,
       "unit": "simulation-units/s",
       "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
+      "note": "Base mob movement scale when no per-mob speed is measured."
     },
     "combat.mob_aggro_radius": {
       "value": 550,
       "unit": "simulation-units",
       "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
+      "note": "Default mob aggro radius when no per-mob range is specified."
     },
     "combat.projectile_speed": {
       "value": 500,
       "unit": "simulation-units/s",
       "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
+      "note": "Default petal projectile speed when behavior data does not specify a speed."
     },
     "combat.projectile_lifetime": {
       "value": 1.8,
       "unit": "s",
       "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
-    },
-    "combat.missile_activation": {
-      "value": 0.5,
-      "unit": "s",
-      "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
-    },
-    "combat.rose_activation": {
-      "value": 1.5,
-      "unit": "s",
-      "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
-    },
-    "combat.rose_heal": {
-      "value": 7.5,
-      "unit": "health",
-      "status": "LOCAL-CHOICE",
-      "note": "W2 provisional combat rule, consumed by Host/WorldInstance::set_combat_rules. Official value/order is unknown; see docs/combat.md."
+      "note": "Default petal projectile lifetime when behavior data does not specify a lifetime."
     },
     "combat.respawn_protection": {
       "value": 3,
@@ -209,9 +173,9 @@
   "unknowns": [
     "the original variable simulation and publish scheduling policy; default 30 ms simulation and 30 ms publishing, including per-run overrides, are local choices, not observed original-server constants",
     "camera and screen projection semantics, including zoom",
-    "movement stop threshold and the unit of a client input distance",
+    "the original movement stop threshold",
     "session expiry and wall-clock rotation rules",
     "official movement speed and acceleration",
-    "the exact left/right attack/defend button assignment behind command 65 bit0/bit1"
+    "the full gameplay semantics of the extra fields in the native input command"
   ]
 }

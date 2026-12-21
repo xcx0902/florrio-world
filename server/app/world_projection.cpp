@@ -18,7 +18,7 @@ namespace florr::app {
 
 namespace {
 std::uint32_t map_seed(world::WorldRead world) {
-  return world && world->map().map_id() == "pyramid" ? world->map().pyramid_seed() : 1;
+  return world->map().map_id() == "pyramid" ? world->map().pyramid_seed() : 1;
 }
 }
 
@@ -92,64 +92,18 @@ void append_transfer_motion(LogicalSession& state, double seconds, std::vector<B
   records.push_back(wire::camera_delta(view_handle, state.entity_x, state.entity_y));
 }
 
-std::vector<Bytes> spawned_world_records(const LogicalSession& state) {
-  const wire::BasicEntity entity{state.entity_handle,
-                                 state.entity_x,
-                                 state.entity_y,
-                                 25,
-                                 0,
-                                 state.name.empty() ? "Local guest" : state.name,
-                                 0};
-  return {
-      wire::full_transform_entity(entity, region_handle),
-      wire::basic_appearance_delta(entity),
-      wire::camera_delta(view_handle, state.entity_x, state.entity_y),
-      wire::view_delta(view_handle, state.entity_handle, 0),
-  };
-}
-
 std::vector<Bytes> start_page_records(LogicalSession& state) {
   state.social_projection.erase(13);
   std::vector<Bytes> records{
       wire::full_transform_entity({region_handle, 0, 0, 25, 0, "", 0}),
       wire::map_region_delta(
-          region_handle, state.world ? wire::map_resource_kind(published_world(state)->map().map_id()) : 1,
+          region_handle, wire::map_resource_kind(published_world(state)->map().map_id()),
           map_seed(published_world(state))),
       world_clock_record(),
       wire::camera_delta(view_handle, state.entity_x, state.entity_y),
       wire::view_delta(view_handle, 0, ready_view_flags),
   };
   append_shop_projection(state, records, true);
-  return records;
-}
-
-std::vector<Bytes> current_world_records(LogicalSession& state) {
-  state.social_projection.erase(13);
-  // The start page owns the region and view but no player: the original
-  // client's Ready button is drawn from that state, and its click is request
-  // 25. A spawned session keeps the full player projection below.
-  if (!state.playing) {
-    return start_page_records(state);
-  }
-  std::vector<Bytes> region{
-      wire::full_transform_entity({region_handle, 0, 0, 25, 0, "", 0}),
-      wire::map_region_delta(
-          region_handle, state.world ? wire::map_resource_kind(published_world(state)->map().map_id()) : 1,
-          map_seed(published_world(state))),
-      world_clock_record(),
-  };
-  append_shop_projection(state, region, true);
-  if (state.projection_phase == static_cast<std::uint8_t>(ProjectionStep::deleted)) {
-    // A spawned session whose fixture deleted its player still keeps the
-    // in-game view gate; it must not fall back to the start page.
-    auto records = region;
-    records.push_back(wire::camera_delta(view_handle, state.entity_x, state.entity_y));
-    records.push_back(wire::view_delta(view_handle, 0, 0));
-    return records;
-  }
-  auto records = region;
-  const auto spawned = spawned_world_records(state);
-  records.insert(records.end(), spawned.begin(), spawned.end());
   return records;
 }
 
@@ -219,16 +173,6 @@ std::uint32_t next_player_handle(std::uint32_t handle) {
   return handle + limits::player_handle_generation_stride;
 }
 
-void check_projection_capacity(const LogicalSession& state, std::size_t additional) {
-  for (const auto& entry : state.pending) {
-    additional += entry.records.size() + entry.deleted.size();
-  }
-  if (state.pending.size() >= limits::maximum_pending_projections ||
-      additional > limits::maximum_projection_records) {
-    throw std::logic_error("Unconfirmed projection backlog exceeded");
-  }
-}
-
 namespace {
 void append_hel_scoreboard(LogicalSession& state, std::vector<Bytes>& records,
                           std::vector<std::uint32_t>& deleted, bool force = false) {
@@ -292,14 +236,6 @@ wire::Equipment projected_equipment(const LogicalSession& state,
     for (std::size_t i = 0; i < result.size(); ++i) {
       result[i] = {world::client_petal((*saved)[i].kind),
                    static_cast<std::uint8_t>(world::client_rarity((*saved)[i].rarity))};
-    }
-  } else {
-    std::size_t index{};
-    for (const auto& petal : published_world(state)->petal_states()) {
-      if (petal.owner_life != entity.life || index == 10) {
-        continue;
-      }
-      result[index++] = {world::client_petal(petal.kind), 0};
     }
   }
   return result;

@@ -1,6 +1,6 @@
 {
   "schema": "world.replay/1",
-  "description": "Fixed G1 input log. Two runs of this file must produce the same tick-boundary state digest; the expected digest is stored in tests/fixtures/replay-g1.expected.json.",
+  "description": "Deterministic life-authority input log. Identical runs must produce the same tick-boundary state digest.",
   "seed": 20261130,
   "maxInputDistance": 1000,
   "lives": [

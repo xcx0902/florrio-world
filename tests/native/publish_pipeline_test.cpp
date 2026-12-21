@@ -32,7 +32,8 @@ world::GardenMap map(const std::string& name) {
       "bounds":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
       "playableRegion":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
       "spawn":[512,512],"collision":[],"spawnAreas":[],"checkpoints":[],
-      "warps":[{"id":"entry","name":"entry","kind":"warp_destination","x":3072,"y":3072}],
+      "warps":[{"id":"entry","name":"entry","kind":"warp_destination","x":3072,"y":3072,
+                "shape":{"kind":"point","points":[[3072,3072]]}}],
       "respawnAreas":[]})");
 }
 struct Client {
@@ -108,8 +109,8 @@ void incremental_profiles_match_reloads() {
     auto fresh = state;
     fresh.cached_profile.reset();
     std::uint64_t version{};
-    const auto projected = app::stored_profile(guests, state, nullptr, 100, &version);
-    const auto reloaded = app::stored_profile(guests, fresh, nullptr, 100);
+    const auto projected = app::stored_profile(guests, state, *catalog(), nullptr, 100, &version);
+    const auto reloaded = app::stored_profile(guests, fresh, *catalog(), nullptr, 100);
     check(version == guests.profile_version(state.identity) &&
               wire::profile_command(projected) == wire::profile_command(reloaded),
           "incremental profile diverged from durable profile");

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <compare>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <stdexcept>
@@ -40,6 +41,9 @@ using AccountId = Id<AccountIdTag>;
 using ConnectionId = Id<ConnectionIdTag>;
 using LifeId = Id<LifeTag>;
 
+inline constexpr std::size_t map_id_bytes = 64;
+inline constexpr std::size_t checkpoint_id_bytes = 128;
+
 // Internal entity identity. Ownership is the long-lived world instance, never a
 // wave or match ordinal. slot 0 is reserved, and generation is the internal
 // generation: it is not the wire handle's generation.
@@ -55,10 +59,8 @@ struct EntityId {
   friend constexpr auto operator<=>(const EntityId&, const EntityId&) = default;
 };
 
-// Client-visible handle. W1 browser evidence (reports/local/w1-all, projection
-// reuse step) shows the original consumer accepts 32769 (slot 1, generation 1)
-// and 65537 (slot 1, generation 2), i.e. the low 15 bits carry the slot and the
-// upper bits a per-projection generation. Zero terminates the entity list. The
+// Client-visible handle: the low 15 bits carry the slot and the upper bits
+// its per-projection generation. Zero terminates the entity list. The
 // mapping from EntityId to WireHandle belongs to each projection and is not an
 // identity: the same body may be renumbered after a rebuild.
 class WireHandle {

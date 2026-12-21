@@ -2,6 +2,7 @@
 #include "world/garden_map.hpp"
 #include "world/world_catalog.hpp"
 #include "world/world_instance.hpp"
+#include "test_world.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -36,8 +37,9 @@ std::shared_ptr<const w::WorldCatalog> content_catalog() {
 std::unique_ptr<w::WorldInstance> make_world() {
   auto result = std::make_unique<w::WorldInstance>(
       core::WorldInstanceId(41),
-      w::GardenMap::load(std::string(WORLD_SOURCE_ROOT) + "/data/maps/garden.compiled.json"), 7,
+      w::GardenMap::load(std::string(WORLD_SOURCE_ROOT) + "/data/maps/world/garden.compiled.json"), 7,
       content_catalog());
+  result->enqueue_loadout(core::AccountId(1), florr::test::basic_loadout());
   result->enqueue_join(core::AccountId(1), core::ConnectionId(1));
   result->enqueue_fixture("empty");
   result->step(0.05);
@@ -74,7 +76,6 @@ core::EntityId first_mob_named(const w::WorldInstance& instance, const std::stri
 // Coverage: the shipped behaviour table must describe every catalogue entry.
 void catalog_coverage() {
   const auto& catalog = *content_catalog();
-  check(catalog.has_behaviors(), "the catalogue loads data/behaviors/behaviors.json");
   std::size_t mobs = 0;
   for (const auto& mob : catalog.mobs()) {
     ++mobs;
@@ -481,10 +482,12 @@ std::unique_ptr<w::WorldInstance> calibration_world() {
     "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "spawn":[3000,3000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-    "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000]}]
+    "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000],
+                    "shape":{"kind":"rectangle","points":[[2900,2900],[3100,2900],[3100,3100],[2900,3100]]}}]
   })");
   auto result = std::make_unique<w::WorldInstance>(core::WorldInstanceId(43), std::move(map),
                                                   7, content_catalog());
+  result->enqueue_loadout(core::AccountId(1), florr::test::basic_loadout());
   result->enqueue_join(core::AccountId(1), core::ConnectionId(1));
   result->enqueue_fixture("empty");
   result->step(0.05);
@@ -500,7 +503,8 @@ void staggered_mob_updates() {
     "bounds":{"minX":0,"minY":0,"maxX":32000,"maxY":6400},
     "playableRegion":{"minX":0,"minY":0,"maxX":32000,"maxY":6400},
     "spawn":[3000,3000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-    "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000]}]
+    "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000],
+                    "shape":{"kind":"rectangle","points":[[2900,2900],[3100,2900],[3100,3100],[2900,3100]]}}]
   })");
   w::WorldInstance world(core::WorldInstanceId(43), std::move(map), 7, content_catalog());
   world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
@@ -638,13 +642,14 @@ void ant_hole_lifetime_budget() {
                                                        {4200, 3000});
   const auto second = instance->spawn_mob_from_catalog(w::Mob::ant_hole, w::Rarity::common,
                                                         {5400, 3000});
-  instance->step(0.05);
+  // Each idle hole must have had an AI update, independently of entity slot.
+  step(*instance, 8);
   check(mobs_of_kind(*instance, w::Mob::ant_baby) == 6 &&
             mobs_of_kind(*instance, w::Mob::ant_worker) == 4 &&
             mobs_of_kind(*instance, w::Mob::ant_soldier) == 2,
         "two Ant Holes each release their own initial 3/2/1 ants");
   instance->profile(first)->health = instance->profile(first)->max_health * 0.35;
-  instance->step(0.05);
+  step(*instance, 8);
   check(mobs_of_kind(*instance, w::Mob::ant_queen) == 1,
         "only the damaged hole releases its Queen below forty percent HP");
   check(mobs_of_kind(*instance, w::Mob::ant_baby) == 8 &&
@@ -2698,6 +2703,6 @@ int main() {
     std::cerr << failures << " behaviour failure(s)\n";
     return 1;
   }
-  std::cout << "W4 behaviour contracts passed\n";
+  std::cout << "Behavior contracts passed\n";
   return 0;
 }

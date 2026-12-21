@@ -222,7 +222,7 @@ def compile_runtime(map_id, result, compiler, source_path):
                       "collisionPolygons": len(collision), "spawnAreas": len(groups["spawn_mobs"]),
                       "checkpoints": len(groups["checkpoint"]), "warps": len(warps)},
             "evidenceBoundary": {"geometry": "frozen TMJ/TSJ transforms",
-                                 "coversEverything": "existing G2 collision interpretation",
+                                 "coversEverything": "covers_everything tiles do not add collision",
                                  "ellipseCollision": "LOCAL-CHOICE circumscribed 64-gon",
                                  "missingSpawnProperties": "LOCAL-CHOICE density=1,difficulty=0,team=0,delay=0",
                                  "spawnFallback": "LOCAL-CHOICE respawn,warp,center; runtime validates collision"}}
@@ -359,7 +359,7 @@ def main():
         print(error, file=sys.stderr)
         return 1
     print(f"{len(index['maps'])} maps; {len(index['staticWarps'])} directed warps; "
-          f"{len(index['enabledMaps'])} W3 maps enabled")
+          f"{len(index['enabledMaps'])} maps enabled")
     return 0
 
 

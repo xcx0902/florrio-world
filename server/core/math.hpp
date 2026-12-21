@@ -64,7 +64,7 @@ struct Vec2 {
 
 // Project a point onto the closed disc of `arena_radius - body_radius` around
 // the origin. This is the shape used by the local Garden fixture; Garden's real
-// walkable area comes from the map collision overlay (G2), not this helper.
+// walkable area comes from the map collision overlay, not this helper.
 [[nodiscard]] inline Vec2 clamp_to_disc(Vec2 point, double arena_radius, double body_radius) {
   if (!point.finite() || !(arena_radius > 0) || !(body_radius >= 0)) {
     return {};

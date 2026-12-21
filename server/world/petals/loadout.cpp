@@ -20,8 +20,7 @@ void WorldInstance::enqueue_loadout(core::AccountId account, const Loadout& load
     throw std::invalid_argument("Invalid loadout account");
   }
   for (const auto& item : loadout_value) {
-    if (item.kind != Petal::none &&
-        (!catalog_ || !catalog_->petal(item.kind).rarities[item.rarity])) {
+    if (item.kind != Petal::none && !catalog_->petal(item.kind).rarities[item.rarity]) {
       throw std::invalid_argument("Loadout item is absent from the catalog");
     }
   }
@@ -179,21 +178,13 @@ Loadout WorldInstance::initial_loadout(core::AccountId account) const {
   if (const auto* saved = loadout(account)) {
     return *saved;
   }
-  Loadout initial{};
-  if (catalog_) {
-    const auto& starter = catalog_->starting_petals();
-    const auto slots = talent_stats(account).slots;
-    for (std::size_t i = 0; i < starter.size() && i < slots; ++i) {
-      initial[i].kind = starter[i];
-    }
-  }
-  return initial;
+  return {};
 }
 
 void WorldInstance::equip_initial_petals(core::LifeId life) {
   const auto* player = players_.find_life(life);
   const auto* body = player ? store_.find(player->body) : nullptr;
-  if (!body || !catalog_) {
+  if (!body) {
     return;
   }
   const auto initial = initial_loadout(player->account);

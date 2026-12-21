@@ -4,14 +4,14 @@ import path from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import { observedPage } from './browser.mjs';
 import { readNativeUi } from './native-ui.mjs';
-import { readCombatScene } from './w2-observation.mjs';
+import { readCombatScene } from './combat-observation.mjs';
 import { waitVisibleWorld } from './world-observation.mjs';
 
 export function magicPetalCases({
   browser, output, temporary, devBinary, startHost, setHost, capture, guest, ready,
 }) {
   return {
-    async 'W2-magic-petals'() {
+    async 'magic-petals'() {
       let host, observed;
       const database = path.join(temporary, 'magic-petals.sqlite');
       const stages = [];
@@ -104,7 +104,7 @@ export function magicPetalCases({
           return count;
         });
         assert.ok(cyanPixels > 5, 'Original mana bar must draw cyan pixels near the flower');
-        await capture(observed, 'W2-magic-petals-orbit');
+        await capture(observed, 'magic-petals-orbit');
         await observed.page.mouse.down({ button: 'left' });
         const fired = await until(scene => {
           const launched = petals(scene, 95).find(entity => entity.handle === mecha.handle);
@@ -121,7 +121,7 @@ export function magicPetalCases({
         for (const entity of laid)
           assert.ok(Math.abs(Math.hypot(entity.x - flower.x, entity.y - flower.y) - 130) < 1,
             'Original Pollen bodies land at the base attack radius');
-        await capture(observed, 'W2-magic-petals-fired');
+        await capture(observed, 'magic-petals-fired');
         await post('clock?mode=step&steps=110');
         const replacement = await until(scene => petals(scene, 14).length >= 6,
           'Original ground Pollen coexists with its recharged orbit copies', 2);
@@ -130,7 +130,7 @@ export function magicPetalCases({
           assert.ok(current && current.x === entity.x && current.y === entity.y,
             'Ground Pollen stays fixed in the original client');
         }
-        await capture(observed, 'W2-magic-petals-recharged');
+        await capture(observed, 'magic-petals-recharged');
         await post('clock?mode=step&steps=150');
         const expired = await until(scene => laid.every(entity =>
           !petals(scene, 14).some(item => item.handle === entity.handle)),
@@ -153,7 +153,7 @@ export function magicPetalCases({
         'Paid Magic Missile uses its original native renderer during flight', 2);
         await observed.page.mouse.up({ button: 'left' });
         await post('clock?mode=step&steps=2');
-        await capture(observed, 'W2-magic-petals-magic-missile');
+        await capture(observed, 'magic-petals-magic-missile');
         stages.push({ magic, magicFired });
 
         // The first Mimic wraps to Antennae in the last active slot. The other
@@ -217,22 +217,22 @@ export function magicPetalCases({
         await checkReload(1, 2.5 * 0.825 ** 2);
         await checkReload(2, 2.5 * 0.825 ** 2);
         await checkReload(4, 3.5 * 0.825 ** 2, 1.5);
-        await capture(observed, 'W2-golden-leaf-reload-stacked');
+        await capture(observed, 'golden-leaf-reload-stacked');
         await observed.page.keyboard.press('2');
         await until(scene => widget(scene, 1)?.type === 1, 'First Golden Leaf moves to reserve');
         await checkReload(1, 2.5 * 0.825);
         await observed.page.keyboard.press('3');
         await until(scene => widget(scene, 2)?.type === 1, 'Second Golden Leaf moves to reserve');
         await checkReload(1, 2.5);
-        await capture(observed, 'W2-golden-leaf-reload-cleared');
-        await writeFile(path.join(output, 'W2-magic-petals-state.json'),
+        await capture(observed, 'golden-leaf-reload-cleared');
+        await writeFile(path.join(output, 'magic-petals-state.json'),
           JSON.stringify({ stages }, null, 2) + '\n');
       } catch (error) {
         if (observed && !observed.page.isClosed()) {
-          await writeFile(path.join(output, 'W2-magic-petals-failure.json'),
+          await writeFile(path.join(output, 'magic-petals-failure.json'),
             JSON.stringify({ error: error.stack, stages,
               scene: await readCombatScene(observed.page) }, null, 2) + '\n');
-          await capture(observed, 'W2-magic-petals-failure');
+          await capture(observed, 'magic-petals-failure');
         }
         throw error;
       } finally {

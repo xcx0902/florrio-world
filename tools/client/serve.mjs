@@ -73,7 +73,6 @@ export async function startWorldHost({
       [
         '/world/test/disconnect',
         '/world/test/notice',
-        '/world/test/projection',
         '/world/test/transfer',
         '/world/test/fixture',
         '/world/test/kill',

@@ -172,7 +172,7 @@ void instance_identity() {
 }
 
 void replay_fixture() {
-  const auto path = std::string(WORLD_SOURCE_ROOT) + "/tests/fixtures/replay-g1.json";
+  const auto path = std::string(WORLD_SOURCE_ROOT) + "/tests/fixtures/authority-replay.json";
   const auto log = sim::ReplayLog::load(path);
   check(log.lives.size() == 2, "fixture declares two lives");
   check(log.commands.size() == 10, "fixture declares ten commands");
@@ -193,7 +193,7 @@ void replay_fixture() {
   // regenerated only when a deliberate contract change is recorded in
   // docs/simulation-contract.md.
   const auto expected_path =
-      std::string(WORLD_SOURCE_ROOT) + "/tests/fixtures/replay-g1.expected.json";
+      std::string(WORLD_SOURCE_ROOT) + "/tests/fixtures/authority-replay.expected.json";
   std::ifstream input(expected_path);
   check(input.good(), "expected digest fixture exists");
   if (input.good()) {
@@ -214,7 +214,7 @@ void replay_fixture() {
   auto reseeded = log;
   reseeded.seed = log.seed + 1;
   check(sim::run_replay(reseeded).digest.sha256 == first.digest.sha256,
-        "movement is independent of the RNG seed in G1");
+        "authority movement is independent of the RNG seed");
 
   // A digest is a function of the state: a changed coordinate changes it.
   sim::EntityStore store(core::WorldInstanceId(1));

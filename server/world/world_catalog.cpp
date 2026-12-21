@@ -51,31 +51,6 @@ CatalogStatus parse_status(const core::JsonValue& object) {
   throw core::JsonError("Unknown catalog status: " + text);
 }
 
-PetalEffect parse_effect(const core::JsonValue& object) {
-  const auto text = require_string(object, "effect", 32);
-  if (text == "contact") {
-    return PetalEffect::contact;
-  }
-  if (text == "heal") {
-    return PetalEffect::heal;
-  }
-  if (text == "projectile") {
-    return PetalEffect::projectile;
-  }
-  throw core::JsonError("Unknown catalog petal effect: " + text);
-}
-
-MobAI parse_ai(const core::JsonValue& object) {
-  const auto text = require_string(object, "ai", 32);
-  if (text == "stationary") {
-    return MobAI::stationary;
-  }
-  if (text == "chase") {
-    return MobAI::chase;
-  }
-  throw core::JsonError("Unknown catalog mob ai: " + text);
-}
-
 MobRole parse_role(const core::JsonValue& object) {
   const auto text = require_string(object, "role", 32);
   if (text == "mob") {
@@ -336,7 +311,7 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
     throw core::JsonError("Unsupported content catalog schema: " + result.schema_);
   }
   result.version_ = require_string(root, "version", 64);
-  (void)require_string(root, "clientBuild", 64);
+  result.client_build_ = require_string(root, "clientBuild", 64);
   result.sha256_ = core::sha256_hex(text);
 
   const auto& rarity_rows = root.at("rarities");
@@ -378,7 +353,6 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
     }
     petal.kind = *kind;
     petal.name = require_string(entry, "name", 128);
-    petal.effect = parse_effect(entry);
     const auto& simulation = entry.at("simulation");
     if (!simulation.is_object()) {
       throw core::JsonError("Catalog petal simulation payload must be an object");
@@ -503,7 +477,6 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
       throw core::JsonError("Invalid catalog mob status");
     }
     mob.role = parse_role(entry);
-    mob.ai = parse_ai(entry);
     const auto& simulation = entry.at("simulation");
     if (!simulation.is_object()) {
       throw core::JsonError("Catalog mob simulation payload must be an object");
@@ -591,32 +564,11 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
     result.mobs_.push_back(std::move(mob));
   }
 
-  const auto* simulation = root.find("localSimulation");
-  if (simulation == nullptr || !simulation->is_object()) {
-    throw core::JsonError("Content catalog has no localSimulation section");
-  }
-  const auto& starting = simulation->at("startingPetals");
-  if (!starting.is_array() || starting.size() == 0) {
-    throw core::JsonError("localSimulation.startingPetals must be a non-empty array");
-  }
-  for (const auto& value : starting.items()) {
-    const auto key = value.as_string();
-    const auto kind = petal_from_sid(key);
-    if (!kind || result.find_petal(*kind) == nullptr) {
-      throw core::JsonError("localSimulation names an unknown petal: " + key);
-    }
-    result.starting_petals_.push_back(*kind);
-  }
-
-  // Wiki-derived behavior table. A catalog copied without its sibling package
-  // still loads; the shipped package always carries every behavior.
   std::filesystem::path behavior_path = behaviors;
   if (behavior_path.empty()) {
     behavior_path = path.parent_path().parent_path() / "behaviors" / "behaviors.json";
   }
-  if (std::filesystem::exists(behavior_path)) {
-    result.load_behaviors(behavior_path);
-  }
+  result.load_behaviors(behavior_path);
   return result;
 }
 

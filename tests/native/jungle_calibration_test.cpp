@@ -35,7 +35,8 @@ std::unique_ptr<w::WorldInstance> make_world(unsigned players = 1, bool relics =
     "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "spawn":[5000,5000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-    "respawnAreas":[{"x":4900,"y":4900,"width":200,"height":200,"center":[5000,5000]}]
+    "respawnAreas":[{"x":4900,"y":4900,"width":200,"height":200,"center":[5000,5000],
+                    "shape":{"kind":"rectangle","points":[[4900,4900],[5100,4900],[5100,5100],[4900,5100]]}}]
   })";
   map_text.replace(map_text.find("fixture"), 7, map_id);
   auto map = w::GardenMap::load_from_text(map_text);

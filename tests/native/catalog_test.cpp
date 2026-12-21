@@ -62,8 +62,6 @@ void enum_contracts(const w::WorldCatalog& catalog) {
             !catalog.mob(w::Mob::crystal).rarities[w::Rarity::common] &&
             catalog.petal(w::Petal::basic).rarities[w::Rarity::unique].has_value(),
         "enum lookup preserves name-only mobs and resolves empty Unique deltas");
-  check(catalog.starting_petals() == std::vector(5, w::Petal::basic),
-        "package sids become typed loadout entries");
   rejects([&] { (void)catalog.petal(w::Petal::none); }, "none is not a catalog petal");
   rejects([&] { (void)catalog.mob(static_cast<w::Mob>(57)); },
           "an explicitly cast debug mob enum cannot enter the catalog");
@@ -249,6 +247,7 @@ void malformed_enum_packages() {
   const auto original = core::read_text_file(
       std::string(WORLD_SOURCE_ROOT) + "/data/catalog/catalog.json", 8 * 1024 * 1024);
   const auto path = temporary.path / "catalog.json";
+  const auto behavior_path = std::filesystem::path(WORLD_SOURCE_ROOT) / "data/behaviors/behaviors.json";
   const auto reject_edit = [&](const std::string& before, const std::string& after,
                                const std::string& message) {
     auto text = original;
@@ -260,7 +259,7 @@ void malformed_enum_packages() {
       file << text;
       if (!file) throw std::runtime_error("Cannot write malformed catalog fixture");
     }
-    rejects([&] { (void)w::WorldCatalog::load(path); }, message);
+    rejects([&] { (void)w::WorldCatalog::load(path, behavior_path); }, message);
   };
   reject_edit("\"sid\": \"basic\"", "\"sid\": \"rose\"",
               "petal sid/id mismatch is rejected");
@@ -274,14 +273,35 @@ void malformed_enum_packages() {
   reject_edit("\"key\": \"common\"", "\"key\": \"unknown\"",
               "rarity declaration must match the enum registry");
   reject_edit("\"rarity\": 0", "\"rarity\": 10", "out-of-range rarity row is rejected");
-  reject_edit("\"effect\": \"contact\"", "\"effect\": \"unknown\"",
-              "unknown effect enum is rejected");
-  reject_edit("\"ai\": \"stationary\"", "\"ai\": \"unknown\"",
-              "unknown ai enum is rejected");
   reject_edit("\"role\": \"mob\"", "\"role\": \"unknown\"",
               "unknown role enum is rejected");
   reject_edit("\"status\": \"exported\"", "\"status\": \"unknown\"",
               "unknown catalog status enum is rejected");
+  std::ofstream(path) << original;
+  rejects([&] { (void)w::WorldCatalog::load(path); }, "missing behavior package is rejected");
+  const auto incomplete = temporary.path / "behaviors.json";
+  std::ofstream(incomplete) << R"({"schema":"world.behaviors/1","version":"test","mobs":{},"petals":{}})";
+  rejects([&] { (void)w::WorldCatalog::load(path, incomplete); },
+          "incomplete behavior package is rejected");
+}
+
+void compiled_map_requires_object_identity_and_shape() {
+  const auto load = [](std::string_view id, std::string_view shape) {
+    return w::GardenMap::load_from_text(std::string(R"({
+      "schema":"world.compiled-map/1","mapId":"fixture","source":{"sha256":"test"},
+      "grid":{"width":1,"height":1,"tileWidth":512},
+      "bounds":{"minX":0,"minY":0,"maxX":512,"maxY":512},
+      "playableRegion":{"minX":0,"minY":0,"maxX":512,"maxY":512},
+      "spawn":[256,256],"collision":[],"spawnAreas":[],"checkpoints":[],"respawnAreas":[],
+      "warps":[{"name":"entry","kind":"warp_destination","x":300,"y":300)") +
+      std::string(id) + std::string(shape) + "}]}");
+  };
+  constexpr std::string_view id = R"(,"id":"fixture/1/1")";
+  constexpr std::string_view shape = R"(,"shape":{"kind":"point","points":[[300,300]]})";
+  check(load(id, shape).warps().front().shape.contains({300, 300}, 0),
+        "compiled point uses the supplied geometry");
+  rejects([&] { (void)load("", shape); }, "missing object id is rejected");
+  rejects([&] { (void)load(id, ""); }, "missing object shape is rejected");
 }
 
 }  // namespace
@@ -294,12 +314,12 @@ int main() {
     check(identity.client.manifest_sha256.size() == 64, "manifest digest is a full SHA-256");
     check(identity.rules.identity().id == "world-rules", "rules package id");
     check(identity.rules.identity().sha256.size() == 64, "rules digest is a full SHA-256");
-    check(identity.map.identity.id == "garden", "map package id");
-    check(identity.map.status == "compiled", "Garden map is compiled");
-    check(identity.map.compiled_sha256 && identity.map.compiled_path, "compiled map asset is recorded");
+    check(identity.garden && identity.garden->map_id() == "garden", "Garden identity from current index");
+    check(identity.runtime_map_sha256.size() == 64 && !identity.garden_path.empty(),
+          "compiled map asset is recorded");
     check(identity.garden && identity.garden->collision_shapes().size() == 3345,
           "compiled Garden collision is loaded");
-    check(identity.map.source_sha256 ==
+    check(identity.garden->source_sha256() ==
               "798fd4992eb4b2889904cc51da754e9f7c573966803e0142c882fa4f9d163184",
           "Garden source digest matches the frozen TMJ");
     check(identity.content && identity.content->petal_count() == 118 &&
@@ -323,6 +343,7 @@ int main() {
     unique_petal_contract(*identity.content);
     unique_mob_contract(*identity.content);
     malformed_enum_packages();
+    compiled_map_requires_object_identity_and_shape();
 
     // The rules package must declare every cadence it is used for, and unknown
     // values must stay explicitly absent instead of becoming zero.
@@ -331,7 +352,6 @@ int main() {
     check(identity.intervals.publish == core::milliseconds(30), "publish cadence from rules");
     check(identity.rules.numeric_parameter("combat.attack_radius") == 130,
           "host rules retain the calibrated Desert attack radius");
-    check(identity.intervals.save_batch == core::milliseconds(5000), "save cadence from rules");
     check(identity.max_catch_up_steps == 8, "catch-up cap from rules");
     check(identity.rules.parameter("coordinates.tileToSimulationUnits").value.has_value() &&
               *identity.rules.parameter("coordinates.tileToSimulationUnits").value == 512.0,
@@ -359,7 +379,7 @@ int main() {
     check(!startup.at("revision").as_string().empty(), "startup record revision");
     check(startup.at("rules").at("sha256").as_string() == identity.rules.identity().sha256,
           "startup record rules digest");
-    check(startup.at("map").at("sha256").as_string() == identity.map.identity.sha256,
+    check(startup.at("map").at("sha256").as_string() == identity.runtime_map_sha256,
           "startup record map digest");
     check(startup.at("map").at("status").as_string() == "compiled",
           "startup record map status");
@@ -395,7 +415,9 @@ int main() {
     rejects([&] { app::load_identity(root + "/missing"); }, "missing data root refused");
     rejects([] { core::parse_json("{,}"); }, "malformed JSON refused");
 
-    check(identity.map.compiled_sha256.has_value(), "compiled map digest is present");
+    check(identity.world_index_sha256.size() == 64 && identity.enabled_map_count == 11,
+          "current map index identity includes dynamically generated maps");
+    check(!health.find("stage"), "health does not expose historical milestone labels");
 
     check(!florr::catalog::build_info().revision.empty(), "build info revision is rendered");
     check(!florr::catalog::build_info().build_type.empty(), "build info build type is rendered");

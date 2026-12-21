@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { startWorldHost } from './serve.mjs';
 import { launchBrowser, observedPage } from './browser.mjs';
 import { readNativeUi } from './native-ui.mjs';
-import { readCombatScene } from './w2-observation.mjs';
+import { readCombatScene } from './combat-observation.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
 import { decodeObservedFrames } from './reconnect-test.mjs';
 import { transport } from './protocol.mjs';

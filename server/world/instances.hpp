@@ -8,8 +8,7 @@
 namespace florr::world {
 
 // Long-lived world instances are owned by their instance ID and map, never by a
-// wave/match ordinal. The registry only allocates and records identity; G2 adds
-// geometry, entities and ecology on top of it.
+// wave/match ordinal. The registry only allocates and records identities.
 class InstanceRegistry {
  public:
   InstanceRegistry() = default;

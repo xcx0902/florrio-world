@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { writeFile } from 'node:fs/promises';
-import { readCombatScene, installNativeCanvasProbe, readNativeCanvasProbe } from './w2-observation.mjs';
+import { readCombatScene, installNativeCanvasProbe, readNativeCanvasProbe } from './combat-observation.mjs';
 import { readWorld, waitWorld, waitVisibleWorld } from './world-observation.mjs';
 import { observedPage } from './browser.mjs';
 import { readNativeUi } from './native-ui.mjs';
@@ -10,7 +10,7 @@ import { decodeObservedFrames, runReconnectCase } from './reconnect-test.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
 import { transport } from './protocol.mjs';
 
-export function w2Cases({ browser, output, temporary, devBinary, startHost, setHost, capture, guest, ready }) {
+export function combatCases({ browser, output, temporary, devBinary, startHost, setHost, capture, guest, ready }) {
   let host;
   const start = async (name, options = {}) => {
     host = await startHost({ nativeBinary: devBinary, database: path.join(temporary, `${name}.sqlite`), ...options });
@@ -114,7 +114,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
     return liveScene(observed);
   };
   return {
-    async 'W2-recorded-dandelion'() {
+    async 'recorded-dandelion'() {
       await start('recorded-dandelion');
       const observed = await enter();
       const stages = [];
@@ -142,7 +142,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           const name = `recorded-dandelion${death ? '-death' : ''}`;
           assert.equal((await post(`fixture?name=${name}&group=${observed.group}`)).queued, true);
           await post('clock?mode=step&steps=2');
-          const ready = await until(() => liveScene(observed), scene => {
+          await until(() => liveScene(observed), scene => {
             const plant = scene.entities.find(entity => entity.mob?.type === 36 && !(entity.style.flags & 1));
             return plant && seeds(scene, plant.handle).length === 10 &&
               seeds(scene, plant.handle).every(seed => seed.transformFollow === plant.handle &&
@@ -157,8 +157,9 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           for (const seed of original) {
             assert.equal(seed.petal, null, 'Attached seed uses native projectile component');
             assert.equal(seed.style.type, 14);
-            assert.ok(Math.abs(seed.radius - 0.36 * plant.radius) < 0.001);
-            assert.ok(Math.abs(Math.hypot(seed.x, seed.y) - 1.8 * plant.radius) < 0.01);
+            // Recorded Rare seeds retain these dimensions after Factory enlarged the plant.
+            assert.ok(Math.abs(seed.radius - 16.2) < 0.001);
+            assert.ok(Math.abs(Math.hypot(seed.x, seed.y) - 81) < 0.01);
             const slot = (Math.atan2(seed.y, seed.x) + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 5);
             assert.ok(Math.abs(slot - Math.round(slot)) < 0.001);
             slots.push(Math.round(slot) % 10);
@@ -184,8 +185,8 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
               Math.hypot(image.matrix[4] - expectedX, image.matrix[5] - expectedY) < 0.15);
             assert.ok(draw, `Original native sprite draws at seed ${seed.handle}'s parent-transformed center`);
             const scale = Math.hypot(...draw.matrix.slice(0, 2));
-            assert.ok(Math.abs(scale / cameraScale - plant.radius / 25) < 0.0001,
-              'Original Dandelion bitmap uses the plant rarity scale');
+            assert.ok(Math.abs(scale / cameraScale - seed.radius / 9) < 0.0001,
+              'Original Dandelion bitmap scales with the seed radius');
             const angle = Math.atan2(draw.matrix[1], draw.matrix[0]) - seed.worldTransform.angle;
             assert.ok(Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) < 0.0001,
               'Native sprite rotation follows the composed seed angle');
@@ -193,22 +194,22 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
               'The original native seed produces opaque white pixels at its logical center');
             return { handle: seed.handle, expectedX, expectedY, cameraScale, scale, draw };
           });
-          await capture(observed, `W2-recorded-dandelion${death ? '-death' : ''}-attached`);
+          await capture(observed, `recorded-dandelion${death ? '-death' : ''}-attached`);
           const before = await session(observed.group);
-          // Retract the petal while approaching. Holding attack throughout the
-          // camera's stop interpolation can hit twice before the first release
-          // is inspected, even though each hit correctly fires just one seed.
+          // Stop outside neutral contact range before entering the attack orbit.
           await observed.page.keyboard.down('Shift');
           pointer = 940;
           await observed.page.mouse.move(940, 450);
           const approached = await advance(() => session(observed.group), current => current.defend &&
-            current.bodyX >= before.bodyX + 80, 'Real input approaches the Dandelion with a retracted petal', 100);
+            current.bodyX >= before.bodyX + 55, 'Real input approaches the Dandelion with a retracted petal', 100);
           pointer = undefined;
           await observed.page.mouse.move(640, 450);
           await advance(() => session(observed.group), current => current.aimDistance < 1,
             'Original centered movement input');
           await observed.page.keyboard.up('Shift');
           await observed.page.mouse.down({ button: 'left' });
+          const attacking = await advance(() => session(observed.group),
+            current => current.attack && !current.defend, 'Original attack input reaches authority', 80);
           const released = await advance(() => liveScene(observed), scene => death
             ? !scene.entities.some(entity => entity.handle === plant.handle && !(entity.style.flags & 1)) &&
               seeds(scene).some(entity => handles.includes(entity.handle) && !entity.transformFollow)
@@ -224,12 +225,6 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
             'Firing never spawns replacement seed entities');
           const launched = survivors.filter(seed => !seed.transformFollow);
           if (!death) assert.equal(launched.length, 1, 'One native seed detaches for a normal shot');
-          const attacking = await session(observed.group);
-          // The death burst can knock the flower back after the approach was
-          // confirmed. Check its approach before contact and its live attack
-          // state after the original client has observed the released seeds.
-          assert.ok(attacking.attack && approached.bodyX >= before.bodyX + 80,
-            'Original attack input hits after approaching the Dandelion');
           for (const seed of launched) {
             assert.ok(Math.abs(seed.x) > 1000 && Math.abs(seed.y) > 1000,
               'Detached native transform uses global coordinates');
@@ -242,20 +237,20 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           await advance(() => session(observed.group), current => !current.attack,
             'Original attack release');
           assert.deepEqual(observed.errors, []);
-          await capture(observed, `W2-recorded-dandelion${death ? '-death' : ''}-released`);
+          await capture(observed, `recorded-dandelion${death ? '-death' : ''}-released`);
           stages.push({ death, ready, attached, handles, attachedCanvas, canvasSeedMeasurements, before, approached, attacking, released, later,
             canvas: await readNativeCanvasProbe(observed.page), native: await state() });
         }
-        await save('W2-recorded-dandelion', { stages });
+        await save('recorded-dandelion', { stages });
       } catch (error) {
-        await save('W2-recorded-dandelion-failure', { error: error.stack, stages,
+        await save('recorded-dandelion-failure', { error: error.stack, stages,
           scene: await readCombatScene(observed.page), canvas: await readNativeCanvasProbe(observed.page),
           native: await state() });
-        await capture(observed, 'W2-recorded-dandelion-failure');
+        await capture(observed, 'recorded-dandelion-failure');
         throw error;
       } finally { await observed.context.close(); }
     },
-    async 'W2-recorded-poison'() {
+    async 'recorded-poison'() {
       await start('recorded-poison');
       const observed = await enter();
       let pointer;
@@ -276,7 +271,8 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
       try {
         await post('clock?mode=manual');
         await post(`fixture?name=empty&group=${observed.group}`);
-        await post('clock?mode=step&steps=12');
+        // Contact during the native spawn-protection window does not apply poison.
+        await post('clock?mode=step&steps=110');
         await installNativeCanvasProbe(observed.page);
         await post(`fixture?name=recorded-poison-contact&group=${observed.group}`);
         await post('clock?mode=step&steps=2');
@@ -287,7 +283,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         const baseline = await until(() => readNativeCanvasProbe(observed.page), probe =>
           flowerDiscs(probe).length > 0, 'Original untinted flower Canvas fill');
         const baselineFill = flowerDiscs(baseline).at(-1);
-        await capture(observed, 'W2-recorded-poison-before');
+        await capture(observed, 'recorded-poison-before');
         pointer = 940;
         await observed.page.mouse.move(940, 450);
         const poisoned = await advance(() => liveScene(observed), scene =>
@@ -308,7 +304,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           flowerDiscs(probe).some(disc => disc.now > tinted.now &&
             disc.pixel[2] > disc.pixel[0] && disc.pixel[0] > disc.pixel[1]),
         'Original poisoned flower draws purple after the contact flash fades');
-        await capture(observed, 'W2-recorded-poison-tinted');
+        await capture(observed, 'recorded-poison-tinted');
         const cleared = await until(() => advanceScene(observed), scene =>
           scene.entities.some(entity => entity.player && entity.effectFlags === 0 &&
             entity.faceRender.poison < 0.01), 'Poison expiry clears native status and tint');
@@ -316,18 +312,18 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           flowerDiscs(probe).some(disc => disc.now > cleared.now && disc.style === baselineFill.style),
         'Original flower returns to its untinted Canvas fill');
         assert.deepEqual(observed.errors, []);
-        await capture(observed, 'W2-recorded-poison-cleared');
-        await save('W2-recorded-poison', { before, baseline, baselineFill, poisoned,
+        await capture(observed, 'recorded-poison-cleared');
+        await save('recorded-poison', { before, baseline, baselineFill, poisoned,
           tinted, poisonCanvas, cleared, clearCanvas, native: await state() });
       } catch (error) {
-        await save('W2-recorded-poison-failure', { error: error.stack,
+        await save('recorded-poison-failure', { error: error.stack,
           scene: await readCombatScene(observed.page), canvas: await readNativeCanvasProbe(observed.page),
           native: await state() });
-        await capture(observed, 'W2-recorded-poison-failure');
+        await capture(observed, 'recorded-poison-failure');
         throw error;
       } finally { await observed.context.close(); }
     },
-    async 'W2-recorded-shovel'() {
+    async 'recorded-shovel'() {
       const database = path.join(temporary, 'recorded-shovel.sqlite');
       await start('recorded-shovel', { database });
       const initial = await enter();
@@ -380,7 +376,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         const dotProbe = await until(() => readNativeCanvasProbe(observed.page), probe =>
           probe.dots.some(dot => Math.abs(dot.x - 640) < 2 && Math.abs(dot.y - 450) < 2 &&
             Math.abs(dot.radius - 25) < 0.01), 'Original layer5 underground black dot');
-        await capture(observed, 'W2-recorded-shovel-underground');
+        await capture(observed, 'recorded-shovel-underground');
         await observed.page.mouse.up({ button: 'right' });
         await until(async () => {
           await post('clock?mode=step&steps=2');
@@ -400,18 +396,18 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           Math.abs(dot.x - 640) < 2 && Math.abs(dot.y - 450) < 2 && Math.abs(dot.radius - 25) < 0.01),
         'Native underground dot stops after expiry');
         assert.deepEqual(observed.errors, []);
-        await capture(observed, 'W2-recorded-shovel-emerged');
-        await save('W2-recorded-shovel', { before, underground, emerged, dotProbe, afterProbe,
+        await capture(observed, 'recorded-shovel-emerged');
+        await save('recorded-shovel', { before, underground, emerged, dotProbe, afterProbe,
           native: await state() });
       } catch (error) {
-        await save('W2-recorded-shovel-failure', { error: error.stack,
+        await save('recorded-shovel-failure', { error: error.stack,
           scene: await readCombatScene(observed.page), canvas: await readNativeCanvasProbe(observed.page),
           native: await state() });
-        await capture(observed, 'W2-recorded-shovel-failure');
+        await capture(observed, 'recorded-shovel-failure');
         throw error;
       } finally { await observed.context.close(); }
     },
-    async 'W2-mob-health'() {
+    async 'mob-health'() {
       await start('mob-health');
       const observed = await enter();
       try {
@@ -464,7 +460,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         };
         const fullBar = await until(readBar, bar => bar?.filledPixels > 40,
           'Original mob health bar produces green pixels');
-        await capture(observed, 'W2-mob-health');
+        await capture(observed, 'mob-health');
         await observed.page.mouse.down({ button: 'left' });
         const damaged = await until(async () => {
           await post('clock?mode=step&steps=2');
@@ -478,17 +474,17 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           bar?.filledPixels > 0 && bar.filledPixels < fullBar.filledPixels * 0.85,
         'Original visible health bar shrinks after real damage');
         assert.deepEqual(observed.errors, []);
-        await capture(observed, 'W2-mob-health-damaged');
-        await save('W2-mob-health', { initial, labels, fullBar, damaged, damagedBar, native: await state() });
+        await capture(observed, 'mob-health-damaged');
+        await save('mob-health', { initial, labels, fullBar, damaged, damagedBar, native: await state() });
       } catch (error) {
-        await save('W2-mob-health-failure', { error: error.stack,
+        await save('mob-health-failure', { error: error.stack,
           scene: await readCombatScene(observed.page), labels: await readNativeUi(observed.page),
           native: await state() });
-        await capture(observed, 'W2-mob-health-failure');
+        await capture(observed, 'mob-health-failure');
         throw error;
       } finally { await observed.context.close(); }
     },
-    async 'W2-recorded-native'() {
+    async 'recorded-native'() {
       await start('recorded-native');
       const observed = await enter();
       try {
@@ -571,7 +567,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           assert.ok(strokes.every(stroke => Math.abs(stroke.width - 2.5) < 0.01),
             'Lightning uses the original 2.5 world-unit stroke');
         }
-        await capture(observed, 'W2-recorded-native');
+        await capture(observed, 'recorded-native');
         await observed.page.waitForTimeout(700);
         const late = await liveScene(observed), faded = await readNativeCanvasProbe(observed.page);
         for (const arc of expectedArcs) {
@@ -595,20 +591,20 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           ['Dandelion', 'Hornet', 'Rare'].every(text => labels.some(label => label.text === text)),
         'Original Rare mob health labels');
         assert.deepEqual(observed.errors, []);
-        await save('W2-recorded-native', { early, late, expectedArcs, labels, canvas: faded,
+        await save('recorded-native', { early, late, expectedArcs, labels, canvas: faded,
           native: await state() });
-        await capture(observed, 'W2-recorded-native-faded');
+        await capture(observed, 'recorded-native-faded');
       } catch (error) {
-        await save('W2-recorded-native-failure', { error: error.stack,
+        await save('recorded-native-failure', { error: error.stack,
           scene: await readCombatScene(observed.page),
           canvas: await readNativeCanvasProbe(observed.page), native: await state() });
-        await capture(observed, 'W2-recorded-native-failure');
+        await capture(observed, 'recorded-native-failure');
         throw error;
       } finally {
         await observed.context.close();
       }
     },
-    async 'W2-flower-mobs'() {
+    async 'flower-mobs'() {
       await start('flower-mobs');
       const observed = await enter();
       const stacks = [];
@@ -618,15 +614,16 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         let previousHandles = [];
         for (let generation = 0; generation < 2; ++generation) {
           assert.equal((await post(`fixture?name=flower-mobs&group=${observed.group}`)).queued, true);
+          const visibleMob = (scene, type) => scene.entities.find(entity =>
+            entity.mob?.type === type && entity.mob.renderer && entity.health > 0 &&
+            !(entity.style.flags & 1) && !previousHandles.includes(entity.handle));
           const scene = await until(async () => {
             assert.deepEqual(observed.errors, [], stacks.join('\n'));
             return readCombatScene(observed.page);
-          }, scene => [63, 66, 70, 83].every(type =>
-            scene.entities.some(entity => entity.mob?.type === type && entity.mob.renderer &&
-              !previousHandles.includes(entity.handle))),
+          }, scene => [63, 66, 70, 83].every(type => visibleMob(scene, type)),
           'Original flower-like mob renderers');
           for (const type of [63, 66, 70, 83]) {
-            const entity = scene.entities.find(entity => entity.mob?.type === type);
+            const entity = visibleMob(scene, type);
             assert.ok(entity.player, `Mob ${type} requires native flower state`);
             assert.equal(entity.healthFlags, 2, `Mob ${type} retains mob health rendering`);
           }
@@ -637,17 +634,23 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           assert.deepEqual(observed.errors, [], stacks.join('\n'));
           stages.push(rendered);
         }
-        await capture(observed, 'W2-flower-mobs');
-        await save('W2-flower-mobs', { stages, stacks });
+        await capture(observed, 'flower-mobs');
+        await save('flower-mobs', { stages, stacks });
       } finally {
         await observed.context.close();
       }
     },
-    async 'W3-gallery'() {
+    async 'gallery'() {
       const database = path.join(temporary, 'mob-gallery.sqlite');
       await start('mob-gallery', { database });
       const original = await enter();
       let restored;
+      const rockDefeats = account => Number(execFileSync('python3', ['-c',
+        'import sqlite3, sys\n' +
+        'from pathlib import Path\n' +
+        'with sqlite3.connect(Path(sys.argv[1]).as_uri() + "?mode=ro", uri=True) as db:\n' +
+        ' row = db.execute("SELECT count FROM mob_defeats WHERE account=? AND type=1 AND rarity=0", (sys.argv[2],)).fetchone()\n' +
+        ' print(row[0] if row else 0)', database, account], { encoding: 'utf8' }));
       const recent = (o, label) => o.page.evaluate(text =>
         performance.now() - window.__worldProbe.labelLastSeen[text] < 300, label);
       const showRock = async o => {
@@ -662,44 +665,69 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           await o.page.waitForTimeout(550);
           if (await recent(o, rockDetails)) {
             assert.equal(await recent(o, '45.5%'), true, 'Common Rock tooltip shows its loot odds');
-            assert.equal(await recent(o, '1'), true, 'Common Rock tile displays one defeat');
             return;
           }
         }
         assert.fail('The original Gallery did not open and show the Rock tooltip');
       };
       try {
+        const account = await original.page.evaluate(() => localStorage.getItem('cp6_player_id'));
+        assert.ok(account, 'The original client has a saved guest identity');
         const initial = await state();
         const mobs = initial.world.entities.filter(entity => entity.kind === 'mob');
         assert.ok(mobs.length > 3, 'Production Garden populated its spawn areas');
         assert.ok(new Set(mobs.map(entity => entity.type)).size > 3, 'Garden spawned multiple species');
-        const before = initial.world.eventCursor;
-        await post('fixture?name=target');
-        await stop(original);
+        assert.equal((await post(`fixture?name=target&group=${original.group}`)).queued, true);
+        const activeMobs = value => value.world.entities.filter(entity => entity.kind === 'mob');
+        const isolated = await until(state, value => {
+          const active = activeMobs(value);
+          return active.length === 1 && active[0].type === 1 && active[0].rarity === 0;
+        }, 'Isolated Common Rock for gallery verification');
+        const [target] = activeMobs(isolated);
+        const fighter = await stop(original);
+        const previousCount = rockDefeats(account);
         await original.page.mouse.down({ button: 'left' });
         await until(state, value => value.world.events.some(event =>
-          event.sequence > before && event.type === 'death'), 'original controls defeat fixture Rock');
+          event.sequence > isolated.world.eventCursor && event.type === 'death' &&
+          event.slot === target.slot && event.generation === target.generation &&
+          event.attackerLife === fighter.life),
+        'original controls defeat fixture Rock');
         await original.page.mouse.up({ button: 'left' });
+        await until(() => session(original.group), current =>
+          current.sentProfileVersion > fighter.profileVersion &&
+          current.confirmedTick >= current.profileDeliveryTick,
+        'Original client received the defeat profile');
+        const count = rockDefeats(account);
+        assert.equal(count, previousCount + 1, 'A Rock defeat adds exactly one to the gallery');
         await showRock(original);
-        await capture(original, 'W3-gallery');
+        await capture(original, 'gallery');
 
         const storage = await original.context.storageState();
         const oldOrigin = new URL(host.url).origin;
         await original.context.close();
         await host.close();
         await start('mob-gallery-restart', { database });
+        const restoredCount = rockDefeats(account);
+        assert.equal(restoredCount, count, 'Gallery defeats survive a host restart');
         storage.origins = storage.origins.map(entry => entry.origin === oldOrigin
           ? { ...entry, origin: new URL(host.url).origin } : entry);
         restored = await enter(storage);
+        assert.equal(await restored.page.evaluate(() => localStorage.getItem('cp6_player_id')), account);
+        await post(`fixture?name=empty&group=${restored.group}`);
+        await until(state, value => activeMobs(value).length === 0, 'Isolated restarted gallery');
         await showRock(restored);
-        await capture(restored, 'W3-gallery-restart');
+        await capture(restored, 'gallery-restart');
+        await save('gallery', { previousCount, count, restoredCount });
+      } catch (error) {
+        await capture(restored ?? original, 'gallery-failure');
+        throw error;
       } finally {
         await original.context.close();
         await restored?.context.close();
       }
     },
-    async 'W2-abandon'() {
-      await start('w2-abandon');
+    async 'abandon'() {
+      await start('abandon');
       const o = await enter();
       try {
         await post('fixture?name=empty');
@@ -765,27 +793,29 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         };
         const first = await abandon();
         const second = await abandon();
-        await save('W2-abandon', { entered, moving, first, second, scene, native: await state() });
-        await capture(o, 'W2-abandon');
+        await save('abandon', { entered, moving, first, second, scene, native: await state() });
+        await capture(o, 'abandon');
       } catch (error) {
-        await save('W2-abandon-failure', { native: await state(), scene: await liveScene(o), world: await readWorld(o.page) });
-        await capture(o, 'W2-abandon-failure');
+        await save('abandon-failure', { native: await state(), scene: await liveScene(o), world: await readWorld(o.page) });
+        await capture(o, 'abandon-failure');
         throw error;
       } finally { await o.context.close(); }
     },
-    async 'W2-01'() {
-      await start('w2-01');
+    async 'movement'() {
+      await start('movement');
       const o = await enter();
       try {
-        const initialScene = await liveScene(o);
+        await post(`fixture?name=empty&group=${o.group}`);
+        const livePetals = (scene) => scene.entities.filter((entity) =>
+          entity.petal && entity.health > 0 && !(entity.style.flags & 1));
+        const initialScene = await until(() => liveScene(o), scene =>
+          livePetals(scene).length === 5, 'Five live starter petals');
         const initialPlayer = initialScene.entities.find(e => e.player);
         assert.equal(initialPlayer?.health, 255, 'Player must enter with full health');
         assert.equal(initialPlayer.secondaryHealth, 0, 'Player must enter without a shield');
         assert.equal(initialPlayer.angle, 0, 'Player flower must start upright');
-        assert.equal(initialScene.entities.filter(e => e.petal?.type === 1 && e.petal.rarity === 0).length,
+        assert.equal(livePetals(initialScene).filter(e => e.petal.type === 1 && e.petal.rarity === 0).length,
           5, 'First entry must equip five Common Basic petals');
-        assert.ok(!initialScene.entities.some(e => e.petal && e.petal.type !== 1),
-          'First entry retained a Rose or Missile placeholder');
         const first = await stop(o);
         const still = await stop(o);
         assert.ok(Math.hypot(still.bodyX - first.bodyX, still.bodyY - first.bodyY) < 2);
@@ -820,7 +850,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         const right = await shuttle(1120, 450), left = await shuttle(160, 450);
         const up = await shuttle(640, 140), down = await shuttle(640, 780);
         const nativeAfter=await state();
-        await save('W2-01-after-directions',{still,right,left,up,down,directions,native:nativeAfter});
+        await save('movement-after-directions',{still,right,left,up,down,directions,native:nativeAfter});
         assert.ok(right.bodyX > still.bodyX + 5 && left.bodyX < right.bodyX - 5,
           `two-direction movement failed: ${JSON.stringify({still:{x:still.bodyX,y:still.bodyY,aim:still.aimAngle,dist:still.aimDistance},right:{x:right.bodyX,y:right.bodyY,aim:right.aimAngle,dist:right.aimDistance},left:{x:left.bodyX,y:left.bodyY,aim:left.aimAngle,dist:left.aimDistance}})}`);
         assert.ok(up.bodyY < left.bodyY - 5 && down.bodyY > up.bodyY + 5);
@@ -835,13 +865,14 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         const scene = await liveScene(o);
         assert.ok(scene.entities.some(e => e.petal?.type === 1));
         assert.ok(scene.entities.filter(e => e.petal).every(e => e.petal.type === 1));
-        assert.ok(scene.entities.some(e => e.mob?.renderer));
-        await save('W2-01', { first, still, right, left, up, down, directions, attack, defend, scene, native: await state() });
-        await capture(o, 'W2-01');
+        assert.ok(!scene.entities.some(e => e.mob && e.health > 0),
+          'The movement scene remains isolated from live mobs');
+        await save('movement', { first, still, right, left, up, down, directions, attack, defend, scene, native: await state() });
+        await capture(o, 'movement');
       } finally { await o.context.close(); }
     },
-    async 'W2-02'() {
-      await start('w2-02');
+    async 'multiplayer'() {
+      await start('multiplayer');
       const a = await enter(), b = await enter();
       try {
         assert.notEqual(await a.page.evaluate(() => localStorage.getItem('cp6_player_id')), await b.page.evaluate(() => localStorage.getItem('cp6_player_id')));
@@ -874,18 +905,18 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           assert.equal(scene.entities.filter(e => e.style?.type === 15 && e.petal?.owner === own.handle && !(e.style.flags & 1)).length, 5,
             'Only the local orbiting petals are promoted above the other flower');
         }
-        for (const [o, label] of [[a,'A'],[b,'B']]) await capture(o, `W2-02-${label}`);
-        await save('W2-02', { initial, movedA, stationaryB, movedB, sceneA, sceneB, native: await state() });
+        for (const [o, label] of [[a,'A'],[b,'B']]) await capture(o, `multiplayer-${label}`);
+        await save('multiplayer', { initial, movedA, stationaryB, movedB, sceneA, sceneB, native: await state() });
       } catch (error) {
-        await save('W2-02-failure', { error: error.stack, sceneA: await readCombatScene(a.page),
+        await save('multiplayer-failure', { error: error.stack, sceneA: await readCombatScene(a.page),
           sceneB: await readCombatScene(b.page), native: await state() });
-        await capture(a, 'W2-02-failure-A');
-        await capture(b, 'W2-02-failure-B');
+        await capture(a, 'multiplayer-failure-A');
+        await capture(b, 'multiplayer-failure-B');
         throw error;
       } finally { await a.context.close(); await b.context.close(); }
     },
-    async 'W2-03'() {
-      await start('w2-03');
+    async 'collision'() {
+      await start('collision');
       const o = await enter();
       try {
         const beforeWall = (await state()).world.eventCursor;
@@ -909,12 +940,12 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           e.sequence > beforeOrbit && e.type === 'health-change' && e.cause === 'petal-contact'),
         'petal narrow-phase contact');
         await o.page.mouse.up({ button:'left' });
-        await capture(o,'W2-03');
-        await save('W2-03',{contact, trajectory, petalContact, scene:await liveScene(o)});
+        await capture(o,'collision');
+        await save('collision',{contact, trajectory, petalContact, scene:await liveScene(o)});
       } finally { await o.context.close(); }
     },
-    async 'W2-04'() {
-      await start('w2-04');
+    async 'combat-death'() {
+      await start('combat-death');
       const o = await enter();
       let navigations = 0;
       o.page.on('framenavigated', f => { if(f === o.page.mainFrame()) ++navigations; });
@@ -925,7 +956,10 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         await o.page.mouse.down({button:'left'});
         const killed = await until(state, s => s.world.events.some(e => e.type === 'death' && e.life !== before.life), 'normal combat kill');
         await o.page.mouse.up({button:'left'});
-        await capture(o,'W2-04-kill');
+        await capture(o,'combat-death-kill');
+        await until(() => liveScene(o), scene => scene.entities.some(entity =>
+          entity.player && entity.health > 0 && !(entity.effectFlags & 32)),
+        'Spawn protection expired before the lethal contact');
         await post('fixture?name=death');
         const dead = await until(() => session(o.group), s => s?.playerPhase === 2, 'normal body contact death');
         await move(o,1120,450,350);
@@ -938,7 +972,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           Object.entries(s.labels).some(([label, seen]) => source.test(label) && s.now - seen < 500),
         `death screen names ${source}`);
         const rockDeath = await deathScreen(/\bRock\b/);
-        await capture(o,'W2-04-dead');
+        await capture(o,'combat-death-dead');
         await o.page.mouse.move(640,450);
         await o.page.waitForTimeout(3100);
         const returnedHome = async (button) => {
@@ -954,7 +988,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         // The frozen Continue hit target is at (640,525) in the 1280x900 canvas.
         await o.page.mouse.click(640,525,{delay:80});
         const left = await returnedHome('Continue');
-        await capture(o,'W2-04-home');
+        await capture(o,'combat-death-home');
         await ready(o, before.entityHandle + 32768);
         const reentered = await session(o.group);
         assert.ok(reentered.life && reentered.life !== before.life, 'Ready did not create a fresh life');
@@ -969,25 +1003,27 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         const abandoned = await returnedHome('Abandon');
         assert.equal(navigations,0,'Leaving a run reloaded the document');
         const decoded = await decodeObservedFrames(o.page);
-        await save('W2-04',{before,killed,dead,afterDead,rockDeath,left,reentered,unknownDeath,abandoned,navigations,decoded,native:await state()});
+        await save('combat-death',{before,killed,dead,afterDead,rockDeath,left,reentered,unknownDeath,abandoned,navigations,decoded,native:await state()});
       } finally { await o.context.close(); }
     },
-    async 'W2-drop-flight'() {
+    async 'drop-flight'() {
       await start('drop-flight');
       const observed = await enter();
       const stages = [];
       try {
         await post('clock?mode=manual');
         await post(`fixture?name=empty&group=${observed.group}`);
-        await post('clock?mode=step&steps=10');
+        await post('clock?mode=step&steps=20');
         await observed.page.waitForTimeout(200);
         await installNativeCanvasProbe(observed.page);
         await post('fixture?name=drop');
         await post('clock?mode=step&steps=2');
+        const isFixtureDrop = (entity) => entity.drop?.renderer && entity.drop.type === 1 &&
+          entity.drop.rarity === 1 && !entity.drop.collected && !(entity.style.flags & 1);
         const ground = await until(() => liveScene(observed), scene =>
-          scene.entities.some(entity => entity.drop?.renderer && !entity.drop.collected),
+          scene.entities.some(isFixtureDrop),
         'Native ground drop before pickup');
-        const drop = ground.entities.find(entity => entity.drop);
+        const drop = ground.entities.find(isFixtureDrop);
         assert.equal(drop.style.type, 10, 'Ground drops render below mobs');
         await observed.page.waitForTimeout(220);
         const groundCanvas = await readNativeCanvasProbe(observed.page);
@@ -1001,7 +1037,7 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         const card = groundCanvas.images.findLast(image =>
           Math.hypot(image.centerX - screenX, image.centerY - screenY) < 25);
         assert.ok(card, 'The original Canvas draws the drop on the ground');
-        await capture(observed, 'W2-drop-flight-ground');
+        await capture(observed, 'drop-flight-ground');
         let collected;
         for (let tick = 0; tick < 45; ++tick) {
           await observed.page.mouse.move(1000 + tick % 2, 450);
@@ -1035,31 +1071,40 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         const distances = images.map(image => Math.hypot(image.centerX - 640, image.centerY - 450));
         assert.ok(Math.min(...distances) < 15 && Math.max(...distances) > 25,
           'The original drop animation flies toward the flower');
-        await capture(observed, 'W2-drop-flight-collected');
+        await capture(observed, 'drop-flight-collected');
         await post('clock?mode=step&steps=10');
         const gone = await until(() => advanceScene(observed), scene =>
           !scene.entities.some(entity => entity.handle === drop.handle), 'Completed drop retirement');
         assert.equal(gone.inventory[11], 1, 'Collection commits the inventory exactly once');
-        await save('W2-drop-flight', { ground, groundCanvas, card, collected,
+        await save('drop-flight', { ground, groundCanvas, card, collected,
           flightCanvas, distances, gone, native: await state() });
       } catch (error) {
-        await save('W2-drop-flight-failure', { error: error.stack, stages,
+        await save('drop-flight-failure', { error: error.stack, stages,
           scene: await readCombatScene(observed.page), canvas: await readNativeCanvasProbe(observed.page),
           native: await state() });
-        await capture(observed, 'W2-drop-flight-failure');
+        await capture(observed, 'drop-flight-failure');
         throw error;
       } finally { await observed.context.close(); }
     },
-    async 'W2-05'() {
-      const database=path.join(temporary,'w2-05.sqlite');
-      await start('w2-05',{database});
+    async 'pickup'() {
+      const database=path.join(temporary,'pickup.sqlite');
+      await start('pickup',{database});
       const a=await enter(), b=await enter(), c=await enter();
       let restored;
       try {
+        const beforeDrop = (await state()).world.eventCursor;
         await post('fixture?name=drop');
+        const dropFixture = await until(state, value => value.world.events.some(event =>
+          event.sequence > beforeDrop && event.type === 'fixture' && event.cause === 'drop'),
+        'Public pickup fixture applied');
+        const fixtureSequence = dropFixture.world.events.find(event =>
+          event.sequence > beforeDrop && event.type === 'fixture' && event.cause === 'drop').sequence;
+        // SQLite retains the journal only until the winning profile is confirmed.
+        const commits = (value) => value.world.events.filter(event =>
+          event.sequence > fixtureSequence && event.type === 'pickup');
         await stop(a); await stop(b); await stop(c);
         await until(()=>readCombatScene(a.page),s=>s.entities.some(e=>e.drop?.renderer),'visible original drop');
-        await capture(a,'W2-05-drop');
+        await capture(a,'pickup-drop');
         // Three isolated original clients all approach the same public drop.
         // Some background headless documents drop their first pointer events;
         // give each client several real attempts and stop once one durable
@@ -1067,13 +1112,14 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         // asserted by the native two-player race test.
         for (const o of [a,b,c]) {
           await o.page.bringToFront();
-          for (let attempt=0; attempt<5 && (await state()).world.committedPickups===0; ++attempt) {
+          for (let attempt=0; attempt<5 && !commits(await state()).length; ++attempt) {
             await move(o,1120,450,700);
             await stop(o);
           }
-          if ((await state()).world.committedPickups===1) break;
+          if (commits(await state()).length) break;
         }
-        const committed=await until(state,s=>s.world.committedPickups===1,'single race transaction');
+        const committed = await until(state, value => commits(value).length === 1,
+          'Single durable public pickup');
         const count=s=>s.inventory[11];
         const [sceneA,sceneB,sceneC]=await until(
           ()=>Promise.all([a,b,c].map(o=>readCombatScene(o.page))),
@@ -1083,29 +1129,28 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         assert.equal(count(sceneA)+count(sceneB)+count(sceneC),1);
         assert.equal(sceneA.entities.filter(e=>e.drop).length,0);
         await move(a,160,450,350);await move(a,1120,450,350);await stop(a);
-        assert.equal((await state()).world.committedPickups,1);
+        assert.equal(commits(await state()).length, 1);
         const winner=count(sceneA)?a:count(sceneB)?b:c;
         const storage=await winner.context.storageState();
         const beforeDisconnect=(await session(winner.group)).confirmedTick;
         await post('disconnect');
         await until(()=>session(winner.group),s=>s?.confirmedTick>beforeDisconnect+2,'pickup connection recovery',20000);
         await until(()=>readCombatScene(winner.page),s=>s.inventory[11]===1&&s.now-s.lastDraw<500,'reconnected inventory');
-        for(const [o,label] of [[a,'A'],[b,'B'],[c,'C']])await capture(o,`W2-05-${label}`);
-        await save('W2-05',{committed,sceneA,sceneB,sceneC,native:await state()});
+        for(const [o,label] of [[a,'A'],[b,'B'],[c,'C']])await capture(o,`pickup-${label}`);
+        await save('pickup',{committed,sceneA,sceneB,sceneC,native:await state()});
         const oldOrigin=new URL(host.url).origin;
         await a.context.close();await b.context.close();await c.context.close();
         await host.close();
-        await start('w2-05-restart',{database});
+        await start('pickup-restart',{database});
         storage.origins=storage.origins.map(origin=>({...origin,origin:origin.origin===oldOrigin?new URL(host.url).origin:origin.origin}));
         restored=await enter(storage);
         await until(()=>readCombatScene(restored.page),s=>s.inventory[11]===1,'restart durable inventory');
-        assert.equal((await state()).world.committedPickups,1);
-        await capture(restored,'W2-05-restart');
+        await capture(restored,'pickup-restart');
       } finally { for(const o of [a,b,c,restored])if(o)await o.context.close(); }
     },
-    async 'W2-06'() {
-      await start('w2-06');
-      const reconnect=await runReconnectCase({browser,host,output:path.join(output,'W2-06-physical')});
+    async 'world-reconnect'() {
+      await start('world-reconnect');
+      const reconnect=await runReconnectCase({browser,host,output:path.join(output,'world-reconnect-physical')});
       const physical=reconnect.after;
       const live=sessions(physical).filter(s=>s.playing&&s.life);
       assert.ok(live.length>=1,'reconnected original session is not live');
@@ -1113,11 +1158,10 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         'reconnected identity owns more than one authoritative body');
       assert.equal(new Set(live.map(s=>s.group)).size,1,
         'reconnected identity spans more than one logical controller group');
-      // A separate fresh world proves duplicate local identity: a second
-      // original document with the persisted token must reattach the same live
-      // body while the older logical group loses controller authority.
+      // A fresh document with the same account replaces the old run.
+      // Only a physical reconnect on the original document retains its life.
       await host.close();
-      await start('w2-06-identity');
+      await start('world-reconnect-identity');
       const a=await enter();
       let b;
       try {
@@ -1128,26 +1172,23 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
         b=await enter(storage);
         const fresh=await session(b.group);
         assert.notEqual(fresh.group,before.group,'duplicate identity reused the old logical group');
-        assert.equal(fresh.life,before.life,'duplicate identity changed the retained LifeId');
-        assert.deepEqual({slot:fresh.bodySlot,generation:fresh.bodyGeneration},
-          {slot:before.bodySlot,generation:before.bodyGeneration},
-          'duplicate identity replaced the authoritative body');
+        assert.notEqual(fresh.life,before.life,'a new document must start a new life');
         const native=await state();
-        assert.equal(native.world.entities.filter(e=>e.kind==='player'&&e.life===before.life).length,1,
-          'duplicate identity produced two live bodies');
+        assert.deepEqual(native.world.entities.filter(e=>e.kind==='player').map(e=>e.life),
+          [fresh.life], 'the new document must own the only authoritative body');
         assert.ok(!sessions(native).some(s=>s.group===before.group),
           'old document retained controller state');
         assert.ok(sessions(native).some(s=>s.group===fresh.group&&s.currentController),
           'replacement document did not own controller state');
-        await capture(b,'W2-06-replaced');
-        await save('W2-06',{reconnect,physical,before,fresh,native,scene:await liveScene(b)});
+        await capture(b,'world-reconnect-replaced');
+        await save('world-reconnect',{reconnect,physical,before,fresh,native,scene:await liveScene(b)});
       } finally {
         await a.context.close();
         if(b)await b.context.close();
       }
     },
-    async 'W2-07'() {
-      await start('w2-07', { transport: {} });
+    async 'backpressure'() {
+      await start('backpressure', { transport: {} });
       const o = await enter();
       let navigations=0;
       o.page.on('framenavigated', f=>{if(f===o.page.mainFrame())++navigations;});
@@ -1215,12 +1256,12 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           'Original accepted projection clock did not advance during recovery');
         assert.equal(nativeAfter.life, before.life, 'Transport recovery changed the live body');
         assert.equal(navigations,0);
-        await capture(o,'W2-07');
-        await save('W2-07',{before,delayed,recovered,slow,transport:host.transport.snapshot(),bounded,ticks,clientTicks,finalWorld,navigations,native:await state()});
+        await capture(o,'backpressure');
+        await save('backpressure',{before,delayed,recovered,slow,transport:host.transport.snapshot(),bounded,ticks,clientTicks,finalWorld,navigations,native:await state()});
       } finally {await o.context.close();}
     },
-    async 'W2-08'() {
-      await start('w2-08');
+    async 'clock'() {
+      await start('clock');
       const o=await enter();
       try {
         const scenarios=[];
@@ -1240,13 +1281,13 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           const death=result.world.events.find(e=>e.sequence>begin&&e.type==='death');
           assert.ok(death.attackerLife&&death.attackerSlot);
           scenarios.push({manual,death,entities:result.world.entities,scene:await liveScene(o)});
-          await capture(o,`W2-08-${manual?'manual':'realtime'}`);
+          await capture(o,`clock-${manual?'manual':'realtime'}`);
         }
         for(const scenario of scenarios)assert.ok(/petal|projectile/.test(scenario.death.cause),'clock scenario bypassed normal combat');
-        await save('W2-08',{scenarios,native:await state()});
+        await save('clock',{scenarios,native:await state()});
       } finally {await o.context.close();}
       await host.close();
-      await start('w2-08-production',{nativeBinary:path.join(path.dirname(devBinary),'world_host')});
+      await start('clock-production',{nativeBinary:path.join(path.dirname(devBinary),'world_host')});
       const p=await observedPage(browser,host.url);
       try {
         await guest(p);await ready(p);await p.page.mouse.move(640,450);
@@ -1259,8 +1300,8 @@ export function w2Cases({ browser, output, temporary, devBinary, startHost, setH
           const response=await fetch(host.url+`world/test/${route}`,{method:route==='state'?'GET':'POST'});
           assert.equal(response.status,404,`production exposed ${route}`);
         }
-        await capture(p,'W2-08-production');
-        await save('W2-08-production',{before,after,nativeLog:host.nativeLog});
+        await capture(p,'clock-production');
+        await save('clock-production',{before,after,nativeLog:host.nativeLog});
       } finally {await p.context.close();}
     },
   };

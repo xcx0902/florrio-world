@@ -126,7 +126,7 @@ tick1148431中心距127.59，径向约−2.57、切向约−49.56。
 
 ## 实现与验证
 
-行为源为`data/behaviors/raw/mobs-g1.json`、`mobs-g2.json`，
+行为源为 `data/behaviors/raw/mobs.json`，
 通过`tools/behaviors/merge.py`白名单生成运行时`behaviors.json`。
 运动和朝向在`server/world/mob_ai.cpp`，继任门槛在`combat.cpp`，原生显示层在`server/app/session.cpp`。
 

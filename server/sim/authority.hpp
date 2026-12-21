@@ -39,11 +39,11 @@ struct InputResult {
 
 [[nodiscard]] std::string_view input_error_name(InputError error);
 
-// G1 control authority: a connection may only move the body its current life
+// A connection may only move the body its current life
 // ticket names. Rebinding the connection to a new life revokes the old ticket,
 // so a late/old-life input cannot reach another live body. The full player
-// state machine (death choices, reconnect policy, map transfer) extends this in
-// G3; this class deliberately owns no wire handle and no browser state.
+// state machine (death choices, reconnect policy, map transfer) builds on
+// this contract. This class owns no wire handle and no browser state.
 class LifeAuthority {
  public:
   using MovementFilter =
@@ -51,9 +51,8 @@ class LifeAuthority {
 
   explicit LifeAuthority(EntityStore& store, double max_input_distance = 1e6);
 
-  // G3 collision hook. The filter receives the body identity and the proposed
-  // target; it returns the furthest free point. A null filter keeps the G1
-  // linear movement contract.
+  // The collision filter returns the furthest free point for the body and
+  // proposed target. Without map geometry, the target is unobstructed.
   void set_movement_filter(MovementFilter filter) { movement_filter_ = std::move(filter); }
 
   // Binds one connection to one life/body pair owned by an account. A life can

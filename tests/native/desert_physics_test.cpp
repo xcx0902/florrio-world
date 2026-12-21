@@ -48,7 +48,8 @@ std::unique_ptr<w::WorldInstance> make_world(bool reach = false) {
     "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "spawn":[3000,3000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-    "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000]}]
+    "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000],
+                    "shape":{"kind":"rectangle","points":[[2900,2900],[3100,2900],[3100,3100],[2900,3100]]}}]
   })");
   auto world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(94), std::move(map),
                                                  7, catalog());
@@ -84,7 +85,6 @@ core::EntityId stationary_target(w::WorldInstance& world, core::Vec2 position,
                                  double radius = 20) {
   const auto entity = world.spawn_mob(w::Mob::rock, position, radius, 1000000);
   world.profile(entity)->damage = 0;
-  world.profile(entity)->speed = 0;
   return entity;
 }
 

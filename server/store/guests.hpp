@@ -443,7 +443,7 @@ class Guests {
   // claimant. Never use a client request number or a wire handle here.
   PickupResult pickup(const std::string& token, const std::string& drop_key, std::uint32_t type,
                       int rarity, std::int64_t count = 1,
-                      const std::string& rules_version = "w2-local-pickup/1");
+                      const std::string& rules_version = "pickup/1");
   std::vector<bool> claim_pickups(std::span<const PickupClaim> claims,
                                   const std::string& rules_version);
   void record_mob_defeats(std::span<const DefeatReward> rewards);

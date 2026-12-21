@@ -51,7 +51,7 @@ bool nearby(const LogicalSession& first, const LogicalSession& second) {
              nearby_radius * nearby_radius;
 }
 bool squads_allowed(world::WorldRead world) {
-  return !world || (world->map().map_id() != "hel" && world->map().map_id() != "rift");
+  return world && world->map().map_id() != "hel" && world->map().map_id() != "rift";
 }
 std::string display_name(const LogicalSession& state) {
   return state.name.empty() ? "Guest" : state.name;
@@ -104,7 +104,6 @@ world::WorldInstance* Sessions::squad_scope(world::WorldInstance* instance) cons
 bool Sessions::squad_eligible(const LogicalSession& state) const {
   const auto* world = social_world(state);
   if (!squads_allowed(read_world(world))) return false;
-  if (!world) return true;
   const auto* player = read_world(world)->players().find_account(state.account);
   return state.playing && player && player->phase == sim::PlayerPhase::alive;
 }

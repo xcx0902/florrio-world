@@ -10,17 +10,17 @@ import { root, verifyReference } from './verify.mjs';
 import { startWorldHost } from './serve.mjs';
 import { launchBrowser, observedPage, readRuntime } from './browser.mjs';
 import { runReconnectCase, decodeObservedFrames } from './reconnect-test.mjs';
-import { w2Cases } from './w2-cases.mjs';
-import { w3Cases } from './w3-cases.mjs';
+import { combatCases } from './combat-cases.mjs';
+import { travelCases } from './travel-cases.mjs';
 import { magicPetalCases } from './magic-petal-cases.mjs';
 import { targetDummyCases } from './target-dummy-cases.mjs';
-import { readWorld, readWorldScene, waitWorld, waitVisibleWorld } from './world-observation.mjs';
+import { readWorld, waitWorld, waitVisibleWorld } from './world-observation.mjs';
 import { readNativeUi } from './native-ui.mjs';
 
 const { values } = parseArgs({
   options: {
-    case: { type: 'string', default: 'W1-*' },
-    output: { type: 'string', default: 'reports/local/w1-browser' },
+    case: { type: 'string', default: 'session-*' },
+    output: { type: 'string', default: 'reports/local/session-browser' },
   },
 });
 const output = path.resolve(root, values.output);
@@ -137,26 +137,6 @@ async function nativeSession() {
   );
   return { state, session: connection?.session ?? null };
 }
-async function pauseProjectionFixtures(name) {
-  // These W1 cases commit individual controlled projections. Drain the normal
-  // world's pending delta before entering that fixture so its larger entity
-  // backlog cannot consume the small fixture replay budget.
-  const response = await fetch(host.url + 'world/test/clock?mode=manual', { method: 'POST' });
-  assert.equal(response.status, 200, 'Pause the natural world for controlled projections');
-  const deadline = Date.now() + 5000;
-  let current;
-  do {
-    current = await nativeSession();
-    if (current.session?.pendingProjections === 0 &&
-        current.session.confirmedTick >= current.session.lastProjectionTick) {
-      await writeFile(path.join(output, `${name}-fixture-preparation.json`),
-        JSON.stringify(current, null, 2) + '\n');
-      return;
-    }
-    await new Promise(resolve => setTimeout(resolve, 50));
-  } while (Date.now() < deadline);
-  assert.fail(`Natural projection did not drain before W1 fixture: ${JSON.stringify(current?.session)}`);
-}
 async function capture(observed, name) {
   const runtime = await readRuntime(observed.page);
   const screenshot = `${name}.png`;
@@ -190,7 +170,7 @@ const cases = {
     browser, output, temporary, devBinary, startHost: startWorldHost,
     setHost: value => { host = value; }, capture, guest, ready,
   }),
-  ...w3Cases({
+  ...travelCases({
     browser,
     output,
     temporary,
@@ -203,7 +183,7 @@ const cases = {
     guest,
     ready,
   }),
-  ...w2Cases({
+  ...combatCases({
     browser,
     output,
     temporary,
@@ -216,24 +196,7 @@ const cases = {
     guest,
     ready,
   }),
-  async 'W1-boot'() {
-    host = await startWorldHost({ staticOnly: true });
-    const observed = await observedPage(browser, host.url);
-    try {
-      await waitFor(
-        observed.page,
-        () => window.__worldProbe.labels.includes('Play as guest'),
-        'original login',
-      );
-      await observed.page.waitForTimeout(700);
-      const evidence = await capture(observed, 'W1-boot');
-      assert.equal(evidence.runtime.loading, false);
-      assert.equal(evidence.runtime.observer.connections, 0);
-    } finally {
-      await observed.context.close();
-    }
-  },
-  async 'W1-start'() {
+  async 'session-start'() {
     host = await startWorldHost({
       nativeBinary: devBinary,
       database: path.join(temporary, 'start.sqlite'),
@@ -256,7 +219,8 @@ const cases = {
         },
         'original start page Ready label',
       );
-      await capture(observed, 'W1-start-page');
+      const evidence = await capture(observed, 'session-start-page');
+      assert.equal(evidence.runtime.loading, false);
       const labels = await observed.page.evaluate(() => window.__worldProbe.labelLastSeen);
       assert.ok(labels.Ready && labels.Garden, 'Start page did not draw Ready/Garden');
       await ready(observed);
@@ -283,16 +247,16 @@ const cases = {
         },
         'original title fade after Ready',
       );
-      await capture(observed, 'W1-start-spawn');
+      await capture(observed, 'session-start-spawn');
       const notice = await fetch(host.url + 'world/test/notice', { method: 'POST' });
       assert.equal(notice.status, 200, 'Development notice fixture was not delivered');
       assert.ok((await notice.json()).delivered >= 1, 'Notice reached no publisher');
       await waitFor(
         observed.page,
-        () => window.__worldProbe.labels.includes('W1 local notice fixture'),
+        () => window.__worldProbe.labels.includes('Local development notice'),
         'original system-message UI',
       );
-      await capture(observed, 'W1-start-notice');
+      await capture(observed, 'session-start-notice');
       const native = await (await fetch(host.url + 'world/test/state')).json();
       const session = native.connections.find(
         (item) => item.kind === 'game' && item.session.identified,
@@ -310,7 +274,7 @@ const cases = {
       await observed.context.close();
     }
   },
-  async 'W1-addresses'() {
+  async 'session-addresses'() {
     const lan = localIPv4[0];
     const addresses = [
       { bind: '127.0.0.1', hostname: '127.0.0.1', name: 'loopback-ip' },
@@ -330,7 +294,7 @@ const cases = {
         await guest(observed);
         await ready(observed);
         await waitVisibleWorld(observed.page);
-        const evidence = await capture(observed, `W1-addresses-${address.name}`);
+        const evidence = await capture(observed, `session-addresses-${address.name}`);
         assert.equal(evidence.runtime.loading, false);
         assert.deepEqual(observed.external, []);
         const sockets = evidence.runtime.observer.events.filter(
@@ -351,7 +315,7 @@ const cases = {
       }
     }
   },
-  async 'W1-chat'() {
+  async 'session-chat'() {
     host = await startWorldHost({
       nativeBinary: devBinary,
       database: path.join(temporary, 'chat.sqlite'),
@@ -400,12 +364,12 @@ const cases = {
       } while (Date.now() < moveDeadline);
       assert.ok(moved.bodyX > delivered.bodyX + 5, 'Movement stalled after chat submission');
       assert.equal(moved.unsupportedTypes, 0, 'Post-chat input emitted unsupported feedback');
-      await capture(observed, 'W1-chat');
+      await capture(observed, 'session-chat');
     } finally {
       await observed.context.close();
     }
   },
-  async 'W1-idle'() {
+  async 'session-idle'() {
     host = await startWorldHost({
       nativeBinary: devBinary,
       database: path.join(temporary, 'idle.sqlite'),
@@ -415,8 +379,8 @@ const cases = {
       await guest(observed);
       await ready(observed);
       await waitVisibleWorld(observed.page);
-      // This W1 regression measures the long-lived protocol queue. Natural
-      // combat is covered by W2/W3 and can correctly kill an idle flower.
+      // An empty world isolates protocol liveness from natural combat,
+      // which can correctly kill an idle flower.
       const arranged = await fetch(host.url + 'world/test/fixture?name=empty', { method: 'POST' });
       assert.equal(arranged.status, 200);
       await observed.page.waitForTimeout(150);
@@ -464,18 +428,18 @@ const cases = {
         await observed.page.waitForTimeout(80);
       } while (Date.now() < moveDeadline);
       await writeFile(
-        path.join(output, 'W1-idle-state.json'),
+        path.join(output, 'session-idle-state.json'),
         JSON.stringify({ before, idle, moved, native: (await nativeSession()).state }, null, 2) +
           '\n',
       );
-      await capture(observed, 'W1-idle');
+      await capture(observed, 'session-idle');
       assert.ok(moved.bodyX > idle.bodyX + 5, 'Movement stalled after the idle period');
       assert.equal(moved.unsupportedTypes, 0, 'Post-idle input emitted unsupported feedback');
     } finally {
       await observed.context.close();
     }
   },
-  async 'W1-identity'() {
+  async 'session-identity'() {
     const database = path.join(temporary, 'identity.sqlite');
     host = await startWorldHost({ database, nativeBinary: devBinary });
     let observed = await observedPage(browser, host.url);
@@ -487,7 +451,7 @@ const cases = {
         () => Boolean(localStorage.getItem('cp6_player_id')),
         'identity command',
       );
-      const fresh = await capture(observed, 'W1-identity-new');
+      const fresh = await capture(observed, 'session-identity-new');
       token = fresh.runtime.localPlayerId;
       assert.match(token, /^[0-9a-f]{64}$/);
       storageState = await observed.context.storageState();
@@ -508,7 +472,7 @@ const cases = {
           ),
         'restored profile',
       );
-      const restored = await capture(observed, 'W1-identity-restored');
+      const restored = await capture(observed, 'session-identity-restored');
       assert.equal(restored.runtime.localPlayerId, token);
       const frames = restored.runtime.observer.events.filter(
         (e) => e.event === 'frame' && e.direction === 'client-to-server',
@@ -540,7 +504,7 @@ const cases = {
       await observed.context.close();
     }
   },
-  async 'W1-discovery-failure'() {
+  async 'session-discovery-failure'() {
     for (const discovery of ['offline', 'empty']) {
       host = await startWorldHost({
         nativeBinary: devBinary,
@@ -551,7 +515,7 @@ const cases = {
       try {
         await guest(observed);
         await observed.page.waitForTimeout(3500);
-        const evidence = await capture(observed, `W1-discovery-${discovery}`);
+        const evidence = await capture(observed, `session-discovery-${discovery}`);
         const status = await observed.page.locator('#local-network-status').innerText();
         assert.match(
           status,
@@ -570,380 +534,14 @@ const cases = {
       }
     }
   },
-  async 'W1-reconnect'() {
+  async 'session-reconnect'() {
     host = await startWorldHost({
       nativeBinary: devBinary,
       database: path.join(temporary, 'reconnect.sqlite'),
     });
     await runReconnectCase({ browser, host, output });
   },
-  async 'W1-world'() {
-    host = await startWorldHost({
-      nativeBinary: devBinary,
-      database: path.join(temporary, 'world.sqlite'),
-    });
-    const observed = await observedPage(browser, host.url);
-    let navigations = 0;
-    observed.page.on('framenavigated', (frame) => {
-      if (frame === observed.page.mainFrame()) ++navigations;
-    });
-    const stages = [];
-    try {
-      await guest(observed);
-      await ready(observed);
-      await waitWorld(
-        observed.page,
-        (world) =>
-          world.handle === 32769 &&
-          world.appearance &&
-          world.followedHandle === 32769 &&
-          world.connectingAlpha < 0.0001 &&
-          world.now - world.lastDraw < 400,
-        'visible original world full',
-      );
-      const scene = await waitVisibleWorld(observed.page);
-      await pauseProjectionFixtures('W1-world');
-      stages.push({
-        step: 'full',
-        scene,
-        world: await readWorld(observed.page),
-        evidence: await capture(observed, 'W1-world-full'),
-      });
-      for (const step of ['delta', 'delete', 'reuse', 'old-delete', 'stale']) {
-        const response = await fetch(host.url + `world/test/projection?step=${step}`, {
-          method: 'POST',
-        });
-        assert.equal(response.status, 200, `Native ${step} projection`);
-        const expected =
-          step === 'delta'
-            ? (world) => world.handle === 32769 && world.x === 20896 && world.y === 24400
-            : step === 'delete'
-              ? (world) => !world.followedEntity && !world.transform
-              : (world) =>
-                  world.handle === 65537 &&
-                  world.x === 20616 &&
-                  world.y === 24360 &&
-                  world.followedHandle === 65537;
-        await waitWorld(observed.page, expected, `original ${step} consumption`);
-        await observed.page.waitForTimeout(300);
-        const world = await readWorld(observed.page);
-        const native = await (await fetch(host.url + 'world/test/state')).json();
-        assert.ok(expected(world), `Original ${step} state did not remain stable`);
-        const session = native.connections.find(
-          (item) => item.kind === 'game' && item.session.identified,
-        ).session;
-        assert.ok(
-          world.maxTick <= session.tick && world.maxTick > 0,
-          'Client read a tick the server never sent',
-        );
-        const scene = await waitVisibleWorld(observed.page, step !== 'delete');
-        stages.push({
-          step,
-          scene,
-          world,
-          native,
-          evidence: await capture(observed, `W1-world-${step}`),
-        });
-      }
-      // Controlled projection steps are complete. Restore the publisher clock
-      // before checking that a resumed connection continues advancing ticks.
-      const resumedClock = await fetch(host.url + 'world/test/clock?mode=realtime', {
-        method: 'POST',
-      });
-      assert.equal(resumedClock.status, 200, 'Resume the clock after controlled projections');
-      const beforeReconnect = await readWorld(observed.page);
-      const identity = await observed.page.evaluate(() => localStorage.getItem('cp6_player_id'));
-      const marker = await observed.page.evaluate(() => window.__worldProbe.events.length);
-      const disconnected = await fetch(host.url + 'world/test/disconnect', { method: 'POST' });
-      assert.equal(disconnected.status, 200);
-      assert.ok((await disconnected.json()).closed >= 1);
-      await waitFor(
-        observed.page,
-        () =>
-          window.__worldProbe.events.some(
-            (event) => event.event === 'socket-close' && event.code === 1000,
-          ),
-        'normal world socket close',
-      );
-      await waitWorld(
-        observed.page,
-        (world) =>
-          world.maxTick >= beforeReconnect.maxTick + 5 &&
-          world.handle === 65537 &&
-          world.x === 20616 &&
-          world.y === 24360 &&
-          world.followedHandle === 65537 &&
-          world.now - world.lastDraw < 400,
-        'resumed original generation and position',
-        20000,
-      );
-      const recoveredFrames = await decodeObservedFrames(observed.page);
-      assert.ok(
-        recoveredFrames.some(
-          (frame) =>
-            frame.sequence > marker &&
-            frame.direction === 'client-to-server' &&
-            frame.opcode === transport.resume_hello,
-        ),
-        'World recovery did not use the original resume handshake',
-      );
-      assert.ok(
-        !recoveredFrames.some(
-          (frame) =>
-            frame.sequence > marker &&
-            frame.direction === 'client-to-server' &&
-            frame.opcode === transport.guest_hello,
-        ),
-        'World recovery restarted identification',
-      );
-      assert.equal(
-        await observed.page.evaluate(() => localStorage.getItem('cp6_player_id')),
-        identity,
-      );
-      const recoveredScene = await waitVisibleWorld(observed.page);
-      stages.push({
-        step: 'reconnect',
-        scene: recoveredScene,
-        world: await readWorld(observed.page),
-        native: await (await fetch(host.url + 'world/test/state')).json(),
-        evidence: await capture(observed, 'W1-world-reconnect'),
-      });
-      const final = stages.at(-1);
-      assert.equal(final.world.visibleAmount, 255);
-      assert.ok(final.world.now - final.world.lastDraw < 400, 'Original rendering stopped');
-      assert.equal(navigations, 0, 'World lifecycle reloaded the original client');
-    } finally {
-      const finalWorld = await readWorld(observed.page);
-      const finalRuntime = await readRuntime(observed.page);
-      const frames = await decodeObservedFrames(observed.page);
-      await writeFile(
-        path.join(output, 'W1-world-stages.json'),
-        JSON.stringify(
-          { stages, navigations, finalWorld, finalRuntime, frames, nativeLog: host.nativeLog },
-          null,
-          2,
-        ) + '\n',
-      );
-      await observed.context.close();
-    }
-  },
-  async 'W1-unconfirmed'() {
-    host = await startWorldHost({
-      nativeBinary: devBinary,
-      database: path.join(temporary, 'unconfirmed.sqlite'),
-    });
-    const observed = await observedPage(browser, host.url);
-    const stages = [];
-    let navigations = 0;
-    observed.page.on('framenavigated', (frame) => {
-      if (frame === observed.page.mainFrame()) ++navigations;
-    });
-    const readNative = async () => await (await fetch(host.url + 'world/test/state')).json();
-    const identified = (native) =>
-      native.connections.find((item) => item.kind === 'game' && item.session.identified)?.session;
-    try {
-      await guest(observed);
-      await ready(observed);
-      await waitVisibleWorld(observed.page);
-      await pauseProjectionFixtures('W1-unconfirmed');
-      const identity = await observed.page.evaluate(() => localStorage.getItem('cp6_player_id'));
-      for (const step of ['delta', 'delete', 'reuse']) {
-        const before = await readNative();
-        const marker = await observed.page.evaluate(() => window.__worldProbe.events.length);
-        const response = await fetch(
-          host.url + `world/test/projection?step=${step}&delivery=disconnect`,
-          { method: 'POST' },
-        );
-        assert.equal(response.status, 200, `Commit but drop ${step} before delivery`);
-        const expected =
-          step === 'delta'
-            ? (world) =>
-                world.handle === 32769 &&
-                world.x === 20896 &&
-                world.y === 24400 &&
-                world.followedHandle === 32769
-            : step === 'delete'
-              ? (world) => !world.transform && !world.followedEntity
-              : (world) =>
-                  world.handle === 65537 &&
-                  world.x === 20616 &&
-                  world.y === 24360 &&
-                  world.followedHandle === 65537;
-        await waitWorld(
-          observed.page,
-          expected,
-          `recover unconfirmed ${step} from the retained original state`,
-          20000,
-        );
-        const scene = await waitVisibleWorld(observed.page, step !== 'delete');
-        const after = await readNative(),
-          session = identified(after);
-        assert.ok(
-          session.resyncCount > identified(before).resyncCount,
-          'An unconfirmed projection was not resynchronized',
-        );
-        assert.ok(
-          session.requestAck >= identified(before).requestAck,
-          'Resume lost the reliable ACK',
-        );
-        assert.equal(
-          session.acceptedRequests - session.inputRequests,
-          identified(before).acceptedRequests - identified(before).inputRequests,
-          'Resume reapplied a startup side effect',
-        );
-        const frames = await decodeObservedFrames(observed.page);
-        assert.ok(
-          frames.some(
-            (frame) =>
-              frame.sequence > marker &&
-              frame.direction === 'client-to-server' &&
-              frame.opcode === transport.resume_hello,
-          ),
-          'Unconfirmed recovery did not use the original resume writer',
-        );
-        assert.ok(
-          !frames.some(
-            (frame) =>
-              frame.sequence > marker &&
-              frame.direction === 'client-to-server' &&
-              frame.opcode === transport.guest_hello,
-          ),
-          'Unconfirmed recovery restarted identity',
-        );
-        assert.equal(
-          await observed.page.evaluate(() => localStorage.getItem('cp6_player_id')),
-          identity,
-        );
-        stages.push({
-          step,
-          before,
-          after,
-          scene,
-          world: await readWorld(observed.page),
-          evidence: await capture(observed, `W1-unconfirmed-${step}`),
-        });
-      }
-      assert.equal(navigations, 0, 'Recovery reloaded the original page');
-    } finally {
-      await writeFile(
-        path.join(output, 'W1-unconfirmed-stages.json'),
-        JSON.stringify(
-          {
-            stages,
-            navigations,
-            world: await readWorld(observed.page),
-            frames: await decodeObservedFrames(observed.page),
-            nativeLog: host.nativeLog,
-          },
-          null,
-          2,
-        ) + '\n',
-      );
-      await observed.context.close();
-    }
-  },
-  async 'W1-rebuild'() {
-    // A consumer that confirmed no tick may hold no world at all, so the resume
-    // rebuilds it: delete every handle this world can own and reinstall the
-    // projection. This proves that recovery path against the original renderer,
-    // which crashed when a full world was re-added into a retained one.
-    host = await startWorldHost({
-      nativeBinary: devBinary,
-      database: path.join(temporary, 'rebuild.sqlite'),
-    });
-    const observed = await observedPage(browser, host.url);
-    let navigations = 0;
-    observed.page.on('framenavigated', (frame) => {
-      if (frame === observed.page.mainFrame()) ++navigations;
-    });
-    const readNative = async () => await (await fetch(host.url + 'world/test/state')).json();
-    const session = (native) =>
-      native.connections.find((item) => item.kind === 'game' && item.session.identified)?.session;
-    const stages = [];
-    try {
-      await guest(observed);
-      await ready(observed);
-      const initial = await waitVisibleWorld(observed.page);
-      await pauseProjectionFixtures('W1-rebuild');
-      const before = await readNative();
-      const marker = await observed.page.evaluate(() => window.__worldProbe.events.length);
-      const response = await fetch(
-        host.url + 'world/test/projection?step=delta&delivery=disconnect&recovery=rebuild',
-        { method: 'POST' },
-      );
-      assert.equal(
-        response.status,
-        200,
-        'Commit but drop the delta before delivery with no confirmed tick',
-      );
-      await waitWorld(
-        observed.page,
-        (world) =>
-          world.handle === 32769 &&
-          world.x === 20896 &&
-          world.y === 24400 &&
-          world.followedHandle === 32769,
-        'recover a full rebuild from unconfirmed state',
-        20000,
-      );
-      const scene = await waitVisibleWorld(observed.page);
-      const after = await readNative();
-      assert.ok(
-        session(after).fullResyncs > session(before).fullResyncs,
-        'Full rebuild recovery was not used',
-      );
-      assert.ok(
-        session(after).resyncCount > session(before).resyncCount,
-        'Full rebuild did not resynchronize',
-      );
-      const frames = await decodeObservedFrames(observed.page);
-      assert.ok(
-        frames.some(
-          (frame) =>
-            frame.sequence > marker &&
-            frame.direction === 'client-to-server' &&
-            frame.opcode === transport.resume_hello,
-        ),
-        'Full rebuild recovery did not use the original resume writer',
-      );
-      assert.ok(
-        !frames.some(
-          (frame) =>
-            frame.sequence > marker &&
-            frame.direction === 'client-to-server' &&
-            frame.opcode === transport.guest_hello,
-        ),
-        'Full rebuild recovery restarted identity',
-      );
-      stages.push({
-        step: 'rebuild',
-        initial,
-        scene,
-        before,
-        after,
-        world: await readWorld(observed.page),
-        evidence: await capture(observed, 'W1-rebuild'),
-      });
-      assert.equal(navigations, 0, 'Full rebuild recovery reloaded the original page');
-    } finally {
-      await writeFile(
-        path.join(output, 'W1-rebuild-stages.json'),
-        JSON.stringify(
-          {
-            stages,
-            navigations,
-            world: await readWorld(observed.page),
-            frames: await decodeObservedFrames(observed.page),
-            nativeLog: host.nativeLog,
-          },
-          null,
-          2,
-        ) + '\n',
-      );
-      await observed.context.close();
-    }
-  },
-  async 'W1-wrong-build'() {
+  async 'session-wrong-build'() {
     host = await startWorldHost({
       nativeBinary: devBinary,
       database: path.join(temporary, 'wrong-build.sqlite'),
@@ -1005,10 +603,10 @@ const cases = {
       assert.deepEqual(result.frames, [[transport.disconnect, 4]]);
       assert.equal(result.code, 1002);
       assert.match(host.nativeLog, /Unsupported client build/);
-      const evidence = await capture(observed, 'W1-wrong-build');
+      const evidence = await capture(observed, 'session-wrong-build');
       assert.equal(evidence.runtime.localPlayerId, null);
       await writeFile(
-        path.join(output, 'W1-wrong-build-peer.json'),
+        path.join(output, 'session-wrong-build-peer.json'),
         JSON.stringify(
           {
             result,
@@ -1024,65 +622,18 @@ const cases = {
       await observed.context.close();
     }
   },
-  async 'W2-G2'() {
+  async 'player-life'() {
     host = await startWorldHost({
       nativeBinary: devBinary,
-      database: path.join(temporary, 'g2.sqlite'),
-    });
-    const observed = await observedPage(browser, host.url);
-    try {
-      await guest(observed);
-      await ready(observed);
-      const scene = await waitVisibleWorld(observed.page);
-      const before = await nativeSession();
-      assert.ok(before.session?.bodyX, 'Authoritative player body exists');
-      const fixture = await fetch(host.url + 'world/test/fixture', { method: 'POST' });
-      assert.equal(fixture.status, 200);
-      await observed.page.waitForTimeout(700);
-      const handles = await observed.page.evaluate(() => {
-        const u = Module.HEAPU32;
-        const wanted = [32772, 32773, 32774, 32775, 32776, 32777, 32778];
-        return Object.fromEntries(
-          wanted.map((handle) => {
-            let count = 0;
-            for (let index = 0; index < u.length; ++index) if (u[index] === handle) ++count;
-            return [handle, count];
-          }),
-        );
-      });
-      const installed = Object.values(handles).filter((count) => count > 0).length;
-      assert.ok(
-        installed >= 4,
-        `Original client did not consume the petal/mob fixture: ${JSON.stringify(handles)}`,
-      );
-      const afterFixtureScene = await readWorldScene(observed.page);
-      const native = await nativeSession();
-      assert.ok(
-        native.session && native.session.bodyX,
-        'Native player state survives fixture spawn',
-      );
-      const evidence = await capture(observed, 'W2-G2');
-      await writeFile(
-        path.join(output, 'W2-G2-entities.json'),
-        JSON.stringify({ scene, afterFixtureScene, before, native, handles, installed }, null, 2) +
-          '\n',
-      );
-    } finally {
-      await observed.context.close();
-    }
-  },
-  async 'W2-G3'() {
-    host = await startWorldHost({
-      nativeBinary: devBinary,
-      database: path.join(temporary, 'g3.sqlite'),
+      database: path.join(temporary, 'player-life.sqlite'),
     });
     const observed = await observedPage(browser, host.url);
     const stages = [];
     try {
       await guest(observed);
       await ready(observed);
-      // Measure native movement without random projectile knockback. The W3
-      // map cases separately cover input while natural combat remains active.
+      // Measure native movement without random projectile knockback. The
+      // live-map cases separately cover movement during natural combat.
       const arranged = await fetch(host.url + 'world/test/fixture?name=empty', { method: 'POST' });
       assert.equal(arranged.status, 200);
       const fixtureDeadline = Date.now() + 5000;
@@ -1185,9 +736,9 @@ const cases = {
       const fresh = (await nativeSession()).session;
       assert.equal(fresh.playerPhase, 1, 'Respawn did not return to alive');
       assert.notEqual(fresh.life, beforeKill.life, 'Respawn reused the old LifeId');
-      const evidence = await capture(observed, 'W2-G3');
+      const evidence = await capture(observed, 'player-life');
       await writeFile(
-        path.join(output, 'W2-G3-life.json'),
+        path.join(output, 'player-life-life.json'),
         JSON.stringify(
           {
             start,
@@ -1209,7 +760,7 @@ const cases = {
         ) + '\n',
       );
     } finally {
-      await writeFile(path.join(output, 'W2-G3-diagnostics.json'), JSON.stringify({
+      await writeFile(path.join(output, 'player-life-diagnostics.json'), JSON.stringify({
         stages,
         native: (await nativeSession()).state,
         world: await readWorld(observed.page),

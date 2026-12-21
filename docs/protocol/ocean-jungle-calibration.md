@@ -158,7 +158,7 @@ Oracle raw中的`invulnerable`先前被merge白名单丢掉。现保留该属性
 
 ## 实现位置与验证
 
-主要改动位于 [mob_ai.cpp](../../server/world/mob_ai.cpp)、[combat.cpp](../../server/world/combat.cpp)、[world_instance.cpp](../../server/world/world_instance.cpp)、[spatial_constraints.cpp](../../server/world/spatial_constraints.cpp)、[status_effects.hpp](../../server/world/status_effects.hpp)、[petal_abilities.cpp](../../server/world/petal_abilities.cpp)。生成源在 [raw behaviors](../../data/behaviors/raw/mobs-g2.json)、[merge.py](../../tools/behaviors/merge.py)、[catalog generator](../../tools/catalog/generate.py)，已同步生成产物。
+主要改动位于 [mob_ai.cpp](../../server/world/mob_ai.cpp)、[combat.cpp](../../server/world/combat.cpp)、[world_instance.cpp](../../server/world/world_instance.cpp)、[spatial_constraints.cpp](../../server/world/spatial_constraints.cpp)、[status_effects.hpp](../../server/world/status_effects.hpp)、[petal_abilities.cpp](../../server/world/petal_abilities.cpp)。生成源在 [raw behaviors](../../data/behaviors/raw/mobs.json)、[merge.py](../../tools/behaviors/merge.py)、[catalog generator](../../tools/catalog/generate.py)，已同步生成产物。
 
 原生投影在 [combat_projection.hpp](../../server/wire/combat_projection.hpp)、[session.cpp](../../server/app/session.cpp)；录像解码在 [entities.py](../../tools/recording/entities.py)。新增真实字节夹具包括Jungle pea/挂载与释放的Wasp、Ocean-2 Pearl/Leech，不保留认证消息。
 

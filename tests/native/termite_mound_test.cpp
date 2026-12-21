@@ -35,7 +35,8 @@ w::GardenMap exterior() {
     "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "spawn":[1000,1000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-    "respawnAreas":[{"x":900,"y":900,"width":200,"height":200,"center":[1000,1000]}]
+    "respawnAreas":[{"x":900,"y":900,"width":200,"height":200,"center":[1000,1000],
+                    "shape":{"kind":"rectangle","points":[[900,900],[1100,900],[1100,1100],[900,1100]]}}]
   })");
 }
 void freeze(w::WorldInstance& instance) {

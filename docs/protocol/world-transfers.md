@@ -32,9 +32,9 @@
 | Sewers           |   17 |
 | Factory          |   19 |
 
-地图资源名称与路由 ID 是两个不同身份。`map-0` 的标签同时列出 training_grounds、garden、crystal_room，不能当作单个实例 ID。名称表包含 pyramid（20），但没有对应嵌入 TMJ，故动态布局留为 unresolved，不以别图代替。
+地图资源名称与路由 ID 是两个不同身份。`map-0` 的标签同时列出 training_grounds、garden、crystal_room，不能当作单个实例 ID。Pyramid（kind 20）没有嵌入 TMJ；当前由服务端运行时生成布局，经原生 Pyramid 消费路径显示，见[世界地图](../world-maps.md)。
 
-普通实体的地图归属由 transform parent 建立，`f812` 沿父实体解析 component22。切图必须先清理源世界实体及关联 owner、slot 和重播缓存，再安装目标 region、player 和 view；同一 projection 的删除段由 `f1412` 在实体记录之前消费。只清服务端缓存而不发删除会保留原客户端实体；无删除重发 region/view 也会在消费者列表中添加重复记录，已有 W1-unconfirmed 原浏览器证据表明这会令渲染器越界。
+普通实体的地图归属由 transform parent 建立，旧版 `f812` 沿父实体解析 component22。切图必须先清理源世界实体及关联 owner、slot 和重播缓存，再安装目标 region、player 和 view；同一 projection 的删除段由 `f1412` 在实体记录之前消费。只清服务端缓存而不发删除会保留原客户端实体；旧版浏览器曾因无删除重发 region/view 而在消费者列表中增加重复记录，使渲染器越界。
 
 world tick 需要在同一 epoch 内保持递增。旧 tick 的实体正文受 `f1412` 的累计最大 tick 门控；可靠请求 ACK、物理回执与 projection baseline 是独立状态。新的目标 baseline 不应继承源 map 的待重播记录，旧 ACK 也不得确认尚未发布的新 baseline。服务端迁移 operation 与客户端 tick 的关联由应用层维护；operation 字符串不被当作新 wire opcode。
 
@@ -54,8 +54,8 @@ seq18300 的实体终止符之后还嵌有命令89（`59`，无参数），其 t
 
 录制的目标region比目标花朵早419ms到达，这是跨连接录制的到达间隔；本地同一socket将目标region/player/view合并发布，不人为增加这段网络等待。源投影的health0只用于消失，目标生命值仍由服务端权威状态决定，传送不计作死亡。动画帧的合法物理回执仅回收已经消费的投影队列额度，不能确认目标操作或放开目标输入；直到真实目标基线发布后才设置目标授权回执下限。将队列回收与该授权下限混用会在32帧后卡死转场，现有路由回归覆盖超过64帧的离场回执。重播保留同帧命令并用新tick重新标记；物理重连若需完整重建，或传送中退出到Ready，目标基线需附当前 warp_end6（录制为命令67），避免残留黑幕。
 
-`W3-portals` 通过原件鼠标离开并重新进入门，检查实际画布白色门、旋转阶段的世界花朵黄色像素和连续角度、身体绕门及五片花瓣绕身体的连续轨迹、原生圆形收幕、无死亡/Continue界面、目标花朵重新可见、到达后输入、收幕中重连及传送中退出。轨迹每30ms独立只读采样，避免截图延迟令快速公转角度混叠。`W3-static-edges` 同时检查21条边切换后的门数量，排除源门残留。2026-12-03 的纠正证据与验收见 [传送验证记录](../verification/portal-transfer-correction.json)。
+`portals` 通过原件鼠标离开并重新进入门，检查原生门、花朵和花瓣的运动轨迹、圆形收幕与恢复画面、到达后输入、收幕中重连及传送中退出。轨迹每 30 ms 独立只读采样，避免截图延迟令快速公转角度混叠。`static-edges` 从当前索引逐条验证已解析的启用静态路由，检查切换后的门数量并排除源门残留。
 
-本地验收入口为 `tools/client/w3-cases.mjs`，只使用现有只读 Wasm观察器、原件键鼠输入与权威开发夹具。逐地图验证实际资源加载、单一 region/view、原战斗和掉落渲染、持久入库、原死亡/Continue/Ready、地图进出和物理重连。2026-12-02 的[验收记录](../verification/w3-acceptance.json)汇总35个不同用例的通过证据：全量34/35，静态边隔离生态战斗后复验1/1（21条边）；原失败报告保留。实际画面与逐case记录位于对应 `reports/local/w3-*/`。
+用 `npm run test:browser -- --case portals`、`--case static-edges` 和 `--case 'map-*'` 复跑。测试只使用只读 Wasm 观察器、原件键鼠输入与权威开发场景，检查实际资源加载、单一 region/view、原生战斗与掉落、持久入库、死亡/Continue/Ready 和重连。
 
-当前版本回归状态见 [迁移报告](../../reports/client-update-52618cae.json)；上面的 2026-12-02／03 验收记录属于旧 build。
+2026-12-03 的[传送纠正记录](../verification/portal-transfer-correction.json)保留当时的用例名、21 条边及证据，不代表当前运行结果。本版迁移验收见[迁移报告](../../reports/client-update-52618cae.json)。

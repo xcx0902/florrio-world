@@ -94,12 +94,10 @@ class FrozenWorldMapsTest(unittest.TestCase):
     def test_spatial_projection_matches_frozen_garden_and_keeps_point_spawns(self):
         entries = {e["mapId"]: e for e in self.index["maps"]}
         garden = self.compiled(entries["garden"])
-        old = json.loads((ROOT / "data/maps/garden.compiled.json").read_bytes())
-        self.assertEqual(len(garden["collision"]), len(old["collision"]))
-        for actual, expected in zip(garden["collision"], old["collision"]):
-            self.assertEqual(len(actual), len(expected))
-            for point, other in zip(actual, expected):
-                self.assertLessEqual(max(abs(a - b) for a, b in zip(point, other)), 0.000501)
+        self.assertEqual(garden["source"]["sha256"], entries["garden"]["sourceSha256"])
+        self.assertEqual(len(garden["collision"]), 3345)
+        self.assertEqual(garden["spawn"], [20736, 24320])
+        self.assertEqual(garden["grid"]["tileWidth"], 512)
         self.assertEqual(len(garden["checkpoints"]), 20)
         self.assertEqual(len(garden["spawnAreas"]), 41)
         self.assertTrue(any(l.get("virtualEntityLayer") for l in garden["layers"]))

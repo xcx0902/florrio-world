@@ -9,8 +9,7 @@ namespace {
 constexpr Nanoseconds maximum_catch_up_window = milliseconds(24 * 60 * 60);
 
 void validate_intervals(const Intervals& intervals, std::uint32_t max_catch_up_steps) {
-  if (!(intervals.simulation_step > 0) || !(intervals.publish > 0) || !(intervals.ai > 0) ||
-      !(intervals.save_batch > 0)) {
+  if (!(intervals.simulation_step > 0) || !(intervals.publish > 0)) {
     throw std::invalid_argument("All scheduler intervals must be positive");
   }
   if (max_catch_up_steps == 0) {
@@ -62,15 +61,11 @@ AdvanceResult FixedScheduler::advance(Nanoseconds now) {
   result.steps = static_cast<std::uint32_t>(bounded);
   tick_ = saturating_add(tick_, bounded);
   const Nanoseconds simulated = static_cast<Nanoseconds>(bounded) * intervals_.simulation_step;
-  const auto due = [simulated](Nanoseconds& accumulator, Nanoseconds interval) {
-    accumulator += simulated;
-    if (accumulator < interval) return false;
-    accumulator %= interval;
-    return true;
-  };
-  result.publish = due(publish_accumulator_, intervals_.publish);
-  result.ai = due(ai_accumulator_, intervals_.ai);
-  result.save = due(save_accumulator_, intervals_.save_batch);
+  publish_accumulator_ += simulated;
+  if (publish_accumulator_ >= intervals_.publish) {
+    publish_accumulator_ %= intervals_.publish;
+    result.publish = true;
+  }
   return result;
 }
 

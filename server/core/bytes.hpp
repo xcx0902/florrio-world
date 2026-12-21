@@ -14,8 +14,7 @@ namespace florr::core {
 // Ported from legacy engine/core/byte_reader.hpp (commit 2f90eed9). The
 // little-endian framing and the cursor semantics are retained; the legacy
 // read_varint32 accepted a fifth byte with continuation/high bits set, so this
-// copy adds the explicit 5-byte overflow check recovered for the current wire
-// reader (docs/reuse-ledger.json).
+// copy adds the explicit 5-byte overflow check used by the current reader.
 class ByteError : public std::runtime_error {
  public:
   using std::runtime_error::runtime_error;

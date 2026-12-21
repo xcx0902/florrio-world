@@ -1,4 +1,5 @@
 #include "app/session.hpp"
+#include "test_world.hpp"
 #include "core/hash.hpp"
 #include "store/guests.hpp"
 #include "legacy_pickups.hpp"
@@ -316,7 +317,8 @@ struct Client {
 void session_activation(const std::filesystem::path& path) {
   store::Guests guests(path);
   core::ManualWallClock clock(1'000'000);
-  app::Sessions sessions(guests, nullptr, "bonus-test", nullptr, {}, &clock);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world, "bonus-test", nullptr, {}, &clock);
   Client first(sessions);
   first.identify();
   const auto response = first.send(batch({{1, cc::activate_bonus, {}}, {2, cc::ready, {1}}}));

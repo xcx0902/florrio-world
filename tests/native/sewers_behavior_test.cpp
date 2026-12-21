@@ -34,7 +34,8 @@ w::GardenMap open_map() {
     "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "spawn":[3000,3000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-    "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000]}]
+    "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000],
+                    "shape":{"kind":"rectangle","points":[[2900,2900],[3100,2900],[3100,3100],[2900,3100]]}}]
   })");
 }
 std::unique_ptr<w::WorldInstance> make_world(w::GardenMap map = open_map()) {

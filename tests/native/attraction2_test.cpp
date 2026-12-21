@@ -33,7 +33,8 @@ std::unique_ptr<w::WorldInstance> make_world() {
     "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
     "spawn":[3000,3000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-    "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000]}]
+    "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000],
+                    "shape":{"kind":"rectangle","points":[[2900,2900],[3100,2900],[3100,3100],[2900,3100]]}}]
   })");
   auto result = std::make_unique<w::WorldInstance>(core::WorldInstanceId(97), std::move(map), 7, catalog());
   result->enqueue_loadout(core::AccountId(1), {});
@@ -74,7 +75,6 @@ void recorded_motion(const std::string& filename, bool attraction) {
       auto* mob = world->profile(target);
       mob->map_object = w::MapObjectKind::target_dummy;
       mob->damage = mob->armor = 0;
-      mob->speed = 0;
     }
     const auto buttons = radius == 40 ? sim::input_defend_bit : radius == 280 ? sim::input_attack_bit : 0;
     check(world->enqueue_input(core::ConnectionId(1), player(*world).life,

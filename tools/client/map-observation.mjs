@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readWorld, readWorldScene } from './world-observation.mjs';
-import { readCombatScene } from './w2-observation.mjs';
+import { readCombatScene } from './combat-observation.mjs';
 import { runtimeLayout } from './runtime-layout.mjs';
 
 // Original f1416 registers portal components; f1986 renders the world.
@@ -117,7 +117,7 @@ export async function samplePortalMotion(page, scene, durationMs = 800) {
 }
 
 // The existing observers only read the frozen client. This wrapper removes the
-// W1 fixture's Garden-only predicate and checks each actual map resource.
+// Garden-only predicate and checks each actual map resource.
 export async function waitMapScene(page, mapType, { followedHandle, timeout = 15000 } = {}) {
   const deadline = Date.now() + timeout;
   let world, scene, combat;

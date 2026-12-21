@@ -1,4 +1,5 @@
 #include "app/session.hpp"
+#include "test_world.hpp"
 #include "auth/passkey.hpp"
 #include "core/hash.hpp"
 #include "store/guests.hpp"
@@ -222,7 +223,8 @@ void wire_tests() {
 }
 void session_tests(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
-  florr::app::Sessions sessions(guests, nullptr, "passkey-test", nullptr, config);
+  auto world = florr::test::empty_world();
+  florr::app::Sessions sessions(guests, &world, "passkey-test", nullptr, config);
   Credential key(-7);
   const auto id = auth::Challenge::create().bytes;
   Client creator(sessions);

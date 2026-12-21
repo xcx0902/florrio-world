@@ -32,11 +32,13 @@ std::unique_ptr<w::WorldInstance> fixture(std::string map_id, w::Rarity rarity,
       "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
       "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
       "spawn":[3000,3000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-      "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000]}]})";
+      "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000],
+                      "shape":{"kind":"rectangle","points":[[2900,2900],[3100,2900],[3100,3100],[2900,3100]]}}]})";
   if (sacrifice_target) {
     const std::string empty = "\"spawnAreas\":[]";
     text.replace(text.find(empty), empty.size(),
-        R"("spawnAreas":[{"x":0,"y":0,"points":[[0,0],[6400,0],[6400,6400],[0,6400]],
+        R"("spawnAreas":[{"id":"sacrifice","points":[[0,0],[6400,0],[6400,6400],[0,6400]],
+        "shape":{"kind":"rectangle","points":[[0,0],[6400,0],[6400,6400],[0,6400]]},
         "mobs":"garden","density":0,"difficulty":0,"team":0,"extraSpawnDelay":0}])");
   }
   auto map = w::GardenMap::load_from_text(text);

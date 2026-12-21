@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { launchBrowser, observedPage } from './browser.mjs';
 import { startWorldHost } from './serve.mjs';
-import { readCombatScene } from './w2-observation.mjs';
+import { readCombatScene } from './combat-observation.mjs';
 import { readNativeUi } from './native-ui.mjs';
 
 const temporary = await mkdtemp(path.join(tmpdir(), 'world-gallery-fixes-'));

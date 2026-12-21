@@ -1,24 +1,24 @@
-# Garden 编译地图（G2）
+# Garden 编译地图
 
-本文件记录 `data/maps/garden.compiled.json` 的来源、生成方式、碰撞语义与验收样本。它是服务端地图输入，不是自绘地图，也不是从旧项目复制的 `tile512 × 5` 常数。
+本文件记录 `data/maps/world/garden.compiled.json` 的来源、生成方式、碰撞语义与验证样本。它是服务端地图输入，不是自绘地图；其他地图也使用同一编译器。
 
 ## 1. 输入身份
 
 | 文件 | SHA-256 | 字节 |
 | --- | --- | --- |
-| `reference/367f7f58/embedded/maps/garden.tmj` | `798fd4992eb4b2889904cc51da754e9f7c573966803e0142c882fa4f9d163184` | 282755 |
-| `reference/367f7f58/embedded/tiles/tileset.tsj` | `1778cd9f9ac5cb0992d5f3245a760c8b0678677bb398f3e3b9c264b49bfbfeae` | 135089 |
-| `data/maps/garden.compiled.json` | `eb566a7c500d9c659392719a6f5d3c25df7fe8a5a9867b35c7ef49df39fd6b26` | 602606 |
+| `reference/52618cae/embedded/maps/garden.tmj` | `798fd4992eb4b2889904cc51da754e9f7c573966803e0142c882fa4f9d163184` | 282755 |
+| `reference/52618cae/embedded/tiles/tileset.tsj` | `1778cd9f9ac5cb0992d5f3245a760c8b0678677bb398f3e3b9c264b49bfbfeae` | 135089 |
+| `data/maps/world/garden.compiled.json` | `e9779208a8f357a35020e6c323f115ab38ab348f217e2e79cb821a97ad3684d1` | 1380605 |
 
-`data/maps/garden.package.json` 记录 source 与 compiled 两个身份；宿主启动时校验 compiled digest，并只读取 `data/maps/garden.compiled.json`，运行时不读 `reference/`。
+`data/maps/index.json` 记录当前客户端身份、原始地图与编译地图的摘要；宿主从该索引读取并校验地图，不读取 `reference/`。
 
 ## 2. 生成
 
 ```sh
-npm run compile:map
+npm run compile:world
 ```
 
-工具为 `tools/maps/compile_garden.mjs`。它：
+工具为 `tools/maps/compile_world.py`。它：
 
 1. 校验 TMJ 的 SHA-256 与字节数；
 2. 解析 TMJ 的 gzip+base64 tile layer；
@@ -26,17 +26,17 @@ npm run compile:map
 4. 只把**不声明 `covers_everything`** 的 tile 的 `objectgroup` 形状加入碰撞；`covers_everything` 是地面/可行走覆盖，地面 tile 即便带有整块 objectgroup 也不作为墙；
 5. 把 map 自己的 `collisions`/`collision` objectgroup 加入碰撞；
 6. 导出全部 `respawn_area`、`checkpoint`、`warp`/`warp_destination` 与 `spawn_mobs` 多边形；
-7. 写回 package 的 `status: compiled`、compiled 路径/摘要/字节数/多边形数。
+7. 生成统一地图索引、编译路径、摘要、字节数和对象计数。
 
-编译结果保留完整 Garden 碰撞（3345 个多边形），不以出生点矩形代替整图；`playableRegion` 只是 G2 初始验收/出生移动边界，不是碰撞裁剪。
+编译结果保留完整 Garden 碰撞（3345 个多边形）和整张地图的可活动范围。
 
 ## 3. 坐标
 
 - `grid`: 121×121 tiles，`tileWidth = tileHeight = 512`，地图边界 `[0,0]..[61952,61952]`。
-- `spawn`: `[20736, 24320]`，来自 `warps.respawn_area` 的矩形中心，和 W1 原浏览器消费的相机/实体值相同。
+- `spawn`: `[20736, 24320]`，来自 `warps.respawn_area` 的矩形中心。
 - `coordinates.tileToSimulationUnits = 512`（MEASURED，规则包 `data/rules/rules.json`）。
-- `coordinates.simulationToWireUnits = 1`（MEASURED，W1 组件 4 与相机 94/95 的 20736/24320 在原件画面上落在同一世界点）。
-- `playableRegion`: `[18688,22272]..[22784,26368]`，出生点向外 2048 单位；用于 G2 的初始验收，不作为永久地图裁剪。
+- `coordinates.simulationToWireUnits = 1`（MEASURED，见[移动证据](protocol/evidence/flower-movement-calibration.json)）。
+- `playableRegion`: `[0,0]..[61952,61952]`，与地图边界一致。
 
 ## 4. 碰撞语义与验收样本
 
@@ -57,10 +57,9 @@ npm run compile:map
 
 ## 5. 已知边界
 
-- 地面 tile 的 `covers_everything` 语义来自当前 tileset 数据与原始消费者画面；水/泥土/城堡中心是否全部可行走仍应由 CAP-02 逐区域复核。
+- 地面 tile 的 `covers_everything` 语义来自当前 tileset 数据与原始消费者画面；水/泥土/城堡中心是否全部可行走仍需逐区域复核。
 - 碰撞只使用 tile objectgroup 与显式 collision object；Garden 当前 `collisions` objectgroup 为空。
-- 正式世界按 `spawnAreas` 刷怪。检查点和跨图数据已解析并保留，仍待接入相应的玩家流程。
-- `playableRegion` 是本地验收范围，不是官方边界。
+- 正式世界按 `spawnAreas` 刷怪，检查点与传送入口参与玩家生命和跨图流程。
 
 ## 6. 刷怪
 
@@ -75,4 +74,4 @@ Centipede 头占约 2.44%。Garden 各区按 `area × density / 1,100,000` 计�
 
 ## 7. 基础内容输入
 
-首条闭环的 ID/sid 与显示/暂定战斗值登记在 [当前内容目录](catalog.md)（`data/catalog/catalog.json`）：Basic (`1/basic`)、Rose (`5/rose`)、Missile (`9/missile`)、Rock (`1/rock`)、Ladybug (`3/ladybug`) 与 Baby Ant (`5/ant_baby`)。目录覆盖 118 花瓣 / 83 怪物 ID；Tooltip 数值只用于显示/夹具，不代表官方服务端伤害、冷却或碰撞；`projectile.speed/lifetimeMs/collisionRadius` 明确为 `null`，留给 G4。
+花瓣和怪物身份及数值来自 [当前内容目录](catalog.md)（`data/catalog/catalog.json`），AI、花瓣能力和录制校准参数来自 [行为数据](behaviors.md)；目录覆盖 118 花瓣 / 83 怪物 ID。显示数值及本地规则不等同于官方服务端算法。

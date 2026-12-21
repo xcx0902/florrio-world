@@ -8,15 +8,6 @@
 
 namespace florr::world {
 
-enum class PetalEffect {
-  contact,
-  heal,
-  projectile
-};
-enum class MobAI {
-  stationary,
-  chase
-};
 enum class MobRole {
   mob,
   segment,

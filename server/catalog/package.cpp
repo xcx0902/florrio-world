@@ -134,8 +134,6 @@ RulesPackage RulesPackage::load(const std::filesystem::path& path) {
   constexpr std::array required{
       std::pair{"simulation.stepMs", "ms"},
       std::pair{"publish.intervalMs", "ms"},
-      std::pair{"ai.intervalMs", "ms"},
-      std::pair{"save.batchIntervalMs", "ms"},
       std::pair{"simulation.maxCatchUpSteps", "steps"},
   };
   for (const auto& [name, unit] : required) {
@@ -189,8 +187,6 @@ core::Intervals RulesPackage::intervals() const {
   core::Intervals intervals;
   intervals.simulation_step = milliseconds_of("simulation.stepMs");
   intervals.publish = milliseconds_of("publish.intervalMs");
-  intervals.ai = milliseconds_of("ai.intervalMs");
-  intervals.save_batch = milliseconds_of("save.batchIntervalMs");
   return intervals;
 }
 
@@ -224,43 +220,6 @@ core::CoordinateMapping RulesPackage::coordinate_mapping() const {
   mapping.tile_to_sim_scale = scale_of("coordinates.tileToSimulationUnits");
   mapping.sim_to_wire_scale = scale_of("coordinates.simulationToWireUnits");
   return mapping;
-}
-
-MapPackage MapPackage::load(const std::filesystem::path& path) {
-  auto loaded = open_package(path, "world.map-package/1");
-  MapPackage package;
-  package.identity.schema = require_string(loaded.root, "schema", 64);
-  package.identity.id = require_string(loaded.root, "packageId", 64);
-  package.identity.version = require_string(loaded.root, "version", 64);
-  package.identity.sha256 = core::sha256_hex(loaded.text);
-  package.status = require_string(loaded.root, "status", 32);
-  if (package.status != "source-frozen" && package.status != "compiled") {
-    throw core::JsonError("Unsupported map package status: " + package.status);
-  }
-  const auto& source = loaded.root.at("source");
-  package.source_path = require_string(source, "path", 1024);
-  package.source_sha256 = require_hex(source, "sha256", 64);
-  const auto bytes = source.at("bytes").as_integer();
-  if (bytes <= 0) {
-    throw core::JsonError("Map source byte count must be positive");
-  }
-  package.source_bytes = static_cast<std::uint64_t>(bytes);
-  if (const auto* compiled = loaded.root.find("compiled"); compiled != nullptr &&
-      !compiled->is_null()) {
-    package.compiled_path = require_string(*compiled, "path", 256);
-    package.compiled_sha256 = require_hex(*compiled, "sha256", 64);
-    const auto compiled_bytes = compiled->at("bytes").as_integer();
-    const auto polygons = compiled->at("polygons").as_integer();
-    if (compiled_bytes <= 0 || polygons < 0) {
-      throw core::JsonError("A compiled map package declares an invalid asset size");
-    }
-    package.compiled_bytes = static_cast<std::uint64_t>(compiled_bytes);
-    package.compiled_polygons = static_cast<std::uint64_t>(polygons);
-  }
-  if (package.status == "compiled" && !package.compiled_sha256) {
-    throw core::JsonError("A compiled map package needs a compiled digest");
-  }
-  return package;
 }
 
 ClientSnapshot ClientSnapshot::load(const std::filesystem::path& path) {

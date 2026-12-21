@@ -36,7 +36,7 @@ void refresh_loadout(LogicalSession& state, store::Guests& guests) {
   state.equipment = stored_equipment(guests, state.identity);
   state.deferred_equipment_resize =
       guests.equipment_slots(state.identity) != core::talent_effects(guests.talents(state.identity)).slots;
-  if (state.world && state.world->catalog()) {
+  if (state.world) {
     state.world->enqueue_loadout(state.account, world_loadout(state.equipment));
   }
 }
@@ -80,13 +80,13 @@ world::Loadout world_loadout(const wire::Equipment& equipment) {
 struct CachedProfile {
   std::string identity;
   std::uint64_t version{};
-  bool has_catalog{};
   wire::GuestProfile profile;
   std::vector<std::string> visited;
 };
 
 namespace {
-wire::GuestProfile load_profile(store::Guests& guests, const LogicalSession& state, double now) {
+wire::GuestProfile load_profile(store::Guests& guests, const LogicalSession& state,
+                                const world::WorldCatalog& catalog, double now) {
   wire::GuestProfile result;
   // The native Passkey flow uses this public account ID as its credential user.id.
   // Keep the secret guest/session bearer in command identity only.
@@ -94,9 +94,9 @@ wire::GuestProfile load_profile(store::Guests& guests, const LogicalSession& sta
   result.has_passkey = guests.has_passkey(state.identity);
   result.experience = guests.experience(state.identity);
   result.stars = guests.stars(state.identity);
-  if (state.world && state.world->catalog()) {
+  {
     const core::SystemWallClock shop_clock;
-    const auto shop = guests.shop(state.identity, state.world->catalog()->shop_rules(), now >= 0 ? now :
+    const auto shop = guests.shop(state.identity, catalog.shop_rules(), now >= 0 ? now :
         static_cast<double>(shop_clock.unix_milliseconds()) / 1000);
     if (shop.locked && shop.offers.size() == 10) {
       result.locked_shop.emplace();
@@ -170,7 +170,7 @@ bool Session::append_profile_commands(std::vector<wire::ReliableCommand>& comman
   // A reward can commit after the batch read or while a request is deferred.
   // Use the version actually encoded to bound both notices and their receipt.
   auto& state = *state_;
-  const auto profile = stored_profile(sessions_.guests_, state, sessions_.router_,
+  const auto profile = stored_profile(sessions_.guests_, state, *sessions_.world_->catalog(), sessions_.router_,
                                       sessions_.unix_seconds(), &state.profile_version);
   if (state.sent_profile_version < state.profile_version) {
     const auto pickups = sessions_.guests_.try_pickup_range(
@@ -190,11 +190,11 @@ bool Session::append_profile_commands(std::vector<wire::ReliableCommand>& comman
 }
 
 wire::GuestProfile stored_profile(store::Guests& guests, const LogicalSession& state,
+                                  const world::WorldCatalog& catalog,
                                   const WorldRouter* router, double now, std::uint64_t* read_version) {
   auto version = guests.profile_version(state.identity);
-  const bool catalog = state.world && state.world->catalog();
   auto cached = state.cached_profile;
-  if (cached && (cached->identity != state.identity || cached->has_catalog != catalog)) {
+  if (cached && cached->identity != state.identity) {
     cached.reset();
   }
   if (!cached || cached->version != version) {
@@ -208,11 +208,10 @@ wire::GuestProfile stored_profile(store::Guests& guests, const LogicalSession& s
       for (const auto& change : changes) apply_change(next->profile, change);
     } else {
       next->identity = state.identity;
-      next->has_catalog = catalog;
       // A WAL writer may commit during the cold read. Retry against the
       // new version, but do not hold up publication under continuous writes.
       for (unsigned attempt = 1; ; ++attempt) {
-        next->profile = load_profile(guests, state, now);
+        next->profile = load_profile(guests, state, catalog, now);
         next->visited = guests.visited_maps(state.identity);
         const auto after = guests.profile_version(state.identity);
         stable = after == version;
@@ -307,17 +306,15 @@ void Sessions::bind_identity(LogicalSession& state, const std::string& identity)
   if (router_) {
     router_->restore_hel_until(state.account, guests_.hel_until(identity));
     router_->reset_document(state.account, saved_world ? saved_world->selected_map : "");
-  } else if (world_) {
+  } else {
     world_->expire_account(state.account);
     world_->clear_checkpoint(state.account);
     world_->set_reentry_point(state.account, std::nullopt);
   }
   const auto* previous_world = state.world;
   state.world = router_ ? router_->world_for(state.account) : world_;
-  if (state.world && state.world->catalog()) {
-    refresh_shop_projection(*state.world->catalog());
-    state.shop_projection = shop_projection_;
-  }
+  refresh_shop_projection(*world_->catalog());
+  state.shop_projection = shop_projection_;
   if (const auto found = by_identity_.find(identity); found != by_identity_.end()) {
     if (const auto replaced = found->second.lock(); replaced && replaced.get() != &state) {
       // A new document may retire a private room before the old sockets close.
@@ -331,19 +328,15 @@ void Sessions::bind_identity(LogicalSession& state, const std::string& identity)
     state.start_page_map_pending = true;
     state.last_confirmed_tick = 0;
   }
-  state.world_progress_pending = state.world != nullptr;
-  if (state.world) {
-    enqueue_progression(state, guests_);
-    const auto spawn = state.world->map().spawn_point();
-    state.entity_x = static_cast<float>(spawn.x);
-    state.entity_y = static_cast<float>(spawn.y);
-  }
-  if (state.world && !state.name.empty()) {
+  state.world_progress_pending = true;
+  enqueue_progression(state, guests_);
+  const auto spawn = state.world->map().spawn_point();
+  state.entity_x = static_cast<float>(spawn.x);
+  state.entity_y = static_cast<float>(spawn.y);
+  if (!state.name.empty()) {
     state.world->enqueue_name(state.account, state.name);
   }
-  if (state.world && state.world->catalog()) {
-    state.world->enqueue_loadout(state.account, world_loadout(state.equipment));
-  }
+  state.world->enqueue_loadout(state.account, world_loadout(state.equipment));
 }
 
 void Sessions::refresh_shop_projection(const world::WorldCatalog& catalog) {

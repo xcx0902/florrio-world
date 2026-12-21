@@ -8,8 +8,6 @@ namespace florr::store::limits {
 inline constexpr std::size_t token_bytes = 128;
 inline constexpr std::size_t drop_key_bytes = 256;
 inline constexpr std::size_t rules_version_bytes = 128;
-inline constexpr std::size_t map_id_bytes = 64;
-inline constexpr std::size_t checkpoint_id_bytes = 128;
 inline constexpr std::size_t passkey_credential_id_bytes = 2048;
 inline constexpr std::size_t passkey_public_key_bytes = 4096;
 inline constexpr std::size_t passkey_user_handle_bytes = 128;

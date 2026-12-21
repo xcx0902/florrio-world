@@ -30,25 +30,6 @@ std::optional<std::string_view> query_value(std::string_view target, std::string
   return std::nullopt;
 }
 
-std::optional<app::ProjectionStep> projection_step(std::string_view name) {
-  if (name == "delta") {
-    return app::ProjectionStep::delta;
-  }
-  if (name == "delete") {
-    return app::ProjectionStep::deleted;
-  }
-  if (name == "reuse") {
-    return app::ProjectionStep::reused;
-  }
-  if (name == "old-delete") {
-    return app::ProjectionStep::old_deleted;
-  }
-  if (name == "stale") {
-    return app::ProjectionStep::stale;
-  }
-  return std::nullopt;
-}
-
 std::optional<ClockMode> clock_mode(std::string_view name) {
   if (name == "manual") return ClockMode::manual;
   if (name == "realtime") return ClockMode::realtime;
@@ -71,7 +52,7 @@ DevReply handle_dev_request(const DevRequest& request, const DevAccess& access) 
     std::size_t delivered = 0;
     access.each_game_session([&](DevSession& target) {
       try {
-        target.deliver(target.session.notice("W1 local notice fixture"));
+        target.deliver(target.session.notice("Local development notice"));
         ++delivered;
       } catch (const std::logic_error&) {
       }
@@ -118,7 +99,7 @@ DevReply handle_dev_request(const DevRequest& request, const DevAccess& access) 
             std::string(query_value(request.target, "warp").value_or("")),
             std::string(query_value(request.target, "operation").value_or("")));
       } else if (path == "/world/test/fixture") {
-        const auto name = query_value(request.target, "name").value_or("default");
+        const auto name = query_value(request.target, "name").value_or("");
         bool ok = true;
         if (name == "warp") {
           ok = selected.session.position_at_warp(static_cast<std::uint32_t>(object));
@@ -187,46 +168,6 @@ DevReply handle_dev_request(const DevRequest& request, const DevAccess& access) 
     // and world state stay in the host registry.
     const auto closed = access.close_game_sockets("Development physical disconnect");
     return {true, 200, "{\"closed\":" + std::to_string(closed) + "}"};
-  }
-  if (request.target.starts_with("/world/test/projection?")) {
-    if (request.method != "POST") {
-      return {};
-    }
-    const auto step_name = query_value(request.target, "step");
-    const auto step = step_name ? projection_step(*step_name) : std::nullopt;
-    if (!step) {
-      return {true, 400, "{\"error\":\"Unknown projection step\"}"};
-    }
-    const bool lose_delivery = query_value(request.target, "delivery").value_or("") == "disconnect";
-    // Forget the consumer's confirmation and replay backlog after committing,
-    // so the next resume exercises the full-rebuild recovery path.
-    const bool rebuild_recovery = query_value(request.target, "recovery").value_or("") == "rebuild";
-    std::size_t published = 0;
-    access.each_game_session([&](DevSession& target) {
-      if (!target.session.publishes()) {
-        return true;
-      }
-      try {
-        auto projection = target.session.project(*step);
-        if (rebuild_recovery) {
-          target.session.forget_confirmation();
-        }
-        if (!lose_delivery) {
-          target.deliver(std::move(projection));
-        }
-        ++published;
-      } catch (const std::logic_error&) {
-      }
-      return false;  // The historical fixture controls the first publisher only.
-    });
-    if (published == 0) {
-      return {true, 409, "{\"error\":\"Projection step conflicts with current world\"}"};
-    }
-    if (lose_delivery) {
-      access.close_game_sockets("Development unconfirmed projection disconnect");
-    }
-    const auto phase = static_cast<unsigned>(*step);
-    return {true, 200, "{\"phase\":" + std::to_string(phase) + "}"};
   }
   return {};
 }

@@ -207,8 +207,8 @@ Sewers录像不足以重新识别所有参数；这里列出完整census及现�
 
 ## 修复范围、验证与复现
 
-实现位于 `server/world/mob_ai.cpp`，参数在 `data/behaviors/raw/mobs-g3.json`、
-`mobs-g4.json`，由 `tools/behaviors/merge.py`生成runtime数据。跨模块补充为原生
+实现位于 `server/world/mob_ai.cpp`，参数在 `data/behaviors/raw/mobs.json`，
+由 `tools/behaviors/merge.py` 生成运行时数据。跨模块补充为原生
 field44附件投影、携带实体碰撞固定、Moth真实受伤仇恨分支。
 
 `world_sewers_behavior_test`覆盖：持包无自主公转、原生局部偏移、2rad/s限转、碰撞体无

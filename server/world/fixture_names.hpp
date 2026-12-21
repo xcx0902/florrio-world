@@ -7,7 +7,6 @@
 namespace florr::world::fixtures {
 
 enum class Kind {
-  default_fixture,
   empty,
   target,
   orbit,
@@ -40,7 +39,6 @@ struct Entry {
 };
 
 inline constexpr std::array entries{
-    Entry{Kind::default_fixture, "default"},
     Entry{Kind::empty, "empty"},
     Entry{Kind::target, "target"},
     Entry{Kind::orbit, "orbit"},

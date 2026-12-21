@@ -35,7 +35,7 @@ std::unique_ptr<w::WorldInstance> world(w::Loadout equipment = {}, w::TalentSet 
     "spawn":[3000,3000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
     "respawnAreas":[],
     "shortcuts":[{"bounds":{"minX":400,"minY":100,"maxX":500,"maxY":500},
-                   "center":[450,300]}]
+                   "shape":{"kind":"rectangle","points":[[400,100],[500,100],[500,500],[400,500]]}}]
   })");
   auto shared_map = std::make_shared<const w::GardenMap>(std::move(map));
   auto result = std::make_unique<w::WorldInstance>(core::WorldInstanceId(92), shared_map,

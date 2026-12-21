@@ -52,8 +52,7 @@ python3 - "$UPDATE_EVIDENCE/client-update/baseline-docs" <<'PY'
 from pathlib import Path
 import shutil, sys
 backup = Path(sys.argv[1])
-for group in ('docs/protocol', 'goals'):
-    shutil.copytree(group, backup / group, dirs_exist_ok=False)
+shutil.copytree('docs/protocol', backup / 'docs/protocol', dirs_exist_ok=False)
 for name in ('README.md', 'reference/README.md', 'reference/client-manifest.json',
              'data/client.json', 'protocol/README.md', 'docs/client-adaptations.json'):
     target = backup / name
@@ -256,10 +255,12 @@ node tools/client/extract-level-stats.mjs
 node tools/client/fly-render-audit.mjs "$UPDATE_EVIDENCE/runtime/fly-render.json"
 npm run catalog:generate
 npm run catalog:check
+npm run behaviors:merge
+npm run behaviors:check
 npm run compile:world -- "$UPDATE_SNAPSHOT"
 ```
 
-`compile:world`读取显式快照，更新 `data/maps/world/`、index和report。还需核对旧garden入口的 `data/maps/garden.package.json`：来源/path/hash/bytes及语义有变化时更新后执行 `npm run compile:map`。此命令从package指定来源读取，不会因 `data/client.json`自动改用新版地图。内容计数或地图结构改变时，先恢复真实数据含义，再更新生成器断言。
+`compile:world` 读取显式快照，更新 `data/maps/world/`、`index.json` 和 `report.json`。Garden 与其他地图使用同一个索引和编译器。宿主要求索引、内容目录与所选客户端一致，并要求行为包覆盖目录中的全部身份。内容计数或地图结构变化时，先确认真实数据含义，再更新生成器断言及 `data/behaviors/raw/` 中对应的行为条目。
 
 ## 6. 分层验收并归档结果
 
@@ -289,7 +290,7 @@ codec浏览器工具会更新 `docs/protocol/fixtures/codec-original.{json,tsv}`
 
 收尾顺序：
 
-1. 在新快照README、`reference/README.md`、根README、`goals/00-current-version-and-evidence.md`、current协议文档登记实际build、原件哈希、观察时间及范围。
+1. 在新快照 README、`reference/README.md`、根 README 和当前协议文档登记实际 build、原件哈希、观察时间及范围。
 2. 写 `reports/client-update-<新前缀>.md` 和 `.json`：old/new身份、内容比较、协议差异、修改位置、真实通过/失败结果、证据链接、剩余opaque及不支持full布局。可参考 [8dc迁移报告](../reports/client-update-8dc46ade.md)。
 3. 最后补证据/元数据若改变了spec字节，重新 `npm run protocol:generate` 和 `npm run protocol:check`。若改变manifest输入，先重算build清单、复制根清单、更新 `data/client.json.manifestSha256`，再重新采集受影响的规范夹具；不要保留旧SHA。
 4. 执行下列最终检查，确认选中build、根/版本清单、生成绑定和夹具身份一致。审阅diff，再按任务要求提交或部署；抓取工具本身不执行这些动作。
@@ -299,6 +300,8 @@ npm run fetch:client -- "$UPDATE_BUILD" --verify
 npm run protocol:check
 npm run verify:reference
 npm run catalog:check
+npm run behaviors:check
+npm run verify:standalone
 git diff --check
 git status --short
 ```

@@ -105,10 +105,13 @@ void checkpoint_and_document_reentry(florr::store::Guests& guests,
         "playableRegion":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
         "spawn":[256,256],"collision":[],"spawnAreas":[],
         "checkpoints":[
-          {"id":"low","x":768,"y":768,"width":512,"height":512,"center":[1024,1024],"level":1},
-          {"id":"high","x":1792,"y":768,"width":512,"height":512,"center":[2048,1024],"level":4}
+          {"id":"low","x":768,"y":768,"width":512,"height":512,"center":[1024,1024],"level":1,
+           "shape":{"kind":"rectangle","points":[[768,768],[1280,768],[1280,1280],[768,1280]]}},
+          {"id":"high","x":1792,"y":768,"width":512,"height":512,"center":[2048,1024],"level":4,
+           "shape":{"kind":"rectangle","points":[[1792,768],[2304,768],[2304,1280],[1792,1280]]}}
         ],
-        "warps":[{"id":"entrance","name":"entrance","kind":"warp_destination","x":3072,"y":3072}],
+        "warps":[{"id":"entrance","name":"entrance","kind":"warp_destination","x":3072,"y":3072,
+                  "shape":{"kind":"point","points":[[3072,3072]]}}],
         "respawnAreas":[]})");
   };
   world::WorldInstance garden(core::WorldInstanceId(100), map("garden"), 1, catalog);
@@ -687,7 +690,8 @@ void pyramid_native_projection(florr::store::Guests& guests,
   world::WorldInstance instance(core::WorldInstanceId(988), std::move(map), 77, catalog);
   app::Sessions sessions(guests, &instance, "pyramid-projection");
   Client first(sessions), second(sessions);
-  first.hello(guests.identify("").token);
+  const auto token = guests.identify("").token;
+  first.hello(token);
   first.send(request(1, client_command::ready, {1}));
   instance.enqueue_fixture("empty");
   instance.step(.01);
@@ -720,8 +724,10 @@ void pyramid_native_projection(florr::store::Guests& guests,
   check(first.contains_record(app::Bytes(appearance.begin() + 4, appearance.end())),
         "A Map must use the native special-loot descriptor");
   const auto tomb = wire::mob_appearance_delta(1, world::client_mob(world::Mob::tomb), 0);
-  check(!first.contains_record(app::Bytes(tomb.begin() + 4, tomb.end())),
-        "An unlit mob must be omitted from the Pyramid view");
+  check(!instance.pyramid_illuminated(instance.bodies().find(mob)->position,
+                                     instance.profile(mob)->display_radius) &&
+            first.contains_record(app::Bytes(tomb.begin() + 4, tomb.end())),
+        "Pyramid must transmit unlit mobs in the AOI for the native darkness renderer");
   receipt(first);
   instance.bodies().find(player->body)->position = origin + core::Vec2{120, 0};
   instance.step(.01);
@@ -737,8 +743,10 @@ void pyramid_native_projection(florr::store::Guests& guests,
   instance.bodies().find(player->body)->position = origin + core::Vec2{650, 0};
   instance.step(.01);
   first.tick();
-  check(first.contains_record(app::Bytes(tomb.begin() + 4, tomb.end())),
-        "A mob entering the lit region must receive its original native appearance");
+  check(instance.pyramid_illuminated(instance.bodies().find(mob)->position,
+                                    instance.profile(mob)->display_radius) &&
+            !first.contains_record(app::Bytes(tomb.begin() + 4, tomb.end())),
+        "Illumination must not re-create a mob already in the AOI");
   receipt(first);
   instance.begin_pyramid_shift();
   first.tick();
@@ -766,11 +774,18 @@ void pyramid_native_projection(florr::store::Guests& guests,
   check(resumed.contains_record(wire::pyramid_map_command(map_handle)),
         "An unconfirmed Map command must survive ordered projection replay");
   receipt(resumed);
-  resumed.session.forget_confirmation();
-  resumed.session.disconnect();
+  // A new document for the same account may leave before confirming its
+  // initial world. Reconnect through the normal consumer rebuild path.
+  Client fresh(sessions);
+  fresh.hello(token);
+  fresh.send(request(1, client_command::ready, {1}));
+  instance.step(.05);
+  fresh.tick();
+  fresh.session.disconnect();
   Client rebuilt(sessions);
-  rebuilt.send(wire::Writer{}.u8(transport::resume_hello).cstring(first.connection_token).bytes);
-  check(rebuilt.contains_record(wire::pyramid_map_command(map_handle)),
+  rebuilt.send(wire::Writer{}.u8(transport::resume_hello).cstring(fresh.connection_token).bytes);
+  check(rebuilt.state().at("fullResyncs").as_integer() == 1 &&
+            rebuilt.contains_record(wire::pyramid_map_command(map_handle)),
         "A full reconnect rebuild must restore the player's Map command");
   const auto account = rebuilt.session.account();
   rebuilt.send(request(2, client_command::leave_run));
@@ -809,7 +824,7 @@ int main(int argc, char** argv) {
         instance.step(0.05);
         instance.step(0.05);
       });
-      app::Sessions sessions(guests, &garden, "w3-route-test", &router);
+      app::Sessions sessions(guests, &garden, "route-test", &router);
       Client client(sessions);
       client.hello(token);
       client.send(request(1, client_command::ready, {1}));

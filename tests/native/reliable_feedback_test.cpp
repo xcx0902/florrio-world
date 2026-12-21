@@ -1,4 +1,5 @@
 #include "app/session.hpp"
+#include "test_world.hpp"
 #include "core/json.hpp"
 #include "wire/requests.hpp"
 
@@ -106,7 +107,7 @@ struct Fixture {
       "bounds":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
       "playableRegion":{"minX":0,"minY":0,"maxX":4096,"maxY":4096},
       "spawn":[512,512],"collision":[],"spawnAreas":[],"checkpoints":[],
-      "warps":[],"respawnAreas":[]})"), 1};
+      "warps":[],"respawnAreas":[]})"), 1, florr::test::current_catalog()};
   app::Sessions sessions{guests, &world};
   Client primary{sessions};
   Fixture() {

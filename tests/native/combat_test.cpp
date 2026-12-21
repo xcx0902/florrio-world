@@ -1,6 +1,7 @@
 #include "sim/player_input.hpp"
 #include "world/garden_map.hpp"
 #include "world/world_instance.hpp"
+#include "test_world.hpp"
 
 #include <algorithm>
 #include <array>
@@ -33,8 +34,9 @@ std::shared_ptr<const w::WorldCatalog> content_catalog() {
 std::unique_ptr<w::WorldInstance> make_world() {
   auto result = std::make_unique<w::WorldInstance>(
       core::WorldInstanceId(1),
-      w::GardenMap::load(std::string(WORLD_SOURCE_ROOT) + "/data/maps/garden.compiled.json"), 42,
+      w::GardenMap::load(std::string(WORLD_SOURCE_ROOT) + "/data/maps/world/garden.compiled.json"), 42,
       content_catalog());
+  result->enqueue_loadout(core::AccountId(1), florr::test::basic_loadout());
   result->enqueue_join(core::AccountId(1), core::ConnectionId(1));
   result->enqueue_fixture("empty");
   result->step(0.05);
@@ -623,7 +625,8 @@ void entry_transfer_and_respawn_protection() {
       "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
       "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
       "spawn":[3000,3000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
-      "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000]}]
+      "respawnAreas":[{"x":2900,"y":2900,"width":200,"height":200,"center":[3000,3000],
+                      "shape":{"kind":"rectangle","points":[[2900,2900],[3100,2900],[3100,3100],[2900,3100]]}}]
     })");
   };
   w::WorldInstance instance(core::WorldInstanceId(81), map(), 42, content_catalog());
@@ -1144,5 +1147,5 @@ int main() {
     std::cerr << failures << " combat failure(s)\n";
     return 1;
   }
-  std::cout << "W2 combat, reload, pickup handoff and life contracts passed\n";
+  std::cout << "Combat, reload, pickup handoff and life contracts passed\n";
 }

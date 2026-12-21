@@ -82,7 +82,6 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       view.loadout_slot = slot.loadout_slot;
       view.kind = slot.kind;
       view.rarity = slot.rarity;
-      view.effect = slot.effect;
       view.behavior = slot.behavior;
       view.radius = slot.radius;
       view.health = piece->max_health;

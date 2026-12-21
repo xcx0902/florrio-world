@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-// Enforces the one-way dependency rule from goals/research/reuse-audit.md §3:
+// Enforces the server's one-way module dependency rule:
 //
 //   net -> app -> auth/sim/world/store
 //   app <-> wire  (through explicit DTOs only)

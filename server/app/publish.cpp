@@ -354,17 +354,17 @@ Result Session::resume_world() {
           wire::snapshot_frame(state_->epoch, next_tick(), state_->request_ack, {}, {}));
       ++state_->resync_count;
     } else {
-      // Nothing was confirmed, so the consumer may hold no world at all.
-      // Delete every handle this world can own and reinstall the current
-      // state; the original delete path refuses generations the consumer
-      // never held, so the rebuild is safe in both cases.
+      // The consumer may hold only part of the old projection. Delete its
+      // current and unconfirmed retired handles before reinstalling authority.
       const bool reset_transition =
           state_->transfer_pending ||
           std::any_of(state_->pending.begin(), state_->pending.end(),
                       [](const auto& entry) { return !entry.commands.empty(); });
       // Deliver missed social effects with their original ticks before the
       // rebuild advances the consumer. Already-read ticks remain no-ops.
+      std::vector<std::uint32_t> rebuild_deleted{view_handle, region_handle};
       for (const auto& entry : state_->pending) {
+        rebuild_deleted.insert(rebuild_deleted.end(), entry.deleted.begin(), entry.deleted.end());
         if (entry.social) {
           replay.push_back(wire::snapshot_frame(state_->epoch, entry.tick, state_->request_ack, {},
                                                 {}, entry.commands));
@@ -372,16 +372,11 @@ Result Session::resume_world() {
       }
       state_->pending.clear();
       state_->social_projection.clear();
-      // current_world_records already installs the spawned player when
-      // the session crossed Ready, so a queued spawn must not duplicate
-      // that full record on the next publisher tick.
-      state_->spawn_pending = false;
       state_->start_page_pending = false;
       state_->start_page_map_pending = false;
       ++state_->full_resyncs;
       ++state_->resync_count;
       state_->last_projection_tick = next_tick();
-      std::vector<std::uint32_t> rebuild_deleted{32769, 65537, 32770, 32771, state_->entity_handle};
       if (state_->guild_handle) {
         rebuild_deleted.push_back(state_->guild_handle);
       }
@@ -397,12 +392,23 @@ Result Session::resume_world() {
       state_->transfer_source_petals.clear();
       state_->receipt_floor = state_->world_tick;
       collect_region_deletions(*state_, rebuild_deleted);
+      std::sort(rebuild_deleted.begin(), rebuild_deleted.end());
+      rebuild_deleted.erase(std::unique(rebuild_deleted.begin(), rebuild_deleted.end()),
+                            rebuild_deleted.end());
       recycle_wire_handles(*state_, rebuild_deleted);
-      auto rebuilt = current_world_records(*state_);
-      if (auto* world = state_->world;
-          world != nullptr && state_->playing && !state_->fixture_mode) {
-        PublishViews views(*state_->world);
+      state_->world_baseline = false;
+      std::vector<Bytes> rebuilt;
+      const auto& world = *state_->world;
+      const auto* player = world.players().find_life(state_->life);
+      if (state_->playing && player && world.bodies().find(player->body)) {
+        PublishViews views(world);
         rebuilt = world_baseline_records(*state_, sessions_.phases, true, views);
+        state_->spawn_pending = false;
+      } else {
+        // Ready may have been accepted before the simulation applied the join.
+        // Recreate the start view; the real body will be projected on a later tick.
+        rebuilt = start_page_records(*state_);
+        state_->spawn_pending = state_->playing;
       }
       std::vector<Bytes> rebuild_commands;
       if (reset_transition) {
@@ -411,6 +417,8 @@ Result Session::resume_world() {
       append_pyramid_map_command(*state_, rebuild_commands, true);
       replay.push_back(wire::snapshot_frame(state_->epoch, state_->world_tick, state_->request_ack,
                                             rebuild_deleted, rebuilt, rebuild_commands));
+      state_->pending.push_back({std::move(rebuilt), std::move(rebuild_deleted),
+                                 state_->world_tick, std::move(rebuild_commands)});
     }
     // Reliable replay was encoded first on this physical socket.
     for (auto& logical_frame : replay) {
@@ -495,7 +503,7 @@ Result Session::tick_projection(const store::PublishProfiles& profiles, bool& ne
     sent_ += frames.size();
     return {std::move(frames), false, {}};
   }
-  if (state_->world != nullptr && state_->playing && !state_->fixture_mode) {
+  if (state_->playing) {
     if (state_->world_tick == std::numeric_limits<std::uint32_t>::max()) {
       throw std::runtime_error("World tick exhausted");
     }
@@ -507,19 +515,6 @@ Result Session::tick_projection(const store::PublishProfiles& profiles, bool& ne
   if (state_->world_tick == std::numeric_limits<std::uint32_t>::max()) {
     disconnect();
     return {{}, true, "World tick exhausted"};
-  }
-  if (state_->spawn_pending) {
-    // Commit the start-page -> world transition as one authoritative
-    // projection. It is retained for a resume that never read this tick, and
-    // its tick is newer than every empty start-page tick.
-    auto records = spawned_world_records(*state_);
-    check_projection_capacity(*state_, records.size());
-    state_->spawn_pending = false;
-    const auto tick = ++state_->world_tick;
-    state_->last_projection_tick = tick;
-    state_->pending.push_back({records, {}, tick});
-    ++sent_;
-    return {{encode_snapshot(tick, {}, records)}, false, {}};
   }
   const auto tick = ++state_->world_tick;
   std::vector<Bytes> frames;
@@ -558,7 +553,7 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
   // Drain once on the session thread, before a transfer can change the winning squad.
   if (router_) {
     for (const auto& [route, instance] : router_->worlds()) publish_announcements(*instance);
-  } else if (world_) {
+  } else {
     publish_announcements(*world_);
   }
   // Finish transfers and their persistence before reading the profile snapshot.
@@ -583,10 +578,8 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
           }
         }
       }
-      if (state.world && state.world->catalog()) {
-        refresh_shop_projection(*state.world->catalog());
-        state.shop_projection = shop_projection_;
-      }
+      refresh_shop_projection(*world_->catalog());
+      state.shop_projection = shop_projection_;
       accounts.push_back(session.state_->identity);
     } catch (...) {
       item.error = std::current_exception();
@@ -629,7 +622,7 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
       for (const auto& [route, world] : router_->worlds()) {
         world->set_forged_unique_types(forged_unique_types_);
       }
-    } else if (world_) {
+    } else {
       world_->set_forged_unique_types(forged_unique_types_);
     }
     forge_projection_dirty_ = false;

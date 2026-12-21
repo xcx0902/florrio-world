@@ -113,9 +113,11 @@ Duplicator 按被复制类型、Mimic 品质和所在槽生效。Mjolnir 与 Fra
 
 ## 原客户端验收
 
-`node tools/client/browser-test.mjs --case W2-magic-petals --output reports/local/magic-petals-browser-final`
-已通过。测试通过正常 hello / Ready 流程进入未修改的原客户端，只读取内存、画布像素和输入鼠标动作。
+用 `node tools/client/browser-test.mjs --case magic-petals --output reports/local/magic-petals` 复跑。
+测试通过正常 hello / Ready 流程进入原客户端，以真实鼠标输入触发行为，只读观察内存和画布像素。
 装备种子使用隔离的临时数据库，手动时钟只属于开发宿主。
+
+此前的浏览器验收观察到：
 
 - 玩家 component+32 收到正法力比例，花朵下方检测到原生 RGB 66/227/245 像素并保存截图。
 - Pollen 原实体落地，位置保持不变；原生场景从 3 颗变为旧地面与新轨道共存的 6 颗，
@@ -124,6 +126,6 @@ Duplicator 按被复制类型、Mimic 品质和所在槽生效。Mjolnir 与 Fra
   Magic Missile 使用原生青色 renderer；无法支付费用的 Ultra Mimic 不会免费生成导弹，
   装备栏仍保持 Mimic 身份。
 
-结果与截图保存在 `reports/local/magic-petals-browser-final/report.json`、`W2-magic-petals-state.json`
-及相邻 PNG，均为可重跑的本地产物。核心行为另由 `world_magic_mimic`、完整/增量投影由
-`world_world_session` 回归覆盖，codec probe 的 500 个原客户端样本也已通过。
+历史结果与截图保留原名：`reports/local/magic-petals-browser-final/report.json`、
+同目录 `W2-magic-petals-state.json` 及相邻 PNG。核心行为另由 `world_magic_mimic`、
+完整/增量投影由 `world_world_session` 回归覆盖。
