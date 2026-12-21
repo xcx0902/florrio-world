@@ -2,6 +2,7 @@
 
 #include "core/math.hpp"
 #include "world/world_catalog.hpp"
+#include "world/world_limits.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -12,17 +13,17 @@ namespace florr::world {
 
 // Shared simulation constants and geometry helpers. They are part of the
 // deterministic contract: changing one changes replay digests.
-inline constexpr double player_radius = 25;
-inline constexpr double mob_radius = 30;
-inline constexpr double default_missile_speed = 320;
-inline constexpr double default_missile_lifetime = 3.0;
-inline constexpr double tau = 6.28318530717958647692;
-inline constexpr double velocity_epsilon = 2.220446049250313e-16;
-inline constexpr std::size_t maximum_event_log = 2048;
-inline constexpr std::size_t maximum_drops = 102400;
-inline constexpr std::size_t maximum_entities = 819200;
-inline constexpr std::size_t maximum_ecology_mobs = 409600;
-inline constexpr double mob_drop_lifetime = 90;
+using limits::default_missile_lifetime;
+using limits::default_missile_speed;
+using limits::maximum_drops;
+using limits::maximum_ecology_mobs;
+using limits::maximum_entities;
+using limits::maximum_event_log;
+using limits::mob_drop_lifetime;
+using limits::mob_radius;
+using limits::player_radius;
+using limits::tau;
+using limits::velocity_epsilon;
 
 // Swept circle predicate, independently of broad-phase indexing. Relative
 // movement also catches a pursuing mob crossing a stationary petal/body.

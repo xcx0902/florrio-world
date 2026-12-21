@@ -208,10 +208,14 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
       } else {
         outcome = sessions_.guests_.plinko(
             state_->identity, state_->operation_key(request.sequence), roll, type, rarity,
-            [&] { return std::uniform_int_distribution<std::uint32_t>(0, 65535)(sessions_.npc_random_); });
+            [&] {
+              return std::uniform_int_distribution<std::uint32_t>(
+                  0, store::limits::maximum_plinko_path)(sessions_.npc_random_);
+            });
       }
-      std::array<std::uint32_t, 10> payouts{};
-      if (outcome.committed && outcome.plinko_path && rarity >= 0 && rarity < 8)
+      std::array<std::uint32_t, wire::limits::rarity_slots> payouts{};
+      if (outcome.committed && outcome.plinko_path && rarity >= 0 &&
+          rarity < static_cast<int>(wire::limits::rarity_slots))
         payouts[static_cast<std::size_t>(rarity)] = outcome.produced;
       feedback.send(wire::plinko_result_command(roll, outcome.plinko_path, payouts));
       feedback.profile_changed = true;
@@ -316,7 +320,7 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
         offer.type = fields.varuint();
         if (offer.type) offer.rarity = fields.u8();
         const auto discount = fields.varuint();
-        if (discount > 3 || !fields.empty()) {
+        if (discount > wire::limits::maximum_shop_discount || !fields.empty()) {
           feedback.reject("invalid-shop-purchase");
           break;
         }
@@ -333,7 +337,7 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
       // C string. Accept it once, persist it, and project the accepted
       // name through the profile and world entity names.
       wire::Reader fields(request.payload);
-      const auto requested = fields.cstring(64);
+      const auto requested = fields.cstring(wire::limits::maximum_nickname_request_bytes);
       if (!fields.empty()) {
         feedback.name_error = "invalid-name";
       } else {
@@ -594,7 +598,7 @@ void Session::handle_equipment(const wire::ClientRequest& request, Feedback& fee
     std::optional<std::uint32_t> loadout_index;
     if (request.command == client_command::select_loadout) {
       loadout_index = fields.u8();
-      for (std::uint32_t slot = 0; slot < 20; ++slot) {
+      for (std::uint32_t slot = 0; slot < wire::limits::maximum_loadout_slots; ++slot) {
         const auto item = descriptor(slot);
         if (item.type) {
           items.push_back(item);
@@ -666,7 +670,7 @@ void Session::handle_npc(const wire::ClientRequest& request, Feedback& feedback)
         }
       }
     }
-    if (recipe < core::assembler_recipes.size() && rarity <= 9) {
+    if (recipe < core::assembler_recipes.size() && rarity <= wire::limits::maximum_rarity) {
       feedback.send(wire::assemble_result_command(outcome.success, recipe,
                                                   static_cast<std::uint8_t>(rarity), count));
     }
@@ -687,7 +691,8 @@ void Session::handle_npc(const wire::ClientRequest& request, Feedback& feedback)
     } else if (request.command == client_command::absorb) {
       outcome = sessions_.guests_.absorb(state_->identity, key, {{type, rarity, selected}}, now);
       if (outcome.committed) enqueue_progression(*state_, sessions_.guests_);
-    } else if (rarity != 7 || !core::forgeable_petal(type)) {
+    } else if (rarity != wire::limits::maximum_droppable_rarity ||
+               !core::forgeable_petal(type)) {
       outcome.error = "invalid-forge";
     } else if (state_->pending_forge) {
       outcome.error = "forge-pending";
@@ -704,7 +709,8 @@ void Session::handle_npc(const wire::ClientRequest& request, Feedback& feedback)
       feedback.send(wire::oracle_craft_result_command(outcome.success));
     } else if (request.command == client_command::forge) {
       feedback.send(wire::forge_result_command(false));
-    } else if (type > 0 && type <= 118 && rarity <= 7) {
+    } else if (type > 0 && type <= wire::limits::maximum_item_type &&
+               rarity <= wire::limits::maximum_droppable_rarity) {
       feedback.send(wire::absorb_result_command(selected, type, static_cast<std::uint8_t>(rarity),
                                                outcome.success));
     }

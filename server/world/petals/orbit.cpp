@@ -17,9 +17,9 @@ core::Vec2 advance_orbit_spring(core::Vec2 position, core::Vec2 target, core::Ve
   // near .035 units/ms^2 (.007 * 5). Petal-Attraction-2 independently confirms
   // the shared spring; see docs/recording/petal-attraction2.md for fit limits.
   constexpr double max_factor = 5.0;
-  constexpr double acceleration = 0.007;
-  constexpr double damping_base = 0.992;
-  constexpr double drag_scale = 124.99999999999989;
+  constexpr double acceleration = limits::orbit_acceleration;
+  constexpr double damping_base = limits::spring_damping_per_ms;
+  constexpr double drag_scale = limits::spring_drag_scale;
   // One native simulation interval is one nonlinear spring update. Desert and
   // Petal-Attraction-2 include >45 ms intervals; subdividing or snapping changes
   // their acceleration and the sustained circulation around training targets.

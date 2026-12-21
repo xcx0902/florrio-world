@@ -21,7 +21,7 @@ core::Vec2 advance_pearl_leash(core::Vec2 position, core::Vec2 owner, core::Vec2
   const auto count = normalized ? std::max(1, static_cast<int>(std::ceil(dt / .03))) : 1;
   const double seconds = dt / count;
   const double impulse = 1.4 * (normalized ? seconds / .03 : 1.0);
-  const double damping = std::pow(.992, seconds * 1000);
+  const double damping = std::pow(limits::spring_damping_per_ms, seconds * 1000);
   for (int index = 0; index < count; ++index) {
     const auto offset = position - owner;
     const double distance = offset.length();
@@ -32,7 +32,7 @@ core::Vec2 advance_pearl_leash(core::Vec2 position, core::Vec2 owner, core::Vec2
       velocity += core::normalized_or(follow_target - position, {-outward.x, -outward.y}, 1e-9) *
                   (35 * seconds);
     }
-    position += velocity * (125 * (1 - damping));
+    position += velocity * (limits::spring_integral_ms * (1 - damping));
     velocity = velocity * damping;
   }
   return position;

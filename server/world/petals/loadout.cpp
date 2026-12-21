@@ -109,7 +109,7 @@ unsigned WorldInstance::petal_copies(core::LifeId life, Petal kind, Rarity rarit
       ++copies;
     }
   }
-  return std::min(copies, 32u);
+  return std::min(copies, limits::maximum_petal_copies);
 }
 
 unsigned WorldInstance::orbit_copies(core::LifeId life, Petal kind, Rarity rarity,

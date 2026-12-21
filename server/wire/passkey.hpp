@@ -1,6 +1,7 @@
 #pragma once
 
 #include "wire/protocol.hpp"
+#include "wire/protocol_limits.hpp"
 #include "wire/reader.hpp"
 #include "wire/writer.hpp"
 
@@ -36,7 +37,7 @@ inline PasskeyCreate parse_passkey_create(std::span<const std::uint8_t> payload)
   Reader envelope(payload);
   Reader reader(passkey_blob(envelope, 16384));
   PasskeyCreate result;
-  result.credential_id = passkey_bytes(reader, 1024);
+  result.credential_id = passkey_bytes(reader, limits::maximum_passkey_bytes);
   const auto encoded = reader.varuint();
   result.algorithm = static_cast<std::int32_t>((encoded >> 1) ^ (0U - (encoded & 1)));
   result.public_key = passkey_bytes(reader, 2048);
@@ -59,9 +60,9 @@ inline PasskeyGet parse_passkey_get(std::span<const std::uint8_t> payload) {
   PasskeyGet result;
   result.client_data = reader.cstring(8192);
   result.authenticator_data = passkey_bytes(reader, 4096);
-  result.signature = passkey_bytes(reader, 1024);
+  result.signature = passkey_bytes(reader, limits::maximum_passkey_bytes);
   result.user_handle = reader.cstring(64);
-  result.credential_id = passkey_bytes(reader, 1024);
+  result.credential_id = passkey_bytes(reader, limits::maximum_passkey_bytes);
   if (!reader.empty() || !envelope.empty() || result.credential_id.empty()) {
     throw std::runtime_error("Invalid Passkey assertion fields");
   }

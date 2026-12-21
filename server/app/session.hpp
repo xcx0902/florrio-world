@@ -1,6 +1,7 @@
 #pragma once
 
 #include "app/performance.hpp"
+#include "app/session_limits.hpp"
 #include "auth/passkey.hpp"
 #include "core/clock.hpp"
 #include "core/id.hpp"
@@ -121,7 +122,8 @@ struct LogicalSession {
   std::deque<PendingReliable> pending_reliable;
   std::size_t pending_reliable_bytes{};
   [[nodiscard]] bool reliable_credit() const {
-    return pending_reliable.size() < 1024 && pending_reliable_bytes < 256 * 1024;
+    return pending_reliable.size() < limits::maximum_reliable_commands &&
+           pending_reliable_bytes < limits::maximum_reliable_bytes;
   }
   // The original client opens on a start page until it asks to play. This
   // session state is the server's authority over that transition; it is not
@@ -191,7 +193,7 @@ struct LogicalSession {
   std::deque<ProfileDelivery> profile_deliveries;
   void track_profile(std::uint32_t tick) {
     // Coalesce at the newest tick under prolonged backpressure. The profile is absolute.
-    if (profile_deliveries.size() == 32 ||
+    if (profile_deliveries.size() == limits::maximum_profile_deliveries ||
         (!profile_deliveries.empty() && profile_deliveries.back().tick == tick)) {
       profile_deliveries.pop_back();
     }
@@ -206,7 +208,7 @@ struct LogicalSession {
   bool transfer_source_spin_completed{};
   core::Vec2 transfer_source_position;
   std::optional<core::Vec2> transfer_source_portal;
-  double transfer_source_radius{25};
+  double transfer_source_radius{limits::default_transfer_source_radius};
   double transfer_petal_speed{};
   struct TransferPetal {
     std::uint32_t handle{};
@@ -223,16 +225,18 @@ struct LogicalSession {
   bool fixture_mode{};
   std::optional<sim::PlayerInput> pending_input;
   world::WorldInstance* world{};
-  std::uint32_t next_handle{32772};
+  std::uint32_t next_handle{limits::first_dynamic_entity_handle};
   std::vector<std::uint32_t> reusable_handles;
   std::set<std::uint32_t> allocated_handles;
   std::uint32_t allocate_handle(std::optional<std::uint8_t> card_suit = {},
                                 std::optional<std::uint8_t> domino_tile = {}) {
     const auto matches = [&](std::uint32_t handle) {
       // The original Card renderer hashes the native entity handle for its suit.
-      // Domino uses a separate 28-tile hash; preserve the authoritative damage roll.
+      // Domino uses a separate tile hash; preserve the authoritative damage roll.
       return (!card_suit || (((handle >> 15) ^ handle) & 3u) == *card_suit) &&
-             (!domino_tile || (((handle & 32767u) ^ (handle >> 15)) % 28u) == *domino_tile);
+             (!domino_tile ||
+              (((handle & core::WireHandle::slot_mask) ^ (handle >> 15)) %
+               limits::domino_tile_count) == *domino_tile);
     };
     std::uint32_t handle;
     auto reusable = reusable_handles.end();
@@ -247,17 +251,19 @@ struct LogicalSession {
       *reusable = reusable_handles.back();
       reusable_handles.pop_back();
     } else {
-      while (next_handle <= 65535 && !matches(next_handle)) {
+      while (next_handle <= limits::maximum_entity_handle && !matches(next_handle)) {
         reusable_handles.push_back(next_handle++);
       }
-      if (next_handle > 65535) throw std::runtime_error("Projection entity slots exhausted");
+      if (next_handle > limits::maximum_entity_handle) {
+        throw std::runtime_error("Projection entity slots exhausted");
+      }
       handle = next_handle++;
     }
     allocated_handles.insert(handle);
     return handle;
   }
   std::vector<std::uint32_t> pending_deletions;
-  std::uint32_t entity_handle{32769};
+  std::uint32_t entity_handle{limits::first_fixture_entity_handle};
   // Projections committed to this world but not yet acknowledged by a client
   // receipt, in commit order. The original client keeps its retained world
   // across a physical socket close, so a resume replays exactly these records,

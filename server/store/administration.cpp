@@ -29,7 +29,8 @@ bool valid_bug_text(const std::string& text, std::size_t maximum, bool multiline
 bool valid_admin_inventory(const std::vector<InventoryEntry>& inventory) {
   std::set<std::pair<std::uint32_t, int>> seen;
   for (const auto& item : inventory) {
-    if (item.type < 1 || item.type > 118 || item.rarity < 0 || item.rarity > 9 || item.count < 0 ||
+    if (item.type < 1 || item.type > limits::maximum_petal_type || item.rarity < 0 ||
+        item.rarity > limits::maximum_rarity || item.count < 0 ||
         item.count > std::numeric_limits<std::uint32_t>::max() ||
         !seen.emplace(item.type, item.rarity).second) {
       return false;
@@ -374,13 +375,14 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
   if ((area_per_mob && (*area_per_mob < 1 ||
                        *area_per_mob > std::numeric_limits<std::uint32_t>::max())) ||
       (area_per_mob_overrides &&
-       (area_per_mob_overrides->size() > 128 ||
+       (area_per_mob_overrides->size() > limits::maximum_area_overrides ||
         std::ranges::any_of(*area_per_mob_overrides, [](const auto& entry) {
-          return entry.first.empty() || entry.first.size() > 64 || !entry.second;
+          return entry.first.empty() || entry.first.size() > limits::map_id_bytes || !entry.second;
         })))) {
     return {false, "invalid-area-per-mob"};
   }
-  if (reward_pool && (reward_pool->size() > 1180 || !valid_admin_inventory(*reward_pool) ||
+  if (reward_pool && (reward_pool->size() > limits::maximum_reward_pool_entries ||
+                      !valid_admin_inventory(*reward_pool) ||
                       std::any_of(reward_pool->begin(), reward_pool->end(),
                                   [](const auto& item) { return item.count != 1; }))) {
     return {false, "invalid-reward-pool"};
@@ -452,9 +454,9 @@ AdminResult Guests::admin_update_unique(const std::string& actor, std::int64_t t
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   if (!administrator(db_, actor)) return {false, "admin-required"};
-  if (type < 1 || type > 118 || remaining_seconds < 0 ||
+  if (type < 1 || type > limits::maximum_petal_type || remaining_seconds < 0 ||
       remaining_seconds > std::numeric_limits<std::uint32_t>::max() ||
-      !std::isfinite(now) || now < 0 || now >= 1e12) {
+      !std::isfinite(now) || now < 0 || now >= limits::maximum_npc_time) {
     return {false, "invalid-forge-cooldown"};
   }
   // Reject both a reforge and another admin's edit since the list was loaded.

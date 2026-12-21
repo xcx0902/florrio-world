@@ -1,6 +1,7 @@
 #include "world/world_instance.hpp"
 
 #include "world/combat_math.hpp"
+#include "world/fixture_names.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -138,14 +139,15 @@ void WorldInstance::set_drop_epoch(std::string epoch) {
 }
 
 void WorldInstance::enqueue_join(core::AccountId account, core::ConnectionId connection) {
-  if (!account.valid() || !connection.valid() || join_queue_.size() >= 1024) {
+  if (!account.valid() || !connection.valid() ||
+      join_queue_.size() >= limits::maximum_queue_entries) {
     throw std::invalid_argument("Invalid or saturated world join");
   }
   join_queue_.push_back({account, connection});
 }
 
 void WorldInstance::enqueue_leave(core::ConnectionId connection, sim::LeaveKind kind) {
-  if (connection.valid() && leave_queue_.size() < 1024) {
+  if (connection.valid() && leave_queue_.size() < limits::maximum_queue_entries) {
     leave_queue_.push_back({connection, kind});
   }
 }
@@ -153,7 +155,8 @@ void WorldInstance::enqueue_leave(core::ConnectionId connection, sim::LeaveKind 
 bool WorldInstance::enqueue_input(core::ConnectionId connection, core::LifeId life,
                                   const sim::PlayerInput& input) {
   if (!connection.valid() || !life.valid() || !input.finite() ||
-      (!input_queue_.contains(connection) && input_queue_.size() >= 1024)) {
+      (!input_queue_.contains(connection) &&
+       input_queue_.size() >= limits::maximum_queue_entries)) {
     return false;
   }
   auto& slot = input_queue_[connection];
@@ -165,36 +168,33 @@ bool WorldInstance::enqueue_input(core::ConnectionId connection, core::LifeId li
 }
 
 void WorldInstance::enqueue_kill(core::LifeId life) {
-  if (life.valid() && kill_queue_.size() < 1024) {
+  if (life.valid() && kill_queue_.size() < limits::maximum_queue_entries) {
     kill_queue_.push_back(life);
   }
 }
 
-void WorldInstance::enqueue_fixture(std::string name) {
-  if (name != "default" && name != "empty" && name != "arena" && name != "target" &&
-      name != "orbit" && name != "death" && name != "drop" && name != "wall" &&
-      name != "flower-mobs" && name != "recorded-native" && name != "recorded-dandelion" &&
-      name != "recorded-ocean-jungle" && name != "recorded-leech" && name != "termite-mound" &&
-      name != "recorded-sewers-battery" && name != "recorded-dandelion-death" &&
-      name != "recorded-poison-contact" && name != "recorded-worm" && name != "disabled-petals" &&
-      name != "target-dummy" && name != "lightning-contact" && name != "bandage-undead" &&
-      name != "pyramid-map" && name != "pyramid-shift" && name != "pyramid-bulb" &&
-      name != "pyramid-light" &&
-      name != "disabled-bandage") {
+void WorldInstance::enqueue_fixture(fixtures::Kind kind) {
+  fixture_requested_ = kind;
+}
+
+void WorldInstance::enqueue_fixture(std::string_view name) {
+  const auto kind = fixtures::parse(name);
+  if (!kind) {
     throw std::invalid_argument("Unknown world fixture");
   }
-  fixture_requested_ = std::move(name);
+  enqueue_fixture(*kind);
 }
 
 void WorldInstance::enqueue_expire(core::AccountId account) {
-  if (account.valid() && expire_queue_.size() < 1024) {
+  if (account.valid() && expire_queue_.size() < limits::maximum_queue_entries) {
     expire_queue_.push_back(account);
   }
 }
 
 void WorldInstance::enqueue_respawn(core::ConnectionId connection, core::LifeId life) {
   if (connection.valid() && life.valid() &&
-      (respawn_queue_.contains(connection) || respawn_queue_.size() < 1024)) {
+      (respawn_queue_.contains(connection) ||
+       respawn_queue_.size() < limits::maximum_queue_entries)) {
     respawn_queue_[connection] = life;
   }
 }
@@ -202,7 +202,7 @@ void WorldInstance::enqueue_respawn(core::ConnectionId connection, core::LifeId 
 void WorldInstance::enqueue_rescue(core::ConnectionId rescuer, core::LifeId rescuer_life,
                                    core::LifeId target_life) {
   if (rescuer.valid() && rescuer_life.valid() && target_life.valid() &&
-      rescue_queue_.size() < 1024) {
+      rescue_queue_.size() < limits::maximum_queue_entries) {
     rescue_queue_.push_back({rescuer, rescuer_life, target_life});
   }
 }

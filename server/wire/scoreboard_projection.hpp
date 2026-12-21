@@ -1,13 +1,13 @@
 #pragma once
 
 #include "entity_record.hpp"
+#include "protocol_limits.hpp"
 
 #include <limits>
 
 namespace florr::wire {
 
 // The native Hel table has ten slots: nine leaders and the viewer's own row.
-inline constexpr std::size_t scoreboard_capacity = 10;
 struct ScoreboardEntry {
   std::uint32_t id{}, score{};
   std::string_view name;
@@ -31,10 +31,10 @@ inline std::vector<std::uint8_t> player_score_delta(std::uint32_t handle, std::u
 inline std::vector<std::uint8_t> scoreboard_delta(std::uint32_t handle,
                                                   std::span<const ScoreboardEntry> rows,
                                                   std::uint32_t alive) {
-  if (rows.size() > scoreboard_capacity || rows.size() > alive)
+  if (rows.size() > limits::scoreboard_capacity || rows.size() > alive)
     throw std::invalid_argument("Invalid scoreboard population");
   const auto indexed = [&](Writer& writer, const auto& write) {
-    for (std::size_t i = 0; i < scoreboard_capacity; ++i) {
+    for (std::size_t i = 0; i < limits::scoreboard_capacity; ++i) {
       writer.varuint(1 ^ protocol::tags::xor_mask);
       write(writer, i < rows.size() ? rows[i] : ScoreboardEntry{});
     }

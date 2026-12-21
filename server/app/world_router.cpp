@@ -1,5 +1,6 @@
 #include "app/world_router.hpp"
 
+#include "app/session_limits.hpp"
 #include "core/json.hpp"
 
 #include <algorithm>
@@ -14,8 +15,6 @@
 
 namespace florr::app {
 namespace {
-constexpr std::size_t entities_per_helper = 512;
-
 bool is_main_map(std::string_view map) {
   return std::ranges::find(main_maps, map) != main_maps.end();
 }
@@ -53,7 +52,8 @@ class WorldRouter::Workers {
     for (const auto& [name, instance] : worlds) {
       instance->map().prepare_navigation();
       const auto entities = std::as_const(*instance).bodies().size();
-      concurrency = std::max(concurrency, 1 + entities / entities_per_helper);
+      concurrency =
+          std::max(concurrency, 1 + entities / limits::entities_per_worker_helper);
       auto job = std::make_unique<Job>();
       job->instance = instance;
       job->timing = &timings[timing_group(name)];
@@ -398,9 +398,10 @@ WorldRouter::WorldRouter(world::WorldInstance& primary,
     : primary_(primary), catalog_(std::move(catalog)), seed_source_(std::move(seed_source)),
       next_instance_(primary.id().value() + 1),
       simulation_threads_(simulation_threads == 0
-                              ? std::clamp(std::thread::hardware_concurrency(), 1u, 64u)
+                              ? std::clamp(std::thread::hardware_concurrency(), 1u,
+                                           static_cast<unsigned>(limits::maximum_simulation_threads))
                               : simulation_threads) {
-  if (simulation_threads_ > 64) {
+  if (simulation_threads_ > limits::maximum_simulation_threads) {
     throw std::invalid_argument("World thread limit exceeds 64");
   }
   workers_ = std::make_unique<Workers>();
@@ -710,7 +711,9 @@ TransferOperation WorldRouter::transfer_to(core::AccountId account,
   if (key.empty()) {
     key = "transfer-" + std::to_string(next_operation_++);
   }
-  if (key.size() > 128 || destination.size() > 64 || destination_point.size() > 128) {
+  if (key.size() > limits::transfer_key_bytes ||
+      destination.size() > limits::transfer_destination_bytes ||
+      destination_point.size() > limits::transfer_point_bytes) {
     throw std::invalid_argument("Unbounded transfer identity");
   }
   const auto identity = std::make_pair(account, key);
@@ -850,7 +853,8 @@ void WorldRouter::begin_step(double dt) {
 void WorldRouter::simulate_step(double dt,
     const world::WorldInstance::CallbackDispatcher& dispatch) {
   if (simulation_threads_ > 1 &&
-      (worlds_.size() > 1 || std::as_const(primary_).bodies().size() >= entities_per_helper)) {
+      (worlds_.size() > 1 ||
+       std::as_const(primary_).bodies().size() >= limits::entities_per_worker_helper)) {
     workers_->step(worlds_, dt, simulation_threads_, map_timings_, dispatch);
   } else {
     for (const auto& [name, instance] : worlds_) {

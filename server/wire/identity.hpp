@@ -2,6 +2,7 @@
 
 #include "reader.hpp"
 #include "protocol.hpp"
+#include "protocol_limits.hpp"
 #include "reliable.hpp"
 #include "shop.hpp"
 #include "writer.hpp"
@@ -31,7 +32,7 @@ inline GuestHello parse_guest_hello(std::span<const std::uint8_t> frame) {
     throw std::runtime_error("Expected guest identification");
   }
   const auto protocol_build = reader.cstring(40);
-  auto player_id = reader.cstring(128);
+  auto player_id = reader.cstring(limits::maximum_wire_string_bytes);
   const auto resource_build = reader.cstring(40);
   if (!reader.empty()) {
     throw std::runtime_error("Trailing identification fields");
@@ -44,7 +45,7 @@ inline GuestHello parse_guest_hello(std::span<const std::uint8_t> frame) {
 
 // f2357 command identity persists cp6_player_id through the original client.
 inline std::vector<std::uint8_t> identity_command(std::string_view token) {
-  if (token.empty() || token.size() > 128) {
+  if (token.empty() || token.size() > limits::maximum_wire_string_bytes) {
     throw std::runtime_error("Invalid local guest token");
   }
   return Writer{}.varuint(protocol::server_command::identity).cstring(token).bytes;
@@ -86,8 +87,9 @@ struct GuestProfile {
 // f2594's Gallery extension sends an f2592 blob. Each species has an
 // eight-rarity presence mask, with absolute counts for set bits in bit order.
 inline std::vector<std::uint8_t> profile_command(const GuestProfile& profile) {
-  if (profile.token.empty() || profile.token.size() > 128 ||
-      profile.support_pin.size() > 96 || profile.nickname.size() > 96) {
+  if (profile.token.empty() || profile.token.size() > limits::maximum_wire_string_bytes ||
+      profile.support_pin.size() > limits::maximum_display_name_bytes ||
+      profile.nickname.size() > limits::maximum_display_name_bytes) {
     throw std::runtime_error("Invalid local profile strings");
   }
   Writer body;
@@ -199,7 +201,8 @@ inline std::vector<std::uint8_t> profile_command(const GuestProfile& profile) {
 // f2357 command notice: original system-message consumer (UTF-8 C string + RGB).
 inline std::vector<std::uint8_t> notice_command(
     std::string_view message, std::array<std::uint8_t, 3> color = {255, 210, 120}) {
-  if (message.size() > 512 || message.find('\0') != std::string_view::npos) {
+  if (message.size() > limits::maximum_chat_message_bytes ||
+      message.find('\0') != std::string_view::npos) {
     throw std::runtime_error("Invalid server notice");
   }
   return Writer{}.varuint(protocol::server_command::notice)

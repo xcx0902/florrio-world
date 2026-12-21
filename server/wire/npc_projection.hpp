@@ -3,6 +3,7 @@
 #include "core/math.hpp"
 #include "entity_record.hpp"
 #include "localized_chat.hpp"
+#include "protocol_limits.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -61,7 +62,9 @@ inline std::vector<std::uint8_t> npc_chat_command(const NpcChat& chat) {
 inline std::vector<std::uint8_t> npc_interaction_delta(
     std::uint32_t player, std::uint16_t flags,
     std::optional<AssemblerOffer> assembler = std::nullopt) {
-  if (!player || flags > 1023 || (assembler && (assembler->recipe >= 20 || assembler->rarity > 9))) {
+  if (!player || flags > limits::maximum_entity_effect_flags ||
+      (assembler && (assembler->recipe > limits::maximum_assembler_recipe ||
+                     assembler->rarity > limits::maximum_rarity))) {
     throw std::runtime_error("Invalid native NPC interaction");
   }
   return SparseEntity(player)
@@ -81,7 +84,9 @@ struct UniqueCooldown {
 // Include a zero expiry when clearing an already projected cooldown.
 inline std::vector<std::uint8_t> unique_cooldowns_delta(
     std::uint32_t world, std::span<const UniqueCooldown> cooldowns) {
-  if (!world || cooldowns.size() > 119) throw std::runtime_error("Invalid Unique cooldowns");
+  if (!world || cooldowns.size() > limits::maximum_unique_cooldowns) {
+    throw std::runtime_error("Invalid Unique cooldowns");
+  }
   std::vector<UniqueCooldown> sorted(cooldowns.begin(), cooldowns.end());
   std::sort(sorted.begin(), sorted.end(),
             [](const auto& left, const auto& right) { return left.type < right.type; });
@@ -90,7 +95,7 @@ inline std::vector<std::uint8_t> unique_cooldowns_delta(
         std::uint32_t previous{};
         for (auto value : sorted) {
           const auto index = value.type + 1;
-          if (value.type > 118 || index <= previous) {
+          if (value.type > limits::maximum_item_type || index <= previous) {
             throw std::runtime_error("Invalid indexed Unique cooldown");
           }
           writer.varuint((index - previous) ^ protocol::tags::xor_mask);
@@ -119,14 +124,19 @@ inline std::vector<std::uint8_t> forge_result_command(bool success) {
 
 inline std::vector<std::uint8_t> assemble_result_command(
     bool success, std::uint8_t recipe, std::uint8_t rarity, std::uint32_t count) {
-  if (recipe >= 20 || rarity > 9) throw std::runtime_error("Invalid native Assembler result");
+  if (recipe > limits::maximum_assembler_recipe || rarity > limits::maximum_rarity) {
+    throw std::runtime_error("Invalid native Assembler result");
+  }
   return Writer{}.varuint(protocol::server_command::assemble_result).u8(success ? 1 : 0)
       .u8(recipe).varuint(rarity).varuint(count).bytes;
 }
 
 inline std::vector<std::uint8_t> absorb_result_command(
     std::uint32_t count, std::uint32_t type, std::uint8_t rarity, bool success) {
-  if (!type || type > 118 || rarity > 7) throw std::runtime_error("Invalid native Absorb result");
+  if (!type || type > limits::maximum_item_type ||
+      rarity > limits::maximum_droppable_rarity) {
+    throw std::runtime_error("Invalid native Absorb result");
+  }
   return Writer{}.varuint(protocol::server_command::absorb_result).varuint(count)
       .varuint(type).u8(rarity).u8(success ? 1 : 0).bytes;
 }

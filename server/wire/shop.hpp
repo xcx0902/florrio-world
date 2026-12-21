@@ -1,6 +1,7 @@
 #pragma once
 
 #include "entity_record.hpp"
+#include "protocol_limits.hpp"
 
 #include <array>
 #include <cmath>
@@ -14,14 +15,15 @@ struct ShopOffer {
   std::uint8_t rarity{}, discount{};
   bool operator==(const ShopOffer&) const = default;
 };
-using ShopOffers = std::array<ShopOffer, 10>;
+using ShopOffers = std::array<ShopOffer, limits::shop_offer_count>;
 
 // 52618cae f1608 reads exactly ten descriptor/discount pairs. Discount 0 is
 // full price; 1, 2 and 3 select 10%, 20% and 50% off in native f2092.
 inline void write_shop_offers(Writer& writer, const ShopOffers& offers) {
   for (const auto& offer : offers) {
-    if (offer.type < 1 || offer.type > 118 || offer.rarity < 4 || offer.rarity > 7 ||
-        offer.discount > 3) {
+    if (offer.type < 1 || offer.type > limits::maximum_item_type ||
+        offer.rarity < 4 || offer.rarity > limits::maximum_droppable_rarity ||
+        offer.discount > limits::maximum_shop_discount) {
       throw std::runtime_error("Invalid shop offer");
     }
     writer.varuint(offer.type).u8(offer.rarity).varuint(offer.discount);

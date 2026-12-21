@@ -1,6 +1,7 @@
 #include "world/world_instance.hpp"
 
 #include "world/combat_math.hpp"
+#include "world/fixture_names.hpp"
 #include "world/rarity_radius.hpp"
 
 #include <algorithm>
@@ -17,8 +18,8 @@ void WorldInstance::ensure_dev_fixture(core::Vec2 spawn) {
   spawn_mob(Mob::rock, spawn + core::Vec2{320, 0}, mob_radius, 75);
   const auto ladybug = spawn_mob(Mob::ladybug, spawn + core::Vec2{-260, 260}, mob_radius, 60);
   const auto ant = spawn_mob(Mob::ant_baby, spawn + core::Vec2{0, -320}, 24, 25);
-  // G2 retains its static display fixture. The arena and death fixtures
-  // separately exercise active pursuit.
+  // G2 retains its static display fixture. The death fixture separately
+  // exercises active pursuit.
   profiles_.at(ladybug).speed = 0;
   profiles_.at(ant).speed = 0;
   const auto missile =
@@ -27,31 +28,31 @@ void WorldInstance::ensure_dev_fixture(core::Vec2 spawn) {
   spawn_drop(Petal::light, Rarity::unusual, spawn + core::Vec2{0, 180});
 }
 
-void WorldInstance::apply_fixture(std::string_view name) {
-  if (name == "pyramid-map" || name == "pyramid-shift" ||
-      name == "pyramid-bulb" || name == "pyramid-light") {
+void WorldInstance::apply_fixture(fixtures::Kind kind) {
+  if (kind == fixtures::Kind::pyramid_map || kind == fixtures::Kind::pyramid_shift ||
+      kind == fixtures::Kind::pyramid_bulb || kind == fixtures::Kind::pyramid_light) {
     if (map_->map_id() != "pyramid") return;
-    if (name == "pyramid-shift") {
+    if (kind == fixtures::Kind::pyramid_shift) {
       begin_pyramid_shift();
       return;
     }
     for (const auto& [account, player] : players_.records()) {
       const auto* body = store_.find(player.body);
       if (!body || player.phase != sim::PlayerPhase::alive) continue;
-      if (name == "pyramid-map") {
+      if (kind == fixtures::Kind::pyramid_map) {
         spawn_map_pickup(map_->resolve_move(body->position, {0, -160}, 35));
       } else {
         auto loadout = initial_loadout(account);
         for (auto& item : loadout) {
           if (item.kind == Petal::bulb) item = {};
         }
-        if (name == "pyramid-bulb") loadout[0] = {Petal::bulb, Rarity::epic};
+        if (kind == fixtures::Kind::pyramid_bulb) loadout[0] = {Petal::bulb, Rarity::epic};
         enqueue_loadout(account, loadout);
       }
     }
     return;
   }
-  if (name == "default") {
+  if (kind == fixtures::Kind::default_fixture) {
     ensure_dev_fixture(map_->spawn_point());
     return;
   }
@@ -69,11 +70,13 @@ void WorldInstance::apply_fixture(std::string_view name) {
   petal_indices_.clear();
   contributions_.clear();
   last_damage_.clear();
-  const auto fixture_point = [this, name](core::Vec2 origin) {
-    const auto clear = [this, name](core::Vec2 point) {
-      const auto target_offset = name == "orbit" || name == "target-dummy" ? 120.0 : 150.0;
+  const auto fixture_point = [this, kind](core::Vec2 origin) {
+    const auto clear = [this, kind](core::Vec2 point) {
+      const auto target_offset =
+          kind == fixtures::Kind::orbit || kind == fixtures::Kind::target_dummy ? 120.0 : 150.0;
       return !map_->blocked(point, player_radius) &&
-             ((name != "target" && name != "orbit" && name != "target-dummy") ||
+             ((kind != fixtures::Kind::target && kind != fixtures::Kind::orbit &&
+               kind != fixtures::Kind::target_dummy) ||
               !map_->blocked(point + core::Vec2{target_offset, 0}, 30)) &&
              std::none_of(map_->warps().begin(), map_->warps().end(), [&](const auto& warp) {
                return warp.kind == "warp" && !warp.map.empty() && warp.contains(point);
@@ -97,7 +100,8 @@ void WorldInstance::apply_fixture(std::string_view name) {
     throw std::runtime_error("No clear developer fixture position");
   };
   const auto spawn = fixture_point(map_->spawn_point());
-  const bool dandelion = name == "recorded-dandelion" || name == "recorded-dandelion-death";
+  const bool dandelion = kind == fixtures::Kind::recorded_dandelion ||
+                         kind == fixtures::Kind::recorded_dandelion_death;
   unsigned player_index{};
   for (const auto& [account, player] : players_.records()) {
     (void)account;
@@ -106,17 +110,19 @@ void WorldInstance::apply_fixture(std::string_view name) {
       continue;
     }
     const auto offset = static_cast<double>(player_index++) * 64;
-    const auto preferred = name == "wall" && map_->map_id() == "garden"
+    const auto preferred = kind == fixtures::Kind::wall && map_->map_id() == "garden"
                                ? core::Vec2{20736, 22360}
                                : spawn + core::Vec2{offset, 0};
     body->position = fixture_point(preferred);
     auto* value = profile(player.body);
     value->health = value->max_health;
     value->knockback = {};
-    if (name != "death" && name != "wall" && name != "recorded-native" &&
-        name != "recorded-ocean-jungle" && name != "recorded-leech" &&
-        !dandelion && name != "recorded-poison-contact" &&
-        name != "recorded-worm") {
+    if (kind != fixtures::Kind::death && kind != fixtures::Kind::wall &&
+        kind != fixtures::Kind::recorded_native &&
+        kind != fixtures::Kind::recorded_ocean_jungle &&
+        kind != fixtures::Kind::recorded_leech && !dandelion &&
+        kind != fixtures::Kind::recorded_poison_contact &&
+        kind != fixtures::Kind::recorded_worm) {
       equip_initial_petals(player.life);
     }
   }
@@ -134,10 +140,7 @@ void WorldInstance::apply_fixture(std::string_view name) {
       }
     }
   };
-  if (name == "arena") {
-    spawn_mob(Mob::rock, spawn + core::Vec2{160, 0}, 30, 60);
-    spawn_mob(Mob::ladybug, spawn + core::Vec2{420, 140}, 30, 60);
-  } else if (name == "flower-mobs") {
+  if (kind == fixtures::Kind::flower_mobs) {
     // Exercise the original mob renderers that also consume flower state.
     const Mob kinds[]{Mob::mecha_flower, Mob::gambler, Mob::titan, Mob::ghost};
     for (std::size_t index = 0; index < std::size(kinds); ++index) {
@@ -146,7 +149,7 @@ void WorldInstance::apply_fixture(std::string_view name) {
       profiles_.at(target).damage = 0;
       profiles_.at(target).speed = 0;
     }
-  } else if (name == "recorded-sewers-battery") {
+  } else if (kind == fixtures::Kind::recorded_sewers_battery) {
     // Keep the equipped loadout and exercise real body-contact discharges in
     // the original client. Guaranteed physical evasion must not absorb lightning.
     const auto fly = spawn_mob_from_catalog(Mob::fly, Rarity::common, spawn + core::Vec2{150, 0});
@@ -156,7 +159,7 @@ void WorldInstance::apply_fixture(std::string_view name) {
     source.evasion = 1;
     source.status.shock_until = elapsed_ + 3600;
     prepare_contact_players();
-  } else if (name == "bandage-undead") {
+  } else if (kind == fixtures::Kind::bandage_undead) {
     for (const auto& [account, player] : players_.records()) {
       (void)account;
       const auto* body = store_.find(player.body);
@@ -174,39 +177,31 @@ void WorldInstance::apply_fixture(std::string_view name) {
       hit.damage = damage;
       hit.lifetime = 1;
     }
-  } else if (name == "lightning-contact") {
-    for (unsigned index = 0; index < 3; ++index) {
-      const auto target =
-          spawn_mob(Mob::rock, spawn + core::Vec2{120.0 + index * 180, 0}, 25, 10000);
-      auto& value = profiles_.at(target);
-      value.damage = 0;
-      value.armor = 0;
-    }
   } else if (dandelion) {
     const auto plant =
         spawn_mob_from_catalog(Mob::dandelion, Rarity::rare, spawn + core::Vec2{220, 0});
     profiles_.at(plant).health = profiles_.at(plant).max_health =
-        name == "recorded-dandelion-death" ? 1 : 1000;
+        kind == fixtures::Kind::recorded_dandelion_death ? 1 : 1000;
     profiles_.at(plant).damage = 0;
     prepare_contact_players();
-  } else if (name == "disabled-bandage") {
+  } else if (kind == fixtures::Kind::disabled_bandage) {
     for (const auto& [account, player] : players_.records()) {
       if (const auto locked = locked_bandage_slot(account)) {
         psionic_slots_[player.life] = DisabledSlot{*locked, elapsed_ + 3};
       }
     }
-  } else if (name == "disabled-petals") {
+  } else if (kind == fixtures::Kind::disabled_petals) {
     for (const auto& [account, player] : players_.records()) {
       (void)account;
       if (player.phase == sim::PlayerPhase::alive) {
         profiles_.at(player.body).status.burrow_until = elapsed_ + 3;
       }
     }
-  } else if (name == "recorded-worm") {
+  } else if (kind == fixtures::Kind::recorded_worm) {
     const auto worm = spawn_mob_from_catalog(Mob::worm, Rarity::rare, spawn + core::Vec2{220, 0});
     profiles_.at(worm).damage = 0;
     prepare_contact_players();
-  } else if (name == "recorded-leech") {
+  } else if (kind == fixtures::Kind::recorded_leech) {
     // Exercise live pursuit and field87 updates through the unmodified client.
     const auto head =
         spawn_mob_from_catalog(Mob::leech, Rarity::common, spawn + core::Vec2{-220, 80});
@@ -224,7 +219,7 @@ void WorldInstance::apply_fixture(std::string_view name) {
       }
     }
     prepare_contact_players();
-  } else if (name == "recorded-poison-contact") {
+  } else if (kind == fixtures::Kind::recorded_poison_contact) {
     // The fixture supplies a real Spider and the original player input makes
     // contact; combat applies poison and its native tint through normal status.
     const auto spider =
@@ -233,9 +228,9 @@ void WorldInstance::apply_fixture(std::string_view name) {
     source.damage = 1;
     source.status.shock_until = elapsed_ + 30;
     prepare_contact_players();
-  } else if (name == "termite-mound") {
+  } else if (kind == fixtures::Kind::termite_mound) {
     spawn_mob_from_catalog(Mob::termite_mound, Rarity::legendary, spawn);
-  } else if (name == "recorded-ocean-jungle") {
+  } else if (kind == fixtures::Kind::recorded_ocean_jungle) {
     const Mob kinds[]{Mob::mantis, Mob::wasp, Mob::shell};
     const Petal visuals[]{Petal::peas, Petal::missile, Petal::pearl};
     const std::uint8_t native_types[]{6, 7, 8};
@@ -263,7 +258,7 @@ void WorldInstance::apply_fixture(std::string_view name) {
       value.damage = 0;
       value.status.shock_until = elapsed_ + 60;
     }
-  } else if (name == "recorded-native") {
+  } else if (kind == fixtures::Kind::recorded_native) {
     // A development scene for the frozen client's recorded native effects.
     // Combat emits the Lightning coordinates and Shell grants its real shield.
     const Mob kinds[]{Mob::dandelion, Mob::hornet, Mob::bumble_bee, Mob::spider};
@@ -307,38 +302,40 @@ void WorldInstance::apply_fixture(std::string_view name) {
       erase_entity(lightning);
       break;
     }
-  } else if (name == "target") {
+  } else if (kind == fixtures::Kind::target) {
     const auto target = spawn_mob(Mob::rock, spawn + core::Vec2{150, 0}, 30, 20);
     profiles_.at(target).damage = 10;
-  } else if (name == "target-dummy") {
+  } else if (kind == fixtures::Kind::target_dummy) {
     const auto& definition = map_object_definition(MapObjectKind::target_dummy);
     const auto target = spawn_mob(Mob::rock, spawn + core::Vec2{120, 0}, definition.radius, 1e9);
     auto& dummy = profiles_.at(target);
     dummy.map_object = definition.kind;
     dummy.damage = definition.damage;
     dummy.armor = 0;
-  } else if (name == "orbit") {
+  } else if (kind == fixtures::Kind::orbit) {
     // A durable target inside the expanded attack orbit but outside body
     // contact, so a test can observe petal narrow-phase contact repeatedly
     // without a Missile killing the target first. Development-only.
     const auto target = spawn_mob(Mob::rock, spawn + core::Vec2{120, 0}, 30, 500);
     profiles_.at(target).damage = 0;
-  } else if (name == "death" || name == "wall") {
+  } else if (kind == fixtures::Kind::death || kind == fixtures::Kind::wall) {
     for (const auto& [account, player] : players_.records()) {
       (void)account;
       const auto* body = store_.find(player.body);
       if (body && player.phase == sim::PlayerPhase::alive) {
         const auto target = spawn_mob(
-            Mob::rock, body->position + (name == "wall" ? core::Vec2{0, 45} : core::Vec2{45, 0}),
+            Mob::rock,
+            body->position +
+                (kind == fixtures::Kind::wall ? core::Vec2{0, 45} : core::Vec2{45, 0}),
             35, 10000);
-        profiles_.at(target).damage = name == "death" ? 200 : 10;
+        profiles_.at(target).damage = kind == fixtures::Kind::death ? 200 : 10;
       }
     }
-  } else if (name == "drop") {
+  } else if (kind == fixtures::Kind::drop) {
     const auto reachable = map_->resolve_move(spawn, {300, 0}, player_radius);
     spawn_drop(Petal::basic, Rarity::unusual, reachable);
   }
-  record("fixture", {}, {}, spawn, 0, std::string(name));
+  record("fixture", {}, {}, spawn, 0, std::string(fixtures::name(kind)));
 }
 
 }  // namespace florr::world

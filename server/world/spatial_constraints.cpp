@@ -185,8 +185,10 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
   // Positions give average travel, while impacts exchange retained velocity.
   // Invert the same .992/ms, 125ms kernel used by update_knockback. Sewers
   // contact tails support this conversion for the steering component too.
-  const double exponent = std::log(.992) * dt * 1000;
-  const double retained_per_travel = std::exp(exponent) / (.125 * -std::expm1(exponent));
+  const double exponent = std::log(limits::spring_damping_per_ms) * dt * 1000;
+  const double retained_per_travel =
+      std::exp(exponent) /
+      (limits::spring_integral_ms / 1000.0 * -std::expm1(exponent));
   // Repair external attachment/teleport writes independently of contact response.
   std::vector<core::EntityId> misplaced;
   for (auto& [id, value] : profiles_) {

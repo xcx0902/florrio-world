@@ -35,7 +35,8 @@ void WorldInstance::commit_mob_defeats() {
   while (!pending_mob_defeats_.empty()) {
     if (defeat_batch_) {
       if (submitted_defeats_.empty()) {
-        const auto count = std::min<std::size_t>(128, pending_mob_defeats_.size());
+        const auto count =
+            std::min<std::size_t>(limits::maximum_reward_batch, pending_mob_defeats_.size());
         const auto end = pending_mob_defeats_.begin() + static_cast<std::ptrdiff_t>(count);
         submitted_defeats_.assign(pending_mob_defeats_.begin(), end);
       }
@@ -44,14 +45,14 @@ void WorldInstance::commit_mob_defeats() {
       const auto count = static_cast<std::ptrdiff_t>(submitted_defeats_.size());
       submitted_defeats_.clear();
       if (!*committed) {
-        next_defeat_commit_ = elapsed_ + 0.5;
+        next_defeat_commit_ = elapsed_ + limits::drop_retry_seconds;
         return;
       }
       pending_mob_defeats_.erase(pending_mob_defeats_.begin(), pending_mob_defeats_.begin() + count);
       continue;
     }
     if (!mob_defeat_handler_(pending_mob_defeats_.front())) {
-      next_defeat_commit_ = elapsed_ + 0.5;
+      next_defeat_commit_ = elapsed_ + limits::drop_retry_seconds;
       return;
     }
     pending_mob_defeats_.pop_front();
@@ -94,7 +95,7 @@ void WorldInstance::update_drops(double dt, const TickTasks& tasks) {
         elapsed_ < target->next_merge_time) {
       continue;
     }
-    target->next_merge_time = elapsed_ + 0.5;
+    target->next_merge_time = elapsed_ + limits::drop_retry_seconds;
     if (retired.empty()) {
       // The contact pass has joined all readers of this phase-local grid.
       snapshot_grid_.clear();
@@ -105,7 +106,7 @@ void WorldInstance::update_drops(double dt, const TickTasks& tasks) {
     }
     // Vector indices preserve the original oldest-source-first merge order.
     // Include off-map drops too: fixture spawns and external moves may leave them there.
-    snapshot_grid_.query(core::aabb_around(target->position, 150), candidates);
+    snapshot_grid_.query(core::aabb_around(target->position, limits::drop_merge_radius), candidates);
     for (const auto index : candidates) {
       const auto& source = drops_[index];
       if (source.owner != target->owner || source.kind != target->kind ||
@@ -137,7 +138,6 @@ void WorldInstance::update_drops(double dt, const TickTasks& tasks) {
 
 void WorldInstance::collect_drops() {
   if (drops_.empty()) return;
-  constexpr double death_pickup_radius = 1000;
   struct Collector {
     const sim::PlayerRecord* player;
     core::Vec2 position;
@@ -170,7 +170,7 @@ void WorldInstance::collect_drops() {
         !drop.death_pickup_life.valid()) {
       const auto* body = store_.find(owner->body);
       if (body && (body->position - drop.position).squared_length() <=
-                      death_pickup_radius * death_pickup_radius) {
+                      limits::death_pickup_radius * limits::death_pickup_radius) {
         drop.death_pickup_life = owner->life;
         drop.death_pickup_body = owner->body;
         if (!drop.pickup_attempted) value->next_action_time = elapsed_;
@@ -229,7 +229,9 @@ void WorldInstance::commit_pickups() {
   while (!pending_pickups_.empty()) {
     requests.clear();
     if (!submitted_pickups_) {
-      submitted_pickups_ = pickup_batch_ ? std::min<std::size_t>(128, pending_pickups_.size()) : 1;
+      submitted_pickups_ =
+          pickup_batch_ ? std::min<std::size_t>(limits::maximum_reward_batch, pending_pickups_.size())
+                        : 1;
       requests.reserve(submitted_pickups_);
       for (std::size_t i = 0; i < submitted_pickups_; ++i) {
         const auto& pickup = pending_pickups_[i];
@@ -259,7 +261,7 @@ void WorldInstance::commit_pickups() {
                  drop.key, body, account, life);
           collected.push_back(drop.entity);
         } else {
-          value->next_action_time = elapsed_ + 0.5;
+          value->next_action_time = elapsed_ + limits::drop_retry_seconds;
           record("pickup-pending", drop.entity, life, drop.position, 0,
                  "commit-not-successful", body, account, life);
         }
@@ -288,10 +290,11 @@ core::EntityId WorldInstance::spawn_drop(Petal kind, Rarity rarity, core::Vec2 p
   value.drop_count = static_cast<std::uint32_t>(count);
   value.lifetime = elapsed_ + mob_drop_lifetime;
   // Ordinary proximity collection waits for the native arrival animation.
-  value.next_action_time = elapsed_ + 0.3;
+  value.next_action_time = elapsed_ + limits::drop_action_cooldown_seconds;
   const auto key =
       drop_epoch_ + ":" + std::to_string(id_.value()) + ":drop:" + std::to_string(++drop_sequence_);
-  drops_.push_back({entity, rarity, position, owner, key, kind, count, position, elapsed_ + 0.5});
+  drops_.push_back({entity, rarity, position, owner, key, kind, count, position,
+                    elapsed_ + limits::drop_retry_seconds});
   return entity;
 }
 
@@ -303,9 +306,9 @@ core::EntityId WorldInstance::spawn_map_pickup(core::Vec2 position) {
   const auto entity = spawn_entity(EntityKind::drop, "Map", position, 35, 1);
   auto& value = profiles_.at(entity);
   value.map_pickup = true;
-  value.next_action_time = elapsed_ + 0.3;
+  value.next_action_time = elapsed_ + limits::drop_action_cooldown_seconds;
   drops_.push_back({entity, Rarity::common, position, {}, "pyramid-map", Petal::none, 1,
-                    position, elapsed_ + 0.5});
+                    position, elapsed_ + limits::drop_retry_seconds});
   return entity;
 }
 

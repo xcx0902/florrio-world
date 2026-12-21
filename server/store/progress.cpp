@@ -8,9 +8,6 @@
 #include <cmath>
 
 namespace florr::store {
-// The client uses 64-bit profile XP and also converts it to double for display.
-constexpr std::int64_t maximum_experience = (std::int64_t{1} << 53) - 1;
-
 namespace {
 struct PickupBatch {
   sqlite3* db;
@@ -35,8 +32,10 @@ struct PickupBatch {
 
 PickupResult PickupBatch::claim(const PickupClaim& claim, std::int64_t max_balance) {
   const auto& [token, drop_key, type, rarity, count] = claim;
-  if (!bounded_text(token, 128) || !bounded_text(drop_key, 256) ||
-      !bounded_text(rules_version, 128) || type == 0 || type > 65535 || rarity < 0 || rarity > 9 ||
+  if (!bounded_text(token, limits::token_bytes) ||
+      !bounded_text(drop_key, limits::drop_key_bytes) ||
+      !bounded_text(rules_version, limits::rules_version_bytes) || type == 0 || type > 65535 ||
+      rarity < 0 || rarity > limits::maximum_rarity ||
       count <= 0) {
     return {false, false, 0, 0, "invalid-pickup"};
   }
@@ -170,7 +169,7 @@ void Guests::record_mob_defeats(std::span<const DefeatReward> rewards) {
           "UPDATE profiles SET version=version+1, "
           "experience=MIN(experience,?3)+?2 WHERE account=?1 "
           "AND version<9223372036854775807",
-          token, experience, maximum_experience - experience);
+          token, experience, limits::maximum_experience - experience);
       if (sqlite3_changes(db_) != 1) {
         throw std::runtime_error("Mob defeat profile version exhausted");
       }
@@ -229,7 +228,7 @@ std::vector<PickupOutbox> Guests::pending_pickups(const std::string& token, std:
   std::lock_guard lock(operations_->mutex);
   const auto& notices = operations_->notices;
   std::vector<PickupOutbox> result;
-  limit = std::min<std::size_t>(limit, 1024);
+  limit = std::min<std::size_t>(limit, limits::maximum_progress_page);
   auto it = notices.upper_bound({token, after_version});
   while (it != notices.end() && it->first.first == token && result.size() < limit) {
     result.push_back(it->second);
@@ -258,7 +257,7 @@ bool Guests::acknowledge_pickups_through(const std::string& token, std::uint64_t
   if (!lock) return true;
   auto& notices = operations_->notices;
   auto it = notices.lower_bound({token, 0});
-  for (int count = 0; count < 128; ++count) {
+  for (std::size_t count = 0; count < limits::maximum_progress_notice_batch; ++count) {
     if (it == notices.end() || it->first.first != token || it->first.second > version) return false;
     it = notices.erase(it);
   }
@@ -330,7 +329,8 @@ double Guests::hel_until(const std::string& token) const {
 }
 
 void Guests::mark_in_hel(const std::string& token, double until) {
-  if (!bounded_text(token, 128) || !std::isfinite(until) || until <= 0 || until > 9007199254740991.0) {
+  if (!bounded_text(token, limits::token_bytes) || !std::isfinite(until) || until <= 0 ||
+      until > static_cast<double>(limits::maximum_experience)) {
     throw std::invalid_argument("Invalid Hel deadline");
   }
   std::lock_guard lock(mutex_);
@@ -347,10 +347,12 @@ void Guests::mark_in_hel(const std::string& token, double until) {
 }
 
 void Guests::save_world_progress(const std::string& token, const WorldProgress& progress) {
-  if (!bounded_text(progress.map_id, 64) || progress.checkpoint_map.size() > 64 ||
-      progress.checkpoint_id.size() > 128 || progress.selected_map.size() > 64 || progress.tier < 0 ||
-      progress.last_touched > 9223372036854775807ULL ||
-      progress.death_count > 9223372036854775807ULL) {
+  if (!bounded_text(progress.map_id, limits::map_id_bytes) ||
+      progress.checkpoint_map.size() > limits::map_id_bytes ||
+      progress.checkpoint_id.size() > limits::checkpoint_id_bytes ||
+      progress.selected_map.size() > limits::map_id_bytes || progress.tier < 0 ||
+      progress.last_touched > static_cast<std::uint64_t>(limits::maximum_version) ||
+      progress.death_count > static_cast<std::uint64_t>(limits::maximum_version)) {
     throw std::invalid_argument("Invalid world progress");
   }
   std::lock_guard lock(mutex_);

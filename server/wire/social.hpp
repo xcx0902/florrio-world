@@ -2,6 +2,7 @@
 
 #include "core/math.hpp"
 #include "entity_record.hpp"
+#include "protocol_limits.hpp"
 
 #include <array>
 #include <cstdint>
@@ -20,22 +21,19 @@ struct SocialChat {
   std::string whisper_target;
 };
 
-inline constexpr std::size_t squad_capacity = 4;
-inline constexpr std::size_t guild_capacity = 100;
-
 struct SocialSquadProjection {
   // f2242 resolves field83 through the ECS handle table. Member IDs84 are a
   // separate stable domain shared with the guild roster's IDs73.
-  std::array<std::uint32_t, squad_capacity> member_flowers{}, member_ids{};
-  std::array<std::string, squad_capacity> member_names{}, member_guild_tags{};
-  std::array<std::uint8_t, squad_capacity> member_flags{};
+  std::array<std::uint32_t, limits::squad_capacity> member_flowers{}, member_ids{};
+  std::array<std::string, limits::squad_capacity> member_names{}, member_guild_tags{};
+  std::array<std::uint8_t, limits::squad_capacity> member_flags{};
 };
 
 struct SocialGuildProjection {
-  std::array<std::string, guild_capacity> member_names{}, member_accounts{};
-  std::array<std::uint32_t, guild_capacity> member_ids{}, member_flowers{};
-  std::array<std::uint8_t, guild_capacity> member_flags{};
-  std::array<std::uint16_t, guild_capacity> member_maps{};
+  std::array<std::string, limits::guild_capacity> member_names{}, member_accounts{};
+  std::array<std::uint32_t, limits::guild_capacity> member_ids{}, member_flowers{};
+  std::array<std::uint8_t, limits::guild_capacity> member_flags{};
+  std::array<std::uint16_t, limits::guild_capacity> member_maps{};
   std::string name, tag, motd, leader;
 };
 
@@ -55,7 +53,8 @@ inline void indexed(Writer& writer, const Values& values, WriteValue write) {
   writer.varuint(protocol::tags::end);
 }
 
-inline void string(Writer& writer, const std::string& value, std::size_t limit = 128) {
+inline void string(Writer& writer, const std::string& value,
+                   std::size_t limit = limits::maximum_wire_string_bytes) {
   if (value.size() > limit || value.find('\0') != std::string::npos)
     throw std::runtime_error("Invalid social projection string");
   writer.cstring(value);
@@ -103,13 +102,21 @@ inline std::vector<std::uint8_t> social_guild_delta(
   social_detail::strings(entity, protocol::entity_field::guild_member_names, value.member_names);
   social_detail::integers(entity, protocol::entity_field::guild_member_ids, value.member_ids);
   social_detail::flags(entity, protocol::entity_field::guild_member_flags, value.member_flags);
-  entity.field(protocol::entity_field::guild_name, [&](Writer& writer) { social_detail::string(writer, value.name, 96); });
-  entity.field(protocol::entity_field::guild_motd, [&](Writer& writer) { social_detail::string(writer, value.motd, 1024); });
-  entity.field(protocol::entity_field::guild_tag, [&](Writer& writer) { social_detail::string(writer, value.tag, 24); });
+  entity.field(protocol::entity_field::guild_name, [&](Writer& writer) {
+    social_detail::string(writer, value.name, limits::maximum_display_name_bytes);
+  });
+  entity.field(protocol::entity_field::guild_motd, [&](Writer& writer) {
+    social_detail::string(writer, value.motd, limits::maximum_guild_motd_bytes);
+  });
+  entity.field(protocol::entity_field::guild_tag, [&](Writer& writer) {
+    social_detail::string(writer, value.tag, limits::maximum_guild_tag_bytes);
+  });
   entity.field(protocol::entity_field::guild_member_maps, [&](Writer& writer) {
     social_detail::indexed(writer, value.member_maps,
                           [](Writer& out, std::uint16_t map) {
-                            if (map >= 30) throw std::runtime_error("Invalid guild member map");
+                            if (map >= limits::maximum_guild_map_index) {
+                              throw std::runtime_error("Invalid guild member map");
+                            }
                             out.varuint(map);
                           });
   });
@@ -143,8 +150,11 @@ inline std::vector<std::uint8_t> social_invites_delta(
 // optional effects therefore occupy separate bytes in this layout. The second
 // effect is the overhead bubble: position, map region, then attached flower.
 inline std::vector<std::uint8_t> chat_message_command(const SocialChat& chat) {
-  if (chat.channel > 5 || chat.message.size() > 512 || chat.sender_name.size() > 96 ||
-      chat.sender_account.size() > 128 || chat.whisper_target.size() > 128) {
+  if (chat.channel > limits::maximum_chat_channel ||
+      chat.message.size() > limits::maximum_chat_message_bytes ||
+      chat.sender_name.size() > limits::maximum_display_name_bytes ||
+      chat.sender_account.size() > limits::maximum_wire_string_bytes ||
+      chat.whisper_target.size() > limits::maximum_wire_string_bytes) {
     throw std::runtime_error("Invalid social chat projection");
   }
   if (chat.bubble_position && (!chat.bubble_position->finite() || !chat.bubble_region)) {

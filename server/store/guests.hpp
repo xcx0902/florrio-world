@@ -4,6 +4,7 @@
 
 #include "core/talents.hpp"
 #include "core/shop_rules.hpp"
+#include "store/store_limits.hpp"
 
 #include <atomic>
 #include <cstddef>
@@ -114,7 +115,7 @@ struct WorldSettings {
   bool allow_guests{true};
   std::uint32_t base_drop_multiplier{1};
   std::vector<InventoryEntry> bug_reward_pool;
-  std::uint32_t squad_level_limit{20};
+  std::uint32_t squad_level_limit{limits::default_squad_level_limit};
   std::uint32_t initial_level{};
   ForgeCooldown forge_cooldown;
   std::uint32_t super_spawn_cooldown_seconds{900};
@@ -474,7 +475,8 @@ class Guests {
                         const std::set<std::string>& recipients);
   // Notifications are available only after the inventory and operation commit.
   [[nodiscard]] std::vector<PickupOutbox> pending_pickups(const std::string& token,
-                                                          std::size_t limit = 128,
+                                                          std::size_t limit =
+                                                              limits::maximum_progress_notice_batch,
                                                           std::uint64_t after_version = 0) const;
   [[nodiscard]] std::optional<std::vector<PickupOutbox>> try_pickup_range(
       const std::string& token, std::uint64_t after, std::uint64_t through) const;
@@ -518,7 +520,7 @@ class Guests {
   mutable std::uint64_t bonus_revision_{};
   mutable double bonus_read_time_{-1};
   mutable std::map<std::string, Bonus> recent_bonuses_;
-  std::atomic<std::uint32_t> squad_level_limit_{20};
+  std::atomic<std::uint32_t> squad_level_limit_{limits::default_squad_level_limit};
   std::uint64_t guild_revision_{};
   std::shared_ptr<OperationCache> operations_;
   bool ensure_starter_locked(const std::string& token);

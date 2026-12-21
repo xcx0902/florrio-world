@@ -32,7 +32,6 @@ double rarity_center(double difficulty) {
 }
 
 constexpr auto super = client_rarity(Rarity::super);
-constexpr double spawn_retry_seconds = 4;
 using SpawnWeights = std::array<double, super + 1>;
 
 SpawnWeights rarity_weights(double difficulty) {
@@ -187,7 +186,7 @@ void WorldInstance::update_spawn_areas() {
     }
     // A crowded or otherwise unavailable area must not rebuild the placement
     // index every tick. Successful refills keep only the map's own delay.
-    slot.next_spawn = elapsed_ + std::max(area.extra_spawn_delay, spawn_retry_seconds);
+    slot.next_spawn = elapsed_ + std::max(area.extra_spawn_delay, limits::spawn_retry_seconds);
     double total = 0;
     for (const auto& mob : area.mobs) {
       total += mob.weight;

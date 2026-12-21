@@ -99,7 +99,7 @@ NpcResult reject_npc(const char* error) {
 }
 
 bool valid_npc_time(double now) {
-  return std::isfinite(now) && now >= 0 && now < 1e12;
+  return std::isfinite(now) && now >= 0 && now < limits::maximum_npc_time;
 }
 
 NpcStatus read_npc_status(sqlite3* db, const std::string& token, double now) {
@@ -239,7 +239,7 @@ bool Guests::settle_equipment_slots(const std::string& token) {
 
 EconomyResult Guests::consume_equipped(const std::string& token, const std::string& key,
                                        const EquipmentEntry& item) {
-  if (!bounded_text(key, 256)) {
+  if (!bounded_text(key, limits::operation_key_bytes)) {
     return rejected("invalid-operation");
   }
   const auto fingerprint = "consume/1" + equipment_fingerprint(item);
@@ -273,7 +273,8 @@ core::TalentSet Guests::talents(const std::string& token) const {
 EconomyResult Guests::change_talents(const std::string& token, const std::string& key,
                                      std::optional<std::uint32_t> talent, bool unlock,
                                      std::uint32_t minimum_slots) {
-  if (!bounded_text(key, 256) || minimum_slots > 10 ||
+  if (!bounded_text(key, limits::operation_key_bytes) ||
+      minimum_slots > limits::maximum_active_loadout_slots ||
       (talent && !core::talent_definition(*talent))) {
     return rejected("invalid-talent");
   }
@@ -336,9 +337,11 @@ EconomyResult Guests::change_equipment(const std::string& token, const std::stri
                                        const std::vector<EquipmentEntry>& items,
                                        std::optional<std::uint32_t> loadout_index,
                                        std::optional<std::size_t> locked_slot) {
-  if (!bounded_text(key, 256) || items.empty() || items.size() > 20 ||
+  if (!bounded_text(key, limits::operation_key_bytes) || items.empty() ||
+      items.size() > limits::maximum_inventory_slots ||
       (loadout_index &&
-       (operation != equipment_operation::select_loadout || *loadout_index >= 20))) {
+       (operation != equipment_operation::select_loadout ||
+        *loadout_index >= limits::maximum_inventory_slots))) {
     return rejected("invalid-equipment");
   }
   std::string fingerprint = "equipment/1:" + std::to_string(operation);
@@ -346,7 +349,9 @@ EconomyResult Guests::change_equipment(const std::string& token, const std::stri
     fingerprint += ":loadout=" + std::to_string(*loadout_index);
   }
   for (const auto& item : items) {
-    if (item.slot >= 20 || item.type > 118 || item.rarity < 0 || item.rarity > 9) {
+    if (item.slot >= limits::maximum_inventory_slots ||
+        item.type > limits::maximum_petal_type || item.rarity < 0 ||
+        item.rarity > limits::maximum_rarity) {
       return rejected("invalid-equipment");
     }
     fingerprint += equipment_fingerprint(item);
@@ -542,7 +547,10 @@ std::uint32_t Guests::stars(const std::string& token) const {
 }
 
 std::uint32_t shop_price(const ShopOffer& offer, const core::ShopRules& rules) {
-  if (offer.rarity < 4 || offer.rarity > 7 || offer.discount > 3) return 0;
+  if (offer.rarity < 4 || offer.rarity > limits::maximum_droppable_rarity ||
+      offer.discount > limits::maximum_shop_discount) {
+    return 0;
+  }
   const auto petal = rules.find(offer.type);
   if (petal == rules.end()) return 0;
   const auto base = static_cast<std::uint64_t>(
@@ -556,7 +564,9 @@ std::uint32_t shop_price(const ShopOffer& offer, const core::ShopRules& rules) {
 }
 
 ShopState Guests::shop(const std::string& token, const core::ShopRules& rules, double now) {
-  if (!std::isfinite(now) || now < 0 || now >= 1e12) throw std::invalid_argument("Invalid shop clock");
+  if (!std::isfinite(now) || now < 0 || now >= limits::maximum_npc_time) {
+    throw std::invalid_argument("Invalid shop clock");
+  }
   std::lock_guard lock(mutex_);
   const auto rotation = current_shop_rotation(db_);
   if (!rotation || *rotation < static_cast<std::int64_t>(now) / ShopState::rotation_seconds) {
@@ -578,7 +588,8 @@ ShopState Guests::shop(const std::string& token, const core::ShopRules& rules, d
 
 EconomyResult Guests::lock_shop(const std::string& token, const std::string& key, bool locked,
                                 const core::ShopRules& rules, double now) {
-  if (!bounded_text(key, 256) || !std::isfinite(now) || now < 0 || now >= 1e12) {
+  if (!bounded_text(key, limits::operation_key_bytes) || !std::isfinite(now) || now < 0 ||
+      now >= limits::maximum_npc_time) {
     return rejected("invalid-shop-lock");
   }
   std::lock_guard lock(mutex_);
@@ -604,7 +615,8 @@ EconomyResult Guests::buy_shop_petal(const std::string& token, const std::string
                                      const ShopOffer& offer, const core::ShopRules& rules,
                                      double now) {
   const auto price = shop_price(offer, rules);
-  if (!price || !bounded_text(key, 256) || !std::isfinite(now) || now < 0 || now >= 1e12) {
+  if (!price || !bounded_text(key, limits::operation_key_bytes) || !std::isfinite(now) ||
+      now < 0 || now >= limits::maximum_npc_time) {
     return rejected("invalid-shop-purchase");
   }
   std::lock_guard lock(mutex_);
@@ -635,7 +647,7 @@ EconomyResult Guests::buy_shop_petal(const std::string& token, const std::string
 }
 
 bool Guests::claim_daily_stars(const std::string& token, double now) {
-  if (!std::isfinite(now) || now < 0 || now >= 1e12) return false;
+  if (!std::isfinite(now) || now < 0 || now >= limits::maximum_npc_time) return false;
   const auto day = static_cast<std::int64_t>(std::floor((now + 8 * 3600) / 86400));
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
@@ -652,7 +664,7 @@ bool Guests::claim_daily_stars(const std::string& token, double now) {
 }
 
 EconomyResult Guests::activate_bonus(const std::string& token, const std::string& key, double now) {
-  if (!bounded_text(key, 256) || !std::isfinite(now) || now < 0) {
+  if (!bounded_text(key, limits::operation_key_bytes) || !std::isfinite(now) || now < 0) {
     return rejected("invalid-bonus");
   }
   std::lock_guard lock(mutex_);
@@ -691,7 +703,9 @@ Guests::save_settings(const std::string& token, const std::string& key,
                       const std::vector<SavedLoadout>& loadouts, std::optional<bool> auto_save,
                       std::optional<bool> auto_activate_bonus,
                       const std::map<std::uint32_t, std::vector<std::uint8_t>>& extra_fields) {
-  if (!bounded_text(key, 256) || loadouts.size() > 20 || extra_fields.size() > 64 ||
+  if (!bounded_text(key, limits::operation_key_bytes) ||
+      loadouts.size() > limits::maximum_inventory_slots ||
+      extra_fields.size() > limits::maximum_loadout_fields ||
       (loadouts.empty() && !auto_save && !auto_activate_bonus && extra_fields.empty())) {
     return rejected("invalid-settings");
   }
@@ -706,7 +720,9 @@ Guests::save_settings(const std::string& token, const std::string& key,
   std::size_t field_bytes{};
   for (const auto& [tag, bytes] : extra_fields) {
     field_bytes += bytes.size();
-    if (tag == 0 || tag > 255 || tag == 2 || bytes.size() > 4096 || field_bytes > 8192 ||
+    if (tag == 0 || tag > limits::maximum_field_tag || tag == 2 ||
+        bytes.size() > limits::maximum_field_bytes ||
+        field_bytes > limits::maximum_field_batch_bytes ||
         (tag == 11 && (bytes.size() != 1 || bytes[0] > 1))) {
       return rejected("invalid-settings");
     }
@@ -717,8 +733,9 @@ Guests::save_settings(const std::string& token, const std::string& key,
   }
   std::optional<std::uint32_t> previous;
   for (auto& loadout : normalized) {
-    if (loadout.index >= 20 || previous == loadout.index || !std::isfinite(loadout.zoom) ||
-        loadout.zoom < 0 || loadout.equipment.size() > 20) {
+    if (loadout.index >= limits::maximum_inventory_slots || previous == loadout.index ||
+        !std::isfinite(loadout.zoom) || loadout.zoom < 0 ||
+        loadout.equipment.size() > limits::maximum_inventory_slots) {
       return rejected("invalid-settings");
     }
     previous = loadout.index;
@@ -726,8 +743,9 @@ Guests::save_settings(const std::string& token, const std::string& key,
               [](const auto& left, const auto& right) { return left.slot < right.slot; });
     std::optional<std::uint32_t> previous_slot;
     for (const auto& item : loadout.equipment) {
-      if (item.slot >= 20 || previous_slot == item.slot || item.type > 118 || item.rarity < 0 ||
-          item.rarity > 9) {
+      if (item.slot >= limits::maximum_inventory_slots || previous_slot == item.slot ||
+          item.type > limits::maximum_petal_type || item.rarity < 0 ||
+          item.rarity > limits::maximum_rarity) {
         return rejected("invalid-settings");
       }
       previous_slot = item.slot;
@@ -772,7 +790,10 @@ Guests::save_settings(const std::string& token, const std::string& key,
                    "FROM player_setting_fields WHERE account=?1",
                    token);
     size.step();
-    if (sqlite3_column_int(size.value, 0) > 64 || sqlite3_column_int(size.value, 1) > 8192) {
+    if (sqlite3_column_int(size.value, 0) >
+            static_cast<int>(limits::maximum_loadout_fields) ||
+        sqlite3_column_int(size.value, 1) >
+            static_cast<int>(limits::maximum_field_batch_bytes)) {
       return rejected("invalid-settings");
     }
   }
@@ -798,7 +819,9 @@ EconomyResult Guests::craft(const std::string& token, const std::string& key, st
                             const std::function<CraftRoll()>& next_roll) {
   // LOCAL-CHOICE: five-material attempts, 64% / 2^rarity chance, 1..4 loss.
   // Official server pity/boost rules remain unknown; this never consumes equipment.
-  if (!bounded_text(key, 256) || type == 0 || type > 118 || rarity < 0 || rarity > 7 ||
+  if (!bounded_text(key, limits::operation_key_bytes) || type == 0 ||
+      type > limits::maximum_petal_type || rarity < 0 ||
+      rarity > limits::maximum_droppable_rarity ||
       (type == 1 && rarity == 0) || selected < 5 || !next_roll) {
     return rejected("invalid-craft");
   }
@@ -860,7 +883,8 @@ EconomyResult Guests::craft(const std::string& token, const std::string& key, st
 EconomyResult Guests::plinko(const std::string& token, const std::string& key, std::uint32_t roll,
                              std::uint32_t type, int rarity,
                              const std::function<std::uint32_t()>& next_path) {
-  if (!bounded_text(key, 256) || type != 75 || rarity < 0 || rarity > 7 || !next_path)
+  if (!bounded_text(key, limits::operation_key_bytes) || type != 75 || rarity < 0 ||
+      rarity > limits::maximum_droppable_rarity || !next_path)
     return rejected("invalid-plinko");
   const auto fingerprint = "plinko/1:" + std::to_string(roll) + ":" +
                            std::to_string(type) + ":" + std::to_string(rarity);
@@ -870,7 +894,7 @@ EconomyResult Guests::plinko(const std::string& token, const std::string& key, s
   if (!has_profile(db_, token)) return rejected("unknown-account");
   if (free_materials(db_, token, type, rarity) < 1) return rejected("insufficient-materials");
   const auto path = next_path();
-  if (path > 65535) return rejected("invalid-plinko-path");
+  if (path > limits::maximum_plinko_path) return rejected("invalid-plinko-path");
   const auto payout = core::plinko_multiplier(static_cast<std::uint16_t>(path));
   const auto balance = owned(db_, token, type, rarity) - 1 + payout;
   if (balance > std::numeric_limits<std::uint32_t>::max()) return rejected("inventory-overflow");
@@ -905,7 +929,8 @@ std::vector<ForgeState> Guests::forge_states() const {
 
 NpcResult Guests::trade(const std::string& token, const std::string& key, std::uint32_t type,
                         int rarity, double now) {
-  if (!bounded_text(key, 256) || !valid_npc_time(now) || !core::tradable_petal(type, rarity))
+  if (!bounded_text(key, limits::operation_key_bytes) || !valid_npc_time(now) ||
+      !core::tradable_petal(type, rarity))
     return reject_npc("invalid-trade");
   const auto fingerprint = "trade/1:" + std::to_string(type) + ":" + std::to_string(rarity);
   std::lock_guard lock(mutex_);
@@ -930,8 +955,9 @@ NpcResult Guests::trade(const std::string& token, const std::string& key, std::u
 
 NpcResult Guests::oracle_craft(const std::string& token, const std::string& key,
                                std::uint32_t type, int rarity, double now) {
-  if (!bounded_text(key, 256) || !valid_npc_time(now) || type == 0 || type > 118 ||
-      rarity < 0 || rarity > 7 || type == 1)
+  if (!bounded_text(key, limits::operation_key_bytes) || !valid_npc_time(now) || type == 0 ||
+      type > limits::maximum_petal_type || rarity < 0 ||
+      rarity > limits::maximum_droppable_rarity || type == 1)
     return reject_npc("invalid-oracle-craft");
   const auto fingerprint = "oracle/1:" + std::to_string(type) + ":" + std::to_string(rarity);
   std::lock_guard lock(mutex_);
@@ -958,7 +984,8 @@ NpcResult Guests::oracle_craft(const std::string& token, const std::string& key,
 
 NpcResult Guests::forge(const std::string& token, const std::string& key, std::uint32_t type,
                         double now) {
-  if (!bounded_text(key, 256) || !valid_npc_time(now) || !core::forgeable_petal(type))
+  if (!bounded_text(key, limits::operation_key_bytes) || !valid_npc_time(now) ||
+      !core::forgeable_petal(type))
     return reject_npc("invalid-forge");
   const auto fingerprint = "forge/1:" + std::to_string(type);
   std::lock_guard lock(mutex_);
@@ -1027,18 +1054,18 @@ NpcResult Guests::forge(const std::string& token, const std::string& key, std::u
 
 NpcResult Guests::absorb(const std::string& token, const std::string& key,
                          const std::vector<InventoryEntry>& items, double now) {
-  if (!bounded_text(key, 256) || !valid_npc_time(now) || items.empty() || items.size() > 944)
+  if (!bounded_text(key, limits::operation_key_bytes) || !valid_npc_time(now) ||
+      items.empty() || items.size() > limits::maximum_absorb_items)
     return reject_npc("invalid-absorb");
   std::map<std::pair<std::uint32_t, int>, std::int64_t> materials;
   std::uint64_t selected{};
-  constexpr std::int64_t maximum_experience = (std::int64_t{1} << 53) - 1;
   std::int64_t gain{};
   for (const auto& item : items) {
     if (!core::absorbable_petal(item.type, item.rarity) || item.count <= 0 ||
         item.count > std::numeric_limits<std::uint32_t>::max())
       return reject_npc("invalid-absorb");
     const auto unit = core::absorb_experience[static_cast<std::size_t>(item.rarity)];
-    if (item.count > (maximum_experience - gain) / unit)
+    if (item.count > (limits::maximum_experience - gain) / unit)
       return reject_npc("experience-overflow");
     gain += unit * item.count;
     selected += static_cast<std::uint64_t>(item.count);
@@ -1056,7 +1083,7 @@ NpcResult Guests::absorb(const std::string& token, const std::string& key,
   Statement profile(db_, "SELECT experience FROM profiles WHERE account=?1", token);
   if (profile.step() != SQLITE_ROW) return reject_npc("unknown-account");
   const auto experience = sqlite3_column_int64(profile.value, 0);
-  if (gain > maximum_experience - experience) return reject_npc("experience-overflow");
+  if (gain > limits::maximum_experience - experience) return reject_npc("experience-overflow");
   const auto status = read_npc_status(db_, token, now);
   if (gain > status.crystal_capacity - status.crystal_decayed_debt)
     return reject_npc("insufficient-crystal-energy");
@@ -1087,7 +1114,8 @@ NpcResult Guests::assemble(const std::string& token, const std::string& key,
 
 NpcResult Guests::assemble(const std::string& token, const std::string& key,
                            std::uint32_t recipe_index, int rarity, std::uint32_t count, double now) {
-  if (!bounded_text(key, 256) || !valid_npc_time(now) || rarity < 0 || rarity > 9 ||
+  if (!bounded_text(key, limits::operation_key_bytes) || !valid_npc_time(now) ||
+      rarity < 0 || rarity > limits::maximum_rarity ||
       recipe_index >= core::assembler_recipes.size() || !count)
     return reject_npc("invalid-assemble");
   const auto fingerprint =

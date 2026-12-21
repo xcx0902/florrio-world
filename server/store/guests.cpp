@@ -34,7 +34,8 @@ core::TalentSet read_talents(sqlite3* db, const std::string& token) {
 }
 
 bool valid_nickname(const std::string& value) {
-  if (value.size() < 3 || value.size() > 13) {
+  if (value.size() < limits::minimum_nickname_bytes ||
+      value.size() > limits::maximum_nickname_bytes) {
     return false;
   }
   std::size_t alphanumeric{};
@@ -150,7 +151,7 @@ static std::int64_t initial_experience(sqlite3* db) {
 
 Guest Guests::identify(const std::string& token) {
   std::lock_guard lock(mutex_);
-  if (bounded_text(token, 128)) {
+  if (bounded_text(token, limits::token_bytes)) {
     bool restored{};
     {
       Statement find(db_, "SELECT token FROM guests WHERE token=?1", token);
@@ -209,7 +210,7 @@ AccountResult Guests::reset_password(const std::string& token, const std::string
   if (!valid_password(password)) {
     return {false, {}, {}, "invalid-password"};
   }
-  if (!bounded_text(token, 128)) {
+  if (!bounded_text(token, limits::token_bytes)) {
     return {false, {}, {}, "invalid-token"};
   }
   std::string current;
@@ -256,7 +257,8 @@ AccountResult Guests::account_token(const std::string& value, const std::string&
   }
   AccountResult result;
   // Unknown names take the same password derivation path as registered names.
-  PasswordHash verifier{std::string(32, '0'), std::string(64, '0')};
+  PasswordHash verifier{std::string(limits::password_salt_bytes * 2, '0'),
+                        std::string(limits::password_digest_bytes, '0')};
   {
     std::lock_guard lock(mutex_);
     Statement query(db_,
@@ -278,7 +280,7 @@ AccountResult Guests::account_token(const std::string& value, const std::string&
 }
 
 bool Guests::has_account(const std::string& token) const {
-  if (!bounded_text(token, 128)) {
+  if (!bounded_text(token, limits::token_bytes)) {
     return false;
   }
   std::lock_guard lock(mutex_);
@@ -310,8 +312,9 @@ std::optional<Passkey> Guests::passkey(const std::string& credential_id) const {
 }
 
 bool Guests::add_passkey(const Passkey& credential) {
-  if (!bounded_text(credential.credential_id, 2048) || !bounded_text(credential.public_key, 4096) ||
-      !bounded_text(credential.user_handle, 128) ||
+  if (!bounded_text(credential.credential_id, limits::passkey_credential_id_bytes) ||
+      !bounded_text(credential.public_key, limits::passkey_public_key_bytes) ||
+      !bounded_text(credential.user_handle, limits::passkey_user_handle_bytes) ||
       (credential.algorithm != -7 && credential.algorithm != -257) || credential.sign_count != 0) {
     return false;
   }
@@ -408,7 +411,7 @@ std::string Guests::name(const std::string& token) const {
 }
 
 NameResult Guests::set_name(const std::string& token, const std::string& value) {
-  if (!bounded_text(token, 128) || !valid_nickname(value)) {
+  if (!bounded_text(token, limits::token_bytes) || !valid_nickname(value)) {
     return {false, false, 0, {}, "invalid-name"};
   }
   std::lock_guard lock(mutex_);

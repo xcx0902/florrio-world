@@ -34,7 +34,9 @@ bool world_projection_credit(const LogicalSession& state) {
   // describes the latest authority instead of retaining obsolete deltas.
   // One complete view is always admitted, so the bound is this credit plus
   // one world-capacity-limited projection, regardless of receipt latency.
-  return state.pending.size() < 32 && retained_records < 8192 && retained_bytes < 256 * 1024;
+  return state.pending.size() < limits::maximum_projection_pending_records &&
+         retained_records < limits::maximum_projection_retained_records &&
+         retained_bytes < limits::maximum_projection_retained_bytes;
 }
 }  // namespace
 

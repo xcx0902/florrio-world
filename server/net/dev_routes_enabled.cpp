@@ -1,5 +1,7 @@
 #include "net/dev_routes.hpp"
 
+#include "world/fixture_names.hpp"
+
 #include <optional>
 #include <charconv>
 #include <stdexcept>
@@ -44,6 +46,13 @@ std::optional<app::ProjectionStep> projection_step(std::string_view name) {
   if (name == "stale") {
     return app::ProjectionStep::stale;
   }
+  return std::nullopt;
+}
+
+std::optional<ClockMode> clock_mode(std::string_view name) {
+  if (name == "manual") return ClockMode::manual;
+  if (name == "realtime") return ClockMode::realtime;
+  if (name == "step") return ClockMode::step;
   return std::nullopt;
 }
 }  // namespace
@@ -119,19 +128,8 @@ DevReply handle_dev_request(const DevRequest& request, const DevAccess& access) 
           ok = selected.session.position_at_npc(static_cast<std::uint32_t>(object));
         } else if (name == "rescue") {
           ok = rescue_target && selected.session.prepare_rescue(*rescue_target);
-        } else if (name == "default" || name == "empty" || name == "target" || name == "orbit" ||
-                   name == "death" || name == "drop" || name == "wall" || name == "flower-mobs" ||
-                   name == "recorded-native" || name == "recorded-dandelion" ||
-                   name == "recorded-ocean-jungle" || name == "recorded-leech" ||
-                   name == "termite-mound" ||
-                   name == "recorded-dandelion-death" || name == "recorded-poison-contact" ||
-                   name == "recorded-worm" || name == "disabled-petals" ||
-                   name == "recorded-sewers-battery" || name == "target-dummy" ||
-                   name == "lightning-contact" || name == "bandage-undead" ||
-                   name == "pyramid-map" || name == "pyramid-shift" ||
-                   name == "pyramid-bulb" || name == "pyramid-light" ||
-                   name == "disabled-bandage") {
-          world->enqueue_fixture(std::string(name));
+        } else if (const auto fixture = florr::world::fixtures::parse(name)) {
+          world->enqueue_fixture(*fixture);
         } else {
           ok = false;
         }
@@ -162,7 +160,7 @@ DevReply handle_dev_request(const DevRequest& request, const DevAccess& access) 
   }
   if (request.target.starts_with("/world/test/clock?") && request.method == "POST" &&
       access.clock_control) {
-    const auto mode = query_value(request.target, "mode").value_or("");
+    const auto mode = clock_mode(query_value(request.target, "mode").value_or(""));
     std::size_t count = 1;
     if (const auto text = query_value(request.target, "steps")) {
       const auto parsed = std::from_chars(text->data(), text->data() + text->size(), count);
@@ -171,10 +169,10 @@ DevReply handle_dev_request(const DevRequest& request, const DevAccess& access) 
         return {true, 400, "{\"error\":\"Invalid step count\"}"};
       }
     }
-    if (mode != "manual" && mode != "realtime" && mode != "step") {
+    if (!mode) {
       return {true, 400, "{\"error\":\"Unknown clock mode\"}"};
     }
-    return {true, 200, access.clock_control(mode, count)};
+    return {true, 200, access.clock_control(*mode, count)};
   }
   if (request.target == "/world/test/kill" && request.method == "POST" &&
       access.kill_world_player) {

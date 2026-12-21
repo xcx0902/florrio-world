@@ -2,6 +2,7 @@
 
 #include "identity.hpp"
 #include "protocol.hpp"
+#include "protocol_limits.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -62,7 +63,7 @@ inline ReliableRequestBatch parse_client_requests(std::span<const std::uint8_t> 
   transform_reliable_body(plaintext);
   Reader reader(plaintext);
   while (!reader.empty()) {
-    if (result.records.size() >= 1024) {
+    if (result.records.size() >= limits::maximum_request_records) {
       throw std::runtime_error("Too many client requests");
     }
     const auto sequence = reader.varuint();
@@ -305,7 +306,7 @@ inline std::string parse_resume_hello(std::span<const std::uint8_t> frame) {
   if (reader.u8() != protocol::transport::resume_hello) {
     throw std::runtime_error("Expected connection resume");
   }
-  auto token = reader.cstring(128);
+  auto token = reader.cstring(limits::maximum_wire_string_bytes);
   if (token.empty() || !reader.empty()) {
     throw std::runtime_error("Invalid resume token");
   }
@@ -313,7 +314,7 @@ inline std::string parse_resume_hello(std::span<const std::uint8_t> frame) {
 }
 
 inline std::vector<std::uint8_t> connection_token_frame(std::string_view token) {
-  if (token.empty() || token.size() > 128) {
+  if (token.empty() || token.size() > limits::maximum_wire_string_bytes) {
     throw std::runtime_error("Invalid connection token");
   }
   return Writer{}.u8(protocol::transport::connection_token).cstring(token).bytes;

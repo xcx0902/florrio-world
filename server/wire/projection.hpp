@@ -3,6 +3,7 @@
 #include "core/math.hpp"
 #include "entity_record.hpp"
 #include "protocol.hpp"
+#include "protocol_limits.hpp"
 #include "writer.hpp"
 
 #include <array>
@@ -28,7 +29,8 @@ struct BasicEntity {
 
 inline void check_projection_entity(const BasicEntity& entity) {
   if (!entity.handle || !std::isfinite(entity.x) || !std::isfinite(entity.y) ||
-      !std::isfinite(entity.radius) || entity.radius <= 0 || entity.name.size() > 96) {
+      !std::isfinite(entity.radius) || entity.radius <= 0 ||
+      entity.name.size() > limits::maximum_entity_name_bytes) {
     throw std::runtime_error("Invalid basic entity projection");
   }
 }
@@ -143,7 +145,7 @@ inline std::vector<std::uint8_t> player_level_delta(std::uint32_t handle, std::u
 }
 
 inline std::vector<std::uint8_t> player_rarity_delta(std::uint32_t handle, std::uint32_t rarity) {
-  if (!handle || rarity > 9) {
+  if (!handle || rarity > limits::maximum_rarity) {
     throw std::runtime_error("Invalid player rarity projection");
   }
   return SparseEntity(handle).varuint(protocol::entity_field::player_rarity, rarity).finish();

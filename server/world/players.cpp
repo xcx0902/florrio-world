@@ -513,9 +513,9 @@ bool WorldInstance::apply_input(const InputQueueEntry& entry, double dt, bool co
 void WorldInstance::update_knockback(double dt) {
   // Sewers Bubble bursts and isolated collision tails fit 0.992/ms damping.
   // Profiles use units/second; the recording's integral scale is 125 ms.
-  constexpr double drag_scale = 124.99999999999989;
+  constexpr double drag_scale = limits::spring_drag_scale;
   constexpr double velocity_epsilon_seconds = 2.220446049250313e-13;
-  const double retention = std::pow(0.992, dt * 1000);
+  const double retention = std::pow(limits::spring_damping_per_ms, dt * 1000);
   for (auto& [entity, value] : profiles_) {
     value.knockback_displacement = {};
     const bool ground_uranium = value.kind == EntityKind::petal &&

@@ -37,7 +37,7 @@ void Sessions::prune() {
 
 std::shared_ptr<LogicalSession> Sessions::create(const std::string& account_token) {
   prune();
-  if (sessions_.size() >= 1024) {
+  if (sessions_.size() >= limits::maximum_sessions) {
     throw std::runtime_error("Local session capacity reached");
   }
   const auto identity = guests_.identify(account_token).token;
@@ -72,7 +72,7 @@ std::shared_ptr<LogicalSession> Sessions::resume(const std::string& connection_t
   if (!current(found->second)) {
     throw std::runtime_error("Account control was replaced by a newer document");
   }
-  if (found->second->connections.size() >= 5) {
+  if (found->second->connections.size() >= limits::maximum_physical_connections) {
     throw std::runtime_error("Too many physical session connections");
   }
   return found->second;
@@ -109,7 +109,7 @@ Result Session::unsupported(std::uint64_t code, std::string reason) {
   if (state_->unsupported.contains(code)) {
     return {};
   }
-  if (state_->unsupported.size() >= 32) {
+  if (state_->unsupported.size() >= limits::maximum_unsupported_requests) {
     throw std::runtime_error("Too many unsupported request types");
   }
   state_->unsupported.insert(code);
@@ -137,7 +137,7 @@ Result Session::receive(std::span<const std::uint8_t> bytes) {
     return {{}, true, {}};
   }
   try {
-    if (bytes.size() > 65536) {
+    if (bytes.size() > limits::maximum_inbound_frame_bytes) {
       throw std::runtime_error("Oversized protocol frame");
     }
     // Decode tentatively. A busy frame keeps its wire position, even if

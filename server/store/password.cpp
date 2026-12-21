@@ -1,4 +1,5 @@
 #include "store/password.hpp"
+#include "store/store_limits.hpp"
 
 #include <openssl/crypto.h>
 #include <openssl/evp.h>
@@ -22,11 +23,11 @@ std::string hex(std::span<const unsigned char> bytes) {
 }
 
 std::string derive(std::string_view password, std::string_view salt) {
-  std::array<unsigned char, 32> key{};
-  // scrypt/1 fixes N=32768, r=8, p=1 and a 32-byte verifier.
+  std::array<unsigned char, limits::password_key_bytes> key{};
+  // scrypt/1 fixes N=32768, r=8, p=1 and a fixed-size verifier.
   if (EVP_PBE_scrypt(password.data(), password.size(),
                      reinterpret_cast<const unsigned char*>(salt.data()), salt.size(), 32768, 8, 1,
-                     64 * 1024 * 1024, key.data(), key.size()) != 1) {
+                     limits::password_scrypt_memory_bytes, key.data(), key.size()) != 1) {
     throw std::runtime_error("Password derivation failed");
   }
   const auto result = hex(key);
@@ -36,7 +37,8 @@ std::string derive(std::string_view password, std::string_view salt) {
 }  // namespace
 
 bool valid_password(std::string_view password) {
-  return password.size() >= 8 && password.size() <= 128 &&
+  return password.size() >= limits::password_minimum_bytes &&
+         password.size() <= limits::password_maximum_bytes &&
          password.find('\0') == std::string_view::npos;
 }
 
@@ -44,7 +46,7 @@ PasswordHash hash_password(std::string_view password) {
   if (!valid_password(password)) {
     throw std::invalid_argument("Invalid password length");
   }
-  std::array<unsigned char, 16> salt{};
+  std::array<unsigned char, limits::password_salt_bytes> salt{};
   if (RAND_bytes(salt.data(), static_cast<int>(salt.size())) != 1) {
     throw std::runtime_error("Password salt generation failed");
   }
@@ -54,7 +56,9 @@ PasswordHash hash_password(std::string_view password) {
 }
 
 bool verify_password(std::string_view password, const PasswordHash& stored) {
-  if (!valid_password(password) || stored.salt.size() != 32 || stored.digest.size() != 64) {
+  if (!valid_password(password) ||
+      stored.salt.size() != limits::password_salt_bytes * 2 ||
+      stored.digest.size() != limits::password_digest_bytes) {
     return false;
   }
   auto candidate = derive(password, stored.salt);

@@ -3,6 +3,7 @@
 #include "entity_record.hpp"
 #include "projection.hpp"
 #include "protocol.hpp"
+#include "protocol_limits.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -86,7 +87,7 @@ inline std::vector<std::uint8_t> warp_departure_delta(std::uint32_t handle,
 inline std::vector<std::uint8_t> entity_style_delta(std::uint32_t handle,
                                                     const std::string& name = {},
                                                     std::uint8_t render_layer = 0) {
-  if (!handle || name.size() > 96) {
+  if (!handle || name.size() > limits::maximum_entity_name_bytes) {
     throw std::runtime_error("Invalid entity style projection");
   }
   return SparseEntity(handle)
@@ -152,7 +153,7 @@ inline std::vector<std::uint8_t> death_source_delta(std::uint32_t view_handle,
                                                    std::uint32_t mob = 0,
                                                    std::uint8_t rarity = 0,
                                                    bool poison = false) {
-  if (!view_handle || mob > 84 || rarity >= 10) {
+  if (!view_handle || mob > limits::maximum_mob_type || rarity > limits::maximum_rarity) {
     throw std::runtime_error("Invalid death source projection");
   }
   return SparseEntity(view_handle).field(protocol::entity_field::death_source, [&](Writer& writer) {
@@ -201,7 +202,9 @@ inline std::vector<std::uint8_t> segment_leader_delta(std::uint32_t handle,
 // throughout the recorded live flower and is not this state.
 inline std::vector<std::uint8_t> entity_effect_flags_delta(std::uint32_t handle,
                                                          std::uint16_t flags) {
-  if (!handle || flags > 1023) throw std::runtime_error("Invalid entity effect flags");
+  if (!handle || flags > limits::maximum_entity_effect_flags) {
+    throw std::runtime_error("Invalid entity effect flags");
+  }
   return SparseEntity(handle).u16(protocol::entity_field::effect_flags, flags).finish();
 }
 
@@ -315,7 +318,8 @@ inline std::vector<std::uint8_t> hit_flash_command(std::uint32_t handle,
 // Fly and kind5=Evade on flowers; both carry amount0 and use native labels.
 inline std::vector<std::uint8_t> combat_number_command(std::uint32_t handle,
                                                        double amount, std::uint8_t kind) {
-  if (!handle || kind > 5 || !std::isfinite(amount) || amount < 0 ||
+  if (!handle || kind > limits::maximum_combat_number_kind || !std::isfinite(amount) ||
+      amount < 0 ||
       (kind < 4 && amount == 0) ||
       amount > std::numeric_limits<float>::max()) {
     throw std::runtime_error("Invalid combat number projection");
@@ -339,7 +343,8 @@ inline std::vector<std::uint8_t> healing_number_command(std::uint32_t handle,
 inline std::vector<std::uint8_t> petal_appearance_delta(std::uint32_t handle, std::uint32_t type,
                                                         std::uint8_t rarity = 0,
                                                         std::uint8_t flags = 0) {
-  if (!handle || type == 0 || type > 118 || rarity >= 10) {
+  if (!handle || type == 0 || type > limits::maximum_item_type ||
+      rarity > limits::maximum_rarity) {
     throw std::runtime_error("Invalid petal appearance projection");
   }
   return SparseEntity(handle)
@@ -379,7 +384,9 @@ inline std::vector<std::uint8_t> mob_projectile_appearance_delta(
 // base and cyan pulsing overlay; bit0 identifies a flower's friendly web.
 inline std::vector<std::uint8_t> mob_web_appearance_delta(
     std::uint32_t handle, std::uint32_t source_handle = 0, std::uint8_t flags = 0) {
-  if (!handle || flags > 3) throw std::runtime_error("Invalid mob web appearance");
+  if (!handle || flags > limits::maximum_entity_flags) {
+    throw std::runtime_error("Invalid mob web appearance");
+  }
   return SparseEntity(handle)
       .u8(protocol::entity_field::web_flags, flags)
       .u32(protocol::entity_field::petal_owner, source_handle)
@@ -391,7 +398,8 @@ inline std::vector<std::uint8_t> mob_web_appearance_delta(
 inline std::vector<std::uint8_t> mob_appearance_delta(std::uint32_t handle, std::uint32_t type,
                                                       std::uint8_t rarity = 0,
                                                       std::uint8_t flags = 0) {
-  if (!handle || type == 0 || type > 84 || rarity >= 10 || flags > 3) {
+  if (!handle || type == 0 || type > limits::maximum_mob_type ||
+      rarity > limits::maximum_rarity || flags > limits::maximum_entity_flags) {
     throw std::runtime_error("Invalid mob appearance projection");
   }
   SparseEntity record(handle);
@@ -418,7 +426,9 @@ inline std::vector<std::uint8_t> mob_appearance_delta(std::uint32_t handle, std:
 }
 
 inline std::vector<std::uint8_t> mob_flags_delta(std::uint32_t handle, std::uint8_t flags) {
-  if (!handle || flags > 3) throw std::runtime_error("Invalid mob flags projection");
+  if (!handle || flags > limits::maximum_entity_flags) {
+    throw std::runtime_error("Invalid mob flags projection");
+  }
   return SparseEntity(handle).u8(protocol::entity_field::mob_flags, flags).finish();
 }
 
@@ -426,7 +436,8 @@ inline std::vector<std::uint8_t> mob_flags_delta(std::uint32_t handle, std::uint
 // variant 1 is not emitted.
 inline std::vector<std::uint8_t> drop_appearance_delta(std::uint32_t handle, std::uint32_t type,
                                                        std::uint8_t rarity = 0) {
-  if (!handle || type == 0 || type > 118 || rarity >= 10) {
+  if (!handle || type == 0 || type > limits::maximum_item_type ||
+      rarity > limits::maximum_rarity) {
     throw std::runtime_error("Invalid drop appearance projection");
   }
   return SparseEntity(handle)
@@ -451,7 +462,7 @@ inline std::vector<std::uint8_t> drop_state_delta(std::uint32_t handle,
 // f2594 stores 1190 inventory varuints. Native consumers address each
 // type's ten rarity counts as base + type*40 + rarity*4; type 0 is reserved.
 inline std::size_t inventory_slot_index(std::uint32_t type, std::uint8_t rarity) {
-  if (type == 0 || type > 118 || rarity >= 10) {
+  if (type == 0 || type > limits::maximum_item_type || rarity > limits::maximum_rarity) {
     throw std::runtime_error("Invalid inventory projection slot");
   }
   return static_cast<std::size_t>(type) * 10 + rarity;

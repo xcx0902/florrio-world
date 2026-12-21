@@ -2,6 +2,7 @@
 
 #include "entity_record.hpp"
 #include "protocol.hpp"
+#include "protocol_limits.hpp"
 #include "writer.hpp"
 
 #include <array>
@@ -37,12 +38,12 @@ inline std::vector<std::uint8_t> player_talents_delta(std::uint32_t handle,
 inline std::vector<std::uint8_t> equipment_delta(std::uint32_t handle,
                                                  const Equipment& equipment,
                                                  std::optional<std::uint8_t> selected = std::nullopt) {
-  if (!handle || (selected && *selected >= 20))
+  if (!handle || (selected && *selected >= limits::maximum_loadout_slots))
     throw std::runtime_error("Invalid equipment handle or loadout index");
   auto entity = SparseEntity(handle);
   entity.field(protocol::entity_field::equipment, [&](Writer& writer) {
     for (const auto& item : equipment) {
-      if (item.type > 118 || item.rarity >= 10) {
+      if (item.type > limits::maximum_item_type || item.rarity > limits::maximum_rarity) {
         throw std::runtime_error("Invalid equipment descriptor");
       }
       writer.varuint(1u ^ protocol::tags::xor_mask).varuint(item.type);
@@ -61,7 +62,7 @@ inline std::vector<std::uint8_t> equipment_delta(std::uint32_t handle,
 inline std::vector<std::uint8_t> petal_slot_delta(std::uint32_t handle, std::uint8_t slot,
                                                 std::uint8_t health, std::uint16_t recharge,
                                                 bool disabled = false, bool locked = false) {
-  if (!handle || slot >= 10) {
+  if (!handle || slot >= limits::maximum_petal_slots) {
     throw std::runtime_error("Invalid petal slot projection");
   }
   // Native Loadout checks bit0 before moving/removing a slot; bit1 draws its cross.

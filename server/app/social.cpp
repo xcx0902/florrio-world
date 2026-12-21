@@ -20,8 +20,7 @@ namespace florr::app {
 using wire::localized_notice;
 namespace {
 // Local server policy. These bounds are independent of unverified official
-// level/range thresholds. The frozen client explicitly has four squad seats.
-constexpr std::size_t squad_capacity = 4;
+// level/range thresholds.
 constexpr double nearby_radius = 2500;
 constexpr auto invitation_lifetime = std::chrono::seconds(60);
 
@@ -143,7 +142,7 @@ std::vector<core::AccountId> Sessions::squad_map_members(const LogicalSession& s
   if (!state.playing || !state.world) return result;
   std::size_t teammates{};
   for (const auto& identity : squad_roster(state)) {
-    if (identity != state.identity && teammates++ == wire::squad_capacity) break;
+    if (identity != state.identity && teammates++ == wire::limits::squad_capacity) break;
     const auto player = online(identity);
     if (player && player->playing && social_world(*player) == state.world)
       result.push_back(player->account);
@@ -242,19 +241,24 @@ void Sessions::queue_social(LogicalSession& state, Bytes command, std::uint32_t 
   std::size_t bytes = command.size();
   for (const auto& queued : state.social_outbox) bytes += queued.command.size();
   while (!state.social_outbox.empty() &&
-         (state.social_outbox.size() >= 128 || bytes > 64 * 1024)) {
+         (state.social_outbox.size() >= limits::maximum_social_outbox_frames ||
+          bytes > limits::maximum_social_outbox_bytes)) {
     bytes -= state.social_outbox.front().command.size();
     state.social_dropped += state.social_outbox.front().remaining;
     state.social_outbox.pop_front();
   }
-  if (bytes <= 64 * 1024) state.social_outbox.push_back({std::move(command), copies});
+  if (bytes <= limits::maximum_social_outbox_bytes) {
+    state.social_outbox.push_back({std::move(command), copies});
+  }
 }
 void Sessions::social_notice(LogicalSession& state, std::string_view message) {
   queue_social(state, wire::notice_command(message));
 }
 
 std::size_t Sessions::broadcast_notice(std::string_view message, std::array<std::uint8_t, 3> color) {
-  if (!core::valid_message(message, 512, 512, true) || trim(message).empty()) {
+  if (!core::valid_message(message, wire::limits::maximum_chat_message_bytes,
+                           wire::limits::maximum_chat_message_bytes, true) ||
+      trim(message).empty()) {
     throw std::invalid_argument("Invalid system notice");
   }
   return broadcast_chat(wire::notice_command(message, color));
@@ -487,7 +491,7 @@ bool Sessions::invite_squad(LogicalSession& state, const std::string& target) {
   }
   auto membership = squad_members_.find(state.identity);
   if (membership != squad_members_.end() &&
-      squads_.at(membership->second).members.size() >= squad_capacity) {
+      squads_.at(membership->second).members.size() >= wire::limits::squad_capacity) {
     queue_social(state, localized_notice("Chat/CommandError/SquadFull"));
     return false;
   }
@@ -535,7 +539,7 @@ void Sessions::accept_squad(LogicalSession& state) {
     return;
   }
   auto& squad = squads_.at(invite->second.squad);
-  if (squad.members.size() >= squad_capacity) {
+  if (squad.members.size() >= wire::limits::squad_capacity) {
     queue_social(state, localized_notice("Chat/Squad/Error/Full"));
     return;
   }
@@ -583,7 +587,7 @@ void Sessions::match_squad(LogicalSession& state) {
     if (std::find(other_blocks.begin(), other_blocks.end(), state.identity) != other_blocks.end()) continue;
     auto membership = squad_members_.find(identity);
     if (membership != squad_members_.end() &&
-        squads_.at(membership->second).members.size() >= squad_capacity) continue;
+        squads_.at(membership->second).members.size() >= wire::limits::squad_capacity) continue;
     if (membership == squad_members_.end()) {
       const auto id = next_squad_++;
       squads_.emplace(id, Squad{id, {identity}, squad_scope(social_world(state))});
@@ -893,7 +897,7 @@ LogicalSession::PendingProjection Sessions::project_social(
     if (!state.guild_handle) state.guild_handle = state.allocate_handle();
     const auto& roster = guild_roster(*guild);
     const auto world = state.world ? published_world(state)->id() : core::WorldInstanceId{};
-    const auto count = std::min(roster->members.size(), wire::guild_capacity);
+    const auto count = std::min(roster->members.size(), wire::limits::guild_capacity);
     std::vector<std::uint32_t> flowers(count);
     for (std::size_t index = 0; index < count; ++index) {
       const auto account = roster->members[index].account;
@@ -940,7 +944,7 @@ LogicalSession::PendingProjection Sessions::project_social(
     std::size_t index{};
     for (const auto& identity : members) {
       if (identity == state.identity) continue;
-      if (index == wire::squad_capacity) break;
+      if (index == wire::limits::squad_capacity) break;
       auto player = online(identity);
       value.member_names[index] = player ? display_name(*player) : guests_.name(identity);
       const auto member = profiles.find(identity);
@@ -977,7 +981,9 @@ LogicalSession::PendingProjection Sessions::project_social(
   if (inviter || guild_invite || state.social_projection.contains(13))
     changed(13, wire::social_invites_delta(view_handle, inviter, guild_invite));
   std::size_t bytes{};
-  while (!state.social_outbox.empty() && result.commands.size() < 32 && bytes < 16 * 1024) {
+  while (!state.social_outbox.empty() &&
+         result.commands.size() < limits::maximum_social_batch_commands &&
+         bytes < limits::maximum_social_batch_bytes) {
     // Expand batch crafts within the snapshot budget, keeping one queued copy per output type.
     auto& next = state.social_outbox.front();
     bytes += next.command.size();

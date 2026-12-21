@@ -9,10 +9,12 @@
 #include "sim/player_input.hpp"
 #include "sim/player_session.hpp"
 #include "world/entities.hpp"
+#include "world/fixture_names.hpp"
 #include "world/garden_map.hpp"
 #include "world/talents.hpp"
 #include "world/tick_tasks.hpp"
 #include "world/level_stats.hpp"
+#include "world/world_limits.hpp"
 #include "world/world_catalog.hpp"
 
 #include <algorithm>
@@ -60,7 +62,7 @@ struct LoadoutPetal {
   bool operator==(const LoadoutPetal&) const = default;
 };
 using Loadout = std::array<LoadoutPetal, 20>;
-inline constexpr std::size_t active_loadout_slots = 10;
+using limits::active_loadout_slots;
 struct PetalSlotStatus {
   double health_fraction{1};
   double recharge_progress{1};
@@ -346,7 +348,8 @@ class WorldInstance {
                       core::LifeId target_life);
   void enqueue_expire(core::AccountId account);
   void expire_account(core::AccountId account);
-  void enqueue_fixture(std::string name = "default");
+  void enqueue_fixture(fixtures::Kind kind = fixtures::Kind::default_fixture);
+  void enqueue_fixture(std::string_view name);
   void step(double dt, const TickTasks& tasks = {});
   // The router runs any returned continuation in map order before publishing.
   // A worker can start another map while an earlier map is still simulating.
@@ -658,7 +661,7 @@ class WorldInstance {
   core::EntityId spawn_mob_near(Mob kind, Rarity rarity, core::Vec2 position,
                                 double radius_scale = 1.0, core::QuadTree* index = nullptr);
   [[nodiscard]] std::uint32_t flower_appearance(core::LifeId life) const;
-  void apply_fixture(std::string_view name);
+  void apply_fixture(fixtures::Kind kind);
   void rebuild_snapshot(bool bodies_only = false);
   std::optional<core::Vec2> available_spawn(core::AccountId account = {});
   std::optional<TransferPlayer> transfer_snapshot_impl(core::AccountId account,
@@ -674,9 +677,9 @@ class WorldInstance {
   core::WorldInstanceId id_;
   std::shared_ptr<const GardenMap> map_;
   std::uint64_t map_revision_{1};
-  double pyramid_next_shift_{7200};
+  double pyramid_next_shift_{limits::pyramid_shift_interval};
   double pyramid_reset_at_{};
-  double pyramid_next_map_{300};
+  double pyramid_next_map_{limits::pyramid_map_spawn_interval};
   // Discoveries belong to this maze generation, across lives and visits.
   std::set<core::AccountId> pyramid_maps_;
   struct PyramidLight {
@@ -808,7 +811,7 @@ class WorldInstance {
   // Post-step AOI is read-only until the next mutation. Store each center once,
   // including off-map bodies clamped into the outer cells.
   struct InterestGrid {
-    static constexpr std::size_t width = 48;
+    static constexpr std::size_t width = limits::interest_grid_width;
     struct Entry {
       core::EntityId id;
       const EntityProfile* profile;
@@ -833,9 +836,11 @@ class WorldInstance {
   std::vector<SpawnSlot> spawn_slots_;
   double super_scale_{};
   struct SpawnAreaSettings {
-    std::uint32_t area_per_mob{1'000'000};
+    std::uint32_t area_per_mob{limits::default_area_per_mob};
     std::map<std::string, std::uint32_t> overrides{
-        {"garden", 1'100'000}, {"jungle", 1'050'000}, {"pyramid", 700'000}};
+        {"garden", limits::garden_area_per_mob},
+        {"jungle", limits::jungle_area_per_mob},
+        {"pyramid", limits::pyramid_area_per_mob}};
   };
   std::shared_ptr<SpawnAreaSettings> spawn_area_settings_ = std::make_shared<SpawnAreaSettings>();
   struct SuperSpawnSettings {
@@ -881,7 +886,7 @@ class WorldInstance {
   std::uint64_t tick_{};
   bool fixture_spawned_{};
   bool ecology_started_{};
-  std::optional<std::string> fixture_requested_;
+  std::optional<fixtures::Kind> fixture_requested_;
 };
 
 }  // namespace florr::world

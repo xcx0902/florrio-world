@@ -1,6 +1,7 @@
 #include "world/world_instance.hpp"
 
 #include "world/combat_math.hpp"
+#include "store/store_limits.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -36,8 +37,10 @@ const CheckpointProgress* WorldInstance::checkpoint_progress(core::AccountId acc
 
 void WorldInstance::restore_checkpoint(core::AccountId account,
                                        const CheckpointProgress& progress) {
-  if (!account.valid() || progress.map_id.empty() || progress.map_id.size() > 128 ||
-      progress.checkpoint_id.empty() || progress.checkpoint_id.size() > 256 || progress.tier < 0) {
+  if (!account.valid() || progress.map_id.empty() ||
+      progress.map_id.size() > store::limits::map_id_bytes ||
+      progress.checkpoint_id.empty() ||
+      progress.checkpoint_id.size() > store::limits::checkpoint_id_bytes || progress.tier < 0) {
     throw std::invalid_argument("Invalid checkpoint progress");
   }
   checkpoints_[account] = progress;

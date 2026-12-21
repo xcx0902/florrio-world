@@ -9,15 +9,11 @@
 
 namespace florr::world {
 namespace {
-constexpr double shift_interval = 7200;
-constexpr double shift_warning = 10;
-constexpr double map_spawn_interval = 300;
-constexpr std::size_t map_limit = 5;
 // Original f2421 light bases. The final 25-unit fringe excludes cosmetic pulsing.
-constexpr double flower_light = 200;
-constexpr double summon_light = 150;
-constexpr double drop_light = 25;
-constexpr double light_fringe = 25;
+constexpr double flower_light = limits::pyramid_flower_light;
+constexpr double summon_light = limits::pyramid_summon_light;
+constexpr double drop_light = limits::pyramid_drop_light;
+constexpr double light_fringe = limits::pyramid_light_fringe;
 }
 
 void WorldInstance::rebuild_pyramid_lights() const {
@@ -113,7 +109,7 @@ void WorldInstance::begin_pyramid_shift() {
   if (map_->map_id() != "pyramid" || pyramid_changing()) {
     return;
   }
-  pyramid_reset_at_ = elapsed_ + shift_warning;
+  pyramid_reset_at_ = elapsed_ + limits::pyramid_shift_warning;
   record("pyramid-changing", {}, {}, spawn_point());
 }
 
@@ -129,17 +125,19 @@ void WorldInstance::update_pyramid() {
   if (pyramid_changing() || fixture_spawned_ || elapsed_ < pyramid_next_map_) {
     return;
   }
-  pyramid_next_map_ = elapsed_ + rng_.unit(core::RngStream::ecology) * map_spawn_interval;
+  pyramid_next_map_ =
+      elapsed_ + rng_.unit(core::RngStream::ecology) * limits::pyramid_map_spawn_interval;
   const auto count = std::ranges::count_if(drops_, [this](const auto& drop) {
     const auto* value = profile(drop.entity);
     return value && value->map_pickup;
   });
-  if (count >= static_cast<std::ptrdiff_t>(map_limit) || drops_.size() >= maximum_drops ||
+  if (count >= static_cast<std::ptrdiff_t>(limits::pyramid_map_limit) ||
+      drops_.size() >= maximum_drops ||
       store_.size() >= maximum_entities || map_->spawn_areas().empty()) {
     return;
   }
   const auto& bounds = map_->bounds();
-  for (unsigned attempt = 0; attempt < 32; ++attempt) {
+  for (unsigned attempt = 0; attempt < limits::pyramid_spawn_attempts; ++attempt) {
     const core::Vec2 position{
         std::lerp(bounds.min_x, bounds.max_x, rng_.unit(core::RngStream::ecology)),
         std::lerp(bounds.min_y, bounds.max_y, rng_.unit(core::RngStream::ecology))};
@@ -283,8 +281,8 @@ void WorldInstance::reset_pyramid() {
   }
   ++map_revision_;
   pyramid_reset_at_ = 0;
-  pyramid_next_shift_ = elapsed_ + shift_interval;
-  pyramid_next_map_ = elapsed_ + map_spawn_interval;
+  pyramid_next_shift_ = elapsed_ + limits::pyramid_shift_interval;
+  pyramid_next_map_ = elapsed_ + limits::pyramid_map_spawn_interval;
   record("pyramid-reset", {}, {}, spawn_point(), seed);
 }
 

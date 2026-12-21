@@ -152,9 +152,13 @@ void WorldInstance::configure_npc_equipment(core::EntityId entity) {
     const auto& definition = petal_definition(item.kind);
     const auto* rules = definition_for_rarity(item.kind, item.rarity);
     if (!rules) continue;
-    const unsigned copies = definition.passive && !gambler ? 0
-                            : petal_behavior(item.kind).ability == PetalAbility::multi_projectile
-                                ? 1 : std::min(32u, natural_petal_copies(item.kind, item.rarity, rules));
+    const unsigned copies =
+        definition.passive && !gambler
+            ? 0
+            : petal_behavior(item.kind).ability == PetalAbility::multi_projectile
+                ? 1
+                : std::min(limits::maximum_petal_copies,
+                           natural_petal_copies(item.kind, item.rarity, rules));
     state.petals[index].resize(copies);
   }
   state.effective_equipment = effective;

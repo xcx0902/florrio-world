@@ -43,7 +43,7 @@ void WorldInstance::update_projectiles(double dt) {
     auto* body = store_.find(entity);
     if (value.web_flight && body && body->alive) {
       EntityQuery::Track track{targets, entity};
-      const double decay = std::pow(0.992, dt * 1000);
+      const double decay = std::pow(limits::spring_damping_per_ms, dt * 1000);
       const auto next_velocity = value.velocity * decay;
       // LOCAL-FIT: the recording brackets a near-10 terminal speed, but one
       // flight survives an extra tick; its exact landing phase is unresolved.
@@ -52,7 +52,7 @@ void WorldInstance::update_projectiles(double dt) {
         landed_webs.push_back(entity);
       } else {
         value.previous_position = body->position;
-        body->position += value.velocity * (0.125 * (1 - decay));
+        body->position += value.velocity * (limits::spring_integral_ms / 1000.0 * (1 - decay));
         value.velocity = next_velocity;
       }
       continue;
@@ -205,24 +205,28 @@ void WorldInstance::update_projectiles(double dt) {
       const auto drive = heading * value.projectile_cruise_speed;
       body->facing = core::normalized_or(drive + value.petal_projectile_inertia,
                                          value.projectile_heading, 1e-9);
-      const double decay = std::pow(.992, dt * 1000);
-      body->position += drive * dt + value.petal_projectile_inertia * (.125 * (1 - decay));
+      const double decay = std::pow(limits::spring_damping_per_ms, dt * 1000);
+      body->position += drive * dt +
+                        value.petal_projectile_inertia *
+                            (limits::spring_integral_ms / 1000.0 * (1 - decay));
       value.petal_projectile_inertia = value.petal_projectile_inertia * decay;
       value.velocity = drive + value.petal_projectile_inertia;
     } else if (missile_flight) {
-      const double decay = std::pow(.992, dt * 1000);
+      const double decay = std::pow(limits::spring_damping_per_ms, dt * 1000);
       body->position += value.projectile_heading * (value.projectile_cruise_speed * dt) +
-                        value.petal_projectile_inertia * (.125 * (1 - decay));
+                        value.petal_projectile_inertia *
+                            (limits::spring_integral_ms / 1000.0 * (1 - decay));
       value.petal_projectile_inertia = value.petal_projectile_inertia * decay;
       value.velocity =
           value.projectile_heading * value.projectile_cruise_speed + value.petal_projectile_inertia;
       body->facing = value.projectile_heading;
     } else if (mecha_flight) {
-      const double decay = std::pow(.992, dt * 1000);
+      const double decay = std::pow(limits::spring_damping_per_ms, dt * 1000);
       if (!launch_step) {
         value.velocity += thrust_heading * (value.petal_projectile_acceleration * dt);
       }
-      body->position += value.velocity * (.125 * (1 - decay));
+      body->position +=
+          value.velocity * (limits::spring_integral_ms / 1000.0 * (1 - decay));
       value.velocity = value.velocity * decay;
       if (!launch_step) {
         body->facing = core::normalized_or(value.velocity, body->facing, 1e-9);
@@ -233,17 +237,21 @@ void WorldInstance::update_projectiles(double dt) {
       const auto heading = core::normalized_or(value.velocity, body->facing, 1e-9);
       const double cruise = value.projectile_cruise_speed;
       const double decay =
-          native_launch_clock ? std::pow(0.992, dt * 1000) : std::exp(-response * dt);
+          native_launch_clock ? std::pow(limits::spring_damping_per_ms, dt * 1000)
+                              : std::exp(-response * dt);
       // Garden-3 Hornet and Jungle-2 Mantis independently resolve the native
       // .992/ms retention and 125ms kernel for their 1400-unit launch boost.
-      const double travel = native_launch_clock ? 0.125 * (1 - decay) : (1 - decay) / response;
+      const double travel = native_launch_clock
+                                ? limits::spring_integral_ms / 1000.0 * (1 - decay)
+                                : (1 - decay) / response;
       body->position += heading * (cruise * dt + (speed - cruise) * travel);
       value.velocity = heading * (cruise + (speed - cruise) * decay);
     } else if (value.native_projectile_type == 8) {
       // Ocean-3 Pearls start stationary and retain collision impulses under
       // the same 125 ms, .992/ms damping kernel as flowers and mobs.
-      const double decay = std::pow(.992, dt * 1000);
-      body->position += value.velocity * (.125 * (1 - decay));
+      const double decay = std::pow(limits::spring_damping_per_ms, dt * 1000);
+      body->position +=
+          value.velocity * (limits::spring_integral_ms / 1000.0 * (1 - decay));
       value.velocity = value.velocity * decay;
     } else {
       body->position += value.velocity * dt;

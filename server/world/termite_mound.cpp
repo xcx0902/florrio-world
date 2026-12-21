@@ -19,7 +19,7 @@ bool WorldInstance::populate_termite_mound(Rarity rarity) {
             ? std::min(sample_mob_radius(kind, tier),
                        behavior(Mob::termite_mound).mechanic("interiorOvermindMaxRadius", 720))
             : sample_mob_radius(kind, tier);
-    for (unsigned attempt = 0; attempt < 2048; ++attempt) {
+    for (unsigned attempt = 0; attempt < limits::spawn_random_attempts; ++attempt) {
       const core::Vec2 point{
           bounds.min_x + rng_.unit(core::RngStream::ecology) * (bounds.max_x - bounds.min_x),
           bounds.min_y + rng_.unit(core::RngStream::ecology) * (bounds.max_y - bounds.min_y)};
@@ -29,7 +29,7 @@ bool WorldInstance::populate_termite_mound(Rarity rarity) {
     }
     // Ultra-sized Overminds fit only a few chambers. A bounded grid fallback
     // keeps an unlucky random sample from making a valid entrance unusable.
-    const double stride = map_->tile_size() / 8;
+    const double stride = map_->tile_size() / limits::termite_grid_stride_divisor;
     for (double y = bounds.min_y + radius; y < bounds.max_y - radius; y += stride) {
       for (double x = bounds.min_x + radius; x < bounds.max_x - radius; x += stride) {
         if (position_available({x, y}, radius, {}, index)) {
@@ -76,7 +76,7 @@ bool WorldInstance::populate_termite_mound(Rarity rarity) {
 
 std::optional<core::Vec2> WorldInstance::termite_mound_landing(core::AccountId account) {
   const auto& bounds = map_->playable_region();
-  for (unsigned attempt = 0; attempt < 128; ++attempt) {
+  for (unsigned attempt = 0; attempt < limits::transfer_random_attempts; ++attempt) {
     const core::Vec2 point{
         bounds.min_x + rng_.unit(core::RngStream::ecology) * (bounds.max_x - bounds.min_x),
         bounds.min_y + rng_.unit(core::RngStream::ecology) * (bounds.max_y - bounds.min_y)};

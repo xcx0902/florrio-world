@@ -1,4 +1,5 @@
 #include "app/session.hpp"
+#include "app/session_limits.hpp"
 #include "app/world_projection.hpp"
 #include "wire/combat_projection.hpp"
 #include "wire/npc_projection.hpp"
@@ -159,8 +160,9 @@ void recycle_wire_handles(LogicalSession& state, std::span<const std::uint32_t> 
     if (!state.allocated_handles.erase(handle)) {
       continue;
     }
-    if (handle <= std::numeric_limits<std::uint32_t>::max() - 32768) {
-      state.reusable_handles.push_back(handle + 32768);
+    if (handle <= std::numeric_limits<std::uint32_t>::max() -
+                       limits::player_handle_generation_stride) {
+      state.reusable_handles.push_back(handle + limits::player_handle_generation_stride);
     }
   }
 }
@@ -210,17 +212,19 @@ void collect_region_deletions(LogicalSession& state, std::vector<std::uint32_t>&
 }
 
 std::uint32_t next_player_handle(std::uint32_t handle) {
-  if (handle > std::numeric_limits<std::uint32_t>::max() - 32768) {
+  if (handle > std::numeric_limits<std::uint32_t>::max() -
+                   limits::player_handle_generation_stride) {
     throw std::runtime_error("Player wire generation exhausted");
   }
-  return handle + 32768;
+  return handle + limits::player_handle_generation_stride;
 }
 
 void check_projection_capacity(const LogicalSession& state, std::size_t additional) {
   for (const auto& entry : state.pending) {
     additional += entry.records.size() + entry.deleted.size();
   }
-  if (state.pending.size() >= 16 || additional > 64) {
+  if (state.pending.size() >= limits::maximum_pending_projections ||
+      additional > limits::maximum_projection_records) {
     throw std::logic_error("Unconfirmed projection backlog exceeded");
   }
 }
@@ -236,7 +240,7 @@ void append_hel_scoreboard(LogicalSession& state, std::vector<Bytes>& records,
   const auto board = world->hel_scoreboard();
   if (!state.hel_scoreboard_handle) state.hel_scoreboard_handle = state.allocate_handle();
   std::vector<wire::ScoreboardEntry> rows;
-  rows.reserve(wire::scoreboard_capacity);
+  rows.reserve(wire::limits::scoreboard_capacity);
   for (const auto& entry : board.leaders) {
     std::uint32_t handle = state.entity_handle;
     if (entry.body != state.body) {

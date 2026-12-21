@@ -1,6 +1,7 @@
 #pragma once
 
 #include "app/performance.hpp"
+#include "app/session_limits.hpp"
 #include "core/clock.hpp"
 #include "world/world_instance.hpp"
 
@@ -51,7 +52,7 @@ struct TransferOperation {
 // ownership is independent of physical sockets and survives socket replacement.
 class WorldRouter {
  public:
-  static constexpr std::size_t transfer_history_limit = 1024;
+  static constexpr std::size_t transfer_history_limit = limits::maximum_reliable_commands;
   explicit WorldRouter(world::WorldInstance& primary,
                        std::shared_ptr<const world::WorldCatalog> catalog = nullptr,
                        std::size_t simulation_threads = 0,

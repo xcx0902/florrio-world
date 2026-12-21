@@ -97,10 +97,6 @@ bool valid_guild_tag(const std::string& tag) {
          });
 }
 
-// A local storage bound, not a reconstruction of the official guild capacity.
-constexpr std::size_t social_storage_limit = 1024;
-constexpr std::size_t guild_member_limit = 100;  // Frozen native guild roster capacity.
-
 // Check permissions and the affected membership under the same write lock as the change.
 SocialResult as_guild_leader(sqlite3* db, const std::string& actor, auto change,
                              const std::string* required_member = nullptr) {
@@ -272,7 +268,7 @@ SocialResult Guests::invite_guild(const std::string& actor, const std::string& t
   }
   std::lock_guard lock(mutex_);
   return as_guild_leader(db_, actor, [&](const Guild& guild) -> std::string {
-    if (guild.members.size() >= guild_member_limit) {
+    if (guild.members.size() >= limits::maximum_guild_members) {
       return "guild-full";
     }
     if (auto error = guild_join_error(db_, target, "target-not-found"); !error.empty()) {
@@ -309,7 +305,7 @@ SocialResult Guests::accept_guild(const std::string& actor) {
   if (!current) {
     return {false, "guild-invite-expired"};
   }
-  if (current->members.size() >= guild_member_limit) {
+  if (current->members.size() >= limits::maximum_guild_members) {
     return {false, "guild-full"};
   }
   join_guild(db_, actor, current->id);
@@ -409,7 +405,8 @@ SocialResult Guests::set_blocked(const std::string& actor, const std::string& ta
     Statement count(db_, "SELECT count(*) FROM blocked_accounts WHERE account=?1 AND target<>?2",
                     actor, target);
     count.step();
-    if (sqlite3_column_int64(count.value, 0) >= static_cast<std::int64_t>(social_storage_limit)) {
+    if (sqlite3_column_int64(count.value, 0) >=
+        static_cast<std::int64_t>(limits::maximum_social_storage)) {
       return {false, "block-list-full"};
     }
     run(db_,

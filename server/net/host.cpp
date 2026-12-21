@@ -1,4 +1,5 @@
 #include "app/session.hpp"
+#include "app/session_limits.hpp"
 #include "app/world_router.hpp"
 #include "app/startup.hpp"
 #include "catalog/build_info.hpp"
@@ -543,10 +544,6 @@ void Host::configure_dev_access() {
       }
     }
   };
-  dev.spawn_world_fixture = [this](std::string_view name) {
-    world.enqueue_fixture(std::string(name));
-    return std::string("{\"queued\":true}");
-  };
   dev.saturate_output = [this]() {
     const auto snapshot = connections;
     for (const auto& connection : snapshot) {
@@ -559,17 +556,20 @@ void Host::configure_dev_access() {
     }
     return diagnostic();
   };
-  dev.clock_control = [this](std::string_view mode, std::size_t steps) {
-    if (mode == "manual") {
-      manual_clock = true;
-      loop_timings.reset_dispatch();
-    } else if (mode == "realtime") {
-      manual_clock = false;
-      loop_timings.reset_dispatch();
-    } else if (manual_clock) {
-      advance_world(steps);
-    } else {
-      return std::string("{\"error\":\"clock-is-realtime\"}");
+  dev.clock_control = [this](florr::net::ClockMode mode, std::size_t steps) {
+    switch (mode) {
+      case florr::net::ClockMode::manual:
+        manual_clock = true;
+        loop_timings.reset_dispatch();
+        break;
+      case florr::net::ClockMode::realtime:
+        manual_clock = false;
+        loop_timings.reset_dispatch();
+        break;
+      case florr::net::ClockMode::step:
+        if (!manual_clock) return std::string("{\"error\":\"clock-is-realtime\"}");
+        advance_world(steps);
+        break;
     }
     return diagnostic();
   };
@@ -632,7 +632,7 @@ void Connection::start() {
           self->latency = latency;
           beast::get_lowest_layer(self->ws).expires_never();
           self->ws.set_option(websocket::stream_base::timeout::suggested(beast::role_type::server));
-          self->ws.read_message_max(1024 * 1024);
+          self->ws.read_message_max(florr::app::limits::maximum_websocket_frame_bytes);
           self->ws.binary(true);
           // HTTP may have consumed the first WebSocket frame into buffer. Feed
           // the parsed header and every retained byte through Beast's buffered
@@ -858,7 +858,9 @@ void Connection::read() {
       // before starting another read once either per-socket limit is hit.
       ++self->deferred_frames;
       self->deferred_bytes += length;
-      const bool paused = self->deferred_frames >= 8 || self->deferred_bytes >= 64 * 1024;
+      const bool paused =
+          self->deferred_frames >= florr::app::limits::maximum_deferred_frames ||
+          self->deferred_bytes >= florr::app::limits::maximum_deferred_bytes;
       self->host.at_boundary([self, paused, bytes = std::move(bytes)]() mutable {
         self->receive_frame(std::move(bytes), paused);
       });
@@ -923,9 +925,9 @@ void Connection::deliver(florr::app::Result result) {
     std::cout << "\"}" << std::endl;
   }
   const bool idle = outgoing.empty();
-  constexpr std::size_t maximum_frame = 1024 * 1024;
-  constexpr std::size_t maximum_queue = 4 * 1024 * 1024;
-  constexpr std::size_t maximum_frames = 128;
+  constexpr std::size_t maximum_frame = florr::app::limits::maximum_websocket_frame_bytes;
+  constexpr std::size_t maximum_queue = florr::app::limits::maximum_outgoing_queue_bytes;
+  constexpr std::size_t maximum_frames = florr::app::limits::maximum_outgoing_frames;
   if (result.frames.size() > maximum_frames - outgoing.size()) {
     ++host.queue_overflows;
     stop();
