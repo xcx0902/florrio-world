@@ -3,7 +3,7 @@
 from collections import defaultdict
 from functools import lru_cache
 
-from .instructions import calls, immediate, memory_offset, only, section_match
+from .instructions import calls, component_load, immediate, memory_offset, only, section_match
 
 
 def _control(body):
@@ -140,24 +140,50 @@ def _guards(body, entity, storage):
             yield identity, index+1, end
 
 
+def presence_key(code, load):
+    """Read a single-bit presence test, including a cached signed high bit."""
+    test = load + 1
+    if test < len(code) and code[test].startswith('local.tee '):
+        test += 1
+    branch = test + 2
+    if branch < len(code) and code[branch] == 'i32.eqz':
+        branch += 1
+    if branch >= len(code) or not (code[branch] == 'if' or code[branch].startswith('br_if ')):
+        return None
+    offset = memory_offset(code[load], 'i32.load8_u')
+    if offset is not None and code[test+1] == 'i32.and':
+        bit = immediate(code[test], 'i32.const')
+        if bit is not None and 0 < bit < 256 and not bit & (bit - 1):
+            return offset, bit
+    offset = memory_offset(code[load], 'i32.load8_s')
+    if offset is not None and code[test] == 'i32.const 0' and code[test+1] in ('i32.lt_s', 'i32.ge_s'):
+        return offset, 128
+    return None
+
+
 def component_storage(module, component_code):
     keys = defaultdict(set)
     for identity, branch in component_code.items():
         probe = branch
         if branch[:1] == ('local.get 0',) and len(branch) > 2:
             probe = module.functions.get(immediate(branch[1], 'call'), branch)
-        for index, row in section_match(probe[:25], ('local.get 0', None)):
-            if (slot := memory_offset(row[1], 'i32.load')) and index == 0:
-                keys[slot, None].add(identity)
-            if (slot := memory_offset(row[1], 'i32.load8_u')) is not None:
-                test = index + 2
-                if test < len(probe) and probe[test].startswith('local.tee '):
-                    test += 1
-                if probe[test+1:test+2] == ('i32.and',):
-                    keys[slot, immediate(probe[test], 'i32.const')].add(identity)
-            if (slot := memory_offset(row[1], 'i32.load8_s')) is not None:
-                if probe[index+2:index+4] in (('i32.const 0', 'i32.lt_s'), ('i32.const 0', 'i32.ge_s')):
-                    keys[slot, 128].add(identity)
+        if pointer := component_load(probe):
+            keys[memory_offset(pointer, 'i32.load'), None].add(identity)
+            continue
+        # A long getter prologue may itself read the entity. For a non-entry
+        # test require the installer to set that very bit on the same entity.
+        installs = {(slot, bit): at for at, row in section_match(probe, (
+                        'local.get 0', 'local.get 0', None, None, 'i32.or', None))
+                    if (slot := memory_offset(row[2], 'i32.load8_u')) is not None
+                    and (bit := immediate(row[3], 'i32.const')) is not None
+                    and memory_offset(row[5], 'i32.store8') == slot}
+        candidates = set()
+        for index, _ in section_match(probe, ('local.get 0', None)):
+            key = presence_key(probe, index+1)
+            if key and (index == 0 or installs.get(key, -1) > index):
+                candidates.add(key)
+        if key := only(candidates):
+            keys[key].add(identity)
     return {key: identity for key, owners in keys.items() if (identity := only(owners)) is not None}
 
 
@@ -388,6 +414,147 @@ def _effects_prefix(code, stream, flags, extended):
     return None
 
 
+def _last_write(code, local, before):
+    writes = {local.replace('.get ', op) for op in ('.set ', '.tee ')}
+    return next((i for i in range(before-1, -1, -1) if code[i] in writes), None)
+
+
+def _masked_byte(code):
+    """Find the two-bit value written to a slot or mob, not a cursor update."""
+    pattern = ('i32.add', 'i32.load8_u', 'i32.const 3', 'i32.and', None)
+    for at, row in section_match(code, pattern):
+        if not row[-1].startswith('local.set '):
+            continue
+        value = row[-1].replace('.set ', '.get ')
+        init = _last_write(code, value, at)
+        if not init or code[init-1] != 'i32.const 0':
+            continue
+        for i in range(at + len(pattern), len(code)):
+            op = code[i]
+            if op in (row[-1], value.replace('.get ', '.tee ')) or op.startswith('call '):
+                break
+            if (offset := memory_offset(op, 'i32.store8')) is not None:
+                if code[i-1] == value and code[i-2].startswith('local.get '):
+                    yield i, code[i-2], offset
+                break
+
+
+def _masked_word(code):
+    """The effects reader keeps the low byte and two bits of the high byte."""
+    for at, _ in section_match(code, ('i32.const 3', 'i32.and')):
+        if at < 2 or at+7 > len(code):
+            continue
+        frame, high = code[at-2:at]
+        mask, receiver, base, reload, write = code[at+2:at+7]
+        scratch = memory_offset(reload, 'i32.load16_u')
+        target = memory_offset(write, 'i32.store16')
+        if (scratch is None or target is None or frame != base or not high.startswith('local.get ')
+                or memory_offset(mask, 'i32.store8') != scratch + 1):
+            continue
+        # The high byte can be a block result or assigned inside the arm.
+        assign = _last_write(code, high, at)
+        if not assign:
+            continue
+        end = assign - (code[assign-1] == 'end')
+        if end < 3 or code[end-2:end] != ('i32.const 8', 'i32.shr_u'):
+            continue
+        word = code[end-3]
+        origin = _last_write(code, word, end-3)
+        if (origin and word.startswith('local.get ') and code[origin].startswith('local.tee ')
+                and code[origin-1] == 'i32.load16_u align=1'
+                and memory_offset(code[origin+1], 'i32.store16') == scratch):
+            yield at + 6, receiver, target
+
+
+def _talent_copy(code):
+    # bytes14 is copied as two overlapping 8-byte words. Check both the
+    # packet-to-scratch and scratch-to-player spans, regardless of stack base.
+    stride = 14 - 8
+    pair = (None, 'i64.load align=1', None, None, None, None, None, 'i32.const 14')
+    for at, row in section_match(code, pair):
+        scratch = memory_offset(row[2], 'i64.store')
+        if (scratch is None or not row[0].startswith('local.tee ')
+                or row[4] != row[0].replace('.tee ', '.get ')
+                or memory_offset(row[5], 'i64.load') != stride
+                or memory_offset(row[6], 'i64.store') != scratch + stride):
+            continue
+        start = at + len(pair)
+        words = (None, row[3], None, None, None, row[3], None, None)
+        for end, copy in section_match(code[start:], words):
+            dest = memory_offset(copy[7], 'i64.store')
+            if (dest is not None and copy[0] == copy[4]
+                    and memory_offset(copy[2], 'i64.load') == scratch + stride
+                    and memory_offset(copy[3], 'i64.store') == dest + stride
+                    and memory_offset(copy[6], 'i64.load') == scratch):
+                yield start + end + 7, copy[0], dest
+
+
+def _member_offset(code, detect, *, sparse=False):
+    match = only(detect(code))
+    if not match:
+        return None
+    store, receiver, offset = match
+    if not receiver.startswith('local.get '):
+        return None
+    origin = _last_write(code, receiver, store)
+    # A member address may be materialized separately from the final store.
+    if origin is not None and origin >= 3:
+        base, amount, op = code[origin-3:origin]
+        delta = immediate(amount, 'i32.const')
+        if base.startswith('local.get ') and delta is not None and op in ('i32.add', 'i32.sub'):
+            offset += delta if op == 'i32.add' else -delta
+            origin = _last_write(code, base, origin-3)
+    if sparse and (origin != 2 or store != len(code)-3):
+        return None
+    return offset
+
+
+def paired_reader_roles(sections, branches, fields, getters, field_getters, components, extended):
+    """Corroborate sparse members against independent, guarded full reads."""
+    if not sections:
+        return {}
+    full, stream, flags, _, ranges = sections
+    by_component = defaultdict(list)
+    for identity, left, right in ranges:
+        by_component[identity].append((left, right))
+    candidates = defaultdict(list)
+    for field, getter in field_getters.items():
+        if getter in getters:
+            candidates[getters[getter]].append(field)
+    result = {}
+    for name, owner, detect in (
+        ('slot_flags', 'recharge', _masked_byte), ('mob_flags', 'mob', _masked_byte),
+        ('talents', 'player', _talent_copy), ('effect_flags', 'effects', _masked_word),
+    ):
+        if name in fields:
+            continue
+        choices = []
+        for identity, bounds in by_component.items():
+            if len(bounds) != 1:
+                continue
+            if components.get(owner) != identity:
+                # The non-extended effects prefix can establish its own owner.
+                if owner != 'effects' or owner in components or identity in components.values():
+                    continue
+            left, right = bounds[0]
+            code = full[left:right]
+            if owner == 'effects' and not _effects_prefix(code, stream, flags, extended):
+                continue
+            target = _member_offset(code, detect)
+            if target is None:
+                continue
+            for field in candidates[identity]:
+                branch = branches[field]
+                if (len(branch) < 6 or branch[1] != f'call {field_getters[field]}'
+                        or not branch[2].startswith('local.set ')):
+                    continue
+                if _member_offset(branch, detect, sparse=True) == target:
+                    choices.append(field)
+        if (choice := only(choices)) is not None and choice not in fields.values():
+            result[name] = choice
+    return result
+
+
 def _player_prefix(code, stream, flags, extended, branches, fields, field_types):
     test = (flags, f'i32.const {extended}', 'i32.and', 'i32.eqz', 'br_if 0')
     boundary = only(index for index, _ in section_match(code, test))
@@ -483,8 +650,12 @@ def full_sections(module, body, installation, component_code):
 
 
 def recognize_full(module, body, installation, component_code, component_ids,
-                   branches, fields, geometry, rotation, extended, field_types=None):
-    if not geometry or not (sections := full_sections(module, body, installation, component_code)):
+                   branches, fields, geometry, rotation, extended, field_types=None, *, sections=None):
+    if not geometry:
+        return []
+    if sections is None:
+        sections = full_sections(module, body, installation, component_code)
+    if not sections:
         return []
     full, stream, flags, owners, ranges = sections
     # Every use of the packet cursor must be inside an owned guard. If the

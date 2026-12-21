@@ -32,7 +32,7 @@ class RecognitionTests(unittest.TestCase):
         extracted = json.loads(output)
         archived = read_json(f'protocol/builds/{BUILD}.json')
         archived['transport'].update(server_compressed=2, snapshot_command_footer_prefix_bytes=1)
-        # Social, Pyramid, NPC, shop and reload names are reviewed native UI mappings;
+        # Additional names in the archive are reviewed native UI mappings;
         # the structural recognizer retains its own baseline vocabulary. Compare
         # their merged result without weakening any original group equality.
         social = read_json(f'docs/protocol/social-{BUILD}.json')
@@ -85,6 +85,24 @@ class RecognitionTests(unittest.TestCase):
             'id': reload_field['id'], 'type': reload_field['wireType'],
         }
         extracted['unnamedFieldTypes'].pop(str(reload_field['id']), None)
+        for path in (f'plinko-{BUILD}.json', 'evidence/hel-teleport-transform.json',
+                     f'hel-scoreboard-{BUILD}.json', f'selected-loadout-{BUILD}.json'):
+            reviewed = read_json(f'docs/protocol/{path}')
+            self.assertEqual(reviewed['buildHash'], extracted['buildHash'])
+            digest = reviewed.get('wasmSha256') or reviewed['source']['wasmSha256']
+            self.assertEqual(digest, extracted['evidence']['wasmSha256'])
+            for group in ('clientCommands', 'clientPayloads', 'serverCommands', 'serverPayloads',
+                          'entityComponents'):
+                additions = reviewed.get(group, {})
+                self.assertFalse(extracted[group].keys() & additions.keys())
+                extracted[group].update(additions)
+            for name, identity in reviewed.get('serverCommands', {}).items():
+                payload = extracted['unnamedServerPayloads'].pop(str(identity), None)
+                if payload is not None:
+                    self.assertEqual(payload, reviewed['serverPayloads'][name])
+            for name, field in reviewed.get('entityFields', {}).items():
+                self.assertEqual(extracted['unnamedFieldTypes'].pop(str(field['id'])), field['type'])
+                extracted['entityFields'][name] = {'id': field['id'], 'type': field['type']}
         self.assertEqual(extracted['recognition']['unresolved'], {})
         for group in ('buildHash', 'snapshotDate', 'codec', 'reserved', 'transport', 'tags',
                       'reliableKeyHex', 'reliableKeySha256', 'fixedInteger', 'clientCommands',

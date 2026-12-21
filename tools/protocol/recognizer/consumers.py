@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from .commands import client_write_sites
 from .full import _control
-from .instructions import calls, immediate, memory_offset, only, section_match, switches
+from .instructions import calls, component_load, immediate, memory_offset, only, section_match, switches
 
 NORMALIZE_BYTE = ('f64.convert_i32_u', 'f64.const 0x1.fep+7', 'f64.div', 'f32.demote_f64')
 
@@ -281,11 +281,9 @@ def _orbit_role(functions, float_fields, native, getter):
 
 
 def _player_resource_roles(module, branches, fields, getter, appearance, functions):
-    code = module.functions.get(getter, ())
-    if (len(code) < 2 or code[0] != 'local.get 0'
-            or memory_offset(code[1], 'i32.load') is None):
+    native = component_load(module.functions.get(getter, ()))
+    if native is None:
         return {}
-    native = code[1]
     byte_fields = {field: offset for field in fields
                    if (offset := byte_destination(branches[field])) is not None}
     float_fields = {field: offset for field in fields
@@ -300,13 +298,14 @@ def _player_resource_roles(module, branches, fields, getter, appearance, functio
 
 
 def _style_roles(getter, byte_fields, functions):
-    if len(byte_fields) != 2 or len(set(byte_fields.values())) != 2 or len(getter) < 3:
+    if len(byte_fields) != 2 or len(set(byte_fields.values())) != 2:
         return {}
-    if getter[0] != 'local.get 0' or not getter[1].startswith('i32.load offset='):
+    native = component_load(getter)
+    if native is None:
         return {}
     layer = set()
     for body in functions:
-        if getter[1] not in body:
+        if native not in body:
             continue
         pattern = (None, 'end', 'i32.const 255', 'i32.and', None, 'i32.eq')
         for index, row in section_match(body, pattern):
@@ -316,7 +315,7 @@ def _style_roles(getter, byte_fields, functions):
             local = body[index-1]
             if local.startswith('local.get ') and any(
                     any(op == local.replace('.get ', f'.{store} ') for store in ('set', 'tee'))
-                    for _, (_, op) in section_match(body[max(0, index-24):index-1], (getter[1], None))):
+                    for _, (_, op) in section_match(body[max(0, index-24):index-1], (native, None))):
                 layer.add(field)
     if (match := only(layer)) is not None:
         return {'render_layer': match, 'render_flags': next(iter(byte_fields.keys() - {match}))}

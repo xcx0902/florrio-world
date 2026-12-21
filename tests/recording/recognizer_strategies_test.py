@@ -6,9 +6,11 @@ from tools.protocol.recognizer.commands import (
     _blob_payload, _environment_payload, _extended_transition, _hit_flash_payload,
     _identity_reader, _initialization_reader, _inline_swap, _loadout_width, _packed_exit_status,
     _packet_payload, _passkey_writers, _renderer_state_payload, _server_commands, client_write_sites,
+    recognize_commands,
 )
 from tools.protocol.recognizer.entity import _damage_marker, _full_geometry, _header
 from tools.protocol.recognizer.instructions import if_ranges, sparse_switch, switches
+from tools.protocol.recognizer.signatures import describe
 from tools.protocol.recognizer.transport import (
     _initial_states, _rounds, _snapshot_framing, identify_handshake,
 )
@@ -540,6 +542,17 @@ class CommandVariantTests(unittest.TestCase):
         self.assertEqual(_initialization_reader(branches, settings, (0,)), [])
         branches[12] = branches[0]
         self.assertEqual(_initialization_reader(branches, settings, ()), [0, 12])
+
+        # A settings initializer may consume a blob without writing a reply.
+        body = sequential_switch(39, [('nop',), branches[0], settings] + [('nop',)] * 61)
+        blob = {'examples': [], 'payload': ['blob']}
+        catalog = {'server': {'initialize': blob,
+                              'settings': dict(blob, examples=[describe((*settings, 'end'))])},
+                   'client': {'initialize_reply': blob}}
+        result = recognize_commands(SimpleNamespace(functions={1: body}), {'dispatcher': 1}, None, catalog)
+        self.assertEqual(result['serverCommands']['initialize'], 39)
+        self.assertNotIn('initialize_reply', result['clientCommands'])
+        self.assertNotIn('initialize_reply', result['clientPayloads'])
 
     def test_identity_requires_terminated_string_and_storage_key(self):
         helper = ('i32.store offset=8', 'local.get 6', 'local.get 5', 'i32.add', 'i32.load8_u', 'i32.eqz')

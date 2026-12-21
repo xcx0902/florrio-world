@@ -5,8 +5,12 @@ import math
 
 from .commands import server_branch
 from .consumers import byte_destination, consumer_roles
-from .full import _guards, component_storage, full_sections, recognize_full, reference_slot
-from .instructions import calls, if_ranges, immediate, memory_offset, only, section_match, sparse_switch, switches
+from .full import (
+    _guards, component_storage, full_sections, paired_reader_roles, presence_key, recognize_full, reference_slot,
+)
+from .instructions import (
+    calls, component_load, if_ranges, immediate, memory_offset, only, section_match, sparse_switch, switches,
+)
 from .signatures import describe, match_roles
 
 
@@ -234,28 +238,46 @@ def component_signature(module, branch):
 
 def _branch_presence(branch):
     """Join an inline component's guard to its installer case."""
-    for _, window in section_match(branch[:12], (None, None, 'i32.and', None)):
-        if window[3] != 'if' and not window[3].startswith('br_if '):
+    return only(key for i, op in enumerate(branch[:6]) if op.startswith('i32.load8_')
+                and (key := presence_key(branch, i)))
+
+
+def _transform_sources(module, transform, byte, bit):
+    """Follow a guarded reference through the recursive transform update."""
+    guards = [(f'i32.load8_u offset={byte}', f'i32.const {bit}', 'i32.and', 'i32.eqz')]
+    if bit == 128:
+        guards.append((f'i32.load8_s offset={byte}', 'i32.const 0', 'i32.ge_s'))
+    link = (None, None, None, 'i32.eqz', 'br_if 0', 'drop', None, transform)
+    for fn, body in module.functions.items():
+        recurse = f'call {fn}'
+        if transform not in body or recurse not in body:
             continue
-        flag = _const(window, 1)
-        for op in branch[:6]:
-            if (offset := memory_offset(op, 'i32.load8_u')) is not None and _single_bit(flag):
-                return offset, flag
-    for _, window in section_match(branch[:12], (None, 'i32.const 0', None, None)):
-        if (window[2] in ('i32.lt_s', 'i32.ge_s')
-                and (window[3] == 'if' or window[3].startswith('br_if '))
-                and (offset := memory_offset(window[0], 'i32.load8_s')) is not None):
-            return offset, 128
-    return None
+        update = (None, None, 'i32.eqz', 'if', None, recurse)
+        for at, row in section_match(body, link + update):
+            entity, ref, linked, _, _, _, base, _ = row[:len(link)]
+            cache, flag, _, _, arg, _ = row[len(link):]
+            if (not entity.startswith('local.get ') or not linked.startswith('local.tee ')
+                    or base != linked.replace('.tee ', '.get ') or not cache.startswith('local.tee ')
+                    or arg != cache.replace('.tee ', '.get ') or memory_offset(flag, 'i32.load8_u') is None):
+                continue
+            # The absent-component arm exits with zero, before loading the
+            # reference from the very entity whose presence bit was tested.
+            absent = ('if', 'f64.const 0x0p+0', 'br 1', 'end', 'f64.const 0x0p+0')
+            for guard in guards:
+                start = at - len(absent) - len(guard)
+                if (start > 0 and body[start:at] == guard + absent
+                        and body[start-1] in (entity, entity.replace('.get ', '.tee '))):
+                    yield memory_offset(ref, 'i32.load')
 
 
 def _link_roles(module, branches, transform_getter):
-    transform = module.functions.get(transform_getter, ())
-    if transform[:1] != ('local.get 0',):
+    transform = component_load(module.functions.get(transform_getter, ()))
+    if transform is None:
         return {}
     link_groups = defaultdict(dict)
     for field, branch in branches.items():
-        if branch[:1] != ('block',) or 'i32.const 24' not in branch or len(branch) < 200:
+        if branch[:1] != ('block',) or not any(section_match(
+                branch, ('i32.load8_u', 'i32.const 24', 'i32.shl', 'i32.or'))):
             continue
         presence = _branch_presence(branch)
         if not presence:
@@ -264,17 +286,15 @@ def _link_roles(module, branches, transform_getter):
             link_groups[presence][field] = offset
     choices = set()
     for (byte, bit), fields in link_groups.items():
-        if len(fields) != 2:
+        if len(fields) != 2 or len(set(fields.values())) != 2:
             continue
         # Transform composition follows only the source link. The other
         # reference in the pair is independent of the transform.
-        for field, offset in fields.items():
-            guard = (f'i32.load8_u offset={byte}', f'i32.const {bit}', 'i32.and')
-            target = (f'i32.load offset={offset}', None, 'i32.eqz', None,
-                      'drop', None, transform[1])
-            if any(30 < len(body) < 240 and any(section_match(body, guard))
-                   and any(section_match(body, target)) for body in module.functions.values()):
-                choices.add((field, next(iter(fields.keys() - {field}))))
+        by_slot = {slot: field for field, slot in fields.items()}
+        source = only(_transform_sources(module, transform, byte, bit))
+        if source in by_slot:
+            field = by_slot[source]
+            choices.add((field, next(iter(fields.keys() - {field}))))
     pair = only(choices)
     return dict(zip(('attached_source', 'petal_owner'), pair)) if pair else {}
 
@@ -432,14 +452,15 @@ def _token_witness(module, branch, installer_calls):
 
 
 def _full_geometry(module, body, installation, branches, fields, slots, component_ids, build,
-                   component_code):
+                   component_code, *, sections=None):
     required = {'radius', 'position_x', 'position_y', 'angle'}
     if installation is None or not required <= fields.keys() or set(slots) != {'x', 'y'}:
         return {}
     radius, transform = (component_ids.get(name) for name in ('radius', 'transform'))
     if radius is None or transform is None or radius == transform:
         return {}
-    sections = full_sections(module, body, installation, component_code)
+    if sections is None:
+        sections = full_sections(module, body, installation, component_code)
     if not sections:
         return {}
     full, _, _, _, ranges = sections
@@ -599,6 +620,10 @@ def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=N
         if not choices:
             break
         fields.update(choices)
+    sections = full_sections(module, body, installation, component_code)
+    paired = paired_reader_roles(sections, branches, fields, getters, field_getters,
+                                 component_ids, header['extended'])
+    fields.update((name, field) for name, field in paired.items() if name in definitions)
     component_ids = _component_ids(component_matches, getters, fields, field_getters, definitions)
     if 'marker' in catalog['components'] and 'marker' not in component_ids:
         marker = _damage_marker(module, component_code, dispatcher, combat_number)
@@ -644,9 +669,10 @@ def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=N
     field_types = {row['id']: row['type'] for row in named.values()}
     field_types.update((int(identity), kind) for identity, kind in unnamed.items())
     geometry = _full_geometry(module, body, installation, branches, fields, slots, component_ids, build,
-                              component_code)
+                              component_code, sections=sections)
     full_readers = recognize_full(module, body, installation, component_code, component_ids,
-                                  branches, fields, geometry, rotation, header['extended'], field_types)
+                                  branches, fields, geometry, rotation, header['extended'], field_types,
+                                  sections=sections)
     result = dict(entityHeader=header, entityFields=named, unnamedFieldTypes=unnamed,
                   entityComponents=component_ids, fullGeometry=geometry)
     if full_readers:

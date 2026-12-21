@@ -48,6 +48,34 @@ def if_ranges(body, index):
     return None
 
 
+def component_load(code):
+    """Find the entity's component pointer, even after a getter prologue."""
+    if len(code) == 2 and code[0] == 'local.get 0' and memory_offset(code[1], 'i32.load'):
+        return code[1]
+    if 'local.set 0' in code or 'local.tee 0' in code:
+        return None
+    # A cache hit yields the tested pointer; a miss installs a pointer on
+    # the same entity and returns it by reloading that same member.
+    pattern = ('local.get 0', None, None, 'if (result i32)', None, 'else')
+    candidates = set()
+    for at, row in section_match(code, pattern):
+        slot = memory_offset(row[1], 'i32.load')
+        if (not slot or not row[2].startswith('local.tee ')
+                or row[4] != row[2].replace('.tee ', '.get ')):
+            continue
+        arms = if_ranges(code, at+3)
+        if not arms:
+            continue
+        left, right = arms[1]
+        if code[right-2:right] != row[:2]:
+            continue
+        writes = [store for _, store in section_match(code[left:right-2], ('local.get 0', None, None))
+                  if memory_offset(store[2], 'i32.store') == slot]
+        if len(writes) == 1 and writes[0][1].startswith('local.get '):
+            candidates.add(row[1])
+    return only(candidates)
+
+
 def switches(body):
     """Yield a br_table's typed labels and the code after each target block.
 

@@ -2,12 +2,25 @@ from types import SimpleNamespace
 import unittest
 
 from tools.protocol.recognizer.commands import _bonus_command, _profile_bonus, client_write_sites
-from tools.protocol.recognizer.consumers import NORMALIZE_BYTE, _mana_role, _orbit_role
+from tools.protocol.recognizer.consumers import (
+    NORMALIZE_BYTE, _mana_role, _orbit_role, _player_resource_roles,
+)
+from tools.protocol.recognizer.instructions import component_load
 from tools.protocol.recognizer.signatures import load_catalog, semantic_catalog
 
 
 def component_pointer(native, pointer):
     return ('local.get 3', f'i32.load offset={native}', f'local.set {pointer}')
+
+
+def cached_getter(slot, pointer=3):
+    return (
+        'local.get 0', f'i32.load offset={slot}', f'local.tee {pointer}',
+        'if (result i32)', f'local.get {pointer}', 'else',
+        'block', 'local.get 0', 'call 22', 'local.set 5', 'end',
+        'local.get 0', 'local.get 5', f'i32.store offset={slot}',
+        'local.get 0', f'i32.load offset={slot}', 'end',
+    )
 
 
 def mana_consumer(source, output, pointer=7):
@@ -72,6 +85,35 @@ def bonus_command(functions):
     pool = {(fn, point, opcode): None for fn, body in functions.items()
             for point, opcode in client_write_sites(body)}
     return _bonus_command(SimpleNamespace(functions=functions), pool)
+
+
+class ComponentGetterTests(unittest.TestCase):
+    def test_player_resources_follow_a_cache_after_unrelated_loads(self):
+        prologue = ('local.get 0', 'i32.load offset=32', 'drop') + ('nop',) * 90
+        module = SimpleNamespace(functions={91: prologue + cached_getter(128, 9)})
+        branches = {
+            81: ('i32.load8_u', 'else', 'i32.const 0', 'end', 'i32.store8 offset=24', 'br 1', 'end'),
+            76: ('f32.load align=1', 'f32.const inf', 'f32.store offset=88', 'br 2', 'end'),
+        }
+        hud = component_pointer(128, 7) + mana_consumer(24, 48)
+        self.assertEqual(_player_resource_roles(module, branches, branches.keys(), 91,
+                                                (hud, None), [orbit_consumer(128, 88)]),
+                         {'mana': 81, 'orbit_speed': 76})
+
+    def test_unrelated_loads_and_conflicting_caches_are_rejected(self):
+        self.assertIsNone(component_load(('local.get 0', 'i32.load offset=68', 'drop')))
+        self.assertIsNone(component_load(cached_getter(68) + ('drop',) + cached_getter(72)))
+        self.assertIsNone(component_load(('local.get 1', 'local.set 0') + cached_getter(72)))
+
+    def test_cache_hit_install_and_reload_must_agree(self):
+        body = cached_getter(68)
+        for index, change in ((4, 'local.get 2'), (-6, 'local.get 1'),
+                              (-4, 'i32.store offset=72'), (-2, 'i32.load offset=72')):
+            with self.subTest(index=index):
+                changed = list(body)
+                changed[index] = change
+                self.assertIsNone(component_load(tuple(changed)))
+        self.assertIsNone(component_load(body[:-3] + body[-6:]))
 
 
 class ManaRecognitionTests(unittest.TestCase):

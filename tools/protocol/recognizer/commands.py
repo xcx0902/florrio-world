@@ -32,6 +32,36 @@ def server_branch(body, opcode):
     return body[slice(*bounds)] if bounds else ()
 
 
+def _checked_command(branch):
+    """Normalize a sticky reader-error check around the dispatcher's apply guard."""
+    if len(branch) < 15:
+        return branch
+    zero, reset, error, negate, success, failure, close = branch[-7:]
+    if (zero != 'i32.const 0' or not reset.startswith('local.set ')
+            or not error.startswith('local.get ') or negate != 'i32.eqz'
+            or not success.startswith('br_if ') or not failure.startswith('br ')
+            or success.replace('br_if ', 'br ') == failure or close != 'end'):
+        return branch
+    # The same cached byte must skip the effect and decide the dispatch outcome.
+    cache = error.replace('.get ', '.tee ')
+    guard = ('block', None, None, cache, 'br_if 0', 'local.get 2', 'br_if 0')
+    start = only(at for at, row in section_match(branch, guard)
+                 if row[1].startswith('local.get ') and memory_offset(row[2], 'i32.load8_u') is not None)
+    if (start is None or error == guard[5] or error in branch[start+7:-5]
+            or cache in branch[start+7:] or error.replace('.get ', '.set ') in branch[start+7:]):
+        return branch
+    control = _control(branch[:-1])
+    if not control or control[0][start] > len(branch)-8:
+        return branch
+    end = control[0][start]
+    if end == len(branch)-8:
+        action = (guard[5], success) + branch[start+7:end]
+    else:
+        # A string destructor or other cleanup still runs when apply is skipped.
+        action = (guard[5], 'i32.eqz', 'if') + branch[start+7:-7]
+    return branch[:start] + action + (success.replace('br_if ', 'br '), close)
+
+
 def _transition_address(body, value):
     if (len(body) < 5 or body[0] != 'local.get 2' or not body[1].startswith('br_if ')
             or body[3:5] != (f'i32.const {value}', 'i32.store8')):
@@ -99,6 +129,61 @@ def _hit_flash_payload(reader):
     return None
 
 
+def _copied_hit_flash_payload(reader, effect):
+    """Follow a bit, handle and amount through a six-byte stack copy."""
+    if len(reader) < 9 or calls(reader):
+        return None
+    frame = reader[-8]
+    source = memory_offset(reader[-2], 'i32.load')
+    target = memory_offset(reader[-1], 'i32.store')
+    if (source is None or target is None or abs(source-target) < 6
+            or not frame.startswith('local.get ') or reader[-7] != frame
+            or frame.replace('.get ', '.set ') in reader or frame.replace('.get ', '.tee ') in reader
+            or reader[-4:-2] != (frame, frame)
+            or memory_offset(reader[-6], 'i32.load16_u') != source+4
+            or memory_offset(reader[-5], 'i32.store16') != target+4):
+        return None
+    fixed = only(at for at, _ in section_match(reader, (frame, 'block (result i32)')))
+    if (fixed is None or _hit_flash_payload(reader[fixed:-8]) != ['I', 'B']
+            or memory_offset(reader[-9], 'i32.store8') != source+4):
+        return None
+    # A general bit reader advances the bit cursor, then masks the input byte
+    # with 1 << old_cursor. The fixed-width reads start on the following byte.
+    prefix = reader[:fixed]
+    bit = ('i32.load8_u', None, None, None, 'i32.load offset=12', None,
+           'i32.const 1', 'i32.add', None, 'i32.store offset=12',
+           'i32.const 1', None, 'i32.shl', None, 'i32.and', None)
+    if prefix.count('i32.load8_u') != 1:
+        return None
+    for at, row in section_match(prefix, bit):
+        if (row[2] != row[3] or not row[2].startswith('local.get ')
+                or not row[5].startswith('local.tee ') or row[5].replace('.tee ', '.get ') != row[11]
+                or not row[1].startswith('local.set ') or row[1].replace('.set ', '.get ') != row[13]
+                or not row[8].startswith('local.tee ') or not row[15].startswith('local.set ')
+                or len({row[8].replace('.tee ', '.get '), row[11], row[13]}) != 3):
+            continue
+        flag = row[15].replace('.set ', '.get ')
+        tail = prefix[at+len(bit):]
+        # The compiler may canonicalize the mask to 0/1 on either path.
+        if any(op in (row[15], flag.replace('.get ', '.tee '))
+               and tail[i-3:i] != (flag, 'i32.const 0', 'i32.ne') for i, op in enumerate(tail)):
+            continue
+        output = f'i32.store8 offset={source+5}'
+        if output not in tail or any(op.startswith('i32.store8') and (
+                op != output or tail[i-2:i] != (frame, flag)
+                and tail[i-4:i] != (frame, flag, 'i32.const 0', 'i32.ne')) for i, op in enumerate(tail)):
+            continue
+        strength = (frame, f'i32.load8_u offset={target+4}', 'f64.convert_i32_u',
+                    'f64.const 0x1.fep+7', 'f64.div')
+        # The copied bytes must be consumed as one record: the full handle,
+        # normalized amount, and copied flag all participate in the effect.
+        consumed_handle = any(section_match(effect, (frame, f'i32.load offset={target}')))
+        consumed_flag = any(section_match(effect, (frame, f'i32.load8_u offset={target+5}', 'if')))
+        if consumed_handle and consumed_flag and any(section_match(effect, strength)):
+            return ['packed_bool', 'I', 'B']
+    return None
+
+
 def _extended_hit_flash(branches, examples):
     # Match the effect from the dispatcher's apply guard up to the reviewed
     # handler length. Both the wire prefix and subsequent effects can vary.
@@ -119,8 +204,9 @@ def _extended_hit_flash(branches, examples):
                       if branch[at].startswith('local.get ') and branch[at+1].startswith('br_if ')), None)
         if guard is None:
             continue
-        if payload := _hit_flash_payload(branch[:guard]):
-            candidates[key] = describe(branch[guard:guard+length])
+        reader, effect = branch[:guard], branch[guard:]
+        if payload := _hit_flash_payload(reader) or _copied_hit_flash_payload(reader, effect):
+            candidates[key] = describe(effect[:length])
             payloads[key] = payload
     result = match_roles({'hit_flash': samples}, candidates, cutoff=0.91, margin=0.034)
     if 'hit_flash' in result:
@@ -134,6 +220,9 @@ def _initialization_reader(branches, settings, assigned):
     reader = next(iter(calls(settings)), None)
     flags = {row[0] for _, row in section_match(settings, (None, 'i32.load8_u', 'i32.eqz', 'if'))
              if row[0].startswith('i32.const ')}
+    # Ignore lazy one-time setup shared by several blob readers. The settings
+    # path tests readiness but does not establish it itself.
+    flags.difference_update(row[0] for _, row in section_match(settings, (None, 'i32.const 1', 'i32.store8')))
     if reader is None or not flags:
         return []
     matches = []
@@ -155,6 +244,7 @@ def _server_commands(module, dispatcher, catalog):
     branches = {opcode: body[start:end] for opcode, (start, end) in cases.items()}
     if default:
         branches[None] = body[slice(*default)]
+    branches = {key: _checked_command(branch) for key, branch in branches.items()}
     roles = {}
     close = only((key, address) for key, branch in branches.items() if len(branch) == 7
                  and (address := _transition_address(branch, 0)) is not None)
