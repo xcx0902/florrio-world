@@ -21,11 +21,18 @@ Unequipping or destroying Sponge immediately repays the remaining debt and still
 flashes. All repayments update authoritative health and the native health bar.
 Ordinary unabsorbed hits retain their existing flash.
 
+The [Sponge-Shake recording](sponge-shake.md) further establishes that a new
+absorption sends native intensity0, retaining the minimum flash without
+damage-based camera shake. Stored damage must not set the initial intensity;
+immediate debt release and ordinary unabsorbed hits still normalize their damage.
+
 The session regression stores a one-point hit with one native impact, observes
 a 254/255 native health byte during quiet repayment, checks absorption of an
-electrical projectile while repayment is in progress, and unequips Sponge with
-one immediate repayment flash. Repayment remains quiet when a shield absorbs it.
-The regression then checks an ordinary unabsorbed physical impact.
+electrical projectile while repayment is in progress, and checks minimum
+intensity for large physical and electrical absorptions. Unequipping Sponge
+produces one damage-normalized repayment flash. Repayment remains quiet when a
+shield absorbs it. The regression then checks an ordinary unabsorbed physical
+impact with positive intensity.
 
 ## Shovel
 

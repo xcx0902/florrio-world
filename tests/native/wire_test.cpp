@@ -324,6 +324,8 @@ void combat_feedback_bytes() {
   }
   require(wire::hit_flash_command(32769, 10, 100) == unhex("610100020019"),
           "Hit flash command changed wire layout");
+  require(wire::hit_flash_command(32769, std::uint8_t{0}) == unhex("610100020000"),
+          "Sponge absorption must emit the native minimum flash rather than omit the command");
   require(wire::damage_number_command(32769, 10) ==
               unhex("05010002000000002041"),
           "Damage number command changed wire layout");
@@ -348,6 +350,8 @@ void combat_feedback_bytes() {
           "Collected drop accepted an empty stack");
   rejects([&] { (void)wire::hit_flash_command(32769, 0, 100); },
           "Hit flash accepted nonpositive damage");
+  rejects([&] { (void)wire::hit_flash_command(0, std::uint8_t{0}); },
+          "Minimum hit flash accepted an invalid handle");
   rejects([&] { (void)wire::healing_number_command(32769, 0); },
           "Healing number accepted nonpositive healing");
 }

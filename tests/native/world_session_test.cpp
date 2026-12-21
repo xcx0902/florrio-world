@@ -2566,23 +2566,26 @@ void desert_sponge_health_feedback(const std::filesystem::path& path) {
   require(sponge.valid(), "Equipped Sponge must complete its initial recharge");
   world.profile(player.body)->status.invulnerable_until = 0;
   const double full_health = world.profile(player.body)->health;
-  const auto hit = [&](w::Petal kind = w::Petal::missile) {
+  const auto hit = [&](w::Petal kind = w::Petal::missile, double damage = 1) {
     const auto projectile = world.spawn_entity(
         w::EntityKind::projectile, "incoming", center, 1, 100);
     auto* source = world.profile(projectile);
     source->petal = kind;
     source->hostile = true;
-    source->damage = 1;
+    source->damage = damage;
     source->lifetime = world.elapsed() + 1;
   };
   actor.hit_flashes.clear();
+  actor.hit_flash_amounts.clear();
   hit();
   advance(world, actor);
   require(world.profile(player.body)->health == full_health &&
               world.profile(sponge)->petal_counter > 0 &&
-              std::ranges::count(actor.hit_flashes, handle) == 1,
+              std::ranges::count(actor.hit_flashes, handle) == 1 &&
+              actor.hit_flash_amounts.at(handle) == std::vector<std::uint8_t>{0},
           "Sponge must store the hit while retaining its initial native flower impact");
   actor.hit_flashes.clear();
+  actor.hit_flash_amounts.clear();
   advance(world, actor);
   require(world.profile(player.body)->health < full_health &&
               actor.entities.at(handle).health == 254 && actor.hit_flashes.empty(),
@@ -2598,19 +2601,30 @@ void desert_sponge_health_feedback(const std::filesystem::path& path) {
               world.profile(player.body)->status.shield < 1 && actor.hit_flashes.empty(),
           "Sponge repayment absorbed by a shield must not produce a new impact flash");
   world.profile(player.body)->status.shield = 0;
+  const double before_physical_debt = world.profile(sponge)->petal_counter;
+  hit(w::Petal::missile, full_health * .25);
+  advance(world, actor);
+  require(world.profile(sponge)->petal_counter > before_physical_debt &&
+              std::ranges::count(actor.hit_flashes, handle) == 1 &&
+              actor.hit_flash_amounts.at(handle) == std::vector<std::uint8_t>{0},
+          "A large Sponge absorption must use the recorded minimum native flash, not stored damage");
+  actor.hit_flashes.clear();
+  actor.hit_flash_amounts.clear();
   const double before_hit = world.profile(player.body)->health;
   const double before_debt = world.profile(sponge)->petal_counter;
-  hit(w::Petal::blueberries);
+  hit(w::Petal::blueberries, full_health * .25);
   advance(world, actor);
   require(world.profile(player.body)->health < before_hit &&
               world.profile(sponge)->petal_counter > before_debt &&
               std::ranges::any_of(world.profile(sponge)->sponge_damage,
                                   [](const auto& debt) { return debt.lightning; }) &&
-              std::ranges::count(actor.hit_flashes, handle) == 1,
-          "Absorbing an electrical projectile must flash even while earlier debt is being repaid");
+              std::ranges::count(actor.hit_flashes, handle) == 1 &&
+              actor.hit_flash_amounts.at(handle) == std::vector<std::uint8_t>{0},
+          "Electrical Sponge absorption must retain the minimum flash while earlier debt is repaid");
   actor.hit_flashes.clear();
+  actor.hit_flash_amounts.clear();
   advance(world, actor);
-  require(actor.hit_flashes.empty(), "Repaying both Sponge hits must remain free of impact flashes");
+  require(actor.hit_flashes.empty(), "Repaying stored Sponge hits must remain free of impact flashes");
   const auto* flower = world.profile(player.body);
   const double before_release = flower->health / flower->max_health;
   world.enqueue_loadout(player.account, {});
@@ -2618,12 +2632,15 @@ void desert_sponge_health_feedback(const std::filesystem::path& path) {
   flower = world.profile(player.body);
   require(!world.profile(sponge) && world.petal_states().empty() &&
               flower->health / flower->max_health < before_release &&
-              std::ranges::count(actor.hit_flashes, handle) == 1,
+              std::ranges::count(actor.hit_flashes, handle) == 1 &&
+              actor.hit_flash_amounts.at(handle).front() > 0,
           "Unequipping Sponge must immediately repay its remaining debt with one native hit flash");
   actor.hit_flashes.clear();
-  hit();
+  actor.hit_flash_amounts.clear();
+  hit(w::Petal::missile, full_health * .25);
   advance(world, actor);
   require(std::ranges::count(actor.hit_flashes, handle) == 1 &&
+              actor.hit_flash_amounts.at(handle).front() > 0 &&
               !actor.damage_numbers.contains(handle),
           "A later unabsorbed physical hit must still flash normally");
 }

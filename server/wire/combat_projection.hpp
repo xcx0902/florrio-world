@@ -284,8 +284,17 @@ inline std::vector<std::uint8_t> petal_status_delta(
   }).finish();
 }
 
+// Sponge-Shake records intensity0 for a new absorption. This still invokes
+// the native client's minimum-strength flash without normalizing stored debt.
+inline std::vector<std::uint8_t> hit_flash_command(std::uint32_t handle,
+                                                  std::uint8_t intensity) {
+  if (!handle) {
+    throw std::runtime_error("Invalid hit flash projection");
+  }
+  return Writer{}.varuint(protocol::server_command::hit_flash).u32(handle).u8(intensity).bytes;
+}
+
 // Jungle/Ocean-2 recordings truncate normalized hit damage and allow amount0.
-// The native client still flashes at its minimum strength when amount is zero.
 inline std::vector<std::uint8_t> hit_flash_command(std::uint32_t handle,
                                                   double damage,
                                                   double max_health) {
@@ -295,7 +304,7 @@ inline std::vector<std::uint8_t> hit_flash_command(std::uint32_t handle,
   }
   const auto amount = static_cast<std::uint8_t>(
       std::clamp(std::floor(damage / max_health * 255.0), 0.0, 255.0));
-  return Writer{}.varuint(protocol::server_command::hit_flash).u32(handle).u8(amount).bytes;
+  return hit_flash_command(handle, amount);
 }
 
 // combat_number reads a handle, text kind, and absolute f32 amount. The original

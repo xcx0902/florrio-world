@@ -39,6 +39,8 @@ Profile version12 carries 1190 inventory varuints. Index remains `type * 10 + ra
 
 Hit flash uses `server_command::hit_flash`97 with `u32 handle, u8 intensity`; combat text uses `combat_number`5 with `u32 handle, u8 kind, f32 amount`. Kind0 is damage, kind1 is purple poison (`#ce76db`), kind2 is cyan, and kind3 is pink healing (`#ff94c9`). The current original WASM's f2418 consumes the same `u32 + u8 + f32` boundary. Its exact branch and corresponding old branch are preserved in the complete command inventory; original skip-effects probes cover all six observed kinds in a continuous event stream. The earlier kind1 healing label was incorrect. Lightning arcs use62. Commands precede the corresponding snapshot when needed so a killing hit still has an existing target. Use actual mitigated damage or clamped healing; shield grants and overhealing do not create healing text.
 
+New Sponge absorption explicitly sends intensity0, as observed in [Sponge-Shake](../recording/sponge-shake.md). The native consumer still flashes at its minimum strength, without damage-based camera shake. Continuous debt repayment emits no flash; immediate debt release and unabsorbed hits retain their normalized intensity. The recording's command94 has an additional packed boolean, which is not part of the frozen server binding.
+
 Drop arrival uses header74. Pickup uses the collected flag and updates its transform toward the collector before delayed removal. Renderer fade uses `render_flags`28; render_layer27 is independent. The existing 300ms arrival collection delay and400ms retained presentation are local choices, not official server constants.
 
 ## Evidence and validation

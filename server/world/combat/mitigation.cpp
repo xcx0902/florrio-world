@@ -270,8 +270,8 @@ double WorldInstance::HealthPass::mitigate_player_hit(Hit hit, double amount) {
     amount = 0;
     world.record("damage-absorbed", slot.entity, body.life, petal_body->position, absorbed,
                  "absorb", change.attacker, change.owner, change.attacker_life);
-    // Sponge defers health loss, not the initial impact feedback.
-    world.record("damage-hit", body.id, body.life, body.position, 0, change.cause,
+    // Keep absorbed damage for accounting, but distinguish its minimum native flash.
+    world.record("sponge-hit", body.id, body.life, body.position, 0, change.cause,
                  change.attacker, change.owner, change.attacker_life, absorbed);
     world.events_.back().damage_kind = change.kind;
     break;

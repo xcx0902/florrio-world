@@ -271,13 +271,15 @@ void Session::tick_world(Publication& publication, PhaseDurations& phases, Publi
       }
       // Recorded snapshots keep every damage number, but flash each target
       // only for its first hit in that projection (before later hits merge).
-      // Command58 also shakes the followed flower's camera. Continuous poison
+      // Hit flash also shakes the followed flower's camera. Continuous poison
       // and periodic Sponge repayments have no fresh impact; initial absorption
       // and immediate debt release still flash.
       if (pending.event.damage_kind != world::DamageKind::poison &&
           pending.event.cause != "sponge-repayment" &&
           flashed.insert(pending.handle).second) {
-        commands.push_back(wire::hit_flash_command(pending.handle, damage, pending.max_health));
+        commands.push_back(pending.event.type == "sponge-hit"
+                               ? wire::hit_flash_command(pending.handle, std::uint8_t{0})
+                               : wire::hit_flash_command(pending.handle, damage, pending.max_health));
       }
     } else if (pending.kind == world::EntityKind::player ||
                pending.kind == world::EntityKind::mob) {
