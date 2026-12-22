@@ -248,7 +248,7 @@ void player_domino_damage_matches_face_for_every_rarity() {
     check(first * second == 0 ? near(value->damage, 0) : value->damage > 0,
           "blank Domino is zero damage and every nonblank Domino deals positive damage");
   }
-  check(supported == w::rarity_count - 1,
+  check(supported == w::rarity_count,
         "Domino damage behavior is covered at every exported catalog rarity");
 }
 
