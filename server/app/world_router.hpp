@@ -183,7 +183,7 @@ class WorldRouter {
   struct PendingMark {
     world::WorldInstance* source{};
     world::MarkRequest request;
-    double committed_until{};
+    bool committed{};
     double retry_at{};
   };
   std::map<core::AccountId, PendingMark> pending_marks_;

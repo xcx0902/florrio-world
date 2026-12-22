@@ -350,6 +350,8 @@ constexpr const char* migrations[] = {
     "CREATE TABLE hel_confinement("
     "account TEXT PRIMARY KEY REFERENCES profiles(account),"
     "until REAL NOT NULL CHECK(until>=0));",
+    // Version 36: Remove all persisted Mark confinement deadlines.
+    "DELETE FROM hel_confinement;",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 

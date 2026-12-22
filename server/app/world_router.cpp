@@ -948,13 +948,16 @@ void WorldRouter::update_marks() {
         const auto* controlled = target->players().find_connection(snapshot->connection);
         if (controlled && controlled->account != account) return false;
       }
-      if (pending.committed_until == 0) {
-        const core::SystemWallClock system;
-        const auto now = static_cast<double>(
-            (wall_clock_ ? wall_clock_ : &system)->unix_milliseconds()) / 1000;
-        const auto until = now + pending.request.confinement_seconds;
+      if (!pending.committed) {
+        double until{};
+        if (pending.request.confinement_seconds > 0) {
+          const core::SystemWallClock system;
+          const auto now = static_cast<double>(
+              (wall_clock_ ? wall_clock_ : &system)->unix_milliseconds()) / 1000;
+          until = now + pending.request.confinement_seconds;
+        }
         if (mark_handler_ && !mark_handler_(account, until)) return false;
-        pending.committed_until = until;
+        pending.committed = true;
         restore_hel_until(account, until);
         selected_maps_[account] = "hel";
       }
