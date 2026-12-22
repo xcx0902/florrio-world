@@ -40,8 +40,17 @@ def _generators(module):
             loop = max(i for i, op in enumerate(previous) if op == 'loop')
             seed = _constant(previous, loop-2, 'i64.const')
             base = _constant(previous, loop+2)
-            if (seed is not None and base and previous[loop+3:loop+4] == ('i32.add',)
-                    and 'i32.rem_u' in body[index+6:index+14]):
+            if previous[loop+3:loop+4] != ('i32.add',):
+                # A shuffled byte can use a folded memory displacement while
+                # the other side of the swap computes the address explicitly.
+                tail = body[index+6:index+20]
+                base = only(offset for _, row in section_match(
+                    tail, ('i32.rem_u', None, None, 'i32.store8', None, None, None))
+                    if row[1].startswith('local.tee ') and row[4] == row[1].replace('.tee ', '.get ')
+                    and (offset := memory_offset(row[2], 'i32.load8_u'))
+                    and memory_offset(row[6], 'i32.store8') == offset
+                    and any(section_match(previous[loop:], (f'i32.const {offset}', 'i32.add'))))
+            if seed is not None and base and 'i32.rem_u' in body[index+6:index+14]:
                 permutations.append((fn, seed & 0xffffffff, base, parameters))
     return motifs, set(permutations)
 
@@ -60,6 +69,19 @@ def _rounds(body, arithmetic):
     if len(tail) >= 2 and memory_offset(tail[0], 'i64.store32') in (0, 4) and tail[1] == 'end':
         # Optimized single rounds still update the selected direction's LCG.
         return 1
+    # An unrolled optional second lookup tests parity instead of counting.
+    for _, row in section_match(tail, (None, 'i32.const 1', 'i32.and', 'i32.eqz', None, 'end')):
+        if not row[4].startswith('local.set '):
+            continue
+        condition = row[4].replace('.set ', '.get ')
+        branch = (condition, 'if (result i32)', None, 'else', None, None, 'i32.add',
+                  'i32.load8_u', 'end', 'i32.store8')
+        for at, arm in section_match(body, branch):
+            if (arm[2] == arm[5] and arm[2].startswith('local.get ')
+                    and any(section_match(body[max(0, at-16):at],
+                                          (arm[4], arm[5], 'i32.add', 'i32.load8_u',
+                                           arm[2].replace('.get ', '.set '))))):
+                return 2
     return None
 
 
@@ -99,9 +121,19 @@ def _initial_states(module):
             rx_offset = memory_offset(window[3], 'i32.store')
             flag_offset = memory_offset(window[0], 'i32.store8')
             if (packed_offset is None or rx_offset != packed_offset + 8
-                    or flag_offset <= rx_offset + 8
                     or not window[1].startswith('local.get ') or window[1] != window[4]):
                 continue
+            if flag_offset <= rx_offset + 8:
+                # Some constructors clear an adjacent byte between the
+                # distant connection flag and the two initialized words.
+                if (flag_offset != rx_offset + 4 or index < 5
+                        or body[index-5] != window[1] or body[index-2] != window[1]
+                        or body[index-1] != 'i32.const 0'
+                        or body[index+7:index+9] != (window[1], 'i64.const 0')
+                        or index+9 >= len(body)
+                        or memory_offset(body[index+9], 'i64.store') != packed_offset-8
+                        or (memory_offset(body[index-3], 'i32.store8') or 0) <= rx_offset+8):
+                    continue
             rx = _constant(window, 2)
             packed = _constant(window, 5, 'i64.const')
             if rx is not None and packed is not None and (packed & 0xffffffff) == 0:
@@ -113,18 +145,26 @@ def _initial_states(module):
 
 def recognize_codec(module):
     motifs, permutations = _generators(module)
-    server = only(row for row in permutations if len(motifs[row[0]]) > 1)
-    client = only(row for row in permutations if len(motifs[row[0]]) == 1)
-    if not client or not server or client[3] != server[3]:
+    # Identify the direction at the header, whether the table builder
+    # was inlined there or outlined as a separate helper.
+    def direction(reserved):
+        return only((fn, permutation) for fn, rows in motifs.items()
+                    if reserved(module.functions[fn])
+                    for permutation in permutations if rows[0][1] == permutation[3]
+                    and (fn == permutation[0] or f'call {permutation[0]}' in module.functions[fn]))
+
+    outbound, inbound = direction(_reserved_client), direction(_reserved_server)
+    if not outbound or not inbound:
+        return {}, {}
+    client_header, client = outbound
+    server_header, server = inbound
+    if client[3] != server[3] or client == server or client_header == server_header:
         return {}, {}
     client_fn, client_seed, client_base, (mul, incr, modulus) = client
     server_fn, server_seed, server_base, _ = server
-    client_header = only(fn for fn in motifs if f'call {client_fn}' in module.functions[fn]
-                         and _reserved_client(module.functions[fn]))
-    if client_header is None:
-        return {}, {}
-    tx, rx = module.functions[client_header], module.functions[server_fn]
-    client_order, server_order = _pin_order(module.functions[client_fn], client_base), _pin_order(rx, server_base)
+    tx, rx = module.functions[client_header], module.functions[server_header]
+    client_order = _pin_order(module.functions[client_fn], client_base)
+    server_order = _pin_order(module.functions[server_fn], server_base)
     if set(client_order) != _reserved_client(tx) or set(server_order) != _reserved_server(rx):
         return {}, {}
     xor_pattern = (None, None, 'i32.add', 'i32.load8_u', 'i32.xor', 'i32.store8')
@@ -132,7 +172,7 @@ def recognize_codec(module):
                       if 15 < len(body) < 120 and 'i32.xor' in body and 'i32.load offset=4' in body
                       for _, window in section_match(body, xor_pattern))
     states = _initial_states(module)
-    rounds = (_rounds(tx, motifs[client_header][0][0]), _rounds(rx, motifs[server_fn][0][0]))
+    rounds = (_rounds(tx, motifs[client_header][0][0]), _rounds(rx, motifs[server_header][0][0]))
     schedules = {(memory_offset(body[index-1], 'i64.load32_u'), len(rows))
                  for fn, rows in motifs.items() if (body := module.functions[fn])
                  for index, _ in rows[:1] if len(rows) > 1 and
@@ -213,18 +253,54 @@ def handshake_protocol_identifier(module, handshake):
 
 
 def _reliable_key_sites(module, world):
-    pattern = ('i32.const 254', 'i32.and', None, 'i32.add', 'i32.load8_u', 'i32.xor', 'i32.store8')
     sites = {}
     for fn, body in module.functions.items():
         if 'i32.const 254' not in body or 'i32.xor' not in body:
             continue
-        for index, window in section_match(body, pattern):
-            address = _constant(window, 2)
+        for index, _ in section_match(body, ('i32.const 254', 'i32.and')):
+            window = body[index+2:index+7]
+            if window[1:] == ('i32.add', 'i32.load8_u', 'i32.xor', 'i32.store8'):
+                address = _constant(window, 0)
+            elif window[1:3] == ('i32.xor', 'i32.store8'):
+                address = memory_offset(window[0], 'i32.load8_u')
+            else:
+                continue
             if address is not None and address >= 0:
                 sites.setdefault(address, {}).setdefault(fn, []).append(index)
     address = only(address for address, functions in sites.items()
                    if world in functions and len(functions) >= 3)
     return (address, sites[address]) if address is not None else (None, {})
+
+
+def _clamped_advances(body):
+    """cursor + min(width, end - cursor), with the difference in a tee."""
+    pattern = (None, 'i32.sub', None, None, None, 'i32.ge_u', 'select', 'i32.add')
+    for i, row in section_match(body, pattern):
+        width = _constant(row, 4)
+        if (width is None or not 0 <= width < 256 or not row[0].startswith('local.get ')
+                or not row[2].startswith('local.tee ') or row[3] != row[2].replace('.tee ', '.get ')):
+            continue
+        # End can be a local, a load, or a load cached for the next read.
+        end = i
+        if end and body[end-1].startswith('local.tee '):
+            end -= 1
+        if end and memory_offset(body[end-1], 'i32.load') is not None:
+            end -= 1
+        if (end >= 3 and body[end-1].startswith('local.get ')
+                and body[end-3:end-1] == (row[0], row[4])):
+            yield i+7, width
+
+
+def _skipped_varuint(body, position, cursor):
+    """A discarded u32 still tests four continuation bits and skips at most five bytes."""
+    if position+2 >= len(body) or not body[position+1].startswith('local.tee ') or body[position+2] != cursor:
+        return False
+    start = body[position+1].replace('.tee ', '.get ')
+    tail = body[position+3:position+153]
+    reads = [at for at, _ in section_match(tail, (cursor, None, None, 'i32.add', 'i32.load8_s',
+                                                  'i32.const 0', 'i32.ge_s'))]
+    return (len(reads) == 4 and tail[reads[0]+1] == start
+            and any(section_match(tail[reads[-1]:], (start, 'i32.const 5', 'i32.add'))))
 
 
 def _snapshot_framing(body):
@@ -268,6 +344,20 @@ def _snapshot_framing(body):
         framing.update(snapshot_trailer_bytes=number,
                       snapshot_entity_prefix_bytes=number,
                       snapshot_deletion_prefix_bytes=number)
+    advances = list(_clamped_advances(body))
+    if len(advances) >= 3:
+        # First a bounded array of four-byte deletions, then the entity
+        # and command loops. Their stream structs need not share a base.
+        (deletion, d), (entity, e), (commands, c) = advances[:3]
+        if (body[deletion+2:deletion+6] == ('i32.sub', 'i32.const 2', 'i32.shr_u', 'i32.gt_u')
+                and all(body[i+2:i+4] == ('block', 'loop')
+                        and memory_offset(body[i+1], 'i32.store') is not None for i in (entity, commands))):
+            framing.update(snapshot_deletion_prefix_bytes=d, snapshot_entity_prefix_bytes=e,
+                           snapshot_trailer_bytes=c)
+            if len(advances) == 4:
+                footer, width = advances[-1]
+                if _skipped_varuint(body, footer, body[commands+1]):
+                    framing['snapshot_command_footer_prefix_bytes'] = width
     entity_starts = result.get('snapshot_entity_prefix_bytes', [])
     if len(entity_starts) != 1:
         rotation = None
@@ -288,6 +378,13 @@ def _snapshot_framing(body):
                 rotation = 0
     if rotation is None:
         rotations = []
+        for i, op in enumerate(body):
+            if op not in ('i32.rotl', 'i32.rotr') or i < 2:
+                continue
+            amount = _constant(body, i-1)
+            if (amount is not None and 'i32.const 32767' in body[i+1:i+40]
+                    and 'i32.const 24' in body[max(0, i-40):i]):
+                rotations.append((amount if op == 'i32.rotr' else -amount) % 32)
         for _, window in section_match(body, ('i32.const 15', 'i32.shl', None, None,
                                                'i32.shr_u', 'i32.or')):
             right = _constant(window, 3)
@@ -296,6 +393,22 @@ def _snapshot_framing(body):
         if len(set(rotations)) == 1:
             rotation = rotations[0]
     return framing, rotation
+
+
+def _token_copy(body):
+    """Find both pieces of a copied 12-byte string, in either store order."""
+    for i, row in section_match(body, (None,) * 8):
+        if (row[0] != row[4] or row[1] != row[5] or not row[0].startswith('local.get ')
+                or not row[1].startswith('local.get ')):
+            continue
+        low, high = (row[:4], row[4:]) if row[2].startswith('i64.load') else (row[4:], row[:4])
+        source, target = memory_offset(low[2], 'i64.load'), memory_offset(low[3], 'i64.store')
+        if (source is not None and target is not None
+                and memory_offset(high[2], 'i32.load') == source+8
+                and memory_offset(high[3], 'i32.store') == target+8
+                and f'i32.load8_s offset={target+11}' in body[max(0, i-20):i]):
+            return True
+    return False
 
 
 def recognize_transport(module, world, handshake):
@@ -364,18 +477,13 @@ def recognize_transport(module, world, handshake):
         # The token is an owned native string. Its destination moves when the
         # connection object grows; the pointer/capacity and length stores still
         # refer to the same source and adjacent destinations.
-        string_copy = (None, None, 'i64.load', None, None, None, 'i32.load offset=8', None)
-        owns_token = any(
-            (offset := memory_offset(row[3], 'i64.store')) is not None
-            and memory_offset(row[7], 'i32.store') == offset + 8
-            and row[0] == row[4] and row[1] == row[5]
-            and row[0].startswith('local.get ') and row[1].startswith('local.get ')
-            and f'i32.load8_s offset={offset+11}' in body[max(0, index-20):index]
-            for index, row in section_match(body, string_copy))
-        if owns_token:
-            token_candidates.extend(_constant(window, 1) for _, window in section_match(
-                body[:60], ('i32.load8_u', None, 'i32.ne', 'br_if 0', 'block (result i32)',
-                            None, None, 'i32.le_u', 'if')))
+        for at, row in section_match(body[:60], ('i32.load8_u', None, 'i32.ne', 'br_if 0')):
+            tail = body[at+4:at+14]
+            if ((tail[:1] == ('block (result i32)',) and tail[3:5] == ('i32.le_u', 'if'))
+                    or (at and tail[:3] == (body[at-1], 'i32.const 1', 'i32.add')
+                        and tail[7:] == ('i32.const 1', 'i32.eq', 'br_if 0'))):
+                if _token_copy(body):
+                    token_candidates.append(_constant(row, 1))
     if receipt := only(receipt_candidates):
         transport.update(client_world_receipt=receipt[0], client_reliable_receipt=receipt[1],
                          server_compressed=receipt[2])

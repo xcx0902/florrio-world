@@ -2,11 +2,12 @@
 
 from collections import defaultdict
 
-from .commands import client_write_sites
+from .commands import client_write_sites, ready_flag_slot
 from .full import _control
 from .instructions import calls, component_load, immediate, memory_offset, only, section_match, switches
 
 NORMALIZE_BYTE = ('f64.convert_i32_u', 'f64.const 0x1.fep+7', 'f64.div', 'f32.demote_f64')
+BYTE_SCALES = (NORMALIZE_BYTE, ('f32.convert_i32_u', 'f32.const 0x1.fep+7', 'f32.div'))
 
 
 def _store(branch, operation):
@@ -32,6 +33,10 @@ def _string_destination(branch):
             memory_offset(op, 'i64.store') == offset - 8 for op in branch[-12:]):
         if f'i32.load8_s offset={offset + 3}' in branch[-24:]:
             return offset - 8
+    offset = _store(branch, 'i64.store')
+    if (offset is not None and f'i32.store offset={offset+8}' in branch[-12:]
+            and f'i32.load8_s offset={offset+11}' in branch[-28:]):
+        return offset
     return None
 
 
@@ -41,11 +46,12 @@ def _display_slots(body):
                                               None, 'select', None)):
         output = memory_offset(window[-1], 'i32.store')
         offset = immediate(window[3], 'i32.const')
-        if (output in (36, 48) and offset is not None
+        if (output is not None and offset is not None
                 and body[index-1:index] == (f'i32.store offset={output+4}',)
-                and f'i32.load8_u offset={offset+11}' in body[max(0, index-20):index]):
+                and any(f'i32.load8_{sign} offset={offset+11}' in body[max(0, index-20):index]
+                        for sign in ('u', 's'))):
             slots[output] = offset
-    return (slots[36], slots[48]) if set(slots) == {36, 48} else None
+    return only((slot, slots[out+12]) for out, slot in slots.items() if out+12 in slots)
 
 
 def _appearance_roles(branches, by_getter, appearance):
@@ -64,12 +70,12 @@ def _appearance_roles(branches, by_getter, appearance):
     # The first two appearance values are normalized health and shield. Resolve
     # both through the same native component rather than their storage order.
     health_pairs = set()
-    for _, window in section_match(hud, ('local.get 0', None, None, *NORMALIZE_BYTE,
-                                         'f32.store', 'local.get 0', None, None,
-                                         *NORMALIZE_BYTE, 'f32.store offset=4')):
-        if window[1] == window[9]:
-            health_pairs.add((memory_offset(window[2], 'i32.load8_u'),
-                              memory_offset(window[10], 'i32.load8_u')))
+    for scale in BYTE_SCALES:
+        load = ('local.get 0', None, None, *scale)
+        for _, window in section_match(hud, (*load, 'f32.store', *load, 'f32.store offset=4')):
+            if window[1] == window[len(load)+2]:
+                health_pairs.add((memory_offset(window[2], 'i32.load8_u'),
+                                  memory_offset(window[len(load)+3], 'i32.load8_u')))
     if pair := only(health_pairs):
         choices = set()
         for fields in by_getter.values():
@@ -115,7 +121,7 @@ def _camera_roles(by_getter, branches, functions):
 def _slot_roles(fields, functions):
     choices = set()
     for body in functions:
-        if 'f64.const 0x1.fep+7' not in body:
+        if not any(scale[1] in body for scale in BYTE_SCALES):
             continue
         for index, row in section_match(body, (None, None, 'i32.eq', 'br_if 1')):
             if not row[0].startswith('local.tee '):
@@ -124,10 +130,11 @@ def _slot_roles(fields, functions):
             if slot is None:
                 continue
             local = row[0].replace('.tee ', '.get ')
-            for _, amount in section_match(body[index+4:index+42], (local, None, *NORMALIZE_BYTE)):
-                health = _from_slot(fields, memory_offset(amount[1], 'i32.load8_u'))
-                if health is not None and slot != health:
-                    choices.add((slot, health))
+            for scale in BYTE_SCALES:
+                for _, amount in section_match(body[index+4:index+42], (local, None, *scale)):
+                    health = _from_slot(fields, memory_offset(amount[1], 'i32.load8_u'))
+                    if health is not None and slot != health:
+                        choices.add((slot, health))
     pair = only(choices)
     return dict(zip(('slot_index', 'slot_health'), pair)) if pair else {}
 
@@ -139,16 +146,16 @@ def _player_roles(fields, byte_fields, branches, functions):
     for body in functions:
         if 'f64.const 0x1.921fb54442d18p+2' not in body:
             continue
-        for _, row in section_match(body, ('local.get 0', 'local.get 1', None, 'f64.convert_i32_u',
+        for at, row in section_match(body, ('local.get 0', 'local.get 1', None, 'f64.convert_i32_u',
                                            'f64.const 0x1.921fb54442d18p+2', 'f64.mul',
                                            'f64.const 0x1.fep+7', 'f64.div',
                                            'f32.demote_f64', 'f32.store offset=20')):
             gaze = _from_slot(byte_fields, memory_offset(row[2], 'i32.load8_u'))
             if gaze is None:
                 continue
-            flags = only(field for i, op in enumerate(body[:16])
-                         if i > 0 and body[i-1] == 'local.get 1'
-                         and (offset := memory_offset(op, 'i32.load')) is not None
+            start = next((i+1 for i, op in enumerate(body[:at]) if op == 'global.set 0'), 0)
+            flags = only(field for _, load in section_match(body[start:start+16], ('local.get 1', None))
+                         if (offset := memory_offset(load[1], 'i32.load')) is not None
                          and (field := _from_slot(flag_fields, offset)) is not None)
             if flags is not None:
                 choices.add((gaze, flags))
@@ -192,12 +199,13 @@ def _mana_role(body, byte_fields, native, getter):
     found = set()
     # The health/name appearance builder normalizes a player byte into the
     # extra resource bar. Its native and temporary destinations can both move.
-    for at, row in section_match(body, (None, None, None, *NORMALIZE_BYTE, None)):
-        field = _from_slot(byte_fields, memory_offset(row[2], 'i32.load8_u'))
-        if (field is not None and row[0].startswith('local.get ')
-                and memory_offset(row[-1], 'f32.store') is not None
-                and _component_pointer(body, at+1, native, getter, control[3])):
-            found.add(field)
+    for scale in BYTE_SCALES:
+        for at, row in section_match(body, (None, None, None, *scale, None)):
+            field = _from_slot(byte_fields, memory_offset(row[2], 'i32.load8_u'))
+            if (field is not None and row[0].startswith('local.get ')
+                    and memory_offset(row[-1], 'f32.store') is not None
+                    and _component_pointer(body, at+1, native, getter, control[3])):
+                found.add(field)
     return only(found)
 
 
@@ -214,16 +222,18 @@ def _orbit_dial(body, start, address, initial, control):
             dial, (None, f'f64.const {angle}', 'f64.add', 'f32.demote_f64'))) for angle in angles):
         return True
     # Older compilers retain the five-dot loop instead of unrolling its angles.
-    for at, row in section_match(dial, (None, None, 'f64.convert_i32_u',
-                                       'f64.const 0x1.41b2f769cf0ep+0',
-                                       'f64.mul', 'f64.add', 'f32.demote_f64')):
-        if not row[1].startswith('local.get ') or not phase(start+at):
+    for at, row in section_match(dial, (None, 'f64.convert_i32_u',
+                                       'f64.const 0x1.41b2f769cf0ep+0', 'f64.mul')):
+        tail = dial[at+4:at+8]
+        if (not row[0].startswith('local.get ') or not (
+                tail == (address, 'f64.load', 'f64.add', 'f32.demote_f64')
+                or (at and tail[:2] == ('f64.add', 'f32.demote_f64') and phase(start+at-1)))):
             continue
         loop = max((begin for begin, end in control[0].items()
                     if body[begin] == 'loop' and begin < start+at < end), default=-1)
         if loop < 2:
             continue
-        counter = row[1]
+        counter = row[0]
         end = control[0][loop]
         if (body[loop-2:loop] == ('i32.const 0', counter.replace('.get ', '.set '))
                 and body[end-7:end] == (counter, 'i32.const 1', 'i32.add',
@@ -237,17 +247,19 @@ def _orbit_dial(body, start, address, initial, control):
 
 def _orbit_role(functions, float_fields, native, getter):
     found = set()
-    integration = (None, None, 'f64.promote_f32', None, 'f64.const 0x1.f4p+9',
-                   'f64.div', 'f64.mul', None, 'f64.load', 'f64.add')
+    integration = ('f64.const 0x1.f4p+9', 'f64.div', 'f64.mul', None, 'f64.load', 'f64.add')
     for body in functions:
         if 'f64.const 0x1.41b2f769cf0ep+0' not in body:
             continue
         control = None
-        for at, row in section_match(body, integration):
-            if (at < 10 or row[0] != row[7] or not row[0].startswith('i32.const ')
+        for moment, tail in section_match(body, integration):
+            at = moment - 4 - (body[moment-1] == 'f64.promote_f32')
+            row = body[at:at+4] + tail
+            if (at < 10 or row[2] != 'f64.promote_f32'
+                    or row[0] != row[7] or not row[0].startswith('i32.const ')
                     or not row[1].startswith('local.get ') or not row[3].startswith('local.get ')):
                 continue
-            end = at + len(row)
+            end = moment + len(tail)
             if end >= len(body):
                 continue
             initial = end if body[end].startswith('local.tee ') else None
@@ -266,17 +278,28 @@ def _orbit_role(functions, float_fields, native, getter):
             if control is None or not _orbit_dial(body, end+1, row[0], initial, control):
                 continue
             raw = body[at-9]
-            for offset, source in section_match(body[max(0, at-80):at-10],
-                                               (None, None, 'f64.promote_f32', None)):
-                field = _from_slot(float_fields, memory_offset(source[1], 'f32.load'))
-                start = max(0, at-80) + offset
+            for promote in range(max(3, at-80), at-10):
+                if body[promote] != 'f64.promote_f32':
+                    continue
+                start = promote - 2 - body[promote-1].startswith('local.tee ')
+                field = _from_slot(float_fields, memory_offset(body[start+1], 'f32.load'))
+                writes = (raw.replace('.get ', '.tee '), raw.replace('.get ', '.set '))
                 if (field is None or not raw.startswith('local.get ')
-                        or source[3] != raw.replace('.get ', '.tee ')
-                        or any(op in (source[3], raw.replace('.get ', '.set '))
-                               for op in body[start+4:at-9])):
+                        or body[promote+1] not in writes
+                        or any(op in writes for op in body[promote+2:at-9])):
                     continue
                 if _component_pointer(body, start, native, getter, control[3]):
                     found.add(field)
+                elif (slot := memory_offset(body[start], 'i32.load')) is not None and start:
+                    # The renderer may cache the player pointer on its own
+                    # object. Require one producer and a stable receiver.
+                    base = body[start-1]
+                    writes = [i for i, op in enumerate(body) if memory_offset(op, 'i32.store') == slot]
+                    if (len(writes) == 1 and 3 <= writes[0] < start and base.startswith('local.get ')
+                            and body[writes[0]-3] == base and body[writes[0]-1] == native
+                            and all(base.replace('.get ', write) not in body[writes[0]:start]
+                                    for write in ('.set ', '.tee '))):
+                        found.add(field)
     return only(found)
 
 
@@ -287,7 +310,8 @@ def _player_resource_roles(module, branches, fields, getter, appearance, functio
     byte_fields = {field: offset for field in fields
                    if (offset := byte_destination(branches[field])) is not None}
     float_fields = {field: offset for field in fields
-                    if 'f32.load align=1' in branches[field] and 'f32.const inf' in branches[field]
+                    if 'f32.load align=1' in branches[field]
+                    and ('f32.const inf' in branches[field] or 'i32.reinterpret_f32' in branches[field])
                     and (offset := _store(branches[field], 'f32.store')) is not None}
     result = {}
     if (field := _mana_role(appearance[0] if appearance else None, byte_fields, native, getter)) is not None:
@@ -307,6 +331,19 @@ def _style_roles(getter, byte_fields, functions):
     for body in functions:
         if native not in body:
             continue
+        # A direct layer comparison can follow a separate visibility test.
+        for at, row in section_match(body, (native, None)):
+            if not row[1].startswith('local.tee '):
+                continue
+            local = row[1].replace('.tee ', '.get ')
+            for i, op in enumerate(body[at+2:at+34], at+2):
+                if op in (row[1], local.replace('.get ', '.set ')):
+                    break
+                if (op == local and body[i+3:i+4] == ('i32.eq',)
+                        and immediate(body[i+2], 'i32.const') is not None
+                        and (field := _from_slot(byte_fields, memory_offset(body[i+1], 'i32.load8_u')))
+                        is not None):
+                    layer.add(field)
         pattern = (None, 'end', 'i32.const 255', 'i32.and', None, 'i32.eq')
         for index, row in section_match(body, pattern):
             field = _from_slot(byte_fields, memory_offset(row[0], 'i32.load8_u'))
@@ -352,7 +389,9 @@ def clock_roles(branches, functions):
         for body in functions:
             if 'f64.const -0x1.518p+15' not in body:
                 continue
-            for i, row in section_match(body, (f'i32.load offset={owner+8}', None, None, None, None)):
+            for i, row in section_match(body, (None, None, None, None, None)):
+                if memory_offset(row[0], 'i32.load') not in (owner, owner+8):
+                    continue
                 offset = memory_offset(row[1], 'f64.load')
                 cursor = 2
                 if offset is None and (base := immediate(row[1], 'i32.const')) is not None:
@@ -366,7 +405,7 @@ def clock_roles(branches, functions):
                 # Match the same local used in a 43,200-second availability cycle.
                 pattern = (row[cursor].replace('.set ', '.get '), None, 'f64.load', 'f64.sub',
                            'f64.const -0x1.518p+15', 'f64.div')
-                if any(section_match(body[i+3:i+67], pattern)):
+                if any(section_match(body[i+cursor+1:i+67], pattern)):
                     found.add((unix, next(iter(fields.keys() - {unix}))))
     pair = only(found)
     return dict(zip(('unix_seconds', 'monotonic_milliseconds'), pair)) if pair else {}
@@ -387,7 +426,7 @@ def _view_variant(module, branches, field_getters, getter):
     return only(candidates)
 
 
-def _view_ready_flags(byte_fields, functions, opcode):
+def _view_ready_flags(byte_fields, functions, opcode, helpers=None):
     """Follow the ready-state comparison back to the view's flags byte."""
     if opcode is None:
         return None
@@ -402,6 +441,9 @@ def _view_ready_flags(byte_fields, functions, opcode):
                     or payload[2] != 'i32.store8 offset=1'):
                 continue
             requested = payload[1]
+            if helpers is not None:
+                if (field := _from_slot(byte_fields, ready_flag_slot(helpers, body, point))) is not None:
+                    found.add(field)
             stack, targets, endings = [], {}, {}
             for index, op in enumerate(body[:point]):
                 if op.split(' ', 1)[0] in ('block', 'loop', 'if'):
@@ -434,8 +476,11 @@ def _indexed_slot_handles(branches, fields, tag):
     # A positive-delta tag selects an entry with a 12-byte native link stride.
     return only(field for field in fields
                 if 'i32.xor' in branches[field] and 'i32.const 24' in branches[field]
-                and any(section_match(branches[field], ('i32.const 12', 'i32.mul', 'i32.add')))
-                and any(section_match(branches[field], (f'i32.const {tag}', 'i32.xor', None, 'i32.eqz'))))
+                and any(section_match(branches[field], ('i32.const 12', 'i32.mul')))
+                and (any(section_match(branches[field], (f'i32.const {tag}', 'i32.xor', None, 'i32.eqz')))
+                     or any(section_match(branches[field], (
+                         f'i32.const {tag}', 'i32.xor', None, 'i32.add', None, 'i32.const 1',
+                         'i32.sub', None, 'i32.const 8', 'i32.ge_u')))))
 
 
 def _animation_roles(module, by_getter, branches):
@@ -464,8 +509,9 @@ def consumer_roles(module, world, branches, field_getters, tag, ready_opcode=Non
         if getter is not None:
             by_getter[getter].append(field)
     functions = [body for fn, body in module.functions.items() if fn != world]
-    appearance = only((body, slots) for body in functions if 'i32.store offset=48' in body
-                      and 'i32.store offset=36' in body and (slots := _display_slots(body)))
+    appearance = only((body, slots) for body in functions if 'f32.store offset=4' in body
+                      and any(scale[1] in body for scale in BYTE_SCALES)
+                      and (slots := _display_slots(body)))
     result = _appearance_roles(branches, by_getter, appearance)
     result.update(_camera_roles(by_getter, branches, functions))
     result.update(clock_roles(branches, functions))
@@ -475,7 +521,7 @@ def consumer_roles(module, world, branches, field_getters, tag, ready_opcode=Non
             result['death_source'] = field
         byte_fields = {field: offset for field in by_getter[view]
                        if (offset := byte_destination(branches[field])) is not None}
-        if (field := _view_ready_flags(byte_fields, functions, ready_opcode)) is not None:
+        if (field := _view_ready_flags(byte_fields, functions, ready_opcode, module.functions)) is not None:
             result['view_flags'] = field
     choices = defaultdict(set)
     for getter, fields in by_getter.items():

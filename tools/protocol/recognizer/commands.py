@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 
 from .full import _control
-from .instructions import calls, immediate, memory_offset, only, section_match, switches
+from .instructions import calls, delta_mask, immediate, memory_offset, only, section_match, switches
 from .signatures import describe, match_roles, rank_roles, separated_choices
 
 READER_PREFIX = {'notice': 130, 'lightning_arc': 186}
@@ -93,6 +93,14 @@ def _identity_reader(module, branch):
     # When the string reader isn't inlined, verify its NUL scan and the key
     # used by the guarded string consumer, not the helper number or address.
     scan = ('i32.store offset=8', None, None, 'i32.add', 'i32.load8_u', 'i32.eqz')
+    if any(section_match(branch, ('i32.load8_u', 'i32.eqz', 'br_if 1'))):
+        for at, row in section_match(branch, ('i32.and', 'br_if 0', None)):
+            address = immediate(row[2], 'i32.const')
+            if (address is not None and address >= 0 and 'loop' in branch[:at]
+                    and any(tail[-1].startswith('call ') for _, tail in section_match(
+                        branch[at+3:at+16], ('i32.lt_s', 'select', None)))
+                    and module.data_at(address, 14) == b'cp6_player_id\0'):
+                return True
     for index, row in section_match(branch, (None, 'i32.eqz', 'if', None)):
         address = immediate(row[3], 'i32.const')
         if (not row[0].startswith('local.get ') or address is None or address < 0
@@ -236,6 +244,110 @@ def _initialization_reader(branches, settings, assigned):
     return matches
 
 
+def _guarded_readers(branches):
+    """Separate the wire reads from effects guarded by apply and a sticky error bit."""
+    guard = ('i32.load8_u offset=16', None, 'block', 'local.get 2', 'br_if 0',
+             None, 'i32.const 1', 'i32.and', 'br_if 0')
+    for key, branch in branches.items():
+        matches = [i for i, row in section_match(branch, guard)
+                   if i and branch[i-1].startswith('local.get ') and row[1].startswith('local.set ')
+                   and row[5] == row[1].replace('.set ', '.get ')]
+        if len(matches) == 1:
+            at = matches[0]
+            yield key, branch[:at-1], branch[at+len(guard):]
+
+
+def _guarded_commands(module, branches):
+    empty, blobs, choices = {}, defaultdict(dict), defaultdict(set)
+    for key, reader, effect in _guarded_readers(branches):
+        if not reader:
+            empty[key] = ('local.get 2', 'br_if 0') + effect
+            continue
+        if targets := calls(reader):
+            if (len(targets) == 1 and 'i64.const 0' in reader
+                    and reader[-1].startswith('local.set ') and 'i32.add' in reader):
+                blobs[targets[0]][key] = effect
+            continue
+        # Count only the reads before the guard. Inlined effects frequently
+        # contain additional floats and bytes unrelated to the packet.
+        floats = reader.count('f32.load align=1')
+        octets = reader.count('i32.load8_u')
+        rotations = reader.count('i32.rotl') + reader.count('i32.rotr')
+        varints = sum(1 for _ in section_match(reader, ('i32.const 28', 'i32.shl')))
+        if floats == 4 and not octets and reader.count('i32.reinterpret_f32') == floats:
+            choices['lightning_arc'].add(key)
+        if rotations == 1 and not varints and any(section_match(
+                reader, ('i32.load8_u', 'i32.const 24', 'i32.shl', 'i32.or'))):
+            if floats == 1 and octets == 5 and 'i32.store offset=12' not in reader:
+                choices['combat_number'].add(key)
+            if (not floats and octets == 6 and 'i32.store offset=12' in reader
+                    and any(section_match(reader, ('i32.const 1', None, 'i32.shl', 'i32.and')))
+                    and _copied_flash_members(reader, effect)):
+                choices['hit_flash'].add(key)
+        # A bounded descriptor precedes one count (pickup) or two counts
+        # after a leading byte (craft result).
+        check = (None, 'i32.sub', 'i32.const 255', 'i32.and', None, 'i32.lt_u')
+        for at, row in section_match(reader, check):
+            limit, span = immediate(row[0], 'i32.const'), immediate(row[4], 'i32.const')
+            if (not limit or not span or limit+span != 257 or 'i32.const 28' in reader[:at]
+                    or 'i32.const 7' not in reader[:at]):
+                continue
+            if varints == 1 and octets == 5 and not reader[:at].count('i32.load8_u'):
+                choices['pickup_notice'].add(key)
+            if varints == 2 and octets == 10 and reader[:at].count('i32.load8_u') == 1:
+                choices['craft_result'].add(key)
+    if pair := _extended_transition(empty):
+        choices['warp_end'].add(pair[0])
+        choices['warp_start'].add(pair[1])
+    callback = None
+    for reader, effects in blobs.items():
+        wrapped = {}
+        requests = []
+        for key, effect in effects.items():
+            targets = calls(effect)
+            if len(targets) == 3 and targets[1] == targets[2] and targets[0] != targets[1]:
+                wrapped[key] = (f'call {reader}',) + module.functions.get(targets[0], ())
+            for fn in set(targets):
+                if request := _challenge_request(module.functions.get(fn, ())):
+                    requests.append((key, fn, request[1]))
+        for key, handler in wrapped.items():
+            if not any(delta_mask(handler, i) is not None for i, _, _ in switches(handler)):
+                continue
+            init = _initialization_reader(wrapped, handler, {key})
+            if len(init) == 1:
+                choices['settings'].add(key)
+                choices['initialize'].add(init[0])
+        if len(requests) == 1:
+            key, callback, mode = requests[0]
+            choices['passkey_challenge'].add(key)
+            # Failure clears the pending mode and invokes the same cleanup
+            # as the unknown-credential blob.
+            for opcode, code in empty.items():
+                fn = immediate(code[2], 'call')
+                failure = module.functions.get(fn, ())
+                if failure[:3] != (mode, 'i32.const 0', 'i32.store8') or len(failure) < 4:
+                    continue
+                cleanup = immediate(failure[3], 'call')
+                linked = [n for n, effect in effects.items() if cleanup in calls(effect)
+                          and 'version' not in _profile(module, effect)]
+                if len(linked) == 1:
+                    choices['passkey_failed'].add(opcode)
+                    choices['passkey_unknown'].add(linked[0])
+    return {role: next(iter(ids)) for role, ids in choices.items() if len(ids) == 1}, callback
+
+
+def _copied_flash_members(reader, effect):
+    """Check adjacent handle, amount and flag through the stack copy."""
+    source = memory_offset(reader[-2], 'i32.load')
+    target = memory_offset(reader[-1], 'i32.store')
+    return (source is not None and target is not None
+            and memory_offset(reader[-6], 'i32.load16_u') == source+4
+            and memory_offset(reader[-5], 'i32.store16') == target+4
+            and all(f'i32.store8 offset={source+byte}' in reader for byte in (4, 5))
+            and f'i32.load offset={target}' in effect
+            and all(f'i32.load8_u offset={target+byte}' in effect for byte in (4, 5)))
+
+
 def _server_commands(module, dispatcher, catalog):
     body = module.functions.get(dispatcher, ())
     cases, default, base = server_cases(body)
@@ -267,12 +379,18 @@ def _server_commands(module, dispatcher, catalog):
     choice = match_roles({name: row['examples'] for name, row in catalog.items()
                           if name not in ('warp_start', 'warp_end')},
                          positions, cutoff=0.87, margin=0.023)
+    guarded, challenge_callback = _guarded_commands(module, branches)
+    for role, key in guarded.items():
+        if role in catalog and role not in roles and role not in choice and key not in choice.values():
+            choice[role] = key
     if 'identity' in catalog and 'identity' not in choice:
         identities = [key for key, branch in branches.items()
                       if key not in choice.values() and _identity_reader(module, branch)]
         if len(identities) == 1:
             choice['identity'] = identities[0]
     flash = None
+    if 'hit_flash' in choice and choice['hit_flash'] == guarded.get('hit_flash', -1):
+        flash = (choice['hit_flash'], ['packed_bool', 'I', 'B'])
     if 'hit_flash' in catalog and 'hit_flash' not in choice:
         flash = _extended_hit_flash({key: branch for key, branch in branches.items()
                                      if key not in choice.values()}, catalog['hit_flash']['examples'])
@@ -297,7 +415,6 @@ def _server_commands(module, dispatcher, catalog):
         candidates = {key: describe(branch[:length]) for key, branch in branches.items()
                       if key not in choice.values() and len(branch) >= length}
         choice.update(match_roles({name: samples}, candidates, cutoff=0.91, margin=0.034))
-    challenge_callback = None
     if 'passkey_challenge' in catalog and 'passkey_challenge' not in choice and 'passkey_unknown' in choice:
         blob_reader = next(iter(calls(branches[choice['passkey_unknown']])), None)
         callbacks = {(key, fn): describe(module.functions[fn])
@@ -342,7 +459,12 @@ def _numeric_server_payloads(body, named, catalog):
                   if (row[0].startswith('local.get ') and row[4] == row[0]
                       and row[1].startswith('local.tee ') and row[3].startswith('local.set ')))
     result = {}
+    for opcode, code, _ in _guarded_readers(branches):
+        if count := _string_reads(code):
+            result[str(opcode)] = ['string'] * count
     for opcode, branch in branches.items():
+        if str(opcode) in result:
+            continue
         if reader and (payload := _simple_server_payload(branch, *reader)) is not None:
             result[str(opcode)] = payload
             continue
@@ -354,6 +476,36 @@ def _numeric_server_payloads(body, named, catalog):
         if score >= 0.95 and score - runner_up >= 0.06:
             result[str(opcode)] = catalog[name]['payload']
     return result
+
+
+def _string_reads(code):
+    """Count NUL scans only when they account for all reads after alignment."""
+    scan = ('loop', None, None, 'i32.const 1', 'i32.add', None, 'i32.store offset=8',
+            None, None, 'i32.add', 'i32.load8_u', 'i32.eqz')
+    scans = [(at, row) for at, row in section_match(code, scan)
+             if row[2] == row[7] and row[5].startswith('local.tee ')]
+    if (not scans or len(scans) != code.count('loop') or len(scans) != code.count('memory.copy')
+            or len(scans) != code.count('i32.load8_u') or len(scans) != code.count('i32.store8')):
+        return None
+    source = only((row[1], row[8]) for _, row in scans)
+    if not source:
+        return None
+    stream, base = source
+    start = scans[0][0]
+    if (calls(code[:start]) or not stream.startswith('local.get ') or not base.startswith('local.get ')
+            or not any(section_match(code[:start], (stream, 'i32.load', base.replace('.get ', '.tee '))))
+            or not any(section_match(code[:start], (stream, 'i32.load offset=4')))
+            or code[start:].count(stream) != len(scans)
+            or any(op.startswith(('f32.load', 'f64.load')) for op in code)
+            or any(op in code[start:] for op in (stream.replace('.get ', '.set '),
+                                                 stream.replace('.get ', '.tee ')))):
+        return None
+    # The only required calls allocate a long string. Some string moves
+    # also free the previous destination, once per member.
+    targets = calls(code)
+    if len(targets) not in (len(scans), 2*len(scans)) or len(set(targets[:len(scans)])) != 1:
+        return None
+    return len(scans)
 
 
 def _simple_server_payload(branch, stream, base):
@@ -404,9 +556,9 @@ def client_windows(body, point):
     return windows
 
 
-def _loadout_width(module, writers):
-    """Count the regular sequence of descriptor writes in the loadout helper."""
-    widths = set()
+def _loadout_layout(module, writers):
+    """Find both the descriptor writer and its repetition count."""
+    layouts = set()
     for body, site in writers:
         for function in calls(body[site+2:site+24]):
             helper = module.functions.get(function, ())
@@ -421,8 +573,13 @@ def _loadout_width(module, writers):
             if all(helper[3+index*5:8+index*5] == (
                     'local.get 1', f'i32.const {2*(index+1)}', 'i32.add', 'local.get 0', descriptor)
                     for index in range(count)):
-                widths.add(count + 1)
-    return only(widths)
+                layouts.add((immediate(descriptor, 'call'), count + 1))
+    return only(layouts)
+
+
+def _loadout_width(module, writers):
+    layout = _loadout_layout(module, writers)
+    return layout[1] if layout else None
 
 
 def _packet_payload(body, point, *, static_queue=False):
@@ -430,12 +587,55 @@ def _packet_payload(body, point, *, static_queue=False):
     for at, row in section_match(body[point+2:], (None, None, None, None,
                                                 'i32.const 1', 'i32.add', None)):
         offset = memory_offset(row[2], 'i32.load')
-        if (row[0] == row[1] and (row[0].startswith('local.get ')
-                                  or static_queue and row[0].startswith('i32.const '))
-                and row[3].startswith('local.tee ') and offset is not None
-                and memory_offset(row[6], 'i32.store') == offset):
+        if (offset is None or not row[3].startswith('local.tee ')
+                or memory_offset(row[6], 'i32.store') != offset):
+            continue
+        if row[0] == row[1] and (row[0].startswith('local.get ')
+                                 or static_queue and row[0].startswith('i32.const ')):
             return body[point+2:point+2+at]
+        # The queue base may be selected from two static addresses, then
+        # saved and immediately reused for the same counter increment.
+        if (static_queue and row[0].startswith('local.tee ')
+                and row[1] == row[0].replace('.tee ', '.get ')):
+            end = point+2+at
+            for mask in ((), ('i32.const 1', 'i32.and')):
+                start = end-4-len(mask)
+                if (start >= point+2 and body[end-1] == 'select'
+                        and all(op.startswith('i32.const ') for op in body[start:start+2])
+                        and body[start+2].startswith('local.get ')
+                        and body[start+3:end-1] == mask):
+                    return body[point+2:start]
     return ()
+
+
+def _varuint_writes(code):
+    """The low seven bits and the continuation flag come from the same value."""
+    pattern = (None, 'i32.const 127', 'i32.and', 'i32.const -128', 'i32.const 0',
+               None, 'i32.const 7', 'i32.shr_u', None, 'select', 'i32.or', 'i32.store8')
+    return [at for at, row in section_match(code, pattern)
+            if row[0].startswith('local.get ') and row[0] == row[5]
+            and row[8] == row[0].replace('.get ', '.tee ')]
+
+
+def _blob_writer(module, payload):
+    """An outlined blob writer prefixes a byte-copy loop with a varuint length."""
+    if (len(payload) < 11 or payload[1:3] != ('i32.const 1', 'i32.store offset=16')
+            or payload[3:6] != (payload[0], 'i32.const 12', 'i32.add')
+            or not payload[6].startswith('local.tee ') or payload[9] != 'i32.add'):
+        return None
+    target = immediate(payload[10], 'call')
+    helper = module.functions.get(target, ())
+    length = only(_varuint_writes(helper))
+    if length is None:
+        return None
+    for at, row in section_match(helper, ('loop', None, 'i32.load8_u', None)):
+        if at <= length or not row[3].startswith('local.set '):
+            continue
+        byte = row[3].replace('.set ', '.get ')
+        for pos, _ in section_match(helper[at+4:], (byte, 'i32.store8')):
+            if ('br_if 0' in helper[at+pos+6:] and row[3] not in helper[at+4:at+pos+4]
+                    and row[3].replace('.set ', '.tee ') not in helper[at+4:at+pos+4]):
+                return target
 
 
 def _blob_payload(body, point, string_writer=None):
@@ -474,6 +674,20 @@ def _blob_payload(body, point, string_writer=None):
     return None
 
 
+def _resizable_blob_payload(body, point):
+    """Recognize an inline blob writer that grows its packet buffer."""
+    payload = _packet_payload(body, point, static_queue=True)
+    copies = [index for index, op in enumerate(payload) if op == 'memory.copy']
+    lengths = [index for index, op in enumerate(payload) if op == 'i32.store offset=16']
+    if (not payload or payload[1:3] != ('i32.const 1', 'i32.store offset=16')
+            or not _varuint_writes(payload) or len(copies) < 2 or len(lengths) < 2
+            or lengths[-1] <= copies[-1]):
+        return None
+    if not any(index < copies[0] for index in _varuint_writes(payload)):
+        return None
+    return ['blob']
+
+
 def _empty_packet(body, point):
     payload = _packet_payload(body, point)
     return (len(payload) == 3 and payload[0].startswith('local.get ')
@@ -501,23 +715,39 @@ def _challenge_request(body):
     return only(requests)
 
 
-def _passkey_writers(module, pool, callback, selected, string_writer):
-    """Corroborate both mode-specific callbacks with one previously matched writer."""
+def _passkey_writers(module, pool, callback, selected, string_writer, blob_writer=None):
+    """Corroborate the two modes with a known callback or shared settings writer."""
     request = _challenge_request(module.functions.get(callback, ()))
     if not request:
         return {}
     challenge, state = request
     names = {1: 'passkey_get', 2: 'passkey_create'}
     writers = defaultdict(set)
+    outlined = set()
     for fn, point, opcode in pool:
         body = module.functions[fn]
         for _, row in section_match(body[:min(64, point)], (state, 'i32.load8_u', None, 'i32.ne', None)):
             name = names.get(immediate(row[2], 'i32.const'))
-            if name and row[4].startswith('br_if ') and (schema := _blob_payload(body, point, string_writer)):
+            if not name or not row[4].startswith('br_if '):
+                continue
+            schema = _blob_payload(body, point, string_writer)
+            if not schema and blob_writer is not None:
+                payload = _packet_payload(body, point, static_queue=True)
+                if _blob_writer(module, payload) != blob_writer:
+                    continue
+                tail = payload[11:]
+                if not tail:
+                    schema = ['blob']
+                elif (calls(tail) == [string_writer] and tail[-1] == f'call {string_writer}'
+                      and not any('.store' in op for op in tail)):
+                    schema = ['blob', 'string']
+                if schema:
+                    outlined.add(name)
+            if schema:
                 writers[name].add((opcode, tuple(schema)))
     matches = {name: only(items) for name, items in writers.items()}
     if (not all(matches.get(name) for name in names.values())
-            or not any(selected.get(name) == pair[0] for name, pair in matches.items())):
+            or len(outlined) != 2 and not any(selected.get(name) == pair[0] for name, pair in matches.items())):
         return {}
     matches['passkey_challenge'] = (challenge, ())
     if len({pair[0] for pair in matches.values()}) != len(matches):
@@ -555,7 +785,7 @@ def _inline_swap(module, pool, selected):
     for fn, point, opcode in pool:
         if opcode not in sources:
             continue
-        targets = calls(module.functions[fn][point+2:point+14])
+        targets = calls(_packet_payload(module.functions[fn], point, static_queue=True))
         if len(targets) == 1:
             writers[targets[0]].add(opcode)
     writer = only(fn for fn, opcodes in writers.items() if len(opcodes) >= 2)
@@ -573,6 +803,10 @@ def _inline_swap(module, pool, selected):
         first = payload.index(command)
         stores = [(i, offset) for i, op in enumerate(payload)
                   if (offset := memory_offset(op, 'i32.store8')) is not None]
+        # A fixed first byte can be stored before the opcode is committed.
+        if (point >= 4 and body[point-4] == body[point-1] and body[point-2] == 'i32.store8 offset=1'
+                and payload[1:3] == ('i32.const 2', 'i32.store offset=16')):
+            stores.insert(0, (-1, 1))
         if (len(stores) == 2 and stores[0][0] < first < stores[1][0]
                 and stores[0][1] == 1 and stores[1][1] == 0):
             swaps.add(opcode)
@@ -635,6 +869,17 @@ def _renderer_state_payload(body, point):
         return None
     buffer = body[point-1]
     flags = {row[1] for row in inputs}
+    # With sufficient capacity both flags can be packed before the first
+    # store. The following word then starts at byte two of this same buffer.
+    packed = (buffer, None, None, 'i32.const 1', 'i32.shl', 'i32.or', 'i32.store8 offset=1')
+    for at, row in section_match(payload, packed):
+        if ({row[1], row[2]} == flags and payload[-4:] == (
+                'i32.store offset=2 align=1', payload[0], 'i32.const 6', 'i32.store offset=16')
+                and payload[-8] == buffer and payload[-7].startswith('local.get ')
+                and payload[-5] in ('i32.rotl', 'i32.rotr')
+                and 0 < (immediate(payload[-6], 'i32.const') or 0) < 32
+                and payload[at+len(row):-8] == (payload[0], 'i32.const 0', 'i32.store offset=12')):
+            return ['B', 'I']
     flag_at = [at for at, row in section_match(payload, (buffer, None, None))
                if row[1] in flags and memory_offset(row[2], 'i32.store8') in (1, 5)]
     words = [at for at, op in enumerate(payload) if op in (
@@ -749,6 +994,10 @@ def _environment_payload(module, body, point, string_writer):
             sources = writes[at]
             previous = payload[at-1] if at else ''
             source = sources.get(previous.split()[-1]) if previous.startswith('local.get ') else None
+            if (at >= 3 and payload[at-3] == body[point-1] and payload[at-2].startswith('local.get ')
+                    and memory_offset(op, 'i32.store8') == 1
+                    and (offset := memory_offset(previous, 'i32.load8_u')) is not None):
+                source = (payload[at-2], offset)
             if source is not None:
                 if source in groups[-1]:
                     return None
@@ -782,6 +1031,190 @@ def _environment_payload(module, body, point, string_writer):
     return schema
 
 
+def ready_flag_slot(helpers, body, point):
+    """Trace the byte written into a ready request back to its boolean gate."""
+    if (point < 4 or body[point-4] != body[point-1] or not body[point-3].startswith('local.get ')
+            or body[point-2] != 'i32.store8 offset=1'):
+        return None
+    slots = set()
+    for _, row in section_match(body[max(0, point-42):point], (None, body[point-3], 'i32.eq', 'br_if 0')):
+        reader = helpers.get(immediate(row[0], 'call'), ())
+        for _, test in section_match(reader, (None, 'i32.const 2', 'i32.and',
+                                              'i32.const 1', 'i32.shr_u', None)):
+            if (test[5].startswith('local.set ') and
+                    reader[-3:] == (test[5].replace('.set ', '.get '), 'i32.const 1', 'i32.and')
+                    and (offset := memory_offset(test[0], 'i32.load8_u')) is not None):
+                slots.add(offset)
+    return only(slots)
+
+
+def _producer_context(windows):
+    """Exclude serialization and queue code, which change together across commands."""
+    window = windows['96']
+    end = window['detail'].index('command-opcode')
+    return {part: window[part][:end] for part in ('shape', 'detail')}
+
+
+def _typed_producers(catalog, pool, payloads, string_writer, descriptor):
+    """Compare the producer only against roles with the observed payload."""
+    types = {}
+    for site, code in payloads.items():
+        if not code:
+            continue
+        targets = calls(code)
+        if code[1:] == ('i32.const 1', 'i32.store offset=16'):
+            types[site] = []
+        elif targets == [string_writer] and code[-1] == f'call {string_writer}' and code.count('select') == 2:
+            types[site] = ['string']
+        elif 'memory.copy' in code:
+            integers = _varuint_writes(code)
+            # Short values may use an unrolled one/two-byte encoding.
+            if not targets and (len(integers) == 1 or (
+                    'i32.extend8_s' in code and 'i32.lt_s' in code and code.count('memory.copy') == 1
+                    and sum(op.startswith('i32.store8 ') for op in code) == 2)):
+                types[site] = ['varuint']
+            elif len(integers) == 2 and code[-1] == f'call {descriptor}':
+                types[site] = ['varuint', 'varuint', 'descriptor']
+    candidates = {site: _producer_context(pool[site]) for site in types}
+    examples = {name: [_producer_context(row) for row in entry['examples']]
+                for name, entry in catalog.items() if entry['payload'] in types.values()
+                and name not in ('world_loaded', 'initialize', 'passkey_challenge')}
+    scores = rank_roles(examples, candidates, eligible=lambda name, site: catalog[name]['payload'] == types[site])
+    # String arguments can move between stack slots. Require an independent
+    # match on both sides of the opcode for these otherwise identical calls.
+    for name, ranks in scores.items():
+        if catalog[name]['payload'] != ['string']:
+            continue
+        for site, score in ranks.items():
+            observed = pool[site]['96']['shape']
+            start = observed.index('command-opcode') + 1
+            width = len(payloads[site])+1
+            agreement = []
+            for example in catalog[name]['examples']:
+                old = example['96']['shape']
+                at = old.index('command-opcode') + 1
+                agreement.append(SequenceMatcher(None, old[at:at+width], observed[start:start+width],
+                                                 autojunk=False).ratio())
+            ranks[site] = (score + max(agreement)) / 2
+    return {name: site[2] for name, site in separated_choices(scores, 0.70, 0.10).items()}
+
+
+def _slot_commands(module, payloads, loadout, descriptor):
+    """Trace the optional removal and unconditional replacement in a slot action."""
+    if descriptor is None or loadout is None:
+        return {}
+    writers = {}
+    for (fn, point, opcode), code in payloads.items():
+        if (len(code) == 15 and code[0] == module.functions[fn][point-1]
+                and code[2:4] == ('i32.load8_u', 'i32.store8 offset=1')
+                and code[5:13] == ('i32.const 2', 'i32.store offset=16', code[1],
+                                   'i32.const 1', 'i32.add', code[4], 'i32.const 12', 'i32.add')
+                and code[-1] == f'call {descriptor}'):
+            writers[f'call {fn}'] = opcode
+    if len(set(writers.values())) < 3:
+        return {}
+    pairs, secondary = set(), set()
+    for fn, _, opcode in payloads:
+        if opcode != loadout:
+            continue
+        body = module.functions[fn]
+        # Check the caller's slot and descriptor stores against the
+        # three-byte argument read by the outlined writers.
+        argument = (None, None, None, 'i32.load16_u', None, None, None, 'i32.add', None)
+        for at, row in section_match(body, argument):
+            opcode = writers.get(row[-1])
+            offset = immediate(row[6], 'i32.const')
+            if (opcode is None or offset is None or row[1] != row[5]
+                    or memory_offset(row[0], 'i32.store8') != offset
+                    or memory_offset(row[4], 'i32.store16') != offset+1):
+                continue
+            # The new slot can be a local or loaded from the slot object.
+            start = at - (5 if memory_offset(body[at-1], 'i32.load') is not None else 4)
+            if start < 0 or body[start+2] != row[1]:
+                continue
+            before = body[max(0, start-5):start]
+            if (len(before) == 5 and before[:3] == row[5:8] and before[3] in writers
+                    and before[4] == 'end'):
+                pairs.add((writers[before[3]], opcode))
+            # A modifier bit routes the same packed argument to the
+            # secondary assignment instead of the normal replacement.
+            end = at + len(row)
+            if (before[-3:] == ('i32.const 1', 'i32.and', 'br_if 0')
+                    and body[end:end+2] == ('br 1', 'end')):
+                secondary.add(opcode)
+    pair, alternate = only(pairs), only(secondary)
+    if pair and alternate is not None and len({*pair, alternate}) == 3:
+        return {'unequip_to_inventory': pair[0], 'equip_from_inventory': pair[1],
+                'assign_secondary': alternate}
+    return {}
+
+
+def _structured_writers(module, pool, catalog, world, selected):
+    """Use wire shapes and shared writers when opcode windows have shifted."""
+    payloads = {site: _packet_payload(module.functions[site[0]], site[1], static_queue=True)
+                for site in pool}
+    strings = {(opcode, targets[0]) for (fn, _, opcode), code in payloads.items()
+               if fn == world and len(targets := calls(code)) == 1 and code.count('select') == 2
+               and code[-1] == f'call {targets[0]}' and any(op.startswith('i32.load8_s') for op in code)}
+    choices = defaultdict(set)
+    string_writer = None
+    if target := only(strings):
+        opcode, string_writer = target
+        choices['world_loaded'].add(opcode)
+    layout = _loadout_layout(module, ((module.functions[fn], point) for fn, point, opcode in pool
+                                      if opcode == selected.get('select_loadout')))
+    descriptor = layout[0] if layout else None
+    inferred = _typed_producers(catalog, pool, payloads, string_writer, descriptor)
+    inferred.update(_slot_commands(module, payloads, selected.get('select_loadout'), descriptor))
+    for role, opcode in inferred.items():
+        choices[role].add(opcode)
+    inputs, scales, blobs = set(), set(), {}
+    for (fn, point, opcode), code in payloads.items():
+        body = module.functions[fn]
+        if not code:
+            continue
+        if (code[1:] == ('i32.const 5', 'i32.store offset=16')
+                and body[point-4] == body[point-1] and body[point-2] == 'f32.store offset=1 align=1'):
+            scales.add(fn)
+            choices['renderer_scale'].add(opcode)
+        if (code[1:] == (f'i64.const {(2 << 32) | 1}', 'i64.store offset=12 align=4')
+                and ready_flag_slot(module.functions, body, point) is not None):
+            choices['ready'].add(opcode)
+        if (writer := _blob_writer(module, code)) is not None:
+            blobs[fn, opcode] = (writer, code)
+        integers = _varuint_writes(code)
+        if len(integers) != 1:
+            continue
+        if (string_writer is not None and code[-1] == f'call {string_writer}'
+                and code.count(code[-1]) == 2 and code.index(code[-1]) < integers[0]
+                and code.count('i32.store8') == 1):
+            choices['chat'].add(opcode)
+        floats = [i for i, op in enumerate(code) if op == 'f32.store align=1']
+        if (len(floats) == 3 and integers[0] < floats[0]
+                and code[floats[1]:floats[2]].count('i32.store8') == 1
+                and 'i32.store8' not in code[floats[0]:floats[1]]):
+            inputs.add(fn)
+            choices['input'].add(opcode)
+    for fn, point, opcode in pool:
+        if fn in scales and _renderer_state_payload(module.functions[fn], point):
+            choices['renderer_state'].add(opcode)
+    settings = only((op, writer) for (fn, op), (writer, code) in blobs.items()
+                    if len(code) == 11 and inputs.intersection(calls(module.functions[fn])))
+    blob_writer = None
+    if settings:
+        opcode, blob_writer = settings
+        choices['settings'].add(opcode)
+        for (fn, op), (writer, code) in blobs.items():
+            if (writer == blob_writer and code.count('f64.store align=1') == 1
+                    and len(_varuint_writes(code)) == 1 and f'call {fn}' in module.functions.get(world, ())):
+                choices['fingerprint'].add(op)
+    unique = {name: next(iter(values)) for name, values in choices.items() if len(values) == 1}
+    counts = Counter(unique.values())
+    selected.update({name: op for name, op in unique.items() if name in catalog and name not in selected
+                     and op not in selected.values() and counts[op] == 1})
+    return blob_writer
+
+
 def _client_commands(module, catalog, world, dispatcher, challenge_callback, inbound):
     pool = {}
     for fn, body in module.functions.items():
@@ -810,6 +1243,13 @@ def _client_commands(module, catalog, world, dispatcher, challenge_callback, inb
                     score += weight * (0.72 * shape + 0.28 * detail)
                 ranks[name][opcode] = max(score, ranks[name][opcode])
     selected = separated_choices(ranks, cutoff=0.84, margin=0.025)
+    if 'initialize_reply' in catalog and 'initialize_reply' not in selected:
+        replies = {
+            opcode for (fn, point, opcode) in pool
+            if fn == dispatcher and _resizable_blob_payload(module.functions[fn], point) == ['blob']
+        }
+        if (opcode := only(replies)) is not None:
+            selected['initialize_reply'] = opcode
     # Before an empty initialization request, a state setup block executes.
     # The compiler may split it into another function or move the queue commit.
     # Compare the state setup separately and confirm the packet has one byte.
@@ -840,6 +1280,14 @@ def _client_commands(module, catalog, world, dispatcher, challenge_callback, inb
                 scores[opcode] = max(scores[opcode], score)
         cutoff = 0.86 if name == 'client_environment' else 0.90
         selected.update(separated_choices({name: scores}, cutoff, 0.08))
+    if 'select_loadout' in catalog and 'select_loadout' not in selected:
+        loadouts = {opcode for fn, site, opcode in pool if opcode not in selected.values()
+                    and _loadout_width(module, [(module.functions[fn], site)]) is not None}
+        if (opcode := only(loadouts)) is not None:
+            selected['select_loadout'] = opcode
+    blob_writer = None
+    if catalog.keys() - selected.keys() - {'initialize_reply', 'activate_bonus', 'exit_status'}:
+        blob_writer = _structured_writers(module, pool, catalog, world, selected)
     environments = {}
     string_writer = None
     if 'client_environment' in catalog and 'nickname' in selected:
@@ -877,11 +1325,6 @@ def _client_commands(module, catalog, world, dispatcher, challenge_callback, inb
                   and _renderer_state_payload(module.functions[fn], point) is not None}
         if (opcode := only(states)) is not None:
             selected['renderer_state'] = opcode
-    if 'select_loadout' in catalog and 'select_loadout' not in selected:
-        loadouts = {opcode for fn, site, opcode in pool if opcode not in selected.values()
-                    and _loadout_width(module, [(module.functions[fn], site)]) is not None}
-        if (opcode := only(loadouts)) is not None:
-            selected['select_loadout'] = opcode
     if 'initialize' in catalog and 'initialize' not in selected and 'client_environment' in selected:
         producers = {fn for fn, _, opcode in pool if opcode == selected['client_environment']}
         context = producers | {target for fn in producers for target in calls(module.functions[fn])}
@@ -895,7 +1338,7 @@ def _client_commands(module, catalog, world, dispatcher, challenge_callback, inb
     if ('activate_bonus' in catalog
             and (opcode := _bonus_command(module, pool)) is not None and opcode not in selected.values()):
         selected['activate_bonus'] = opcode
-    callbacks = _passkey_writers(module, pool, challenge_callback, selected, string_writer)
+    callbacks = _passkey_writers(module, pool, challenge_callback, selected, string_writer, blob_writer)
     selected.update({name: opcode for name, (opcode, _) in callbacks.items() if name in catalog})
     payloads = {name: catalog[name]['payload'] for name in selected}
     payloads.update({name: list(schema) for name, (_, schema) in callbacks.items() if name in catalog})
@@ -970,6 +1413,13 @@ def _profile_bonus(module, body, ranges):
         return {}
     stack, predecessors = body[3].replace('.tee ', '.get '), control[3]
     copies = []
+    for at, row in section_match(body, (None, None, None, 'memory.copy')):
+        destination = immediate(row[0], 'i32.const')
+        size = immediate(row[2], 'i32.const')
+        if destination is not None and size is not None and size > 0:
+            source = _stack_offset(body, at+1, row[1], stack, predecessors)
+            if source is not None:
+                copies.append((destination, source, size))
     for at, row in section_match(body, (None, None, None, None, 'drop')):
         destination = immediate(row[0], 'i32.const')
         size = immediate(row[2], 'i32.const')
@@ -984,7 +1434,21 @@ def _profile_bonus(module, body, ranges):
             copies.append((destination, source, size))
     found = defaultdict(set)
     for tag, (start, end) in ranges.items():
-        for at, row in section_match(body[start:end], (None, None, None)):
+        branch = body[start:end]
+        for role, address, width, store in (('bonus_activated_at', storage[0], 9, 'f64.store'),
+                                            ('bonus_streak', storage[1], 4, 'i32.store')):
+            for dest, source, size in copies:
+                offset = address - dest + source
+                if not 0 <= offset-source <= size-width or f'{store} offset={offset}' not in branch:
+                    continue
+                if store == 'f64.store':
+                    if ('f64.load offset=1 align=1' in branch and 'i64.reinterpret_f64' in branch
+                            and f'i32.store8 offset={offset+8}' in branch):
+                        found[role].add(tag)
+                elif (branch.count('i32.const 127') >= 4 and 'i32.const 28' in branch
+                      and any(section_match(branch, (stack, None, f'{store} offset={offset}')))):
+                    found[role].add(tag)
+        for at, row in section_match(branch, (None, None, None)):
             helper = module.functions.get(immediate(row[2], 'call'), ())
             if not row[0].startswith('local.get '):
                 continue
@@ -1032,6 +1496,8 @@ def _profile(module, branch):
                                                     (None, 'i32.xor', None, 'i32.eqz'))
                if (value := immediate(window[0], 'i32.const')) is not None and
                window[2].startswith('local.tee '))
+    if tag is None:
+        tag = delta_mask(body, index)
     if tag is not None:
         result.update(tag_xor=tag, tag_end=tag)
     comparisons = Counter()
@@ -1040,7 +1506,16 @@ def _profile(module, branch):
             comparisons[value] += 1
     count = only(value for value, frequency in comparisons.items() if frequency == 2 and value > 255)
     if count is not None:
-        result['inventory_count'] = count
+        # Pointer induction counts bytes rather than entries. Both inventory
+        # passes must step over the same word that they just stored.
+        step = ('i32.store', None, 'i32.const 4', 'i32.add', None,
+                f'i32.const {count}', 'i32.ne', 'br_if 0')
+        byte_loops = [at for at, row in section_match(body[:index], step)
+                      if row[1].startswith('local.get ') and row[4] == row[1].replace('.get ', '.tee ')]
+        if not byte_loops:
+            result['inventory_count'] = count
+        elif len(byte_loops) == 2 and count % 4 == 0:
+            result['inventory_count'] = count // 4
     progress = only(value for _, window in section_match(body[500:index],
                     ('i32.const 1', 'i32.add', None, None, 'i32.ne', 'br_if 0'))
                     if window[2].startswith('local.tee ') and
@@ -1055,7 +1530,16 @@ def _profile(module, branch):
             branch, ('i32.const 0', None, None, 'i32.sub', None, 'drop'))
             if (_width := immediate(window[1], 'i32.const')) is not None and
             window[2].startswith('local.get ') and window[4].startswith('call ')]
-        if 14 in padded_bits and 'i64.load offset=6 align=1' in branch:
+        if 'memory.fill' in branch and 'memory.copy' in branch:
+            padded_bits.extend(width for _, row in section_match(
+                branch, (None, 'i32.le_u', None, None, None, 'i32.sub'))
+                if (width := immediate(row[3], 'i32.const')) is not None
+                and immediate(row[0], 'i32.const') == width-1 and row[2].startswith('if'))
+        if 14 in padded_bits and ('i64.load offset=6 align=1' in branch or any(
+                memory_offset(row[0], 'i64.load') == low+6
+                for _, row in section_match(branch, (None, None, None, None, None, None))
+                if (low := memory_offset(row[4], 'i64.load')) is not None
+                and row[1].startswith('i64.store') and row[5].startswith('i64.store'))):
             result.update(talents=label+minimum, talent_bytes=14)
         if 2 in padded_bits and 'i32.load16_u align=1' in branch:
             result['visited_maps'] = label+minimum
@@ -1065,6 +1549,12 @@ def _profile(module, branch):
                              if operations[i+1].startswith('call ') and
                              (value := immediate(op, 'i32.const')) is not None and 32 < value < 512)
             gallery = only(value for value, frequency in widths.items() if frequency >= 3)
+            if gallery is None and 'memory.fill' in operations:
+                gallery = only(value for i, op in enumerate(operations[:-1])
+                               if operations[i+1] == 'memory.fill'
+                               and (value := immediate(op, 'i32.const')) is not None
+                               and 32 < value < 512 and any(section_match(
+                                   operations[i+2:], (op, 'memory.copy'))))
             if 400 < len(operations) < 1400 and gallery is not None and 'i32.load8_u' in operations:
                 result.update(gallery=label+minimum, gallery_species=gallery)
     result.update(_profile_bonus(module, body, {label+minimum: span for label, span in ranges.items()}))

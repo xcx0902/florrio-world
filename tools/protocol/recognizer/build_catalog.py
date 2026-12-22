@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 
 from .commands import client_windows, server_cases
-from .entity import _header, _token_witness, component_getter, component_signature
-from .instructions import sparse_switch, world_function
+from .entity import _branch_code, _header, _token_witness, component_getter, component_signature
+from .instructions import entity_readers, sparse_switch, world_function
 from .module import Module
 from .signatures import describe, semantic_catalog
 from .transport import identify_handshake, recognize_transport
@@ -46,22 +46,23 @@ def build_catalog(builds):
         world = world_function(module)
         if world is None:
             raise ValueError(f'world reader missing in {build}')
-        body = module.functions[world]
-        _, installer, _, _, component_ranges = _header(module, body)
-        ranges = sparse_switch(body)[1]
-        component_code = {key: module.functions[installer][slice(*bounds)]
-                          for key, bounds in component_ranges.items()}
+        readers = entity_readers(module, world)
+        _, installer, _, _, component_ranges = _header(module, module.functions[world], readers=readers)
+        sparse = module.functions[readers[0]]
+        dispatch, ranges = sparse_switch(sparse)
+        branches = _branch_code(sparse, ranges, dispatch)
+        component_code = _branch_code(module.functions[installer], component_ranges)
         getters = {fn: key for key, code in component_code.items()
                    if (fn := component_getter(code)) is not None}
         for role, field in spec['entityFields'].items():
             # Two older archives label the narrow native storage as B. The wire
             # reader reconstructs a varuint before truncating it to one byte.
             kind = 'varuint' if role == 'projectile_type' else field['type']
-            code = body[slice(*ranges[field['id']])]
+            code = branches[field['id']]
             _append(catalog['entities'], role, describe(code, _token_witness(module, code, getters)),
                     type=kind, component=sources['entityGroups'].get(role))
         for identity, kind in spec['unnamedFieldTypes'].items():
-            code = body[slice(*ranges[int(identity)])]
+            code = branches[int(identity)]
             catalog['numericFields'].setdefault(kind, []).append(describe(code))
         for role, identity in spec['entityComponents'].items():
             code = component_code[identity]

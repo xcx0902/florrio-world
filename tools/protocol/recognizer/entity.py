@@ -6,10 +6,12 @@ import math
 from .commands import server_branch
 from .consumers import byte_destination, consumer_roles
 from .full import (
-    _guards, component_storage, full_sections, paired_reader_roles, presence_key, recognize_full, reference_slot,
+    _control, _guards, component_storage, full_sections, paired_reader_roles, presence_key,
+    recognize_full, reference_slot,
 )
 from .instructions import (
-    calls, component_load, if_ranges, immediate, memory_offset, only, section_match, sparse_switch, switches,
+    accumulated_cases, calls, component_load, descriptor_bounds, entity_readers, if_ranges,
+    immediate, memory_offset, narrow_varuint, only, section_match, sparse_switch, switches,
 )
 from .signatures import describe, match_roles
 
@@ -26,7 +28,11 @@ def _component_switch(body):
     for index, labels, ranges in switches(body):
         if not 20 <= len(labels) <= 32:
             continue
-        if body[index-1] != 'i32.sub' or not all(label in ranges for label in labels):
+        if index < 3 or body[index-1] != 'i32.sub' or not all(label in ranges for label in labels):
+            continue
+        if body[index-3] == 'i32.add':
+            if fields := accumulated_cases(body, index, labels, ranges):
+                return fields
             continue
         first = _const(body, index-2)
         old_layout = labels == list(range(1, len(labels))) + [0]
@@ -48,10 +54,45 @@ def _component_switch(body):
     return {}
 
 
-def _header(module, body):
-    arriving_signature = ('i32.load8_u offset=56', 'i32.const 1', 'i32.or', 'i32.store8 offset=56',
-                          'end')
-    for arriving_at, _ in section_match(body, arriving_signature):
+def _branch_code(body, ranges, dispatch=None):
+    """Keep the payload separate from a per-case delta accumulator update."""
+    if dispatch is None:
+        dispatch = next((i for i, labels, targets in switches(body)
+                         if len(labels) == len(ranges) + 1
+                         and accumulated_cases(body, i, labels, targets) == ranges), None)
+    save = None
+    if dispatch is not None and body[dispatch-3] == 'i32.add':
+        save = body[dispatch-4].replace('.get ', '.set ')
+    branches = {}
+    for identity, (left, right) in ranges.items():
+        code = body[left:right]
+        if save:
+            updates = (f'i32.const {identity}', save)
+            skip = {j for i, _ in section_match(code, updates) for j in (i, i+1)}
+            code = tuple(op for i, op in enumerate(code) if i not in skip)
+        branches[identity] = code
+    return branches
+
+
+def _bitmask(installer):
+    choices = set()
+    for _, row in section_match(installer[:36], ('local.get 2', None, None, None, None)):
+        value = _const(row, 1)
+        if row[2:] == ('i32.and', 'i32.eqz', 'if'):
+            choices.add(value)
+        elif row[1:4] == ('i32.const 127', 'i32.le_u', 'if'):
+            # The flags parameter is a zero-extended byte.
+            choices.add(128)
+    return only(choices)
+
+
+def _header(module, body, *, readers=None):
+    arriving_signature = (None, 'i32.const 1', 'i32.or', None, 'end')
+    for arriving_at, mark in section_match(body, arriving_signature):
+        member = memory_offset(mark[0], 'i32.load8_u')
+        if (arriving_at < 6 or member is None or memory_offset(mark[3], 'i32.store8') != member
+                or body[arriving_at-1] != body[arriving_at-2]):
+            continue
         following = body[arriving_at+5:arriving_at+22]
         fulls = [(_const(following, i), arriving_at+5+i+2, following[i-1], True)
                  for i in range(1, min(10, len(following)-2))
@@ -87,8 +128,7 @@ def _header(module, body):
                     (None, None, 'i32.xor', None, 'i32.const 255', 'i32.and', None)):
                 value = _const(row, 1)
                 if (value is not None and row[0].startswith('local.get ')
-                        and row[3].startswith(('local.set ', 'local.tee '))
-                        and row[6].startswith('local.set ')):
+                        and row[3].startswith('local.tee ') and row[6] == tested.replace('.get ', '.set ')):
                     xor, raw = value & 255, row[0]
                     break
         if xor is None:
@@ -111,28 +151,44 @@ def _header(module, body):
             arriving = 128  # xor below confirms the sign bit is inverted on the wire
         else:
             continue
-        for index in range(full_start, min(full_end, full_start+90)):
-            function = immediate(body[index], 'call')
-            if function not in module.functions or body[index-6:index-3] != ('i32.and', 'i32.eqz', 'if'):
+        reader = body
+        if readers is not None and readers[0] != readers[1]:
+            sparse_fn, full_fn = readers
+            # LLVM may branch past the second call instead of using `else`.
+            (start, stop), (other, end) = arms
+            first = body[start:stop]
+            if other == end and first[-1:] == ('br 1',):
+                first = first[:-1]
+                other, end = stop+1, stop+1+len(first)
+            second = body[other:end]
+            expected = (f'call {full_fn}', f'call {sparse_fn}')
+            if (len(first) < 4 or first[:-1] != second[:-1] or not second
+                    or first[0] != body[arriving_at-1] or first[-2] != tested
+                    or (first[-1], second[-1]) != (expected if positive else expected[::-1])):
+                continue
+            reader = module.functions[full_fn]
+            full_start, full_end = 0, len(reader)
+        for index in range(max(7, full_start), min(full_end, full_start+90)):
+            function = immediate(reader[index], 'call')
+            if function not in module.functions or reader[index-6:index-3] != ('i32.and', 'i32.eqz', 'if'):
                 continue
             installer = module.functions[function]
             components = _component_switch(installer)
             if not components:
                 continue
-            skip = _const(body, index-7)
-            flags_local = body[index-1]
-            bitmask = only(_const(window, 1) for _, window in section_match(
-                installer[:36], ('local.get 2', None, 'i32.and', 'i32.eqz', 'if')))
+            skip = _const(reader, index-7)
+            flags_local = reader[index-1]
+            bitmask = _bitmask(installer)
             masks = {full, arriving, skip, bitmask}
             if not all(_single_bit(mask) for mask in masks) or len(masks) != 4:
                 continue
             assignments = {flags_local.replace('.get ', f'.{operation} ')
                            for operation in ('set', 'tee')}
-            limit = next((i for i in range(index+1, full_end) if body[i] in assignments), full_end)
-            extended = only(value for i, op in enumerate(body[index+1:limit], index+1)
+            limit = next((i for i in range(index+1, full_end) if reader[i] in assignments), full_end)
+            extended = only(value for i, op in enumerate(reader[index+1:limit], index+1)
                             if op == flags_local and
-                            body[i+2:i+5] == ('i32.and', 'i32.eqz', 'br_if 0')
-                            and _single_bit(value := _const(body, i+1)) and value not in masks)
+                            reader[i+2:i+5] == ('i32.and', 'i32.eqz', 'br_if 0')
+                            and _single_bit(value := _const(reader, i+1)) and value not in masks)
             if extended is None:
                 continue
             if xor is not None:
@@ -147,6 +203,46 @@ def _angle(branch):
                math.isclose(float.fromhex(op.split()[1]), math.tau / 65535, rel_tol=1e-12)
                and branch[i+1] == 'f64.mul'
                for i, op in enumerate(branch[:-1])) and {'i32.load8_u', 'i32.or'} <= set(branch)
+
+
+def _interpolated_axes(module, cache):
+    """Follow cached coordinates through the interpolator to the returned vector."""
+    for fn, body in module.functions.items():
+        if ('(param i32 i32)' not in module.decls[fn] or '(result' in module.decls[fn]
+                or not all(f'f64.load offset={slot}' in body for slot in cache)):
+            continue
+        targets = {}
+        for _, row in section_match(body, ('local.get 1', None, None, 'local.get 1', None, None)):
+            base = _const(row, 1)
+            slot = memory_offset(row[4], 'f64.load')
+            helper = module.functions.get(immediate(row[5], 'call'), ())
+            if (slot in cache and base is not None and row[2] in ('i32.add', 'i32.sub')
+                    and any(section_match(helper, ('local.get 0', 'local.get 1', 'f64.store offset=8')))):
+                targets[(base if row[2] == 'i32.add' else -base) + 8] = cache[slot]
+        if len(targets) != 2 or not (control := _control(body)):
+            continue
+        outputs = {}
+        for start, end in control[0].items():
+            if (body[start] != 'block (result f64)' or end+1 >= len(body)
+                    or not body[end+1].startswith('local.set ')):
+                continue
+            field = only(targets[slot] for _, row in section_match(
+                body[start+1:end], ('local.get 1', None, 'br 1'))
+                if (slot := memory_offset(row[1], 'f64.load')) in targets)
+            if field is None:
+                continue
+            local = body[end+1].replace('.set ', '.get ')
+            for i, row in section_match(body[end+2:], ('local.get 0', local, None)):
+                offset = memory_offset(row[2], 'f64.store')
+                if offset not in (0, 8):
+                    continue
+                # A camera translation may add to the interpolated value.
+                if all(body[j-1] == 'f64.add' and local in body[j-7:j]
+                       for j in range(end+2, end+2+i) if body[j] in (
+                           body[end+1], local.replace('.get ', '.tee '))):
+                    outputs[offset] = field
+        if len(set(outputs.values())) == 2:
+            yield outputs[0], outputs[8]
 
 
 def _transform_roles(module, branches):
@@ -213,6 +309,8 @@ def _transform_roles(module, branches):
                     break
             if set(outputs) == {0, 8}:
                 witnesses.add((outputs[0], outputs[8]))
+    if not witnesses:
+        witnesses.update(_interpolated_axes(module, {slot: key for key, slot in targets.items()}))
     if xy := only(witnesses):
         roles.update(position_x=xy[0], position_y=xy[1])
         slots = {'x': targets[xy[0]], 'y': targets[xy[1]]}
@@ -352,11 +450,105 @@ def _descriptor_roles(module, branches, fields, field_getters):
             and (identity := only(readers[reader])) is not None and identity not in assigned}
 
 
+def _inline_roles(module, branches, field_getters, fields, tag):
+    """Identify inlined readers by their wire operations and component peers."""
+    groups = defaultdict(list)
+    for field, getter in field_getters.items():
+        if getter is not None:
+            groups[getter].append(field)
+    choices = defaultdict(set)
+    descriptors = {}
+    for getter, group in groups.items():
+        members = set(group)
+        player = {fields.get('flower_flags'), fields.get('gaze')} <= members
+        view = {fields.get('camera_x'), fields.get('camera_y')} <= members
+        slot = {fields.get('slot_health'), fields.get('slot_index')} <= members
+        bytes_ = [key for key in group if byte_destination(branches[key]) is not None]
+        for key in group:
+            code = branches[key]
+            if len(code) < 6:
+                continue
+            helpers = calls(code)[1:]
+            helper = module.functions.get(helpers[0], ()) if len(helpers) == 1 else ()
+            target = code[-3]
+            tagged = tag is not None and any(section_match(
+                code, (f'i32.const {tag}', 'i32.xor', None, 'i32.add')))
+            reference = (code.count('i32.load8_u') == 4 and reference_slot(code) is not None
+                         and any(section_match(code, ('i32.load8_u', 'i32.const 24', 'i32.shl', 'i32.or'))))
+            varint = not helpers and 'i32.const 127' in code and 'i32.const 7' in code and 'i32.shl' in code
+            if view:
+                if reference:
+                    choices['view_follow'].add(key)
+                if ('f32.load align=1' in code and 'i32.reinterpret_f32' in code
+                        and target.startswith('f32.store') and not helpers):
+                    choices['view_zoom'].add(key)
+                if helper and descriptor_bounds(helper) and any(
+                        len(labels) == 3 for _, labels, _ in switches(helper)):
+                    choices['death_source'].add(key)
+            elif slot and varint:
+                if target.startswith('i32.store16 ') and 'i32.const 14' in code:
+                    choices['slot_recharge'].add(key)
+                if target.startswith('i32.store ') and 'i32.const 28' in code:
+                    choices['slot_counter'].add(key)
+            elif player and tagged:
+                if 'i32.store16' in code and descriptor_bounds(code):
+                    choices['equipment'].add(key)
+                if helper and 'loop' in code and any(len(labels) >= 4 for _, labels, _ in switches(helper)):
+                    choices['status_labels'].add(key)
+            elif len(group) == 1:
+                if reference:
+                    choices['segment_leader'].add(key)
+                stores = [memory_offset(op, 'i32.store8') for op in code if op.startswith('i32.store8')]
+                if (not helpers and len(stores) == code.count('i32.load8_u') == 3
+                        and max(stores)-min(stores) == 2 and len(set(stores)) == 3):
+                    choices['portal_color'].add(key)
+            elif len(group) == 2:
+                if target.startswith('i32.store16 ') and (bounds := descriptor_bounds(code)):
+                    descriptors[key] = bounds
+                if (varint and target.startswith('i32.store8 ') and len(bytes_) == 1
+                        and key not in bytes_ and narrow_varuint(code, target)):
+                    choices['projectile_type'].add(key)
+                    choices['projectile_flags'].add(bytes_[0])
+            elif (len(group) == 3 and len(bytes_) == 1 and helper and descriptor_bounds(helper)
+                  and 'i32.store16 align=1' in helper and 'i32.store8 offset=2' in helper
+                  and 'i32.const 28' in code):
+                other = only(members - {key, bytes_[0]})
+                if other is not None and branches[other][-3].startswith('i32.store ') and (
+                        'i32.const 28' in branches[other]):
+                    choices['loot_descriptor'].add(key)
+                    choices['loot_flags'].add(bytes_[0])
+                    choices['loot_count'].add(other)
+            if (helper and helper.count('i32.const 127') >= 4 and 'i32.const 28' in helper
+                    and helper[-1:] == ('i32.store16',) and 'i32.store offset=4' in helper[-8:]
+                    and any(op.startswith('i64.store') for op in code[:14])):
+                choices['map_resource'].add(key)
+
+    # The two packed descriptors share a shape. Their bounds must agree
+    # with the independent equipment or death-source variant, respectively.
+    for role, witness in (('petal', 'equipment'), ('mob', 'death_source')):
+        key = only(choices[witness])
+        if key is None:
+            continue
+        source = branches[key]
+        if role == 'mob':
+            source = module.functions[calls(source)[-1]]
+        bounds = descriptor_bounds(source)
+        field = only(key for key, pair in descriptors.items() if pair == bounds)
+        if field is not None:
+            choices[f'{role}_descriptor'].add(field)
+            if role == 'petal':
+                choices['petal_flags'].update(key for key in groups[field_getters[field]]
+                                              if byte_destination(branches[key]) is not None)
+    result = {name: field for name, values in choices.items() if (field := only(values)) is not None}
+    counts = Counter(result.values())
+    return {name: value for name, value in result.items() if counts[value] == 1}
+
+
 def _field_type(name, definition, branch):
     if name == 'projectile_type':
         # The result is stored as u8. The preceding continuation/mask
         # machinery determines the wire width.
-        return 'varuint' if branch.count('i32.const 127') >= 2 else 'B'
+        return 'varuint' if (branch.count('i32.const 127') >= 2 or narrow_varuint(branch, 'i32.store8')) else 'B'
     return definition['type']
 
 
@@ -425,7 +617,8 @@ def _numeric_types(witnesses, branches, definitions, catalog, assigned, tag):
             kind = 'f'
         elif len(branch) >= 24:
             options = by_signature[witness['detail']] | by_shape[witness['shape']]
-            if (branch.count('i32.const 127') >= 3 and not branch.count('loop')
+            if ((branch.count('i32.const 127') >= 3 or narrow_varuint(branch, branch[-3]))
+                    and 'loop' not in branch
                     and not any(op.startswith('call ') for op in branch[6:])
                     and branch[-3].startswith(('i32.store8', 'i32.store16', 'i32.store '))
                     and 'i32.shl' in branch and 'i32.or' in branch):
@@ -542,20 +735,24 @@ def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=N
                        dispatcher=None, combat_number=None):
     if world is None:
         return {}, {}
-    body = module.functions[world]
-    dispatch, ranges = sparse_switch(body)
-    header, installer, installation, _, components = _header(module, body)
+    sparse, full = entity_readers(module, world)
+    body = module.functions[full]
+    delta = module.functions[sparse]
+    dispatch, ranges = sparse_switch(delta)
+    header, installer, installation, _, components = _header(module, module.functions[world], readers=(sparse, full))
     if not header:
         return {}, {'worldReader': world}
     installer_body = module.functions[installer]
-    component_code = {identity: installer_body[start:end] for identity, (start, end) in components.items()}
+    component_code = _branch_code(installer_body, components)
     getters = {getter: key for key, branch in component_code.items()
                if (getter := component_getter(branch)) is not None}
-    branches = {identity: body[start:end] for identity, (start, end) in ranges.items()}
+    branches = _branch_code(delta, ranges, dispatch)
     field_getters = {key: _getter(branch, getters) for key, branch in branches.items()}
     tag = only(_const(window, 0) for _, window in section_match(
-        body[max(0, dispatch-240):dispatch], (None, 'i32.xor', None, 'i32.eqz'))
+        delta[max(0, dispatch-240):dispatch], (None, 'i32.xor', None, 'i32.eqz'))
         if _const(window, 0) is not None and window[2].startswith('local.tee '))
+    if delta[dispatch-3] == 'i32.add':
+        tag = _const(delta, dispatch-6)
     definitions = catalog['entities']
     fields, slots = _transform_roles(module, branches)
     direct_roles = {
@@ -566,6 +763,10 @@ def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=N
     }
     fields.update(consumer_roles(module, world, branches, field_getters, tag, ready_opcode))
     fields.update(_link_roles(module, branches, field_getters.get(fields.get('angle'))))
+    inferred = _inline_roles(module, branches, field_getters, fields, tag)
+    labels = inferred.pop('status_labels', None)
+    fields.update((name, value) for name, value in inferred.items()
+                  if name in definitions and name not in fields and value not in fields.values())
     if 'camera_x' in fields and 'camera_y' in fields:
         # The radius reader uses the same interpolation template as each axis.
         # Its different component and its use as one scalar distinguish it.
@@ -631,6 +832,10 @@ def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=N
             component_ids['marker'] = marker
     # Labels can move to the player while effect_flags stays on effects.
     # Match the optional variant reader after voting so it cannot move the owner.
+    if ('status_labels' in definitions and 'status_labels' not in fields and labels is not None
+            and labels not in fields.values() and 'player' in component_ids
+            and getters.get(field_getters[labels]) == component_ids['player']):
+        fields['status_labels'] = labels
     if 'status_labels' in definitions and 'status_labels' not in fields and 'player' in component_ids:
         candidates = {}
         for key, branch in branches.items():
@@ -679,5 +884,8 @@ def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=N
         result['fullComponentReaders'] = full_readers
     if tag is not None:
         result['tags'] = {'xor_mask': tag, 'end': tag}
-    return result, {'worldReader': world, 'componentInstaller': installer,
-                    'sparseDispatchInstruction': dispatch, 'sparseBranches': len(ranges)}
+    evidence = {'worldReader': world, 'componentInstaller': installer,
+                'sparseDispatchInstruction': dispatch, 'sparseBranches': len(ranges)}
+    if sparse != world:
+        evidence.update(sparseReader=sparse, fullReader=full)
+    return result, evidence

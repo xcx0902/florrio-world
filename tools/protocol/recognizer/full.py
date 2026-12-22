@@ -3,7 +3,9 @@
 from collections import defaultdict
 from functools import lru_cache
 
-from .instructions import calls, component_load, immediate, memory_offset, only, section_match
+from .instructions import (
+    calls, component_load, descriptor_bounds, immediate, memory_offset, narrow_varuint, only, section_match,
+)
 
 
 def _control(body):
@@ -128,7 +130,10 @@ def _guards(body, entity, storage):
                 'i32.const 0', 'i32.ge_s' if op.startswith('br_if ') else 'i32.lt_s'):
             extends = body[condition-5:condition-1] == (
                 'i32.const 24', 'i32.shl', 'i32.const 24', 'i32.shr_s')
-            key = flag_at(condition - (6 if extends else 2)), 128
+            source = condition - (6 if extends else 2)
+            if body[source] == 'i32.extend8_s':
+                source -= 1
+            key = flag_at(source), 128
         else:
             load = condition-1 if body[condition].startswith('local.tee ') else condition
             if body[load-1] != entity:
@@ -205,8 +210,9 @@ def _payload(code, stream, name, branches, fields, geometry, rotation):
     aligned = sum(1 for _ in section_match(code, (stream, 'i32.load offset=12')))
     byte_loads = code.count('i32.load8_u')
     typed = sum(1 for i, _ in section_match(code, ('i32.load8_u', 'i32.const 24', 'i32.shl', 'i32.or'))
-                if code[i+7:i+9] in ((f'i32.const {rotation}', 'i32.rotr'),
-                                     (f'i32.const {(-rotation) % 32}', 'i32.rotl'))
+                if any(code[j:j+2] in ((f'i32.const {rotation}', 'i32.rotr'),
+                                       (f'i32.const {(-rotation) % 32}', 'i32.rotl'))
+                       for j in (i+4, i+7))
                 or (rotation == 0 and not {'i32.rotl', 'i32.rotr'} & set(code[i+4:i+11])))
     known_helpers = [i for i, op in enumerate(code[:-1]) if op == stream and code[i+1].startswith('call ')]
     if 'loop' in code and name not in ('web', 'mob_state'):
@@ -240,13 +246,28 @@ def _payload(code, stream, name, branches, fields, geometry, rotation):
             types = [(role, 'descriptor'), (f'{name}_flags', 'B')]
             if site > code.index('i32.load8_u'):
                 types.reverse()
-    if (name == 'projectile' and aligned in (1, 2) and not calls(code)
-            and code.count('i32.const 127') == 4 and code.count('i32.load8_s') == 6
-            and byte_loads == 3 and len(list(section_match(code, ('i32.const 7', 'i32.shl')))) == 2):
-        offsets = _field_stores(code, stream, branches, fields, ('projectile_type', 'projectile_flags'))
-        if offsets is not None:
-            sorted_roles = sorted(offsets, key=offsets.get)
-            types = [(role, 'varuint' if role == 'projectile_type' else 'B') for role in sorted_roles]
+    if name in ('petal', 'mob', 'projectile') and not calls(code):
+        value, kind = ('projectile_type', 'varuint') if name == 'projectile' else (f'{name}_descriptor', 'descriptor')
+        flags = f'{name}_flags'
+        offsets = _field_stores(code, stream, branches, fields, (value, flags))
+        if offsets is None:
+            return None
+        first = min(offsets.values())+1
+        payload, flag = code[:first], code[first:]
+        if offsets[flags] < offsets[value]:
+            flag, payload = payload, flag
+        if name == 'projectile':
+            if (aligned in (1, 2) and code.count('i32.const 127') == 4 and code.count('i32.load8_s') == 6
+                    and byte_loads == 3 and len(list(section_match(code, ('i32.const 7', 'i32.shl')))) == 2):
+                types = [(value, kind), (flags, 'B')]
+            elif aligned == 2 and byte_loads == 1 and narrow_varuint(payload, 'i32.store8'):
+                types = [(value, kind), (flags, 'B')]
+        elif (aligned == byte_loads == 2 and flag.count('i32.load8_u') == 1
+              and (bounds := descriptor_bounds(payload))
+              and bounds == descriptor_bounds(branches[fields[value]])):
+            types = [(value, kind), (flags, 'B')]
+        if types and offsets[flags] < offsets[value]:
+            types.reverse()
     if types is None:
         return None
     # A full reader's order can differ from the sparse order. The simple byte
@@ -275,14 +296,16 @@ def _name_payload(code, stream, branches, fields):
     for start, end in zip(starts, [starts[1], len(code)]):
         reader = code[start:end]
         sinks = []
-        for index, chunk in section_match(reader, (None,) * 6):
-            left = memory_offset(chunk[0], 'i64.load')
-            right = memory_offset(chunk[4], 'i32.load')
-            if (left is not None and right == left + 8
-                    and chunk[1].startswith('i64.store') and chunk[-1].startswith('i32.store')
-                    and index >= 2 and reader[index-1] == chunk[3]
-                    and reader[index-2] == chunk[2]):
-                sinks.append((chunk[1], chunk[-1]))
+        for _, chunk in section_match(reader, (None,) * 8):
+            if chunk[:2] != chunk[4:6]:
+                continue
+            wide, narrow = chunk[2:4], chunk[6:8]
+            if wide[0].startswith('i32.load '):
+                wide, narrow = narrow, wide
+            left = memory_offset(wide[0], 'i64.load')
+            if (left is not None and memory_offset(narrow[0], 'i32.load') == left + 8
+                    and wide[1].startswith('i64.store') and narrow[1].startswith('i32.store')):
+                sinks.append((wide[1], narrow[1]))
         if len(sinks) != 1 or len(calls(reader)) != 2:
             return None
         span = ('i32.load8_u', 'i32.eqz', 'br_if 1')
@@ -369,9 +392,10 @@ def _field_stores(code, stream, branches, fields, roles, *, exclude=()):
         sparse = branches.get(fields.get(role), ())
         if len(sparse) < 5 or not sparse[-3].startswith(('i32.store ', 'i32.store8 ', 'i32.store16 ')):
             return None
-        targets[role] = sparse[-3]
+        # The two sites can give different alignment hints for the same member.
+        targets[role] = sparse[-3].partition(' align=')[0]
     stores = {role: [at for at, op in enumerate(code)
-                     if op == target and at not in exclude and stream not in code[at-3:at]]
+                     if op.partition(' align=')[0] == target and at not in exclude and stream not in code[at-3:at]]
               for role, target in targets.items()}
     if all(len(positions) == 1 for positions in stores.values()):
         return {role: positions[0] for role, positions in stores.items()}
@@ -398,6 +422,13 @@ def reference_slot(branch):
         if (left is not None and right == left + 4 and row[0] == row[3]
                 and row[2].startswith('local.set ') and f'i32.store offset={left}' in branch[-100:]):
             offsets.append(left - 4)
+    if not offsets and len(branch) >= 5:
+        # A direct move repairs both links, then commits the handle last.
+        slot = memory_offset(branch[-3], 'i32.store')
+        if (slot and branch[-5].startswith('local.get ') and branch[-2].startswith('br ')
+                and all(f'i32.store offset={slot+step}' in branch[-50:] for step in (4, 8))
+                and 'i32.store offset=4' in branch[-50:] and 'i32.store offset=8' in branch[-50:]):
+            return slot
     return only(offsets)
 
 
@@ -470,6 +501,17 @@ def _talent_copy(code):
     # bytes14 is copied as two overlapping 8-byte words. Check both the
     # packet-to-scratch and scratch-to-player spans, regardless of stack base.
     stride = 14 - 8
+    for at, row in section_match(code, (None, None, None, None, None, None, None, None)):
+        if not row[3].startswith('i64.store') or row[0:2] != row[4:6]:
+            continue
+        scratch, dest = memory_offset(row[6], 'i64.load'), memory_offset(row[7], 'i64.store')
+        if (scratch is None or dest is None or memory_offset(row[2], 'i64.load') != scratch+stride
+                or memory_offset(row[3], 'i64.store') != dest+stride):
+            continue
+        prefix = code[max(0, at-64):at]
+        if ('memory.copy' in prefix and 'memory.fill' in prefix and 'i32.const 14' in prefix
+                and any(section_match(prefix, (row[1], f'i32.const {scratch}', 'i32.add')))):
+            yield at+7, row[0], dest
     pair = (None, 'i64.load align=1', None, None, None, None, None, 'i32.const 14')
     for at, row in section_match(code, pair):
         scratch = memory_offset(row[2], 'i64.store')
@@ -490,6 +532,17 @@ def _talent_copy(code):
 
 
 def _member_offset(code, detect, *, sparse=False):
+    if sparse and len(code) > 6 and code[1].startswith('call ') and not code[2].startswith('local.set '):
+        # The getter result stays on the operand stack until the last store.
+        if detect == _masked_byte and len(list(section_match(
+                code, ('i32.load8_u', 'i32.const 3', 'i32.and', code[-4].replace('.get ', '.set '))))) == 1:
+            return memory_offset(code[-3], 'i32.store8')
+        if (detect == _masked_word and 'i32.load16_u align=1' in code
+                and code[-8:-6] == ('i32.const 3', 'i32.and')
+                and (scratch := memory_offset(code[-4], 'i32.load16_u')) is not None
+                and memory_offset(code[-6], 'i32.store8') == scratch+1):
+            return memory_offset(code[-3], 'i32.store16')
+        return None
     match = only(detect(code))
     if not match:
         return None
@@ -545,8 +598,7 @@ def paired_reader_roles(sections, branches, fields, getters, field_getters, comp
                 continue
             for field in candidates[identity]:
                 branch = branches[field]
-                if (len(branch) < 6 or branch[1] != f'call {field_getters[field]}'
-                        or not branch[2].startswith('local.set ')):
+                if len(branch) < 6 or branch[1] != f'call {field_getters[field]}':
                     continue
                 if _member_offset(branch, detect, sparse=True) == target:
                     choices.append(field)
@@ -605,9 +657,10 @@ def _player_prefix(code, stream, flags, extended, branches, fields, field_types)
         if kind == 'B':
             if span.count('i32.load8_u') != 1 or 'i32.load8_s' in span:
                 return None
-        elif (span.count('i32.const 127') < 2 or 'i32.load8_s' not in span
-              or not any(section_match(span, ('i32.const 7', 'i32.shl')))
-              or not any(section_match(span, (f'i32.const {high_shift}', 'i32.shl')))):
+        elif not narrow_varuint(span, target) and (
+                span.count('i32.const 127') < 2 or 'i32.load8_s' not in span
+                or not any(section_match(span, ('i32.const 7', 'i32.shl')))
+                or not any(section_match(span, (f'i32.const {high_shift}', 'i32.shl')))):
             return None
         result.append(dict(name=names.get(identity, f'field_{identity}'), type=kind))
         previous = index + 1
@@ -635,7 +688,11 @@ def full_sections(module, body, installation, component_code):
             if depth < 0:
                 return None
     else:
-        return None
+        # A separate reader ends at the function boundary. WABT omits
+        # that implicit `end`, unlike the enclosing arm of an inline reader.
+        if depth:
+            return None
+        end = len(body)
     full = body[start:end]
     if not full or not entity.startswith('local.get ') or not stream.startswith('local.get '):
         return None
