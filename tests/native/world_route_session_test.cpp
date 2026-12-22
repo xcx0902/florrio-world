@@ -170,10 +170,12 @@ void checkpoint_and_document_reentry(florr::store::Guests& guests,
     router.confirm_projection(account, *router.world_for(account));
   };
   transfer("desert", "desert-visit");
+  check(garden.checkpoint_progress(account) == nullptr,
+        "Switching maps must clear the non-destination checkpoint");
   visit({1024, 1024});
   transfer("garden", "garden-return");
-  check(garden.checkpoint_progress(account)->checkpoint_id == "high",
-        "Returning from another map overwrote the destination's highest checkpoint");
+  check(garden.checkpoint_progress(account) == nullptr,
+        "A source checkpoint must not be carried into the destination map");
   transfer("ant_hell", "submap-entry");
   visit({2048, 1024});
   check(guests.world_progress(token)->map_id == "garden",
@@ -247,12 +249,14 @@ void checkpoint_and_document_reentry(florr::store::Guests& guests,
   desert->restore_checkpoint(account, {"desert", "high", 4, 1, 0, true});
   garden.set_reentry_point(account, core::Vec2{3072, 3072});
   selected.send(request(3, client_command::select_map, {0}));
-  check(!garden.checkpoint_progress(account) && desert->checkpoint_progress(account),
-        "Selecting another map must reset only the destination checkpoint");
+  check(garden.checkpoint_progress(account) &&
+            garden.checkpoint_progress(account)->checkpoint_id == "high" &&
+            desert->checkpoint_progress(account) == nullptr,
+        "Selecting another map must preserve the destination checkpoint and clear non-destination state");
   selected.send(request(4, client_command::ready, {1}));
   advance(selected);
-  check((position() - garden.spawn_point()).length() < 1,
-        "Selecting another map retained its checkpoint or reentry point");
+  check((position() - core::Vec2{2048, 1024}).length() < 257,
+        "Selecting another map lost its existing target checkpoint or retained a stale reentry point");
   selected.send(request(5, client_command::leave_run));
   advance(selected);
   selected.send(request(6, client_command::select_map, {1}));
@@ -265,8 +269,10 @@ void checkpoint_and_document_reentry(florr::store::Guests& guests,
   selected.send(request(9, client_command::select_map, {1}));
   selected.send(request(10, client_command::ready, {1}));
   advance(selected);
-  check(!desert->checkpoint_progress(account) && (position() - desert->spawn_point()).length() < 1,
-        "Selecting the current map must also clear its checkpoint and return to spawn");
+  check(desert->checkpoint_progress(account) &&
+            desert->checkpoint_progress(account)->checkpoint_id == "high" &&
+            (position() - core::Vec2{2048, 1024}).length() < 257,
+        "Selecting the current map must preserve its checkpoint while clearing the old reentry point");
 
   world::WorldInstance restarted_garden(core::WorldInstanceId(200), map("garden"), 1, catalog);
   app::WorldRouter restarted_router(restarted_garden, catalog, 1);

@@ -281,11 +281,10 @@ bool WorldInstance::accept_transfer(const TransferPlayer& incoming, core::Vec2 p
   pending_names_.erase(incoming.account);
   loadouts_[incoming.account] = incoming.loadout;
   pending_loadouts_.erase(incoming.account);
-  if (incoming.checkpoint) {
+  if (incoming.checkpoint && incoming.checkpoint->map_id == map_->map_id()) {
     const auto* previous = checkpoint_progress(incoming.account);
     if (!previous || previous->map_id != map_->map_id() ||
-        (incoming.checkpoint->map_id == map_->map_id() &&
-         incoming.checkpoint->tier >= previous->tier)) {
+        incoming.checkpoint->tier >= previous->tier) {
       restore_checkpoint(incoming.account, *incoming.checkpoint);
     }
   }

@@ -651,8 +651,11 @@ bool WorldRouter::select_start_map(core::AccountId account, const std::string& m
   if (map != "hel" && hel_locked(account)) return false;
   auto* destination = ensure_world(map);
   if (!destination) return false;
-  destination->clear_checkpoint(account);
-  destination->set_reentry_point(account, std::nullopt);
+  for (const auto& [name, instance] : worlds_) {
+    (void)name;
+    if (instance != destination) instance->clear_checkpoint(account);
+    instance->set_reentry_point(account, std::nullopt);
+  }
   selected_maps_[account] = map;
   auto* source = world_for(account);
   // A committed transfer already moved ownership. Abandoning that run from
@@ -828,8 +831,15 @@ TransferOperation WorldRouter::transfer_to(core::AccountId account,
     return result;
   }
   result.phase = TransferPhase::active;
-  remember(account, *target);
   const auto& map = target->map().map_id();
+  if (is_main_map(map)) {
+    for (const auto& [route, instance] : worlds_) {
+      (void)route;
+      if (instance != target) instance->clear_checkpoint(account);
+      instance->set_reentry_point(account, std::nullopt);
+    }
+  }
+  remember(account, *target);
   target->set_reentry_point(account, is_main_map(map) ? std::nullopt : std::optional{*reserved});
   warp_armed_[account] = false;
   result.destination_life = target->players().find_account(account)->life;
@@ -986,6 +996,11 @@ void WorldRouter::update_marks() {
       }
       operation.phase = TransferPhase::active;
       operation.destination_life = target->players().find_account(account)->life;
+      for (const auto& [route, instance] : worlds_) {
+        (void)route;
+        if (instance != target) instance->clear_checkpoint(account);
+        instance->set_reentry_point(account, std::nullopt);
+      }
       remember(account, *target);
       target->set_reentry_point(account, std::nullopt);
       warp_armed_[account] = false;
