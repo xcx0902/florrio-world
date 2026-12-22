@@ -2,6 +2,151 @@
 // These functions never fabricate a response or change a message payload.
 (() => {
   'use strict';
+
+  // The frozen client draws its account and social controls on the canvas. Keep
+  // the original renderer, but remove the Apple/Discord targets from its output
+  // and input path before the client can expose them to the player.
+  function installSocialUiFilter() {
+    const hidden = [];
+    let loginBackground;
+    let loginBackgroundContext;
+    let copying = false;
+    const targetText = (value) =>
+      /(?:apple|discord|アップル|ディスコード)/i.test(String(value));
+    const point = (matrix, x, y) => ({
+      x: matrix.a * x + matrix.c * y + matrix.e,
+      y: matrix.b * x + matrix.d * y + matrix.f,
+    });
+    const rememberLoginBackground = (context) => {
+      if (copying || !context.canvas || context.canvas.id !== 'canvas') return;
+      if (!loginBackground || loginBackground.width !== context.canvas.width ||
+          loginBackground.height !== context.canvas.height) {
+        loginBackground = document.createElement('canvas');
+        loginBackground.width = context.canvas.width;
+        loginBackground.height = context.canvas.height;
+        loginBackgroundContext = loginBackground.getContext('2d');
+      }
+      copying = true;
+      loginBackgroundContext.setTransform(1, 0, 0, 1, 0, 0);
+      loginBackgroundContext.clearRect(0, 0, loginBackground.width, loginBackground.height);
+      loginBackgroundContext.drawImage(context.canvas, 0, 0);
+      copying = false;
+    };
+    const captureRegion = (context, region) => {
+      const x = Math.max(0, Math.floor(region.x));
+      const y = Math.max(0, Math.floor(region.y));
+      const right = Math.min(context.canvas.width, Math.ceil(region.x + region.width));
+      const bottom = Math.min(context.canvas.height, Math.ceil(region.y + region.height));
+      const width = right - x;
+      const height = bottom - y;
+      if (width <= 0 || height <= 0) return null;
+      const snapshot = document.createElement('canvas');
+      snapshot.width = width;
+      snapshot.height = height;
+      snapshot.getContext('2d').drawImage(
+        context.canvas, x, y, width, height, 0, 0, width, height,
+      );
+      return { x, y, width, height, snapshot };
+    };
+    const restore = (context, region, source) => {
+      if (!region || !source) return;
+      copying = true;
+      try {
+        context.save();
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.drawImage(
+          source, region.x, region.y, region.width, region.height,
+          region.x, region.y, region.width, region.height,
+        );
+        context.restore();
+      } finally {
+        copying = false;
+      }
+    };
+    const hideTarget = function (text, x, y) {
+      if (!targetText(text) || this.canvas?.id !== 'canvas') return false;
+      const matrix = this.getTransform();
+      const metrics = this.measureText(String(text));
+      const center = point(matrix,
+        x + (metrics.actualBoundingBoxRight - metrics.actualBoundingBoxLeft) / 2,
+        y + (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2);
+      const scaleX = Math.max(0.01, Math.hypot(matrix.a, matrix.b));
+      const scaleY = Math.max(0.01, Math.hypot(matrix.c, matrix.d));
+      const loginButton = Boolean(loginBackground) && String(text).length <= 64 &&
+        Math.abs(center.x - this.canvas.width / 2) < this.canvas.width * .2 &&
+        center.y > this.canvas.height * .45 && center.y < this.canvas.height * .7;
+      const width = (loginButton ? 220 : metrics.width + 32) * scaleX;
+      const height = (loginButton ? 42 : 28) * scaleY;
+      const region = {
+        x: Math.max(0, (loginButton ? this.canvas.width / 2 : center.x) - width / 2),
+        y: Math.max(0, center.y - height / 2),
+        width: Math.min(this.canvas.width, width),
+        height: Math.min(this.canvas.height, height),
+      };
+      const captured = loginButton ? null : captureRegion(this, region);
+      if (!loginButton && !captured) return true;
+      const target = captured ?? {
+        x: Math.max(0, Math.floor(region.x)),
+        y: Math.max(0, Math.floor(region.y)),
+        width: Math.min(this.canvas.width, Math.ceil(region.x + region.width)) -
+          Math.max(0, Math.floor(region.x)),
+        height: Math.min(this.canvas.height, Math.ceil(region.y + region.height)) -
+          Math.max(0, Math.floor(region.y)),
+      };
+      hidden.push(target);
+      while (hidden.length > 64) hidden.shift();
+      restore(this, target, loginButton ? loginBackground : captured.snapshot);
+      return true;
+    };
+    const fillText = CanvasRenderingContext2D.prototype.fillText;
+    const strokeText = CanvasRenderingContext2D.prototype.strokeText;
+    const clearRect = CanvasRenderingContext2D.prototype.clearRect;
+    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+      if (this.canvas?.id === 'canvas' && args[2] >= this.canvas.width * .9 &&
+          args[3] >= this.canvas.height * .9) {
+        hidden.length = 0;
+        loginBackground = undefined;
+        loginBackgroundContext = undefined;
+      }
+      return clearRect.apply(this, args);
+    };
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...rest) {
+      if (hideTarget.call(this, text, x, y)) return;
+      if (String(text) === 'florr.io') rememberLoginBackground(this);
+      return fillText.call(this, text, x, y, ...rest);
+    };
+    CanvasRenderingContext2D.prototype.strokeText = function (text, x, y, ...rest) {
+      if (hideTarget.call(this, text, x, y)) return;
+      if (String(text) === 'florr.io') rememberLoginBackground(this);
+      return strokeText.call(this, text, x, y, ...rest);
+    };
+    const block = (event) => {
+      const canvas = event.currentTarget;
+      const touch = event.changedTouches?.[0] ?? event.touches?.[0];
+      const clientX = event.clientX ?? touch?.clientX;
+      const clientY = event.clientY ?? touch?.clientY;
+      if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = (clientX - rect.left) * canvas.width / rect.width;
+      const y = (clientY - rect.top) * canvas.height / rect.height;
+      if (!hidden.some((region) => x >= region.x && x <= region.x + region.width &&
+          y >= region.y && y <= region.y + region.height)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    const canvas = document.getElementById('canvas');
+    if (!canvas) return;
+    for (const type of [
+      'pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'click',
+      'touchstart', 'touchend',
+    ]) canvas.addEventListener(type, block, { capture: true, passive: false });
+    Object.defineProperty(window, '__worldSocialUiFilter', {
+      value: Object.freeze({ hidden }),
+      configurable: false,
+    });
+  }
+  installSocialUiFilter();
   if (window.__worldLocal) throw new Error('World local adapter already installed');
   const local = new URL(window.location.href);
   if (!['http:', 'https:'].includes(local.protocol)) {
