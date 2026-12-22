@@ -379,6 +379,7 @@ struct PetalStateView {
   double reload_remaining{};
   double reload_seconds{};
   std::size_t loadout_slot{};
+  double damage{};
 };
 
 struct DroppedItem {

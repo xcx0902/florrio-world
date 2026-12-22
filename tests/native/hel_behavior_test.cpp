@@ -203,6 +203,55 @@ void centipede_independent_links_and_split() {
   });
   check(promotions > 0, "destroying a middle link promotes its surviving tail into an independent chain");
 }
+void player_domino_damage_matches_face_for_every_rarity() {
+  const auto& definition = catalog()->petal(w::Petal::domino);
+  unsigned supported{};
+  for (std::size_t tier = 0; tier < w::rarity_count; ++tier) {
+    const auto rarity = static_cast<w::Rarity>(tier);
+    const auto& rules = definition.rarities[rarity];
+    if (!rules) continue;
+    ++supported;
+    check(rules->damage_range.has_value(),
+          "every supported Domino rarity exports a damage range");
+    if (!rules->damage_range) continue;
+
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::domino, rarity};
+    auto world = make_world(loadout);
+    const auto states = world->petal_states();
+    const auto slot = std::ranges::find_if(states, [](const auto& state) {
+      return state.kind == w::Petal::domino;
+    });
+    check(slot != states.end() && slot->entity.valid(),
+          "player Domino materializes for every supported rarity");
+    if (slot == states.end() || !slot->entity.valid()) continue;
+
+    const auto* value = world->profile(slot->entity);
+    check(value && value->domino_tile && *value->domino_tile < 28,
+          "player Domino publishes one native tile in the double-six range");
+    if (!value || !value->domino_tile || *value->domino_tile >= 28) continue;
+
+    unsigned remainder = *value->domino_tile, first{}, second{};
+    for (; first <= 6; ++first) {
+      if (remainder <= first) {
+        second = remainder;
+        break;
+      }
+      remainder -= first + 1;
+    }
+    const double expected =
+        rules->damage_range->at(1) * static_cast<double>(first * second) / 36;
+    check(near(value->damage, expected),
+          "player Domino entity damage matches its displayed pips and rarity range");
+    check(near(slot->damage, expected),
+          "player Domino slot damage matches its entity for Lentil attraction");
+    check(first * second == 0 ? near(value->damage, 0) : value->damage > 0,
+          "blank Domino is zero damage and every nonblank Domino deals positive damage");
+  }
+  check(supported == w::rarity_count,
+        "Domino damage behavior is covered at every exported catalog rarity");
+}
+
 void gambler_equipment_targets_and_corruption() {
   for (const auto rarity : {w::Rarity::common, w::Rarity::rare, w::Rarity::mythic}) {
     auto world = make_world();
@@ -416,6 +465,7 @@ void corruption_disables_bandage() {
 }
 }  // namespace
 int main() {
+  player_domino_damage_matches_face_for_every_rarity();
   beetle_warning_and_fixed_destination();
   wasp_physical_five_shot_fan();
   spider_immunity_poison_and_spin();

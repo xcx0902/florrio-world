@@ -42,6 +42,22 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     value.orbit = false;
     value.orbit_radius = 0;
   }
+  if (slot.kind == Petal::domino && rules && rules->damage_range) {
+    // The displayed native face is derived from this tile, so roll it once and
+    // use the same pips for both the entity and the orbit slot's damage.
+    const auto tile = static_cast<std::uint8_t>(rng_.unit(core::RngStream::effects) * 28);
+    value.domino_tile = tile;
+    unsigned remainder = tile, first{}, second{};
+    for (; first <= 6; ++first) {
+      if (remainder <= first) {
+        second = remainder;
+        break;
+      }
+      remainder -= first + 1;
+    }
+    slot.damage = rules->damage_range->at(1) * static_cast<double>(first * second) / 36;
+    value.damage = slot.damage;
+  }
   if (slot.kind == Petal::chip) {
     value.evasion = rarity_attribute(rules, "evasion", 0);
   }

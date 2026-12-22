@@ -136,7 +136,6 @@ void lifecycle_and_restart(const std::filesystem::path& path) {
   store::Guests guests(path);
   const auto caster_token = guests.identify("").token;
   const auto target_token = guests.identify("").token;
-  double deadline{};
   {
     Fixture fixture(guests);
     Client caster(fixture.sessions, caster_token), target(fixture.sessions, target_token);
@@ -152,10 +151,9 @@ void lifecycle_and_restart(const std::filesystem::path& path) {
     const auto old_life = fixture.begin_mark(caster, target, world::Rarity::super);
     fixture.finish_mark(account, old_life);
     auto* hel = fixture.router.world_for(account);
-    deadline = 1800000300;
-    require(hel->map().map_id() == "hel" && fixture.router.hel_until(account) == deadline &&
-                guests.hel_until(target_token) == deadline && fixture.router.hel_locked(account),
-            "Super Mark did not transfer and persist a five-minute deadline");
+    require(hel->map().map_id() == "hel" && fixture.router.hel_until(account) == 0 &&
+                guests.hel_until(target_token) == 0 && !fixture.router.hel_locked(account),
+            "Mark must transfer and revive in Hel without persisting confinement");
     const auto* revived = hel->players().find_account(account);
     require(revived->phase == sim::PlayerPhase::alive && revived->life != old_life &&
                 hel->profile(revived->body)->health == hel->profile(revived->body)->max_health &&
@@ -165,49 +163,18 @@ void lifecycle_and_restart(const std::filesystem::path& path) {
     require(target.session.active_world() == hel, "Native session did not follow the Mark transfer");
     projection.world = hel;
     const auto profile = app::stored_profile(guests, projection, *hel->catalog(), &fixture.router);
-    require(profile.hel_until == deadline && profile.selected_main_map == 4 &&
+    require(!profile.hel_until && profile.selected_main_map == 4 &&
                 (profile.visited_main_maps & 17u) == 17u,
-            "Cached profile did not unlock native Hel access and publish its lock timer");
+            "Mark must unlock native Hel access without publishing a lock timer");
     require(guests.world_progress(target_token)->selected_map == "hel" &&
                 guests.world_progress(target_token)->map_id == "hel",
-            "Mark did not atomically save home and current main map");
-    const auto rejected = fixture.router.transfer(account, revived->controller, revived->life,
-                                                    "garden", "", "confined");
-    require(!rejected.committed() && rejected.reason == app::TransferReason::hel_locked &&
-                !fixture.router.select_start_map(account, "garden"),
-            "A confined flower escaped through transfer or home selection");
-    target.request(command::leave_run);
-    fixture.router.step(.05);
-    target.tick();
-    target.request(command::select_map, {0});
-    require(fixture.router.selected_map(account) == "hel", "Native map request bypassed confinement");
-    fixture.ready(target);
-    hel->enqueue_kill(hel->players().find_account(account)->life);
-    fixture.router.step(.05);
-    target.tick();
-    target.request(command::continue_after_death);
-    fixture.router.step(.05);
-    target.tick();
-    fixture.ready(target);
-    require(fixture.router.world_for(account) == hel && guests.hel_until(target_token) == deadline,
-            "Death, Continue or Abandon cleared Hel confinement");
+            "Mark did not atomically save Hel as home and current main map");
 
-    fixture.clock.advance(100000);
-    auto life = fixture.begin_mark(caster, target, world::Rarity::eternal);
-    fixture.finish_mark(account, life);
-    require(guests.hel_until(target_token) == 1800003700,
-            "Eternal Mark in Hel did not reset the deadline to one hour");
-    target.tick();
-    fixture.clock.advance(1000);
-    life = fixture.begin_mark(caster, target, world::Rarity::super);
-    fixture.finish_mark(account, life);
-    deadline = 1800000401;
-    require(guests.hel_until(target_token) == deadline,
-            "A new Mark must reset, rather than extend/max, the confinement timer");
     Client replacement(fixture.sessions, target_token);
-    require(replacement.session.active_world() == hel && fixture.router.hel_locked(account) &&
-                !fixture.router.select_start_map(account, "garden"),
-            "Refreshing the document escaped Hel");
+    require(replacement.session.active_world()->map().map_id() == "hel" &&
+                !fixture.router.hel_locked(account) && fixture.router.select_start_map(account, "garden") &&
+                fixture.router.world_for(account)->map().map_id() == "garden",
+            "Reconnect or home selection retained the removed Hel confinement");
   }
   {
     store::Guests reopened(path);
@@ -215,19 +182,13 @@ void lifecycle_and_restart(const std::filesystem::path& path) {
     Client target(restarted.sessions, target_token);
     const auto account = target.session.account();
     require(target.session.active_world()->map().map_id() == "hel" &&
-                restarted.router.hel_until(account) == deadline && restarted.router.hel_locked(account),
-            "A new process/router failed to restore the absolute Mark deadline");
-    restarted.clock.advance(static_cast<std::int64_t>((deadline - 1800000000) * 1000) - 1);
-    require(restarted.router.hel_locked(account) &&
-                !restarted.router.select_start_map(account, "garden"),
-            "Confinement expired before its exact wall-clock boundary");
-    restarted.clock.advance(1);
-    require(!restarted.router.hel_locked(account) && restarted.router.select_start_map(account, "garden") &&
-                restarted.router.select_start_map(account, "hel"),
-            "Expiry did not allow escape and permanent direct Hel access");
+                restarted.router.hel_until(account) == 0 && !restarted.router.hel_locked(account) &&
+                restarted.router.select_start_map(account, "garden") &&
+                restarted.router.world_for(account)->map().map_id() == "garden",
+            "Restart restored obsolete confinement or prevented leaving Hel");
     const auto visited = reopened.visited_maps(target_token);
     require(std::count(visited.begin(), visited.end(), "hel") == 1,
-            "Hel discovery was lost or duplicated after restart/expiry");
+            "Hel discovery was lost or duplicated after restart");
   }
 }
 
@@ -238,7 +199,7 @@ void failed_commit_retries(const std::filesystem::path& path) {
   Client caster(fixture.sessions, caster_token), target(fixture.sessions, token);
   fixture.ready(caster);
   fixture.ready(target);
-  execute_sql(path, "CREATE TRIGGER fail_mark BEFORE INSERT ON hel_confinement "
+  execute_sql(path, "CREATE TRIGGER fail_mark BEFORE UPDATE OF version ON profiles "
                     "BEGIN SELECT RAISE(ABORT,'mark failed'); END;");
   const auto account = target.session.account();
   const auto life = fixture.begin_mark(caster, target, world::Rarity::unique);
@@ -251,26 +212,28 @@ void failed_commit_retries(const std::filesystem::path& path) {
           "Failed Mark commit moved the flower or partially saved unlock/deadline/version");
   execute_sql(path, "DROP TRIGGER fail_mark;");
   fixture.finish_mark(account, life);
-  require(guests.hel_until(token) == 1800003600 &&
+  require(guests.hel_until(token) == 0 && !fixture.router.hel_locked(account) &&
               fixture.router.world_for(account)->map().map_id() == "hel",
-          "A failed persistence attempt lost the completed Mark instead of retrying");
+          "A failed persistence attempt lost the completed, unconfined Mark instead of retrying");
 }
 
-void unavailable_hel_stays_confined() {
-  auto catalog = std::make_shared<const world::WorldCatalog>(
-      world::WorldCatalog::load(std::string(WORLD_SOURCE_ROOT) + "/data/catalog/catalog.json"));
-  world::WorldInstance garden(core::WorldInstanceId(200), map("garden"), 17, catalog);
-  app::WorldRouter router(garden, catalog, 1);
-  core::ManualWallClock clock{1800000000000};
-  router.set_mark_handler({}, &clock);
-  const core::AccountId account(1);
-  router.restore_hel_until(account, 1800000300);
-  bool rejected{};
-  try { router.reset_document(account, "garden"); }
-  catch (const std::runtime_error&) { rejected = true; }
-  require(rejected && router.hel_locked(account) && !router.select_start_map(account, "garden"),
-          "An unavailable Hel map must not let a confined account start in Garden");
+void migration_clears_legacy_confinement(const std::filesystem::path& path) {
+  std::string token;
+  {
+    store::Guests guests(path);
+    token = guests.identify("").token;
+    guests.mark_in_hel(token, 1800000300);
+    require(guests.hel_until(token) == 1800000300,
+            "Cannot prepare a legacy persisted confinement deadline");
+  }
+  execute_sql(path, "DELETE FROM schema_migrations WHERE version=36; PRAGMA user_version=35;");
+  {
+    store::Guests migrated(path);
+    require(migrated.hel_until(token) == 0,
+            "Schema migration retained a legacy Mark confinement deadline");
+  }
 }
+
 }  // namespace
 
 int main() {
@@ -278,8 +241,8 @@ int main() {
     TemporaryDirectory temporary;
     lifecycle_and_restart(temporary.path / "lifecycle.sqlite");
     failed_commit_retries(temporary.path / "rollback.sqlite");
-    unavailable_hel_stays_confined();
-    std::cout << "Hel routing, native home profile, confinement, rollback and restart checks passed\n";
+    migration_clears_legacy_confinement(temporary.path / "legacy.sqlite");
+    std::cout << "Hel routing, unconfined Mark, legacy cleanup and restart checks passed\n";
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

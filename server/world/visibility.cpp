@@ -167,7 +167,7 @@ std::vector<PetalStateView> WorldInstance::petal_states() const {
   std::vector<PetalStateView> result;
   for (const auto& slot : petal_slots_) {
     result.push_back({slot.owner_life, slot.entity, slot.name, slot.kind, slot.phase,
-                      slot.reload_remaining, slot.reload_seconds, slot.loadout_slot});
+                      slot.reload_remaining, slot.reload_seconds, slot.loadout_slot, slot.damage});
   }
   return result;
 }

@@ -330,7 +330,7 @@ double Guests::hel_until(const std::string& token) const {
 }
 
 void Guests::mark_in_hel(const std::string& token, double until) {
-  if (!bounded_text(token, limits::token_bytes) || !std::isfinite(until) || until <= 0 ||
+  if (!bounded_text(token, limits::token_bytes) || !std::isfinite(until) || until < 0 ||
       until > static_cast<double>(limits::maximum_experience)) {
     throw std::invalid_argument("Invalid Hel deadline");
   }
@@ -338,8 +338,12 @@ void Guests::mark_in_hel(const std::string& token, double until) {
   Transaction transaction(db_);
   run(db_, "UPDATE profiles SET version=version+1 WHERE account=?1 AND version<9223372036854775807", token);
   if (sqlite3_changes(db_) != 1) throw std::runtime_error("Unknown account or exhausted profile version");
-  run(db_, "INSERT INTO hel_confinement(account,until) VALUES(?1,?2) "
-           "ON CONFLICT(account) DO UPDATE SET until=excluded.until", token, until);
+  if (until == 0) {
+    run(db_, "DELETE FROM hel_confinement WHERE account=?1", token);
+  } else {
+    run(db_, "INSERT INTO hel_confinement(account,until) VALUES(?1,?2) "
+             "ON CONFLICT(account) DO UPDATE SET until=excluded.until", token, until);
+  }
   run(db_, "INSERT INTO visited_maps(account,map_id) VALUES(?1,'hel') ON CONFLICT DO NOTHING", token);
   run(db_, "INSERT INTO world_progress(account,map_id,checkpoint_map,checkpoint_id,tier,last_touched,death_count,eligible,selected_map) "
            "VALUES(?1,'hel','','',0,0,0,1,'hel') ON CONFLICT(account) DO UPDATE SET "

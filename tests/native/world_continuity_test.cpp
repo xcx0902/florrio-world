@@ -751,6 +751,7 @@ void transfer_ownership() {
   move_to(source, {1024, 1024});
   source.step(0.05);
   source.profile(player(source).body)->health = 42;
+  destination.restore_checkpoint(core::AccountId(1), {"destination", "safe", 2, 0, 0, true});
   const auto snapshot = source.transfer_snapshot(core::AccountId(1));
   check(snapshot.has_value() && snapshot->checkpoint.has_value(),
         "snapshot contains authoritative life and checkpoint");
@@ -770,8 +771,10 @@ void transfer_ownership() {
   check(player(destination).life != old_life &&
             destination.profile(player(destination).body)->health == 42,
         "new cross-world life preserves health and does not reuse source identity");
-  check(destination.checkpoint_progress(core::AccountId(1))->map_id == "source",
-        "cross-map checkpoint is carried without converting it into a destination checkpoint");
+  check(snapshot->checkpoint->map_id == "source" &&
+            destination.checkpoint_progress(core::AccountId(1))->map_id == "destination" &&
+            destination.checkpoint_progress(core::AccountId(1))->checkpoint_id == "safe",
+        "cross-map transfer discards the source checkpoint and preserves the destination checkpoint");
   destination.enqueue_input(core::ConnectionId(1), old_life,
                             {10, sim::input_baseline_bit, 0, 100, 255, 1});
   destination.step(0.05);

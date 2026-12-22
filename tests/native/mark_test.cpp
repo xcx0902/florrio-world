@@ -97,8 +97,8 @@ void countdown_and_transfer() {
   const auto request = activation(*world);
   require(request.account == core::AccountId(2) && request.connection == core::ConnectionId(2) &&
               request.life == old_life && request.source_account == core::AccountId(1) &&
-              request.rarity == w::Rarity::super && request.confinement_seconds == 300,
-          "Completed Mark must carry its exact target, caster and exported five minute confinement");
+              request.rarity == w::Rarity::super && request.confinement_seconds == 0,
+          "Completed Mark must carry its exact target and caster without Hel confinement");
   require(world->players().find_life(old_life)->phase == sim::PlayerPhase::dead,
           "Cross-map Mark must retain the corpse until transfer commits");
   world->enqueue_join(request.account, core::ConnectionId(20));
@@ -187,7 +187,7 @@ void destruction_and_sacrifice() {
           "Mark may attach after the Blood Sacrifice summon is gone");
 }
 
-void hel_revival_and_high_rarity_duration() {
+void hel_revival_without_confinement() {
   for (const auto rarity : {w::Rarity::eternal, w::Rarity::unique}) {
     auto world = fixture("hel", rarity);
     world->enqueue_talents(core::AccountId(2), {68, 84});
@@ -197,8 +197,8 @@ void hel_revival_and_high_rarity_duration() {
     const auto old_position = world->bodies().find(old_body)->position;
     require(!world->mark_respawn(old_life), "Hel cannot revive an unfinished Mark");
     const auto request = activation(*world);
-    require(request.confinement_seconds == 3600,
-            "Eternal and inherited Unique Marks must confine for one hour");
+    require(request.confinement_seconds == 0,
+            "Eternal and inherited Unique Marks must not confine the revived player");
     const auto reserved = world->available_mark_spawn(request.account);
     require(reserved && !world->mark_respawn(old_life, core::Vec2{-10, -10}) &&
                 world->players().find_life(old_life)->phase == sim::PlayerPhase::dead,
@@ -272,7 +272,7 @@ int main() {
     countdown_and_transfer();
     cancellation_and_rift();
     destruction_and_sacrifice();
-    hel_revival_and_high_rarity_duration();
+    hel_revival_without_confinement();
     hel_random_entry_and_respawn();
     std::cout << "Mark lifecycle checks passed\n";
     return 0;
