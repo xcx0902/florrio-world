@@ -433,6 +433,8 @@ struct DamageEvent {
   // time; outgoing contact damage is stored before petal-health scaling.
   core::EntityId contact_petal{};
   core::EntityId contact_mob{};
+  // Hel flower/petal contact reduces both sides of that exchange to 20%.
+  bool pvp_body_petal{};
   // Shared damage enters each recipient's mitigation once, without splitting again.
   bool psionic_shared{};
 };

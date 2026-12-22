@@ -106,10 +106,42 @@ void wax_ground_and_pushing() {
   world->profile(ant)->damage = 7;
   const double before = world->profile(wax)->health;
   world->step(.05);
-  require(world->profile(wax)->health < before &&
+  require(near(world->profile(wax)->health, before - 7) &&
               near(world->profile(ant)->health, 10000) &&
               (world->bodies().find(wax)->position - center).length() > 0,
-          "mobs push and damage Wax, while Wax deals no outgoing contact damage");
+          "mobs push and damage Wax once per tick, while Wax deals no outgoing contact damage");
+
+  for (const auto rarity : {w::Rarity::rare, w::Rarity::super}) {
+    for (const unsigned account : {1u, 2u}) {
+      auto pushing = make_world();
+      if (account == 2) {
+        pushing->enqueue_loadout(core::AccountId(2), {});
+        pushing->enqueue_join(core::AccountId(2), core::ConnectionId(2));
+        pushing->step(.05);
+        position(*pushing, player(*pushing).body, center + core::Vec2{-1000, 0});
+      }
+      const auto block = pushing->spawn_petal_from_catalog(player(*pushing).life, w::Petal::wax,
+                                                           rarity, center, 65, 0);
+      const auto pusher = player(*pushing, account).body;
+      const double reach = pushing->profile(block)->radius + pushing->profile(pusher)->radius;
+      const auto start = center + core::Vec2{-reach, 0};
+      position(*pushing, pusher, start);
+      pushing->enqueue_input(core::ConnectionId(account), player(*pushing, account).life,
+                             {1, sim::input_baseline_bit, 0, 100});
+      steps(*pushing, 20);
+      require(pushing->bodies().find(block)->position.x > center.x + 100 &&
+                  pushing->bodies().find(pusher)->position.x > start.x + 100,
+              "owners and other flowers can keep pushing large Wax blocks while walking");
+      const double wall = pushing->map().bounds().max_x -
+                          w::GardenMap::mob_wall_radius(pushing->profile(block)->radius);
+      position(*pushing, block, {wall, center.y});
+      position(*pushing, pusher, {wall - reach, center.y});
+      steps(*pushing, 20);
+      require(near(pushing->bodies().find(block)->position.x, wall) &&
+                  pushing->bodies().find(pusher)->position.x <= wall - reach + 1e-6,
+              "pushing Wax against a wall keeps the block constrained and separates the flower");
+    }
+  }
 }
 
 void wax_slot_and_reload() {

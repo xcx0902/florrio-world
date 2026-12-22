@@ -15,6 +15,9 @@ namespace {
 void require(bool value, const std::string& message) {
   if (!value) throw std::runtime_error(message);
 }
+bool near(double first, double second) {
+  return std::abs(first - second) < 1e-6;
+}
 std::shared_ptr<const w::WorldCatalog> catalog() {
   static const auto value = std::make_shared<const w::WorldCatalog>(
       w::WorldCatalog::load(std::string(WORLD_SOURCE_ROOT) + "/data/catalog/catalog.json"));
@@ -71,6 +74,14 @@ double damage(const w::WorldInstance& world, core::EntityId target,
   }
   return total;
 }
+std::size_t hit_count(const w::WorldInstance& world, core::EntityId target,
+                      core::EntityId attacker) {
+  return std::count_if(world.events().begin(), world.events().end(), [&](const auto& event) {
+    const auto* health = event.template get<w::event::HealthChange>();
+    return health && event.tick == world.tick() && event.entity == target && health->delta < 0 &&
+           health->hit.source.entity == attacker;
+  });
+}
 core::EntityId shot(w::WorldInstance& world, unsigned account, core::Vec2 point,
                     double amount = 31) {
   const auto id = world.spawn_entity(w::EntityKind::projectile, "PvP shot", point, 4, 100,
@@ -112,19 +123,62 @@ void petal_contacts() {
   const auto enemy_hit = petal(*world, 1, w::Petal::basic, {6500, 6000});
   const auto own_petal = petal(*world, 1, w::Petal::basic, {6000, 6000});
   world->step(.05);
-  require(damage(*world, second, enemy_hit) > 0 &&
-              damage(*world, enemy_hit, second) == 10 * world->profile(second)->damage,
-          "an enemy flower and petal exchange the usual ten durability hits once");
+  require(near(damage(*world, second, enemy_hit), 2) &&
+              near(damage(*world, enemy_hit, second), world->profile(second)->damage * .2) &&
+              hit_count(*world, second, enemy_hit) == 1 &&
+              hit_count(*world, enemy_hit, second) == 1,
+          "an enemy flower and petal exchange one hit at 20 percent damage in both directions");
   require(damage(*world, first, own_petal) == 0 && damage(*world, own_petal, first) == 0,
           "own petals never collide with their flower");
+  const double next_damage =
+      2 * world->profile(enemy_hit)->health / world->profile(enemy_hit)->max_health;
+  world->step(.05);
+  require(near(damage(*world, second, enemy_hit), next_damage) &&
+              hit_count(*world, second, enemy_hit) == 1 &&
+              hit_count(*world, enemy_hit, second) == 1,
+          "flower/petal contact repeats once on the next tick using remaining petal health");
 
   world = fixture();
   const auto left = petal(*world, 1, w::Petal::basic, {6250, 6000}, 10);
   const auto right = petal(*world, 2, w::Petal::basic, {6250, 6000}, 20);
+  double left_health = 1000, right_health = 1000;
+  for (unsigned round = 0; round < 10; ++round) {
+    const double outgoing = 10 * left_health / 1000;
+    const double incoming = 20 * right_health / 1000;
+    left_health -= incoming;
+    right_health -= outgoing;
+  }
   world->step(.05);
-  require(damage(*world, left, right) > 0 && damage(*world, right, left) > 0 &&
-              damage(*world, left, right) <= 200 && damage(*world, right, left) <= 100,
-          "enemy petals damage each other without duplicate contact passes");
+  require(near(damage(*world, left, right), 1000 - left_health) &&
+              near(damage(*world, right, left), 1000 - right_health) &&
+              hit_count(*world, left, right) == 10 && hit_count(*world, right, left) == 10,
+          "enemy petals retain ten exchanges at their ordinary current-health damage");
+
+  world = fixture();
+  const auto attacker = petal(*world, 1, w::Petal::basic, {6250, 6000}, 10);
+  const auto wax = petal(*world, 2, w::Petal::wax, {6250, 6000}, 0);
+  world->profile(wax)->orbit = false;
+  world->step(.05);
+  require(near(damage(*world, wax, attacker), 10) && hit_count(*world, wax, attacker) == 1,
+          "ground Wax receives one ordinary petal hit in Hel");
+}
+void petal_projectiles() {
+  auto world = fixture();
+  const auto enemy = player(*world, 2).body;
+  const auto missile = shot(*world, 1, {6500, 6000}, 30);
+  world->profile(missile)->petal = w::Petal::missile;
+  world->profile(missile)->poison_on_hit = 50;
+  world->profile(missile)->poison_seconds = 1;
+  world->step(.05);
+  require(near(damage(*world, enemy, missile), 6) &&
+              near(damage(*world, missile, enemy), world->profile(enemy)->damage * .2) &&
+              hit_count(*world, enemy, missile) == 1 && hit_count(*world, missile, enemy) == 1 &&
+              near(world->profile(enemy)->status.poison_dps, 50),
+          "flying petals exchange one reduced contact hit with flowers, preserving poison DPS");
+  world->erase_entity(missile);
+  world->step(.05);
+  require(near(damage(*world, enemy, missile), 2.5),
+          "poison keeps its ordinary DPS after the projectile is gone");
 }
 void projectiles_and_lightning() {
   for (const auto& map : {"hel", "garden"}) {
@@ -232,6 +286,7 @@ int main() {
   try {
     body_contacts();
     petal_contacts();
+    petal_projectiles();
     projectiles_and_lightning();
     web_and_laser();
     summons_and_connections();

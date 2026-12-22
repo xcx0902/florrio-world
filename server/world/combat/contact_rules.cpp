@@ -306,6 +306,13 @@ InteractionRules::Response InteractionRules::collision(const Collider& left,
   if (left.underground != right.underground || (!left.dynamic && !right.dynamic)) {
     return Response::ignore;
   }
+  const auto moon_ally = [&](const EntityProfile& moon, const EntityProfile& other) {
+    return moon.kind == EntityKind::petal && moon.petal == Petal::moon && is_friendly_body(other) &&
+           !pvp_target(moon.owner, other);
+  };
+  if (moon_ally(a, b) || moon_ally(b, a)) {
+    return Response::ignore;
+  }
   if ((a.kind == EntityKind::mob && a.owner.valid() && right.ordinary_flower) ||
       (b.kind == EntityKind::mob && b.owner.valid() && left.ordinary_flower)) {
     return Response::ignore;

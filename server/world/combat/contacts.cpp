@@ -193,17 +193,27 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
       // wiki also states the ten-hit limit. See petal-attraction2.md.
       // Glass retains its explicit per-target cooldown; other projectiles and
       // ground effects retain their own contact/lifetime rules.
-      const bool multihit = (orbiting_petal || petal_projectile) &&
-                            first_profile->petal != Petal::glass &&
-                            (second_profile->kind == EntityKind::mob ||
-                             (enemy_player && second_profile->kind != EntityKind::projectile) ||
-                             second_profile->native_projectile_type == 8);
+      const bool petal_exchange =
+          (orbiting_petal || petal_projectile) && first_profile->petal != Petal::glass &&
+          (second_profile->kind == EntityKind::mob ||
+           (enemy_player && second_profile->kind != EntityKind::projectile) ||
+           second_profile->native_projectile_type == 8);
+      const bool pvp_body_petal =
+          enemy_player && (((first_profile->kind == EntityKind::petal || petal_projectile) &&
+                            second_profile->kind == EntityKind::player) ||
+                           (player && second_profile->kind == EntityKind::petal));
+      // Wax, Jelly and PvP flower/petal pairs exchange only once per tick.
+      // Keep ordered, current-health durability even for a single exchange.
+      const bool multihit =
+          petal_exchange && !pvp_body_petal && first_profile->petal != Petal::wax &&
+          first_profile->petal != Petal::jelly && second_profile->petal != Petal::wax &&
+          second_profile->petal != Petal::jelly;
       const bool target_projectile = second_profile->kind == EntityKind::projectile &&
                                      second_profile->native_projectile_type != 0;
-      const bool durability_exchange =
-          multihit || durable_projectile ||
-          ((player || summon || orbiting_petal) && target_projectile);
+      const bool durability_exchange = petal_exchange || durable_projectile ||
+                                       ((player || summon || orbiting_petal) && target_projectile);
       hit.amount = durability_exchange ? -damage : -contact_damage(*first_profile, damage);
+      hit.pvp_body_petal = pvp_body_petal;
       if (durability_exchange) {
         hit.contact_petal = first->id;
         hit.contact_mob = second->id;
@@ -243,7 +253,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
           hit.poison_seconds = talents.body_poison_seconds;
         }
       }
-      if ((!multihit || gambler_petal) && first_profile->petal == Petal::dice &&
+      if ((!durability_exchange || gambler_petal) && first_profile->petal == Petal::dice &&
           first_profile->owner_life.valid()) {
         double luck = player_stats(first_profile->owner_life).luck;
         if (gambler_petal) {
@@ -279,6 +289,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
           retaliation.amount = durability_exchange
                                    ? -retaliation_damage
                                    : -contact_damage(*second_profile, retaliation_damage);
+          retaliation.pvp_body_petal = pvp_body_petal;
           if (first_profile->petal == Petal::privet) {
             retaliation.amount = -std::max(first_profile->max_health, -retaliation.amount);
           }

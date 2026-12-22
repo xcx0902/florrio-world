@@ -142,6 +142,78 @@ void mummy_catalog_undead_lifecycle() {
         "Pharaoh itself uses the exported eight-second Super Undead characteristic");
 }
 
+void crown_summons_start_undead() {
+  auto world = make_world();
+  const auto common =
+      world->spawn_mob_from_catalog(w::Mob::beetle_mummy, w::Rarity::common, {10000, 10000});
+  freeze(*world, common);
+  const double common_radius = world->profile(common)->radius;
+  world->spawn_petal_from_catalog(player(*world).life, w::Petal::pharaoh_crown, w::Rarity::unique,
+                                  {6000, 6000}, 0, 0);
+  core::EntityId child;
+  for (int tick = 0; tick < 120 && !child.valid(); ++tick) {
+    world->step(.01);
+    for (const auto id : mobs(*world, w::Mob::beetle_mummy)) {
+      if (world->profile(id)->owner == player(*world).account) {
+        child = id;
+      }
+    }
+  }
+  check(child.valid(), "Unique Crown summons a Mummy Beetle");
+  const auto* value = world->profile(child);
+  check(value->rarity == w::Rarity::mythic && value->health == 1 &&
+            value->status.undead(world->elapsed()) && near(value->status.undead_duration, 6) &&
+            near(value->radius, common_radius * static_cast<float>(std::cbrt(5.0))) &&
+            near(world->view(child)->radius, value->radius) &&
+            (world->view(child)->effect_flags & 20) == 20,
+        "Crown births a small Mythic 1HP Undead summon with the native six-second effect");
+  const double deadline = value->status.undead_until;
+  freeze(*world, child);
+  world->enqueue_loadout(core::AccountId(2), {});
+  world->enqueue_join(core::AccountId(2), core::ConnectionId(2));
+  world->step(.01);
+  const auto other =
+      world->spawn_mob_from_catalog(w::Mob::ant_soldier, w::Rarity::common, {8000, 8000});
+  freeze(*world, other);
+  world->profile(other)->owner = core::AccountId(2);
+  world->profile(other)->owner_life = world->players().find_account(core::AccountId(2))->life;
+  const auto overlap = [&] {
+    for (const auto id : {child, other}) {
+      world->bodies().find(id)->position = {8000, 8000};
+      world->profile(id)->previous_position = {8000, 8000};
+      world->profile(id)->knockback = {};
+    }
+  };
+  overlap();
+  world->step(.01);
+  check((world->bodies().find(child)->position - world->bodies().find(other)->position).length() >
+            1,
+        "Crown beetles collide with summons from a different squad");
+  world->set_squad_handler(
+      [](core::AccountId) { return std::vector{core::AccountId(1), core::AccountId(2)}; });
+  overlap();
+  world->step(.01);
+  check((world->bodies().find(child)->position - world->bodies().find(other)->position).length() <
+            1e-6,
+        "Crown beetles pass through another squad member's summons like ordinary summons");
+  for (const double amount : {-1e6, 1e6}) {
+    const auto incoming = hit(*world, child, amount);
+    auto* projectile = world->profile(incoming);
+    projectile->owner = {};
+    projectile->owner_life = {};
+    projectile->hostile = true;
+  }
+  world->step(.01);
+  check(world->profile(child)->health == 1 &&
+            world->profile(child)->status.undead_until == deadline,
+        "Crown's born-Undead state blocks damage and healing without restarting its timer");
+  until(*world, deadline - .001);
+  check(world->profile(child) && world->profile(child)->health == 1,
+        "Crown beetles stay alive for their original duration");
+  until(*world, deadline + .001);
+  check(!world->profile(child), "Crown beetles expire at their original six-second deadline");
+}
+
 void pharaoh_births_emerge_and_expire() {
   auto world = make_world();
   const auto boss = world->spawn_mob_from_catalog(w::Mob::beetle_pharaoh, w::Rarity::super,
@@ -335,6 +407,7 @@ void illumination_gates_new_aggro_and_loot() {
 int main() {
   try {
     mummy_catalog_undead_lifecycle();
+    crown_summons_start_undead();
     pharaoh_births_emerge_and_expire();
     tomb_opening_is_once_and_collisionless();
     beetle_motion_and_neutral_targeting();

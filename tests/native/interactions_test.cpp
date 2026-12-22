@@ -141,6 +141,30 @@ void contact_channels() {
         "AI and contact must both exclude the Assembler");
 }
 
+void moon_allied_collisions() {
+  for (const auto& map : {"garden", "hel"}) {
+    Fixture f(map);
+    const bool pvp = std::string(map) == "hel";
+    const auto moon = f.add(Kind::petal, alice);
+    f.profile(moon).petal = w::Petal::moon;
+    for (const auto kind : {Kind::player, Kind::petal, Kind::mob, Kind::projectile}) {
+      const auto own = f.add(kind, alice);
+      f.pair(moon, own, Response::ignore, 0);
+      const auto other = f.add(kind, bob);
+      if (kind == Kind::petal) {
+        f.profile(other).petal = w::Petal::moon;
+      }
+      f.pair(moon, other, pvp && kind != Kind::projectile ? Response::impulse : Response::ignore,
+             pvp);
+    }
+    const auto digger = f.add(Kind::mob);
+    f.profile(digger).mob = w::Mob::digger;
+    f.pair(moon, digger, Response::ignore, 0);
+    const auto wild = f.add(Kind::mob);
+    f.pair(moon, wild, Response::impulse, 1);
+  }
+}
+
 void targeting() {
   Fixture f("hel");
   const auto flower = f.add(Kind::player, bob);
@@ -191,6 +215,7 @@ int main() {
   try {
     owner_relations();
     contact_channels();
+    moon_allied_collisions();
     targeting();
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

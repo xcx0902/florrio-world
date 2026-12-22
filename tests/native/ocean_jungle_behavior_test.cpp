@@ -610,9 +610,9 @@ void pearl_petal_durability_exchange() {
   world->profile(jelly)->health = world->profile(jelly)->max_health = 1e6;
   world->profile(jelly)->knockback_amount = 300;
   world->step(.001);
-  check(world->profile(pearl) && near(value->velocity.length(),
-                                    10 * 300 * 500 / (value->radius * value->radius)),
-        "each Jelly exchange pushes the physical Pearl through its projectile velocity");
+  check(world->profile(pearl) &&
+            near(value->velocity.length(), 300 * 500 / (value->radius * value->radius)),
+        "Jelly pushes the physical Pearl once per tick through its projectile velocity");
   if (!world->profile(pearl)) return;
   world->erase_entity(jelly);
   value->velocity = {};
@@ -656,17 +656,27 @@ void jelly_recorded_knockback() {
     petal->knockback_amount = catalog()->petal(w::Petal::jelly)
                                   .rarities[w::Rarity::mythic]->attributes.at("knockback");
     world->step(.001);
-    const double expected_damage = (2430 - 65) + (2430 * (1 - 2025 / (2430 * 1.35)) - 65);
-    check(!world->profile(jelly) &&
+    const double expected_damage = 2430 - 65;
+    check(world->profile(jelly) && near(petal->health, 2430 * 1.35 - 2025) &&
               near(mob->health, 1e6 - (sample.shielded ? 0 : expected_damage)) &&
               (!sample.shielded || near(mob->status.shield, 1e6 - expected_damage)),
-          "recorded Mythic Jelly survives two Legendary Jellyfish damage exchanges");
+          "Jelly exchanges damage once per tick, including against shielded mobs");
     const auto impulse = mob->knockback;
     const auto direction = core::normalized_or(
         world->bodies().find(target)->position - center(*world), {}, 1e-9);
-    check(near(impulse.length(), 2 * 7500 * 500 / (radius * radius)) &&
+    check(near(impulse.length(), 7500 * 500 / (radius * radius)) &&
               near(impulse.dot(direction), impulse.length()),
           "each Jelly exchange adds radius-squared-scaled knockback away from its flower");
+    if (world->profile(jelly)) {
+      world->bodies().find(jelly)->position = origin + core::Vec2{0, radius + .5};
+      world->bodies().find(target)->position = origin;
+      petal->orbit_velocity = mob->knockback = {};
+      world->step(.001);
+      const double total = expected_damage + (2430 * (1 - 2025 / (2430 * 1.35)) - 65);
+      check(!world->profile(jelly) && near(mob->health, 1e6 - (sample.shielded ? 0 : total)) &&
+                (!sample.shielded || near(mob->status.shield, 1e6 - total)),
+            "Jelly's next exchange uses its remaining health on the following tick");
+    }
   }
 }
 
@@ -687,7 +697,7 @@ void jelly_pushes_struck_leech_body() {
   world->profile(jelly)->knockback_amount = 300;
   world->step(.001);
   check(near(world->profile(head)->knockback.length(), 0) &&
-            near(world->profile(tail)->knockback.length(), 10 * 300 * 500 / (12.5 * 12.5)),
+            near(world->profile(tail)->knockback.length(), 300 * 500 / (12.5 * 12.5)),
         "Jelly pushes the struck Leech body using its radius while health remains shared");
 }
 

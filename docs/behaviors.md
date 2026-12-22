@@ -104,6 +104,9 @@ reference/wiki/{en,zh}           证据（人工阅读，不做运行时依赖�
   `activation_seconds`（A+B 中的 B）；`on_hit` / `on_break` / `on_death` 由对应事件驱动。
 * **弹道**：`projectile` / `multi_projectile` / `bouncing_projectile` 生成真实的 `projectile` 实体，
   继承伤害、穿透、弹跳、链电、毒、追踪与击退载荷；`web` 在飞行结束处生成地面蛛网。
+* **接触伤害**：普通花瓣与怪物每 tick 最多交换 10 次伤害，每次按双方当前血量折算；Wax、Jelly
+  每 tick 只交换 1 次。Hel 中玩家本体与另一玩家花瓣（含飞行花瓣）的接触每 tick 只交换 1 次，
+  双方接触伤害均乘以 0.2；花瓣之间仍使用原有伤害规则。
 * **治疗**：`heal_burst`（Rose/Dahlia）等待 catalog 激活时间，再寻向可接受治疗的花朵并在接触时治疗，优先使用者；
   `heal_aura`（Leaf/Starfish/Monstera/Totem/Yucca）按秒治疗半径内可接受治疗的花。
   活跃 Amulet 可将满血后的治疗转换为护盾；死亡或 Undead 花朵不接受治疗与护盾。
@@ -112,6 +115,8 @@ reference/wiki/{en,zh}           证据（人工阅读，不做运行时依赖�
   不开始装填，也不补出新蛋；死亡后才按当前 Reload 倍率开始该颗蛋的完整装填。
   Egg 原生槽位血量取蛋壳或对应召唤物的血量比例，多颗蛋按颗数平均血量与装填进度。
   Stick 每 5 s 生成一只 Sandstorm，Magic Stick 每 0.5 s 尝试一次并逐只耗蓝；每只独立存活 20 s。
+  Pharaoh's Crown 生成缩小的 Mythic Mummy Beetle，出生即为 1 HP、持续 6 s 的 Undead，
+  使用普通召唤物的碰撞规则：与不同小队的召唤物碰撞，与其他同队玩家的召唤物互相穿过。
   禁用（含 psionic）、撤下、Mimic 改变复制对象或天赋移除花瓣实例时，删除对应实例的召唤物。
   召唤物死亡保留死亡事件，但不结算野生怪物的掉落和击杀奖励。
 * **位移**：Bubble 在防御时把花朝花瓣朝向的反方向弹开；Shovel 在防御时钻地 2 s（无敌）。
@@ -156,12 +161,14 @@ reference/wiki/{en,zh}           证据（人工阅读，不做运行时依赖�
   复制完整属性、能力、成本与 Duplicator 数量。空槽、其他 Mimic 和 Corruption 不可复制。
   不可叠加花瓣同品质时实体优先，更高品质 Mimic 则禁用实体。
 * **Yin-Yang**：偶数顺时针、奇数逆时针的轨道方向已接线；层数与列数（1 + floor(count/2)）未做布局。
-* **Moon**：其他非穿戴花瓣绕 Moon 旋转；Moon 使用随品质增大的实体半径，参与身体及地图碰撞。Bubble / Magic Bubble 在存在 Moon 时只推动 Moon。
+* **Moon**：其他非穿戴花瓣绕 Moon 旋转；Moon 使用随品质增大的实体半径，参与敌方实体及地图碰撞，
+  所有友方实体均可穿入。Bubble / Magic Bubble 在存在 Moon 时只推动 Moon。
 * **Card**：初始黑桃，死亡后随机选择黑桃、梅花、红心或方块；生命和伤害读取原件的 `Health4` / `Damage4`，通过原生实体句柄选择对应花色。重新装备重置为黑桃。
 * **Glass**：在场上不掉血（`damage-blocked/glass`），只按回充消失。
 * **Sacrifice**：死亡时消耗花瓣，从当前区域刷怪池按权重召唤一只与花瓣同稀有度的怪（`sacrifice` 事件），
   池缺失时安全跳过；区域难度封禁（≤20）与"排除列表中怪物"未接线。
 * **Disc / Lentil / Wax**：碰撞减伤（`disc`）、花瓣吸附、Wax 按 catalog `radius` 放大均已接线。
+  玩家可持续推动自己或其他玩家的 Wax；推块受到地图约束，贴墙时剩余重叠由玩家退让。
   [Petal-Attraction 录像](protocol/petal-attraction.md)支持按正常轨道目标点到怪物边缘判断吸附范围，
   朝怪物中心施力，保留惯性，并将重叠端点沿径向推出；花瓣可以翻到远侧。
   三颗 Mythic Lentil 的有效阈值约 171；当前采用 `27 + Lentil 属性之和`，其中基础值 27 是 LOCAL-FIT，

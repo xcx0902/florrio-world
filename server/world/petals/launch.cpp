@@ -320,6 +320,14 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
       }
       if (const double duration = rarity_attribute(action.rules, "duration", 0); duration > 0) {
         summoned_profile.lifetime = elapsed_ + duration;
+        if (slot.kind == Petal::pharaoh_crown) {
+          // The English Crown wiki specifies born-Undead Mummy Beetles. Reuse
+          // the native Mummy state without waiting for a first lethal hit.
+          summoned_profile.health = 1;
+          summoned_profile.status.undead_duration = duration;
+          summoned_profile.status.undead_until = summoned_profile.lifetime;
+          mob_brains_[summoned].undead_until = summoned_profile.lifetime;
+        }
       }
       slot.summons.push_back(summoned);
       record(event::PetalSummon{summon_kind}, summoned, slot.owner_life, spawn_position);

@@ -369,6 +369,26 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
                               ? delta / distance : core::Vec2{1, 0};
       const double reach = a.radius + b.radius;
       const double overlap = squared < reach * reach ? reach - distance : 0;
+      const bool left_pushes_wax =
+          a.kind == EntityKind::player && b.kind == EntityKind::petal && b.petal == Petal::wax;
+      const bool right_pushes_wax =
+          b.kind == EntityKind::player && a.kind == EntityKind::petal && a.petal == Petal::wax;
+      if (left_pushes_wax || right_pushes_wax) {
+        auto& flower = left_pushes_wax ? left : right;
+        auto& wax = left_pushes_wax ? right : left;
+        const auto outward = left_pushes_wax ? normal : normal * -1;
+        // Flowers push the block instead of bouncing off its radius-squared
+        // mass. Terrain still constrains Wax; any residual overlap moves the
+        // flower back, so pushing cannot carry either body through a wall.
+        push(wax, outward * overlap);
+        const auto residual = wax.body->position - flower.body->position;
+        if (const double remaining = reach - residual.length(); remaining > 0) {
+          push(flower, core::normalized_or(residual, outward, 0) * -remaining);
+        }
+        const double incoming = std::max(0.0, (flower.velocity - wax.velocity).dot(outward));
+        impulse(wax, outward * incoming);
+        continue;
+      }
       const bool mass_path = left.collider.dynamic && right.collider.dynamic;
       // Radius-squared weighting is consistent with the recorded separation
       // and velocity-change samples (docs/recording/sewers-knockback.md).

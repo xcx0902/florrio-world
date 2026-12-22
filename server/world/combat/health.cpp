@@ -342,6 +342,7 @@ void WorldInstance::HealthPass::split_damage(Hit hit) {
         split.lifesteal = change.lifesteal;
         split.interval_seconds = change.interval_seconds;
         split.interval_start = change.interval_start;
+        split.pvp_body_petal = change.pvp_body_petal;
         split.psionic_shared = true;
         followups.push_back(split);
       }
