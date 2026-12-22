@@ -289,7 +289,8 @@ StarterGrant Guests::starter_grant() const {
 WorldSettings Guests::world_settings(bool include_lists) const {
   std::lock_guard lock(mutex_);
   Statement query(db_, "SELECT version,allow_guests,base_drop_multiplier,squad_level_limit,"
-                       "initial_level,forge_min_seconds,forge_max_seconds,super_spawn_cooldown_seconds,area_per_mob,daily_login_stars "
+                       "initial_level,forge_min_seconds,forge_max_seconds,super_spawn_cooldown_seconds,area_per_mob,daily_login_stars,"
+                       "cancel_mark_confinement "
                        "FROM world_settings WHERE id=1");
   if (query.step() != SQLITE_ROW) {
     throw std::runtime_error("Missing world settings");
@@ -303,7 +304,8 @@ WorldSettings Guests::world_settings(bool include_lists) const {
                        {sqlite3_column_int64(query.value, 5), sqlite3_column_int64(query.value, 6)},
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 7)), {},
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 8)), {},
-                       static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 9))};
+                       static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 9)),
+                       sqlite3_column_int(query.value, 10) != 0};
   if (include_lists) {
     Statement areas(db_, "SELECT map_id,area_per_mob FROM spawn_area_overrides");
     while (areas.step() == SQLITE_ROW) {
@@ -339,7 +341,8 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
                               std::optional<std::int64_t> area_per_mob,
                               const std::optional<std::map<std::string, std::uint32_t>>&
                                   area_per_mob_overrides,
-                              std::optional<std::int64_t> daily_login_stars) {
+                              std::optional<std::int64_t> daily_login_stars,
+                              std::optional<bool> cancel_mark_confinement) {
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   if (!administrator(db_, actor)) {
@@ -397,6 +400,7 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
       "super_spawn_cooldown_seconds=CASE WHEN ?8<0 THEN super_spawn_cooldown_seconds ELSE ?8 END,"
       "area_per_mob=CASE WHEN ?9<0 THEN area_per_mob ELSE ?9 END,"
       "daily_login_stars=CASE WHEN ?10<0 THEN daily_login_stars ELSE ?10 END,"
+      "cancel_mark_confinement=CASE WHEN ?11<0 THEN cancel_mark_confinement ELSE ?11 END,"
       "version=version+1 WHERE id=1 "
       "AND version=?3 AND version<9223372036854775807",
       allow_guests, base_drop_multiplier, static_cast<std::int64_t>(version),
@@ -404,9 +408,16 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
       forge_cooldown ? forge_cooldown->min_seconds : -1,
       forge_cooldown ? forge_cooldown->max_seconds : -1,
       super_spawn_cooldown_seconds.value_or(-1), area_per_mob.value_or(-1),
-      daily_login_stars.value_or(-1));
+      daily_login_stars.value_or(-1),
+      cancel_mark_confinement ? static_cast<int>(*cancel_mark_confinement) : -1);
   if (sqlite3_changes(db_) != 1) {
     return {false, "version-conflict"};
+  }
+  if (cancel_mark_confinement.value_or(false)) {
+    // Invalidate cached native profiles before removing their Hel countdowns.
+    execute(db_, "UPDATE profiles SET version=version+1 WHERE version<9223372036854775807 "
+                 "AND account IN (SELECT account FROM hel_confinement);"
+                 "DELETE FROM hel_confinement;");
   }
   if (area_per_mob_overrides) {
     execute(db_, "DELETE FROM spawn_area_overrides");

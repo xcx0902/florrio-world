@@ -63,6 +63,7 @@ Sessions::~Sessions() {
 
 void Sessions::configure_marks() {
   if (!router_) return;
+  router_->set_cancel_mark_confinement(guests_.world_settings().cancel_mark_confinement);
   router_->set_mark_handler([this](core::AccountId account, double until) {
     const auto identity = known_accounts_.find(account);
     if (identity == known_accounts_.end()) return false;

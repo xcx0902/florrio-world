@@ -16,7 +16,13 @@ function environment(origin = 'http://localhost:8490/', runtime = {}) {
   };
   const events = [];
   window.__worldObserve = (event) => events.push(event);
-  vm.runInNewContext(localSource, { window, URL, performance });
+  class CanvasRenderingContext2D {
+    fillText() {}
+    strokeText() {}
+    clearRect() {}
+  }
+  const document = { getElementById: () => null };
+  vm.runInNewContext(localSource, { window, URL, performance, CanvasRenderingContext2D, document });
   return { window, events, storage };
 }
 

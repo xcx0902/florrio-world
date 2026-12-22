@@ -123,6 +123,7 @@ struct WorldSettings {
   std::uint32_t area_per_mob{1'000'000};
   std::map<std::string, std::uint32_t> area_per_mob_overrides;
   std::uint32_t daily_login_stars{};
+  bool cancel_mark_confinement{};
 };
 
 struct AdminResult {
@@ -402,7 +403,8 @@ class Guests {
       const std::optional<std::map<std::uint32_t, std::uint32_t>>& super_spawn_cooldowns = std::nullopt,
       std::optional<std::int64_t> area_per_mob = std::nullopt,
       const std::optional<std::map<std::string, std::uint32_t>>& area_per_mob_overrides = std::nullopt,
-      std::optional<std::int64_t> daily_login_stars = std::nullopt);
+      std::optional<std::int64_t> daily_login_stars = std::nullopt,
+      std::optional<bool> cancel_mark_confinement = std::nullopt);
   [[nodiscard]] std::vector<PublicUnique> public_uniques() const;
   AdminResult admin_update_unique(const std::string& actor, std::int64_t type,
                                   std::uint64_t forge_count, std::int64_t ready_at_ms,

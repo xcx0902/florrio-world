@@ -160,6 +160,7 @@ test(
       assert.deepEqual(initialSettings, {
         version: '0',
         allowGuests: true,
+        cancelMarkConfinement: false,
         baseDropMultiplier: 1,
         superSpawnCooldownSeconds: 900,
         superSpawnCooldowns: [],
@@ -187,6 +188,7 @@ test(
             body: {
               version: initialSettings.version,
               allowGuests: false,
+              cancelMarkConfinement: true,
               baseDropMultiplier: 5,
               superSpawnCooldownSeconds: 600,
               areaPerMob: 2000000,
@@ -207,6 +209,7 @@ test(
         ...initialSettings,
         version: '1', allowGuests: false, baseDropMultiplier: 5, squadLevelLimit: 7, initialLevel: 2,
         dailyLoginStars: 777,
+        cancelMarkConfinement: true,
         superSpawnCooldownSeconds: 600,
         areaPerMob: 2000000,
         areaPerMobOverrides: [{ map: 'garden', areaPerMob: 1500000 }],
@@ -228,6 +231,9 @@ test(
           [{ map: 'garden', areaPerMob: 1 }, { map: 'garden', areaPerMob: 2 }],
         ].map((areaPerMobOverrides) => ({ ...settings, areaPerMobOverrides })),
         ...[-1, 201, 1.5, '1', null].map((initialLevel) => ({ ...settings, initialLevel })),
+        ...[0, 1, 'true', null, [], {}].map((cancelMarkConfinement) => ({
+          ...settings, cancelMarkConfinement,
+        })),
         ...[-1, 4294967296, 1.5, '1', null, false].map((dailyLoginStars) => ({
           ...settings, dailyLoginStars,
         })),

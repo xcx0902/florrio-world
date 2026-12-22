@@ -96,6 +96,7 @@ class WorldRouter {
   bool select_start_map(core::AccountId account, const std::string& map);
   void set_mark_handler(std::function<bool(core::AccountId, double)> handler,
                         const core::WallClock* clock = nullptr);
+  void set_cancel_mark_confinement(bool cancel);
   void restore_hel_until(core::AccountId account, double until);
   [[nodiscard]] double hel_until(core::AccountId account) const;
   [[nodiscard]] bool hel_locked(core::AccountId account) const;
@@ -180,6 +181,7 @@ class WorldRouter {
   std::function<bool(core::AccountId, double)> mark_handler_;
   const core::WallClock* wall_clock_{};
   std::map<core::AccountId, double> hel_deadlines_;
+  bool cancel_mark_confinement_{};
   struct PendingMark {
     world::WorldInstance* source{};
     world::MarkRequest request;

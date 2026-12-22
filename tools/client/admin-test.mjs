@@ -570,6 +570,9 @@ try {
   await adminPage.locator('#settings-tab').click();
   await adminPage.locator('#settings-fields:not([disabled])').waitFor();
   assert.ok(await adminPage.locator('#allow-guests').isChecked());
+  assert.equal(await adminPage.locator('#cancel-mark-confinement').isChecked(), false);
+  await adminPage.locator('#cancel-mark-confinement').check();
+  assert.equal(await adminPage.locator('#settings-dirty').innerText(), '有未保存修改');
   const multiplierInput = adminPage.locator('#base-drop-multiplier');
   const areaPerMob = adminPage.locator('#area-per-mob');
   const gardenArea = adminPage.locator('#area-per-mob-overrides input[data-map="garden"]');
@@ -646,6 +649,8 @@ try {
   );
   assert.equal(await multiplierInput.inputValue(), '1');
   assert.equal(await squadLimit.inputValue(), '20');
+  assert.equal(await adminPage.locator('#cancel-mark-confinement').isChecked(), false);
+  await adminPage.locator('#cancel-mark-confinement').check();
   assert.equal(await areaPerMob.inputValue(), '1000000');
   assert.equal(await gardenArea.inputValue(), '1100000');
   await areaPerMob.fill('2000000');
@@ -663,6 +668,8 @@ try {
   await adminPage.locator('#save-settings').click();
   await adminPage.getByText('全局设置已保存。', { exact: true }).waitFor();
   assert.equal(await multiplierInput.inputValue(), '5');
+  assert.equal(await adminPage.locator('#cancel-mark-confinement').isChecked(), true);
+  assert.equal(withDatabase((db) => db.prepare('SELECT cancel_mark_confinement FROM world_settings').get().cancel_mark_confinement), 1);
   assert.equal(await superCooldown.inputValue(), '600');
   assert.equal(await areaPerMob.inputValue(), '2000000');
   assert.equal(await gardenArea.inputValue(), '1500000');

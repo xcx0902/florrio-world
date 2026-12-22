@@ -382,6 +382,8 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       const auto settings = guests.world_settings(true);
       return {200, "{\"version\":" + core::quote_json(std::to_string(settings.version)) +
                        ",\"allowGuests\":" + (settings.allow_guests ? "true" : "false") +
+                       ",\"cancelMarkConfinement\":" +
+                           (settings.cancel_mark_confinement ? "true" : "false") +
                        ",\"baseDropMultiplier\":" + std::to_string(settings.base_drop_multiplier) +
                        ",\"superSpawnCooldownSeconds\":" +
                            std::to_string(settings.super_spawn_cooldown_seconds) +
@@ -531,6 +533,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       const auto* squad_limit = input.find("squadLevelLimit");
       const auto* initial_level = input.find("initialLevel");
       const auto* daily_login_stars = input.find("dailyLoginStars");
+      const auto* cancel_mark_confinement = input.find("cancelMarkConfinement");
       const auto* super_seconds = input.find("superSpawnCooldownSeconds");
       const auto* area_per_mob = input.find("areaPerMob");
       std::optional<std::map<std::string, std::uint32_t>> area_overrides;
@@ -576,9 +579,11 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           initial_level ? std::optional(initial_level->as_integer()) : std::nullopt, cooldown,
           super_seconds ? std::optional(super_seconds->as_integer()) : std::nullopt, overrides,
           area_per_mob ? std::optional(area_per_mob->as_integer()) : std::nullopt, area_overrides,
-          daily_login_stars ? std::optional(daily_login_stars->as_integer()) : std::nullopt);
+          daily_login_stars ? std::optional(daily_login_stars->as_integer()) : std::nullopt,
+          cancel_mark_confinement ? std::optional(cancel_mark_confinement->as_bool()) : std::nullopt);
       if (result.committed && (super_seconds || overrides)) sessions.reload_super_spawn_cooldowns();
       if (result.committed && (area_per_mob || area_overrides)) sessions.reload_spawn_area_settings();
+      if (result.committed && cancel_mark_confinement) sessions.configure_marks();
       return mutation_result(result);
     }
     if (route == "/world/admin/starter-grant" && method == "PUT") {

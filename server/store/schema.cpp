@@ -350,8 +350,12 @@ constexpr const char* migrations[] = {
     "CREATE TABLE hel_confinement("
     "account TEXT PRIMARY KEY REFERENCES profiles(account),"
     "until REAL NOT NULL CHECK(until>=0));",
-    // Version 36: Remove all persisted Mark confinement deadlines.
-    "DELETE FROM hel_confinement;",
+    // Version 36 is reserved for saves from the retired unconditional cleanup.
+    // Upgrading older saves must preserve their active Mark deadlines.
+    "SELECT 1;",
+    // Version 37: Administrators may opt out of Mark confinement.
+    "ALTER TABLE world_settings ADD COLUMN cancel_mark_confinement INTEGER NOT NULL DEFAULT 0 "
+    "CHECK(cancel_mark_confinement IN (0,1));",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 

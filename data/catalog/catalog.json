@@ -18131,7 +18131,7 @@
             "activationMs": 960000,
             "attributes": {
               "health": 10,
-              "lock_in_hel": 0
+              "lock_in_hel": 300
             },
             "body": {
               "health": 10
@@ -18159,7 +18159,7 @@
             "activationMs": 480000,
             "attributes": {
               "health": 30,
-              "lock_in_hel": 0
+              "lock_in_hel": 300
             },
             "body": {
               "health": 30
@@ -18187,7 +18187,7 @@
             "activationMs": 240000,
             "attributes": {
               "health": 90,
-              "lock_in_hel": 0
+              "lock_in_hel": 300
             },
             "body": {
               "health": 90
@@ -18215,7 +18215,7 @@
             "activationMs": 120000,
             "attributes": {
               "health": 270,
-              "lock_in_hel": 0
+              "lock_in_hel": 300
             },
             "body": {
               "health": 270
@@ -18243,7 +18243,7 @@
             "activationMs": 60000,
             "attributes": {
               "health": 810,
-              "lock_in_hel": 0
+              "lock_in_hel": 300
             },
             "body": {
               "health": 810
@@ -18271,7 +18271,7 @@
             "activationMs": 30000,
             "attributes": {
               "health": 2430,
-              "lock_in_hel": 0
+              "lock_in_hel": 300
             },
             "body": {
               "health": 2430
@@ -18299,7 +18299,7 @@
             "activationMs": 10000,
             "attributes": {
               "health": 7290,
-              "lock_in_hel": 0
+              "lock_in_hel": 300
             },
             "body": {
               "health": 7290
@@ -18328,7 +18328,7 @@
             "activationMs": 4000,
             "attributes": {
               "health": 21870,
-              "lock_in_hel": 0
+              "lock_in_hel": 300
             },
             "body": {
               "health": 21870
@@ -18357,7 +18357,7 @@
             "activationMs": 2000,
             "attributes": {
               "health": 65610,
-              "lock_in_hel": 0
+              "lock_in_hel": 3600
             },
             "body": {
               "health": 65610

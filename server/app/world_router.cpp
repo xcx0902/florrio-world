@@ -675,11 +675,15 @@ void WorldRouter::set_mark_handler(std::function<bool(core::AccountId, double)> 
   mark_handler_ = std::move(handler);
   wall_clock_ = clock;
 }
+void WorldRouter::set_cancel_mark_confinement(bool cancel) {
+  cancel_mark_confinement_ = cancel;
+  if (cancel) hel_deadlines_.clear();
+}
 void WorldRouter::restore_hel_until(core::AccountId account, double until) {
   if (!account.valid() || !std::isfinite(until) || until < 0) {
     throw std::invalid_argument("Invalid Hel confinement deadline");
   }
-  if (until > 0) hel_deadlines_[account] = until;
+  if (until > 0 && !cancel_mark_confinement_) hel_deadlines_[account] = until;
   else hel_deadlines_.erase(account);
 }
 double WorldRouter::hel_until(core::AccountId account) const {
@@ -960,7 +964,7 @@ void WorldRouter::update_marks() {
       }
       if (!pending.committed) {
         double until{};
-        if (pending.request.confinement_seconds > 0) {
+        if (!cancel_mark_confinement_ && pending.request.confinement_seconds > 0) {
           const core::SystemWallClock system;
           const auto now = static_cast<double>(
               (wall_clock_ ? wall_clock_ : &system)->unix_milliseconds()) / 1000;
@@ -989,7 +993,7 @@ void WorldRouter::update_marks() {
       operation.source_position = snapshot->position;
       operation.immediate = true;
       // Both methods were preflighted above on this simulation boundary. A
-      // durable deadline already points to Hel if an invariant ever fails.
+      // durable progress already points to Hel if an invariant ever fails.
       if (!source->detach_mark_transfer(account, life) ||
           !target->accept_transfer(*snapshot, *spawn)) {
         throw std::runtime_error("Reserved Mark transfer failed after persistence");
