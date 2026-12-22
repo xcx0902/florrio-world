@@ -183,9 +183,10 @@ void offspring(w::Mob kind, w::Rarity rarity) {
         const double delay = world->elapsed() - warnings[parent];
         check(delay >= .8 - 1e-8 && delay < .85 + 1e-8,
               "one child is released after the 0.8-second antenna warning");
-        check(world->profile(event.entity)->rarity ==
-                  *w::rarity_from_client(w::client_rarity(world->profile(parent)->rarity) - 1),
-              "every generation is one rarity below its own mother");
+        check(world->profile(event.entity)->rarity == w::Rarity::ultra,
+              "Super, Eternal and Unique mothers all summon Ultra offspring");
+        check(parent == first || parent == second,
+              "Ultra offspring never recursively summon their own children");
         children[parent].insert(event.entity);
       }
     }
@@ -196,12 +197,12 @@ void offspring(w::Mob kind, w::Rarity rarity) {
   };
   for (unsigned i = 0; i < 800; ++i) tick();
   check(living(first) == 2 && living(second) == 2,
-        "both mothers fill two slots despite unrelated wild mobs and descendants");
+        "both mothers fill two slots despite unrelated wild mobs");
   for (const auto& [parent, ids] : children) {
     check(children[parent].size() == 2, "capped mothers stop creating children while both survive");
   }
-  check(rarity == w::Rarity::super || children.size() > 2,
-        "Super+ offspring can reproduce under their own per-parent cap");
+  check(children.size() == 2, "only the two original mothers can summon offspring");
+  if (children[first].empty()) return;
   const auto removed = *children[first].begin();
   world->erase_entity(removed);
   for (unsigned i = 0; i < 150; ++i) tick();

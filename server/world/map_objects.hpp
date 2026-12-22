@@ -34,12 +34,13 @@ struct MapObjectDefinition {
   double health;
   double damage;
 };
+inline constexpr double titan_size_multiplier = 15;
 inline constexpr std::array map_object_registry{
     MapObjectDefinition{MapObjectKind::target_dummy, 57, "dummy", "Target Dummy", 26.5,
                         10'000'000'000, 10},
     MapObjectDefinition{MapObjectKind::trader, 62, "trader", "Trader", 30, 1, 0},
     MapObjectDefinition{MapObjectKind::oracle, 64, "oracle", "Oracle", 70, 1, 0},
-    MapObjectDefinition{MapObjectKind::titan, 66, "titan", "Titan", 30, 1, 0},
+    MapObjectDefinition{MapObjectKind::titan, 66, "titan", "Titan", 30 * titan_size_multiplier, 1, 0},
     MapObjectDefinition{MapObjectKind::assembler, 75, "assembler", "Assembler", 40, 1, 0},
     MapObjectDefinition{MapObjectKind::crystal, 84, "crystal", "Crystal", 40, 1, 0}};
 [[nodiscard]] constexpr bool is_npc(MapObjectKind kind) {

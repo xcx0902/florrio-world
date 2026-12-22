@@ -452,7 +452,10 @@ bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target
       unrevivable_until_[target->account] > elapsed_) {
     return false;
   }
-  const auto spawn = safe_near(target_body->position, 128, nullptr, target->body);
+  // An enlarged NPC can cover the corpse; revival must reach clear ground
+  // outside its body using the same bounded placement search.
+  const double spawn_range = 128 + (npc_rescuer ? profile(npc_rescuer->id)->radius : 0);
+  const auto spawn = safe_near(target_body->position, spawn_range, nullptr, target->body);
   if (!spawn) {
     return false;
   }

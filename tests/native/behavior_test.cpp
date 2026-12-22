@@ -476,7 +476,8 @@ void sacrifice_on_death() {
         "a failed Sacrifice transaction keeps the petal equipped and cancels the summon");
 }
 
-std::unique_ptr<w::WorldInstance> calibration_world() {
+std::unique_ptr<w::WorldInstance> calibration_world(
+    std::shared_ptr<const w::WorldCatalog> catalog = content_catalog()) {
   auto map = w::GardenMap::load_from_text(R"({
     "schema":"world.compiled-map/1","mapId":"fixture","source":{"sha256":"test"},
     "grid":{"width":100,"height":100,"tileWidth":64},
@@ -487,7 +488,7 @@ std::unique_ptr<w::WorldInstance> calibration_world() {
                     "shape":{"kind":"rectangle","points":[[2900,2900],[3100,2900],[3100,3100],[2900,3100]]}}]
   })");
   auto result = std::make_unique<w::WorldInstance>(core::WorldInstanceId(43), std::move(map),
-                                                  7, content_catalog());
+                                                  7, std::move(catalog));
   result->enqueue_loadout(core::AccountId(1), florr::test::basic_loadout());
   result->enqueue_join(core::AccountId(1), core::ConnectionId(1));
   result->enqueue_fixture("empty");
@@ -695,6 +696,84 @@ void queen_eggs() {
   }
 
 
+}
+
+void summon_rarity_progression() {
+  auto content = std::make_shared<w::WorldCatalog>(*content_catalog());
+  // Missing exported tiers use synthetic stats only in this behavior fixture.
+  for (const auto kind : {w::Mob::ant_queen, w::Mob::ant_hole, w::Mob::ant_baby,
+                          w::Mob::ant_worker, w::Mob::ant_soldier, w::Mob::ant_egg,
+                          w::Mob::fire_ant_burrow, w::Mob::fire_ant_soldier,
+                          w::Mob::beetle_pharaoh, w::Mob::beetle_mummy}) {
+    auto& definition = const_cast<w::MobDefinition&>(content->mob(kind));
+    for (const auto rarity : {w::Rarity::eternal, w::Rarity::unique}) {
+      if (!definition.rarities[rarity]) {
+        definition.rarities[rarity] = definition.rarities[w::Rarity::super];
+        definition.rarities[rarity]->rarity = rarity;
+      }
+    }
+  }
+  struct Tier {
+    w::Rarity parent, lower, lower_two;
+  };
+  for (const auto tier : {Tier{w::Rarity::super, w::Rarity::ultra, w::Rarity::mythic},
+                          Tier{w::Rarity::eternal, w::Rarity::super, w::Rarity::ultra},
+                          Tier{w::Rarity::unique, w::Rarity::super, w::Rarity::ultra}}) {
+    for (const auto kind : {w::Mob::ant_queen, w::Mob::ant_hole, w::Mob::fire_ant_burrow,
+                            w::Mob::beetle_pharaoh}) {
+      auto instance = calibration_world(content);
+      instance->enqueue_loadout(player(*instance).account, {});
+      instance->profile(player(*instance).body)->status.invulnerable_until = 1000;
+      const auto parent = instance->spawn_mob_from_catalog(kind, tier.parent, {3200, 3000});
+      unsigned births{}, lowered{}, lowered_two{};
+      auto sequence = instance->event_cursor();
+      const auto context = std::string(w::mob_sid(kind)) + " rarity " +
+                           std::to_string(w::client_rarity(tier.parent));
+      for (unsigned tick = 0; tick < 60; ++tick) {
+        for (const auto& entity : instance->visible_entities()) {
+          if (entity.kind != w::EntityKind::mob) continue;
+          auto* value = instance->profile(entity.id);
+          value->damage = 0;
+          value->status.slow_factor = 0;
+          value->status.slow_until = 1000;
+        }
+        step(*instance, 1);
+        for (const auto& event : instance->events()) {
+          if (event.sequence <= sequence) continue;
+          const auto* summon = event.get<w::event::MobSummon>();
+          if (!summon || summon->summoner != parent) continue;
+          const auto* child = instance->profile(event.entity);
+          if (!child || child->mob == w::Mob::digger) continue;
+          ++births;
+          lowered += child->rarity == tier.lower;
+          lowered_two += child->rarity == tier.lower_two;
+          const bool valid = kind == w::Mob::ant_queen ? child->rarity == tier.lower
+              : kind == w::Mob::beetle_pharaoh ? child->rarity == tier.lower_two
+              : kind == w::Mob::ant_hole
+                    ? child->rarity == tier.parent || child->rarity == tier.lower
+                    : child->rarity == tier.parent || child->rarity == tier.lower ||
+                          child->rarity == tier.lower_two;
+          check(valid, context + ": mob summons treat Eternal and Unique as the same tier");
+        }
+        sequence = instance->event_cursor();
+      }
+      check(births > 0, context + ": the real mob summoning path was exercised");
+      check(kind == w::Mob::beetle_pharaoh ? lowered_two > 0 : lowered > 0,
+            context + ": lower-rarity offspring were observed");
+      if (kind == w::Mob::fire_ant_burrow) {
+        check(lowered_two > 0, context + ": two-tier demotion uses the same progression");
+      }
+      if (kind == w::Mob::ant_queen) {
+        unsigned soldiers{};
+        for (const auto& entity : instance->visible_entities()) {
+          if (entity.mob != w::Mob::ant_soldier) continue;
+          ++soldiers;
+          check(entity.rarity == tier.lower, context + ": hatchlings retain their egg's rarity");
+        }
+        check(soldiers > 0, context + ": lower-rarity Queen eggs hatch into Soldiers");
+      }
+    }
+  }
 }
 
 void queen_laying_and_hatch_positions() {
@@ -2667,6 +2746,7 @@ int main() {
     recorded_ant_hell_motion();
     ant_hole_lifetime_budget();
     queen_eggs();
+    summon_rarity_progression();
     queen_laying_and_hatch_positions();
     worm_surface_cycle();
     buried_worm_does_not_attract_petals();

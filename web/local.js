@@ -146,7 +146,7 @@
       configurable: false,
     });
   }
-  installSocialUiFilter();
+  // installSocialUiFilter();
   if (window.__worldLocal) throw new Error('World local adapter already installed');
   const local = new URL(window.location.href);
   if (!['http:', 'https:'].includes(local.protocol)) {

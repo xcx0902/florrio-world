@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <filesystem>
 #include <iostream>
 #include <memory>
@@ -202,6 +203,59 @@ void original_npc_spawners_and_authority() {
             world.profile(trader)->health == 1,
         "Trader can be displaced by a body impulse without taking damage");
 }
+void titan_equipment_scale() {
+  struct Case {
+    w::Petal kind;
+    double radius, orbit, cluster_radius;
+  };
+  for (const auto sample : {Case{w::Petal::basic, 150, 2025, 0},
+                            Case{w::Petal::rose, 150, 1050, 0},
+                            Case{w::Petal::stinger, 105, 2025, 141.75},
+                            Case{w::Petal::light, 105, 2025, 0}}) {
+    w::WorldInstance world(core::WorldInstanceId(891), fixture(), 2026, catalog());
+    std::vector<std::uint32_t> forbidden;
+    for (const auto& item : w::petal_registry) {
+      if (item.kind != sample.kind) forbidden.push_back(item.client_id);
+    }
+    world.set_forged_unique_types(forbidden);
+    const auto titan = world.spawn_npc(w::MapObjectKind::titan, w::Rarity::unique, {2048, 2048});
+    world.profile(titan)->next_action_time = 1000;
+    world.profile(titan)->velocity = {25, 0};
+    world.step(.05);
+    check(world.view(titan)->radius == 450 && world.profile(titan)->radius == 450,
+          "Titan's native display and contact body are fifteen times their original radius");
+    const auto origin = world.profile(titan)->previous_position;
+    unsigned petals{};
+    double maximum_error{};
+    for (const auto& entity : world.visible_entities()) {
+      if (entity.projectile_source != titan || entity.kind != w::EntityKind::petal) continue;
+      ++petals;
+      const auto* value = world.profile(entity.id);
+      check(entity.petal == sample.kind && entity.radius == sample.radius &&
+                value->radius == sample.radius && value->orbit_radius == sample.orbit,
+            "Titan scales native petal bodies and both attack and neutral orbits by fifteen");
+      const auto center = origin + core::Vec2{std::cos(value->orbit_phase),
+                                              std::sin(value->orbit_phase)} * sample.orbit;
+      maximum_error = std::max(maximum_error,
+          std::abs((value->previous_position - center).length() - sample.cluster_radius));
+      check((entity.position - value->previous_position).length() < 3,
+            "new Titan petals retain the native spring's small initial motion");
+    }
+    check(petals > 0, "each Titan scaling case materializes its real native petals");
+    check(maximum_error < 1e-8,
+          "Titan scales actual orbit positions, including clustered-copy spacing: " +
+              std::string(w::petal_sid(sample.kind)) + " error " + std::to_string(maximum_error));
+    if (sample.kind != w::Petal::basic) continue;
+    for (unsigned tick = 0; tick < 100; ++tick) world.step(.05);
+    for (const auto& entity : world.visible_entities()) {
+      if (entity.projectile_source != titan || entity.kind != w::EntityKind::petal) continue;
+      const auto distance = (entity.position - world.bodies().find(titan)->position).length();
+      check(distance > sample.orbit * .9 && distance < sample.orbit * 1.1,
+            "Titan petals sustain the enlarged orbit at the native angular speed");
+    }
+  }
+}
+
 void npc_equipment_and_allied_effects() {
   w::WorldInstance world(core::WorldInstanceId(890), fixture(), 2026, catalog());
   const auto trader = world.spawn_npc(w::MapObjectKind::trader, w::Rarity::common, {1000, 1000});
@@ -214,6 +268,7 @@ void npc_equipment_and_allied_effects() {
   check(trader_view.npc_equipment && titan_view.npc_equipment && titan_view.attack &&
             trader_view.orbit_speed > 0 && titan_view.orbit_speed != 0,
         "NPC views expose their native equipment, rotation and Titan stance");
+  check(trader_view.radius == 30, "Titan's size multiplier preserves Trader's native radius");
   for (std::size_t index = 0; index < 8; ++index) {
     check((*trader_view.npc_equipment)[index] ==
               w::NpcEquipmentPetal{w::Petal::coin, *w::rarity_from_client(index)},
@@ -307,6 +362,10 @@ void npc_equipment_and_allied_effects() {
               return rescue && rescue->rescuer.entity == titan && rescue->rescuer.life == titan_life;
             }),
         "Titan Unique Yggdrasil revives through the existing authoritative player lifecycle");
+  check((world.bodies().find(player(world).body)->position -
+         world.bodies().find(titan)->position).length() >=
+            world.profile(titan)->radius + world.profile(player(world).body)->radius,
+        "Titan revives a flower beneath its enlarged body at a clear position");
   const std::array mimic_pool{w::Petal::light, w::Petal::mimic};
   hold_types(mimic_pool);
   const auto mimic_equipment = *world.view(titan)->npc_equipment;
@@ -1019,6 +1078,7 @@ int main() {
   try {
     all_original_maps_load();
     original_npc_spawners_and_authority();
+    titan_equipment_scale();
     npc_equipment_and_allied_effects();
     oracle_periodic_reposition();
     ecology_is_continuous();

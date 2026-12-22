@@ -8,6 +8,13 @@
 #include <cmath>
 
 namespace florr::world {
+namespace {
+Rarity lower_summon_rarity(Rarity rarity, int levels = 1) {
+  // Eternal and Unique share the tier immediately above Super for mob summons.
+  const int tier = static_cast<int>(client_rarity(std::min(rarity, Rarity::eternal)));
+  return *rarity_from_client(std::max(0, tier - levels));
+}
+}  // namespace
 
 void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
                                MobPlacementIndex* placement) {
@@ -158,8 +165,7 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
       return;
     }
     brain.summon_timer = elapsed_ + std::max(.05, summon->interval_seconds);
-    const auto rarity = *rarity_from_client(
-        std::max(0, static_cast<int>(client_rarity(mob.rarity)) - 2));
+    const auto rarity = lower_summon_rarity(mob.rarity, 2);
     // Underground births can overlap living bodies. Terrain still must fit
     // the real radius; bounded retries keep a wall-adjacent boss inexpensive.
     for (int attempt = 0; attempt < 4; ++attempt) {
@@ -210,22 +216,22 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
       return;
     }
     while (released < total && elapsed_ + 1e-9 >= brain.summon_timer) {
-      int rarity = static_cast<int>(client_rarity(mob.rarity));
+      auto rarity = mob.rarity;
       if (mob.rarity >= Rarity::ultra && released == 0) {
         // Current wiki: exactly one top-tier ant at Ultra/Super.
-      } else if (rarity > 0) {
+      } else if (rarity != Rarity::common) {
         const double roll = rng_.unit(core::RngStream::ecology);
         if (mob.rarity >= Rarity::ultra) {
-          rarity -= roll < 0.5 ? 1 : 2;
-        } else if (rarity == 1) {
-          rarity -= roll < 0.5 ? 1 : 0;
+          rarity = lower_summon_rarity(mob.rarity, roll < 0.5 ? 1 : 2);
+        } else if (rarity == Rarity::unusual) {
+          if (roll < 0.5) rarity = lower_summon_rarity(mob.rarity);
         } else {
-          rarity -= roll < 0.05 ? 2 : roll < 0.75 ? 1 : 0;
+          if (roll < 0.75) {
+            rarity = lower_summon_rarity(mob.rarity, roll < 0.05 ? 2 : 1);
+          }
         }
       }
-      if (!spawn_child(Mob::fire_ant_soldier, *rarity_from_client(std::max(0, rarity)), released,
-                       total)
-               .valid()) {
+      if (!spawn_child(Mob::fire_ant_soldier, rarity, released, total).valid()) {
         break;
       }
       ++released;
@@ -333,7 +339,7 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
         if (client_rarity(rarity) > 0 &&
             rng_.unit(core::RngStream::ecology) <
                 brain.behavior->mechanic("lowerRarityAntChance", 0.5)) {
-          rarity = *rarity_from_client(client_rarity(rarity) - 1);
+          rarity = lower_summon_rarity(rarity);
         }
         if (!spawn_child(wave.kind, rarity, released, total).valid()) {
           break;
@@ -392,9 +398,11 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
                                      : brain.behavior->mechanic("summonIntervalSeconds", 2.5));
   }
   Rarity child_rarity = mob.rarity;
-  if (mob.mob == Mob::ant_queen || has_shooter_specials(mob.mob)) {
-    child_rarity =
-        static_cast<Rarity>(std::max(0, static_cast<int>(client_rarity(mob.rarity)) - 1));
+  if (has_shooter_specials(mob.mob)) {
+    // Ultra offspring cannot recursively use the Super+ summoning special.
+    child_rarity = Rarity::ultra;
+  } else if (mob.mob == Mob::ant_queen) {
+    child_rarity = lower_summon_rarity(mob.rarity);
   } else if (mob.mob == Mob::rock || mob.mob == Mob::bubble) {
     child_rarity = mob.rarity == Rarity::super && rng_.unit(core::RngStream::ecology) < 0.5
                        ? Rarity::mythic

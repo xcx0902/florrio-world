@@ -226,6 +226,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
   if (!owner_profile || !owner || !state || !owner_profile->npc_equipment) return;
   const auto& equipment = state->effective_equipment;
   const bool titan = owner_profile->map_object == MapObjectKind::titan;
+  const double size_multiplier = titan ? titan_size_multiplier : 1;
   const bool gambler = owner_profile->mob == Mob::gambler;
   if (gambler && owner_profile->rarity >= Rarity::super && entity_query_) {
     const auto& rules = behavior(Mob::gambler);
@@ -279,7 +280,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
           behavior_value.ability == PetalAbility::revive || item.kind == Petal::shell) {
         radius = combat_rules_.neutral_radius;
       }
-      radius += owner_profile->radius - player_radius;
+      radius = (radius - player_radius) * size_multiplier + owner_profile->radius;
       auto target = owner_profile->previous_position +
                     core::Vec2{std::cos(phase), std::sin(phase)} *
                         radius * behavior_value.param("orbitScale", 1);
@@ -287,7 +288,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
         const double angle =
             tau * static_cast<double>(copy) / static_cast<double>(copies.size());
         target += core::Vec2{std::cos(angle), std::sin(angle)} * definition.simulation_radius *
-                  (copies.size() == 2 ? 1 : 1.35);
+                  size_multiplier * (copies.size() == 2 ? 1 : 1.35);
       }
       if (!store_.find(slot.entity)) {
         if (slot.entity.valid()) {
@@ -302,7 +303,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
         const auto health = rules->health4 ? rules->health4->at(suit) : rules->health.value_or(1);
         const auto petal_radius = gambler
                                       ? gambler_petal_radius(item.kind, definition.simulation_radius)
-                                      : definition.simulation_radius;
+                                      : definition.simulation_radius * size_multiplier;
         const auto petal = spawn_entity(EntityKind::petal, definition.name, target,
                                          petal_radius,
                                          std::max(1.0, health), {}, owner->life);
@@ -342,9 +343,21 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
       value->orbit_phase = phase;
       value->previous_position = body->position;
       slot.active_seconds += dt;
+      const auto advance = [&](core::Vec2 point) {
+        if (!titan) {
+          return advance_orbit_spring(body->position, point, value->orbit_velocity, dt);
+        }
+        // Keep the native spring in unscaled units so the enlarged ring can
+        // follow the same angular speed and still reach healing recipients.
+        auto velocity = value->orbit_velocity * (1 / size_multiplier);
+        const auto offset = advance_orbit_spring(
+            {}, (point - body->position) * (1 / size_multiplier), velocity, dt);
+        value->orbit_velocity = velocity * size_multiplier;
+        return body->position + offset * size_multiplier;
+      };
       const auto approach = [&](core::Vec2 point, double contact_radius) {
         const auto before = body->position;
-        body->position = advance_orbit_spring(before, point, value->orbit_velocity, dt);
+        body->position = advance(point);
         const auto travel = body->position - before;
         const double fraction = travel.squared_length() > 1e-9
                                     ? std::clamp((point - before).dot(travel) /
@@ -366,7 +379,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
         core::EntityId recipient;
         double best = item.kind == Petal::shell ? std::numeric_limits<double>::max() : 0;
         if (interactions.allows_team_healing()) {
-          const double search = behavior_value.param("searchRadius", 220);
+          const double search = behavior_value.param("searchRadius", 220) * size_multiplier;
           for (const auto& [account, player] : players_.records()) {
             (void)account;
             const auto* candidate = store_.find(player.body);
@@ -421,7 +434,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
           fallen = nullptr;
           slot.revive_target = {};
           slot.revive_seconds = 0;
-          double nearest = behavior_value.param("searchRadius", 220);
+          double nearest = behavior_value.param("searchRadius", 220) * size_multiplier;
           for (const auto& [account, player] : players_.records()) {
             (void)account;
             if (!eligible(&player)) continue;
@@ -448,7 +461,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
           continue;
         }
       }
-      body->position = advance_orbit_spring(body->position, target, value->orbit_velocity, dt);
+      body->position = advance(target);
       body->facing = core::normalized_or(body->position - owner->position, {1, 0}, 1e-9);
       if (titan && item.kind == Petal::monstera &&
           slot.active_seconds + 1e-9 >= activation) {
@@ -456,7 +469,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
         const double heal = rarity_attribute(rules, "heal_per_second",
                                              rules->heal_per_second.value_or(
                                                  behavior_value.param("healPerSecond", 0))) * seconds;
-        const double range = behavior_value.param("radius", 260);
+        const double range = behavior_value.param("radius", 260) * size_multiplier;
         for (const auto& [account, player] : players_.records()) {
           (void)account;
           const auto* recipient = store_.find(player.body);
