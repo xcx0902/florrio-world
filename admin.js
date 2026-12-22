@@ -554,6 +554,7 @@ async function loadSettings() {
   try {
     state.settings = await api('settings');
     $('allow-guests').checked = state.settings.allowGuests;
+    $('cancel-mark-confinement').checked = state.settings.cancelMarkConfinement;
     $('base-drop-multiplier').value = state.settings.baseDropMultiplier;
     renderSuperCooldowns(state.settings);
     renderSpawnAreas(state.settings);
@@ -795,6 +796,7 @@ $('settings-form').addEventListener('submit', async (event) => {
       body: JSON.stringify({
         version: state.settings.version,
         allowGuests: $('allow-guests').checked,
+        cancelMarkConfinement: $('cancel-mark-confinement').checked,
         baseDropMultiplier: Number($('base-drop-multiplier').value),
         dailyLoginStars: $('daily-login-stars').valueAsNumber,
         areaPerMob: $('area-per-mob').valueAsNumber,
@@ -924,6 +926,7 @@ $('reload-user').addEventListener('click', () => state.user && loadUser(state.us
 $('reload-starter').addEventListener('click', loadStarter);
 $('reload-settings').addEventListener('click', loadSettings);
 $('allow-guests').addEventListener('change', () => dirty('settings'));
+$('cancel-mark-confinement').addEventListener('change', () => dirty('settings'));
 $('base-drop-multiplier').addEventListener('input', () => dirty('settings'));
 $('super-spawn-cooldown').addEventListener('input', () => dirty('settings'));
 $('super-spawn-overrides').addEventListener('input', () => dirty('settings'));
