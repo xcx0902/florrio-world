@@ -58,6 +58,12 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     slot.damage = rules->damage_range->at(1) * static_cast<double>(first * second) / 36;
     value.damage = slot.damage;
   }
+  if (slot.kind == Petal::bean && rules && rules->damage_range) {
+    // One roll per materialization. Attraction and all hits share this unboosted base.
+    const auto& range = *rules->damage_range;
+    slot.damage = range[0] + rng_.unit(core::RngStream::effects) * (range[1] - range[0]);
+    value.damage = slot.damage;
+  }
   if (slot.kind == Petal::chip) {
     value.evasion = rarity_attribute(rules, "evasion", 0);
   }

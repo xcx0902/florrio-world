@@ -127,11 +127,17 @@ PetalRarityRules parse_petal_rarity(const core::JsonValue& object, Rarity expect
     };
     rules.health4 = suits("health4");
     rules.damage4 = suits("damage4");
-    if (const auto* range = attributes->find("damage_range")) {
+    const auto* range = attributes->find("damage_range");
+    if (!range) range = attributes->find("damage2");
+    if (range) {
       if (!range->is_array() || range->size() != 2) {
         throw core::JsonError("Petal damage range must have two values");
       }
       rules.damage_range = std::array{range->at(0).as_number(), range->at(1).as_number()};
+      if (range == attributes->find("damage2") &&
+          (rules.damage_range->front() <= 0 || rules.damage_range->back() < rules.damage_range->front())) {
+        throw core::JsonError("Damage2 must be a positive, ordered interval");
+      }
     }
   }
   rules.heal = optional_number(*derived, "heal");
