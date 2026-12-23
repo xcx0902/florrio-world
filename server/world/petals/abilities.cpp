@@ -109,6 +109,17 @@ void WorldInstance::apply_ability(PetalAction& action) {
     }
     case PetalAbility::heal_aura: {
       action.advance_orbit();
+      if (slot.kind == Petal::monstera && slot.placed != slot.entity &&
+          (player->attack || player->defend)) {
+        // Monstera keeps the same equipped entity alive so the aura can continue
+        // healing from its ground position instead of entering reload.
+        slot.placed = slot.entity;
+        value->orbit = false;
+        value->orbit_velocity = {};
+        value->effect_radius = behavior_value.param("radius", 260);
+        record(event::GroundPetal{Petal::monstera, value->effect_radius}, slot.entity,
+               slot.owner_life, body->position);
+      }
       if (slot.kind == Petal::leaf || slot.kind == Petal::yucca || slot.kind == Petal::starfish) {
         break;
       }
@@ -133,6 +144,9 @@ void WorldInstance::apply_ability(PetalAction& action) {
         const double heal = rarity_attribute(action.rules, "heal_per_second",
                                              behavior_value.param("healPerSecond", slot.heal)) *
                             healing_seconds;
+        const auto center = slot.kind == Petal::monstera && slot.placed == slot.entity
+                                ? body->position
+                                : owner->position;
         for (const auto& [account, other] : players_.records()) {
           if (other.phase != sim::PlayerPhase::alive) {
             continue;
@@ -149,7 +163,8 @@ void WorldInstance::apply_ability(PetalAction& action) {
           if (!other_body || !other_profile) {
             continue;
           }
-          if ((other_body->position - owner->position).length() > radius) {
+          const double distance = (other_body->position - center).length();
+          if (distance > radius) {
             continue;
           }
           if (petal_healing_capacity(*other_profile, stats(other.life), elapsed_) <= 0) {
@@ -159,9 +174,21 @@ void WorldInstance::apply_ability(PetalAction& action) {
           const double heal_multiplier = other.life == slot.owner_life
                                              ? action.life_stats.heal_multiplier
                                              : action.talents.medic;
-          pending_health_.push_back({other.body, slot.entity, player->account, slot.owner_life,
-                                     heal * heal_multiplier, DamageKind::true_damage,
-                                     DamageCause::petal_heal_aura});
+          const double falloff = slot.kind == Petal::monstera
+                                     ? std::max(0.0, 1.0 - distance / radius)
+                                     : 1.0;
+          DamageEvent change{other.body, slot.entity, player->account, slot.owner_life,
+                             heal * heal_multiplier * falloff, DamageKind::true_damage,
+                             DamageCause::petal_heal_aura};
+          if (slot.kind == Petal::monstera) {
+            const auto found = action.pass.monstera_heals.find(other.body);
+            if (found == action.pass.monstera_heals.end() ||
+                change.amount > found->second.amount) {
+              action.pass.monstera_heals.insert_or_assign(other.body, std::move(change));
+            }
+          } else {
+            pending_health_.push_back(std::move(change));
+          }
         }
       }
       break;

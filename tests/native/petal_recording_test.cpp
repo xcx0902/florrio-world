@@ -969,6 +969,95 @@ void basil_passive_healing_recipients() {
   }
 }
 
+void monstera_ground_healing() {
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::monstera, w::Rarity::common};
+  auto world = make_world(loadout);
+  world->enqueue_loadout(core::AccountId(2), {});
+  world->enqueue_join(core::AccountId(2), core::ConnectionId(2));
+  world->step(.05);
+  const auto owner = player(*world).body;
+  const auto ally = world->players().find_account(core::AccountId(2))->body;
+  const auto petal = world->petal_states().front().entity;
+  auto* owner_profile = world->profile(owner);
+  auto* ally_profile = world->profile(ally);
+  const double rate = attribute(w::Petal::monstera, w::Rarity::common, "heal_per_second");
+  const auto start = world->bodies().find(owner)->position;
+  world->bodies().find(ally)->position = start + core::Vec2{100, 0};
+  owner_profile->health = 10;
+  ally_profile->health = 10;
+  action(*world, 1, sim::input_attack_bit);
+  world->step(.05);
+  const auto ground = world->bodies().find(petal)->position;
+  const double owner_heal = owner_profile->health - 10;
+  const double near_ally_heal = ally_profile->health - 10;
+  check(owner_heal > 0 && near_ally_heal > 0,
+        "Monstera can be placed and continues healing its owner and nearby allies");
+  check(std::abs(near_ally_heal - .05 * rate * (1 - 100.0 / 260.0)) < 1e-6,
+        "Monstera's healing fades linearly with distance from the placed petal");
+  check(std::ranges::count_if(world->events(), [](const auto& event) {
+          return world_event_name(event) == "ground-petal";
+        }) == 1,
+        "placing Monstera records one ground deployment");
+
+  owner_profile->health = owner_profile->max_health;
+  ally_profile->health = 10;
+  world->bodies().find(ally)->position = ground + core::Vec2{230, 0};
+  world->step(.05);
+  const double far_ally_heal = ally_profile->health - 10;
+  check(far_ally_heal > 0 && far_ally_heal < near_ally_heal,
+        "a farther ally receives a weaker Monstera heal");
+
+  const auto fixed = world->bodies().find(petal)->position;
+  world->bodies().find(owner)->position = fixed + core::Vec2{500, 0};
+  world->step(.05);
+  check((world->bodies().find(petal)->position - fixed).length() < 1e-6,
+        "a placed Monstera remains at its ground position when its owner moves");
+  world->profile(petal)->health = 0;
+  world->step(.05);
+  check(!world->bodies().find(petal),
+        "a destroyed ground Monstera clears its placed entity and follows normal reload");
+
+  w::Loadout stronger{};
+  stronger[0] = {w::Petal::monstera, w::Rarity::ultra};
+  auto overlap = make_world(loadout);
+  overlap->enqueue_loadout(core::AccountId(2), stronger);
+  overlap->enqueue_join(core::AccountId(2), core::ConnectionId(2));
+  overlap->enqueue_loadout(core::AccountId(3), {});
+  overlap->enqueue_join(core::AccountId(3), core::ConnectionId(3));
+  overlap->step(.05);
+  const auto owner_one = overlap->players().find_account(core::AccountId(1))->body;
+  const auto owner_two = overlap->players().find_account(core::AccountId(2))->body;
+  const auto recipient = overlap->players().find_account(core::AccountId(3))->body;
+  overlap->bodies().find(owner_one)->position = {2800, 3000};
+  overlap->bodies().find(owner_two)->position = {3200, 3000};
+  overlap->bodies().find(recipient)->position = {3000, 3000};
+  overlap->profile(recipient)->health = 10;
+  const auto life_one = overlap->players().find_account(core::AccountId(1))->life;
+  const auto life_two = overlap->players().find_account(core::AccountId(2))->life;
+  overlap->enqueue_input(core::ConnectionId(1), life_one,
+                         {1, sim::input_baseline_bit | sim::input_attack_bit, 0, 0, 255, 1});
+  overlap->enqueue_input(core::ConnectionId(2), life_two,
+                         {1, sim::input_baseline_bit | sim::input_defend_bit, 0, 0, 255, 1});
+  overlap->step(.05);
+  core::EntityId common_petal, ultra_petal;
+  for (const auto& state : overlap->petal_states()) {
+    if (state.kind != w::Petal::monstera) continue;
+    if (state.owner_life == life_one) common_petal = state.entity;
+    if (state.owner_life == life_two) ultra_petal = state.entity;
+  }
+  const auto common_distance =
+      (overlap->bodies().find(recipient)->position - overlap->bodies().find(common_petal)->position).length();
+  const auto ultra_distance =
+      (overlap->bodies().find(recipient)->position - overlap->bodies().find(ultra_petal)->position).length();
+  const double common_heal = .05 * attribute(w::Petal::monstera, w::Rarity::common, "heal_per_second") *
+                             (1 - common_distance / 260.0);
+  const double ultra_heal = .05 * attribute(w::Petal::monstera, w::Rarity::ultra, "heal_per_second") *
+                            (1 - ultra_distance / 260.0);
+  check(std::abs(overlap->profile(recipient)->health - 10 - std::max(common_heal, ultra_heal)) < 1e-5,
+        "overlapping Monsteras apply only the strongest distance-scaled heal");
+}
+
 void disc_collision_damage_resistance() {
   for (const auto rarity : {w::Rarity::common, w::Rarity::ultra}) {
     for (const auto kind : {w::EntityKind::mob, w::EntityKind::petal,
@@ -2599,6 +2688,7 @@ int main() {
   amulet_heals_at_full_health();
   continuous_healing_requires_first_recharge();
   basil_passive_healing_recipients();
+  monstera_ground_healing();
   disc_collision_damage_resistance();
   yucca_stance_and_cooldown();
   blood_stinger_spawn_cost();

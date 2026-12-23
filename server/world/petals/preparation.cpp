@@ -74,8 +74,12 @@ void WorldInstance::disable_slot(PetalSlot& slot, bool retain_healing) {
   // Disabling is not a petal death: Egg summons and break explosions must
   // not trigger when entering a shortcut or suppressing a redundant copy.
   remove_petal_summons(slot);
-  erase_entity(slot.entity);
+  const auto removed_entity = slot.entity;
+  erase_entity(removed_entity);
   slot.entity = {};
+  if (slot.kind == Petal::monstera && slot.placed == removed_entity) {
+    slot.placed = {};
+  }
   if (slot.kind == Petal::wax) {
     erase_entity(slot.placed);
     slot.placed = {};
