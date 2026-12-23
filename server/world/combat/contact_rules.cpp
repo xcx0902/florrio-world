@@ -347,10 +347,14 @@ InteractionRules::Response InteractionRules::collision(const Collider& left,
     return Response::ignore;
   }
 
-  // Effect impulses follow PvE hitboxes even on maps that allow PvP damage.
-  const auto pushes = [](const EntityProfile& effect, const EntityProfile& target) {
+  // Petals also exchange collision impulses with enemy flowers in PvP.
+  const auto pushes = [&](const EntityProfile& effect, const EntityProfile& target) {
     return effect.hostile ? target.kind != EntityKind::projectile && player_side_target(target)
-                          : effect.owner.valid() && is_hostile_mob_body(target);
+                          : effect.owner.valid() &&
+                                (is_hostile_mob_body(target) ||
+                                 (effect.kind == EntityKind::petal &&
+                                  target.kind == EntityKind::player &&
+                                  pvp_target(effect.owner, target)));
   };
   if ((!left.solid || !right.solid) && (left.solid || !pushes(a, b)) &&
       (right.solid || !pushes(b, a))) {

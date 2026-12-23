@@ -132,11 +132,14 @@ void petal_contacts() {
           "own petals never collide with their flower");
   const double next_damage =
       2 * world->profile(enemy_hit)->health / world->profile(enemy_hit)->max_health;
+  // Re-establish contact after the collision has separated the flower and petal.
+  position(*world, enemy_hit, world->bodies().find(second)->position);
+  world->profile(enemy_hit)->orbit_velocity = {};
   world->step(.05);
   require(near(damage(*world, second, enemy_hit), next_damage) &&
               hit_count(*world, second, enemy_hit) == 1 &&
               hit_count(*world, enemy_hit, second) == 1,
-          "flower/petal contact repeats once on the next tick using remaining petal health");
+          "flower/petal recontact exchanges once on the next tick using remaining petal health");
 
   world = fixture();
   const auto left = petal(*world, 1, w::Petal::basic, {6250, 6000}, 10);
@@ -161,6 +164,47 @@ void petal_contacts() {
   world->step(.05);
   require(near(damage(*world, wax, attacker), 10) && hit_count(*world, wax, attacker) == 1,
           "ground Wax receives one ordinary petal hit in Hel");
+}
+void petal_collision_impulses() {
+  for (const auto& map : {"hel", "garden", "rift"}) {
+    for (const unsigned account : {1u, 2u}) {
+      for (const double radius : {8.0, 16.0}) {
+        for (const double speed : {1.0, -1.0}) {
+          auto world = fixture(map);
+          const auto target = player(*world, 2).body;
+          const auto origin = world->bodies().find(target)->position;
+          const double target_radius = world->profile(target)->radius;
+          const auto attacker = petal(*world, account, w::Petal::basic,
+              origin - core::Vec2{target_radius + radius - 5, 0});
+          auto* value = world->profile(attacker);
+          value->radius = radius;
+          value->orbit_velocity = {speed, 0};
+          const bool enemy = std::string(map) == "hel" && account == 1;
+          world->step(.03);
+          const auto displacement = world->bodies().find(target)->position - origin;
+          const auto impulse = world->profile(target)->knockback;
+          const double weight = radius * radius /
+                                (radius * radius + target_radius * target_radius);
+          const double expected = enemy && speed > 0 ? 2 * speed * 1000 * weight + 200 : 0;
+          require(near(impulse.x, expected) && near(impulse.y, 0) &&
+                      near(displacement.x, enemy ? 5 * weight : 0) &&
+                      near(displacement.y, 0),
+                  "PvP petals use radius-squared collision response; own and cooperative petals phase");
+          require(near(damage(*world, target, attacker), enemy ? 2 : 0) &&
+                      hit_count(*world, target, attacker) == (enemy ? 1u : 0u),
+                  "petal collision impulses preserve one reduced PvP damage exchange");
+          world->erase_entity(attacker);
+          const auto before = world->bodies().find(target)->position;
+          world->step(.03);
+          const double retention = std::pow(.992, 30);
+          require(near(world->profile(target)->knockback.x, expected * retention) &&
+                      near(world->bodies().find(target)->position.x - before.x,
+                           expected * .125 * (1 - retention)),
+                  "petal collision knockback continues through the normal damping integrator");
+        }
+      }
+    }
+  }
 }
 void petal_projectiles() {
   auto world = fixture();
@@ -286,6 +330,7 @@ int main() {
   try {
     body_contacts();
     petal_contacts();
+    petal_collision_impulses();
     petal_projectiles();
     projectiles_and_lightning();
     web_and_laser();

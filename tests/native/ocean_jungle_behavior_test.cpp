@@ -701,6 +701,45 @@ void jelly_pushes_struck_leech_body() {
         "Jelly pushes the struck Leech body using its radius while health remains shared");
 }
 
+void bubble_and_rubber_keep_only_normal_contact_impulses() {
+  for (const auto kind : {w::Petal::bubble, w::Petal::rubber}) {
+    const auto launch = [&](w::WorldInstance& world) {
+      const double orbit = world.combat_rules().neutral_radius;
+      const auto id = world.spawn_petal_from_catalog(player(world).life, kind,
+          w::Rarity::common, center(world) + core::Vec2{orbit, 0}, orbit, 0);
+      world.profile(id)->orbit_velocity = {1, 0};
+      return id;
+    };
+    auto control = make_world();
+    const auto free_petal = launch(*control);
+    control->step(.03);
+    const auto endpoint = control->bodies().find(free_petal)->position;
+    const double radius = control->profile(free_petal)->radius;
+    const double incoming = control->profile(free_petal)->orbit_velocity.x * 1000;
+    check(incoming > 0, "the contact fixture has an incoming petal velocity");
+
+    auto world = make_world();
+    const auto petal = launch(*world);
+    constexpr double target_radius = 25;
+    const auto target = world->spawn_entity(w::EntityKind::mob, "Petal impulse fixture",
+        endpoint + core::Vec2{radius + target_radius - 5, 0}, target_radius, 1e6);
+    world->profile(target)->mob = w::Mob::beetle;
+    world->profile(target)->status.shock_until = 100;
+    world->step(.03);
+    const double weight = radius * radius / (radius * radius + target_radius * target_radius);
+    const auto impulse = world->profile(target)->knockback;
+    check(has_event(*world, "collision", target) &&
+              near(impulse.x, 2 * incoming * weight) && near(impulse.y, 0),
+          "Bubble and Rubber retain ordinary collision response without extra on-hit knockback");
+    world->erase_entity(petal);
+    const auto before = world->bodies().find(target)->position;
+    world->step(.03);
+    check(near(world->bodies().find(target)->position.x - before.x,
+               impulse.x * .125 * (1 - std::pow(.992, 30))),
+          "ordinary Bubble and Rubber contact impulses still move the target");
+  }
+}
+
 void heavy_pushes_shielded_shell() {
   auto world = make_world();
   const double orbit = world->combat_rules().neutral_radius;
@@ -1431,6 +1470,7 @@ int main() {
   pearl_petal_durability_exchange();
   jelly_recorded_knockback();
   jelly_pushes_struck_leech_body();
+  bubble_and_rubber_keep_only_normal_contact_impulses();
   heavy_pushes_shielded_shell();
   starfish_defensive_latch();
   starfish_without_target();

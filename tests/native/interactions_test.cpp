@@ -170,7 +170,7 @@ void targeting() {
   const auto flower = f.add(Kind::player, bob);
   const auto petal = f.add(Kind::petal, alice);
   const auto shot = f.add(Kind::projectile, bob);
-  f.pair(flower, petal, Response::ignore, 1);
+  f.pair(flower, petal, Response::impulse, 1);
   check(f.hits(petal, flower) && f.hits(shot, petal) && !f.hits(petal, shot),
         "contact priority must override entity slot order");
   for (auto attack : {Rules::Attack::attraction, Rules::Attack::area, Rules::Attack::ground}) {

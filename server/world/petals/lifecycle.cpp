@@ -86,8 +86,11 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
       value.chain_damage = rarity_attribute(rules, "lightning", 0);
       break;
     case PetalAbility::knockback:
-      value.knockback_amount =
-          rarity_attribute(rules, "knockback", behavior_value.param("knockback", 300));
+      // Bubble propulsion and Rubber's received knockback bonus act on the flower.
+      if (slot.kind == Petal::heavy || slot.kind == Petal::jelly) {
+        value.knockback_amount =
+            rarity_attribute(rules, "knockback", behavior_value.param("knockback", 300));
+      }
       break;
     case PetalAbility::web:
       value.slow_on_hit = behavior_value.param("slowFactor", 1.0);
