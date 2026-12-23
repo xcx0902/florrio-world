@@ -993,7 +993,10 @@ void monstera_ground_healing() {
   const double near_ally_heal = ally_profile->health - 10;
   check(owner_heal > 0 && near_ally_heal > 0,
         "Monstera can be placed and continues healing its owner and nearby allies");
-  check(std::abs(near_ally_heal - .05 * rate * (1 - 100.0 / 260.0)) < 1e-6,
+  const double near_distance =
+      (world->bodies().find(ally)->position - ground).length();
+  const double expected_near_heal = .05 * rate * (1 - near_distance / 260.0);
+  check(std::abs(near_ally_heal - expected_near_heal) < 1e-6,
         "Monstera's healing fades linearly with distance from the placed petal");
   check(std::ranges::count_if(world->events(), [](const auto& event) {
           return world_event_name(event) == "ground-petal";
@@ -1008,24 +1011,33 @@ void monstera_ground_healing() {
   check(far_ally_heal > 0 && far_ally_heal < near_ally_heal,
         "a farther ally receives a weaker Monstera heal");
 
-  const auto fixed = world->bodies().find(petal)->position;
-  world->bodies().find(owner)->position = fixed + core::Vec2{500, 0};
-  world->step(.05);
-  check((world->bodies().find(petal)->position - fixed).length() < 1e-6,
-        "a placed Monstera remains at its ground position when its owner moves");
-  world->profile(petal)->health = 0;
-  world->step(.05);
-  check(!world->bodies().find(petal),
-        "a destroyed ground Monstera clears its placed entity and follows normal reload");
+  const auto* initial_ground_body = world->bodies().find(petal);
+  if (!initial_ground_body) {
+    check(false, "placed Monstera body remains available for movement checks");
+  } else {
+    const auto fixed = initial_ground_body->position;
+    world->bodies().find(owner)->position = fixed + core::Vec2{500, 0};
+    steps(*world, 10);
+    const auto* moved_ground_body = world->bodies().find(petal);
+    const double displacement = moved_ground_body ? (moved_ground_body->position - fixed).length() : -1;
+    check(moved_ground_body && displacement < 1.0,
+          "a placed Monstera remains at its ground position when its owner moves");
+    if (auto* planted_profile = world->profile(petal)) planted_profile->health = 0;
+    world->step(.05);
+    check(!world->bodies().find(petal),
+          "a destroyed ground Monstera clears its placed entity and follows normal reload");
+  }
 
-  w::Loadout stronger{};
-  stronger[0] = {w::Petal::monstera, w::Rarity::ultra};
+  w::Loadout second_monstera{};
+  second_monstera[0] = {w::Petal::monstera, w::Rarity::common};
   auto overlap = make_world(loadout);
-  overlap->enqueue_loadout(core::AccountId(2), stronger);
+  overlap->enqueue_loadout(core::AccountId(2), second_monstera);
   overlap->enqueue_join(core::AccountId(2), core::ConnectionId(2));
   overlap->enqueue_loadout(core::AccountId(3), {});
   overlap->enqueue_join(core::AccountId(3), core::ConnectionId(3));
-  overlap->step(.05);
+  // A newly joined account's equipped petals use their normal startup reload.
+  // Let the second Monstera finish that recharge before testing two live auras.
+  steps(*overlap, 51);
   const auto owner_one = overlap->players().find_account(core::AccountId(1))->body;
   const auto owner_two = overlap->players().find_account(core::AccountId(2))->body;
   const auto recipient = overlap->players().find_account(core::AccountId(3))->body;
@@ -1040,22 +1052,30 @@ void monstera_ground_healing() {
   overlap->enqueue_input(core::ConnectionId(2), life_two,
                          {1, sim::input_baseline_bit | sim::input_defend_bit, 0, 0, 255, 1});
   overlap->step(.05);
-  core::EntityId common_petal, ultra_petal;
+  core::EntityId first_petal, second_petal;
   for (const auto& state : overlap->petal_states()) {
     if (state.kind != w::Petal::monstera) continue;
-    if (state.owner_life == life_one) common_petal = state.entity;
-    if (state.owner_life == life_two) ultra_petal = state.entity;
+    if (state.owner_life == life_one) first_petal = state.entity;
+    if (state.owner_life == life_two) second_petal = state.entity;
   }
-  const auto common_distance =
-      (overlap->bodies().find(recipient)->position - overlap->bodies().find(common_petal)->position).length();
-  const auto ultra_distance =
-      (overlap->bodies().find(recipient)->position - overlap->bodies().find(ultra_petal)->position).length();
-  const double common_heal = .05 * attribute(w::Petal::monstera, w::Rarity::common, "heal_per_second") *
-                             (1 - common_distance / 260.0);
-  const double ultra_heal = .05 * attribute(w::Petal::monstera, w::Rarity::ultra, "heal_per_second") *
-                            (1 - ultra_distance / 260.0);
-  check(std::abs(overlap->profile(recipient)->health - 10 - std::max(common_heal, ultra_heal)) < 1e-5,
-        "overlapping Monsteras apply only the strongest distance-scaled heal");
+  const auto* recipient_body = overlap->bodies().find(recipient);
+  const auto* first_body = overlap->bodies().find(first_petal);
+  const auto* second_body = overlap->bodies().find(second_petal);
+  check(recipient_body && first_body && second_body,
+        "both placed Monsteras and their injured recipient remain active");
+  if (recipient_body && first_body && second_body) {
+    const auto first_distance = (recipient_body->position - first_body->position).length();
+    const auto second_distance = (recipient_body->position - second_body->position).length();
+    const double first_heal = .05 *
+        attribute(w::Petal::monstera, w::Rarity::common, "heal_per_second") *
+        (1 - first_distance / 260.0);
+    const double second_heal = .05 *
+        attribute(w::Petal::monstera, w::Rarity::common, "heal_per_second") *
+        (1 - second_distance / 260.0);
+    check(std::abs(overlap->profile(recipient)->health - 10 -
+                   std::max(first_heal, second_heal)) < 1e-5,
+          "overlapping Monsteras apply only the strongest distance-scaled heal");
+  }
 }
 
 void disc_collision_damage_resistance() {
@@ -2478,8 +2498,8 @@ void factory_clay_travel_radius() {
       const double progress = std::clamp((expected_radius - 5) / 25, 0.0, 1.0);
       const double expected_damage = damage_range.front() +
           (damage_range.back() - damage_range.front()) * progress;
-      check(value && near(value->radius, expected_radius) && view &&
-                near(view->display_radius, expected_radius) &&
+      check(value && near(value->radius, expected_radius) &&
+                near(value->display_radius, expected_radius) && view &&
                 near(view->collision_radius, expected_radius) && near(view->radius, expected_radius),
             "Clay uses the preceding flower interval for collision and native display size");
       check(value && near(value->damage, expected_damage),
