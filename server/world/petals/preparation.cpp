@@ -76,7 +76,7 @@ void WorldInstance::disable_slot(PetalSlot& slot, bool retain_healing) {
   remove_petal_summons(slot);
   erase_entity(slot.entity);
   slot.entity = {};
-  if (slot.kind == Petal::wax) {
+  if (slot.kind == Petal::wax || slot.kind == Petal::honey) {
     erase_entity(slot.placed);
     slot.placed = {};
   }

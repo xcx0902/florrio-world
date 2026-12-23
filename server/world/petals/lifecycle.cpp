@@ -252,7 +252,8 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
     }
   }
   for (auto& slot : petal_slots_) {
-    if (slot.entity == entity || (slot.kind == Petal::wax && slot.placed == entity)) {
+    if (slot.entity == entity ||
+        ((slot.kind == Petal::wax || slot.kind == Petal::honey) && slot.placed == entity)) {
       if (slot.entity == entity) slot.entity = {};
       if (slot.placed == entity) slot.placed = {};
       if (slot.kind == Petal::card && value->health <= 0) {

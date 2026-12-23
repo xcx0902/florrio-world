@@ -395,6 +395,7 @@ void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool 
     if (slot.owner_life == life &&
         (slot.loadout_slot < active_loadout_slots || slot.crown_source.valid()) &&
         !petal_definition(slot.kind).passive && slot.kind != Petal::moon &&
+        slot.kind != Petal::wax &&
         !((slot.kind == Petal::beetle_egg || slot.kind == Petal::ant_egg) &&
           !store_.find(slot.entity) && !slot.summons.empty())) {
       equipped[slot.loadout_slot].push_back(&slot);
@@ -569,7 +570,8 @@ void WorldInstance::apply_pending_loadouts() {
           if (slot.owner_life == player->life && slot.loadout_slot == index) {
             remove_petal_summons(slot);
             removed.push_back(slot.entity);
-            if (slot.kind == Petal::wax) removed.push_back(slot.placed);
+            if (slot.kind == Petal::wax || slot.kind == Petal::honey)
+              removed.push_back(slot.placed);
           }
         }
         for (const auto entity : removed) {

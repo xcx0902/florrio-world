@@ -4,6 +4,7 @@
 #include <cmath>
 #include <iostream>
 #include <memory>
+#include <numbers>
 #include <stdexcept>
 #include <string>
 
@@ -185,6 +186,46 @@ void wax_slot_and_reload() {
           "suppressing Wax clears the ground body and its native slot link");
 }
 
+void wax_never_reserves_orbit_positions() {
+  constexpr double tau = 2 * std::numbers::pi;
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::wax, w::Rarity::common};
+  loadout[1] = {w::Petal::basic, w::Rarity::common};
+  loadout[2] = {w::Petal::rock, w::Rarity::common};
+  auto world = make_world(loadout);
+  const auto gap = [&] {
+    const auto states = world->petal_states();
+    const auto basic = std::ranges::find_if(states, [](const auto& state) {
+      return state.kind == w::Petal::basic;
+    });
+    const auto rock = std::ranges::find_if(states, [](const auto& state) {
+      return state.kind == w::Petal::rock;
+    });
+    return std::abs(std::remainder(basic->phase - rock->phase, tau));
+  };
+  require(near(gap(), std::numbers::pi),
+          "living ground Wax leaves the two orbiting petals evenly opposed");
+  world->profile(find_petal(*world, w::Petal::wax))->health = 0;
+  world->step(.05);
+  require(near(gap(), std::numbers::pi),
+          "destroyed Wax reserves no orbit position during recharge");
+  steps(*world, 600);
+  require(find_petal(*world, w::Petal::wax).valid() && near(gap(), std::numbers::pi),
+          "Wax respawning on the ground preserves the orbit spacing");
+  loadout[0] = {};
+  world->enqueue_loadout(core::AccountId(1), loadout);
+  world->step(.05);
+  loadout[0] = {w::Petal::wax, w::Rarity::common};
+  world->enqueue_loadout(core::AccountId(1), loadout);
+  world->step(.05);
+  require(!find_petal(*world, w::Petal::wax).valid() && near(gap(), std::numbers::pi),
+          "newly equipped Wax reserves no orbit position during swap recharge");
+  world->profile(player(*world).body)->status.burrow_until = world->elapsed() + 1;
+  world->step(.05);
+  require(near(gap(), std::numbers::pi),
+          "suppressed Wax reserves no orbit position");
+}
+
 void wax_blocks_projectiles() {
   for (const unsigned native_type : {0u, 2u}) {
     auto world = make_world();
@@ -325,6 +366,7 @@ int main() {
   try {
     wax_ground_and_pushing();
     wax_slot_and_reload();
+    wax_never_reserves_orbit_positions();
     wax_blocks_projectiles();
     uranium_coasts_and_detaches();
     uranium_targets_and_range();

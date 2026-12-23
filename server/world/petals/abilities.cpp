@@ -172,11 +172,12 @@ void WorldInstance::apply_ability(PetalAction& action) {
         if (action.ready()) {
           // Keep the original native petal entity at its drop position. Mob
           // targeting reads this ground Honey instead of taunting the flower.
+          // The slot stays charged until this placed body is destroyed.
           value->orbit = false;
           value->effect_radius = behavior_value.param("radius", 220.0);
           value->lifetime = 0;
           slot.placed = slot.entity;
-          action.detach();
+          slot.entity = {};
           record(event::GroundPetal{Petal::honey, value->effect_radius},
                  slot.placed, slot.owner_life, body->position);
         }

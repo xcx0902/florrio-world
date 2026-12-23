@@ -2566,6 +2566,70 @@ void honey_ground_lure() {
   check(!world->bodies().find(honey),
         "an attracted mob consumes ground Honey through normal contact damage");
 }
+
+void honey_slot_lifecycle() {
+  for (const auto button : {sim::input_attack_bit, sim::input_defend_bit}) {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::honey, w::Rarity::rare};
+    auto world = make_world(loadout);
+    const auto life = player(*world).life;
+    const auto honey = world->petal_states().front().entity;
+    steps(*world, 12);
+    action(*world, 1, button);
+    world->step(.05);
+    check(world->profile(honey) && !world->profile(honey)->orbit,
+          "either action button places the equipped Honey on the ground");
+    if (!world->profile(honey)) continue;
+    world->profile(honey)->health = world->profile(honey)->max_health * .5;
+    steps(*world, 50);
+    const auto status = world->petal_slot_status(life)[0];
+    const auto state = world->petal_states().front();
+    check(status.petals[0] == honey && near(status.health_fraction, .5) &&
+              near(status.recharge_progress, 1) && !state.entity.valid() &&
+              near(state.reload_remaining, 0),
+          "living ground Honey keeps its native slot charged and linked to its durability");
+
+    action(*world, 2, 0);
+    world->profile(honey)->health = 0;
+    world->step(.05);
+    const double reload = state.reload_seconds * world->player_stats(life).reload_multiplier;
+    check(!world->profile(honey) &&
+              near(world->petal_states().front().reload_remaining, reload) &&
+              near(world->petal_slot_status(life)[0].recharge_progress, 0),
+          "destroying ground Honey starts its full recharge at the time of destruction");
+    const auto reload_steps = static_cast<unsigned>(std::lround(reload / .05));
+    steps(*world, reload_steps - 1);
+    check(!world->petal_states().front().entity.valid(),
+          "Honey cannot return before the complete destruction cooldown");
+    world->step(.05);
+    const auto replacement = world->petal_states().front().entity;
+    check(world->profile(replacement) && world->profile(replacement)->orbit &&
+              near(world->petal_slot_status(life)[0].recharge_progress, 1),
+          "a full recharge restores Honey to orbit in the charged state");
+    if (!world->profile(replacement)) continue;
+    steps(*world, 10);
+    action(*world, 3, button);
+    world->step(.05);
+    check(world->profile(replacement) && !world->profile(replacement)->orbit,
+          "recharged Honey can be placed again");
+    world->enqueue_loadout(core::AccountId(1), {});
+    world->step(.05);
+    check(!world->profile(replacement) && world->petal_states().empty(),
+          "unequipping Honey also removes its ground entity");
+
+    world = make_world(loadout);
+    const auto suppressed = world->petal_states().front().entity;
+    action(*world, 1, button);
+    steps(*world, 12);
+    check(world->profile(suppressed) && !world->profile(suppressed)->orbit,
+          "the suppression fixture has a placed Honey");
+    world->profile(player(*world).body)->status.burrow_until = world->elapsed() + 1;
+    world->step(.05);
+    check(!world->profile(suppressed) &&
+              !world->petal_slot_status(player(*world).life)[0].petals[0].valid(),
+          "suppressing Honey clears its ground entity and native slot link");
+  }
+}
 }  // namespace
 
 int main() {
@@ -2624,6 +2688,7 @@ int main() {
   factory_missile_recorded_motion();
   factory_laser_native_beam();
   honey_ground_lure();
+  honey_slot_lifecycle();
   if (failures) return 1;
   std::cout << "petal recording behavior tests passed\n";
 }
