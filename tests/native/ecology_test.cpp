@@ -6,6 +6,7 @@
 #include <memory>
 #include <sstream>
 #include <stdexcept>
+#include <utility>
 
 namespace core = florr::core;
 namespace w = florr::world;
@@ -133,7 +134,7 @@ void failed_spawn_retries(const std::shared_ptr<const w::WorldCatalog>& catalog)
 }
 
 void player_spawn_exclusion(const std::shared_ptr<const w::WorldCatalog>& catalog) {
-  const auto map = w::GardenMap::load_from_text(R"({
+  auto map = w::GardenMap::load_from_text(R"({
     "schema":"world.compiled-map/1","mapId":"fixture","source":{"sha256":"fixture"},
     "grid":{"width":16,"height":16,"tileWidth":512},
     "bounds":{"minX":0,"minY":0,"maxX":8192,"maxY":8192},
@@ -143,7 +144,7 @@ void player_spawn_exclusion(const std::shared_ptr<const w::WorldCatalog>& catalo
       "shape":{"kind":"rectangle","points":[[1400,1400],[1600,1400],[1600,1600],[1400,1600]]},
       "mobs":"rock","density":1,"difficulty":0,"forceRarity":0,"team":0,"extraSpawnDelay":0}]
   })");
-  w::WorldInstance world(core::WorldInstanceId(6), map, 5, catalog);
+  w::WorldInstance world(core::WorldInstanceId(6), std::move(map), 5, catalog);
   world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
   world.step(.05);
   auto zone = world.spawn_area_status().front();
@@ -152,7 +153,7 @@ void player_spawn_exclusion(const std::shared_ptr<const w::WorldCatalog>& catalo
 
   const auto player_body = world.players().find_account(core::AccountId(1))->body;
   world.bodies().find(player_body)->position = {4000, 4000};
-  world.step(4.1);
+  for (int tick = 0; tick < 82; ++tick) world.step(.05);
   zone = world.spawn_area_status().front();
   check(zone.population > 0,
         "natural spawning resumes after the player moves outside the exclusion zone");
