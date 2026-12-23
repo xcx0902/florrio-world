@@ -6,6 +6,7 @@
 #include "world/interactions.hpp"
 
 #include <algorithm>
+#include <map>
 
 namespace florr::world {
 
@@ -78,6 +79,29 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
     }
   };
 
+  // Only squad members can suppress the bonus. Look up player bodies, never their summons.
+  const auto nearby_bean_ally = [&](const EntityProfile& bean) {
+    constexpr double radius = 500;  // Local choice: center-to-center from the wearer.
+    const auto& map_id = map_->map_id();
+    if (!squad_handler_ || map_id == "hel" || map_id == "battle_royale" ||
+        map_id.starts_with("br/") || map_id.starts_with("pvp")) return false;
+    const auto* wearer = players_.find_life(bean.owner_life);
+    const auto* origin = wearer ? store_.find(wearer->body) : nullptr;
+    if (!origin || !origin->alive || interactions.corrupted(bean.owner_life)) return false;
+    for (const auto account : squad_for(bean.owner)) {
+      if (interactions.relation(bean.owner, account) != InteractionRules::Relation::ally) continue;
+      const auto* member = players_.find_account(account);
+      if (!member || member->phase != sim::PlayerPhase::alive || !member->controller.valid()) continue;
+      const auto* body = store_.find(member->body);
+      const auto* flower = profile(member->body);
+      if (body && body->alive && flower && flower->kind == EntityKind::player && flower->health > 0 &&
+          (body->position - origin->position).squared_length() <= radius * radius &&
+          !interactions.corrupted(member->life)) return true;
+    }
+    return false;
+  };
+  // All contacts in this pass use the same pre-impact positions.
+  std::map<core::LifeId, bool> bean_allies;
   const auto attack_damage = [&](const EntityProfile& value, bool orbiting) {
     double damage = value.damage;
     if (orbiting) {
@@ -101,6 +125,11 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
         damage = rarity_attribute(rules, "triangle_base_damage", value.damage) +
                  rarity_attribute(rules, "triangle_bonus_damage", 0) * count;
       }
+    }
+    if (orbiting && value.petal == Petal::bean && value.owner.valid()) {
+      auto [ally, inserted] = bean_allies.try_emplace(value.owner_life);
+      if (inserted) ally->second = nearby_bean_ally(value);
+      if (!ally->second) damage *= 1.5;
     }
     return damage;
   };
