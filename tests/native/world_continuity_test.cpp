@@ -208,10 +208,10 @@ void titan_equipment_scale() {
     w::Petal kind;
     double radius, orbit, cluster_radius;
   };
-  for (const auto sample : {Case{w::Petal::basic, 150, 2025, 0},
-                            Case{w::Petal::rose, 150, 1050, 0},
-                            Case{w::Petal::stinger, 105, 2025, 141.75},
-                            Case{w::Petal::light, 105, 2025, 0}}) {
+  for (const auto sample : {Case{w::Petal::basic, 450, 6075, 0},
+                            Case{w::Petal::rose, 450, 3150, 0},
+                            Case{w::Petal::stinger, 315, 6075, 425.25},
+                            Case{w::Petal::light, 315, 6075, 0}}) {
     w::WorldInstance world(core::WorldInstanceId(891), fixture(), 2026, catalog());
     std::vector<std::uint32_t> forbidden;
     for (const auto& item : w::petal_registry) {
@@ -222,8 +222,8 @@ void titan_equipment_scale() {
     world.profile(titan)->next_action_time = 1000;
     world.profile(titan)->velocity = {25, 0};
     world.step(.05);
-    check(world.view(titan)->radius == 450 && world.profile(titan)->radius == 450,
-          "Titan's native display and contact body are fifteen times their original radius");
+    check(world.view(titan)->radius == 1350 && world.profile(titan)->radius == 1350,
+          "Titan's native display and contact body are forty-five times their original radius");
     const auto origin = world.profile(titan)->previous_position;
     unsigned petals{};
     double maximum_error{};
@@ -233,13 +233,13 @@ void titan_equipment_scale() {
       const auto* value = world.profile(entity.id);
       check(entity.petal == sample.kind && entity.radius == sample.radius &&
                 value->radius == sample.radius && value->orbit_radius == sample.orbit,
-            "Titan scales native petal bodies and both attack and neutral orbits by fifteen");
+            "Titan scales native petal bodies and both attack and neutral orbits by forty-five");
       const auto center = origin + core::Vec2{std::cos(value->orbit_phase),
                                               std::sin(value->orbit_phase)} * sample.orbit;
       maximum_error = std::max(maximum_error,
           std::abs((value->previous_position - center).length() - sample.cluster_radius));
-      check((entity.position - value->previous_position).length() < 3,
-            "new Titan petals retain the native spring's small initial motion");
+      check((entity.position - value->previous_position).length() < 9,
+            "new Titan petals retain threefold-scaled initial spring motion");
     }
     check(petals > 0, "each Titan scaling case materializes its real native petals");
     check(maximum_error < 1e-8,
