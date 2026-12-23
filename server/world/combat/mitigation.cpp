@@ -185,7 +185,7 @@ std::optional<double> WorldInstance::HealthPass::hit_multiplier(Hit hit) {
                  : std::nullopt;
     }
   }
-  if (change.pvp_body_petal) {
+  if (change.pvp_body_petal && !world.catalog_->rift_mode()) {
     damage_multiplier *= 0.2;
   }
   return damage_multiplier;

@@ -265,13 +265,20 @@ void late_join_and_timeout() {
   Client a(f.sessions, f.guests.identify("").token);
   a.command(wire::protocol::client_command::ready, {1});
   f.step(); a.publish();
-  f.step(700);
+  f.step(599);
   Client b(f.sessions, f.guests.identify("").token);
   b.command(wire::protocol::client_command::ready, {1});
   f.step(); a.publish(); b.publish();
-  check(f.player(b).phase == sim::PlayerPhase::alive, "Late Ready must not have an opening window");
+  check(f.player(b).phase == sim::PlayerPhase::alive, "Ready may join during the first ten minutes");
+  f.step(1);
+  Client late(f.sessions, f.guests.identify("").token);
+  late.command(wire::protocol::client_command::ready, {1});
+  f.step(); late.publish();
+  check(!f.world.players().find_account(late.session.account()) ||
+            f.world.players().find_account(late.session.account())->phase != sim::PlayerPhase::alive,
+        "Ready must reject a new participant after the ten-minute boundary");
   f.guests.add_score(b.token, 500);
-  f.step(2900); a.publish(); b.publish();
+  f.step(3000); a.publish(); b.publish();
   check(f.router.world_for(b.session.account())->map().map_id() == "br/victory",
         "One-hour winner must be highest score");
 }

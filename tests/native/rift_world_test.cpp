@@ -121,6 +121,28 @@ void pvp_is_mode_scoped() {
   }
 }
 
+void full_pvp_petal_damage() {
+  w::WorldInstance instance(core::WorldInstanceId(1), map("br/main"), 1, catalog());
+  for (unsigned i = 1; i <= 2; ++i) {
+    instance.enqueue_loadout(core::AccountId(i), {});
+    instance.enqueue_join(core::AccountId(i), core::ConnectionId(i));
+  }
+  instance.step(.05);
+  const auto* attacker = instance.players().find_account(core::AccountId(1));
+  const auto* target = instance.players().find_account(core::AccountId(2));
+  instance.bodies().find(attacker->body)->position = {1000, 1000};
+  instance.bodies().find(target->body)->position = {2000, 1000};
+  auto* flower = instance.profile(target->body);
+  flower->status.invulnerable_until = 0;
+  const auto before = flower->health;
+  const auto petal = instance.spawn_petal_from_catalog(
+      attacker->life, w::Petal::basic, w::Rarity::common, {2000, 1000}, 0, 0);
+  instance.profile(petal)->damage = 10;
+  instance.step(.000001);
+  check(std::abs(instance.profile(target->body)->health - (before - 10)) < .001,
+        "Rift flower/petal contact uses full petal damage, without the Hel 0.2 multiplier");
+}
+
 void shared_elapsed_changes_spawns() {
   double early{}, late{};
   for (unsigned pass = 0; pass < 2; ++pass) {
@@ -310,6 +332,7 @@ int main(int argc, char** argv) {
     }
     fixed_stats_slots_and_travel();
     pvp_is_mode_scoped();
+    full_pvp_petal_damage();
     shared_elapsed_changes_spawns();
     mob_score_public_loot_and_revive();
     mark_cannot_bypass_rift_revive();

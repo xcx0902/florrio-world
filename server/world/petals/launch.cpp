@@ -228,31 +228,6 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
     return;
   }
   if (slot.kind == Petal::champion_crown) {
-    // Champion's Crown hands out Basic petals; the world layer grants them
-    // as pickups because inventory lives in the session layer.
-    if (elapsed_ < slot.attack_timer) {
-      return;
-    }
-    const double radius = behavior_value.param("radius", 320);
-    const int limit = static_cast<int>(behavior_value.param("limit", 25));
-    int granted = 0;
-    for (const auto& [account, other] : players_.records()) {
-      if (other.phase != sim::PlayerPhase::alive || granted >= limit) {
-        continue;
-      }
-      const auto* other_body = store_.find(other.body);
-      if (!other_body) {
-        continue;
-      }
-      if ((other_body->position - owner->position).length() > radius) {
-        continue;
-      }
-      const auto quantity = base_drop_multiplier();
-      spawn_drop(Petal::basic, Rarity::super, other_body->position, account, quantity);
-      ++granted;
-      record(event::ChampionGrant{quantity}, slot.entity, slot.owner_life, other_body->position);
-    }
-    slot.attack_timer = elapsed_ + 60.0;
     return;
   }
   if (behavior_value.summon_kind != Mob::none) {

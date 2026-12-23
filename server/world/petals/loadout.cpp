@@ -119,14 +119,14 @@ void WorldInstance::set_rift_slots(core::AccountId account, std::size_t slots) {
     const auto life = player->life;
     std::vector<core::EntityId> removed;
     for (auto& slot : petal_slots_) {
-      if (slot.owner_life != life || slot.loadout_slot < slots) continue;
+      if (slot.owner_life != life || slot.loadout_slot < slots || slot.crown_source.valid()) continue;
       remove_petal_summons(slot);
       removed.push_back(slot.entity);
       removed.push_back(slot.placed);
     }
     for (const auto entity : removed) erase_entity(entity);
     erase_petal_slots([&](const auto& slot) {
-      return slot.owner_life == life && slot.loadout_slot >= slots;
+      return slot.owner_life == life && slot.loadout_slot >= slots && !slot.crown_source.valid();
     });
   }
 }
@@ -169,6 +169,52 @@ std::span<const std::size_t> WorldInstance::petal_indices(core::LifeId life) con
 void WorldInstance::append_petal_slot(PetalSlot slot) {
   petal_slots_.push_back(std::move(slot));
   petal_indices_[petal_slots_.back().owner_life].push_back(petal_slots_.size() - 1);
+}
+
+void WorldInstance::sync_champion_petals() {
+  using Grant = std::pair<core::EntityId, core::LifeId>;
+  std::map<Grant, core::LifeId> desired;
+  for (const auto& crown : petal_slots_) {
+    if (crown.kind != Petal::champion_crown || !petal_enabled(crown) ||
+        petals_disabled(crown.owner_life, crown.kind)) continue;
+    const auto* holder = players_.find_life(crown.owner_life);
+    const auto* body = holder ? store_.find(holder->body) : nullptr;
+    const auto* value = profile(crown.entity);
+    if (!body || !value || value->health <= 0) continue;
+    const auto& behavior = petal_behavior(crown.kind);
+    const double radius = behavior.param("radius", 320);
+    const auto limit = static_cast<std::size_t>(std::clamp(behavior.param("limit", 25), 0.0, 25.0));
+    std::vector<std::pair<double, core::LifeId>> nearby;
+    for (const auto& [account, other] : players_.records()) {
+      if (account == holder->account || other.phase != sim::PlayerPhase::alive) continue;
+      const auto* recipient = store_.find(other.body);
+      if (!recipient) continue;
+      const double distance = (recipient->position - body->position).squared_length();
+      if (distance <= radius * radius) nearby.emplace_back(distance, other.life);
+    }
+    const auto count = std::min(limit, nearby.size());
+    std::partial_sort(nearby.begin(), nearby.begin() + static_cast<std::ptrdiff_t>(count), nearby.end());
+    for (std::size_t i = 0; i < count; ++i)
+      desired.emplace(Grant{crown.entity, nearby[i].second}, crown.owner_life);
+  }
+  erase_petal_slots([&](const auto& slot) {
+    if (!slot.crown_source.valid()) return false;
+    const auto found = desired.find({slot.crown_source, slot.owner_life});
+    if (found != desired.end()) {
+      desired.erase(found);
+      return false;
+    }
+    erase_entity(slot.entity);
+    return true;
+  });
+  for (const auto& [grant, holder] : desired) {
+    auto slot = make_slot(grant.second, 20, {Petal::basic, Rarity::super}, 0, 1);
+    slot.crown_source = grant.first;
+    slot.crown_life = holder;
+    append_petal_slot(std::move(slot));
+    const auto* recipient = players_.find_life(grant.second);
+    record(event::ChampionGrant{1}, grant.first, holder, store_.find(recipient->body)->position);
+  }
 }
 
 void WorldInstance::rebuild_petal_indices() {
@@ -346,7 +392,8 @@ void WorldInstance::resolve_mimics(core::LifeId life, bool swapped) {
 void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool preserve_phase) {
   std::map<std::size_t, std::vector<PetalSlot*>> equipped;
   for (auto& slot : petal_slots_) {
-    if (slot.owner_life == life && slot.loadout_slot < active_loadout_slots &&
+    if (slot.owner_life == life &&
+        (slot.loadout_slot < active_loadout_slots || slot.crown_source.valid()) &&
         !petal_definition(slot.kind).passive && slot.kind != Petal::moon &&
         !((slot.kind == Petal::beetle_egg || slot.kind == Petal::ant_egg) &&
           !store_.find(slot.entity) && !slot.summons.empty())) {
@@ -444,7 +491,7 @@ void WorldInstance::apply_pending_talents() {
       const auto effects = talent_stats(account);
       std::vector<core::EntityId> removed;
       for (auto& slot : petal_slots_) {
-        if (slot.owner_life != life) {
+        if (slot.owner_life != life || slot.crown_source.valid()) {
           continue;
         }
         const auto copies = orbit_copies(life, slot.kind, slot.rarity, slot.loadout_slot);
@@ -460,7 +507,7 @@ void WorldInstance::apply_pending_talents() {
         erase_entity(entity);
       }
       erase_petal_slots([&](const auto& slot) {
-        if (slot.owner_life != life) {
+        if (slot.owner_life != life || slot.crown_source.valid()) {
           return false;
         }
         return slot.loadout_slot >= effects.slots || slot.copy_index >= slot.copies;

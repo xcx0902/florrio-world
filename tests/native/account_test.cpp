@@ -207,7 +207,7 @@ void migration(const std::filesystem::path& path) {
                 guests.register_account("NewAccount", "example-password").success &&
                 guests.world_settings().allow_guests &&
                 guests.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 37 &&
+                scalar(path, "PRAGMA user_version") == 38 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=15") == 1,
             "Schema 14 migration must preserve existing accounts without inventing passwords");
   }
@@ -273,7 +273,7 @@ void drop_settings_migration(const std::filesystem::path& path) {
     require(migrated.has_account(account) && migrated.is_admin(account) &&
                 migrated.world_settings().version == 1 && !migrated.world_settings().allow_guests &&
                 migrated.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 37 &&
+                scalar(path, "PRAGMA user_version") == 38 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=18") == 1,
             "Schema 17 upgrades must default to 1x and preserve policy, version and accounts");
     require(migrated.admin_update_settings(account, 1, false, 4294967295LL).committed &&
@@ -436,7 +436,7 @@ void squad_settings_migration(const std::filesystem::path& path) {
                 migrated.world_settings().squad_level_limit == 20 &&
                 migrated.world_settings().version == 3 && !migrated.world_settings().allow_guests &&
                 migrated.world_settings().base_drop_multiplier == 5 &&
-                scalar(path, "PRAGMA user_version") == 37 &&
+                scalar(path, "PRAGMA user_version") == 38 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=26") == 1 &&
                 migrated.admin_update_settings(account, 3, false, 5, std::nullopt, 199).committed,
             "Schema 25 migration must seed the old limit and preserve policy, version and accounts");

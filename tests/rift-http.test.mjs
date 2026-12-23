@@ -16,8 +16,8 @@ function signingKey() {
   return {
     publicKey: publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('hex'),
     privateKey: privateKey.export({ type: 'pkcs8', format: 'der' }).subarray(-32).toString('hex'),
-    receipt(type, rarity) {
-      const message = `R1.${randomBytes(32).toString('hex')}.${type}.${rarity}.${this.publicKey}`;
+    receipt(type, rarity, issuedAt = Date.now()) {
+      const message = `R2.${randomBytes(32).toString('hex')}.${type}.${rarity}.${issuedAt}.${this.publicKey}`;
       return message + '.' + sign(null, Buffer.from(message), privateKey).toString('hex');
     },
   };
@@ -142,8 +142,10 @@ test('main-server Rift redemption is trusted, durable, idempotent and has no Ult
     }
   };
   const count = (token, type, rarity) => db((connection) =>
-    connection.prepare('SELECT count FROM inventory WHERE account=? AND type=? AND rarity=?')
-      .get(token, type, rarity)?.count ?? 0);
+    (connection.prepare('SELECT count FROM inventory WHERE account=? AND type=? AND rarity=?')
+      .get(token, type, rarity)?.count ?? 0) +
+    (rarity === 9 ? connection.prepare('SELECT count(*) AS count FROM forged_uniques WHERE owner=? AND type=?')
+      .get(token, type).count : 0));
   const trustedEnvironment = { WORLD_RIFT_PUBLIC_KEYS: untrusted.publicKey + ',' + key.publicKey };
   try {
     host = await startWithEnvironment({ database }, { WORLD_RIFT_PUBLIC_KEYS: undefined });
@@ -179,12 +181,17 @@ test('main-server Rift redemption is trusted, durable, idempotent and has no Ult
     assert.equal((await redeem(player.token, signingKey().receipt(118, 9))).status, 403);
     assert.equal((await redeem(player.token, key.receipt(5, 7))).status, 403);
     assert.equal((await redeem(player.token, 'invalid')).status, 403);
+    for (const issuedAt of [Date.now() - 600000, Date.now() + 60000]) {
+      const expired = await redeem(player.token, key.receipt(118, 9, issuedAt));
+      assert.equal(expired.status, 403);
+      assert.deepEqual(await expired.json(), { error: 'expired-rift-reward' });
+    }
     const granted = await redeem(player.token, crown);
     assert.equal(granted.status, 200);
     assert.deepEqual(await granted.json(), { redeemed: true, replayed: false });
     assert.equal(count(player.token, 118, 9), 1);
-    assert.equal(db((connection) => connection.prepare('SELECT count(*) AS count FROM rift_crown_leases')
-      .get().count), 1);
+    assert.equal(db((connection) => connection.prepare('SELECT owner FROM forged_uniques WHERE type=118')
+      .get().owner), player.token);
     const replayed = await redeem(player.token, crown);
     assert.equal(replayed.status, 200);
     assert.deepEqual(await replayed.json(), { redeemed: true, replayed: true });
@@ -212,6 +219,11 @@ test('main-server Rift redemption is trusted, durable, idempotent and has no Ult
     }
     assert.equal(count(player.token, 118, 9), 1);
     assert.equal(count(player.token, 1, 7), 1);
+    assert.equal((await redeem(other.token, key.receipt(118, 9))).status, 200);
+    assert.equal(count(other.token, 118, 9), 1);
+    assert.equal(count(player.token, 118, 9), 0);
+    assert.equal((await redeem(player.token, crown)).status, 200);
+    assert.equal(count(player.token, 118, 9), 0, 'old receipt cannot reclaim Crown');
     assert.equal((await request('health')).status, 200);
     assert.deepEqual(await (await request('accounts/policy')).json(), { allowGuests: true });
   } finally {

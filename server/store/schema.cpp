@@ -357,6 +357,28 @@ constexpr const char* migrations[] = {
     // Version 37: Administrators may opt out of Mark confinement.
     "ALTER TABLE world_settings ADD COLUMN cancel_mark_confinement INTEGER NOT NULL DEFAULT 0 "
     "CHECK(cancel_mark_confinement IN (0,1));",
+    // Version 38: Rift Crown ownership is independent of granted inventory.
+    "CREATE TABLE IF NOT EXISTS rift_rewards("
+    "receipt TEXT PRIMARY KEY,account TEXT NOT NULL REFERENCES guests(token),"
+    "type INTEGER NOT NULL,rarity INTEGER NOT NULL,"
+    "redeemed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);"
+    "CREATE TABLE IF NOT EXISTS rift_crown_leases("
+    "receipt TEXT PRIMARY KEY REFERENCES rift_rewards(receipt),"
+    "account TEXT NOT NULL REFERENCES guests(token),expires_at REAL NOT NULL);"
+    "INSERT INTO forged_uniques(type,owner,forged_at,ready_at,forge_count) "
+    "SELECT 118,account,MAX(0,expires_at-10800),MAX(0,expires_at-10800),1 "
+    "FROM rift_crown_leases ORDER BY expires_at DESC,receipt DESC LIMIT 1;"
+    "UPDATE inventory SET count=MAX(0,count-(SELECT COUNT(*) FROM rift_crown_leases l "
+    "WHERE l.account=inventory.account)) WHERE type=118 AND rarity=9;"
+    "DELETE FROM equipment AS e WHERE type=118 AND rarity=9 AND "
+    "(SELECT COUNT(*) FROM equipment other WHERE other.account=e.account AND "
+    "other.type=118 AND other.rarity=9 AND other.slot<=e.slot)>"
+    "(COALESCE((SELECT count FROM inventory i WHERE i.account=e.account AND "
+    "i.type=118 AND i.rarity=9),0)+(SELECT COUNT(*) FROM forged_uniques f "
+    "WHERE f.type=118 AND f.owner=e.account));"
+    "UPDATE profiles SET version=version+1 WHERE account IN "
+    "(SELECT account FROM rift_crown_leases);"
+    "DROP TABLE rift_crown_leases;",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 

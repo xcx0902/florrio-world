@@ -44,7 +44,7 @@
         const response = await window.fetch('/world/rift/reward', { headers, cache: 'no-store' });
         if (response.status !== 200) return;
         const { receipt } = await response.json();
-        if (typeof receipt !== 'string' || !receipt.startsWith('R1.') || receipt.length > 320) return;
+        if (typeof receipt !== 'string' || !receipt.startsWith('R2.') || receipt.length > 320) return;
         const destination = new URL('/rift-redeem', policy.mainUrl || window.location.href);
         if (!['http:', 'https:'].includes(destination.protocol) || destination.username ||
             destination.password) return;

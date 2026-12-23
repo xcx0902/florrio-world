@@ -270,6 +270,7 @@ struct PickupResult {
   std::uint64_t version{};
   std::int64_t count{};
   std::string error;
+  std::string displaced_account{};
 };
 
 struct PickupOutbox {
@@ -339,8 +340,6 @@ class Guests {
  public:
   PickupResult redeem_rift_reward(const std::string& token, const std::string& receipt_id,
                                    std::uint32_t type, int rarity, double now = -1);
-  static constexpr double rift_crown_lease_seconds = 3 * 3600;
-  [[nodiscard]] std::vector<std::string> expire_rift_crowns(double now);
   explicit Guests(const std::filesystem::path& path, bool transient = false);
   ~Guests();
   Guests(const Guests&) = delete;

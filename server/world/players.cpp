@@ -168,10 +168,15 @@ void WorldInstance::remove_owned_entities(core::LifeId life) {
       removed.push_back(entity);
     }
   }
+  for (const auto& slot : petal_slots_) {
+    if (slot.crown_source.valid() && slot.owner_life == life) removed.push_back(slot.entity);
+  }
   for (const auto entity : removed) {
     erase_entity(entity);
   }
-  erase_petal_slots([life](const PetalSlot& slot) { return slot.owner_life == life; });
+  erase_petal_slots([life](const PetalSlot& slot) {
+    return slot.owner_life == life || slot.crown_life == life;
+  });
   psionic_slots_.erase(life);
   const auto* player = players_.find_life(life);
   if (!player || player->phase != sim::PlayerPhase::dead) {

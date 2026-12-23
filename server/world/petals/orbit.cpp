@@ -69,6 +69,7 @@ bool activation_satisfied(PetalActivation activation, const sim::PlayerRecord& p
 }  // namespace
 
 void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
+  sync_champion_petals();
   PetalPass pass(*this);
   prepare_petals(pass, dt, tasks);
   for (const auto& slot : petal_slots_) {

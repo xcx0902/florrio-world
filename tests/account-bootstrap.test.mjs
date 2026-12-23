@@ -104,7 +104,7 @@ function boot(
 }
 
 test('Rift isolates identity and hands the receipt to the manual redemption page without storage', async () => {
-  const receipt = 'R1.' + 'f'.repeat(250);
+  const receipt = 'R2.' + 'f'.repeat(250);
   let saved;
   const runtime = boot(`http://localhost:8492/?token=${token}`, {
     storedToken: token,
@@ -130,12 +130,12 @@ test('Rift isolates identity and hands the receipt to the manual redemption page
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(new URL(runtime.window.location.href).origin, 'http://localhost:8490');
   assert.equal(new URL(runtime.window.location.href).pathname, '/rift-redeem');
-  assert.match(runtime.window.location.href, /#riftReward=R1/);
+  assert.match(runtime.window.location.href, /#riftReward=R2/);
   assert.equal(runtime.storage.has('world_rift_rewards'), false);
 });
 
 test('main bootstrap neither stores nor redeems reward fragments', async () => {
-  const receipt = 'R1.' + 'e'.repeat(250);
+  const receipt = 'R2.' + 'e'.repeat(250);
   let claims = 0;
   const runtime = boot('http://localhost:8490/#riftReward=' + receipt, {
     storedToken: token,
@@ -154,7 +154,7 @@ test('main bootstrap neither stores nor redeems reward fragments', async () => {
 });
 
 test('Rift without a main URL waits to acknowledge until its standalone receipt page loads', async () => {
-  const receipt = 'R1.' + 'f'.repeat(250);
+  const receipt = 'R2.' + 'f'.repeat(250);
   let ready = false;
   const runtime = boot('http://localhost:8492/', {
     policy: async () => ({ ok: true, json: async () => ({ allowGuests: true, rift: true }) }),

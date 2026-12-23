@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <deque>
 #include <filesystem>
 #include <iostream>
@@ -4488,6 +4489,121 @@ void hide_other_petals(const std::filesystem::path& path) {
   require(petals(reloaded, false) == 0,
           "The initial world baseline must respect the restored petal visibility setting");
 }
+
+void crown_virtual_petals(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
+  Client holder(sessions), recipient(sessions), observer(sessions);
+  for (auto* client : {&holder, &recipient, &observer}) {
+    client->identify();
+    require(guests.change_equipment(client->identity, "empty",
+                florr::store::equipment_operation::select_loadout, {{0, 0, 0}}).committed,
+            "Crown fixture clears ordinary loadouts");
+  }
+  require(guests.pickup(holder.identity, "crown", 118, 9).committed &&
+              guests.change_equipment(holder.identity, "equip-crown",
+                  florr::store::equipment_operation::select_loadout, {{0, 118, 9}}).committed,
+          "The persistent main-server Unique Crown must be equippable");
+  for (auto* client : {&holder, &recipient, &observer}) {
+    sessions.refresh_admin_profile(client->identity);
+    client->send(requests({{1, client_command::ready, {1}}}));
+  }
+  world.step(.05);
+  const auto* owner = world.players().find_account(holder.session.account());
+  const auto* target = world.players().find_account(recipient.session.account());
+  const auto* viewer = world.players().find_account(observer.session.account());
+  world.bodies().find(owner->body)->position = {4096, 4096};
+  world.bodies().find(target->body)->position = {4256, 4096};
+  world.bodies().find(viewer->body)->position = {4096, 4256};
+  for (unsigned i = 0; i < 60; ++i) {
+    advance(world, holder);
+    recipient.publish();
+    observer.publish();
+  }
+  const auto virtual_petals = [&] {
+    std::vector<w::PetalStateView> result;
+    for (const auto& slot : world.petal_states())
+      if (slot.kind == w::Petal::basic && slot.loadout_slot >= w::active_loadout_slots)
+        result.push_back(slot);
+    return result;
+  };
+  auto granted = virtual_petals();
+  require(granted.size() == 2 && world.drops().empty(),
+          "Crown gives surrounding flowers virtual petals, never inventory drops");
+  for (const auto& slot : granted) {
+    const auto* petal = world.profile(slot.entity);
+    require(petal && petal->rarity == w::Rarity::super &&
+                petal->owner == owner->account && petal->owner_life == owner->life,
+            "Every virtual Super Basic belongs to the Crown holder");
+  }
+  const auto owner_handle =
+      static_cast<std::uint32_t>(holder.diagnostic().at("entityHandle").as_integer());
+  const auto basics = [](const Client& client) {
+    return std::ranges::count_if(client.entities, [](const auto& entry) {
+      return entry.second.petal && entry.second.petal_type == 1;
+    });
+  };
+  require(basics(recipient) == 2 && std::ranges::all_of(recipient.entities, [&](const auto& entry) {
+            return !entry.second.petal || entry.second.petal_type != 1 ||
+                   (entry.second.petal_owner &&
+                    recipient.entities.at(entry.second.petal_owner).player);
+          }), "Virtual petals use original-client petal rendering and flower owner links");
+  const auto hide = [&](Client& client) {
+    wire::PlayerSettings settings;
+    settings.hide_other_petals = true;
+    const auto command = wire::player_settings_command(settings);
+    wire::Reader reader(command);
+    (void)reader.varuint();
+    const auto payload = reader.take(reader.remaining());
+    client.send(requests({{2, client_command::settings, Bytes(payload.begin(), payload.end())}}));
+  };
+  for (auto* client : {&holder, &recipient, &observer}) hide(*client);
+  advance(world, holder); recipient.publish(); observer.publish();
+  require(basics(holder) == 2 && basics(recipient) == 0 && basics(observer) == 0 &&
+              std::ranges::all_of(holder.entities, [&](const auto& entry) {
+                return !entry.second.petal || entry.second.petal_type != 1 ||
+                       entry.second.petal_owner == owner_handle;
+              }), "Hide other petals shows Crown Basics only to the Crown holder");
+  const auto source = granted.front().entity;
+  const auto mob = world.spawn_mob(w::Mob::rock, world.bodies().find(source)->position, 1, 1e9);
+  world.profile(mob)->damage = world.profile(mob)->armor = 0;
+  world.step(.000001);
+  require(std::ranges::any_of(world.events(), [&](const auto& event) {
+    const auto* hit = event.template get<w::event::HealthChange>();
+    return event.entity == mob && hit && hit->delta < 0 && hit->hit.source.entity == source &&
+           hit->hit.source.account == owner->account && hit->hit.source.life == owner->life;
+  }), "Virtual petal damage credits the Crown holder, not its orbit recipient");
+  world.erase_entity(mob);
+  const auto retained = virtual_petals().front().entity;
+  world.enqueue_loadout(target->account, {});
+  world.step(.05);
+  require(virtual_petals().size() == 2 && world.profile(retained) &&
+              (*world.loadout(target->account))[0].kind == w::Petal::none &&
+              !world.petal_slot_status(target->life)[0].petals[0].valid(),
+          "Recipient loadout changes cannot remove virtual petals or expose a loadout widget");
+  world.bodies().find(target->body)->position = {6000, 6000};
+  world.step(.05);
+  require(virtual_petals().size() == 1 && !world.profile(retained),
+          "Leaving the Crown radius removes the recipient's virtual petal");
+  for (unsigned i = 0; i < 28; ++i) {
+    const core::AccountId account(1000 + i);
+    world.enqueue_loadout(account, {});
+    world.enqueue_join(account, core::ConnectionId(1000 + i));
+  }
+  world.step(.05);
+  for (unsigned i = 0; i < 28; ++i) {
+    const auto* player = world.players().find_account(core::AccountId(1000 + i));
+    const double angle = 6.283185307179586 * i / 28;
+    world.bodies().find(player->body)->position =
+        core::Vec2{4096, 4096} + core::Vec2{std::cos(angle), std::sin(angle)} * 230;
+  }
+  world.step(.05);
+  require(virtual_petals().size() == 25, "Crown grants to at most 25 surrounding flowers");
+  world.enqueue_loadout(owner->account, {});
+  world.step(.05);
+  require(virtual_petals().empty(), "Unequipping Crown retires every virtual grant immediately");
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -4552,6 +4668,7 @@ int main(int argc, char** argv) {
     root_counter_projection(temporary.path / "root-counter.sqlite");
     equipment_visibility(temporary.path / "equipment-visibility.sqlite");
     hide_other_petals(temporary.path / "hide-other-petals.sqlite");
+    crown_virtual_petals(temporary.path / "crown-virtual-petals.sqlite");
     mob_gallery_and_progression(temporary.path / "gallery.sqlite");
     pharaoh_gallery_and_progression(temporary.path / "pharaoh-gallery.sqlite");
     std::cout

@@ -1,6 +1,7 @@
 #include "auth/rift_reward.hpp"
 
 #include "core/hash.hpp"
+#include "core/clock.hpp"
 #include "core/rng.hpp"
 
 #include <openssl/evp.h>
@@ -68,10 +69,12 @@ std::string RiftRewardSigner::public_key() const {
     throw std::runtime_error("Cannot export Rift reward public key");
   return hex(raw);
 }
-std::string RiftRewardSigner::issue(std::uint32_t type, int rarity) const {
+std::string RiftRewardSigner::issue(std::uint32_t type, int rarity, std::int64_t now_ms) const {
   if (!allowed(type, rarity)) throw std::invalid_argument("Invalid Rift reward");
-  const auto message = "R1." + core::random_token() + "." + std::to_string(type) + "." +
-                       std::to_string(rarity) + "." + public_key();
+  if (now_ms == -1) now_ms = core::SystemWallClock{}.unix_milliseconds();
+  if (now_ms < 0) throw std::invalid_argument("Invalid Rift reward issue time");
+  const auto message = "R2." + core::random_token() + "." + std::to_string(type) + "." +
+                       std::to_string(rarity) + "." + std::to_string(now_ms) + "." + public_key();
   std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> context(EVP_MD_CTX_new(), EVP_MD_CTX_free);
   std::array<unsigned char, 64> signature{};
   std::size_t size = signature.size();
@@ -84,7 +87,7 @@ std::string RiftRewardSigner::issue(std::uint32_t type, int rarity) const {
 std::optional<RiftReward> RiftRewardSigner::verify(
     std::string_view receipt, std::string_view trusted_public_keys) {
   if (receipt.size() > 320) return {};
-  std::array<std::string_view, 6> parts{};
+  std::array<std::string_view, 7> parts{};
   std::size_t offset{};
   for (std::size_t i = 0; i < parts.size(); ++i) {
     const auto end = receipt.find('.', offset);
@@ -92,16 +95,17 @@ std::optional<RiftReward> RiftRewardSigner::verify(
     parts[i] = receipt.substr(offset, end == std::string_view::npos ? end : end - offset);
     offset = end + 1;
   }
-  if (parts[0] != "R1" || unhex(parts[1]).size() != 32 ||
-      !trusted(parts[4], trusted_public_keys)) return {};
-  RiftReward reward{std::string(parts[4]) + ":" + std::string(parts[1])};
+  if (parts[0] != "R2" || unhex(parts[1]).size() != 32 ||
+      !trusted(parts[5], trusted_public_keys)) return {};
+  RiftReward reward{std::string(parts[5]) + ":" + std::string(parts[1])};
   const auto parse = [](std::string_view text, auto& output) {
     const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), output);
     return error == std::errc{} && end == text.data() + text.size();
   };
   if (!parse(parts[2], reward.type) || !parse(parts[3], reward.rarity) ||
+      !parse(parts[4], reward.issued_at_ms) || reward.issued_at_ms < 0 ||
       !allowed(reward.type, reward.rarity)) return {};
-  const auto raw = unhex(parts[4]), signature = unhex(parts[5]);
+  const auto raw = unhex(parts[5]), signature = unhex(parts[6]);
   if (raw.size() != 32 || signature.size() != 64) return {};
   std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> key(
       EVP_PKEY_new_raw_public_key(EVP_PKEY_ED25519, nullptr, raw.data(), raw.size()), EVP_PKEY_free);

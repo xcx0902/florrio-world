@@ -15,6 +15,7 @@
   const messages = {
     'untrusted-rift-reward': '凭据无效，或主服尚未信任该 Rift 服务器。',
     'invalid-rift-reward': '奖励凭据无效。',
+    'expired-rift-reward': '奖励凭据已过期，或签发时间尚未到达。凭据仅在签发后 10 分钟内有效。',
     'rift-reward-already-redeemed': '这份凭据已由其他账号兑换。',
     'integer-overflow': '库存已满，暂时无法兑换。',
   };
@@ -50,7 +51,7 @@
     if (!canRedeem || pending) return;
     error.hidden = result.hidden = true;
     const credential = receipt.value.trim();
-    if (!/^R1\.[0-9a-f]{64}\.(?:1\.7|118\.9)\.[0-9a-f]{64}\.[0-9a-f]{128}$/.test(credential)) {
+    if (!/^R2\.[0-9a-f]{64}\.(?:1\.7|118\.9)\.[0-9]{1,19}\.[0-9a-f]{64}\.[0-9a-f]{128}$/.test(credential)) {
       fail('奖励凭据格式不正确。');
       return;
     }
@@ -98,7 +99,7 @@
       submit.hidden = true;
       document.title = 'florr.io - Rift 奖励凭据';
       document.querySelector('h1').textContent = 'Rift 奖励凭据';
-      showResult('奖励已领取', '请妥善保管凭据。');
+      showResult('奖励已领取', '凭据仅在签发后 10 分钟内有效，请及时到主服兑换。');
       const identity = sessionStorage.getItem('world_rift_player_id');
       if (incoming && identity) {
         await fetch('/world/rift/reward/ack', {

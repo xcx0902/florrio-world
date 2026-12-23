@@ -21,9 +21,11 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     return {};
   }
   const auto position = owner->position;
-  const double health = slot.health * talent_stats(player->account).petal_health;
+  const auto* credited = slot.crown_life.valid() ? players_.find_life(slot.crown_life) : player;
+  if (!credited || credited->phase != sim::PlayerPhase::alive) return {};
+  const double health = slot.health * talent_stats(credited->account).petal_health;
   const auto entity = spawn_entity(EntityKind::petal, slot.name, position, slot.radius, health,
-                                   player->account, slot.owner_life);
+                                   credited->account, credited->life);
   auto& value = profiles_.at(entity);
   value.orbit = !petal_definition(slot.kind).passive;
   value.orbit_radius = value.orbit ? combat_rules_.neutral_radius : 0;

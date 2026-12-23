@@ -121,7 +121,6 @@ struct Host {
   std::unique_ptr<florr::auth::RiftRewardSigner> rift_signer;
   std::string rift_trusted_keys = environment("WORLD_RIFT_PUBLIC_KEYS");
   std::string rift_main_url = environment("WORLD_RIFT_MAIN_URL");
-  std::chrono::steady_clock::time_point next_crown_expiry{};
   Host(const asio::ip::address& address, unsigned short port, std::filesystem::path database,
        std::string origin, const florr::app::StartupIdentity& startup,
        std::size_t world_threads = 0, bool pipeline = true)
@@ -340,10 +339,6 @@ struct Host {
         io.stop();
         return false;
       }
-    } else if (std::chrono::steady_clock::now() >= next_crown_expiry) {
-      for (const auto& token : guests.expire_rift_crowns(sessions.unix_seconds()))
-        sessions.refresh_admin_profile(token);
-      next_crown_expiry = std::chrono::steady_clock::now() + std::chrono::seconds(30);
     }
     return true;
   }

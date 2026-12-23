@@ -254,7 +254,7 @@ try {
     response.url() === new URL('/world/rift/reward', host.url).href && response.status() === 200);
   await post(`/world/test/fixture?name=rift-reward-crown&group=${desktop.group}`);
   const { receipt } = await (await receiptResponse).json();
-  assert.ok(receipt.startsWith('R1.'), 'native reward pickup delivered a receipt');
+  assert.ok(receipt.startsWith('R2.'), 'native reward pickup delivered a timestamped receipt');
   await desktop.page.waitForURL(url => url.origin === new URL(mainHost.url).origin);
   await desktop.page.waitForSelector('#redeem-form');
   await until(
@@ -306,10 +306,10 @@ try {
   const redeemedConnection = new DatabaseSync(database, { readOnly: true });
   try {
     assert.equal(redeemedConnection.prepare(
-      'SELECT count FROM inventory WHERE account=? AND type=118 AND rarity=9',
-    ).get(mainAccount.token)?.count, 1, 'Crown granted once to the persistent main account');
-    assert.equal(redeemedConnection.prepare('SELECT count(*) AS count FROM rift_crown_leases')
-      .get().count, 1, 'Crown has one expiry lease');
+      'SELECT count(*) AS count FROM forged_uniques WHERE owner=? AND type=118',
+    ).get(mainAccount.token)?.count, 1, 'Crown belongs to the persistent main account');
+    assert.equal(redeemedConnection.prepare('SELECT count(*) AS count FROM forged_uniques WHERE type=118')
+      .get().count, 1, 'Crown has one unique owner');
   } finally {
     redeemedConnection.close();
   }

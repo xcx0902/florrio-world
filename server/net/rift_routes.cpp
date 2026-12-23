@@ -37,10 +37,15 @@ AccountResponse handle_rift_reward_request(std::string_view method, std::string_
   if (!receipt || !receipt->is_string()) return error(400, "invalid-request");
   const auto reward = auth::RiftRewardSigner::verify(receipt->as_string(), trusted_public_keys);
   if (!reward) return error(403, "untrusted-rift-reward");
+  if (!reward->valid_at(static_cast<std::int64_t>(sessions.unix_seconds() * 1000)))
+    return error(403, "expired-rift-reward");
   const auto result = guests.redeem_rift_reward(token, reward->id, reward->type, reward->rarity,
                                                sessions.unix_seconds());
   if (!result.committed) return error(409, result.error);
   sessions.refresh_admin_profile(token);
+  if (reward->type == 118) sessions.invalidate_forge_projection();
+  if (!result.displaced_account.empty())
+    sessions.refresh_admin_profile(result.displaced_account);
   return {200, std::string("{\"redeemed\":true,\"replayed\":") +
                    (result.replayed ? "true" : "false") + "}"};
 }

@@ -18,7 +18,8 @@ std::uint32_t remaining_rift_seconds(double elapsed) {
 }
 bool Sessions::join_rift(LogicalSession& state) {
   if (!rift_mode()) return true;
-  if (rift_ended_ || rift_players_.contains(state.account) || rift_players_.size() >= 150) return false;
+  if (rift_ended_ || rift_elapsed_ >= 600 || rift_players_.contains(state.account) ||
+      rift_players_.size() >= 150) return false;
   RiftPlayer participant;
   participant.identity = state.identity;
   rift_players_.emplace(state.account, std::move(participant));

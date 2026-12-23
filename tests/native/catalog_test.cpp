@@ -272,8 +272,9 @@ void unique_petal_contract(const w::WorldCatalog& catalog) {
             mjolnir->reload_seconds == 8 && mjolnir->num_copies == 1 && !mjolnir->damage &&
             mjolnir->attributes.at("damage_lightning") == 328050,
         "explicit Unique Mjolnir stats override the preceding Fragment rules");
-  check(!catalog.petal(w::Petal::champion_crown).rarities[w::Rarity::unique],
-        "Unique resolution does not invent missing Eternal rows for special petals");
+  const auto& crown = catalog.petal(w::Petal::champion_crown).rarities[w::Rarity::unique];
+  check(crown && !crown->exported && crown->attributes.at("limit") == 25,
+        "Rift reward Crown resolves its sole native stat row at Unique rarity");
 }
 
 void unique_mob_contract(const w::WorldCatalog& catalog) {

@@ -420,6 +420,9 @@ class WorldInstance {
 
   struct PetalSlot {
     core::LifeId owner_life;
+    // Virtual Crown petals orbit this life, but belong to the granting Crown.
+    core::EntityId crown_source;
+    core::LifeId crown_life;
     core::EntityId entity;
     std::size_t loadout_slot{20};
     unsigned copy_index{};
@@ -479,6 +482,7 @@ class WorldInstance {
   void apply_respawn(const RespawnQueueEntry& entry);
   bool apply_input(const InputQueueEntry& entry, double dt, bool continuing = false);
   void equip_initial_petals(core::LifeId life);
+  void sync_champion_petals();
   void recharge_petals(core::LifeId life);
   EntityProfile new_player_profile(core::AccountId account, core::LifeId life) const;
   void start_hel_second_chance_cooldown(core::AccountId account);

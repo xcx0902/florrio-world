@@ -409,7 +409,8 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
       // Rift can reduce special Ultra/Unique drops to Mythic, so its empty
       // delta rows must also resolve, retaining their original source flags.
       const bool inherited_unique = identity.kind == Rarity::unique &&
-                                    petal.rarities[Rarity::eternal].has_value();
+                                    (petal.rarities[Rarity::eternal].has_value() ||
+                                     petal.kind == Petal::champion_crown);
       if (parsed.exported || inherited_unique || result.rift_mode_ ||
           (petal.kind == Petal::square && reload_seconds)) {
         // The native export delta-compresses whole top-level JSON values. A missing
