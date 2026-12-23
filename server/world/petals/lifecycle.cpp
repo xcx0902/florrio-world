@@ -44,6 +44,7 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     // Every materialized Clay begins at its rarity's exported low end, including
     // the first entity after a depleted Clay finishes recharging.
     slot.damage = rules->damage_range->front();
+    value.damage = slot.damage;
   }
   if (rules && !rules->health && slot.kind != Petal::privet) {
     value.orbit = false;
