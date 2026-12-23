@@ -132,6 +132,39 @@ void failed_spawn_retries(const std::shared_ptr<const w::WorldCatalog>& catalog)
   }
 }
 
+void player_spawn_exclusion(const std::shared_ptr<const w::WorldCatalog>& catalog) {
+  const auto map = w::GardenMap::load_from_text(R"({
+    "schema":"world.compiled-map/1","mapId":"fixture","source":{"sha256":"fixture"},
+    "grid":{"width":16,"height":16,"tileWidth":512},
+    "bounds":{"minX":0,"minY":0,"maxX":8192,"maxY":8192},
+    "playableRegion":{"minX":0,"minY":0,"maxX":8192,"maxY":8192},
+    "spawn":[1500,1500],"collision":[],"checkpoints":[],"warps":[],"respawnAreas":[],
+    "spawnAreas":[{"id":"near-player","points":[[1400,1400],[1600,1400],[1600,1600],[1400,1600]],
+      "shape":{"kind":"rectangle","points":[[1400,1400],[1600,1400],[1600,1600],[1400,1600]]},
+      "mobs":"rock","density":1,"difficulty":0,"forceRarity":0,"team":0,"extraSpawnDelay":0}]
+  })");
+  w::WorldInstance world(core::WorldInstanceId(6), map, 5, catalog);
+  world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+  world.step(.05);
+  auto zone = world.spawn_area_status().front();
+  check(zone.capacity > 0 && zone.population == 0 && zone.blocked_attempts == 1,
+        "natural spawns inside a live player's 500-unit clearance zone are rejected");
+
+  const auto player_body = world.players().find_account(core::AccountId(1))->body;
+  world.bodies().find(player_body)->position = {4000, 4000};
+  world.step(4.1);
+  zone = world.spawn_area_status().front();
+  check(zone.population > 0,
+        "natural spawning resumes after the player moves outside the exclusion zone");
+  const auto player_position = world.bodies().find(player_body)->position;
+  for (const auto& entity : world.visible_entities()) {
+    if (entity.kind == w::EntityKind::mob) {
+      check((world.bodies().find(entity.id)->position - player_position).length() >= 500.0,
+            "naturally spawned mobs are at least 500 units from each living player");
+    }
+  }
+}
+
 void balanced_supers(const std::shared_ptr<const w::WorldCatalog>& catalog) {
   for (const int peak : {60, 75}) {
     const auto map = std::make_shared<const w::GardenMap>(fixture("fixture", "fly", peak));
@@ -349,6 +382,7 @@ int main() {
     balanced_supers(catalog);
     configurable_population(catalog);
     failed_spawn_retries(catalog);
+    player_spawn_exclusion(catalog);
     w::WorldInstance unchanged(core::WorldInstanceId(1), fixture("fixture", "rock"), 1, catalog);
     check(unchanged.spawn_area_status().front().capacity == 35,
           "other maps keep the previous area-to-population scale");

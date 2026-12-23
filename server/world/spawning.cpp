@@ -167,6 +167,9 @@ void WorldInstance::set_rift_elapsed(double elapsed) {
 }
 
 void WorldInstance::update_spawn_areas() {
+  constexpr double player_spawn_exclusion_radius = 500.0;
+  constexpr double player_spawn_exclusion_radius_squared =
+      player_spawn_exclusion_radius * player_spawn_exclusion_radius;
   if (fixture_spawned_) {
     return;
   }
@@ -244,6 +247,17 @@ void WorldInstance::update_spawn_areas() {
           const double horizontal = rng_.unit(core::RngStream::ecology);
           const double vertical = rng_.unit(core::RngStream::ecology);
           position = area.sample_position(horizontal, vertical);
+        }
+        const bool near_player = std::ranges::any_of(
+            players_.records(), [&](const auto& entry) {
+              const auto& player = entry.second;
+              const auto* body = store_.find(player.body);
+              return player.phase == sim::PlayerPhase::alive && body && body->alive &&
+                     (body->position - position).squared_length() <
+                         player_spawn_exclusion_radius_squared;
+            });
+        if (near_player) {
+          continue;
         }
         double nearby_luck = 0;
         for (const auto& [account, player] : players_.records()) {
