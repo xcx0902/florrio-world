@@ -244,17 +244,11 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
       action.advance_orbit();
     }
     if (magic) {
-      if (!action.pass.magic_summons) {
-        action.pass.magic_summons.emplace();
-        for (const auto& [entity, mob] : profiles_) {
-          (void)entity;
-          if (mob.kind == EntityKind::mob && mob.petal == Petal::magic_stick && mob.health > 0) {
-            ++(*action.pass.magic_summons)[mob.owner_life];
-          }
-        }
-      }
-      if (static_cast<long>((*action.pass.magic_summons)[slot.owner_life]) >=
-              static_cast<long>(behavior_value.param("maxSummons", 15)) ||
+      const auto alive = std::ranges::count_if(slot.summons, [&](core::EntityId entity) {
+        const auto* mob = profile(entity);
+        return mob && mob->health > 0;
+      });
+      if (alive >= static_cast<long>(behavior_value.param("maxSummons", 20)) ||
           mana_[slot.owner_life] + 1e-9 < rarity_attribute(action.rules, "spawn_mana_cost", 0)) {
         return;
       }
@@ -290,9 +284,6 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
       summoned_profile.max_health *= action.talents.summoner;
       summoned_profile.damage *= action.talents.summoner;
       summoned_profile.health = summoned_profile.max_health;
-      if (magic) {
-        ++(*action.pass.magic_summons)[slot.owner_life];
-      }
       if (const double duration = rarity_attribute(action.rules, "duration", 0); duration > 0) {
         summoned_profile.lifetime = elapsed_ + duration;
         if (slot.kind == Petal::pharaoh_crown) {

@@ -2,6 +2,7 @@
 
 #include "world/combat_math.hpp"
 #include "world/combat/damage.hpp"
+#include "world/interactions.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -48,6 +49,7 @@ void WorldInstance::settle_deaths() {
   bool relationships_ready{};
   std::map<core::EntityId, std::vector<core::EntityId>> shared_segments;
   std::map<core::EntityId, std::vector<core::EntityId>> followers;
+  std::map<core::EntityId, std::vector<core::EntityId>> summon_pursuers;
   for (const auto id : depleted) {
     auto* body = store_.find(id);
     const auto* value = profile(id);
@@ -210,6 +212,10 @@ void WorldInstance::settle_deaths() {
         if (other_brain.leader.valid()) {
           followers[other_brain.leader].push_back(other);
         }
+        const auto* target = profile(other_brain.target);
+        if (target && target->kind == EntityKind::mob && target->owner.valid()) {
+          summon_pursuers[other_brain.target].push_back(other);
+        }
       }
       relationships_ready = true;
     }
@@ -235,7 +241,7 @@ void WorldInstance::settle_deaths() {
                                      client_rarity(*successor_behavior->aggro_min_rarity));
         // Garden-SuperHornet: Rare successors keep wandering at25; Epic+
         // successors turn toward the cutter and pursue at300.
-        if (living_killer && retaliates) {
+        if (living_killer && retaliates && !aggro_protected(*killer_profile)) {
           other_brain.target = killer->body;
           other_brain.aggro = true;
           other_brain.provoked = true;
@@ -249,6 +255,27 @@ void WorldInstance::settle_deaths() {
     record(event::Death{detail.cause, {detail.attacker, detail.owner, detail.attacker_life}},
            id, life, position);
     if (value->owner.valid()) {
+      const auto* owner = players_.find_life(value->owner_life);
+      const auto* flower = owner ? profile(owner->body) : nullptr;
+      const auto* owner_body = owner ? store_.find(owner->body) : nullptr;
+      const auto pursuers = summon_pursuers.find(id);
+      if (pursuers != summon_pursuers.end() && owner && owner->account == value->owner &&
+          owner->phase == sim::PlayerPhase::alive && owner_body && owner_body->alive &&
+          flower && flower->health > 0 && !aggro_protected(*flower)) {
+        for (const auto pursuer : pursuers->second) {
+          auto* brain = mob_brains_.find(pursuer);
+          const auto* mob = profile(pursuer);
+          if (!brain || brain->target != id || !brain->behavior || !mob || mob->health <= 0 ||
+              InteractionRules::uses_summon_ai(*mob, *brain->behavior)) {
+            continue;
+          }
+          brain->target = owner->body;
+          brain->aggro = true;
+          brain->memory_until = elapsed_ + aggro_memory_seconds;
+          brain->attached = {};
+          brain->sampled_target = {};
+        }
+      }
       erase_entity(id);
       continue;
     }

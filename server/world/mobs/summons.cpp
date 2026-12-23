@@ -129,7 +129,6 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
     const auto spawned = spawn_child(baby, mob.rarity, 0, 1);
     auto* child = mob_brains_.find(spawned);
     if (!child) return;
-    child->provoked = true;
     const auto last_hit = last_damage_.find(entity);
     if (last_hit == last_damage_.end()) return;
     const auto& damage = last_hit->second;
@@ -139,9 +138,10 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
     const auto* attacker_profile = attacker ? profile(attacker->body) : nullptr;
     if (attacker && attacker->phase == sim::PlayerPhase::alive && attacker_body &&
         attacker_body->alive && attacker_profile && attacker_profile->health > 0 &&
+        !aggro_protected(*attacker_profile) &&
         (!damage.attacker_life.valid() || damage.attacker_life == attacker->life)) {
       child->target = attacker->body;
-      child->aggro = true;
+      child->aggro = child->provoked = true;
       child->memory_until = elapsed_ + aggro_memory_seconds;
     }
     return;
@@ -193,7 +193,7 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
         if (!candidate ||
             (candidate->kind != EntityKind::player &&
              !(candidate->kind == EntityKind::mob && candidate->owner.valid())) ||
-            candidate->health <= 0 ||
+            candidate->health <= 0 || aggro_protected(*candidate) ||
             (candidate_body->position - origin).length() > reach + candidate->radius) {
           continue;
         }

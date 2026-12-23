@@ -16,13 +16,24 @@ constexpr double local_honey_immunity_exposure_seconds = 6.0;
 constexpr double fallback_aggro_radius = 550;
 }  // namespace
 
+bool WorldInstance::aggro_protected(const EntityProfile& target) const {
+  const auto* flower = &target;
+  if (target.kind != EntityKind::player) {
+    const auto* owner = target.owner.valid() ? players_.find_life(target.owner_life) : nullptr;
+    flower = owner && owner->account == target.owner ? profile(owner->body) : nullptr;
+  }
+  return flower && elapsed_ + 1e-9 < flower->status.invulnerable_until;
+}
+
 bool WorldInstance::provoke_target(MobBrain& brain, core::EntityId mob, core::EntityId attacker) {
   // Let target selection handle disengagement. A different attacker cannot
   // steal a lock or refresh the current target's memory.
   if (brain.target.valid() && brain.target != attacker) return false;
   const auto* body = store_.find(mob);
   const auto* target = store_.find(attacker);
-  if (!body || !target || !map_->has_line_of_sight(body->position, target->position)) {
+  const auto* target_profile = profile(attacker);
+  if (!body || !target || !target_profile || aggro_protected(*target_profile) ||
+      !map_->has_line_of_sight(body->position, target->position)) {
     return false;
   }
   brain.target = attacker;
@@ -137,7 +148,7 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
            std::max(candidate.effect_radius, candidate.radius) + mob.radius;
   };
   const auto visible_target = [&](const sim::Body& other, const EntityProfile& candidate) {
-    if (candidate.invisible) {
+    if (candidate.invisible || aggro_protected(candidate)) {
       return false;
     }
     if (mob.mob == Mob::mecha_flower && candidate.kind == EntityKind::mob &&

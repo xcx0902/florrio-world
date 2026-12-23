@@ -427,6 +427,101 @@ void crown_summon_and_mummy_totem_exclusion() {
   instance->step(.001);
   check(instance->profile(totem)->petal_counter == 1, "ordinary kills still add Totem stacks");
 }
+
+void defeated_summons_transfer_aggro_to_their_living_owner() {
+  for (const auto kind : {w::Mob::ant_soldier}) {
+    for (unsigned owner_state = 0; owner_state < 3; ++owner_state) {
+      auto instance = world();
+      const auto flower = player(*instance).body;
+      const auto enemy = instance->spawn_mob(kind, {3300, 3000}, 15, 1e6);
+      const auto summoned = instance->spawn_mob(w::Mob::beetle, {3305, 3000}, 15, 1e6);
+      auto* ally = instance->profile(summoned);
+      ally->owner = player(*instance).account;
+      ally->owner_life = player(*instance).life;
+      ally->petal = w::Petal::beetle_egg;
+      ally->damage = 1;
+      instance->profile(enemy)->damage = 0;
+      instance->step(.001);
+      check(instance->view(enemy)->mob_state & 1, "the enemy retaliates against a living summon");
+      instance->bodies().find(flower)->position = {2300, 3000};
+      instance->bodies().find(enemy)->position = {3300, 3000};
+      instance->profile(enemy)->knockback = {};
+      projectile_hit(*instance, summoned, 1e9, true);
+      if (owner_state == 1) instance->profile(flower)->health = 0;
+      if (owner_state == 2) instance->profile(flower)->status.invulnerable_until = 100;
+      steps(*instance, 6);
+      check(!instance->profile(summoned), "the defeated summon is removed");
+      if (owner_state == 0) {
+        check((instance->view(enemy)->mob_state & 1) &&
+                  instance->bodies().find(enemy)->position.x < 3290,
+              "both neutral and aggressive pursuers inherit the distant summon owner's target");
+      } else {
+        check(!(instance->view(enemy)->mob_state & 1),
+              "a dead or invulnerable summon owner does not inherit aggro");
+      }
+    }
+  }
+}
+
+void invulnerability_prevents_aggro() {
+  for (const auto kind : {w::Mob::ant_soldier}) {
+    for (const bool summon_attack : {false, true}) {
+      auto instance = world();
+      const auto flower = player(*instance).body;
+      instance->profile(flower)->status.invulnerable_until = 100;
+      const auto enemy = instance->spawn_mob(kind, {3250, 3000}, 15, 1e6);
+      instance->profile(enemy)->damage = 0;
+      if (summon_attack) {
+        const auto summoned = instance->spawn_mob(w::Mob::beetle, {3255, 3000}, 15, 1e6);
+        auto* ally = instance->profile(summoned);
+        ally->owner = player(*instance).account;
+        ally->owner_life = player(*instance).life;
+        ally->damage = 1;
+      } else {
+        projectile_hit(*instance, enemy, 1);
+      }
+      instance->step(.001);
+      check(!(instance->view(enemy)->mob_state & 1),
+            "an invulnerable flower's damage and summons do not provoke nearby enemies");
+      instance->profile(flower)->status.invulnerable_until = instance->elapsed() + .05;
+      instance->bodies().find(enemy)->position = {3250, 3000};
+      if (!summon_attack) projectile_hit(*instance, enemy, 1);
+      instance->step(.05);
+      check(instance->view(enemy)->mob_state & 1,
+            "ordinary aggression resumes exactly when invulnerability ends");
+      instance->profile(flower)->status.invulnerable_until = 100;
+      instance->step(.05);
+      check(!(instance->view(enemy)->mob_state & 1),
+            "invulnerability also releases an existing hostile lock");
+    }
+  }
+
+  auto instance = world();
+  instance->profile(player(*instance).body)->status.invulnerable_until = 100;
+  const auto rock = instance->spawn_mob(w::Mob::rock, {3100, 3000}, 15, 1e6);
+  instance->profile(rock)->damage = 0;
+  const auto uranium = instance->spawn_entity(w::EntityKind::petal, "test radiation",
+      {3000, 3000}, 1, 100, player(*instance).account, player(*instance).life);
+  auto* radiation = instance->profile(uranium);
+  radiation->petal = w::Petal::uranium;
+  radiation->effect_radius = 220;
+  radiation->damage = 10;
+  radiation->lifetime = instance->elapsed() + 10;
+  steps(*instance, 20);
+  check(instance->profile(rock)->health < 1e6 && !(instance->view(rock)->mob_state & 1),
+        "forced radiation provocation also respects the owner's invulnerability");
+  const auto burrow = instance->spawn_mob_from_catalog(w::Mob::fire_ant_burrow,
+      w::Rarity::common, {3200, 3000});
+  instance->step(.05);
+  check(std::none_of(instance->events().begin(), instance->events().end(), [&](const auto& event) {
+          return event.template is<w::event::MobBurrowTrigger>() && event.entity == burrow;
+        }), "an invulnerable flower cannot trigger a Fire Ant Burrow");
+  instance->profile(player(*instance).body)->status.invulnerable_until = 0;
+  instance->step(.05);
+  check(std::any_of(instance->events().begin(), instance->events().end(), [&](const auto& event) {
+          return event.template is<w::event::MobBurrowTrigger>() && event.entity == burrow;
+        }), "a Fire Ant Burrow can trigger after invulnerability ends");
+}
 }  // namespace
 
 int main() {
@@ -444,6 +539,8 @@ int main() {
     lightning_chain_measures_body_edges();
     egg_hatch_probability_position_and_target();
     crown_summon_and_mummy_totem_exclusion();
+    defeated_summons_transfer_aggro_to_their_living_owner();
+    invulnerability_prevents_aggro();
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

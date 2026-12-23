@@ -37,7 +37,6 @@ struct WorldInstance::PetalPass {
   EntityQuery targets;
   InteractionRules interactions;
   std::vector<std::size_t> nearby_targets;
-  std::optional<std::map<core::LifeId, std::size_t>> magic_summons;
   std::map<core::LifeId, core::EntityId> orbit_anchors;
   std::map<core::LifeId, double> pending_burrows;
   std::map<core::LifeId, core::Vec2> bubble_impulses;

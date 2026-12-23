@@ -371,7 +371,7 @@ PETAL_PARAMS = {
     "ant_egg": {"count": 4},
     "beetle_egg": {"count": 1},
     "stick": {"count": 4},
-    "magic_stick": {"count": 1, "maxSummons": 15},
+    "magic_stick": {"count": 1, "maxSummons": 20},
     "pharaoh_crown": {"count": 1},
     "square": {"count": 1},
     "sacrifice": {"count": 1},

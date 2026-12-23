@@ -605,6 +605,7 @@ class WorldInstance {
                                      Rarity rarity, bool barrage = false);
   void release_dandelion_missiles(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
                                   bool all);
+  [[nodiscard]] bool aggro_protected(const EntityProfile& target) const;
   bool provoke_target(MobBrain& brain, core::EntityId mob, core::EntityId attacker);
   void provoke_mobs(core::EntityId source, core::AccountId owner, core::LifeId life, core::Vec2 pos,
                     double radius, bool force);

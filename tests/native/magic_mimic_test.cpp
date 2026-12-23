@@ -356,9 +356,9 @@ void eye_stick_and_bubble() {
   loadout[0].rarity = w::Rarity::ultra;
   loadout[1] = {w::Petal::magic_stick, w::Rarity::common};
   auto stick = make_world(loadout, {}, 1000);
-  steps(*stick, 160);
-  check(events(*stick, "petal-summon") == 15 && near(mana(*stick), 700),
-        "Magic Stick continuously pays 20 per individual summon and stops at fifteen");
+  steps(*stick, 220);
+  check(events(*stick, "petal-summon") == 20 && near(mana(*stick), 600),
+        "Magic Stick continuously pays 20 per individual summon and stops at twenty");
   auto depleted = make_world(loadout, {}, 20);
   steps(*depleted, 30);
   check(near(mana(*depleted), 0), "one Sandstorm drains the remaining mana");
@@ -399,6 +399,46 @@ void eye_stick_and_bubble() {
   action(*bubble, sim::input_defend_bit, 0, 0);
   check((center(*bubble) - start).length() < 1e-6,
         "a stationary Magic Bubble does not propel toward the mouse");
+}
+
+void magic_stick_independent_caps() {
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::magic_cactus, w::Rarity::ultra};
+  loadout[1] = {w::Petal::magic_stick, w::Rarity::common};
+  loadout[2] = {w::Petal::magic_stick, w::Rarity::unusual};
+  auto world = make_world(loadout, {}, 2000);
+  steps(*world, 220);
+  const auto summons = [&](w::Rarity rarity) {
+    std::vector<core::EntityId> result;
+    for (const auto& body : world->bodies().snapshot()) {
+      const auto* value = world->profile(body.id);
+      if (value && value->kind == w::EntityKind::mob && value->petal == w::Petal::magic_stick &&
+          value->rarity == rarity && value->health > 0) {
+        result.push_back(body.id);
+      }
+    }
+    return result;
+  };
+  check(summons(w::Rarity::common).size() == 20 && summons(w::Rarity::unusual).size() == 20 &&
+            near(mana(*world), 800),
+        "each Magic Stick independently reaches twenty summons and pays its own rarity cost");
+  auto common = summons(w::Rarity::common);
+  world->profile(common.front())->health = 0;
+  steps(*world, 12);
+  check(!world->profile(common.front()) && summons(w::Rarity::common).size() == 20 &&
+            summons(w::Rarity::unusual).size() == 20 && near(mana(*world), 780),
+        "a defeated summon frees only its own Stick's capacity");
+  common = summons(w::Rarity::common);
+  for (const auto id : common) world->profile(id)->lifetime = world->elapsed() + .05;
+  steps(*world, 12);
+  check(std::ranges::none_of(common, [&](auto id) { return world->profile(id); }) &&
+            summons(w::Rarity::common).size() > 0 && summons(w::Rarity::unusual).size() == 20,
+        "expired summons free their Stick's capacity without disturbing another Stick");
+  loadout[1] = {};
+  world->enqueue_loadout(core::AccountId(1), loadout);
+  world->step(.05);
+  check(summons(w::Rarity::common).empty() && summons(w::Rarity::unusual).size() == 20,
+        "unequipping one Magic Stick preserves the other Stick's summons");
 }
 
 void mimic_identity_and_neighbors() {
@@ -934,6 +974,7 @@ int main() {
     sources_and_capacity();
     cotton_damage_and_order();
     eye_stick_and_bubble();
+    magic_stick_independent_caps();
     mimic_identity_and_neighbors();
     mimic_swap_recharge();
     mimic_unstackable_duplicator_and_magic();

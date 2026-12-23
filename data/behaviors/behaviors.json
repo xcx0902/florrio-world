@@ -4427,18 +4427,17 @@
    "summon": "sandstorm",
    "params": {
     "count": 1,
-    "maxSummons": 15,
+    "maxSummons": 20,
     "durationSeconds": 20
    },
-   "summary": "Mysterious Stick variant that spends mana to summon friendly Sandstorms, up to fifteen at once, which follow the player's movement.",
-   "notes": "Magic Stick summons friendly Sandstorms with 30 health and damage at Common, tripling per rarity, whenever mana suffices. The exported 0.5 s activation time controls continuous summoning; the 4 s reload applies when the Stick itself breaks. Each summon lives for 20 s and costs 20 mana at Common, doubling per rarity. The English wiki cap is 15 while Chinese says 10; use English, with a per-owner cap as a local interpretation.",
+   "summary": "Mysterious Stick variant that spends mana to summon friendly Sandstorms, up to twenty per Stick, which follow the player's movement.",
+   "notes": "Magic Stick summons friendly Sandstorms with 30 health and damage at Common, tripling per rarity, whenever mana suffices. The exported 0.5 s activation time controls continuous summoning; the 4 s reload applies when the Stick itself breaks. Each summon lives for 20 s and costs 20 mana at Common, doubling per rarity. The current gameplay correction sets the cap to 20 living summons independently for each Stick.",
    "evidence": [
     "reference/wiki/en/petals/Mysterious_Stick_-_Magic.md",
     "reference/wiki/en/petals/Mysterious_Stick_-_Magic.md#Function",
     "reference/wiki/en/petals/Mysterious_Stick.md"
    ],
    "unknowns": [
-    "Whether the 15-Sandstorm cap is per petal or global",
     "Exact summoning placement and follow movement"
    ]
   },
