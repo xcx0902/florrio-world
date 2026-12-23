@@ -54,6 +54,7 @@ std::unique_ptr<w::WorldInstance> world(w::Loadout equipment = {}, w::TalentSet 
     result->step(.05);
   }
   const auto* owner = result->players().find_account(core::AccountId(1));
+  check(owner != nullptr, "fixture player joins the requested map");
   result->profile(owner->body)->status.invulnerable_until = 0;
   return result;
 }
@@ -84,22 +85,23 @@ void projectile_hit(w::WorldInstance& instance, core::EntityId target, double da
   value->lifetime = instance.elapsed() + 1;
 }
 
-void bean_damage_range_and_allied_bonus() {
+void bean_fixed_damage_and_allied_bonus() {
   auto instance = world();
   for (const auto& tier : w::rarity_registry) {
     const auto& rules = catalog()->petal(w::Petal::bean).rarities[tier.kind];
     const auto scale = std::pow(3., std::min(tier.client_id, 8u));
-    check(rules && rules->damage_range == std::array{20 * scale, 30 * scale},
-          "Bean loads each damage2 interval, including inherited Unique");
+    check(rules && rules->damage == 20 * scale && rules->damage_alone == 30 * scale &&
+              !rules->damage_range,
+          "Bean loads two fixed damage values, including inherited Unique");
     const auto bean = petal(*instance, w::Petal::bean, {3065, 3000}, tier.kind);
     const auto* value = instance->profile(bean);
     const auto state = instance->petal_states().back();
     check(value && state.entity == bean && state.damage == value->damage &&
-              value->damage >= 20 * scale && value->damage <= 30 * scale,
-          "Bean shares a positive in-range damage roll with its orbit slot");
+              value->damage == 20 * scale,
+          "Bean starts at its fixed default damage in both the entity and orbit slot");
   }
 
-  for (const std::string map : {"garden", "hel", "battle_royale", "br/main", "pvp1"}) {
+  for (const std::string map : {"garden", "hel", "battle_royale", "br/fixture", "pvp1"}) {
     auto battle = world({}, {}, 0, map);
     battle->enqueue_loadout(core::AccountId(2), {});
     battle->enqueue_join(core::AccountId(2), core::ConnectionId(2));
@@ -110,7 +112,7 @@ void bean_damage_range_and_allied_bonus() {
     const auto base = battle->profile(bean)->damage;
     const auto target = battle->spawn_mob(w::Mob::rock, {3065, 3000}, 15, 1e6);
     battle->profile(target)->armor = battle->profile(target)->damage = 0;
-    const auto hit = [&](double distance, double multiplier) {
+    const auto hit = [&](double distance, double damage) {
       battle->bodies().find(owner)->position = {3000, 3000};
       battle->bodies().find(other)->position = {3000 - distance, 3000};
       battle->bodies().find(target)->position = battle->bodies().find(bean)->position;
@@ -121,28 +123,37 @@ void bean_damage_range_and_allied_bonus() {
         if (event.tick != battle->tick() || event.entity != target || !change ||
             change->hit.source.entity != bean) continue;
         ++hits;
-        check(std::abs(-change->delta - base * multiplier) < 1e-6,
-              "Bean checks the owner's nearby squad at contact without rerolling");
+        check(std::abs(-change->delta - damage) < 1e-6,
+              "Bean selects fixed damage based on all nearby allied flowers");
       }
       check(hits == 10 && battle->profile(bean)->damage == base,
             "Bean's ten durability exchanges leave its base unchanged");
     };
-    hit(300, 1.5);  // Nearby stranger.
+    const bool cooperative = map == "garden";
+    hit(300, cooperative ? 20 : 30);  // A non-squad allied flower counts.
+    hit(500, cooperative ? 20 : 30);  // Distance is measured from the wearer.
+    hit(501, 30);
+    hit(300, cooperative ? 20 : 30);
     battle->set_squad_handler([](core::AccountId) {
       return std::vector{core::AccountId(1), core::AccountId(2)};
     });
-    hit(500, map == "garden" ? 1 : 1.5);  // From the wearer, not the orbiting petal.
-    if (map != "garden") continue;
+    hit(500, cooperative ? 20 : 30);
+    if (!cooperative) continue;
     const auto summon = battle->spawn_mob(w::Mob::rock, {3000, 3200}, 15, 1e6);
     battle->profile(summon)->owner = core::AccountId(2);
     battle->profile(summon)->owner_life = battle->players().find_account(core::AccountId(2))->life;
-    hit(501, 1.5);  // A teammate's summon alone is not an allied flower.
-    hit(300, 1);
+    hit(501, 30);  // A teammate's summon alone is not an allied flower.
+    hit(300, 20);
     battle->profile(other)->status.corrupted_until = battle->elapsed() + 5;
-    hit(300, 1.5);
+    hit(300, 30);
     battle->profile(other)->status.corrupted_until = 0;
+    hit(300, 20);
+    battle->profile(owner)->status.corrupted_until = battle->elapsed() + 5;
+    hit(300, 30);
+    battle->profile(owner)->status.corrupted_until = 0;
+    hit(300, 20);
     battle->enqueue_leave(core::ConnectionId(2), sim::LeaveKind::disconnected);
-    hit(300, 1.5);
+    hit(300, 30);
   }
 }
 
@@ -494,7 +505,7 @@ void crown_summon_and_mummy_totem_exclusion() {
 
 int main() {
   try {
-    bean_damage_range_and_allied_bonus();
+    bean_fixed_damage_and_allied_bonus();
     attraction_eligibility();
     dandelion_copies_follow_the_orbit();
     poo_changes_acquisition_only();

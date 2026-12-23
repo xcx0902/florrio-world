@@ -127,16 +127,20 @@ PetalRarityRules parse_petal_rarity(const core::JsonValue& object, Rarity expect
     };
     rules.health4 = suits("health4");
     rules.damage4 = suits("damage4");
-    const auto* range = attributes->find("damage_range");
-    if (!range) range = attributes->find("damage2");
-    if (range) {
+    if (const auto* range = attributes->find("damage_range")) {
       if (!range->is_array() || range->size() != 2) {
         throw core::JsonError("Petal damage range must have two values");
       }
       rules.damage_range = std::array{range->at(0).as_number(), range->at(1).as_number()};
-      if (range == attributes->find("damage2") &&
-          (rules.damage_range->front() <= 0 || rules.damage_range->back() < rules.damage_range->front())) {
-        throw core::JsonError("Damage2 must be a positive, ordered interval");
+    }
+    if (const auto* damage = attributes->find("damage2")) {
+      if (!damage->is_array() || damage->size() != 2) {
+        throw core::JsonError("Damage2 must have two damage values");
+      }
+      rules.damage = damage->at(0).as_number();
+      rules.damage_alone = damage->at(1).as_number();
+      if (*rules.damage <= 0 || *rules.damage_alone <= 0) {
+        throw core::JsonError("Damage2 values must be positive");
       }
     }
   }
@@ -425,6 +429,7 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
         if (raw && !raw->find("tooltip")) {
           parsed.health = previous_tooltip.health;
           parsed.damage = previous_tooltip.damage;
+          parsed.damage_alone = previous_tooltip.damage_alone;
           parsed.health4 = previous_tooltip.health4;
           parsed.damage4 = previous_tooltip.damage4;
           parsed.damage_range = previous_tooltip.damage_range;
