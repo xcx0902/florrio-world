@@ -181,6 +181,20 @@ void pool_contract() {
 
   const auto jungle = fixture("jungle", "jungle");
   const auto& forest = jungle.spawn_areas().front();
+  constexpr double jungle_total = 989.1;
+  check(std::abs(weight(forest, w::Mob::termite_mound) - 9.1 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::bush) - 125 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::leafbug) - 165 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::mantis) - 226 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::firefly) - 91 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::wasp) - 220 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::centipede_evil) - 23 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::ladybug_dark) - 127 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::leafbug_shiny) - 3 / jungle_total) < 1e-12,
+        "Only the ordinary Jungle mound weight decreases by 30 percent");
+  const auto regional = fixture("jungle", "jungle;termite_mound:0.1");
+  check(std::abs(weight(regional.spawn_areas().front(), w::Mob::termite_mound) -
+                 (9.1 / jungle_total + .1)) < 1e-12, "Regional mound additions remain independent");
   check(weight(forest, w::Mob::centipede) == 0 && weight(forest, w::Mob::centipede_evil) > 0 &&
             weight(forest, w::Mob::ladybug_dark) > 0,
         "Jungle resolves the native evil Centipede and dark Ladybug identities");
