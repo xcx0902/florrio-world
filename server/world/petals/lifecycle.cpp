@@ -40,6 +40,11 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
   }
   const auto& behavior_value = *slot.behavior;
   const auto& rules = definition_for_rarity(slot.kind, slot.rarity);
+  if (slot.kind == Petal::clay && rules && rules->damage_range) {
+    // Every materialized Clay begins at its rarity's exported low end, including
+    // the first entity after a depleted Clay finishes recharging.
+    slot.damage = rules->damage_range->front();
+  }
   if (rules && !rules->health && slot.kind != Petal::privet) {
     value.orbit = false;
     value.orbit_radius = 0;
@@ -166,6 +171,9 @@ void WorldInstance::configure_petal(PetalSlot& slot, Petal kind, Rarity rarity) 
                                               (kind == Petal::mjolnir && rarity == Rarity::unique)
                                           ? rules.attributes.at("damage_lightning")
                                           : 0.0);
+  if (kind == Petal::clay && rules.damage_range) {
+    slot.damage = rules.damage_range->front();
+  }
   if (kind == Petal::card) {
     if (rules.health4) slot.health = rules.health4->at(slot.card_suit);
     if (rules.damage4) slot.damage = rules.damage4->at(slot.card_suit);

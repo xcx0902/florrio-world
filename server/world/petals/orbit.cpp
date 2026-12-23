@@ -135,10 +135,21 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       }
       slot.travel_origin = owner_profile->previous_position;
       slot.travel_origin_known = true;
-      value->radius = std::min(behavior_value.param("maximumRadius", 30),
-                               slot.radius + slot.travel_distance *
-                                                 behavior_value.param("radiusPerTravelUnit", .025));
+      const double maximum_radius = behavior_value.param("maximumRadius", 30);
+      value->radius = std::min(maximum_radius, slot.radius + slot.travel_distance *
+                                                         behavior_value.param("radiusPerTravelUnit", .025));
       value->display_radius = value->radius;
+      if (const auto* rules = definition_for_rarity(slot.kind, slot.rarity);
+          rules && rules->damage_range) {
+        const double radius_span = maximum_radius - slot.radius;
+        const double progress = radius_span > 0
+                                    ? std::clamp((value->radius - slot.radius) / radius_span,
+                                                 0.0, 1.0)
+                                    : 1.0;
+        slot.damage = rules->damage_range->front() +
+                      (rules->damage_range->back() - rules->damage_range->front()) * progress;
+        value->damage = slot.damage;
+      }
     }
     const bool wearable = petal_definition(slot.kind).passive;
     const auto& rules = petal_definition(slot.kind).rarities[slot.rarity];

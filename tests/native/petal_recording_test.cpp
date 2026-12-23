@@ -2361,48 +2361,61 @@ void desert_stick_sequential_summons_and_lifetime() {
 }
 
 void factory_clay_travel_radius() {
-  auto world = make_world();
-  const auto clay = spawn(*world, w::Petal::clay, w::Rarity::ultra);
-  const auto flower = player(*world).body;
-  steps(*world, 20);
-  check(near(world->profile(clay)->radius, 5),
-        "Clay's own orbit does not charge its radius while the flower is stationary");
-  const double original_damage = world->profile(clay)->damage;
-  auto previous_endpoint = world->bodies().find(flower)->position;
-  double distance = 0;
-  world->enqueue_input(core::ConnectionId(1), player(*world).life,
-                       {1, sim::input_baseline_bit, 0, 1000, 255, 1});
-  for (unsigned tick = 0; tick < 95; ++tick) {
-    const auto before = world->bodies().find(flower)->position;
-    distance += (before - previous_endpoint).length();
-    previous_endpoint = before;
-    world->step(.05);
-    const auto* value = world->profile(clay);
-    const auto view = world->view(clay);
-    const double expected = std::min(30.0, 5 + .025 * distance);
-    check(value && near(value->radius, expected) && view &&
-              near(value->display_radius, expected) &&
-              near(view->collision_radius, expected) && near(view->radius, expected),
-          "Clay uses the preceding flower interval for both collision and native display size");
-  }
-  check(near(world->profile(clay)->radius, 30),
-        "Clay reaches radius30 after one thousand world units and retains its cap");
-  check(near(world->profile(clay)->damage, original_damage),
-        "Factory's radius calibration leaves frozen damage values unchanged");
-  action(*world, 2, 0);
-  steps(*world, 40);
-  world->profile(clay)->health = 0;
-  world->step(.05);
-  check(!world->bodies().find(clay), "a depleted Clay recharges through the normal petal lifecycle");
-  steps(*world, 50);
-  bool fresh_clay = false;
-  for (const auto& state : world->petal_states()) {
-    const auto* value = world->profile(state.entity);
-    if (value && value->petal == w::Petal::clay) {
-      fresh_clay = value->radius < 5.001 && value->display_radius == value->radius;
+  for (unsigned rarity_index = 0; rarity_index < 10; ++rarity_index) {
+    const auto rarity = static_cast<w::Rarity>(rarity_index);
+    const auto& damage_range = *catalog()->petal(w::Petal::clay).rarities[rarity]->damage_range;
+    auto world = make_world();
+    const auto clay = spawn(*world, w::Petal::clay, rarity);
+    const auto flower = player(*world).body;
+    check(near(world->profile(clay)->damage, damage_range.front()),
+          "Clay starts at its rarity's damage_range minimum");
+    steps(*world, 20);
+    check(near(world->profile(clay)->radius, 5) &&
+              near(world->profile(clay)->damage, damage_range.front()),
+          "Clay's own orbit does not charge radius or damage while the flower is stationary");
+
+    auto previous_endpoint = world->bodies().find(flower)->position;
+    double distance = 0;
+    world->enqueue_input(core::ConnectionId(1), player(*world).life,
+                         {1, sim::input_baseline_bit, 0, 1000, 255, 1});
+    for (unsigned tick = 0; tick < 95; ++tick) {
+      const auto before = world->bodies().find(flower)->position;
+      distance += (before - previous_endpoint).length();
+      previous_endpoint = before;
+      world->step(.05);
+      const auto* value = world->profile(clay);
+      const auto view = world->view(clay);
+      const double expected_radius = std::min(30.0, 5 + .025 * distance);
+      const double progress = std::clamp((expected_radius - 5) / 25, 0.0, 1.0);
+      const double expected_damage = damage_range.front() +
+          (damage_range.back() - damage_range.front()) * progress;
+      check(value && near(value->radius, expected_radius) && view &&
+                near(view->display_radius, expected_radius) &&
+                near(view->collision_radius, expected_radius) && near(view->radius, expected_radius),
+            "Clay uses the preceding flower interval for collision and native display size");
+      check(value && near(value->damage, expected_damage),
+            "Clay damage grows linearly with its radius progress at every rarity");
     }
+    check(near(world->profile(clay)->radius, 30),
+          "Clay reaches radius30 after one thousand world units and retains its cap");
+    check(near(world->profile(clay)->damage, damage_range.back()),
+          "Clay reaches its rarity's damage_range maximum at the radius cap");
+    action(*world, 2, 0);
+    steps(*world, 40);
+    world->profile(clay)->health = 0;
+    world->step(.05);
+    check(!world->bodies().find(clay), "a depleted Clay recharges through the normal petal lifecycle");
+    steps(*world, 50);
+    bool fresh_clay = false;
+    for (const auto& state : world->petal_states()) {
+      const auto* value = world->profile(state.entity);
+      if (value && value->petal == w::Petal::clay) {
+        fresh_clay = value->radius < 5.001 && value->display_radius == value->radius &&
+                     near(value->damage, damage_range.front());
+      }
+    }
+    check(fresh_clay, "a recharged Clay resets to radius5 and its rarity's minimum damage");
   }
-  check(fresh_clay, "a recharged Clay starts at its recorded base radius5");
 }
 
 void factory_missile_recorded_motion() {
