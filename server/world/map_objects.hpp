@@ -34,7 +34,7 @@ struct MapObjectDefinition {
   double health;
   double damage;
 };
-inline constexpr double titan_size_multiplier = 15;
+inline constexpr double titan_size_multiplier = 45;
 inline constexpr std::array map_object_registry{
     MapObjectDefinition{MapObjectKind::target_dummy, 57, "dummy", "Target Dummy", 26.5,
                         10'000'000'000, 10},
