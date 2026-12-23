@@ -108,7 +108,8 @@ void WorldInstance::apply_ability(PetalAction& action) {
       break;
     }
     case PetalAbility::heal_aura: {
-      action.advance_orbit();
+      const bool ground_monstera = slot.kind == Petal::monstera && slot.placed == slot.entity;
+      if (!ground_monstera) action.advance_orbit();
       if (slot.kind == Petal::monstera && slot.placed != slot.entity &&
           (player->attack || player->defend)) {
         // Monstera keeps the same equipped entity alive so the aura can continue

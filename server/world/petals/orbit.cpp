@@ -256,7 +256,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       orbit_target += core::Vec2{std::cos(slot.phase), std::sin(slot.phase)} * cluster_radius;
       orbit_target += core::Vec2{std::cos(angle), std::sin(angle)} * cluster_radius;
     }
-    if (owner_profile->status.burrow_until > elapsed_ && !wearable) {
+    if (owner_profile->status.burrow_until > elapsed_ && !wearable && !ground_monstera) {
       body->position =
           advance_orbit_spring(body->position, orbit_target, value->orbit_velocity, dt);
       continue;
