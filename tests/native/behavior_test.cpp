@@ -11,7 +11,6 @@
 #include <iostream>
 #include <memory>
 #include <numbers>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -61,30 +60,6 @@ void step(w::WorldInstance& instance, int ticks) {
 void action(w::WorldInstance& instance, std::uint32_t tick, std::uint8_t buttons) {
   const auto life = player(instance).life;
   instance.enqueue_input(core::ConnectionId(1), life, {tick, buttons, 0.0, 0, 255, 1});
-}
-
-std::unique_ptr<w::WorldInstance> make_sacrifice_world(w::Rarity rarity, double difficulty,
-                                                       const std::string& mobs) {
-  std::ostringstream text;
-  text << R"({"schema":"world.compiled-map/1","mapId":"sacrifice-test",
-    "source":{"sha256":"fixture"},"grid":{"width":16,"height":16,"tileWidth":512},
-    "bounds":{"minX":0,"minY":0,"maxX":8192,"maxY":8192},
-    "playableRegion":{"minX":0,"minY":0,"maxX":8192,"maxY":8192},
-    "spawn":[4096,4096],"collision":[],"checkpoints":[],"warps":[],"respawnAreas":[],
-    "spawnAreas":[{"id":"sacrifice-pool","points":[[1000,1000],[7000,1000],[7000,7000],[1000,7000]],
-      "shape":{"kind":"rectangle","points":[[1000,1000],[7000,1000],[7000,7000],[1000,7000]]},
-      "mobs":")" << mobs << R"(","density":1,"difficulty":)" << difficulty << R"(,
-      "team":0,"extraSpawnDelay":100}]
-  })";
-  w::Loadout loadout{};
-  loadout[0] = {w::Petal::sacrifice, rarity};
-  auto result = std::make_unique<w::WorldInstance>(
-      core::WorldInstanceId(42), w::GardenMap::load_from_text(text.str()), 17,
-      content_catalog());
-  result->enqueue_loadout(core::AccountId(1), loadout);
-  result->enqueue_join(core::AccountId(1), core::ConnectionId(1));
-  result->step(.05);
-  return result;
 }
 
 std::size_t events(const w::WorldInstance& instance, std::string_view type) {
@@ -470,64 +445,35 @@ void silverfish_carry() {
   check(events(*instance, "carry-acquired") >= 2, "the Silverfish picks the Garbage back up");
 }
 
-// Sacrifice retries weighted pool candidates and commits inventory only after placement succeeds.
+// Sacrifice is consumed on death and may summon from the local pool.
 void sacrifice_on_death() {
-  for (const auto rarity : {w::Rarity::common, w::Rarity::eternal, w::Rarity::unique}) {
-    auto instance = make_sacrifice_world(rarity, 40, "jellyfish");
-    bool consumed{};
-    instance->set_sacrifice_handler([&](auto, const auto&, auto, auto item_rarity) {
-      consumed = true;
-      return item_rarity == rarity;
-    });
-    instance->enqueue_kill(player(*instance).life);
-    step(*instance, 1);
-    core::EntityId summoned;
-    for (const auto& event : instance->events()) {
-      if (event.is<w::event::Sacrifice>()) summoned = event.entity;
-    }
-    const auto* mob = instance->profile(summoned);
-    check(consumed && events(*instance, "sacrifice") == 1 && mob && mob->health > 0 &&
-              mob->rarity == rarity,
-          "Common, Eternal and Unique Sacrifice summon a same-rarity supported pool mob");
-    check(instance->loadout(core::AccountId(1))->at(0).kind == w::Petal::none,
-          "a successful Sacrifice clears the consumed loadout item");
-  }
+  auto instance = make_world();
+  const auto start = instance->bodies().find(player(*instance).body)->position;
+  instance->spawn_petal_from_catalog(player(*instance).life, w::Petal::sacrifice,
+                                     w::Rarity::common, start, 65, 0);
+  const auto killer = instance->spawn_mob_from_catalog(w::Mob::beetle, w::Rarity::common,
+                                                       start + core::Vec2{40, 0});
+  instance->profile(killer)->damage = 100000;
+  instance->profile(killer)->health = 100000;
+  step(*instance, 80);
+  check(events(*instance, "death") >= 1, "the flower dies to the lethal mob");
+  check(events(*instance, "petal-broken") >= 1, "Sacrifice is consumed by the death");
 
-  auto fallback = make_sacrifice_world(w::Rarity::unique, 40, "rock");
-  fallback->enqueue_kill(player(*fallback).life);
-  step(*fallback, 1);
-  core::EntityId fallback_mob;
-  for (const auto& event : fallback->events()) {
-    if (event.is<w::event::Sacrifice>()) fallback_mob = event.entity;
-  }
-  check(fallback->profile(fallback_mob) &&
-            fallback->profile(fallback_mob)->rarity == w::Rarity::unique &&
-            fallback->loadout(core::AccountId(1))->at(0).kind == w::Petal::none,
-        "a pool mob with inherited Unique rules is summoned at the requested rarity");
-
-  auto blocked = make_sacrifice_world(w::Rarity::eternal, 20, "jellyfish");
-  bool low_zone_attempted{};
-  blocked->set_sacrifice_handler([&](auto, const auto&, auto, auto) {
-    low_zone_attempted = true;
-    return true;
-  });
-  blocked->enqueue_kill(player(*blocked).life);
-  step(*blocked, 1);
-  check(!low_zone_attempted && events(*blocked, "sacrifice") == 0 &&
-            blocked->loadout(core::AccountId(1))->at(0).kind == w::Petal::sacrifice,
-        "difficulty 20 and below preserves the existing non-activation/non-consumption rule");
-
-  auto rejected = make_sacrifice_world(w::Rarity::unique, 40, "jellyfish");
+  auto rejected = make_world();
+  w::Loadout loadout{};
+  loadout[1] = {w::Petal::sacrifice, w::Rarity::super};
+  rejected->enqueue_loadout(core::AccountId(1), loadout);
   bool attempted{};
   rejected->set_sacrifice_handler([&](auto, const auto&, auto, auto) {
     attempted = true;
     return false;
   });
+  step(*rejected, 1);
   rejected->enqueue_kill(player(*rejected).life);
   step(*rejected, 1);
   check(attempted && events(*rejected, "sacrifice") == 0 &&
-            rejected->loadout(core::AccountId(1))->at(0).kind == w::Petal::sacrifice,
-        "a failed durable Sacrifice transaction retains the petal and cancels the summon");
+            rejected->loadout(core::AccountId(1))->at(1) == loadout[1],
+        "a failed Sacrifice transaction keeps the petal equipped and cancels the summon");
 }
 
 std::unique_ptr<w::WorldInstance> calibration_world(

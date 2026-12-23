@@ -235,72 +235,36 @@ void WorldInstance::try_sacrifice(const sim::PlayerRecord& player, const PetalSl
                                   std::size_t slots, core::Vec2 position) {
   const auto& areas = map_->spawn_areas();
   if (areas.empty()) return;
+  const auto summon_area = [](const auto& area) {
+    return std::ranges::any_of(area.mobs, [](const auto& entry) {
+      return entry.kind != Mob::none && entry.map_object == MapObjectKind::none && entry.weight > 0;
+    });
+  };
+  // NPC regions can cover the entire map ahead of its ordinary mob regions.
   const auto local = std::ranges::find_if(areas, [&](const auto& area) {
-    return area.contains(position);
+    return summon_area(area) && area.contains(position);
   });
-  const auto& area = local == areas.end() ? areas.front() : *local;
-  if (area.difficulty <= 20) return;
-
-  std::vector<const MapMobWeight*> candidates;
-  for (const auto& entry : area.mobs) {
-    if (entry.kind == Mob::none || entry.map_object != MapObjectKind::none || entry.weight <= 0 ||
-        entry.kind == Mob::leafbug_shiny || entry.kind == Mob::firefly_magic ||
-        entry.kind == Mob::beetle_nazar) {
-      continue;
-    }
-    candidates.push_back(&entry);
-  }
-  if (candidates.empty()) return;
-
-  struct PlannedSacrifice {
-    Mob kind;
-    Rarity rarity;
-    MobPlacement placement;
-  };
-  const auto plan_from_pool = [&](std::vector<const MapMobWeight*> remaining, Rarity rarity)
-      -> std::optional<PlannedSacrifice> {
-    while (!remaining.empty()) {
-      double total = 0;
-      for (const auto* entry : remaining) total += entry->weight;
-      double roll = rng_.unit(core::RngStream::effects) * total;
-      const auto picked = std::ranges::find_if(remaining, [&roll](const auto* entry) {
-        if (roll < entry->weight) return true;
-        roll -= entry->weight;
-        return false;
-      });
-      if (picked == remaining.end()) return {};
-      const auto* entry = *picked;
-      remaining.erase(picked);
-
-      const auto& definition = mob_definition(entry->kind);
-      if (!definition.rarities[rarity]) continue;
-      const auto required = static_cast<std::size_t>(
-          std::max(1, behavior(entry->kind).segment_count));
-      if (store_.size() + required > maximum_entities) continue;
-      const auto placement =
-          plan_mob_spawn(entry->kind, rarity, position + core::Vec2{40, 0}, 1, nullptr);
-      if (placement) return PlannedSacrifice{entry->kind, rarity, *placement};
-    }
-    return {};
-  };
-
-  // Prefer a weighted local-pool mob that actually supports the Sacrifice's
-  // rarity. Retry other weighted choices when its size or placement is invalid.
-  std::vector<const MapMobWeight*> matching_rarity;
-  for (const auto* entry : candidates) {
-    if (mob_definition(entry->kind).rarities[slot.rarity]) matching_rarity.push_back(entry);
-  }
-  auto planned = plan_from_pool(std::move(matching_rarity), slot.rarity);
-  if (!planned && slot.rarity != Rarity::common) {
-    // Some local pools have no Eternal/Unique row, and a supported large mob
-    // may not fit near the death point. The existing pool's Common fallback
-    // keeps Sacrifice usable without making the item disappear on a failed plan.
-    planned = plan_from_pool(candidates, Rarity::common);
-  }
-  if (!planned) return;
-  const auto kind = planned->kind;
-  const auto rarity = planned->rarity;
-  const auto placement = planned->placement;
+  const auto fallback = local == areas.end() ? std::ranges::find_if(areas, summon_area) : local;
+  if (fallback == areas.end()) return;
+  const auto& pool = fallback->mobs;
+  double total = 0;
+  for (const auto& entry : pool) total += entry.weight;
+  if (total <= 0) return;
+  double roll = rng_.unit(core::RngStream::effects) * total;
+  const auto picked = std::ranges::find_if(pool, [&](const auto& entry) {
+    roll -= entry.weight;
+    return roll <= 0;
+  });
+  if (picked == pool.end() || picked->kind == Mob::none) return;
+  const Mob kind = picked->kind;
+  const auto& definition = mob_definition(kind);
+  const auto rarity = definition.rarities[slot.rarity] ? slot.rarity : Rarity::common;
+  // Reserve a valid position and capacity for the entire mob before committing
+  // inventory. The world is paused during the synchronous store callback.
+  const auto required = static_cast<std::size_t>(std::max(1, behavior(kind).segment_count));
+  if (store_.size() + required > maximum_entities) return;
+  const auto placement = plan_mob_spawn(kind, rarity, position + core::Vec2{40, 0}, 1, nullptr);
+  if (!placement) return;
 
   if (slot.loadout_slot < active_loadout_slots) {
     auto saved = loadouts_.find(player.account);
@@ -323,8 +287,7 @@ void WorldInstance::try_sacrifice(const sim::PlayerRecord& player, const PetalSl
     }
     item = {};
   }
-  const auto summoned =
-      spawn_mob_with_radius(kind, rarity, placement.position, placement.radius);
+  const auto summoned = spawn_mob_with_radius(kind, rarity, placement->position, placement->radius);
   sacrifice_mobs_[player.life] = summoned;
   queue_chat(MobSacrificeAnnouncement{{kind, rarity}});
   record(event::Sacrifice{kind}, summoned, player.life, position);

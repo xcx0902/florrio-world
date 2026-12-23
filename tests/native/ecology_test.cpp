@@ -7,6 +7,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 namespace core = florr::core;
 namespace w = florr::world;
@@ -164,6 +165,19 @@ void player_spawn_exclusion(const std::shared_ptr<const w::WorldCatalog>& catalo
             "naturally spawned mobs are at least 500 units from each living player");
     }
   }
+
+  const auto life = world.players().find_account(core::AccountId(1))->life;
+  world.enqueue_kill(life);
+  world.step(.05);
+  world.bodies().find(player_body)->position = {1500, 1500};
+  std::vector<core::EntityId> mobs;
+  for (const auto& entity : world.visible_entities()) {
+    if (entity.kind == w::EntityKind::mob) mobs.push_back(entity.id);
+  }
+  for (const auto id : mobs) world.erase_entity(id);
+  world.step(.05);
+  check(world.spawn_area_status().front().population > 0,
+        "a retained dead player inside the exclusion zone does not block natural spawns");
 }
 
 void balanced_supers(const std::shared_ptr<const w::WorldCatalog>& catalog) {

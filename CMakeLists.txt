@@ -412,6 +412,13 @@ if(BUILD_TESTING)
   )
   add_test(NAME world_behavior COMMAND world_behavior_test)
 
+  add_executable(world_sacrifice_test tests/native/sacrifice_test.cpp)
+  target_link_libraries(world_sacrifice_test PRIVATE world_core)
+  target_compile_definitions(
+    world_sacrifice_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  add_test(NAME world_sacrifice COMMAND world_sacrifice_test)
+
   add_executable(world_magic_mimic_test tests/native/magic_mimic_test.cpp)
   target_link_libraries(world_magic_mimic_test PRIVATE world_core)
   target_compile_definitions(
