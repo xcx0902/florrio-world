@@ -1692,8 +1692,8 @@
     {
       "path": "bootstrap.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 9158,
-      "sha256": "1558dab6f1f6c8a800ef766e0f9218afc5e338ce508bc485fdd5d9bd173ddae7"
+      "bytes": 12093,
+      "sha256": "12d24548c173c5e8348e0a09ba50812f6065ac6fe25eb5657b72591ce4a807ba"
     },
     {
       "path": "client.js",
@@ -1778,6 +1778,18 @@
       "contentType": "text/javascript; charset=utf-8",
       "bytes": 15674,
       "sha256": "96b85c91fb84c4de201cb0d19abd5ad4c65ff32d7587cb1e51ddcf0540609404"
+    },
+    {
+      "path": "rift-redeem.css",
+      "contentType": "text/css; charset=utf-8",
+      "bytes": 649,
+      "sha256": "74e73feef48c484d2d1bc52370d802b57d0f400304f9d385a8169bfe180d825c"
+    },
+    {
+      "path": "rift-redeem.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 4930,
+      "sha256": "e8cc78f1c7eeb20dc6f5b47c8895dcdc1b1ff9e3de682a4722be17924b4aaa99"
     },
     {
       "path": "static/maps/a.tmj",

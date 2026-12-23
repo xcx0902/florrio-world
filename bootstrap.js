@@ -5,6 +5,64 @@
     window.__worldCdn ? new URL(name, window.__worldCdn).href : '/' + name;
   const loading = createLoadingProgress();
 
+  function installRiftRewards(policy) {
+    const storage = window.localStorage;
+    // Remove receipts left by older versions without reading or redeeming them.
+    try { storage.removeItem('world_rift_rewards'); } catch {}
+    if (!policy.rift) return;
+    const identity = window.sessionStorage;
+    const key = 'world_rift_player_id';
+    const get = (name) => name === 'cp6_player_id' ? identity.getItem(key) : storage.getItem(name);
+    const set = (name, value) => name === 'cp6_player_id'
+      ? identity.setItem(key, value) : storage.setItem(name, value);
+    const remove = (name) => name === 'cp6_player_id'
+      ? identity.removeItem(key) : storage.removeItem(name);
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      value: new Proxy(storage, {
+        get(target, name) {
+          if (name === 'getItem') return get;
+          if (name === 'setItem') return set;
+          if (name === 'removeItem') return remove;
+          if (name === 'cp6_player_id') return get(name);
+          const value = Reflect.get(target, name, target);
+          return typeof value === 'function' ? value.bind(target) : value;
+        },
+        set(target, name, value) { set(name, String(value)); return true; },
+        deleteProperty(target, name) { remove(name); return true; },
+      }),
+    });
+    let busy = false;
+    let finished = false;
+    async function poll() {
+      if (busy || finished) return;
+      const token = window.localStorage.getItem('cp6_player_id');
+      if (!token || !/^[0-9a-f]{64}$/.test(token)) return;
+      busy = true;
+      try {
+        const headers = { Authorization: 'Bearer ' + token };
+        const response = await window.fetch('/world/rift/reward', { headers, cache: 'no-store' });
+        if (response.status !== 200) return;
+        const { receipt } = await response.json();
+        if (typeof receipt !== 'string' || !receipt.startsWith('R1.') || receipt.length > 320) return;
+        const destination = new URL('/rift-redeem', policy.mainUrl || window.location.href);
+        if (!['http:', 'https:'].includes(destination.protocol) || destination.username ||
+            destination.password) return;
+        destination.hash = new URLSearchParams({ riftReward: receipt }).toString();
+        if (policy.mainUrl) {
+          await window.fetch('/world/rift/reward/ack', { method: 'POST', headers });
+        }
+        finished = true;
+        window.location.replace(destination.href);
+      } catch { /* Retry while the receipt remains in the match's memory. */ }
+      finally { busy = false; }
+    }
+    return () => {
+      window.setInterval(poll, 250);
+      void poll();
+    };
+  }
+
   function createLoadingProgress() {
     const element = (id) => window.document.getElementById(id);
     const progress = element('loading-progress');
@@ -164,7 +222,12 @@
     if (typeof policy.allowGuests !== 'boolean') {
       throw new Error('Account policy unavailable. Please reload to retry.');
     }
+    const startRewards = installRiftRewards(policy);
     const url = new URL(window.location.href);
+    if (policy.rift && url.searchParams.has('token')) {
+      url.searchParams.delete('token');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
     const linked = url.searchParams.has('token');
     let token;
     let valid;
@@ -224,6 +287,7 @@
     script.src = assetUrl('client.js');
     script.onerror = () => fail(new Error('Client could not load. Please reload to retry.'));
     window.document.body.appendChild(script);
+    startRewards?.();
   }
   function fail(error) {
     loading.stop();
