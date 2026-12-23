@@ -1215,13 +1215,77 @@ def _structured_writers(module, pool, catalog, world, selected):
     return blob_writer
 
 
-def _client_commands(module, catalog, world, dispatcher, challenge_callback, inbound):
-    pool = {}
+def _write_sites(module):
     for fn, body in module.functions.items():
         if 'i32.store offset=24' not in body or 'i32.store offset=20' not in body:
             continue
         for point, opcode in client_write_sites(body):
-            pool[(fn, point, opcode)] = client_windows(body, point)
+            yield fn, point, opcode
+
+
+def _writer_plan(module, body, point, string_writer, descriptor):
+    code = _packet_payload(body, point, static_queue=True)
+    if not code:
+        return None
+    if code[1:] == ('i32.const 1', 'i32.store offset=16'):
+        return []
+    targets = calls(code)
+    if string_writer is not None:
+        if targets in ([string_writer], [string_writer]*2) and code[-1] == f'call {string_writer}':
+            return ['string'] * len(targets)
+        if (targets[:3] == [string_writer]*3 and len(targets) == 6 and
+                code[-4] == 'f64.store align=1' and code[-1] == 'i32.store offset=16'):
+            return ['string', 'string', 'string', 'd']
+    if blob := _blob_payload(body, point, string_writer) or _resizable_blob_payload(body, point):
+        return blob
+    if _blob_writer(module, code) is not None and len(code) == 11:
+        return ['blob']
+    # Inline writers assemble a varuint in a scratch buffer, then commit its
+    # actual length. The extra store8 on growth copies the original opcode.
+    integer = (None, 'i32.const 127', 'i32.and', None, 'i32.const 127', 'i32.gt_u',
+               None, 'i32.const 7', 'i32.shl', 'i32.or', 'i32.store8')
+    writes = [i for i, row in section_match(code, integer) if row[0] == row[3] and
+              any(section_match(code[i+11:i+22], (row[0], 'i32.const 7', 'i32.shr_u')))]
+    if len(writes) == 2 and code.count('i32.store8') == 5:
+        # Two independent length-prefixed copy loops in the same packet.
+        for start, end in zip(writes, (writes[1], len(code))):
+            block = code[start:end]
+            loop = only(row for _, row in section_match(block, ('loop', None, 'i32.load8_u', None)))
+            if not loop or not loop[-1].startswith('local.set '):
+                return None
+            byte = loop[-1].replace('.set ', '.get ')
+            if not any(section_match(block, (byte, 'i32.store8', code[0], None, 'i32.store offset=16'))):
+                return None
+        return ['blob', 'blob']
+    if not writes or code.count('i32.store8') != len(writes)+1:
+        return None
+    if len(writes) == 1 and len(targets) == 3 and code[-1] == 'i32.store offset=16':
+        return ['varuint']
+    if len(writes) == 1 and descriptor is not None and code[-1] == f'call {descriptor}' and len(targets) == 4:
+        return ['varuint', 'descriptor']
+    if len(writes) == 2 and string_writer is not None and code[-1] == f'call {string_writer}':
+        return ['varuint', 'varuint', 'string']
+
+
+def client_candidates(module, selected):
+    """Keep only unambiguous producer shapes, pending a complete reliable replay."""
+    sites = list(_write_sites(module))
+    strings = {targets[0] for fn, point, opcode in sites if opcode == selected.get('nickname')
+               and len(targets := calls(_packet_payload(module.functions[fn], point))) == 1}
+    layout = _loadout_layout(module, ((module.functions[fn], point) for fn, point, opcode in sites
+                                      if opcode == selected.get('select_loadout')))
+    plans = defaultdict(set)
+    for fn, point, opcode in sites:
+        if opcode in selected.values():
+            continue
+        plan = _writer_plan(module, module.functions[fn], point, only(strings), layout[0] if layout else None)
+        plans[opcode].add(tuple(plan) if plan is not None else None)
+    return {str(op): list(plan) for op, options in plans.items() if (plan := only(options)) is not None}
+
+
+def _client_commands(module, catalog, world, dispatcher, challenge_callback, inbound):
+    pool = {(fn, point, opcode): client_windows(module.functions[fn], point)
+            for fn, point, opcode in _write_sites(module)}
     ranks = {name: defaultdict(float) for name in catalog}
     for name, row in catalog.items():
         for key, observed in pool.items():

@@ -25,11 +25,18 @@ Python 3 标准库实现，输入为 `tools/recorder-extension` 导出的目录�
 python3 -m tools.protocol.recognize /path/to/client.wasm \
   --strict --output /tmp/florr-protocol.json
 
+python3 -m tools.protocol.recognize /path/to/client.wasm \
+  --recording /path/to/recording --trace /tmp/florr-trace.ndjson \
+  --output /tmp/florr-protocol-learned.json
+
 python3 -m tools.recording.analyze frames /path/to/recording \
   --spec /tmp/florr-protocol.json --output /tmp/florr-frames.ndjson
 
 python3 -m tools.recording.analyze entities /path/to/recording \
   --spec /tmp/florr-protocol.json --walk --output /tmp/florr-entities.ndjson
+
+python3 -m tools.recording.analyze behavior /path/to/recording \
+  --spec /tmp/florr-protocol-learned.json --output /tmp/florr-behavior.ndjson
 ```
 
 `recognize` 静态读取原始 Wasm，输入只需 `client.wasm`。它从当前原件定位 codec、传输帧、命令、
@@ -44,6 +51,13 @@ python3 -m tools.recording.analyze entities /path/to/recording \
 生成的 JSON 直接交给 `--spec`，并在 `evidence` 中记录原件 SHA-256 与关键读取函数。
 `fullGeometry` 记录最小几何，`fullComponentReaders` 按原件读序记录可组合的组件。
 七个归档版本中的 31 个 `acceptedMasks` 均可由对应的组件布局表示。
+
+`--recording` 会在匹配 guest hello 后重放录像中的世界帧和双向可靠消息。
+它使用原 Wasm 的命令 dispatcher 做受控动态读取，只有在录像边界和 Wasm 读取游标同时一致时才会
+写入匿名客户端或服务端 payload、sparse 字段和 full 组件布局。`--trace` 只写读取类型和相对字节位置，
+不写帧正文。没有实体布局时可使用 `--target frames` 生成只包含传输和命令的规格。
+`behavior` 输出按时间顺序合并命令、实体变更、删除和停点诊断。
+仓库中的 `tools/recording/results/` 保存了一份 `52618cae` 无录像规格、`Crafting` 录像学习规格和对应的动态读取 trace。
 
 `frames` 输出可靠消息和世界帧内嵌命令的 `records`。每条记录带偏移和已解出的值，
 命令区的 `complete` 表示是否读到它的边界。`entities --walk` 从实体块起点顺序读取，
@@ -63,6 +77,51 @@ python3 -m tools.recording.analyze entities /path/to/recording \
 
 两份录像的外层解码均无错误，14 个 v12 profile 均读到 blob 末尾。实体块停点主要来自
 未覆盖的复合组件。命令停点包含少数尚无已验证正文边界的命令 ID。
+
+## 从录像推断字段
+
+`tools.recording.inference` 生成供 `analyze --spec` 使用的离线规格，不写入 `protocol/builds`。
+输入必须包含与规格相符的 guest hello。`--wasm` 用 WABT 静态读取传输层，不运行客户端；
+已有传输规格时可改用 `--spec`，无需 Wasm 或 WABT。两条路径都丢弃目标版本的命令、字段、
+组件和 profile 表。命令候选来自其他版本的载荷形状，不沿用其编号。
+
+```sh
+rec=data/local/recording/florrio-2026-12-23T12-17-24.945Z-a4b504ae
+base=data/local/build-spec/8533198001c58f5497f2fed99542ffc5766d249b
+
+python3 -m tools.recording.inference "$rec" --wasm "$base.wasm" \
+  --output "$base.inferred.json" --report /tmp/inference.json
+python3 -m tools.recording.analyze behavior "$rec" --spec "$base.inferred.json" \
+  --output /tmp/behavior.ndjson
+
+# 去掉静态实体头提示，按到达顺序留出最后 20% 的应用帧。
+python3 -m tools.protocol.recognize "$base.wasm" --target frames --output /tmp/frames.json
+python3 -m tools.recording.inference "$rec" --spec /tmp/frames.json --holdout .2 \
+  --output "$base.holdout.json" --report /tmp/holdout.json
+```
+
+索引差分格式的实体头由删除列表、记录边界和标志位差异推断。若有静态头则交叉核对，
+冲突时报错。对无法从录像确定头部的旧格式，可回退到输入规格或 Wasm 提供的 `entityHeader`
+和 `tags`。两者都没有时只生成帧和命令规格。`framingSource` 记录来源。
+
+`fullMaskReaders` 只描述已验证的掩码、扩展位和字节跨度；没有证据的偏移不命名。
+`position_0/1` 表示坐标存在但轴序不确定。增量记录的 `entityIndex` 不等于完整 `handle`；
+只有同连接、同 epoch 的 full 记录能补全身份。删除或停读会使对应映射失效，无法关联时
+输出 `handle: null`。即使指定 `--sequence` 或时间窗口，也先从头恢复状态。
+
+| `85331980` 录像 | 完整实体块 | 完整世界命令区 | C→S 可靠区 | S→C 可靠区 |
+| --- | ---: | ---: | ---: | ---: |
+| [全量推断和回放](results/inference-85331980.json) | 2,597 / 2,628 | 2,595 / 2,628 | 3,280 / 3,301 | 8 / 8 |
+| [只在末段计分](results/inference-holdout-85331980.json) | 550 / 550 | 549 / 550 | 636 / 637 | 1 / 1 |
+
+全量得到 5 种 full 布局、32 个 sparse 字段布局（其中 11 个命名）。仅用前 4,749 个应用帧
+推断时，`slot_recharge` 和 `slot_petals` 证据不足，剩余 9 个命名字段和 6 个命名命令不变。
+留出集为同一录像的后 1,188 个应用帧，开发时检查过整段录像，不能替代另一份独立录像。
+
+`coverage` 为全录像回放，`heldOutCoverage` 只统计留出部分。实体和命令明细仅计入完整读到
+边界的区块；命令计数包含物理重传，不等于动作次数。`behavior` 会保留停点前的记录并按连接、
+方向、epoch、回执及可靠序号去重。`anonymous` 仅表示观测到一致的读取方式，例如单字节样本
+未必能区分 `B` 与 `varuint`。聚合报告不含消息正文；规格和行为明细请保存在本地。
 
 ## 使用归档版本
 

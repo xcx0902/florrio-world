@@ -22,6 +22,23 @@ def _period(value, instruction):
     return None
 
 
+def _byte_periods(body):
+    """Recognize both modulo indexing and a loop-carried wrapping counter."""
+    if 'i32.xor' not in body or 'i32.load offset=4' not in body:
+        return
+    pattern = (None, None, 'i32.add', 'i32.load8_u', 'i32.xor', 'i32.store8')
+    for at, row in section_match(body, pattern):
+        if period := _period(_constant(row, 0), row[1]):
+            yield period
+        elif row[0] == 'i32.load offset=4' and row[1].startswith('local.get '):
+            counter = row[1]
+            update = (counter, 'i32.const 1', 'i32.add', counter.replace('.get ', '.tee '),
+                      'i32.const 0', counter, None, 'i32.ne', 'select', counter.replace('.get ', '.set '))
+            for _, step in section_match(body[at+6:at+22], update):
+                if (width := _constant(step, 6)) is not None and 1 <= width <= 255:
+                    yield width
+
+
 def _generators(module):
     motifs = {}
     permutations = []
@@ -167,10 +184,6 @@ def recognize_codec(module):
     server_order = _pin_order(module.functions[server_fn], server_base)
     if set(client_order) != _reserved_client(tx) or set(server_order) != _reserved_server(rx):
         return {}, {}
-    xor_pattern = (None, None, 'i32.add', 'i32.load8_u', 'i32.xor', 'i32.store8')
-    key_period = only(_period(_constant(window, 0), window[1]) for body in module.functions.values()
-                      if 15 < len(body) < 120 and 'i32.xor' in body and 'i32.load offset=4' in body
-                      for _, window in section_match(body, xor_pattern))
     states = _initial_states(module)
     rounds = (_rounds(tx, motifs[client_header][0][0]), _rounds(rx, motifs[server_header][0][0]))
     schedules = {(memory_offset(body[index-1], 'i64.load32_u'), len(rows))
@@ -180,7 +193,10 @@ def recognize_codec(module):
                      body[i+10] == body[i+6].replace('tee', 'get') and
                      memory_offset(body[i+11], 'i64.store8') == step
                      for step, (i, _) in enumerate(rows))}
-    if not states or not all(rounds) or not key_period or not {(0, key_period), (4, key_period)} <= schedules:
+    periods = {n for offset, n in schedules if offset == 0 and (4, n) in schedules}
+    key_period = only(n for body in module.functions.values() for n in _byte_periods(body)
+                      if n in periods)
+    if not states or not all(rounds) or not key_period:
         return {}, {}
     return (dict(multiplier=mul, increment=incr, modulus=modulus,
                  client_tx_initial=states[0], client_rx_initial=states[1],
@@ -291,6 +307,21 @@ def _clamped_advances(body):
             yield i+7, width
 
 
+def _unit_advances(body):
+    """min(1, end - cursor) lowers to (cursor != end) for a bounded cursor."""
+    for i, op in enumerate(body):
+        if op != 'i32.add' or i < 6:
+            continue
+        if body[i-1] == 'i32.ne':
+            a, b, c = body[i-4:i-1]
+            if a == b and a.startswith('local.get ') and c.startswith('local.get '):
+                yield i, 1
+        elif (body[i-2] == 'i32.ne' and body[i-5].startswith('local.tee ')
+              and memory_offset(body[i-3], 'i32.load') is not None
+              and body[i-1] == body[i-5].replace('.tee ', '.get ')):
+            yield i, 1
+
+
 def _skipped_varuint(body, position, cursor):
     """A discarded u32 still tests four continuation bits and skips at most five bytes."""
     if position+2 >= len(body) or not body[position+1].startswith('local.tee ') or body[position+2] != cursor:
@@ -301,6 +332,40 @@ def _skipped_varuint(body, position, cursor):
                                                   'i32.const 0', 'i32.ge_s'))]
     return (len(reads) == 4 and tail[reads[0]+1] == start
             and any(section_match(tail[reads[-1]:], (start, 'i32.const 5', 'i32.add'))))
+
+
+def _cursor_loop(body, advance):
+    if advance+3 >= len(body) or memory_offset(body[advance+1], 'i32.store') is None:
+        return False
+    start = advance+2
+    if body[start:start+1] == ('i32.const 0',) and body[start+1].startswith('local.set '):
+        start += 2
+    return body[start:start+2] == ('block', 'loop') or body[start:start+3] == ('block', 'block', 'loop')
+
+
+def _footer(body, point):
+    """Match a bounded skip followed by a discarded, unrolled varuint."""
+    for at in range(max(6, point), min(point+60, len(body)-10)):
+        if not body[at].startswith('local.tee ') or memory_offset(body[at+1], 'i32.store') is None:
+            continue
+        cursor = body[at].replace('.tee ', '.get ')
+        code = body[at+2:at+160]
+        if (len(list(section_match(code, ('i32.load8_s', 'i32.const 0', 'i32.ge_s')))) != 4
+                or not any(section_match(code, (cursor, 'i32.const 5', 'i32.add')))):
+            continue
+        if (body[at-2:at] == ('i32.ne', 'i32.add') and body[at-3] == body[at-7]
+                and body[at-4].startswith('local.tee ') and memory_offset(body[at-5], 'i32.load') is not None):
+            return 1
+        if body[at-2:at] != ('select', 'i32.add'):
+            continue
+        if body[at-3] == 'i32.lt_u' and body[at-6] == body[at-4]:
+            width = _constant(body, at-4)
+        elif body[at-3] == 'i32.ge_u' and body[at-6].replace('.tee ', '.get ') == body[at-5]:
+            width = _constant(body, at-4)
+        else:
+            continue
+        if width is not None and 0 <= width < 256:
+            return width
 
 
 def _snapshot_framing(body):
@@ -344,14 +409,13 @@ def _snapshot_framing(body):
         framing.update(snapshot_trailer_bytes=number,
                       snapshot_entity_prefix_bytes=number,
                       snapshot_deletion_prefix_bytes=number)
-    advances = list(_clamped_advances(body))
+    advances = sorted([*_clamped_advances(body), *_unit_advances(body)])
     if len(advances) >= 3:
         # First a bounded array of four-byte deletions, then the entity
         # and command loops. Their stream structs need not share a base.
         (deletion, d), (entity, e), (commands, c) = advances[:3]
         if (body[deletion+2:deletion+6] == ('i32.sub', 'i32.const 2', 'i32.shr_u', 'i32.gt_u')
-                and all(body[i+2:i+4] == ('block', 'loop')
-                        and memory_offset(body[i+1], 'i32.store') is not None for i in (entity, commands))):
+                and all(_cursor_loop(body, i) for i in (entity, commands))):
             framing.update(snapshot_deletion_prefix_bytes=d, snapshot_entity_prefix_bytes=e,
                            snapshot_trailer_bytes=c)
             if len(advances) == 4:
@@ -393,6 +457,18 @@ def _snapshot_framing(body):
         if len(set(rotations)) == 1:
             rotation = rotations[0]
     return framing, rotation
+
+
+def snapshot_reader(module):
+    """Locate a bounded snapshot reader even when the entity switch has changed."""
+    candidates = []
+    for fn, body in module.functions.items():
+        if 'i32.const 32767' not in body or body.count('loop') < 2:
+            continue
+        framing, rotation = _snapshot_framing(body)
+        if rotation is not None and len(framing) >= 3:
+            candidates.append(fn)
+    return only(candidates)
 
 
 def _token_copy(body):
@@ -452,6 +528,12 @@ def recognize_transport(module, world, handshake):
                     world_ids.append(offset + base)
                 if any(start <= point < end for point in sites[router]):
                     reliable_ids.append(offset + base)
+                    # Some routers discard a receipt varuint after the epoch,
+                    # before dispatching the first command sequence.
+                    prefix = body[start:min(point for point in sites[router] if start <= point < end)]
+                    if (prefix.count('i32.load8_s') == 4 and prefix.count('i32.ge_s') == 4
+                            and 'i32.const 5' in prefix and 'i32.const 127' not in prefix):
+                        transport['server_reliable_receipt'] = True
                     functions = [int(op[5:]) for op in block if op.startswith('call ')]
                     dispatcher = only(fn for fn in functions if len(module.functions.get(fn, ())) > 4000)
             if len(world_ids) == len(reliable_ids) == 1:
@@ -493,7 +575,13 @@ def recognize_transport(module, world, handshake):
         # On the zero command tag path the reader skips a versioned prefix,
         # then reads a final varuint. The increment immediately before the
         # varuint is one greater than the skip alone.
-        for point, _ in section_match(world_body, (f'call {dispatcher}', None, 'i32.load offset=12')):
+        for point, _ in section_match(world_body, (f'call {dispatcher}',)):
+            width = _footer(world_body, point)
+            if width is not None:
+                transport['snapshot_command_footer_prefix_bytes'] = width
+                continue
+            if world_body[point+2:point+3] != ('i32.load offset=12',):
+                continue
             footer = ('br 1', 'end', 'end', None, None, None, 'i32.add', None,
                       'i32.store offset=8', 'block', None, None, 'i32.add', None,
                       None, 'i32.gt_u', 'br_if 0')

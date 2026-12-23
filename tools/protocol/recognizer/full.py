@@ -4,61 +4,8 @@ from collections import defaultdict
 from functools import lru_cache
 
 from .instructions import (
-    calls, component_load, descriptor_bounds, immediate, memory_offset, narrow_varuint, only, section_match,
+    _control, calls, component_load, descriptor_bounds, immediate, memory_offset, narrow_varuint, only, section_match,
 )
-
-
-def _control(body):
-    """Index structured branches and the predecessors of each instruction."""
-    stack, bounds, alternate, branches = [], {}, {}, {}
-    for index, op in enumerate(body):
-        kind = op.split(' ', 1)[0]
-        if kind in ('try', 'try_table', 'delegate', 'throw', 'throw_ref', 'rethrow') or kind.startswith('br_on_'):
-            return None
-        if kind in ('block', 'loop', 'if'):
-            stack.append(index)
-        elif kind == 'end':
-            if not stack:
-                return None
-            start = stack.pop()
-            bounds[start] = index
-        elif kind == 'else':
-            if not stack:
-                return None
-            alternate[stack[-1]] = index
-        elif kind in ('br', 'br_if', 'br_table'):
-            branches[index] = [stack[-label-1] if label < len(stack) else None
-                               for label in map(int, op.split()[1:])]
-    if stack:
-        return None
-
-    successors = defaultdict(list)
-    for index, op in enumerate(body):
-        kind = op.split(' ', 1)[0]
-        if kind in ('br', 'br_if', 'br_table'):
-            for start in branches[index]:
-                if start is not None:
-                    destination = start if body[start].startswith('loop') else bounds[start]
-                    successors[index].append(destination + 1)
-        if kind == 'if':
-            successors[index].append(alternate.get(index, bounds[index]) + 1)
-        if kind not in ('br', 'br_table', 'return', 'unreachable', 'else') and not kind.startswith('return_call'):
-            successors[index].append(index + 1)
-    for start, index in alternate.items():
-        successors[index].append(bounds[start] + 1)
-    reachable = set()
-    pending = [0]
-    while pending:
-        point = pending.pop()
-        if point not in reachable:
-            reachable.add(point)
-            pending.extend(successors[point])
-    predecessors = defaultdict(set)
-    for index, destinations in successors.items():
-        if index in reachable:
-            for destination in destinations:
-                predecessors[destination].add(index)
-    return bounds, alternate, branches, predecessors
 
 
 def _guards(body, entity, storage):
@@ -175,6 +122,24 @@ def component_storage(module, component_code):
         if pointer := component_load(probe):
             keys[memory_offset(pointer, 'i32.load'), None].add(identity)
             continue
+        # The installer may inline a cache miss or initialize and return
+        # the allocated pointer directly, without reloading the entity slot.
+        if len(probe) > 5 and probe[0] == 'local.get 0':
+            slot = memory_offset(probe[1], 'i32.load')
+            inline = probe[2].startswith('br_if ')
+            getter = (probe[2].startswith('local.tee ') and probe[3:5] == ('i32.eqz', 'if')
+                      and probe[-1] == probe[2].replace('.tee ', '.get '))
+            if slot and (inline or getter):
+                stores = [at for at, row in section_match(probe, ('local.get 0', None, None))
+                          if row[1].startswith('local.get ') and memory_offset(row[2], 'i32.store') == slot]
+                if inline:
+                    stores.extend(at for at, row in section_match(
+                        probe, ('local.get 0', 'local.get 0', 'i32.load', None, 'i32.add', None, None, None))
+                        if row[5].startswith('call ') and row[6].startswith('local.tee ')
+                        and memory_offset(row[7], 'i32.store') == slot)
+                if len(stores) == 1:
+                    keys[slot, None].add(identity)
+                    continue
         # A long getter prologue may itself read the entity. For a non-entry
         # test require the installer to set that very bit on the same entity.
         installs = {(slot, bit): at for at, row in section_match(probe, (
@@ -341,6 +306,60 @@ def _loot_payload(code, stream, branches, fields):
         return None
     return [dict(name='loot_flags', type='B'), dict(name='loot_descriptor', type='loot_descriptor'),
             dict(name='loot_count', type='varuint')]
+
+
+def recording_layouts(module, sections, readers, component_ids, branches, fields):
+    """Propose additional full readers in guard order for replay validation."""
+    if not sections or not readers:
+        return []
+    full, stream, _, _, ranges = sections
+    established = {row['id']: row for row in readers}
+    ordered = []
+    for identity, left, right in ranges:
+        if identity in established:
+            ordered.append(established.pop(identity))
+            continue
+        code = full[left:right]
+        helper = only(calls(code))
+        reader = module.functions.get(helper, ())
+        if (len(calls(code)) == 1 and code.count('f64.load align=1') == 1
+                and 'i32.store16 align=1' in reader and 'i32.store8 offset=2' in reader
+                and any(section_match(reader, ('i32.const 10', 'i32.ne', 'br_if 0')))):
+            offers = dict(name='shop_offers', type='shop_offers')
+            rotation = dict(name='shop_next_rotation', type='d')
+            members = [offers, rotation]
+            if code.index('f64.load align=1') < code.index(f'call {helper}'):
+                members.reverse()
+            ordered.append(dict(id=identity, members=members))
+            continue
+        if (identity == component_ids.get('portal') and 'portal_color' in fields
+                and code.count('i32.load8_u') == 3 and not calls(code)
+                and {memory_offset(op, 'i32.store8') for op in code
+                     if op.startswith('i32.store8')} == {12, 13, 14}):
+            ordered.append(dict(id=identity, members=[dict(name='portal_color', type='rgb')]))
+        if identity != component_ids.get('loot') or 'loop' in code:
+            continue
+        # A descriptor helper and two scalar stores may move independently.
+        # Use destinations, since a count below 128 has the same size as flags.
+        if (len(calls(code)) != 1 or 'loot_descriptor' not in fields or code.count('i32.const 127') not in (12, 16)
+                or code.count('i32.load8_u') != code.count('i32.const 127') + 1):
+            continue
+        stores = _field_stores(code, stream, branches, fields, ('loot_count', 'loot_flags'))
+        if not stores:
+            # A folded address may turn `store8 offset=N` into `base + N; store8`.
+            flags = branches.get(fields.get('loot_flags'), ())
+            offset = memory_offset(flags[-3], 'i32.store8') if len(flags) >= 3 else None
+            stores = _field_stores(code, stream, branches, fields, ('loot_count',))
+            if (not stores or offset is None or code.count('i32.store8') != 1 or
+                    not any(section_match(code, (f'i32.const {offset}', 'i32.add')))):
+                continue
+            stores['loot_flags'] = code.index('i32.store8')
+        stores['loot_descriptor'] = code.index(f'call {helper}')
+        types = {'loot_descriptor': 'loot_descriptor', 'loot_count': 'varuint', 'loot_flags': 'B'}
+        members = [dict(name=name, type=types[name]) for name in sorted(stores, key=stores.get)]
+        ordered.append(dict(id=identity, members=members))
+    ordered.extend(established.values())
+    return ordered
 
 
 def _slot_payload(code, stream, branches, fields, rotation):

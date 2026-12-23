@@ -7,7 +7,7 @@ from .commands import server_branch
 from .consumers import byte_destination, consumer_roles
 from .full import (
     _control, _guards, component_storage, full_sections, paired_reader_roles, presence_key,
-    recognize_full, reference_slot,
+    recognize_full, recording_layouts, reference_slot,
 )
 from .instructions import (
     accumulated_cases, calls, component_load, descriptor_bounds, entity_readers, if_ranges,
@@ -86,7 +86,66 @@ def _bitmask(installer):
     return only(choices)
 
 
+def _hoisted_full(body, arriving, readers):
+    """A cached full test can precede entity lookup and the arriving flag."""
+    if not readers or readers[0] == readers[1]:
+        return
+    guard = arriving + 7
+    if body[guard-2:guard+1:2] != ('block', 'if') or not body[guard-1].startswith('local.get '):
+        return
+    cached = body[guard-1].replace('.get ', '.tee ')
+    flags = body[arriving-6]
+    pattern = (flags, None, 'i32.and', cached)
+    for index, row in section_match(body[:arriving], pattern):
+        bit = _const(row, 1)
+        if not _single_bit(bit):
+            continue
+        writes = {local.replace('.get ', op) for local in (flags, body[guard-1])
+                  for op in ('.set ', '.tee ')}
+        if not writes.intersection(body[index+4:guard]):
+            yield bit, guard, flags, True
+
+
+def _indexed_header(body, readers):
+    """Header first: a signed byte chooses fixed full handles or sparse index deltas."""
+    if not readers or readers[0] == readers[1]:
+        return
+    sparse, full = readers
+    prefix = ('i32.load8_s', None, None, 'i32.xor', None, None, 'i32.and', None,
+              None, 'i32.const 255', 'i32.and', None, None, 'i32.const 0', 'i32.lt_s', None)
+    for at, row in section_match(body, prefix):
+        xor, end = _const(row, 2), _const(row, 5)
+        if (xor is None or not xor & 128 or not _single_bit(end)
+                or not row[7].startswith('br_if ') or not row[15].startswith('br_if ')
+                or row[1] != row[12].replace('.get ', '.tee ')
+                or row[4] != row[8].replace('.get ', '.tee ') or not row[11].startswith('local.set ')):
+            continue
+        flags = row[11].replace('.set ', '.get ')
+        mark = (flags, None, 'i32.and', 'if', None, None, None, 'i32.const 1',
+                'i32.or', None, 'end', 'block', None, 'i32.eqz', 'if')
+        for offset, arm in section_match(body[at:], mark):
+            member = memory_offset(arm[6], 'i32.load8_u')
+            if (member is None or memory_offset(arm[9], 'i32.store8') != member
+                    or arm[4] != arm[5] or not arm[12].startswith('local.get ')):
+                continue
+            # The cached boolean is assigned separately on the two handle paths.
+            assignments = arm[12].replace('.get ', '.set ')
+            code = body[at:at+offset]
+            if (not all((f'i32.const {n}', assignments) in zip(code, code[1:]) for n in (0, 1))
+                    or 'i32.const 32767' not in code or 'i32.const 28' not in code):
+                continue
+            tail = body[at+offset+len(arm):at+offset+len(arm)+30]
+            for i, _ in section_match(tail, (flags, f'call {full}', 'br 1', 'end')):
+                if i and tail[:i+1] == tail[i+4:2*i+5] and tail[2*i+5:2*i+6] == (f'call {sparse}',):
+                    yield xor & 255, end, _const(arm, 1)
+
+
 def _header(module, body, *, readers=None):
+    indexed = only(_indexed_header(body, readers))
+    if indexed:
+        xor, end, arriving = indexed
+        return _installer_header(module, module.functions[readers[1]], 0,
+                                 len(module.functions[readers[1]]), xor, 128, arriving, end)
     arriving_signature = (None, 'i32.const 1', 'i32.or', None, 'end')
     for arriving_at, mark in section_match(body, arriving_signature):
         member = memory_offset(mark[0], 'i32.load8_u')
@@ -102,6 +161,8 @@ def _header(module, body, *, readers=None):
                          following, ('i32.const 24', 'i32.shl', 'i32.const 24', 'i32.shr_s',
                                      'i32.const 0', None, 'if'))
                      if i > 0 and row[5] in ('i32.lt_s', 'i32.ge_s'))
+        if not fulls:
+            fulls.extend(_hoisted_full(body, arriving_at, readers))
         if len(fulls) != 1:
             continue
         full, guard, tested, positive = fulls[0]
@@ -111,7 +172,8 @@ def _header(module, body, *, readers=None):
             if (value := _const(decoded, j)) is not None:
                 xor, raw = value & 255, decoded[j-1] if j else None
         if xor is None:
-            local = decoded[0].replace('.get ', '.set ') if decoded[0].startswith('local.get ') else None
+            source_local = tested if decoded[0] == 'block' else decoded[0]
+            local = source_local.replace('.get ', '.set ') if source_local.startswith('local.get ') else None
             assignments = {local, local.replace('.set ', '.tee ')
                            if local is not None else None}
             source = only((value & 255, body[j-1])
@@ -168,33 +230,39 @@ def _header(module, body, *, readers=None):
                 continue
             reader = module.functions[full_fn]
             full_start, full_end = 0, len(reader)
-        for index in range(max(7, full_start), min(full_end, full_start+90)):
-            function = immediate(reader[index], 'call')
-            if function not in module.functions or reader[index-6:index-3] != ('i32.and', 'i32.eqz', 'if'):
-                continue
-            installer = module.functions[function]
-            components = _component_switch(installer)
-            if not components:
-                continue
-            skip = _const(reader, index-7)
-            flags_local = reader[index-1]
-            bitmask = _bitmask(installer)
-            masks = {full, arriving, skip, bitmask}
-            if not all(_single_bit(mask) for mask in masks) or len(masks) != 4:
-                continue
-            assignments = {flags_local.replace('.get ', f'.{operation} ')
-                           for operation in ('set', 'tee')}
-            limit = next((i for i in range(index+1, full_end) if reader[i] in assignments), full_end)
-            extended = only(value for i, op in enumerate(reader[index+1:limit], index+1)
-                            if op == flags_local and
-                            reader[i+2:i+5] == ('i32.and', 'i32.eqz', 'br_if 0')
-                            and _single_bit(value := _const(reader, i+1)) and value not in masks)
-            if extended is None:
-                continue
-            if xor is not None:
-                return (dict(xor_mask=xor, full=full, arriving=arriving, skip_component_list=skip,
-                             component_bitmask=bitmask, extended=extended),
-                        function, index, flags_local, components)
+        result = _installer_header(module, reader, full_start, full_end, xor, full, arriving)
+        if result[0]:
+            return result
+    return {}, None, None, None, {}
+
+
+def _installer_header(module, reader, full_start, full_end, xor, full, arriving, end=None):
+    for index in range(max(7, full_start), min(full_end, full_start+90)):
+        function = immediate(reader[index], 'call')
+        if function not in module.functions or reader[index-6:index-3] != ('i32.and', 'i32.eqz', 'if'):
+            continue
+        installer = module.functions[function]
+        components = _component_switch(installer)
+        if not components:
+            continue
+        skip = _const(reader, index-7)
+        flags_local = reader[index-1]
+        bitmask = _bitmask(installer)
+        masks = {full, arriving, skip, bitmask}
+        if not all(_single_bit(mask) for mask in masks) or len(masks) != 4 or end in masks:
+            continue
+        assignments = {flags_local.replace('.get ', f'.{operation} ') for operation in ('set', 'tee')}
+        limit = next((i for i in range(index+1, full_end) if reader[i] in assignments), full_end)
+        extended = only(value for i, op in enumerate(reader[index+1:limit], index+1)
+                        if op == flags_local and reader[i+2:i+5] == ('i32.and', 'i32.eqz', 'br_if 0')
+                        and _single_bit(value := _const(reader, i+1)) and value not in masks)
+        if extended is None or extended == end:
+            continue
+        header = dict(xor_mask=xor, full=full, arriving=arriving, skip_component_list=skip,
+                      component_bitmask=bitmask, extended=extended)
+        if end is not None:
+            header['index_delta_end'] = end
+        return header, function, index, flags_local, components
     return {}, None, None, None, {}
 
 
@@ -589,6 +657,45 @@ def _indexed_type(branch, tag):
     return None
 
 
+def _recording_type(module, code, tag):
+    """Identify delta arrays by their element reads after the zero-delta branch."""
+    targets = calls(code)
+    helper = module.functions.get(targets[-1], ()) if targets else ()
+    if ('loop' not in code and len(targets) == 2 and code.count('i32.load8_u') == 1
+            and helper.count('i32.const 127') == 4
+            and any((slot := memory_offset(row[0], 'i32.store16')) is not None
+                    and memory_offset(row[3], 'i32.store8') == slot+2
+                    for _, row in section_match(code, (None, None, 'i32.const 1', None)))
+            and helper[-1:] == ('i32.store8 offset=1',)):
+        return 'assembler_offer'
+    if 'loop' not in code or code[-2:] != ('unreachable', 'end'):
+        return None
+    guard = (f'i32.const {tag}', 'i32.xor', None, 'i32.eqz', None)
+    point = only(index for index, row in section_match(code, guard) if row[-1].startswith('br_if '))
+    if point is None:
+        return None
+    tail = code[point+len(guard):]
+    if ('i64.store' in tail and 'i64.shl' in tail and 'loop' in tail
+            and 'i32.const 3' in tail[-16:]):
+        return 'indexed_varuint64'
+    if (targets and tail[-5:-4] == (f'call {targets[-1]}',) and 'i32.const 16' in tail[-10:]
+            and 'i32.load8_u offset=12' in helper and 'i32.store8 offset=12' in helper
+            and 'i32.shl' in helper and 'i64.store align=4' in helper):
+        return 'indexed_optional_string'
+    bounds = ('i32.const 1', 'i32.sub', None, 'i32.const 100', 'i32.ge_u', 'if')
+    bounded = any(section_match(tail, bounds))
+    if (tail.count('i32.load8_u') == 4 and
+            any(section_match(tail, ('i32.load8_u', 'i32.const 24', 'i32.shl', 'i32.or')))):
+        return 'indexed_u32_100' if bounded else 'indexed_u32'
+    if 'i32.store16' in tail and tail.count('i32.const 127') >= 2:
+        return 'indexed_varuint100' if bounded else 'indexed_varuint'
+    if 'i32.store8' in tail and tail.count('i32.load8_u') == 1:
+        return 'indexed_u8_100' if bounded else 'indexed_bytes'
+    if ('i64.store align=4' in tail and 'loop' in tail
+            and any(section_match(tail, ('i32.load8_u', 'i32.eqz')))):
+        return 'indexed_strings100' if bounded else 'indexed_string'
+
+
 def _numeric_types(witnesses, branches, definitions, catalog, assigned, tag):
     by_signature = defaultdict(set)
     by_shape = defaultdict(set)
@@ -731,14 +838,39 @@ def _damage_marker(module, component_code, dispatcher, combat_number):
     return only(matches)
 
 
+def _tag_mask(delta, dispatch):
+    if delta[dispatch-3] == 'i32.add':
+        return _const(delta, dispatch-6)
+    return only(_const(window, 0) for _, window in section_match(
+        delta[max(0, dispatch-240):dispatch], (None, 'i32.xor', None, 'i32.eqz'))
+        if _const(window, 0) is not None and window[2].startswith('local.tee '))
+
+
+def entity_framing(module, world):
+    """Recover only the header and tag grammar for older recording formats."""
+    readers = entity_readers(module, world)
+    delta = module.functions[readers[0]]
+    switch = sparse_switch(delta)
+    if not switch:
+        return {}
+    header = _header(module, module.functions[world], readers=readers)[0]
+    tag = _tag_mask(delta, switch[0])
+    if not header or tag is None:
+        return {}
+    return dict(entityHeader=header, tags=dict(xor_mask=tag, end=tag))
+
+
 def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=None, *,
-                       dispatcher=None, combat_number=None):
+                       dispatcher=None, combat_number=None, proposals=None):
     if world is None:
         return {}, {}
     sparse, full = entity_readers(module, world)
     body = module.functions[full]
     delta = module.functions[sparse]
-    dispatch, ranges = sparse_switch(delta)
+    switch = sparse_switch(delta)
+    if not switch:
+        return {}, {'worldReader': world}
+    dispatch, ranges = switch
     header, installer, installation, _, components = _header(module, module.functions[world], readers=(sparse, full))
     if not header:
         return {}, {'worldReader': world}
@@ -748,11 +880,7 @@ def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=N
                if (getter := component_getter(branch)) is not None}
     branches = _branch_code(delta, ranges, dispatch)
     field_getters = {key: _getter(branch, getters) for key, branch in branches.items()}
-    tag = only(_const(window, 0) for _, window in section_match(
-        delta[max(0, dispatch-240):dispatch], (None, 'i32.xor', None, 'i32.eqz'))
-        if _const(window, 0) is not None and window[2].startswith('local.tee '))
-    if delta[dispatch-3] == 'i32.add':
-        tag = _const(delta, dispatch-6)
+    tag = _tag_mask(delta, dispatch)
     definitions = catalog['entities']
     fields, slots = _transform_roles(module, branches)
     direct_roles = {
@@ -882,6 +1010,10 @@ def recognize_entities(module, world, catalog, build, rotation=0, ready_opcode=N
                   entityComponents=component_ids, fullGeometry=geometry)
     if full_readers:
         result['fullComponentReaders'] = full_readers
+    if proposals is not None:
+        proposals['sparse'] = {str(key): kind for key, code in branches.items()
+                               if key not in field_types and (kind := _recording_type(module, code, tag))}
+        proposals['full'] = recording_layouts(module, sections, full_readers, component_ids, branches, fields)
     if tag is not None:
         result['tags'] = {'xor_mask': tag, 'end': tag}
     evidence = {'worldReader': world, 'componentInstaller': installer,

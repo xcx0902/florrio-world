@@ -1,0 +1,1156 @@
+{
+  "buildHash": "8533198001c58f5497f2fed99542ffc5766d249b",
+  "commands": {
+    "client": {
+      "101": {
+        "candidates": [
+          [
+            "B",
+            "descriptor",
+            "B",
+            "descriptor"
+          ]
+        ],
+        "completeStarts": 100,
+        "name": "swap_equipment",
+        "observations": 6104,
+        "roles": [
+          "swap_equipment"
+        ],
+        "starts": 102,
+        "status": "named"
+      },
+      "103": {
+        "candidates": [
+          [
+            "B",
+            "B",
+            "string",
+            "string",
+            "string"
+          ]
+        ],
+        "completeStarts": 0,
+        "observations": 0,
+        "starts": 11,
+        "status": "insufficient"
+      },
+      "104": {
+        "candidates": [
+          [
+            "f"
+          ]
+        ],
+        "completeStarts": 1,
+        "name": "renderer_scale",
+        "observations": 53,
+        "roles": [
+          "renderer_scale"
+        ],
+        "starts": 1,
+        "status": "named"
+      },
+      "35": {
+        "candidates": [
+          []
+        ],
+        "completeStarts": 1,
+        "observations": 3,
+        "roles": [
+          "activate_bonus",
+          "continue_after_death",
+          "guild_accept",
+          "guild_leave",
+          "initialize",
+          "leave_run",
+          "passkey_challenge",
+          "reset_talents",
+          "squad_accept",
+          "squad_ignore",
+          "squad_leave"
+        ],
+        "starts": 1,
+        "status": "anonymous"
+      },
+      "52": {
+        "candidates": [
+          [
+            "I",
+            "B"
+          ]
+        ],
+        "completeStarts": 0,
+        "name": "renderer_state",
+        "observations": 20,
+        "roles": [
+          "renderer_state"
+        ],
+        "starts": 0,
+        "status": "named"
+      },
+      "56": {
+        "candidates": [
+          [
+            "B"
+          ],
+          [
+            "varuint"
+          ]
+        ],
+        "completeStarts": 0,
+        "observations": 0,
+        "starts": 1,
+        "status": "ambiguous"
+      },
+      "60": {
+        "candidates": [
+          [
+            "B"
+          ],
+          [
+            "varuint"
+          ]
+        ],
+        "completeStarts": 0,
+        "observations": 0,
+        "starts": 0,
+        "status": "ambiguous"
+      },
+      "85": {
+        "candidates": [
+          [
+            "varuint",
+            "f",
+            "f",
+            "B",
+            "f"
+          ]
+        ],
+        "completeStarts": 2494,
+        "name": "input",
+        "observations": 11751,
+        "roles": [
+          "input"
+        ],
+        "starts": 2548,
+        "status": "named"
+      }
+    },
+    "server": {
+      "0": {
+        "candidates": [
+          [
+            "I",
+            "B",
+            "f"
+          ]
+        ],
+        "completeStarts": 162,
+        "name": "combat_number",
+        "observations": 333,
+        "roles": [
+          "combat_number"
+        ],
+        "starts": 168,
+        "status": "named"
+      },
+      "1": {
+        "candidates": [
+          [
+            "I"
+          ]
+        ],
+        "completeStarts": 0,
+        "observations": 121,
+        "roles": [
+          "map_unlock",
+          "snap_transform"
+        ],
+        "starts": 0,
+        "status": "anonymous"
+      },
+      "106": {
+        "candidates": [
+          []
+        ],
+        "completeStarts": 2,
+        "observations": 2,
+        "roles": [
+          "passkey_failed",
+          "warp_end",
+          "warp_start"
+        ],
+        "starts": 2,
+        "status": "anonymous"
+      },
+      "110": {
+        "candidates": [],
+        "completeStarts": 0,
+        "observations": 0,
+        "starts": 3,
+        "status": "unresolved"
+      },
+      "12": {
+        "candidates": [
+          [
+            "B",
+            "f",
+            "f",
+            "I",
+            "f",
+            "f"
+          ]
+        ],
+        "completeStarts": 47,
+        "observations": 196,
+        "roles": [],
+        "starts": 47,
+        "status": "anonymous"
+      },
+      "18": {
+        "candidates": [
+          [
+            "blob"
+          ]
+        ],
+        "completeStarts": 0,
+        "observations": 5,
+        "roles": [
+          "initialize",
+          "passkey_challenge",
+          "passkey_unknown",
+          "profile",
+          "settings"
+        ],
+        "starts": 0,
+        "status": "anonymous"
+      },
+      "2": {
+        "candidates": [
+          [
+            "string",
+            "string"
+          ]
+        ],
+        "completeStarts": 0,
+        "observations": 2,
+        "roles": [],
+        "starts": 0,
+        "status": "anonymous"
+      },
+      "29": {
+        "candidates": [
+          [
+            "I",
+            "B"
+          ]
+        ],
+        "completeStarts": 33,
+        "observations": 120,
+        "roles": [
+          "hit_flash"
+        ],
+        "starts": 33,
+        "status": "anonymous"
+      },
+      "33": {
+        "candidates": [
+          [
+            "blob"
+          ]
+        ],
+        "completeStarts": 0,
+        "observations": 3,
+        "roles": [
+          "initialize",
+          "passkey_challenge",
+          "passkey_unknown",
+          "profile",
+          "settings"
+        ],
+        "starts": 0,
+        "status": "anonymous"
+      },
+      "38": {
+        "candidates": [
+          [
+            "blob"
+          ]
+        ],
+        "completeStarts": 312,
+        "conflictingSamples": 1,
+        "observations": 825,
+        "roles": [
+          "initialize",
+          "passkey_challenge",
+          "passkey_unknown",
+          "profile",
+          "settings"
+        ],
+        "starts": 318,
+        "status": "anonymous"
+      },
+      "40": {
+        "candidates": [],
+        "completeStarts": 0,
+        "observations": 0,
+        "starts": 5,
+        "status": "unresolved"
+      },
+      "42": {
+        "candidates": [
+          [
+            "I"
+          ]
+        ],
+        "completeStarts": 75,
+        "observations": 121,
+        "roles": [
+          "map_unlock",
+          "snap_transform"
+        ],
+        "starts": 75,
+        "status": "anonymous"
+      },
+      "45": {
+        "candidates": [
+          [
+            "descriptor",
+            "varuint"
+          ]
+        ],
+        "completeStarts": 68,
+        "name": "pickup_notice",
+        "observations": 111,
+        "roles": [
+          "pickup_notice"
+        ],
+        "starts": 69,
+        "status": "named"
+      },
+      "64": {
+        "candidates": [],
+        "completeStarts": 0,
+        "observations": 0,
+        "starts": 3,
+        "status": "conflict"
+      },
+      "67": {
+        "candidates": [
+          [
+            "blob"
+          ]
+        ],
+        "completeStarts": 5,
+        "observations": 5,
+        "roles": [
+          "initialize",
+          "passkey_challenge",
+          "passkey_unknown",
+          "profile",
+          "settings"
+        ],
+        "starts": 5,
+        "status": "anonymous"
+      },
+      "73": {
+        "candidates": [],
+        "completeStarts": 0,
+        "observations": 0,
+        "starts": 8,
+        "status": "unresolved"
+      },
+      "76": {
+        "candidates": [
+          [
+            "blob"
+          ]
+        ],
+        "completeStarts": 2,
+        "observations": 3,
+        "roles": [
+          "initialize",
+          "passkey_challenge",
+          "passkey_unknown",
+          "profile",
+          "settings"
+        ],
+        "starts": 2,
+        "status": "anonymous"
+      },
+      "79": {
+        "candidates": [
+          [
+            "f",
+            "f",
+            "B",
+            "f",
+            "f"
+          ]
+        ],
+        "completeStarts": 20,
+        "observations": 56,
+        "roles": [],
+        "starts": 20,
+        "status": "anonymous"
+      },
+      "8": {
+        "candidates": [
+          [
+            "B"
+          ]
+        ],
+        "completeStarts": 7,
+        "observations": 7,
+        "roles": [],
+        "starts": 7,
+        "status": "anonymous"
+      },
+      "9": {
+        "candidates": [
+          [
+            "packed_bool",
+            "I",
+            "B"
+          ]
+        ],
+        "completeStarts": 53,
+        "observations": 244,
+        "roles": [
+          "hit_flash"
+        ],
+        "starts": 53,
+        "status": "anonymous"
+      }
+    },
+    "stops": {
+      "noCompletePath": 90,
+      "unresolvedPath": 10
+    }
+  },
+  "coverage": {
+    "commands": {
+      "client": {
+        "101": 12432,
+        "104": 106,
+        "35": 11,
+        "52": 44,
+        "85": 25402
+      },
+      "server": {
+        "0": 434,
+        "1": 140,
+        "106": 2,
+        "12": 255,
+        "18": 5,
+        "2": 2,
+        "29": 168,
+        "33": 3,
+        "38": 1096,
+        "42": 140,
+        "45": 126,
+        "67": 5,
+        "76": 3,
+        "79": 71,
+        "8": 8,
+        "9": 334
+      }
+    },
+    "counts": {
+      "clientReliable": 3301,
+      "completeClientReliable": 3280,
+      "completeEntityBlocks": 2597,
+      "completeServerReliable": 8,
+      "completeWorldCommands": 2595,
+      "decodedFrames": 8658,
+      "frameErrors": 0,
+      "fullRecords": 3616,
+      "identifiedSparseRecords": 28636,
+      "indexOnlyRecords": 33346,
+      "serverReliable": 8,
+      "sparseRecords": 61982,
+      "unnamedTransportFrames": 40,
+      "warnings": 1,
+      "worldCommands": 2628,
+      "worldSnapshots": 2628
+    },
+    "fullMasks": {
+      "0x2088278": 593,
+      "0x20c8278": 127,
+      "0x280078": 2002,
+      "0x470": 669,
+      "0x80079": 225
+    },
+    "sparseFields": {
+      "10": 1536,
+      "14": 15,
+      "17": 1428,
+      "20": 311,
+      "21": 844,
+      "23": 1326,
+      "26": 42218,
+      "28": 42200,
+      "29": 15063,
+      "31": 1093,
+      "36": 2597,
+      "37": 473,
+      "4": 129,
+      "40": 287,
+      "42": 152,
+      "43": 15,
+      "5": 13631,
+      "51": 86,
+      "52": 54,
+      "53": 54,
+      "56": 86,
+      "57": 609,
+      "58": 82,
+      "6": 90,
+      "7": 844,
+      "74": 70,
+      "75": 1348,
+      "76": 127,
+      "8": 5908,
+      "85": 2351,
+      "9": 26,
+      "92": 2351
+    },
+    "stops": {
+      "clientReliable.103": 11,
+      "clientReliable.56": 8,
+      "clientReliable.60": 2,
+      "unknown full component bitmask schema for mask 0x8887c": 13,
+      "unknown full delta-component schema for mask 0x100": 3,
+      "unknown full delta-component schema for mask 0x2": 3,
+      "unknown full delta-component schema for mask 0x20000": 2,
+      "unknown sparse field 24": 1,
+      "unknown sparse field 25": 3,
+      "unknown sparse field 65": 2,
+      "unknown sparse field 66": 4,
+      "worldCommands.0": 2,
+      "worldCommands.110": 3,
+      "worldCommands.40": 5,
+      "worldCommands.64": 15,
+      "worldCommands.73": 8
+    }
+  },
+  "entities": {
+    "evidence": {
+      "cameraCandidates": [
+        85,
+        92
+      ],
+      "cameraDistances": [
+        411.18,
+        10021.55
+      ],
+      "motionCosines": [
+        0.991,
+        -0.058
+      ],
+      "motionSamples": 1722
+    },
+    "full": {
+      "acceptedMasks": 5,
+      "masks": [
+        {
+          "axisVotes": {
+            "xy": 52
+          },
+          "distinctPayloads": 86,
+          "extended": false,
+          "handles": 86,
+          "heldOutAxisVotes": {
+            "xy": 17
+          },
+          "heldOutHandles": 21,
+          "mask": 1136,
+          "members": [
+            "x",
+            "parent",
+            "y",
+            "angle",
+            "radius"
+          ],
+          "radiusCandidates": 1,
+          "samples": 547,
+          "transformCandidates": 1,
+          "widths": {
+            "26": 547
+          }
+        },
+        {
+          "axisVotes": {
+            "xy": 11
+          },
+          "distinctPayloads": 67,
+          "extended": false,
+          "handles": 67,
+          "heldOutAxisVotes": {
+            "xy": 6
+          },
+          "heldOutHandles": 16,
+          "mask": 524409,
+          "members": [
+            "x",
+            "parent",
+            "y",
+            "radius"
+          ],
+          "radiusCandidates": 1,
+          "samples": 293,
+          "transformCandidates": 2,
+          "widths": {
+            "35": 293
+          }
+        },
+        {
+          "angleVotes": {
+            "1": 3
+          },
+          "axisVotes": {},
+          "distinctPayloads": 305,
+          "extended": false,
+          "handles": 306,
+          "heldOutAngleVotes": {
+            "1": 1
+          },
+          "heldOutAxisVotes": {},
+          "heldOutHandles": 76,
+          "mask": 2621560,
+          "members": [
+            "position_0",
+            "parent",
+            "position_1",
+            "radius"
+          ],
+          "radiusCandidates": 1,
+          "samples": 1247,
+          "transformCandidates": 2,
+          "widths": {
+            "34": 1247
+          }
+        },
+        {
+          "angleVotes": {
+            "1": 2,
+            "15": 12
+          },
+          "axisVotes": {
+            "xy": 51
+          },
+          "distinctPayloads": 79,
+          "extended": false,
+          "handles": 79,
+          "heldOutAngleVotes": {
+            "1": 1,
+            "15": 1
+          },
+          "heldOutAxisVotes": {
+            "xy": 16
+          },
+          "heldOutHandles": 19,
+          "mask": 34112120,
+          "members": [
+            "x",
+            "parent",
+            "y",
+            "radius"
+          ],
+          "radiusCandidates": 1,
+          "samples": 425,
+          "transformCandidates": 2,
+          "widths": {
+            "38": 425
+          }
+        },
+        {
+          "angleVotes": {
+            "15": 15
+          },
+          "axisVotes": {
+            "xy": 15
+          },
+          "distinctPayloads": 20,
+          "extended": false,
+          "handles": 20,
+          "heldOutAngleVotes": {
+            "15": 5
+          },
+          "heldOutAxisVotes": {
+            "xy": 5
+          },
+          "heldOutHandles": 5,
+          "mask": 34374264,
+          "members": [
+            "x",
+            "parent",
+            "y",
+            "angle"
+          ],
+          "radiusCandidates": 0,
+          "samples": 67,
+          "transformCandidates": 2,
+          "widths": {
+            "42": 67
+          }
+        }
+      ],
+      "minDistinctPayloads": 4,
+      "minHandles": 8
+    },
+    "fullMaskReaders": [
+      {
+        "byteLength": 26,
+        "extended": false,
+        "mask": 1136,
+        "members": [
+          {
+            "name": "x",
+            "offset": 0,
+            "type": "f"
+          },
+          {
+            "name": "parent",
+            "offset": 4,
+            "type": "I"
+          },
+          {
+            "name": "y",
+            "offset": 8,
+            "type": "f"
+          },
+          {
+            "name": "angle",
+            "offset": 12,
+            "type": "H"
+          },
+          {
+            "name": "radius",
+            "offset": 17,
+            "type": "f"
+          }
+        ]
+      },
+      {
+        "byteLength": 35,
+        "extended": false,
+        "mask": 524409,
+        "members": [
+          {
+            "name": "x",
+            "offset": 6,
+            "type": "f"
+          },
+          {
+            "name": "parent",
+            "offset": 10,
+            "type": "I"
+          },
+          {
+            "name": "y",
+            "offset": 14,
+            "type": "f"
+          },
+          {
+            "name": "radius",
+            "offset": 23,
+            "type": "f"
+          }
+        ]
+      },
+      {
+        "byteLength": 34,
+        "extended": false,
+        "mask": 2621560,
+        "members": [
+          {
+            "name": "position_0",
+            "offset": 3,
+            "type": "f"
+          },
+          {
+            "name": "parent",
+            "offset": 7,
+            "type": "I"
+          },
+          {
+            "name": "position_1",
+            "offset": 11,
+            "type": "f"
+          },
+          {
+            "name": "radius",
+            "offset": 20,
+            "type": "f"
+          }
+        ]
+      },
+      {
+        "byteLength": 38,
+        "extended": false,
+        "mask": 34112120,
+        "members": [
+          {
+            "name": "x",
+            "offset": 3,
+            "type": "f"
+          },
+          {
+            "name": "parent",
+            "offset": 7,
+            "type": "I"
+          },
+          {
+            "name": "y",
+            "offset": 11,
+            "type": "f"
+          },
+          {
+            "name": "radius",
+            "offset": 20,
+            "type": "f"
+          }
+        ]
+      },
+      {
+        "byteLength": 42,
+        "extended": false,
+        "mask": 34374264,
+        "members": [
+          {
+            "name": "x",
+            "offset": 3,
+            "type": "f"
+          },
+          {
+            "name": "parent",
+            "offset": 7,
+            "type": "I"
+          },
+          {
+            "name": "y",
+            "offset": 11,
+            "type": "f"
+          },
+          {
+            "name": "angle",
+            "offset": 15,
+            "type": "H"
+          }
+        ]
+      }
+    ],
+    "proposedWidths": [
+      {
+        "byteLength": 26,
+        "extended": false,
+        "mask": 1136,
+        "matches": 547,
+        "otherBoundaries": 20
+      },
+      {
+        "byteLength": 35,
+        "extended": false,
+        "mask": 524409,
+        "matches": 293,
+        "otherBoundaries": 19
+      },
+      {
+        "byteLength": 34,
+        "extended": false,
+        "mask": 2621560,
+        "matches": 1247,
+        "otherBoundaries": 110
+      },
+      {
+        "byteLength": 38,
+        "extended": false,
+        "mask": 34112120,
+        "matches": 425,
+        "otherBoundaries": 41
+      },
+      {
+        "byteLength": 42,
+        "extended": false,
+        "mask": 34374264,
+        "matches": 67,
+        "otherBoundaries": 3
+      }
+    ],
+    "roles": {
+      "angle": 29,
+      "camera_x": 85,
+      "camera_y": 92,
+      "equipment": 21,
+      "monotonic_milliseconds": 36,
+      "position_x": 26,
+      "position_y": 28,
+      "status_labels": 17,
+      "unix_seconds": 37
+    },
+    "sparse": {
+      "10": {
+        "samples": 1164,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "14": {
+        "samples": 12,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "17": {
+        "samples": 1227,
+        "status": "named",
+        "type": "status_labels"
+      },
+      "20": {
+        "samples": 211,
+        "status": "anonymous",
+        "type": "f"
+      },
+      "21": {
+        "samples": 626,
+        "status": "named",
+        "type": "equipment"
+      },
+      "23": {
+        "samples": 887,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "26": {
+        "samples": 26982,
+        "status": "named",
+        "type": "f"
+      },
+      "28": {
+        "samples": 26957,
+        "status": "named",
+        "type": "f"
+      },
+      "29": {
+        "samples": 9856,
+        "status": "named",
+        "type": "H"
+      },
+      "31": {
+        "samples": 695,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "36": {
+        "samples": 2043,
+        "status": "named",
+        "type": "d"
+      },
+      "37": {
+        "samples": 368,
+        "status": "named",
+        "type": "d"
+      },
+      "4": {
+        "samples": 62,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "40": {
+        "samples": 186,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "42": {
+        "samples": 130,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "43": {
+        "samples": 12,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "5": {
+        "samples": 10453,
+        "status": "anonymous",
+        "type": "varuint"
+      },
+      "51": {
+        "samples": 91,
+        "status": "anonymous",
+        "type": "indexed_string"
+      },
+      "52": {
+        "samples": 50,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "53": {
+        "samples": 50,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "56": {
+        "samples": 87,
+        "status": "anonymous",
+        "type": "indexed_u32"
+      },
+      "57": {
+        "samples": 522,
+        "status": "anonymous",
+        "type": "indexed_varuint"
+      },
+      "58": {
+        "samples": 63,
+        "status": "anonymous",
+        "type": "H"
+      },
+      "6": {
+        "samples": 40,
+        "status": "anonymous",
+        "type": "indexed_u32"
+      },
+      "7": {
+        "samples": 670,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "74": {
+        "samples": 31,
+        "status": "anonymous",
+        "type": "bytes4"
+      },
+      "75": {
+        "samples": 790,
+        "status": "anonymous",
+        "type": "bytes4"
+      },
+      "76": {
+        "samples": 84,
+        "status": "anonymous",
+        "type": "I"
+      },
+      "8": {
+        "samples": 4567,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "85": {
+        "samples": 1751,
+        "status": "named",
+        "type": "f"
+      },
+      "9": {
+        "samples": 22,
+        "status": "anonymous",
+        "type": "B"
+      },
+      "92": {
+        "samples": 1751,
+        "status": "named",
+        "type": "f"
+      }
+    }
+  },
+  "eventsSha256": "3a2c7681f43ac4c1e119944b5eac03e832af700250233801adec56b0f467fe69",
+  "framing": {
+    "entityHeader": {
+      "arriving": 2,
+      "component_bitmask": 1,
+      "extended": 32,
+      "full": 128,
+      "index_delta_end": 8,
+      "skip_component_list": 64,
+      "xor_mask": 224
+    },
+    "tags": {
+      "end": 1,
+      "xor_mask": 1
+    }
+  },
+  "framingAgreement": null,
+  "framingSource": "recording",
+  "heldOutCoverage": {
+    "commands": {
+      "client": {
+        "101": 1960,
+        "104": 13,
+        "52": 8,
+        "85": 4705
+      },
+      "server": {
+        "0": 101,
+        "1": 19,
+        "12": 59,
+        "29": 48,
+        "38": 271,
+        "42": 19,
+        "45": 15,
+        "79": 15,
+        "8": 1,
+        "9": 90
+      }
+    },
+    "counts": {
+      "clientReliable": 637,
+      "completeClientReliable": 636,
+      "completeEntityBlocks": 550,
+      "completeServerReliable": 1,
+      "completeWorldCommands": 549,
+      "decodedFrames": 1739,
+      "frameErrors": 0,
+      "fullRecords": 1009,
+      "identifiedSparseRecords": 10246,
+      "indexOnlyRecords": 7214,
+      "serverReliable": 1,
+      "sparseRecords": 17460,
+      "warnings": 1,
+      "worldCommands": 550,
+      "worldSnapshots": 550
+    },
+    "fullMasks": {
+      "0x2088278": 136,
+      "0x20c8278": 57,
+      "0x280078": 682,
+      "0x470": 90,
+      "0x80079": 44
+    },
+    "sparseFields": {
+      "10": 255,
+      "14": 2,
+      "17": 85,
+      "20": 84,
+      "21": 153,
+      "23": 378,
+      "26": 13529,
+      "28": 13548,
+      "29": 4265,
+      "31": 351,
+      "36": 550,
+      "37": 102,
+      "4": 61,
+      "40": 84,
+      "42": 15,
+      "5": 2597,
+      "57": 99,
+      "58": 8,
+      "6": 41,
+      "7": 153,
+      "74": 38,
+      "75": 513,
+      "76": 43,
+      "8": 1071,
+      "85": 550,
+      "92": 550
+    },
+    "stops": {
+      "clientReliable.56": 1,
+      "worldCommands.64": 1
+    }
+  },
+  "heldOutSections": 1188,
+  "matchingHellos": 2,
+  "schema": "world.recording-inference/1",
+  "trainingSections": 4749,
+  "wasmSha256": "8c2bca7dca72b067050cd7e87181471b9534794c63a7e3ba5de4194b4b6b778a"
+}

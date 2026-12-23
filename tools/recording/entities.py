@@ -22,7 +22,16 @@ FIELD_TYPES = dict(LEGACY.field_types)
 
 
 def _tag_delta(reader):
+    if reader.spec and not reader.spec.tags:
+        raise DecodeError('tagged values require entity tags')
     return reader.varuint() ^ (reader.spec.tags['xor_mask'] if reader.spec else TAG_XOR_MASK)
+
+
+def _entity_spec(build):
+    spec = get_version(build)
+    if spec.header_xor is None:
+        raise DecodeError('entity analysis requires a specification with entity layouts')
+    return spec
 
 
 def read_tags(reader, maximum):
@@ -63,16 +72,18 @@ def read_value(reader, kind):
         if present not in (0, 1):
             raise DecodeError('invalid optional Assembler offer flag')
         return {'recipe': reader.number('B'), 'rarity': reader.varuint()} if present else None
-    if kind == 'indexed_u64_119':
+    if kind in ('indexed_u64_119', 'indexed_varuint64'):
         values, index = {}, 0
         while delta := _tag_delta(reader):
             index += delta
-            if not 1 <= index <= 119:
+            if kind == 'indexed_u64_119' and not 1 <= index <= 119:
                 raise DecodeError('Unique cooldown index exceeds 1..119')
             values[str(index)] = reader.varuint64()
         return values
     if kind == 'rgb':
         return list(reader.take(3))
+    if kind == 'bytes4':
+        return reader.take(4).hex()
     if kind == 'bytes14':
         return reader.take(14).hex()
     if kind == 'equipment':
@@ -105,9 +116,9 @@ def read_value(reader, kind):
                 raise DecodeError('guild member map index exceeds u16')
             values[str(index)] = value
         return values
-    if kind in ('indexed_bytes', 'indexed_u32', 'indexed_varuint', 'indexed_string'):
+    if kind in ('indexed_bytes', 'indexed_u32', 'indexed_varuint', 'indexed_string', 'indexed_optional_string'):
         element = {'indexed_bytes': 'B', 'indexed_u32': 'I', 'indexed_varuint': 'varuint',
-                   'indexed_string': 'string'}[kind]
+                   'indexed_string': 'string', 'indexed_optional_string': 'optional_string'}[kind]
         values, index = {}, 0
         while delta := _tag_delta(reader):
             index += delta
@@ -206,15 +217,39 @@ def world_header(data, build=None):
     return result
 
 
-def sparse_record(data, offset, field_types=None, build=None):
-    spec = get_version(build)
-    types = dict(spec.field_types) | (field_types or {})
+def _record_key(reader, previous=0):
+    spec = reader.spec
+    if spec.index_delta_end is not None:
+        header = reader.number('B')
+        flags = header ^ spec.header_xor
+        if flags & spec.index_delta_end:
+            if flags != spec.index_delta_end:
+                raise DecodeError('invalid entity terminator flags')
+            return {'handle': 0}
+        if not flags & spec.full_flag:
+            index = previous + reader.varuint()
+            if index > 0x7fff:
+                raise DecodeError('entity index delta exceeds table')
+            return dict(handle=None, entityIndex=index, header=header, flags=flags)
+        handle = reader.number('I')
+        if handle < 0x8000:
+            raise DecodeError('missing entity generation')
+        return dict(handle=handle, entityIndex=handle & 0x7fff, header=header, flags=flags)
+    handle = reader.number('I')
+    if not handle:
+        return {'handle': 0}
+    header = reader.number('B')
+    return dict(handle=handle, header=header, flags=header ^ spec.header_xor)
+
+
+def sparse_record(data, offset, field_types=None, build=None, *, trace=False, previous=0):
+    spec = _entity_spec(build)
+    types = dict(spec.field_types) | field_types if field_types else spec.field_types
     reader = Reader(data, offset, build=spec)
-    result = {'offset': offset, 'handle': reader.number('I'), 'fields': {},
-              'boundary': 'scan-candidate'}
-    result['header'] = reader.number('B')
-    flags = result['header'] ^ spec.header_xor
-    result['flags'] = flags
+    result = dict(offset=offset, fields={}, boundary='scan-candidate', **_record_key(reader, previous))
+    if result['handle'] == 0:
+        raise DecodeError('unexpected entity terminator')
+    flags = result['flags']
     if flags & spec.full_flag:
         raise DecodeError('not a sparse entity record')
     if flags & ~(
@@ -227,7 +262,7 @@ def sparse_record(data, offset, field_types=None, build=None):
         else:
             result['components'] = read_tags(reader, 30)
     field = 0
-    field_names = {identity: name for name, (identity, _) in spec.entity_fields.items()}
+    field_names = spec.field_names
     payload_start = reader.offset
     try:
         while True:
@@ -240,6 +275,9 @@ def sparse_record(data, offset, field_types=None, build=None):
             if field not in types:
                 raise DecodeError(f"unknown sparse field {field} at byte {reader.offset}")
             value = read_value(reader, types[field])
+            if trace:
+                result.setdefault('fieldTrace', []).append(dict(
+                    id=field, type=types[field], offset=payload_start, endOffset=reader.offset))
             result['fields'][str(field)] = value
             if field in field_names:
                 result.setdefault('namedFields', {})[field_names[field]] = value
@@ -250,36 +288,50 @@ def sparse_record(data, offset, field_types=None, build=None):
     return result
 
 
-def walk_records(data, handles=(), field_types=None, build=None):
+def walk_records(data, handles=(), field_types=None, build=None, *, trace=False, identities=None):
     """Read from the entity-block cursor and stop at the first uncertain boundary."""
-    spec = get_version(build)
+    spec = _entity_spec(build)
     header = world_header(data, spec)
     block = data[:header['entityEndOffset']]
     selected = set(handles)
     offset = header['entityOffset']
+    previous = 0
+    if identities is None:
+        identities = {}
+    if spec.index_delta_end is not None:
+        for deleted in header['deleted']:
+            if identities.get(deleted & 0x7fff) == deleted:
+                del identities[deleted & 0x7fff]
     while offset < len(block):
         reader = Reader(block, offset, build=spec)
         try:
-            handle = reader.number('I')
-            if not handle:
+            key = _record_key(reader, previous)
+            handle = key['handle']
+            if handle == 0:
                 if reader.offset == len(block):
                     return
                 raise DecodeError('entity terminator precedes the end of the bounded block')
-            flags = reader.number('B') ^ spec.header_xor
-            if flags & spec.full_flag:
-                row = full_record(block, offset, spec)
+            if key['flags'] & spec.full_flag:
+                row = full_record(block, offset, spec, trace=trace)
             else:
-                row = sparse_record(block, offset, field_types, spec)
+                row = sparse_record(block, offset, field_types, spec, trace=trace, previous=previous)
+            previous = key.get('entityIndex', 0)
+            if handle is None:
+                row['handle'] = handle = identities.get(previous)
             if 'error' not in row:
                 if 'endOffset' not in row:
                     raise DecodeError('unsupported full entity payload')
                 # A following header corroborates the inferred payload length.
-                _following_header(block, row['endOffset'], spec)
+                _following_header(block, row['endOffset'], spec, previous)
+                if spec.index_delta_end is not None and key['handle']:
+                    identities[previous] = handle
         except DecodeError as error:
             row = {'offset': offset, 'endOffset': reader.offset,
                    'opaqueTailOffset': offset, 'error': str(error)}
         row['boundary'] = 'entity-block-cursor'
         if 'error' in row:
+            if spec.index_delta_end is not None:
+                identities.clear()
             start = row['opaqueTailOffset']
             row.update(opaqueTailBytes=len(block) - start)
             yield row
@@ -287,22 +339,21 @@ def walk_records(data, handles=(), field_types=None, build=None):
         if not selected or handle in selected:
             yield row
         offset = row['endOffset']
+    if spec.index_delta_end is not None:
+        identities.clear()
     yield {'offset': offset, 'endOffset': offset, 'opaqueTailOffset': offset,
            'opaqueTailBytes': 0, 'error': 'missing entity terminator', 'boundary': 'entity-block-cursor'}
 
 
-def _following_header(data, offset, spec):
+def _following_header(data, offset, spec, previous=0):
     """Check the next header in an already bounded entity block, not its body."""
     reader = Reader(data, offset, build=spec)
-    handle = reader.number('I')
-    result = {'offset': offset, 'handle': handle}
-    if not handle:
+    result = dict(offset=offset, **_record_key(reader, previous))
+    if result['handle'] == 0:
         if reader.offset != len(data):
             raise DecodeError('entity terminator is not at the end of the bounded block')
         return result
-    result['header'] = reader.number('B')
-    flags = result['header'] ^ spec.header_xor
-    result['flags'] = flags
+    flags = result['flags']
     known = (spec.full_flag | spec.arriving_flag | spec.skip_components_flag |
              spec.component_bitmask_flag | spec.extended_header_flag)
     if flags & ~known or (flags & spec.full_flag and flags & spec.skip_components_flag):
@@ -454,7 +505,7 @@ def _4b854d78_compound_full(data, reader, result, spec):
     return result
 
 
-def _full_components(reader, result, mask):
+def _full_components(reader, result, mask, trace):
     spec = reader.spec
     plan = [row for row in spec.full_component_readers if mask & (1 << (row['id']-1))]
     supported = sum(1 << (row['id']-1) for row in plan)
@@ -466,6 +517,7 @@ def _full_components(reader, result, mask):
             raise DecodeError(f"unknown extended full layout for component {row['id']}")
         for member in row['members']:
             name = member['name']
+            start = reader.offset
             if name == 'radius':
                 result['radiusOffset'] = reader.offset
             kind = member['type']
@@ -473,6 +525,9 @@ def _full_components(reader, result, mask):
                 values[name] = [read_value(reader, kind) for _ in range(member['count'])]
             else:
                 values[name] = read_value(reader, kind)
+            if trace:
+                result.setdefault('fieldTrace', []).append(dict(
+                    component=row['id'], **member, offset=start, endOffset=reader.offset))
     if 'radius' in values:
         radius = values['radius']
         offset = result['radiusOffset']
@@ -494,7 +549,29 @@ def _full_components(reader, result, mask):
     return result
 
 
-def full_record(data, offset, build=None):
+def _full_mask(reader, result, plan, trace):
+    start = reader.offset
+    reader.take(plan['byteLength'])
+    values = {}
+    for member in plan['members']:
+        name, kind = member['name'], member['type']
+        field = Reader(reader.data, start + member['offset'], build=reader.spec)
+        values[name] = read_value(field, kind)
+        if name == 'radius':
+            if not 0 < values[name] < 1e6:
+                raise DecodeError('invalid geometry')
+            result.update(radiusOffset=field.offset-4, radiusHex=reader.data[field.offset-4:field.offset].hex())
+        if trace:
+            result.setdefault('fieldTrace', []).append(dict(
+                name=name, type=kind, offset=start + member['offset'], endOffset=field.offset))
+    result.update(**values, namedFields=values, endOffset=reader.offset,
+                  following=_following_header(reader.data, reader.offset, reader.spec,
+                                              result.get('entityIndex', 0)),
+                  followingBoundaryChecked=True)
+    return result
+
+
+def full_record(data, offset, build=None, *, trace=False):
     """Read known full layouts/prefixes; retain exact offsets.
 
     The fixed installation mask and delta installation IDs are recorded separately.
@@ -503,12 +580,11 @@ def full_record(data, offset, build=None):
     Confirmed compound layouts require a following header or final zero handle;
     callers must bound data to the entity block before invoking this reader.
     """
-    spec = get_version(build)
+    spec = _entity_spec(build)
     reader = Reader(data, offset, build=spec)
-    handle = reader.number('I')
-    header = reader.number('B')
-    flags = header ^ spec.header_xor
-    if not flags & spec.full_flag or flags & spec.skip_components_flag or not handle:
+    key = _record_key(reader)
+    flags = key.get('flags', 0)
+    if not flags & spec.full_flag or flags & spec.skip_components_flag or not key['handle']:
         raise DecodeError('not an independently readable full record')
     dec04 = spec.full_layout == 'dec04'
     if flags & ~(spec.full_flag | spec.arriving_flag | spec.component_bitmask_flag |
@@ -516,8 +592,6 @@ def full_record(data, offset, build=None):
         raise DecodeError('unknown full entity header flags')
     if flags & spec.component_bitmask_flag:
         mask = reader.raw_u32() & 0x3fffffff
-        if not spec.full_component_readers and spec.full_layout != 'nov30' and mask not in spec.full_masks:
-            raise DecodeError('unknown full component bitmask schema')
         # Only a known prefix with no unknown earlier component is readable.
         if spec.full_layout == 'nov30' and mask & 0xffff not in spec.full_masks:
             raise DecodeError('unknown full component prefix')
@@ -525,8 +599,6 @@ def full_record(data, offset, build=None):
         components = read_tags(reader, 30)
         if spec.full_layout != 'nov30':
             mask = sum(1 << (value - 1) for value in components)
-            if not spec.full_component_readers and mask not in spec.full_masks:
-                raise DecodeError('unknown full delta-component schema')
         elif tuple(components) != spec.full_components:
             raise DecodeError('unknown full delta-component schema')
         else:
@@ -535,10 +607,18 @@ def full_record(data, offset, build=None):
         # The effect component's extended full payload includes optional nested
         # values. Its basic two-byte form must not silently consume that layout.
         raise DecodeError('unknown extended full effect-component schema')
-    result = {'offset': offset, 'handle': handle, 'header': header, 'flags': flags,
-              'componentMask': mask, 'boundary': 'scan-candidate'}
+    result = dict(offset=offset, componentMask=mask, boundary='scan-candidate', **key)
+    extended = bool(flags & spec.extended_header_flag)
+    plan = spec.full_mask_readers.get((mask, extended))
+    if plan:
+        return _full_mask(reader, result, plan, trace)
+    if (mask, not extended) in spec.full_mask_readers:
+        raise DecodeError(f'unknown full variant for mask {mask:#x} (extended={extended})')
+    if not spec.full_component_readers and spec.full_layout != 'nov30' and mask not in spec.full_masks:
+        kind = 'component bitmask' if flags & spec.component_bitmask_flag else 'delta-component'
+        raise DecodeError(f'unknown full {kind} schema for mask {mask:#x}')
     if spec.full_component_readers and mask != spec.full_geometry_mask:
-        return _full_components(reader, result, mask)
+        return _full_components(reader, result, mask, trace)
     if spec.full_layout == 'dec06' and mask != spec.full_geometry_mask:
         return _dec06_compound_full(data, reader, result, spec)
     if spec.full_layout == '4b854d78' and mask != spec.full_geometry_mask:
@@ -548,7 +628,11 @@ def full_record(data, offset, build=None):
         for name, kind in spec.full_geometry:
             if name == 'radius':
                 radius_offset = reader.offset
+            start = reader.offset
             geometry[name] = reader.number(kind)
+            if trace:
+                result.setdefault('fieldTrace', []).append(dict(
+                    name=name, type=kind, offset=start, endOffset=reader.offset))
         radius_byte, radius = geometry['radius_flags'], geometry['radius']
     else:
         radius_offset = reader.offset + 1
@@ -642,8 +726,11 @@ def full_record(data, offset, build=None):
 
 def scan_records(data, handles=(), field_types=None, build=None):
     """Search only the snapshot entity area; never scan compressed or auth bytes."""
-    spec = get_version(build)
+    spec = _entity_spec(build)
     header = world_header(data, spec)
+    if spec.index_delta_end is not None:
+        # Delta indices cannot be interpreted at an arbitrary byte offset.
+        return header, list(walk_records(data, handles, field_types, spec))
     data = data[:header['entityEndOffset']]
     wanted = set(handles)
     records = []

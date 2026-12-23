@@ -37,11 +37,11 @@ def _read_world_footer(reader, result, start):
         _opaque_tail(reader, result, reader.offset)
 
 
-def command_records(data, build=None, direction=None, offset=0, terminated=False):
+def command_records(data, build=None, direction=None, offset=0, terminated=False, *, trace=False):
     spec = get_version(build)
     names = spec.command_names(direction)
     schemas = spec.client_payloads if direction == 'client-to-server' else spec.server_payloads
-    numeric = spec.unnamed_server_payloads if direction == 'server-to-client' else {}
+    numeric = spec.unnamed_server_payloads if direction == 'server-to-client' else spec.unnamed_client_payloads
     reader = Reader(data, offset, build=spec)
     result = {'records': [], 'complete': False}
     while reader.offset < len(data):
@@ -65,9 +65,13 @@ def command_records(data, build=None, direction=None, offset=0, terminated=False
             values = []
             packed_byte, packed_bit = 0, 0
             for kind in schema:
+                field_start = reader.offset
                 if kind == 'packed_bool':
                     if packed_bit == 0:
                         packed_byte = reader.number('B')
+                    if trace:
+                        row.setdefault('fieldTrace', []).append(dict(
+                            type=kind, offset=reader.offset-1, endOffset=reader.offset, bit=packed_bit))
                     values.append(bool(packed_byte & (1 << packed_bit)))
                     packed_bit = (packed_bit + 1) & 7
                     continue
@@ -85,8 +89,11 @@ def command_records(data, build=None, direction=None, offset=0, terminated=False
                     value = read_value(reader, kind)
                     # Unnamed string commands expose their wire boundaries.
                     # Their text can include account data with unknown meaning.
-                    redact = kind == 'string' and direction == 'server-to-client' and name in (None, 'identity')
+                    redact = kind == 'string' and name in (None, 'identity')
                     values.append(None if redact else value)
+                if trace:
+                    row.setdefault('fieldTrace', []).append(dict(
+                        type=kind, offset=field_start, endOffset=reader.offset))
             row.update(endOffset=reader.offset, payloadBytes=reader.offset - row['payloadOffset'],
                        values=values)
             result['records'].append(row)

@@ -157,7 +157,7 @@ def game_url(url):
         url and '/world/socket/' in url)
 
 
-def decoded_frames(events, source='cdp', build=None):
+def decoded_frames(events, source='cdp', build=None, *, trace=False):
     """Select a resource build and verify its guest-hello protocol identifier.
 
     A missing hello never selects the server's current format. Selecting a build
@@ -258,9 +258,11 @@ def decoded_frames(events, source='cdp', build=None):
                 frame['world'] = world_header(data, spec)
                 start = frame['world']['commandOffset']
                 if start <= len(data):
-                    frame['worldCommands'] = command_records(data, spec, direction, start, terminated=True)
+                    frame['worldCommands'] = command_records(data, spec, direction, start, terminated=True,
+                                                             trace=trace)
             elif transport_name in ('client_reliable', 'server_reliable'):
-                epoch, body = reliable_body(data, spec.reliable_key)
+                receipt = server and spec.transport.get('server_reliable_receipt')
+                epoch, body = reliable_body(data, spec.reliable_key, receipt=receipt)
                 reader = Reader(body)
                 # Retain the first-header compatibility fields and every complete
                 # verified boundary. Unknown payloads stop the command walk.
@@ -269,7 +271,11 @@ def decoded_frames(events, source='cdp', build=None):
                                      'command': command,
                                      'commandName': spec.command_names(direction).get(command),
                                      'bodyHex': body.hex(),
-                                     **command_records(body, spec, direction)}
+                                     **command_records(body, spec, direction, trace=trace)}
+                if receipt:
+                    header = Reader(data, 1)
+                    header.varuint()
+                    frame['reliable']['receipt'] = header.varuint()
             elif transport_name in ('client_world_receipt', 'client_reliable_receipt', 'disconnect'):
                 reader = Reader(data, 1)
                 if transport_name == 'disconnect':
@@ -350,6 +356,7 @@ def summarize(frames):
 
 def entity_rows(frames, handles=(), field_types=None, build=None, *, walk=False, include_hex=False):
     explicit = get_version(build) if build is not None else None
+    identities = defaultdict(dict)
     for frame in frames:
         if 'warning' in frame or 'error' in frame:
             yield ({key: frame[key] for key in RECORD_PROVENANCE if key in frame}
@@ -365,13 +372,95 @@ def entity_rows(frames, handles=(), field_types=None, build=None, *, walk=False,
             continue
         header = frame['world']
         data = frame['logical']
-        records = (walk_records(data, handles, field_types, spec) if walk else
+        table = identities[frame.get('connection'), identity, header['epoch']]
+        records = (walk_records(data, handles, field_types, spec, identities=table)
+                   if walk or spec.index_delta_end is not None else
                    scan_records(data, handles, field_types, spec)[1])
         for record in records:
             if include_hex and 'opaqueTailOffset' in record:
                 record = record | {'opaqueTailHex': data[record['opaqueTailOffset']:header['entityEndOffset']].hex()}
             yield ({key: frame[key] for key in RECORD_PROVENANCE if key in frame}
                    | {'epoch': header['epoch'], 'tick': header['tick']} | record)
+
+
+def _behavior_payload(record):
+    values = record['values']
+    name = record['commandName']
+    if name == 'input' and len(values) == 5:
+        return dict(zip(('buttons', 'angle', 'distance', 'control', 'zoom'), values))
+    if name in ('equip_from_inventory', 'unequip_to_inventory', 'assign_secondary') and len(values) == 2:
+        return dict(slot=values[0], descriptor=values[1])
+    if name == 'swap_equipment' and len(values) == 4:
+        return dict(slots=[dict(slot=values[i], descriptor=values[i+1]) for i in (0, 2)])
+    if name == 'combat_number' and len(values) == 3:
+        return dict(handle=values[0], flags=values[1], value=values[2])
+    if name == 'pickup_notice' and len(values) == 2:
+        return dict(descriptor=values[0], count=values[1])
+    return values
+
+
+def behavior_rows(frames, build=None, handles=()):
+    """Emit observed commands once per reliable sequence, alongside sequential entity changes."""
+    explicit = get_version(build) if build is not None else None
+    seen = {}
+    identities = defaultdict(dict)
+    for frame in frames:
+        context = {key: frame[key] for key in ('connection', 'sequence', 'relativeMs', 'direction', 'buildHash')
+                   if key in frame}
+        if 'error' in frame or 'warning' in frame:
+            yield context | dict(event='diagnostic', reason=frame.get('error', frame.get('warning')))
+        if 'world' in frame:
+            spec = explicit or get_version(frame['buildHash'])
+            world = frame['world']
+            context.update(epoch=world['epoch'], tick=world['tick'], ack=world['ack'])
+            for handle in world['deleted']:
+                if not handles or handle in handles:
+                    yield context | dict(event='delete', handle=handle)
+            if spec.header_xor is not None:
+                table = identities[frame.get('connection'), spec.build_hash, world['epoch']]
+                for row in walk_records(frame['logical'], handles, build=spec, identities=table):
+                    if 'error' in row:
+                        yield context | dict(event='diagnostic', reason=row['error'], offset=row['offset'])
+                        break
+                    members = dict(row.get('namedFields', {}))
+                    for name in ('x', 'y', 'parent', 'angle', 'radius', 'mob', 'petal'):
+                        if name in row:
+                            members[name] = row[name]
+                    change = dict(event='sparse' if 'fields' in row else 'full',
+                                  handle=row['handle'], offset=row['offset'], namedFields=members)
+                    if 'entityIndex' in row:
+                        change['entityIndex'] = row['entityIndex']
+                    if 'fields' in row:
+                        change['fields'] = row['fields']
+                    else:
+                        change['componentMask'] = row['componentMask']
+                    yield context | change
+        section = frame.get('reliable') or frame.get('worldCommands')
+        if not section:
+            continue
+        if 'reliable' in frame:
+            context['epoch'] = section['epoch']
+        for row in section['records']:
+            if 'endOffset' not in row:
+                break
+            if 'reliable' in frame:
+                key = (frame['connection'], frame['direction'], section['epoch'],
+                       section.get('receipt'), row['sequence'])
+                signature = hash(section['bodyHex'][2*row['offset']:2*row['endOffset']])
+                if key in seen:
+                    if seen[key] != signature:
+                        yield context | dict(event='diagnostic', reason='conflicting reliable retransmission',
+                                             commandSequence=row['sequence'])
+                    continue
+                seen[key] = signature
+            yield context | dict(event='command', command=row['command'], commandName=row['commandName'],
+                                 commandSequence=row['sequence'], offset=row['offset'],
+                                 payload=_behavior_payload(row))
+        if not section['complete']:
+            last = section['records'][-1] if section['records'] else {}
+            yield context | dict(event='diagnostic', offset=section.get('opaqueTailOffset'),
+                                 command=last.get('command'), reason=last.get('stopped') or last.get('error')
+                                 or section.get('error') or 'incomplete command section')
 
 
 def radii_report(rows, mob_type):
@@ -421,7 +510,7 @@ def radii_report(rows, mob_type):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('summary', 'frames', 'entities', 'radii'))
+    parser.add_argument('command', choices=('summary', 'frames', 'entities', 'radii', 'behavior'))
     parser.add_argument('recording', type=Path, help='export directory or events.ndjson')
     parser.add_argument('--source', choices=('cdp', 'api'), default='cdp',
                         help='API provides independent outbound evidence; never mixed with CDP sends')
@@ -449,21 +538,33 @@ def main(argv=None):
                            for path in (source_path, args.spec, args.field_types) if path):
         raise DecodeError('output must not overwrite an analysis input')
     build = load_recording_spec(args.spec) if args.spec else args.build
+    if args.spec and build.header_xor is None and args.command in ('entities', 'radii'):
+        raise DecodeError('entity analysis requires a specification with entity layouts')
     output = args.output.open('w', encoding='utf-8') if args.output else sys.stdout
     try:
-        # Always decode from the start, then filter. A time window must not reset codec state.
-        frames = (frame for frame in decoded_frames(read_events(args.recording), args.source, build)
-                  if selected(frame, args))
+        frames = decoded_frames(read_events(args.recording), args.source, build)
+        # Indexed deltas and retransmissions can refer to records before the
+        # requested window. In those modes filter the output, not the input.
+        filter_rows = (args.command == 'behavior' or
+                       (args.command in ('entities', 'radii') and args.spec and build.index_delta_end is not None))
+        if not filter_rows:
+            frames = (frame for frame in frames if selected(frame, args))
         if args.command == 'summary':
             json.dump(summarize(frames), output, indent=2)
             output.write('\n')
         elif args.command == 'frames':
             for frame in frames:
                 output.write(json.dumps(public_frame(frame, args.hex)) + '\n')
+        elif args.command == 'behavior':
+            for row in behavior_rows(frames, build, args.handle):
+                if selected(row, args):
+                    output.write(json.dumps(row) + '\n')
         else:
             types = ({int(key): value for key, value in json.loads(args.field_types.read_text()).items()}
                      if args.field_types else None)
             rows = entity_rows(frames, args.handle, types, build, walk=args.walk, include_hex=args.hex)
+            if filter_rows:
+                rows = (row for row in rows if selected(row, args))
             if args.command == 'radii':
                 report = radii_report(rows, args.mob_type)
                 path = args.recording / 'events.ndjson' if args.recording.is_dir() else args.recording

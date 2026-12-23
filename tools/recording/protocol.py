@@ -188,9 +188,11 @@ def unpack_server(frame, max_bytes=16 * 1024 * 1024, *, build=None):
     return frame, layers
 
 
-def reliable_body(frame, key):
+def reliable_body(frame, key, *, receipt=False):
     reader = Reader(frame, 1)
     epoch = reader.varuint()
+    if receipt:
+        reader.varuint()
     body = bytes(byte ^ key[index & 255]
                  for index, byte in enumerate(frame[reader.offset:]))
     return epoch, body

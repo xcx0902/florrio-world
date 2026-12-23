@@ -1,7 +1,60 @@
 """Helpers for reading validated, unfolded WAT instructions."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 import re
+
+
+def _control(body):
+    """Index structured branches and the predecessors of each instruction."""
+    stack, bounds, alternate, branches = [], {}, {}, {}
+    for index, op in enumerate(body):
+        kind = op.split(' ', 1)[0]
+        if kind in ('try', 'try_table', 'delegate', 'throw', 'throw_ref', 'rethrow') or kind.startswith('br_on_'):
+            return None
+        if kind in ('block', 'loop', 'if'):
+            stack.append(index)
+        elif kind == 'end':
+            if not stack:
+                return None
+            start = stack.pop()
+            bounds[start] = index
+        elif kind == 'else':
+            if not stack:
+                return None
+            alternate[stack[-1]] = index
+        elif kind in ('br', 'br_if', 'br_table'):
+            branches[index] = [stack[-label-1] if label < len(stack) else None
+                               for label in map(int, op.split()[1:])]
+    if stack:
+        return None
+
+    successors = defaultdict(list)
+    for index, op in enumerate(body):
+        kind = op.split(' ', 1)[0]
+        if kind in ('br', 'br_if', 'br_table'):
+            for start in branches[index]:
+                if start is not None:
+                    destination = start if body[start].startswith('loop') else bounds[start]
+                    successors[index].append(destination + 1)
+        if kind == 'if':
+            successors[index].append(alternate.get(index, bounds[index]) + 1)
+        if kind not in ('br', 'br_table', 'return', 'unreachable', 'else') and not kind.startswith('return_call'):
+            successors[index].append(index + 1)
+    for start, index in alternate.items():
+        successors[index].append(bounds[start] + 1)
+    reachable = set()
+    pending = [0]
+    while pending:
+        point = pending.pop()
+        if point not in reachable:
+            reachable.add(point)
+            pending.extend(successors[point])
+    predecessors = defaultdict(set)
+    for index, destinations in successors.items():
+        if index in reachable:
+            for destination in destinations:
+                predecessors[destination].add(index)
+    return bounds, alternate, branches, predecessors
 
 
 def immediate(instruction, operation):
@@ -184,6 +237,38 @@ def delta_mask(body, index):
     return immediate(mask, 'i32.const')
 
 
+def _case_values(body, load, fields):
+    """Follow reaching definitions to the *next* dispatch, ignoring exits."""
+    control = _control(body)
+    if not control:
+        return False
+    successors = defaultdict(list)
+    for target, sources in control[3].items():
+        for source in sources:
+            successors[source].append(target)
+    writes = {body[load].replace('.get ', suffix) for suffix in ('.set ', '.tee ')}
+    for number, (start, _) in fields.items():
+        pending = [(start, None)]
+        visited = set()
+        returned = False
+        while pending:
+            point, value = pending.pop()
+            if point == load:
+                if value != number:
+                    return False
+                returned = True
+                continue
+            if point >= len(body) or (point, value) in visited:
+                continue
+            visited.add((point, value))
+            if body[point] in writes:
+                value = immediate(body[point-1], 'i32.const')
+            pending.extend((target, value) for target in successors[point])
+        if not returned:
+            return False
+    return True
+
+
 def accumulated_cases(body, index, labels, ranges):
     """Recognize delta dispatch with the new absolute tag saved in each arm."""
     if (index < 7 or body[index-3] != 'i32.add' or delta_mask(body, index) is None
@@ -195,15 +280,14 @@ def accumulated_cases(body, index, labels, ranges):
     # Label depths can run in either direction and skip enclosing blocks.
     # Table position gives the ID. Verify it against every continuation.
     save = body[index-4].replace('.get ', '.set ')
-    fields = {}
+    fields = {number: ranges[label] for number, label in enumerate(labels[:-1], base)}
     for number, label in enumerate(labels[:-1], base):
         start, end = ranges[label]
         # A branch can reuse the accumulator for scratch values, but it
         # must restore the absolute ID before resuming the loop.
         writes = [body[j-1] for j in range(start+1, end) if body[j] == save]
         if not writes or writes[-1] != f'i32.const {number}':
-            return None
-        fields[number] = (start, end)
+            return fields if _case_values(body, index-4, fields) else None
     return fields
 
 

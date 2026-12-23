@@ -1,0 +1,913 @@
+{
+  "buildHash": "52618caec8c835bda88ce34c17aa6214ef3f7f84",
+  "clientCommands": {
+    "activate_bonus": 11,
+    "assign_secondary": 33,
+    "buy_talent": 4,
+    "chat": 16,
+    "client_environment": 95,
+    "continue_after_death": 89,
+    "craft": 67,
+    "equip_from_inventory": 38,
+    "exit_status": 84,
+    "fingerprint": 9,
+    "initialize": 27,
+    "initialize_reply": 90,
+    "input": 73,
+    "leave_run": 98,
+    "nickname": 2,
+    "passkey_challenge": 46,
+    "passkey_create": 1,
+    "passkey_get": 57,
+    "ready": 93,
+    "refund_talent": 41,
+    "renderer_scale": 87,
+    "renderer_state": 68,
+    "reset_talents": 56,
+    "select_loadout": 47,
+    "select_map": 75,
+    "settings": 43,
+    "swap_equipment": 31,
+    "unequip_to_inventory": 85,
+    "world_loaded": 53
+  },
+  "clientPayloads": {
+    "activate_bonus": [],
+    "assign_secondary": [
+      "B",
+      "descriptor"
+    ],
+    "buy_talent": [
+      "varuint"
+    ],
+    "chat": [
+      "string",
+      "varuint",
+      "string"
+    ],
+    "client_environment": [
+      "B",
+      "string",
+      "string",
+      "string"
+    ],
+    "continue_after_death": [],
+    "craft": [
+      "varuint",
+      "varuint",
+      "descriptor"
+    ],
+    "equip_from_inventory": [
+      "B",
+      "descriptor"
+    ],
+    "exit_status": [
+      "B"
+    ],
+    "fingerprint": [
+      "blob",
+      "B",
+      "varuint",
+      "d"
+    ],
+    "initialize": [],
+    "initialize_reply": [
+      "blob"
+    ],
+    "input": [
+      "varuint",
+      "f",
+      "f",
+      "B",
+      "f"
+    ],
+    "leave_run": [],
+    "nickname": [
+      "string"
+    ],
+    "passkey_challenge": [],
+    "passkey_create": [
+      "blob"
+    ],
+    "passkey_get": [
+      "blob"
+    ],
+    "ready": [
+      "B"
+    ],
+    "refund_talent": [
+      "varuint"
+    ],
+    "renderer_scale": [
+      "f"
+    ],
+    "renderer_state": [
+      "I",
+      "B"
+    ],
+    "reset_talents": [],
+    "select_loadout": [
+      "B",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor",
+      "descriptor"
+    ],
+    "select_map": [
+      "varuint"
+    ],
+    "settings": [
+      "blob"
+    ],
+    "swap_equipment": [
+      "B",
+      "descriptor",
+      "B",
+      "descriptor"
+    ],
+    "unequip_to_inventory": [
+      "B",
+      "descriptor"
+    ],
+    "world_loaded": [
+      "string"
+    ]
+  },
+  "codec": {
+    "body_key_bytes": 4,
+    "client_permutation_seed": 2746670462,
+    "client_rounds_modulus": 6,
+    "client_rx_initial": 3391571840,
+    "client_tx_initial": 3714022529,
+    "increment": 910,
+    "modulus": 2147483521,
+    "multiplier": 103225,
+    "server_permutation_seed": 3069121151,
+    "server_rounds_modulus": 2
+  },
+  "entityComponents": {
+    "attachment": 27,
+    "clock": 9,
+    "effects": 14,
+    "health": 1,
+    "loot": 8,
+    "marker": 19,
+    "mob": 17,
+    "mob_state": 10,
+    "name": 15,
+    "petal": 3,
+    "player": 2,
+    "portal": 20,
+    "projectile": 24,
+    "radius": 4,
+    "recharge": 5,
+    "region": 11,
+    "segment": 28,
+    "style": 6,
+    "transform": 7,
+    "view": 13,
+    "web": 16
+  },
+  "entityFields": {
+    "angle": {
+      "id": 32,
+      "type": "H"
+    },
+    "attached_source": {
+      "id": 100,
+      "type": "I"
+    },
+    "camera_x": {
+      "id": 47,
+      "type": "f"
+    },
+    "camera_y": {
+      "id": 50,
+      "type": "f"
+    },
+    "death_source": {
+      "id": 45,
+      "type": "death_source"
+    },
+    "effect_flags": {
+      "id": 53,
+      "type": "H"
+    },
+    "equipment": {
+      "id": 14,
+      "type": "equipment"
+    },
+    "flower_flags": {
+      "id": 8,
+      "type": "varuint"
+    },
+    "gaze": {
+      "id": 6,
+      "type": "B"
+    },
+    "health": {
+      "id": 1,
+      "type": "B"
+    },
+    "health_flags": {
+      "id": 3,
+      "type": "B"
+    },
+    "loot_count": {
+      "id": 35,
+      "type": "varuint"
+    },
+    "loot_descriptor": {
+      "id": 34,
+      "type": "loot_descriptor"
+    },
+    "loot_flags": {
+      "id": 33,
+      "type": "B"
+    },
+    "mana": {
+      "id": 11,
+      "type": "B"
+    },
+    "map_resource": {
+      "id": 40,
+      "type": "pair"
+    },
+    "mob_descriptor": {
+      "id": 61,
+      "type": "descriptor"
+    },
+    "mob_flags": {
+      "id": 62,
+      "type": "B"
+    },
+    "mob_state": {
+      "id": 38,
+      "type": "B"
+    },
+    "monotonic_milliseconds": {
+      "id": 94,
+      "type": "d"
+    },
+    "name": {
+      "id": 58,
+      "type": "string"
+    },
+    "name_metadata": {
+      "id": 59,
+      "type": "string"
+    },
+    "orbit_speed": {
+      "id": 13,
+      "type": "f"
+    },
+    "petal_descriptor": {
+      "id": 18,
+      "type": "descriptor"
+    },
+    "petal_flags": {
+      "id": 17,
+      "type": "B"
+    },
+    "petal_owner": {
+      "id": 101,
+      "type": "I"
+    },
+    "portal_color": {
+      "id": 70,
+      "type": "rgb"
+    },
+    "position_x": {
+      "id": 29,
+      "type": "f"
+    },
+    "position_y": {
+      "id": 30,
+      "type": "f"
+    },
+    "projectile_flags": {
+      "id": 89,
+      "type": "B"
+    },
+    "projectile_type": {
+      "id": 88,
+      "type": "varuint"
+    },
+    "radius": {
+      "id": 20,
+      "type": "f"
+    },
+    "render_flags": {
+      "id": 28,
+      "type": "B"
+    },
+    "render_layer": {
+      "id": 27,
+      "type": "B"
+    },
+    "segment_leader": {
+      "id": 102,
+      "type": "I"
+    },
+    "shield": {
+      "id": 2,
+      "type": "B"
+    },
+    "slot_counter": {
+      "id": 21,
+      "type": "varuint"
+    },
+    "slot_flags": {
+      "id": 25,
+      "type": "B"
+    },
+    "slot_health": {
+      "id": 23,
+      "type": "B"
+    },
+    "slot_index": {
+      "id": 24,
+      "type": "B"
+    },
+    "slot_petals": {
+      "id": 26,
+      "type": "indexed_handles8"
+    },
+    "slot_recharge": {
+      "id": 22,
+      "type": "varuint"
+    },
+    "status_labels": {
+      "id": 56,
+      "type": "status_labels"
+    },
+    "talents": {
+      "id": 12,
+      "type": "bytes14"
+    },
+    "unix_seconds": {
+      "id": 92,
+      "type": "d"
+    },
+    "view_flags": {
+      "id": 52,
+      "type": "B"
+    },
+    "view_follow": {
+      "id": 44,
+      "type": "I"
+    },
+    "view_zoom": {
+      "id": 51,
+      "type": "f"
+    },
+    "web_flags": {
+      "id": 60,
+      "type": "B"
+    }
+  },
+  "entityHeader": {
+    "arriving": 128,
+    "component_bitmask": 16,
+    "extended": 2,
+    "full": 1,
+    "skip_component_list": 64,
+    "xor_mask": 203
+  },
+  "evidence": {
+    "componentInstaller": 2372,
+    "dispatcher": 2418,
+    "keyAddress": 443584,
+    "method": "static Wasm",
+    "router": 5145,
+    "sender": 2422,
+    "snapshot": "reference/52618cae/client.wasm",
+    "sparseBranches": 117,
+    "sparseDispatchInstruction": 27986,
+    "wasmSha256": "049ab99c570f9209b7b4ebfdd3f772c05751bebf1ab0fb78618e40c376262f42",
+    "worldReader": 1568
+  },
+  "fixedInteger": {
+    "u32DecodeRotateRight": 17
+  },
+  "fullComponentReaders": [
+    {
+      "id": 1,
+      "members": [
+        {
+          "name": "health",
+          "type": "B"
+        },
+        {
+          "name": "shield",
+          "type": "B"
+        },
+        {
+          "name": "health_flags",
+          "type": "B"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "members": [
+        {
+          "name": "field_4",
+          "type": "varuint"
+        },
+        {
+          "name": "field_5",
+          "type": "varuint"
+        },
+        {
+          "name": "gaze",
+          "type": "B"
+        },
+        {
+          "name": "field_7",
+          "type": "B"
+        },
+        {
+          "name": "flower_flags",
+          "type": "varuint"
+        }
+      ],
+      "withoutExtended": true
+    },
+    {
+      "id": 3,
+      "members": [
+        {
+          "name": "petal_flags",
+          "type": "B"
+        },
+        {
+          "name": "petal_descriptor",
+          "type": "descriptor"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "members": [
+        {
+          "name": "radius_flags",
+          "type": "B"
+        },
+        {
+          "name": "radius",
+          "type": "f"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "members": [
+        {
+          "name": "slot_counter",
+          "type": "varuint"
+        },
+        {
+          "name": "slot_recharge",
+          "type": "varuint"
+        },
+        {
+          "name": "slot_health",
+          "type": "B"
+        },
+        {
+          "name": "slot_index",
+          "type": "B"
+        },
+        {
+          "name": "slot_flags",
+          "type": "B"
+        },
+        {
+          "count": 8,
+          "name": "slot_petals",
+          "type": "I"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "members": [
+        {
+          "name": "render_layer",
+          "type": "B"
+        },
+        {
+          "name": "render_flags",
+          "type": "B"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "members": [
+        {
+          "name": "x",
+          "type": "f"
+        },
+        {
+          "name": "y",
+          "type": "f"
+        },
+        {
+          "name": "parent",
+          "type": "I"
+        },
+        {
+          "name": "angle",
+          "type": "H"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "members": [
+        {
+          "name": "loot_flags",
+          "type": "B"
+        },
+        {
+          "name": "loot_descriptor",
+          "type": "loot_descriptor"
+        },
+        {
+          "name": "loot_count",
+          "type": "varuint"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "members": [
+        {
+          "name": "mob_state",
+          "type": "B"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "members": [
+        {
+          "name": "effect_flags",
+          "type": "H"
+        }
+      ],
+      "withoutExtended": true
+    },
+    {
+      "id": 15,
+      "members": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "name_metadata",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "members": [
+        {
+          "name": "web_flags",
+          "type": "B"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "members": [
+        {
+          "name": "mob_descriptor",
+          "type": "descriptor"
+        },
+        {
+          "name": "mob_flags",
+          "type": "B"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "members": [
+        {
+          "name": "projectile_type",
+          "type": "varuint"
+        },
+        {
+          "name": "projectile_flags",
+          "type": "B"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "members": [
+        {
+          "name": "attached_source",
+          "type": "I"
+        },
+        {
+          "name": "petal_owner",
+          "type": "I"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "members": [
+        {
+          "name": "segment_leader",
+          "type": "I"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "members": []
+    }
+  ],
+  "fullGeometry": {
+    "acceptedMasks": [
+      72
+    ],
+    "componentMask": 72,
+    "components": [
+      4,
+      7
+    ],
+    "layout": "52618cae",
+    "members": [
+      {
+        "name": "radius_flags",
+        "type": "B"
+      },
+      {
+        "name": "radius",
+        "type": "f"
+      },
+      {
+        "name": "x",
+        "type": "f"
+      },
+      {
+        "name": "y",
+        "type": "f"
+      },
+      {
+        "name": "parent",
+        "type": "I"
+      },
+      {
+        "name": "angle",
+        "type": "H"
+      }
+    ]
+  },
+  "profile": {
+    "bonus_activated_at": 11,
+    "bonus_streak": 12,
+    "equipment_slots": 20,
+    "gallery": 2,
+    "gallery_species": 85,
+    "inventory_count": 1190,
+    "progress_bytes": 142,
+    "tag_end": 1,
+    "tag_xor": 1,
+    "talent_bytes": 14,
+    "talents": 1,
+    "version": 12,
+    "visited_maps": 6
+  },
+  "recognition": {
+    "missingRequired": [],
+    "unresolved": {}
+  },
+  "reliableKeyHex": "6983bacf0dcd1befbed7f08fd9735589f7cb810364ed4dafb57d2f43c7a1657bf2d3862380160232becbabad2339ba527168290276bd64e522e705c282feb609c13b7dae15929c54b9bcc6b281879d17d1f9b694907f20a2198b744aeb77bc066bf30a32dfc1a71e8dcda68347559cea33a75930517c1aced3f17444d7c40cacdb84ca1fb642ca4230c9b12336c0b10a45d18f72de754655f88581f00e3f78999644bb142a5da02e274fb30a37726958756ca5ab9c5e91d2b3e57879d40c1a2c2ef25443b1149be902a08180ac91f8f66d40663bdb1b69f6a3c9e0940096d2738c4c75ef7d4a64cd0032808a23f518ecdd5e94bfee883c72a30774586a5b207b",
+  "reliableKeySha256": "25bceedb9fb79ca0fe68c1a3fdd8a8dedbf5da39d3145a1237cb3dfa0aad4f10",
+  "reserved": {
+    "client_reserved": [
+      3,
+      48,
+      64,
+      65,
+      66,
+      67
+    ],
+    "client_reserved_permutation_order": [
+      3,
+      66,
+      64,
+      65,
+      67,
+      48
+    ],
+    "server_reserved": [
+      0,
+      4,
+      64
+    ],
+    "server_reserved_permutation_order": [
+      0,
+      64,
+      4
+    ]
+  },
+  "schemaVersion": 1,
+  "serverCommands": {
+    "combat_number": 5,
+    "craft_result": 45,
+    "hit_flash": 97,
+    "identity": 91,
+    "initialize": 90,
+    "lightning_arc": 62,
+    "notice": 78,
+    "passkey_challenge": 96,
+    "passkey_failed": 82,
+    "passkey_unknown": 3,
+    "pickup_notice": 70,
+    "profile": 72,
+    "settings": 43,
+    "warp_end": 6,
+    "warp_start": 10
+  },
+  "serverPayloads": {
+    "combat_number": [
+      "I",
+      "B",
+      "f"
+    ],
+    "craft_result": [
+      "B",
+      "descriptor",
+      "varuint",
+      "varuint"
+    ],
+    "hit_flash": [
+      "I",
+      "B"
+    ],
+    "identity": [
+      "string"
+    ],
+    "initialize": [
+      "blob"
+    ],
+    "lightning_arc": [
+      "f",
+      "f",
+      "f",
+      "f"
+    ],
+    "notice": [
+      "string",
+      "rgb"
+    ],
+    "passkey_challenge": [
+      "blob"
+    ],
+    "passkey_failed": [],
+    "passkey_unknown": [
+      "blob"
+    ],
+    "pickup_notice": [
+      "descriptor",
+      "varuint"
+    ],
+    "profile": [
+      "blob"
+    ],
+    "settings": [
+      "blob"
+    ],
+    "warp_end": [],
+    "warp_start": []
+  },
+  "snapshotDate": null,
+  "tags": {
+    "end": 1,
+    "xor_mask": 1
+  },
+  "transport": {
+    "client_reliable": 1,
+    "client_reliable_receipt": 4,
+    "client_world_receipt": 2,
+    "connection_token": 3,
+    "disconnect": 0,
+    "guest_hello": 48,
+    "resume_hello": 49,
+    "server_compressed": 2,
+    "server_reliable": 5,
+    "snapshot_command_footer_prefix_bytes": 1,
+    "snapshot_deletion_prefix_bytes": 1,
+    "snapshot_entity_prefix_bytes": 1,
+    "snapshot_trailer_bytes": 2,
+    "world_snapshot": 1
+  },
+  "unnamedFieldTypes": {
+    "10": "varuint",
+    "15": "B",
+    "16": "f",
+    "19": "B",
+    "39": "I",
+    "4": "varuint",
+    "41": "B",
+    "5": "varuint",
+    "55": "f",
+    "57": "f",
+    "63": "indexed_u32",
+    "64": "varuint",
+    "65": "indexed_varuint",
+    "66": "B",
+    "67": "varuint",
+    "68": "varuint",
+    "69": "indexed_string",
+    "7": "B",
+    "72": "indexed_string",
+    "73": "indexed_u32",
+    "75": "indexed_bytes",
+    "79": "indexed_u32",
+    "81": "indexed_string",
+    "83": "indexed_u32",
+    "84": "indexed_u32",
+    "85": "indexed_string",
+    "86": "indexed_string",
+    "87": "indexed_bytes",
+    "9": "B",
+    "98": "B",
+    "99": "B"
+  },
+  "unnamedServerPayloads": {
+    "14": [
+      "string",
+      "string"
+    ],
+    "17": [
+      "string",
+      "string",
+      "string"
+    ],
+    "18": [
+      "f",
+      "f",
+      "f"
+    ],
+    "23": [
+      "packed_bool"
+    ],
+    "25": [
+      "packed_bool"
+    ],
+    "40": [
+      "f",
+      "f"
+    ],
+    "52": [
+      "I"
+    ],
+    "63": [],
+    "65": [
+      "blob"
+    ],
+    "74": [
+      "packed_bool"
+    ],
+    "77": [
+      "varuint"
+    ],
+    "8": [
+      "string",
+      "string"
+    ],
+    "83": [
+      "I"
+    ],
+    "88": [
+      "I"
+    ]
+  }
+}
