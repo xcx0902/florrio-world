@@ -97,12 +97,13 @@ std::string timing_record(const TimingSummary& summary) {
 }
 }  // namespace
 
-StartupIdentity load_identity(const std::filesystem::path& data_root) {
+StartupIdentity load_identity(const std::filesystem::path& data_root, bool rift) {
   StartupIdentity identity;
+  identity.rift = rift;
   identity.client_path = data_root / "client.json";
   identity.rules_path = data_root / "rules" / "rules.json";
   identity.world_index_path = data_root / "maps" / "index.json";
-  identity.catalog_path = data_root / "catalog" / "catalog.json";
+  identity.catalog_path = data_root / "catalog" / (rift ? "rift.json" : "catalog.json");
   identity.client = catalog::ClientSnapshot::load(identity.client_path);
   identity.rules = catalog::RulesPackage::load(identity.rules_path);
   identity.content =
@@ -120,7 +121,8 @@ StartupIdentity load_identity(const std::filesystem::path& data_root) {
   identity.world_resource_count = world_index.at("maps").size();
   identity.enabled_map_count = world_index.at("enabledMaps").size();
   for (const auto& entry : world_index.at("maps").items()) {
-    if (entry.at("mapId").as_string() != "garden" || !entry.at("enabled").as_bool()) continue;
+    if (entry.at("mapId").as_string() != (rift ? "br/main" : "garden") ||
+        (!rift && !entry.at("enabled").as_bool())) continue;
     if (identity.garden) throw core::JsonError("Duplicate Garden map in world index");
     const auto base = std::filesystem::weakly_canonical(identity.world_index_path.parent_path());
     identity.garden_path = std::filesystem::weakly_canonical(base / entry.at("compiled").as_string());
@@ -135,7 +137,7 @@ StartupIdentity load_identity(const std::filesystem::path& data_root) {
     }
     identity.garden = std::make_shared<world::GardenMap>(
         world::GardenMap::load(identity.garden_path, identity.runtime_map_sha256));
-    if (identity.garden->map_id() != "garden" ||
+    if (identity.garden->map_id() != (rift ? "br/main" : "garden") ||
         identity.garden->source_sha256() != entry.at("sourceSha256").as_string()) {
       throw core::JsonError("Garden map identity differs from its index");
     }

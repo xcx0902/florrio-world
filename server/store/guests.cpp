@@ -6,6 +6,7 @@
 #include "core/level_stats.hpp"
 #include "core/rng.hpp"
 #include "store/password.hpp"
+#include "store/transient.hpp"
 
 #include <limits>
 #include <map>
@@ -151,6 +152,7 @@ static std::int64_t initial_experience(sqlite3* db) {
 
 Guest Guests::identify(const std::string& token) {
   std::lock_guard lock(mutex_);
+  if (memory_) return memory_->identify(token);
   if (bounded_text(token, limits::token_bytes)) {
     bool restored{};
     {
@@ -175,6 +177,7 @@ Guest Guests::identify(const std::string& token) {
 }
 
 AccountResult Guests::register_account(const std::string& value, const std::string& password) {
+  if (memory_) return {false, {}, {}, "unavailable-in-rift"};
   if (!valid_nickname(value)) {
     return {false, {}, {}, "invalid-name"};
   }
@@ -207,6 +210,7 @@ AccountResult Guests::register_account(const std::string& value, const std::stri
 
 AccountResult Guests::reset_password(const std::string& token, const std::string& password,
                                      const std::string& name) {
+  if (memory_) return {false, {}, {}, "unavailable-in-rift"};
   if (!valid_password(password)) {
     return {false, {}, {}, "invalid-password"};
   }
@@ -252,6 +256,7 @@ AccountResult Guests::reset_password(const std::string& token, const std::string
 }
 
 AccountResult Guests::account_token(const std::string& value, const std::string& password) const {
+  if (memory_) return {false, {}, {}, "unavailable-in-rift"};
   if (!valid_nickname(value) || !valid_password(password)) {
     return {false, {}, {}, "invalid-credentials"};
   }
@@ -280,6 +285,7 @@ AccountResult Guests::account_token(const std::string& value, const std::string&
 }
 
 bool Guests::has_account(const std::string& token) const {
+  if (memory_) return false;
   if (!bounded_text(token, limits::token_bytes)) {
     return false;
   }
@@ -289,12 +295,14 @@ bool Guests::has_account(const std::string& token) const {
 }
 
 bool Guests::has_passkey(const std::string& token) const {
+  if (memory_) return false;
   std::lock_guard lock(mutex_);
   Statement query(db_, "SELECT 1 FROM passkeys WHERE account=?1 LIMIT 1", token);
   return query.step() == SQLITE_ROW;
 }
 
 std::optional<Passkey> Guests::passkey(const std::string& credential_id) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement query(db_,
                   "SELECT account,public_key,user_handle,algorithm,sign_count FROM passkeys "
@@ -312,6 +320,7 @@ std::optional<Passkey> Guests::passkey(const std::string& credential_id) const {
 }
 
 bool Guests::add_passkey(const Passkey& credential) {
+  if (memory_) return false;
   if (!bounded_text(credential.credential_id, limits::passkey_credential_id_bytes) ||
       !bounded_text(credential.public_key, limits::passkey_public_key_bytes) ||
       !bounded_text(credential.user_handle, limits::passkey_user_handle_bytes) ||
@@ -341,6 +350,7 @@ bool Guests::add_passkey(const Passkey& credential) {
 
 bool Guests::advance_passkey_counter(const std::string& credential_id, std::uint32_t previous,
                                      std::uint32_t next) {
+  if (memory_) return false;
   if ((previous != 0 || next != 0) && next <= previous) {
     return false;
   }
@@ -356,6 +366,7 @@ bool Guests::ensure_starter(const std::string& token) {
 }
 
 bool Guests::ensure_starter_locked(const std::string& token) {
+  if (memory_) return memory_->find(token) != nullptr;
   Transaction transaction(db_);
   std::int64_t version{};
   {
@@ -394,23 +405,38 @@ bool Guests::ensure_starter_locked(const std::string& token) {
 }
 
 bool Guests::is_admin(const std::string& token) const {
+  if (memory_) return false;
   std::lock_guard lock(mutex_);
   return administrator(db_, token);
 }
 
 std::int64_t Guests::experience(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    const auto* account = memory_->find(token);
+    return account ? account->score : 0;
+  }
   Statement select(db_, "SELECT experience FROM profiles WHERE account=?1", token);
   return select.step() == SQLITE_ROW ? sqlite3_column_int64(select.value, 0) : 0;
 }
 
 std::string Guests::name(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    const auto* account = memory_->find(token);
+    return account ? account->name : std::string{};
+  }
   Statement select(db_, "SELECT name FROM profiles WHERE account=?1", token);
   return select.step() == SQLITE_ROW ? column_text(select.value, 0) : std::string{};
 }
 
 NameResult Guests::set_name(const std::string& token, const std::string& value) {
+  if (memory_) {
+    std::lock_guard lock(mutex_);
+    const auto* account = memory_->find(token);
+    return account ? NameResult{false, false, account->version, account->name, "name-permanent"}
+                   : NameResult{false, false, 0, {}, "unknown-account"};
+  }
   if (!bounded_text(token, limits::token_bytes) || !valid_nickname(value)) {
     return {false, false, 0, {}, "invalid-name"};
   }
@@ -472,10 +498,80 @@ NameResult Guests::set_name_locked(const std::string& token, const std::string& 
 
 std::uint64_t Guests::profile_version(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    const auto* account = memory_->find(token);
+    return account ? account->version : 0;
+  }
   Statement select(db_, "SELECT version FROM profiles WHERE account=?1", token);
   return select.step() == SQLITE_ROW
              ? static_cast<std::uint64_t>(sqlite3_column_int64(select.value, 0))
              : 0;
+}
+
+void Guests::reset_score(const std::string& token) {
+  std::lock_guard lock(mutex_);
+  if (!memory_) throw std::logic_error("Score reset is only available in Rift");
+  if (auto* account = memory_->find(token)) {
+    account->score = 0;
+    ++account->version;
+  }
+}
+
+void Guests::add_score(const std::string& token, std::int64_t amount) {
+  std::lock_guard lock(mutex_);
+  if (!memory_) throw std::logic_error("Score awards are only available in Rift");
+  if (amount < 0) throw std::invalid_argument("Negative Rift score award");
+  if (auto* account = memory_->find(token)) {
+    account->score = std::min(account->score, limits::maximum_experience -
+                             std::min(amount, limits::maximum_experience)) +
+                     std::min(amount, limits::maximum_experience);
+    ++account->version;
+  }
+}
+
+int Guests::highest_rarity(const std::string& token) const {
+  std::lock_guard lock(mutex_);
+  const auto* account = memory_ ? memory_->find(token) : nullptr;
+  return account ? account->highest : 0;
+}
+
+EconomyResult Guests::death_drop(const std::string& token, const std::string& key,
+                                 const std::vector<EquipmentEntry>& items) {
+  if (!memory_) return TransientStore::rejected("only-available-in-rift");
+  if (key.empty() || key.size() > limits::operation_key_bytes || items.size() > 3)
+    return TransientStore::rejected("invalid-death-drop");
+  std::lock_guard lock(mutex_);
+  auto* account = memory_->find(token);
+  if (!account) return TransientStore::rejected("unknown-account");
+  std::string fingerprint = "death-drop/1";
+  std::map<TransientStore::Item, std::int64_t> lost;
+  for (const auto& item : items) {
+    if (item.type == 0 || item.type > limits::maximum_petal_type ||
+        item.rarity < 0 || item.rarity > limits::maximum_rarity)
+      return TransientStore::rejected("invalid-death-drop");
+    fingerprint += TransientStore::fingerprint(item);
+    ++lost[{item.type, item.rarity}];
+  }
+  std::lock_guard guard(operations_->mutex);
+  if (const auto prior = TransientStore::replay(*operations_, token, key, fingerprint))
+    return *prior;
+  for (const auto& [item, count] : lost) {
+    const auto balance = account->inventory.find(item);
+    if (balance == account->inventory.end() || balance->second < count)
+      return TransientStore::rejected("item-not-available");
+  }
+  for (const auto& [item, count] : lost) {
+    auto& balance = account->inventory[item];
+    balance -= count;
+    std::int64_t retained{};
+    std::erase_if(account->equipment, [&](const auto& entry) {
+      const auto& equipped = entry.second;
+      return equipped.type == item.first && equipped.rarity == item.second &&
+             ++retained > balance;
+    });
+  }
+  return TransientStore::commit(*account, *operations_, token, key, std::move(fingerprint),
+                                static_cast<std::uint32_t>(items.size()));
 }
 
 }  // namespace florr::store

@@ -53,6 +53,10 @@ std::string Session::diagnostic() const {
          ",\"futureReceipts\":" + std::to_string(state.future_receipts) +
          ",\"physicalConnections\":" + std::to_string(state.connections.size()) +
          ",\"playing\":" + std::string(state.playing ? "true" : "false") +
+         ",\"riftSeconds\":" + std::to_string(state.rift_seconds) +
+         ",\"riftDeadAt\":" + std::to_string(state.rift_dead_at) +
+         ",\"riftReviveUsed\":" + (state.rift_revive_used ? "true" : "false") +
+         ",\"riftRevivePending\":" + (state.rift_revive_pending ? "true" : "false") +
          ",\"life\":" + std::to_string(state.life.value()) +
          ",\"bodySlot\":" + std::to_string(state.body.slot) +
          ",\"bodyGeneration\":" + std::to_string(state.body.generation) + ",\"bodyX\":" +

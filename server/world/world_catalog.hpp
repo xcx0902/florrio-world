@@ -115,6 +115,7 @@ class WorldCatalog {
   [[nodiscard]] const std::string& schema() const { return schema_; }
   [[nodiscard]] const std::string& version() const { return version_; }
   [[nodiscard]] const std::string& client_build() const { return client_build_; }
+  [[nodiscard]] bool rift_mode() const { return rift_mode_; }
   [[nodiscard]] const std::string& sha256() const { return sha256_; }
   [[nodiscard]] std::size_t petal_count() const { return petals_.size(); }
   [[nodiscard]] std::size_t mob_count() const { return mobs_.size(); }
@@ -142,6 +143,7 @@ class WorldCatalog {
   std::string version_;
   std::string client_build_;
   std::string sha256_;
+  bool rift_mode_{};
   std::vector<PetalDefinition> petals_;
   std::vector<MobDefinition> mobs_;
   // Keep package order for enumeration. Indices survive catalog copies and moves.

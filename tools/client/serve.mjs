@@ -21,6 +21,8 @@ export async function startWorldHost({
   host = '127.0.0.1',
   port = 0,
   staticOnly = false,
+  rift = false,
+  riftMainUrl,
   nativeBinary = path.join(root, 'build/world/native/world_host'),
   database = path.join(root, 'data/local/guests.sqlite'),
   discovery = 'normal',
@@ -32,6 +34,12 @@ export async function startWorldHost({
   cdn,
 } = {}) {
   cdn = normalizeCdnPrefix(cdn);
+  if (riftMainUrl !== undefined) {
+    const main = new URL(riftMainUrl);
+    if (!['http:', 'https:'].includes(main.protocol) || main.username || main.password ||
+        main.search || main.hash) throw new Error('Invalid Rift main server URL');
+    riftMainUrl = main.href;
+  }
   if (typeof host !== 'string' || (!net.isIP(host) && host !== 'localhost'))
     throw new Error('Invalid World host; expected an IP address or localhost');
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid World port');
@@ -80,6 +88,13 @@ export async function startWorldHost({
         '/world/test/clock',
         '/world/test/saturate',
       ].includes(route);
+    if (rift && route !== '/register.css' &&
+        /^\/(?:admin|register|report-bug|mobs|unique)(?:[\/.-]|$)/.test(route)) {
+      response.writeHead(404).end();
+      return;
+    }
+    const rewardPost = !staticOnly && request.method === 'POST' &&
+      ['/world/rift/redeem', '/world/rift/reward/ack'].includes(route);
     const accountPost =
       !staticOnly &&
       request.method === 'POST' &&
@@ -103,7 +118,8 @@ export async function startWorldHost({
       !testPost &&
       !accountPost &&
       !adminWrite &&
-      !bugWrite
+      !bugWrite &&
+      !rewardPost
     ) {
       response.writeHead(405).end();
       return;
@@ -278,6 +294,7 @@ export async function startWorldHost({
   const url = `http://${authority}:${server.address().port}/`;
   backendOrigin = hostname === 'localhost' ? new URL(url).origin : '';
   let nativeLog = '';
+  let riftPublicKey;
   let closePromise;
   let childExit;
   function close() {
@@ -306,8 +323,7 @@ export async function startWorldHost({
         [
           '--port',
           '0',
-          '--database',
-          database,
+          ...(rift ? ['--rift'] : ['--database', database]),
           '--origin',
           backendOrigin,
           '--world-threads',
@@ -316,7 +332,10 @@ export async function startWorldHost({
           ...(publishMs === undefined ? [] : ['--publish-ms', String(publishMs)]),
           ...(tickPublishPipeline === undefined ? [] : ['--tick-publish-pipeline', tickPublishPipeline]),
         ],
-        { stdio: ['ignore', 'pipe', 'pipe'] },
+        {
+          stdio: ['ignore', 'pipe', 'pipe'],
+          env: { ...process.env, ...(riftMainUrl === undefined ? {} : { WORLD_RIFT_MAIN_URL: riftMainUrl }) },
+        },
       );
       childExit = new Promise((resolve) => {
         child.once('exit', resolve);
@@ -333,6 +352,7 @@ export async function startWorldHost({
         child.once('exit', (code) => {
           backendPort = undefined;
           if (!started) fail(new Error(`Native host exited ${code}: ${nativeLog}`));
+          else if (rift) void close();
         });
         let pending = '';
         const log = (chunk) => {
@@ -356,6 +376,7 @@ export async function startWorldHost({
           for (const line of lines) {
             try {
               const item = JSON.parse(line);
+              if (item.event === 'rift-rewards') riftPublicKey = item.publicKey;
               if (
                 !started &&
                 item.event === 'listening' &&
@@ -388,6 +409,7 @@ export async function startWorldHost({
     cdn,
     adaptation: adapted?.audit,
     transport: networkFixture,
+    riftPublicKey,
     close,
     get nativeLog() {
       return nativeLog;
@@ -401,6 +423,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       host: { type: 'string', default: process.env.WORLD_PREVIEW_HOST || '127.0.0.1' },
       port: { type: 'string', default: process.env.WORLD_PREVIEW_PORT || '8490' },
       static: { type: 'boolean', default: false },
+      rift: { type: 'boolean', default: false },
+      'rift-main-url': { type: 'string' },
       cdn: { type: 'string' },
       'world-threads': { type: 'string', default: '0' },
       'tick-ms': { type: 'string' },
@@ -412,6 +436,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     host: values.host,
     port: Number(values.port),
     staticOnly: values.static,
+    rift: values.rift,
+    riftMainUrl: values['rift-main-url'],
     cdn: values.cdn,
     worldThreads: Number(values['world-threads']),
     tickMs: values['tick-ms'] === undefined ? undefined : Number(values['tick-ms']),
@@ -419,6 +445,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     tickPublishPipeline: values['tick-publish-pipeline'],
   });
   console.log(`World original client: ${host.url}`);
+  if (host.riftPublicKey) console.log(`Rift reward public key: ${host.riftPublicKey}`);
   if (host.cdn) console.log(`World CDN: ${host.cdn}`);
   const address = net.isIP(host.host) === 6 ? `[${host.host}]` : host.host;
   console.log(`World listening on ${address}:${host.port}`);

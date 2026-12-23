@@ -35,7 +35,9 @@ void refresh_loadout(LogicalSession& state, store::Guests& guests) {
   state.last_talents.erase(state.body);
   state.equipment = stored_equipment(guests, state.identity);
   state.deferred_equipment_resize =
-      guests.equipment_slots(state.identity) != core::talent_effects(guests.talents(state.identity)).slots;
+      !guests.transient() &&
+      guests.equipment_slots(state.identity) !=
+          core::talent_effects(guests.talents(state.identity)).slots;
   if (state.world) {
     state.world->enqueue_loadout(state.account, world_loadout(state.equipment));
   }
@@ -43,6 +45,11 @@ void refresh_loadout(LogicalSession& state, store::Guests& guests) {
 }  // namespace
 
 void enqueue_progression(const LogicalSession& state, store::Guests& guests) {
+  if (guests.transient()) {
+    state.world->set_rift_slots(state.account, guests.equipment_slots(state.identity));
+    state.world->enqueue_level(state.account, 1);
+    return;
+  }
   state.world->enqueue_talents(state.account, guests.talents(state.identity));
   state.world->enqueue_level(state.account,
                              world::level_from_experience(guests.experience(state.identity)));
@@ -92,7 +99,7 @@ wire::GuestProfile load_profile(store::Guests& guests, const LogicalSession& sta
   // Keep the secret guest/session bearer in command identity only.
   result.token = store::public_account_id(state.identity);
   result.has_passkey = guests.has_passkey(state.identity);
-  result.experience = guests.experience(state.identity);
+  result.experience = guests.transient() ? 0 : guests.experience(state.identity);
   result.stars = guests.stars(state.identity);
   {
     const core::SystemWallClock shop_clock;
@@ -225,6 +232,7 @@ wire::GuestProfile stored_profile(store::Guests& guests, const LogicalSession& s
   }
   if (read_version) *read_version = cached->version;
   auto result = cached->profile;
+  if (guests.transient()) result.experience = 0;
   result.nickname = state.name;
   result.ban_until = state.ban_until;
   const auto selected = router ? router->selected_map(state.account)
@@ -339,6 +347,10 @@ void Sessions::bind_identity(LogicalSession& state, const std::string& identity)
 }
 
 void Sessions::refresh_shop_projection(const world::WorldCatalog& catalog) {
+  if (rift_mode()) {
+    shop_projection_.reset();
+    return;
+  }
   const auto now = unix_seconds();
   if (shop_projection_ && shop_rotation_ >= static_cast<std::int64_t>(now) / store::ShopState::rotation_seconds) {
     return;

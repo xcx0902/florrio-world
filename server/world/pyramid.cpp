@@ -17,7 +17,8 @@ constexpr double light_fringe = limits::pyramid_light_fringe;
 }
 
 void WorldInstance::rebuild_pyramid_lights() const {
-  if (!pyramid_light_dirty_ || map_->map_id() != "pyramid") {
+  if (!pyramid_light_dirty_ ||
+      (map_->map_id() != "pyramid" && map_->map_id() != "br/pyramid")) {
     return;
   }
   pyramid_light_dirty_ = false;
@@ -83,7 +84,7 @@ void WorldInstance::rebuild_pyramid_lights() const {
 }
 
 double WorldInstance::pyramid_light_radius(core::EntityId entity) const {
-  if (map_->map_id() != "pyramid") {
+  if (map_->map_id() != "pyramid" && map_->map_id() != "br/pyramid") {
     return 0;
   }
   rebuild_pyramid_lights();
@@ -92,7 +93,7 @@ double WorldInstance::pyramid_light_radius(core::EntityId entity) const {
 }
 
 bool WorldInstance::pyramid_illuminated(core::Vec2 point, double radius) const {
-  if (map_->map_id() != "pyramid") {
+  if (map_->map_id() != "pyramid" && map_->map_id() != "br/pyramid") {
     return true;
   }
   rebuild_pyramid_lights();
@@ -106,7 +107,8 @@ bool WorldInstance::pyramid_illuminated(core::Vec2 point, double radius) const {
 }
 
 void WorldInstance::begin_pyramid_shift() {
-  if (map_->map_id() != "pyramid" || pyramid_changing()) {
+  if ((map_->map_id() != "pyramid" && map_->map_id() != "br/pyramid") ||
+      pyramid_changing()) {
     return;
   }
   pyramid_reset_at_ = elapsed_ + limits::pyramid_shift_warning;
@@ -114,7 +116,7 @@ void WorldInstance::begin_pyramid_shift() {
 }
 
 void WorldInstance::update_pyramid() {
-  if (map_->map_id() != "pyramid") {
+  if (map_->map_id() != "pyramid" && map_->map_id() != "br/pyramid") {
     return;
   }
   if (pyramid_changing() && elapsed_ + 1e-9 >= pyramid_reset_at_) {
@@ -151,7 +153,8 @@ void WorldInstance::update_pyramid() {
 
 void WorldInstance::reset_pyramid() {
   const auto seed = static_cast<std::uint32_t>(rng_.uniform_u64(core::RngStream::ecology));
-  const auto next = std::make_shared<const GardenMap>(GardenMap::generate_pyramid(seed));
+  const auto next = std::make_shared<const GardenMap>(
+      GardenMap::generate_pyramid(seed, catalog_->rift_mode()));
   std::vector<core::EntityId> removed, survivors;
   for (const auto& [entity, value] : profiles_) {
     if (value.kind == EntityKind::player ||

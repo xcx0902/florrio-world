@@ -109,6 +109,27 @@ DevReply handle_dev_request(const DevRequest& request, const DevAccess& access) 
           ok = selected.session.position_at_npc(static_cast<std::uint32_t>(object));
         } else if (name == "rescue") {
           ok = rescue_target && selected.session.prepare_rescue(*rescue_target);
+        } else if (name == "rift-protect") {
+          const auto* player = world->players().find_account(selected.session.account());
+          auto* profile = player ? world->profile(player->body) : nullptr;
+          ok = world->catalog()->rift_mode() && player &&
+               player->phase == florr::sim::PlayerPhase::alive && profile;
+          if (ok) profile->status.invulnerable_until = world->elapsed() + 600;
+        } else if (name == "rift-pickup") {
+          const auto* player = world->players().find_account(selected.session.account());
+          const auto* body = player ? world->bodies().find(player->body) : nullptr;
+          ok = world->catalog()->rift_mode() && player &&
+               player->phase == florr::sim::PlayerPhase::alive && body;
+          if (ok) world->spawn_drop(florr::world::Petal::basic, static_cast<florr::world::Rarity>(1),
+                                    body->position, selected.session.account());
+        } else if (name == "rift-reward-crown" || name == "rift-reward-basic") {
+          const auto* player = world->players().find_account(selected.session.account());
+          auto* body = player ? world->bodies().find(player->body) : nullptr;
+          ok = world->catalog()->rift_mode() && world->map().map_id() == "br/victory" &&
+               player && player->phase == florr::sim::PlayerPhase::alive && body;
+          if (ok) body->position = name == "rift-reward-crown"
+                                      ? florr::core::Vec2{2560, 3072}
+                                      : florr::core::Vec2{1536, 3072};
         } else if (const auto fixture = florr::world::fixtures::parse(name)) {
           world->enqueue_fixture(*fixture);
         } else {

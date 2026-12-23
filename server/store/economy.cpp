@@ -1,4 +1,5 @@
 #include "store/guests.hpp"
+#include "store/transient.hpp"
 
 #include "store/account_queries.hpp"
 #include "store/operations.hpp"
@@ -215,15 +216,27 @@ ShopState read_shop(sqlite3* db, const std::string& token) {
 }  // namespace
 std::vector<EquipmentEntry> Guests::equipment(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    std::vector<EquipmentEntry> result;
+    if (const auto* account = memory_->find(token)) {
+      for (const auto& [slot, item] : account->equipment) result.push_back(item);
+    }
+    return result;
+  }
   return read_equipment(db_, token);
 }
 
 std::uint32_t Guests::equipment_slots(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    const auto* account = memory_->find(token);
+    return account ? account->slots() : 5;
+  }
   return read_equipment_slots(db_, token);
 }
 
 bool Guests::settle_equipment_slots(const std::string& token) {
+  if (memory_) return false;
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   const auto before = read_equipment_slots(db_, token);
@@ -239,6 +252,10 @@ bool Guests::settle_equipment_slots(const std::string& token) {
 
 EconomyResult Guests::consume_equipped(const std::string& token, const std::string& key,
                                        const EquipmentEntry& item) {
+  if (memory_) {
+    std::lock_guard lock(mutex_);
+    return memory_->consume(token, key, item, *operations_);
+  }
   if (!bounded_text(key, limits::operation_key_bytes)) {
     return rejected("invalid-operation");
   }
@@ -266,6 +283,7 @@ EconomyResult Guests::consume_equipped(const std::string& token, const std::stri
 }
 
 core::TalentSet Guests::talents(const std::string& token) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   return read_talents(db_, token);
 }
@@ -273,6 +291,7 @@ core::TalentSet Guests::talents(const std::string& token) const {
 EconomyResult Guests::change_talents(const std::string& token, const std::string& key,
                                      std::optional<std::uint32_t> talent, bool unlock,
                                      std::uint32_t minimum_slots) {
+  if (memory_) return TransientStore::rejected("unavailable-in-rift");
   if (!bounded_text(key, limits::operation_key_bytes) ||
       minimum_slots > limits::maximum_active_loadout_slots ||
       (talent && !core::talent_definition(*talent))) {
@@ -337,6 +356,11 @@ EconomyResult Guests::change_equipment(const std::string& token, const std::stri
                                        const std::vector<EquipmentEntry>& items,
                                        std::optional<std::uint32_t> loadout_index,
                                        std::optional<std::size_t> locked_slot) {
+  if (memory_) {
+    std::lock_guard lock(mutex_);
+    return memory_->change_equipment(token, key, operation, items, loadout_index, locked_slot,
+                                     *operations_);
+  }
   if (!bounded_text(key, limits::operation_key_bytes) || items.empty() ||
       items.size() > limits::maximum_inventory_slots ||
       (loadout_index &&
@@ -448,6 +472,10 @@ EconomyResult Guests::change_equipment(const std::string& token, const std::stri
 
 PlayerSettings Guests::settings(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    const auto* account = memory_->find(token);
+    return account ? account->settings : PlayerSettings{};
+  }
   PlayerSettings result;
   Statement settings(db_,
                      "SELECT auto_save,selected_loadout,auto_activate_bonus "
@@ -509,11 +537,13 @@ std::uint32_t Bonus::multiplier(double now) const {
 }
 
 Bonus Guests::bonus(const std::string& token) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   return read_bonus(db_, token);
 }
 
 std::map<std::string, std::uint32_t> Guests::active_bonuses(double now) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   // Each activation invalidates all connections to this save. Include future
   // activations for manual clocks and re-evaluate expiry at the tick boundary.
@@ -540,6 +570,7 @@ std::map<std::string, std::uint32_t> Guests::active_bonuses(double now) const {
 }
 
 std::uint32_t Guests::stars(const std::string& token) const {
+  if (memory_) return 0;
   std::lock_guard lock(mutex_);
   Statement query(db_, "SELECT stars FROM profiles WHERE account=?1", token);
   return query.step() == SQLITE_ROW
@@ -564,6 +595,7 @@ std::uint32_t shop_price(const ShopOffer& offer, const core::ShopRules& rules) {
 }
 
 ShopState Guests::shop(const std::string& token, const core::ShopRules& rules, double now) {
+  if (memory_) return {};
   if (!std::isfinite(now) || now < 0 || now >= limits::maximum_npc_time) {
     throw std::invalid_argument("Invalid shop clock");
   }
@@ -588,6 +620,7 @@ ShopState Guests::shop(const std::string& token, const core::ShopRules& rules, d
 
 EconomyResult Guests::lock_shop(const std::string& token, const std::string& key, bool locked,
                                 const core::ShopRules& rules, double now) {
+  if (memory_) return TransientStore::rejected("unavailable-in-rift");
   if (!bounded_text(key, limits::operation_key_bytes) || !std::isfinite(now) || now < 0 ||
       now >= limits::maximum_npc_time) {
     return rejected("invalid-shop-lock");
@@ -614,6 +647,7 @@ EconomyResult Guests::lock_shop(const std::string& token, const std::string& key
 EconomyResult Guests::buy_shop_petal(const std::string& token, const std::string& key,
                                      const ShopOffer& offer, const core::ShopRules& rules,
                                      double now) {
+  if (memory_) return TransientStore::rejected("unavailable-in-rift");
   const auto price = shop_price(offer, rules);
   if (!price || !bounded_text(key, limits::operation_key_bytes) || !std::isfinite(now) ||
       now < 0 || now >= limits::maximum_npc_time) {
@@ -647,6 +681,7 @@ EconomyResult Guests::buy_shop_petal(const std::string& token, const std::string
 }
 
 bool Guests::claim_daily_stars(const std::string& token, double now) {
+  if (memory_) return false;
   if (!std::isfinite(now) || now < 0 || now >= limits::maximum_npc_time) return false;
   const auto day = static_cast<std::int64_t>(std::floor((now + 8 * 3600) / 86400));
   std::lock_guard lock(mutex_);
@@ -664,6 +699,7 @@ bool Guests::claim_daily_stars(const std::string& token, double now) {
 }
 
 EconomyResult Guests::activate_bonus(const std::string& token, const std::string& key, double now) {
+  if (memory_) return TransientStore::rejected("unavailable-in-rift");
   if (!bounded_text(key, limits::operation_key_bytes) || !std::isfinite(now) || now < 0) {
     return rejected("invalid-bonus");
   }
@@ -758,6 +794,31 @@ Guests::save_settings(const std::string& token, const std::string& key,
     }
   }
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    auto* account = memory_->find(token);
+    if (!account) return TransientStore::rejected("unknown-account");
+    std::lock_guard guard(operations_->mutex);
+    if (const auto prior = TransientStore::replay(*operations_, token, key, fingerprint))
+      return *prior;
+    auto updated = account->settings;
+    if (auto_save) updated.auto_save = *auto_save;
+    if (auto_activate_bonus) updated.auto_activate_bonus = *auto_activate_bonus;
+    for (const auto& [tag, bytes] : extra_fields) updated.extra_fields[tag] = bytes;
+    std::size_t bytes{};
+    for (const auto& [tag, field] : updated.extra_fields) bytes += field.size();
+    if (updated.extra_fields.size() > limits::maximum_loadout_fields ||
+        bytes > limits::maximum_field_batch_bytes) return TransientStore::rejected("invalid-settings");
+    if (const auto field = updated.extra_fields.find(11); field != updated.extra_fields.end())
+      updated.hide_other_petals = field->second[0] != 0;
+    for (const auto& loadout : normalized) {
+      const auto existing = std::ranges::find(updated.loadouts, loadout.index, &SavedLoadout::index);
+      if (existing == updated.loadouts.end()) updated.loadouts.push_back(loadout);
+      else *existing = loadout;
+    }
+    std::ranges::sort(updated.loadouts, {}, &SavedLoadout::index);
+    account->settings = std::move(updated);
+    return TransientStore::commit(*account, *operations_, token, key, fingerprint);
+  }
   EconomyOperation write{Transaction(db_), *operations_, token, key, fingerprint};
   if (const auto replay = write.replay()) {
     return *replay;
@@ -817,6 +878,7 @@ Guests::save_settings(const std::string& token, const std::string& key,
 EconomyResult Guests::craft(const std::string& token, const std::string& key, std::uint32_t type,
                             int rarity, std::uint32_t selected, std::uint32_t observed_count,
                             const std::function<CraftRoll()>& next_roll) {
+  if (memory_) return TransientStore::rejected("unavailable-in-rift");
   // LOCAL-CHOICE: five-material attempts, 64% / 2^rarity chance, 1..4 loss.
   // Official server pity/boost rules remain unknown; this never consumes equipment.
   if (!bounded_text(key, limits::operation_key_bytes) || type == 0 ||
@@ -883,6 +945,7 @@ EconomyResult Guests::craft(const std::string& token, const std::string& key, st
 EconomyResult Guests::plinko(const std::string& token, const std::string& key, std::uint32_t roll,
                              std::uint32_t type, int rarity,
                              const std::function<std::uint32_t()>& next_path) {
+  if (memory_) return TransientStore::rejected("unavailable-in-rift");
   if (!bounded_text(key, limits::operation_key_bytes) || type != 75 || rarity < 0 ||
       rarity > limits::maximum_droppable_rarity || !next_path)
     return rejected("invalid-plinko");
@@ -908,12 +971,14 @@ EconomyResult Guests::plinko(const std::string& token, const std::string& key, s
 }
 
 NpcStatus Guests::npc_status(const std::string& token, double now) const {
+  if (memory_) return {};
   if (!valid_npc_time(now)) return {};
   std::lock_guard lock(mutex_);
   return read_npc_status(db_, token, now);
 }
 
 std::vector<ForgeState> Guests::forge_states() const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement query(db_, "SELECT type,owner,forged_at,ready_at,forge_count FROM forged_uniques "
                        "ORDER BY type");
@@ -929,6 +994,7 @@ std::vector<ForgeState> Guests::forge_states() const {
 
 NpcResult Guests::trade(const std::string& token, const std::string& key, std::uint32_t type,
                         int rarity, double now) {
+  if (memory_) return reject_npc("unavailable-in-rift");
   if (!bounded_text(key, limits::operation_key_bytes) || !valid_npc_time(now) ||
       !core::tradable_petal(type, rarity))
     return reject_npc("invalid-trade");
@@ -955,6 +1021,7 @@ NpcResult Guests::trade(const std::string& token, const std::string& key, std::u
 
 NpcResult Guests::oracle_craft(const std::string& token, const std::string& key,
                                std::uint32_t type, int rarity, double now) {
+  if (memory_) return reject_npc("unavailable-in-rift");
   if (!bounded_text(key, limits::operation_key_bytes) || !valid_npc_time(now) || type == 0 ||
       type > limits::maximum_petal_type || rarity < 0 ||
       rarity > limits::maximum_droppable_rarity || type == 1)
@@ -984,6 +1051,7 @@ NpcResult Guests::oracle_craft(const std::string& token, const std::string& key,
 
 NpcResult Guests::forge(const std::string& token, const std::string& key, std::uint32_t type,
                         double now) {
+  if (memory_) return reject_npc("unavailable-in-rift");
   if (!bounded_text(key, limits::operation_key_bytes) || !valid_npc_time(now) ||
       !core::forgeable_petal(type))
     return reject_npc("invalid-forge");
@@ -1054,6 +1122,7 @@ NpcResult Guests::forge(const std::string& token, const std::string& key, std::u
 
 NpcResult Guests::absorb(const std::string& token, const std::string& key,
                          const std::vector<InventoryEntry>& items, double now) {
+  if (memory_) return reject_npc("unavailable-in-rift");
   if (!bounded_text(key, limits::operation_key_bytes) || !valid_npc_time(now) ||
       items.empty() || items.size() > limits::maximum_absorb_items)
     return reject_npc("invalid-absorb");
@@ -1114,6 +1183,7 @@ NpcResult Guests::assemble(const std::string& token, const std::string& key,
 
 NpcResult Guests::assemble(const std::string& token, const std::string& key,
                            std::uint32_t recipe_index, int rarity, std::uint32_t count, double now) {
+  if (memory_) return reject_npc("unavailable-in-rift");
   if (!bounded_text(key, limits::operation_key_bytes) || !valid_npc_time(now) ||
       rarity < 0 || rarity > limits::maximum_rarity ||
       recipe_index >= core::assembler_recipes.size() || !count)

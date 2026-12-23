@@ -117,6 +117,12 @@ void Session::sync_world() {
     persist_world_progress();
     return;
   }
+  if (state_->rift) {
+    const auto* arrival = destination->players().find_account(state_->account);
+    // Rift settlement queues a fresh join. Retire the source only when its
+    // replacement can be projected in the same snapshot.
+    if (!arrival || !arrival->life.valid() || !arrival->body.valid()) return;
+  }
   if (sessions_.squad_scope(state_->world) != sessions_.squad_scope(destination)) {
     sessions_.leave_squad(state_->identity);
   }
@@ -148,7 +154,8 @@ void Session::sync_world() {
   state_->transfer_source_position = {state_->entity_x, state_->entity_y};
   state_->transfer_source_portal.reset();
   state_->transfer_source_spin_completed = false;
-  bool immediate_transfer{};
+  bool immediate_transfer = state_->rift &&
+      (destination->map().map_id() == "br/hel" || destination->map().map_id() == "br/victory");
   for (const auto& [identity, operation] : sessions_.router_->operations()) {
     (void)identity;
     if (operation.account == state_->account && operation.source_life == state_->life &&

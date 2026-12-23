@@ -84,6 +84,7 @@ void WorldInstance::update_drops(double dt, const TickTasks& tasks) {
     drop.position = map_->resolve_move(drop.position, movement, 35);
     body->position = drop.position;
   });
+  if (catalog_->rift_mode()) return;
   std::vector<core::EntityId> merged;
   std::vector<std::uint8_t> retired;
   std::vector<std::size_t> candidates;
@@ -297,8 +298,20 @@ core::EntityId WorldInstance::spawn_drop(Petal kind, Rarity rarity, core::Vec2 p
   return entity;
 }
 
+void WorldInstance::spread_drops(std::size_t first_drop, core::Vec2 center) {
+  if (first_drop >= drops_.size()) return;
+  const auto count = drops_.size() - first_drop;
+  if (count <= 1) return;
+  for (std::size_t index = 0; index < count; ++index) {
+    const double angle = tau * static_cast<double>(index) / static_cast<double>(count);
+    drops_[first_drop + index].destination =
+        map_->resolve_move(center, core::Vec2{std::cos(angle), std::sin(angle)} * 75, 35);
+  }
+}
+
 core::EntityId WorldInstance::spawn_map_pickup(core::Vec2 position) {
-  if (map_->map_id() != "pyramid" || drops_.size() >= maximum_drops ||
+  if ((map_->map_id() != "pyramid" && map_->map_id() != "br/pyramid") ||
+      drops_.size() >= maximum_drops ||
       !position.finite() || map_->blocked(position, 35)) {
     throw std::invalid_argument("Invalid Pyramid Map pickup");
   }

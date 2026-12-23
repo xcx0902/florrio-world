@@ -136,6 +136,7 @@ struct TransferPlayer {
   std::optional<CheckpointProgress> checkpoint;
   TalentSet talents;
   std::uint32_t level{1};
+  std::size_t rift_slots{5};
   double second_chance_remaining{};
   double mana{};
   double undead_remaining{}, undead_duration{}, undead_unrevivable{};
@@ -204,6 +205,7 @@ class WorldInstance {
   [[nodiscard]] const std::vector<DroppedItem>& drops() const { return drops_; }
   [[nodiscard]] std::uint64_t event_cursor() const { return event_sequence_; }
   [[nodiscard]] double elapsed() const { return elapsed_; }
+  void set_rift_elapsed(double elapsed);
   // A dispatcher must complete the call (or rethrow its exception) before
   // returning. The router uses it to keep external handlers on its own thread.
   using CallbackDispatcher = std::function<void(std::function<void()>)>;
@@ -327,6 +329,7 @@ class WorldInstance {
   void enqueue_loadout(core::AccountId account, const Loadout& loadout);
   void enqueue_talents(core::AccountId account, const TalentSet& talents);
   void enqueue_level(core::AccountId account, std::uint32_t level);
+  void set_rift_slots(core::AccountId account, std::size_t slots);
   [[nodiscard]] TalentEffects talent_stats(core::AccountId account) const;
   [[nodiscard]] std::optional<std::size_t> locked_bandage_slot(core::AccountId account) const;
   [[nodiscard]] const TalentSet& player_talents(core::AccountId account) const;
@@ -384,6 +387,7 @@ class WorldInstance {
                                           double orbit_phase);
   core::EntityId spawn_drop(Petal kind, Rarity rarity, core::Vec2 position, core::AccountId owner = {},
                             std::uint64_t count = 1);
+  void spread_drops(std::size_t first_drop, core::Vec2 center);
   bool erase_entity(core::EntityId entity);
 
   [[nodiscard]] core::Vec2 spawn_point() const { return map_->spawn_point(); }
@@ -719,6 +723,8 @@ class WorldInstance {
   std::map<core::AccountId, ActiveTalents> talents_;
   std::map<core::AccountId, TalentSet> pending_talents_;
   std::map<core::AccountId, std::uint32_t> levels_, pending_levels_;
+  std::map<core::AccountId, std::size_t> rift_slots_;
+  double rift_elapsed_{};
   std::map<core::AccountId, double> second_chance_ready_;
   std::map<core::AccountId, std::string> names_, pending_names_;
   std::map<core::AccountId, CheckpointProgress> checkpoints_;

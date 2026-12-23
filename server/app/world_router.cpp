@@ -459,9 +459,11 @@ void WorldRouter::load_maps(const std::filesystem::path& index) {
   const auto base = std::filesystem::weakly_canonical(index.parent_path());
   for (const auto& entry : root.at("maps").items()) {
     const auto& name = entry.at("mapId").as_string();
+    const bool rift = primary_.map().map_id().starts_with("br/");
+    if (rift != name.starts_with("br/")) continue;
     const bool mound = name.size() == 9 && name.starts_with("ant_hole") &&
                        name.back() >= '1' && name.back() <= '5';
-    if (!entry.at("enabled").as_bool() && !mound) {
+    if (!rift && !entry.at("enabled").as_bool() && !mound) {
       continue;
     }
     const auto path = std::filesystem::weakly_canonical(base / entry.at("compiled").as_string());
@@ -487,10 +489,12 @@ void WorldRouter::load_maps(const std::filesystem::path& index) {
   if (const auto* dynamic = root.find("dynamicMaps")) {
     for (const auto& entry : dynamic->items()) {
       const auto* enabled = entry.find("enabled");
-      if (entry.at("mapId").as_string() != "pyramid" || !enabled || !enabled->as_bool()) {
+      const bool rift = primary_.map().map_id().starts_with("br/");
+      if (entry.at("mapId").as_string() != (rift ? "br/pyramid" : "pyramid") ||
+          (!rift && (!enabled || !enabled->as_bool()))) {
         continue;
       }
-      auto pyramid = std::make_shared<world::GardenMap>(world::GardenMap::generate_pyramid(1));
+      auto pyramid = std::make_shared<world::GardenMap>(world::GardenMap::generate_pyramid(1, rift));
       pyramid->prepare_navigation();
       register_map(std::move(pyramid));
     }
@@ -499,6 +503,19 @@ void WorldRouter::load_maps(const std::filesystem::path& index) {
 }
 void WorldRouter::set_initializer(std::function<void(world::WorldInstance&)> initializer) {
   initializer_ = std::move(initializer);
+}
+bool WorldRouter::rift_destination(core::AccountId account, core::ConnectionId connection,
+                                    bool victory) {
+  if (stepping_ || !primary_.map().map_id().starts_with("br/")) return false;
+  auto* target = ensure_world(victory ? "br/victory" : "br/hel");
+  if (!target) return false;
+  auto* source = world_for(account);
+  confirm_projection(account, *source);
+  source->expire_account(account);
+  target->expire_account(account);
+  remember(account, *target);
+  target->enqueue_join(account, connection);
+  return true;
 }
 world::WorldInstance* WorldRouter::find_world(std::string_view map) const {
   const auto found = worlds_.find(std::string(map));

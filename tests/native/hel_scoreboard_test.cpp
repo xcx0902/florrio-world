@@ -238,7 +238,7 @@ void ranking_and_frozen_projection() {
   auto records = app::world_baseline_records(state, phases, true, views);
   std::vector<wire::ScoreboardEntry> rows;
   for (const auto& entry : board.leaders)
-    rows.push_back({state.hel_score_handles.at(entry.body), wire::native_score(entry.score), entry.name});
+    rows.push_back({state.hel_score_handles.at(entry.account), wire::native_score(entry.score), entry.name});
   rows.push_back({state.entity_handle, 1000, "Player 13"});
   const auto expected = wire::scoreboard_delta(state.hel_scoreboard_handle, rows, 13);
   check(std::ranges::find(records, expected) != records.end() && state.wire_handles.size() == 1 &&
@@ -253,10 +253,10 @@ void ranking_and_frozen_projection() {
   check(std::ranges::find(records, expected) != records.end(),
         "A full baseline must resend an unchanged scoreboard");
   state.publication_snapshot = nullptr;
-  const auto retired = stable_aliases.at(f.player(1).body);
+  const auto retired = stable_aliases.at(core::AccountId(1));
   app::PublishViews live(f.instance);
   records = app::world_delta_records(state, phases, live, commands);
-  check(!state.hel_score_handles.contains(f.player(1).body) &&
+  check(!state.hel_score_handles.contains(core::AccountId(1)) &&
             std::ranges::find(state.pending_deletions, retired) != state.pending_deletions.end() &&
             state.allocated_handles.contains(retired),
         "A leader leaving the top nine must queue its alias for acknowledged retirement");

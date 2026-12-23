@@ -173,6 +173,32 @@ Result Session::receive_reliable(const Bytes& frame) {
 
 void Session::handle_request(const wire::ClientRequest& request, Feedback& feedback) {
   if (update_ban()) return;
+  if (sessions_.rift_mode()) {
+    switch (request.command) {
+      case client_command::passkey_challenge:
+      case client_command::passkey_create:
+      case client_command::passkey_get:
+      case client_command::craft:
+      case client_command::plinko:
+      case client_command::trade:
+      case client_command::oracle_craft:
+      case client_command::forge:
+      case client_command::assemble:
+      case client_command::absorb:
+      case client_command::select_map:
+      case client_command::activate_bonus:
+      case client_command::buy_shop_petal:
+      case client_command::lock_shop:
+      case client_command::buy_talent:
+      case client_command::refund_talent:
+      case client_command::reset_talents:
+        return;
+      case client_command::nickname:
+        feedback.profile_changed = true;
+        return;
+      default: break;
+    }
+  }
   switch (request.command) {
     case client_command::passkey_challenge:
     case client_command::passkey_create:
@@ -247,6 +273,10 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
       break;
     case client_command::ready:
       if (request.payload == Bytes{1} && !state_->playing) {
+        if (!sessions_.join_rift(*state_)) {
+          feedback.reject("rift-match-unavailable");
+          return;
+        }
         // The native Ready button queues its request with a single 1.
         // Entering the world is the authoritative session transition; it
         // is never inferred from a client-side gate or written into the
@@ -383,6 +413,7 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
     case client_command::chat_command:
       break;  // Recognize the legacy record for sequencing only.
     default:
+      if (sessions_.rift_mode()) return;
       sessions_.receive_social(*state_, request.command, request.payload);
       break;
   }
@@ -407,6 +438,8 @@ void Session::handle_input(const wire::ClientRequest& request) {
                                    !state_->transfer_pending &&
                                    state_->transfer_animation == LogicalSession::TransferAnimation::none &&
                                    state_->last_confirmed_tick >= state_->receipt_floor) {
+    // The native Rift death screen holds input bit 3 while waiting for Revive.
+    if (state_->rift && (buttons & 8)) sessions_.revive_rift(*state_);
     world->enqueue_input(control, state_->life, input);
   } else if (!state_->life.valid() && state_->receipt_floor == 0) {
     state_->pending_input = input;

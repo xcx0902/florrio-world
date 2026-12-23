@@ -1,4 +1,5 @@
 #include "store/guests.hpp"
+#include "store/transient.hpp"
 #include "store/operations.hpp"
 #include "store/sqlite.hpp"
 
@@ -481,7 +482,12 @@ class Guests::WalCheckpointer {
   std::jthread worker_;
 };
 
-Guests::Guests(const std::filesystem::path& path) {
+Guests::Guests(const std::filesystem::path& path, bool transient) {
+  if (transient) {
+    operations_ = std::make_shared<OperationCache>();
+    memory_ = std::make_unique<TransientStore>();
+    return;
+  }
   if (path.has_parent_path()) {
     std::filesystem::create_directories(path.parent_path());
   }
@@ -536,6 +542,7 @@ std::unique_ptr<Guests> Guests::open_account_store() {
 }
 
 void Guests::enable_nonblocking_writes() {
+  if (memory_) return;
   check(sqlite3_busy_timeout(db_, 0), db_);
   nonblocking_writes_ = true;
 }
@@ -545,6 +552,7 @@ std::unique_lock<std::mutex> Guests::background_write_access() {
 }
 
 std::unique_lock<std::mutex> Guests::try_write_access() {
+  if (memory_) return background_write_access();
   if (!nonblocking_writes_) return background_write_access();
   std::unique_lock admission(operations_->writer, std::try_to_lock);
   if (!admission) return {};
@@ -562,7 +570,7 @@ std::unique_lock<std::mutex> Guests::try_write_access() {
 }
 
 Guests::~Guests() {
-  sqlite3_close(db_);
+  if (db_) sqlite3_close(db_);
 }
 
 }  // namespace florr::store

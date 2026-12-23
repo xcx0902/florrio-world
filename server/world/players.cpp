@@ -34,6 +34,7 @@ void WorldInstance::expire_account(core::AccountId account) {
   names_.erase(account);
   talents_.erase(account);
   levels_.erase(account);
+  rift_slots_.erase(account);
   second_chance_ready_.erase(account);
   unrevivable_until_.erase(account);
   unrevivable_duration_.erase(account);
@@ -84,7 +85,8 @@ void WorldInstance::start_hel_second_chance_cooldown(core::AccountId account) {
 }
 
 std::optional<core::Vec2> WorldInstance::available_spawn(core::AccountId account) {
-  if (map_->map_id() == "hel") return available_mark_spawn(account);
+  if (map_->map_id() == "hel" || map_->map_id() == "br/main" ||
+      map_->map_id() == "br/hel") return available_mark_spawn(account);
   if (const auto entrance = reentry_points_.find(account); entrance != reentry_points_.end()) {
     return safe_near(entrance->second, 256);
   }
@@ -324,7 +326,7 @@ void WorldInstance::apply_death(core::LifeId life) {
       value->poison_death = false;
     }
     value->health = 0;
-    value->hel_score = 0;
+    if (!catalog_->rift_mode()) value->hel_score = 0;
   }
   const auto damage = last_damage_.find(result.body);
   const auto detail = damage == last_damage_.end() ? DamageEvent{} : damage->second;
@@ -346,7 +348,12 @@ void WorldInstance::apply_respawn(const RespawnQueueEntry& entry) {
            {}, entry.life, map_->spawn_point());
     return;
   }
-  const auto spawn = available_spawn(previous->account);
+  std::optional<core::Vec2> spawn;
+  if (catalog_->rift_mode()) {
+    if (const auto* corpse = store_.find(previous->body)) spawn = corpse->position;
+  } else {
+    spawn = available_spawn(previous->account);
+  }
   if (!spawn) {
     record(event::RespawnRejected{event::SpawnRejection::no_safe_spawn},
            {}, entry.life, map_->spawn_point());
@@ -368,6 +375,9 @@ void WorldInstance::apply_respawn(const RespawnQueueEntry& entry) {
   profile_value.status.invulnerable_until = elapsed_ + combat_rules_.respawn_protection;
   profiles_[result.body] = std::move(profile_value);
   equip_initial_petals(result.life);
+  recompute_player_stats(result.life);
+  profiles_.at(result.body).health = profiles_.at(result.body).max_health;
+  recharge_petals(result.life);
   unrevivable_until_.erase(account);
   unrevivable_duration_.erase(account);
   input_queue_.erase(entry.connection);

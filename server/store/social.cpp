@@ -1,4 +1,5 @@
 #include "store/guests.hpp"
+#include "store/transient.hpp"
 
 #include "store/account_queries.hpp"
 #include "store/sqlite.hpp"
@@ -11,6 +12,10 @@
 namespace florr::store {
 SocialSettings Guests::social_settings(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    const auto* account = memory_->find(token);
+    return account ? account->social : SocialSettings{false, false, false, false, false, false};
+  }
   SocialSettings result;
   Statement query(db_,
                   "SELECT auto_join_squads,receive_squad_invites,local_chat,whispers,"
@@ -29,6 +34,13 @@ SocialSettings Guests::social_settings(const std::string& token) const {
 
 bool Guests::save_social_settings(const std::string& token, const SocialSettings& settings) {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    if (auto* account = memory_->find(token)) {
+      account->social = {false, false, false, false, false, false};
+      return true;
+    }
+    return false;
+  }
   Transaction transaction(db_);
   if (!has_profile(db_, token)) {
     return false;
@@ -141,6 +153,12 @@ void join_guild(sqlite3* db, const std::string& actor, const std::string& id) {
 
 std::optional<std::string> Guests::account_by_name(const std::string& value) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    for (const auto& [token, account] : memory_->accounts) {
+      if (account.name == value) return token;
+    }
+    return {};
+  }
   Statement query(db_, "SELECT account FROM profiles WHERE name=?1 COLLATE NOCASE", value);
   if (query.step() != SQLITE_ROW) {
     return std::nullopt;
@@ -153,6 +171,12 @@ std::optional<std::string> Guests::account_by_public_id(const std::string& id) c
     return std::nullopt;
   }
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    for (const auto& [token, account] : memory_->accounts) {
+      if (public_account_id(token) == id) return token;
+    }
+    return {};
+  }
   Statement query(db_, "SELECT account FROM profiles ORDER BY account");
   while (query.step() == SQLITE_ROW) {
     auto account = column_text(query.value, 0);
@@ -169,6 +193,13 @@ PublishProfiles Guests::publish_profiles(std::span<const std::string> accounts) 
     return profiles;
   }
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    for (const auto& token : accounts) {
+      const auto* account = memory_->find(token);
+      profiles[token].version = account ? account->version : 0;
+    }
+    return profiles;
+  }
   // Hold the WAL read lock once per batch. Release it before world projection
   // or any transfer writes, and share a single roster among guild members.
   Transaction snapshot(db_, Transaction::Mode::read);
@@ -202,11 +233,13 @@ PublishProfiles Guests::publish_profiles(std::span<const std::string> accounts) 
 }
 
 std::optional<Guild> Guests::guild(const std::string& token) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   return read_guild(db_, member_guild(db_, token));
 }
 
 std::string Guests::guild_tag(const std::string& token) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement query(db_,
                   "SELECT g.tag FROM guild_members m JOIN guilds g ON g.id=m.guild_id "
@@ -221,6 +254,7 @@ std::uint64_t Guests::guild_revision() const {
 }
 
 std::optional<Guild> Guests::guild_invite(const std::string& token) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement query(db_,
                   "SELECT guild_id FROM guild_invites WHERE account=?1 AND "
@@ -234,6 +268,7 @@ std::optional<Guild> Guests::guild_invite(const std::string& token) const {
 
 SocialResult Guests::create_guild(const std::string& actor, const std::string& name_value,
                                   const std::string& tag) {
+  if (memory_) return {false, SocialError::not_in_guild};
   if (!valid_nickname(name_value)) {
     return {false, SocialError::invalid_guild_name};
   }
@@ -260,6 +295,7 @@ SocialResult Guests::create_guild(const std::string& actor, const std::string& n
 
 SocialResult Guests::invite_guild(const std::string& actor, const std::string& target,
                                   std::int64_t lifetime_seconds) {
+  if (memory_) return {false, SocialError::not_in_guild};
   if (actor == target) {
     return {false, SocialError::target_self};
   }
@@ -290,6 +326,7 @@ SocialResult Guests::invite_guild(const std::string& actor, const std::string& t
 }
 
 SocialResult Guests::accept_guild(const std::string& actor) {
+  if (memory_) return {false, SocialError::not_in_guild};
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   if (const auto error = guild_join_error(db_, actor); error != SocialError::none) {
@@ -316,6 +353,7 @@ SocialResult Guests::accept_guild(const std::string& actor) {
 }
 
 SocialResult Guests::leave_guild(const std::string& actor) {
+  if (memory_) return {false, SocialError::not_in_guild};
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   const auto current = read_guild(db_, member_guild(db_, actor));
@@ -336,6 +374,7 @@ SocialResult Guests::leave_guild(const std::string& actor) {
 }
 
 SocialResult Guests::kick_guild(const std::string& actor, const std::string& target) {
+  if (memory_) return {false, SocialError::not_in_guild};
   if (actor == target) {
     return {false, SocialError::guild_cannot_kick_self};
   }
@@ -354,6 +393,7 @@ SocialResult Guests::kick_guild(const std::string& actor, const std::string& tar
 }
 
 SocialResult Guests::transfer_guild(const std::string& actor, const std::string& target) {
+  if (memory_) return {false, SocialError::not_in_guild};
   if (actor == target) {
     return {false, SocialError::target_self};
   }
@@ -368,6 +408,7 @@ SocialResult Guests::transfer_guild(const std::string& actor, const std::string&
 }
 
 SocialResult Guests::set_guild_motd(const std::string& actor, const std::string& text) {
+  if (memory_) return {false, SocialError::not_in_guild};
   if (!core::valid_guild_motd(text)) {
     return {false, SocialError::invalid_guild_motd};
   }
@@ -379,6 +420,7 @@ SocialResult Guests::set_guild_motd(const std::string& actor, const std::string&
 }
 
 std::vector<std::string> Guests::blocked_accounts(const std::string& actor) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement query(db_, "SELECT target FROM blocked_accounts WHERE account=?1 ORDER BY target",
                   actor);
@@ -391,6 +433,7 @@ std::vector<std::string> Guests::blocked_accounts(const std::string& actor) cons
 
 SocialResult Guests::set_blocked(const std::string& actor, const std::string& target,
                                  bool blocked) {
+  if (memory_) return {false, SocialError::unknown_account};
   if (actor == target) {
     return {false, SocialError::target_self};
   }
@@ -425,6 +468,7 @@ SocialResult Guests::set_blocked(const std::string& actor, const std::string& ta
 }
 
 std::size_t Guests::clear_blocks(const std::string& actor) {
+  if (memory_) return 0;
   std::lock_guard lock(mutex_);
   run(db_, "DELETE FROM blocked_accounts WHERE account=?1", actor);
   return static_cast<std::size_t>(sqlite3_changes(db_));

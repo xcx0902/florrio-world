@@ -153,6 +153,7 @@ void Sessions::configure_rewards(world::WorldInstance& instance) {
       [this, pending = std::shared_future<std::vector<bool>>{}](auto pickups) mutable
           -> std::optional<std::vector<bool>> {
         CallbackTimer timer{phases.database, "pickup", pickups.size()};
+        if (rift_mode()) return rift_pickups(pickups);
         if (!reward_executor_) return rewards_.claim_pickups(pickup_claims(pickups), rules_version_);
         const bool submitted = !pending.valid();
         if (submitted) {
@@ -316,6 +317,7 @@ std::vector<store::DefeatReward> Sessions::defeat_rewards(
 }
 
 void Sessions::refresh_levels(std::span<const world::MobDefeat> defeats) {
+  if (rift_mode()) return;
   std::set<core::AccountId> recipients;
   for (const auto& defeat : defeats) {
     if (known_accounts_.contains(defeat.account)) recipients.insert(defeat.account);

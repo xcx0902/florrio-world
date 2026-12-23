@@ -144,7 +144,7 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
 
 HelScoreboard WorldInstance::hel_scoreboard() const {
   HelScoreboard result;
-  if (map_->map_id() != "hel") return result;
+  if (map_->map_id() != "hel" && !catalog_->rift_mode()) return result;
   const auto higher = [](const auto& a, const auto& b) {
     return a.score != b.score ? a.score > b.score : a.account < b.account;
   };

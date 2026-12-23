@@ -30,6 +30,8 @@ PETALS_SOURCE = REFERENCE / "exports" / "petals.jsonl"
 MOBS_SOURCE = REFERENCE / "exports" / "mobs.jsonl"
 CANDIDATES_SOURCE = REFERENCE / "analysis" / "catalog-candidates.json"
 OUTPUT = ROOT / "data" / "catalog" / "catalog.json"
+RIFT_OUTPUT = ROOT / "data" / "catalog" / "rift.json"
+RIFT_EXPORTS = ROOT / "data" / "catalog" / "rift-exports"
 REGISTRY_OUTPUT = ROOT / "server" / "world" / "catalog_registry.hpp"
 
 EXPECTED_PETALS = 118
@@ -397,9 +399,19 @@ def mob_simulation(sid: str) -> dict[str, Any]:
     return result
 
 
-def build_catalog() -> dict[str, Any]:
-    petals_raw = read_jsonl(PETALS_SOURCE)
-    mobs_raw = read_jsonl(MOBS_SOURCE)
+def build_catalog(*, rift: bool = False) -> dict[str, Any]:
+    petals_source = RIFT_EXPORTS / "petals.jsonl" if rift else PETALS_SOURCE
+    mobs_source = RIFT_EXPORTS / "mobs.jsonl" if rift else MOBS_SOURCE
+    if rift:
+        provenance = json.loads((RIFT_EXPORTS / "provenance.json").read_text())
+        if provenance["clientBuild"] != CLIENT_BUILD:
+            raise SystemExit("Rift exports do not match the selected client build")
+        for entry in provenance["files"]:
+            source = RIFT_EXPORTS / entry["path"]
+            if sha256(source) != entry["sha256"] or source.stat().st_size != entry["bytes"]:
+                raise SystemExit(f"Rift export identity mismatch: {source}")
+    petals_raw = read_jsonl(petals_source)
+    mobs_raw = read_jsonl(mobs_source)
     candidates = json.loads(CANDIDATES_SOURCE.read_text(encoding="utf-8"))
     candidate_mobs = {entry["key"]: entry for entry in candidates["mobs"]}
     candidate_petals = {entry["key"]: entry for entry in candidates["petals"]}
@@ -441,9 +453,9 @@ def build_catalog() -> dict[str, Any]:
             "name": candidate_petals.get(sid, {}).get("name", sid),
             "simulation": {"radius": petal_radius(sid)},
             "evidence": {
-                "source": str(PETALS_SOURCE.relative_to(ROOT)),
+                "source": str(petals_source.relative_to(ROOT)),
                 "line": petals_lines[record["id"]],
-                "sha256": sha256(PETALS_SOURCE),
+                "sha256": sha256(petals_source),
             },
             "rarities": rarities,
         }
@@ -506,9 +518,9 @@ def build_catalog() -> dict[str, Any]:
                 "role": "mob",
                 "simulation": mob_simulation(sid),
                 "evidence": {
-                    "source": str(MOBS_SOURCE.relative_to(ROOT)),
+                    "source": str(mobs_source.relative_to(ROOT)),
                     "line": mobs_lines[mob_id],
-                    "sha256": sha256(MOBS_SOURCE),
+                    "sha256": sha256(mobs_source),
                 },
                 "drops": record.get("drops", []),
                 "rarities": rarities,
@@ -521,14 +533,14 @@ def build_catalog() -> dict[str, Any]:
         "clientBuild": CLIENT_BUILD,
         "sources": {
             "petals": {
-                "path": str(PETALS_SOURCE.relative_to(ROOT)),
-                "sha256": sha256(PETALS_SOURCE),
+                "path": str(petals_source.relative_to(ROOT)),
+                "sha256": sha256(petals_source),
                 "records": len(petals_raw),
                 "function": "_Util_GetPetals",
             },
             "mobs": {
-                "path": str(MOBS_SOURCE.relative_to(ROOT)),
-                "sha256": sha256(MOBS_SOURCE),
+                "path": str(mobs_source.relative_to(ROOT)),
+                "sha256": sha256(mobs_source),
                 "records": len(mobs_raw),
                 "function": "_Util_GetMobs",
             },
@@ -566,6 +578,13 @@ def build_catalog() -> dict[str, Any]:
         "petals": petals,
         "mobs": mobs,
     }
+    if rift:
+        catalog["mode"] = "rift"
+        catalog["sources"]["extraction"] = {
+            "path": str((RIFT_EXPORTS / "provenance.json").relative_to(ROOT)),
+            "sha256": sha256(RIFT_EXPORTS / "provenance.json"),
+            "descriptorMode": 1,
+        }
     return catalog
 
 
@@ -627,11 +646,13 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="verify the committed catalog is current")
     parser.add_argument("--self-test", action="store_true", help="validate catalog invariants")
+    parser.add_argument("--rift", action="store_true", help="generate the independent Rift catalog")
     args = parser.parse_args()
 
-    catalog = build_catalog()
+    catalog = build_catalog(rift=args.rift)
     self_test(catalog)
-    outputs = {OUTPUT: serialized(catalog), REGISTRY_OUTPUT: registry_header(catalog)}
+    outputs = {RIFT_OUTPUT: serialized(catalog)} if args.rift else {
+        OUTPUT: serialized(catalog), REGISTRY_OUTPUT: registry_header(catalog)}
     if args.check:
         for path, text in outputs.items():
             if not path.is_file() or path.read_text(encoding="utf-8") != text:

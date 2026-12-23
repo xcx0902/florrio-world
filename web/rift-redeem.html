@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f6f8f5" />
+    <title>florr.io - Rift 奖励</title>
+    <link rel="icon" href="/favicon-32x32.png" sizes="32x32" />
+    <link rel="stylesheet" href="/register.css" />
+    <link rel="stylesheet" href="/rift-redeem.css" />
+    <script src="/rift-redeem.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/" aria-label="florr.io 主页">
+        <img src="/apple-touch-icon.png" alt="" width="56" height="56" />
+        <span>florr.io</span>
+      </a>
+      <h1>Rift 奖励兑换</h1>
+      <form id="redeem-form">
+        <label for="receipt">奖励凭据</label>
+        <textarea id="receipt" required maxlength="320" rows="5" autocomplete="off"
+          autocapitalize="none" spellcheck="false"></textarea>
+        <div class="receipt-actions">
+          <button id="copy-receipt" type="button">复制凭据</button>
+          <span id="copy-status" role="status"></span>
+        </div>
+        <div id="account-fields" hidden>
+          <label for="account-token">主服账号 Token</label>
+          <input id="account-token" type="password" required minlength="64" maxlength="64"
+            pattern="[0-9a-f]{64}" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          <a class="account-link" href="/register" target="_blank" rel="noopener">登录 / 注册</a>
+        </div>
+        <p id="form-error" role="alert" hidden></p>
+        <button id="submit" class="primary" type="submit" disabled>兑换花瓣</button>
+      </form>
+      <section id="result" aria-live="polite" hidden>
+        <h2 id="result-title"></h2>
+        <p class="account-name" id="result-message"></p>
+      </section>
+      <a id="back" class="back" href="/">返回游戏主页</a>
+    </main>
+  </body>
+</html>

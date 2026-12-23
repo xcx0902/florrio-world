@@ -101,6 +101,7 @@ add_library(
   server/app/publish.cpp
   server/app/requests.cpp
   server/app/rewards.cpp
+  server/app/rift.cpp
   server/app/runtime_info.cpp
   server/app/session.cpp
   server/app/session_diagnostics.cpp
@@ -112,15 +113,18 @@ add_library(
   server/app/world_projection.cpp
   server/app/world_router.cpp
   server/auth/passkey.cpp
+  server/auth/rift_reward.cpp
   server/catalog/package.cpp
   server/net/account_routes.cpp
   server/net/admin_routes.cpp
   server/net/bug_routes.cpp
+  server/net/rift_routes.cpp
   server/store/administration.cpp
   server/store/economy.cpp
   server/store/guests.cpp
   server/store/password.cpp
   server/store/progress.cpp
+  server/store/rift_rewards.cpp
   server/store/schema.cpp
   server/store/social.cpp
   "${WORLD_BUILD_INFO_SOURCE}"
@@ -175,6 +179,16 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  foreach(rift_test IN ITEMS memory rewards session)
+    add_executable(world_rift_${rift_test}_test tests/native/rift_${rift_test}_test.cpp)
+    target_link_libraries(world_rift_${rift_test}_test PRIVATE world_server)
+    target_compile_definitions(world_rift_${rift_test}_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME world_rift_${rift_test} COMMAND world_rift_${rift_test}_test)
+  endforeach()
+  add_executable(world_rift_world_test tests/native/rift_world_test.cpp)
+  target_link_libraries(world_rift_world_test PRIVATE world_core)
+  target_compile_definitions(world_rift_world_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME world_rift_world COMMAND world_rift_world_test)
   add_executable(world_publish_pipeline_test tests/native/publish_pipeline_test.cpp)
   target_link_libraries(world_publish_pipeline_test PRIVATE world_server)
   target_compile_definitions(world_publish_pipeline_test PRIVATE WORLD_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
@@ -507,6 +521,10 @@ if(BUILD_TESTING)
       COMMAND "${WORLD_NODE_EXECUTABLE}"
               "${CMAKE_CURRENT_SOURCE_DIR}/tools/client/hel-scoreboard-probe.mjs"
               $<TARGET_FILE:world_hel_scoreboard_test>)
+    add_test(NAME world_rift_native_protocol
+      COMMAND "${WORLD_NODE_EXECUTABLE}"
+              "${CMAKE_CURRENT_SOURCE_DIR}/tools/client/rift-protocol-probe.mjs"
+              $<TARGET_FILE:world_rift_world_test>)
   endif()
 
   add_executable(world_factory_behavior_test tests/native/factory_behavior_test.cpp)

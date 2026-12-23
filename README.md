@@ -16,6 +16,8 @@ npm start
 
 打开 **<http://localhost:8490/>** 或 **<http://127.0.0.1:8490/>**。默认存档为 `data/local/guests.sqlite`，端口可通过 `WORLD_PREVIEW_PORT` 或 `--port` 修改。
 
+独立 Rift 模式使用 `npm start -- --rift`，纯内存运行，不读写数据库，也不提供管理、注册或 Bug 页面。双服部署及奖励兑换见 [Rift 独立模式](docs/rift.md)。
+
 允许局域网设备通过本机 IP 访问：
 
 ```sh
@@ -60,6 +62,7 @@ Bug 报告页面位于 **`/report-bug`**。所有人可查看报告，已登录�
 - [协议版本层](protocol/README.md)：共享 build 定义、生成绑定与后续升级步骤。
 - [52618cae 迁移验收](reports/client-update-52618cae.md)：本次变化、迁移范围及实际验证报告（[8dc46ade](reports/client-update-8dc46ade.md) 等历史报告保持原身份）。
 - [内容目录](docs/catalog.md)、[世界地图](docs/world-maps.md)、[经济与配装](docs/economy.md)：主要玩法说明。
+- [Rift 独立模式](docs/rift.md)：独立启动、单局规则、内存状态及主服奖励兑换。
 - [模拟契约](docs/simulation-contract.md)、[怪物与花瓣机理](docs/behaviors.md)：运行时规则及校准证据边界。
 - [商店与 Stars](docs/shop.md)：20 小时轮换、锁定报价、购买与每日登录赠送。
 - [小队、公会与聊天](docs/social.md)：原生社交入口、聊天命令、保存与结算规则。

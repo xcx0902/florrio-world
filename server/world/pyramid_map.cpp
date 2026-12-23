@@ -267,9 +267,9 @@ MapShape::Rectangle rectangle_shape(core::Aabb bounds) {
 
 }  // namespace
 
-GardenMap GardenMap::generate_pyramid(std::uint32_t seed) {
+GardenMap GardenMap::generate_pyramid(std::uint32_t seed, bool rift) {
   GardenMap result;
-  result.map_id_ = "pyramid";
+  result.map_id_ = rift ? "br/pyramid" : "pyramid";
   result.source_sha256_ = "049ab99c570f9209b7b4ebfdd3f772c05751bebf1ab0fb78618e40c376262f42";
   result.pyramid_seed_ = seed;
   result.width_ = result.height_ = tile_count;
@@ -343,8 +343,10 @@ GardenMap GardenMap::generate_pyramid(std::uint32_t seed) {
   pharaoh.mobs = {{Mob::beetle_pharaoh, 1, "beetle_pharaoh"}};
   result.spawn_areas_.push_back(std::move(pharaoh));
 
-  MapWarp portal{"to_desert", MapWarp::Kind::portal, result.spawn_, "desert", "to_pyramid",
-                 "pyramid/to_desert", {MapShape::Point{result.spawn_}}};
+  MapWarp portal{rift ? "to_br_main" : "to_desert", MapWarp::Kind::portal, result.spawn_,
+                 rift ? "br/main" : "desert", rift ? "to_br_pyramid" : "to_pyramid",
+                 rift ? "br/pyramid/to_br_main" : "pyramid/to_desert",
+                 {MapShape::Point{result.spawn_}}};
   result.warps_.push_back(std::move(portal));
   const core::Aabb respawn{15872, 31616, 16896, 32640};
   result.respawns_.push_back({respawn, result.spawn_, {rectangle_shape(respawn)}});

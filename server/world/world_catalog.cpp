@@ -186,6 +186,12 @@ constexpr std::array<double, rarity_count> drop_thresholds{0,
                                                            0.9999999999999656};
 constexpr std::array<double, rarity_count> mob_drop_weights{
     60000, 15000, 1500, 100, 5, 0.1, 0.000675, 0.0000025, 0.0000025, 0.0000025};
+constexpr std::array<double, rarity_count> rift_drop_thresholds{
+    0, 0.9333333330177174, 0.9955555552188986, 0.999703703365644,
+    0.9999802465754271, 0.9999986827894126, 0.999999911870345,
+    0.9999999938090738, 0.9999999992716557, 0.9999999996358279};
+constexpr std::array<double, rarity_count> rift_mob_drop_weights{
+    60000, 15000, 3750, 1000, 250, 60, 15, 1, 1, 1};
 
 Petal magic_variant(Petal petal) {
   switch (petal) {
@@ -220,6 +226,7 @@ Petal magic_variant(Petal petal) {
 }
 
 void derive_drop_chances(MobDropDefinition& drop, const PetalDefinition& petal, Mob mob,
+                         bool rift,
                          const PetalDefinition* magic = nullptr,
                          Rarity magic_cap = Rarity::unique) {
   // The default-context Orb roll is available from Magic Firefly.
@@ -245,10 +252,19 @@ void derive_drop_chances(MobDropDefinition& drop, const PetalDefinition& petal, 
     droppable[tier.client_id] = convert ? magic_enabled : ordinary_enabled;
     present[tier.client_id] = convert ? magic->rarities[tier.kind].has_value() : rules.has_value();
   }
+  if (rift && std::none_of(droppable.begin(), droppable.begin() + 6, [](bool value) {
+        return value;
+      })) {
+    droppable.fill(false);
+    droppable[client_rarity(Rarity::mythic)] = true;
+  }
+  const auto& weights = rift ? rift_mob_drop_weights : mob_drop_weights;
+  const auto& thresholds = rift ? rift_drop_thresholds : drop_thresholds;
   for (std::size_t mob_tier = 0; mob_tier < rarity_count; ++mob_tier) {
-    const auto cap = mob_tier <= client_rarity(Rarity::ultra) ? std::max(std::size_t{1}, mob_tier)
-                                                              : rarity_count - 1;
-    const double exponent = (mob_drop_weights[0] / mob_drop_weights[mob_tier]) * 5;
+    const auto cap = rift ? client_rarity(Rarity::mythic)
+                         : mob_tier <= client_rarity(Rarity::ultra)
+                               ? std::max(std::size_t{1}, mob_tier) : rarity_count - 1;
+    const double exponent = (weights[0] / weights[mob_tier]) * 5;
     double upper = 1;
     for (std::size_t tier = cap + 1; tier-- > 0;) {
       if (!droppable[tier]) {
@@ -256,7 +272,7 @@ void derive_drop_chances(MobDropDefinition& drop, const PetalDefinition& petal, 
       }
       // Wasm rounds the multiplication separately before adding. Contracting
       // them loses agreement after the large exponents at higher rarities.
-      const volatile double scaled_threshold = drop_thresholds[tier] * drop.base_chance;
+      const volatile double scaled_threshold = thresholds[tier] * drop.base_chance;
       const double lower = std::pow(1 - drop.base_chance + scaled_threshold, exponent);
       if (present[tier]) {
         drop.chances[mob_tier][tier] = upper - lower;
@@ -313,6 +329,12 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
   result.version_ = require_string(root, "version", 64);
   result.client_build_ = require_string(root, "clientBuild", 64);
   result.sha256_ = core::sha256_hex(text);
+  if (const auto* mode = root.find("mode")) {
+    if (!mode->is_string() || (mode->as_string() != "world" && mode->as_string() != "rift")) {
+      throw core::JsonError("Unsupported content catalog mode");
+    }
+    result.rift_mode_ = mode->as_string() == "rift";
+  }
 
   const auto& rarity_rows = root.at("rarities");
   if (!rarity_rows.is_array() || rarity_rows.size() != rarity_count) {
@@ -384,11 +406,11 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
       auto parsed = parse_petal_rarity(rarities.at(identity.client_id), identity.kind);
       // Crystal records allied Squares at tiers with an empty client delta.
       // They inherit the preceding reload and have no petal tooltip.
-      // Empty Unique deltas likewise retain the native Eternal values. Keep
-      // their source flags so runtime resolution cannot make them droppable.
+      // Rift can reduce special Ultra/Unique drops to Mythic, so its empty
+      // delta rows must also resolve, retaining their original source flags.
       const bool inherited_unique = identity.kind == Rarity::unique &&
                                     petal.rarities[Rarity::eternal].has_value();
-      if (parsed.exported || inherited_unique ||
+      if (parsed.exported || inherited_unique || result.rift_mode_ ||
           (petal.kind == Petal::square && reload_seconds)) {
         // The native export delta-compresses whole top-level JSON values. A missing
         // tooltip reuses the previous complete tooltip; a present one replaces
@@ -511,7 +533,7 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
         throw core::JsonError("Catalog mob drop baseChance must be in [0, 1]");
       }
       parsed.petal = *petal;
-      derive_drop_chances(parsed, result.petal(*petal), mob.kind);
+      derive_drop_chances(parsed, result.petal(*petal), mob.kind, result.rift_mode_);
       parsed.magic_petal = magic_variant(*petal);
       if (parsed.magic_petal != Petal::none) {
         const auto& variant = result.petal(parsed.magic_petal);
@@ -527,7 +549,8 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
         for (const auto& cap : rarity_registry) {
           MobDropDefinition converted;
           converted.base_chance = parsed.base_chance;
-          derive_drop_chances(converted, result.petal(*petal), mob.kind, &variant, cap.kind);
+          derive_drop_chances(converted, result.petal(*petal), mob.kind, result.rift_mode_,
+                              &variant, cap.kind);
           parsed.magic_chances[cap.client_id] = converted.chances;
         }
       }

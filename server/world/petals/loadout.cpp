@@ -28,6 +28,12 @@ void WorldInstance::enqueue_loadout(core::AccountId account, const Loadout& load
 }
 
 TalentEffects WorldInstance::talent_stats(core::AccountId account) const {
+  if (catalog_->rift_mode()) {
+    TalentEffects result;
+    const auto found = rift_slots_.find(account);
+    result.slots = found == rift_slots_.end() ? 5 : found->second;
+    return result;
+  }
   const auto found = talents_.find(account);
   auto result = found == talents_.end() ? TalentEffects{} : found->second.effects;
   if (const auto locked = locked_bandage_slot(account)) {
@@ -63,11 +69,13 @@ void WorldInstance::resize_loadout(core::AccountId account, std::size_t before,
 
 const TalentSet& WorldInstance::player_talents(core::AccountId account) const {
   static const TalentSet empty;
+  if (catalog_->rift_mode()) return empty;
   const auto found = talents_.find(account);
   return found == talents_.end() ? empty : *found->second.nodes;
 }
 
 std::uint32_t WorldInstance::player_level(core::AccountId account) const {
+  if (catalog_->rift_mode()) return 1;
   const auto found = levels_.find(account);
   return found == levels_.end() ? 1 : found->second;
 }
@@ -81,6 +89,7 @@ void WorldInstance::enqueue_talents(core::AccountId account, const TalentSet& ta
       throw std::invalid_argument("Unknown talent");
     }
   }
+  if (catalog_->rift_mode()) return;
   pending_talents_[account] = talents;
 }
 
@@ -88,7 +97,38 @@ void WorldInstance::enqueue_level(core::AccountId account, std::uint32_t level) 
   if (!account.valid() || level < 1 || level > 200) {
     throw std::invalid_argument("Invalid player level");
   }
+  if (catalog_->rift_mode()) return;
   pending_levels_[account] = level;
+}
+
+void WorldInstance::set_rift_slots(core::AccountId account, std::size_t slots) {
+  if (!account.valid() || slots < 5 || slots > active_loadout_slots) {
+    throw std::invalid_argument("Invalid Rift slots");
+  }
+  if (!catalog_->rift_mode()) return;
+  const auto before = talent_stats(account).slots;
+  if (before == slots) return;
+  rift_slots_[account] = slots;
+  resize_loadout(account, before, slots);
+  if (const auto* saved = loadout(account); saved && !pending_loadouts_.contains(account)) {
+    pending_loadouts_.emplace(account, *saved);
+  }
+  if (slots < before) {
+    const auto* player = players_.find_account(account);
+    if (!player) return;
+    const auto life = player->life;
+    std::vector<core::EntityId> removed;
+    for (auto& slot : petal_slots_) {
+      if (slot.owner_life != life || slot.loadout_slot < slots) continue;
+      remove_petal_summons(slot);
+      removed.push_back(slot.entity);
+      removed.push_back(slot.placed);
+    }
+    for (const auto entity : removed) erase_entity(entity);
+    erase_petal_slots([&](const auto& slot) {
+      return slot.owner_life == life && slot.loadout_slot >= slots;
+    });
+  }
 }
 
 unsigned WorldInstance::petal_copies(core::LifeId life, Petal kind, Rarity rarity,

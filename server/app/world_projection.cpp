@@ -17,8 +17,17 @@
 namespace florr::app {
 
 namespace {
+bool pyramid_map(world::WorldRead world) {
+  const auto& name = world->map().map_id();
+  return name == "pyramid" || name == "br/pyramid";
+}
 std::uint32_t map_seed(world::WorldRead world) {
-  return world->map().map_id() == "pyramid" ? world->map().pyramid_seed() : 1;
+  return pyramid_map(world) ? world->map().pyramid_seed() : 1;
+}
+std::uint32_t rift_view_flags(const LogicalSession& state) {
+  return state.rift && (state.rift_eliminated ||
+      (!state.rift_revive_pending && (state.rift_revive_used || state.rift_seconds >= 600)))
+      ? 8u : 0u;
 }
 }
 
@@ -52,7 +61,7 @@ void append_shop_projection(LogicalSession& state, std::vector<Bytes>& records, 
 }
 
 void append_pyramid_map_command(LogicalSession& state, std::vector<Bytes>& commands, bool force) {
-  if (!state.world || published_world(state)->map().map_id() != "pyramid") {
+  if (!state.world || !pyramid_map(published_world(state))) {
     state.pyramid_map_key.reset();
     return;
   }
@@ -103,6 +112,7 @@ std::vector<Bytes> start_page_records(LogicalSession& state) {
       wire::camera_delta(view_handle, state.entity_x, state.entity_y),
       wire::view_delta(view_handle, 0, ready_view_flags),
   };
+  if (state.rift) records.push_back(wire::rift_mode_delta(region_handle, true));
   append_shop_projection(state, records, true);
   return records;
 }
@@ -143,6 +153,7 @@ void clear_entity_cache(LogicalSession& state) {
   state.last_unique_cooldowns.reset();
   state.last_shop_projection.reset();
   state.last_hel_scoreboard.clear();
+  state.last_rift_time_left.reset();
 }
 
 void clear_hel_scoreboard(LogicalSession& state, std::vector<std::uint32_t>& deleted) {
@@ -151,6 +162,7 @@ void clear_hel_scoreboard(LogicalSession& state, std::vector<std::uint32_t>& del
   state.hel_scoreboard_handle = 0;
   state.hel_score_handles.clear();
   state.last_hel_scoreboard.clear();
+  state.last_rift_time_left.reset();
 }
 
 void collect_region_deletions(LogicalSession& state, std::vector<std::uint32_t>& deleted) {
@@ -177,18 +189,19 @@ namespace {
 void append_hel_scoreboard(LogicalSession& state, std::vector<Bytes>& records,
                           std::vector<std::uint32_t>& deleted, bool force = false) {
   const auto world = published_world(state);
-  if (world->map().map_id() != "hel") {
+  if (!state.rift && world->map().map_id() != "hel") {
     clear_hel_scoreboard(state, deleted);
     return;
   }
-  const auto board = world->hel_scoreboard();
+  const auto board = state.rift && state.rift_scoreboard ? *state.rift_scoreboard
+                                                       : world->hel_scoreboard();
   if (!state.hel_scoreboard_handle) state.hel_scoreboard_handle = state.allocate_handle();
   std::vector<wire::ScoreboardEntry> rows;
   rows.reserve(wire::limits::scoreboard_capacity);
   for (const auto& entry : board.leaders) {
     std::uint32_t handle = state.entity_handle;
-    if (entry.body != state.body) {
-      auto [alias, added] = state.hel_score_handles.try_emplace(entry.body, 0);
+    if (entry.account != state.account) {
+      auto [alias, added] = state.hel_score_handles.try_emplace(entry.account, 0);
       if (added) alias->second = state.allocate_handle();
       handle = alias->second;
     }
@@ -197,15 +210,16 @@ void append_hel_scoreboard(LogicalSession& state, std::vector<Bytes>& records,
   // Supply the viewer as the tenth row when outside the leaders. The native
   // fallback can also append it, but its f32 score loses integer precision.
   const auto self = world->view(state.body);
-  if (self && self->alive && std::ranges::none_of(board.leaders, [&](const auto& entry) {
-        return entry.body == state.body;
+  if (self && self->alive && board.alive > board.leaders.size() &&
+      std::ranges::none_of(board.leaders, [&](const auto& entry) {
+        return entry.account == state.account;
       })) {
     rows.push_back({state.entity_handle, wire::native_score(self->hel_score), self->name});
   }
   // These are table identities, not extra world entities outside the AOI.
   std::erase_if(state.hel_score_handles, [&](const auto& alias) {
     if (std::ranges::any_of(board.leaders, [&](const auto& entry) {
-          return entry.body == alias.first && entry.body != state.body;
+          return entry.account == alias.first && entry.account != state.account;
         })) return false;
     deleted.push_back(alias.second);
     return true;
@@ -214,6 +228,11 @@ void append_hel_scoreboard(LogicalSession& state, std::vector<Bytes>& records,
   if (force || update != state.last_hel_scoreboard) {
     records.push_back(update);
     state.last_hel_scoreboard = std::move(update);
+  }
+  if (state.rift && (force || state.last_rift_time_left != state.rift_time_left)) {
+    records.push_back(wire::scoreboard_timer_delta(state.hel_scoreboard_handle,
+        state.rift_time_left, limits::rift_duration_seconds));
+    state.last_rift_time_left = state.rift_time_left;
   }
 }
 
@@ -347,6 +366,7 @@ std::vector<Bytes> world_region_records(LogicalSession& state) {
                              map_seed(published_world(state))),
       world_clock_record(),
   };
+  if (state.rift) records.push_back(wire::rift_mode_delta(region_handle, true));
   append_shop_projection(state, records, true);
   return records;
 }
@@ -652,7 +672,7 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
       records.push_back(death_source_record(state));
     }
     if (entity.kind == Kind::player) {
-      if (published_world(state)->map().map_id() == "hel") {
+      if (state.rift || published_world(state)->map().map_id() == "hel") {
         records.push_back(wire::player_score_delta(handle, entity.hel_score));
       }
       records.push_back(wire::mana_delta(handle, entity.mana, entity.max_mana));
@@ -740,10 +760,11 @@ std::vector<Bytes> world_baseline_records(LogicalSession& state, PhaseDurations&
   } else {
     records.push_back(wire::map_region_delta(
         region_handle, wire::map_resource_kind(published_world(state)->map().map_id()), map_seed(published_world(state))));
+    if (state.rift) records.push_back(wire::rift_mode_delta(region_handle, true));
   }
   state.map_revision = published_world(state)->map_revision();
   state.map_changing = published_world(state)->pyramid_changing();
-  if (published_world(state)->map().map_id() == "pyramid") {
+  if (pyramid_map(published_world(state))) {
     records.push_back(wire::map_changing_delta(region_handle, state.map_changing));
   }
   const auto world = published_world(state);
@@ -776,7 +797,8 @@ std::vector<Bytes> world_baseline_records(LogicalSession& state, PhaseDurations&
     state.entity_y = static_cast<float>(body->position.y);
     records.push_back(wire::camera_delta(32770, state.entity_x, state.entity_y));
     state.view_zoom = static_cast<float>(1 / (1 + world->player_stats(state.life).vision_delta));
-    records.push_back(wire::view_delta(32770, state.entity_handle, 0, state.view_zoom));
+    state.view_flags = rift_view_flags(state);
+    records.push_back(wire::view_delta(32770, state.entity_handle, state.view_flags, state.view_zoom));
     state.follow_pending = false;
     state.world_baseline = true;
   }
@@ -855,7 +877,7 @@ std::vector<Bytes> world_delta_records(LogicalSession& state, PhaseDurations& ph
       }
     }
     if (entity.kind == world::EntityKind::player) {
-      if (last->hel_score != entity.hel_score && world->map().map_id() == "hel") {
+      if (last->hel_score != entity.hel_score && (state.rift || world->map().map_id() == "hel")) {
         records.push_back(wire::player_score_delta(handle, entity.hel_score));
       }
       if (last->petal_reload_multiplier != entity.petal_reload_multiplier) {
@@ -1073,9 +1095,11 @@ std::vector<Bytes> world_delta_records(LogicalSession& state, PhaseDurations& ph
       }
     }
     const auto zoom = static_cast<float>(1 / (1 + world->player_stats(state.life).vision_delta));
-    if (state.follow_pending || state.view_zoom != zoom) {
+    const auto flags = rift_view_flags(state);
+    if (state.follow_pending || state.view_zoom != zoom || state.view_flags != flags) {
       state.view_zoom = zoom;
-      records.push_back(wire::view_delta(view_handle, state.entity_handle, 0, zoom));
+      state.view_flags = flags;
+      records.push_back(wire::view_delta(view_handle, state.entity_handle, flags, zoom));
       state.follow_pending = false;
     }
   }

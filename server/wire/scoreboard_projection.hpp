@@ -26,6 +26,14 @@ inline std::vector<std::uint8_t> player_score_delta(std::uint32_t handle, std::u
       static_cast<float>(std::min<std::uint64_t>(score, maximum_float_score))).finish();
 }
 
+inline std::vector<std::uint8_t> scoreboard_timer_delta(std::uint32_t handle,
+                                                       std::uint32_t remaining,
+                                                       std::uint32_t duration) {
+  // Original f1568 stores fields64/67 at component18 +92/+180. f2242
+  // draws remaining/duration as a bar and formats remaining as a duration via f567.
+  return SparseEntity(handle).varuint(64, remaining).varuint(67, duration).finish();
+}
+
 // Original f1568 -> f783 installs component 18; f2242 consumes its IDs,
 // integer scores, names, row count and alive population. See the native probe.
 inline std::vector<std::uint8_t> scoreboard_delta(std::uint32_t handle,

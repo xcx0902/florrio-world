@@ -16,6 +16,7 @@ namespace florr::app {
 // Everything the host must log before it accepts a socket: build/revision
 // identity plus the exact rules, map and client packages it loaded.
 struct StartupIdentity {
+  bool rift{};
   catalog::ClientSnapshot client;
   catalog::RulesPackage rules;
   std::shared_ptr<world::WorldCatalog> content;
@@ -33,7 +34,7 @@ struct StartupIdentity {
 };
 
 // Loads the selected client, rules, current world map index and content catalog.
-[[nodiscard]] StartupIdentity load_identity(const std::filesystem::path& data_root);
+[[nodiscard]] StartupIdentity load_identity(const std::filesystem::path& data_root, bool rift = false);
 
 [[nodiscard]] std::string startup_record(const StartupIdentity& identity);
 

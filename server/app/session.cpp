@@ -44,6 +44,7 @@ std::shared_ptr<LogicalSession> Sessions::create(const std::string& account_toke
   // A fresh hello is a new document/group with its own ACKs and projection.
   // Only op49 may share a logical group. The newest group owns account control.
   auto state = std::make_shared<LogicalSession>();
+  state->rift = rift_mode();
   state->group = next_group_++;
   bind_identity(*state, identity);
   do {

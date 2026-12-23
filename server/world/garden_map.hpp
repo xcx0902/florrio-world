@@ -106,7 +106,7 @@ class GardenMap {
                                       std::string_view expected_sha256 = {});
   [[nodiscard]] static GardenMap load_from_text(std::string_view text,
                                                 std::string_view expected_sha256 = {});
-  [[nodiscard]] static GardenMap generate_pyramid(std::uint32_t seed);
+  [[nodiscard]] static GardenMap generate_pyramid(std::uint32_t seed, bool rift = false);
 
   [[nodiscard]] const std::string& map_id() const { return map_id_; }
   [[nodiscard]] const std::string& source_sha256() const { return source_sha256_; }

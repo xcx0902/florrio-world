@@ -9,7 +9,7 @@ export async function createResources(manifest) {
     manifest.files.filter((file) => file.serveAt).map((file) => [file.serveAt, file]),
   );
   resources.set('/', { path: 'web/index.html', contentType: 'text/html; charset=utf-8' });
-  for (const file of ['register', 'admin', 'mobs', 'unique', 'report-bug']) {
+  for (const file of ['register', 'admin', 'mobs', 'unique', 'report-bug', 'rift-redeem']) {
     const resource = { path: `web/${file}.html`, contentType: 'text/html; charset=utf-8' };
     for (const route of [`/${file}`, `/${file}/`, `/${file}.html`]) resources.set(route, resource);
   }
@@ -18,6 +18,8 @@ export async function createResources(manifest) {
     'bootstrap.js',
     'register.js',
     'register.css',
+    'rift-redeem.js',
+    'rift-redeem.css',
     'admin.js',
     'admin.css',
     'admin-map.js',

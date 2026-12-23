@@ -2,6 +2,7 @@
 #include "app/session_limits.hpp"
 #include "app/world_router.hpp"
 #include "app/startup.hpp"
+#include "auth/rift_reward.hpp"
 #include "catalog/build_info.hpp"
 #include "core/hash.hpp"
 #include "core/json.hpp"
@@ -9,6 +10,7 @@
 #include "net/admin_routes.hpp"
 #include "net/bug_routes.hpp"
 #include "net/dev_routes.hpp"
+#include "net/rift_routes.hpp"
 #include "world/world_event_debug.hpp"
 
 #include <boost/asio.hpp>
@@ -17,6 +19,7 @@
 #include <algorithm>
 #include <charconv>
 #include <chrono>
+#include <cstdlib>
 #include <deque>
 #include <filesystem>
 #include <functional>
@@ -37,6 +40,11 @@ namespace beast = boost::beast;
 namespace http = beast::http;
 namespace websocket = beast::websocket;
 using tcp = asio::ip::tcp;
+
+std::string environment(const char* name) {
+  const auto* value = std::getenv(name);
+  return value ? value : "";
+}
 
 struct Host;
 struct Connection : std::enable_shared_from_this<Connection> {
@@ -110,10 +118,14 @@ struct Host {
   asio::thread_pool account_workers{2};
   std::unique_ptr<florr::store::Guests> reward_writer;
   asio::thread_pool reward_worker{1};
+  std::unique_ptr<florr::auth::RiftRewardSigner> rift_signer;
+  std::string rift_trusted_keys = environment("WORLD_RIFT_PUBLIC_KEYS");
+  std::string rift_main_url = environment("WORLD_RIFT_MAIN_URL");
+  std::chrono::steady_clock::time_point next_crown_expiry{};
   Host(const asio::ip::address& address, unsigned short port, std::filesystem::path database,
        std::string origin, const florr::app::StartupIdentity& startup,
        std::size_t world_threads = 0, bool pipeline = true)
-      : listener(io, {address, port}), guests(database),
+      : listener(io, {address, port}), guests(database, startup.rift),
         world(florr::core::WorldInstanceId(1), startup.garden, florr::core::random_seed(),
               startup.content),
         router(world, startup.content, world_threads, florr::core::random_seed),
@@ -122,6 +134,15 @@ struct Host {
         world_timer(io), cpu_timer(io), startup(startup), intervals(startup.intervals),
         origin(std::move(origin)) {
     pipeline_enabled = pipeline;
+    if (startup.rift) {
+      rift_signer = std::make_unique<florr::auth::RiftRewardSigner>(
+          environment("WORLD_RIFT_PRIVATE_KEY"));
+      sessions.set_rift_reward_issuer([this](auto type, auto rarity) {
+        return rift_signer->issue(type, rarity);
+      });
+      std::cout << "{\"event\":\"rift-rewards\",\"publicKey\":"
+                << florr::core::quote_json(rift_signer->public_key()) << "}" << std::endl;
+    }
     florr::world::CombatRules combat_rules;
     combat_rules.orbit_speed = startup.rules.numeric_parameter("combat.orbit_speed");
     combat_rules.neutral_radius = startup.rules.numeric_parameter("combat.neutral_radius");
@@ -311,6 +332,21 @@ struct Host {
                         asio::post(io, [this, generation] { simulation_ready(generation); });
                       }, deadline);
   }
+  bool update_mode() {
+    if (startup.rift) {
+      sessions.update_rift(static_cast<double>(intervals.simulation_step) / 1e9);
+      if (sessions.rift_shutdown_ready()) {
+        std::cout << "{\"event\":\"rift-complete\"}" << std::endl;
+        io.stop();
+        return false;
+      }
+    } else if (std::chrono::steady_clock::now() >= next_crown_expiry) {
+      for (const auto& token : guests.expire_rift_crowns(sessions.unix_seconds()))
+        sessions.refresh_admin_profile(token);
+      next_crown_expiry = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+    }
+    return true;
+  }
   void simulation_ready(std::uint64_t generation) {
     if (finishing || generation != simulation_generation || !router.stepping()) return;
     if (!router.poll_step()) return;
@@ -325,6 +361,7 @@ struct Host {
     // completed simulation. In particular, no old receipt is reinterpreted by
     // a newly committed destination baseline while projection is in flight.
     drain_boundary();
+    if (!update_mode()) return;
     const auto drained = std::chrono::steady_clock::now();
     publish_elapsed += intervals.simulation_step;
     const auto next_deadline = [this, completed_deadline] {
@@ -356,6 +393,7 @@ struct Host {
       sessions.phases = {};
       sessions.prepare_squads();
       router.step(static_cast<double>(intervals.simulation_step) / 1e9);
+      if (!update_mode()) break;
       const auto tick_end = std::chrono::steady_clock::now();
       tick_timings.record(tick_end - tick_start, tick_end);
       database_timings.record(sessions.phases.database, tick_end);
@@ -662,6 +700,33 @@ void Connection::dispatch_request(std::chrono::steady_clock::time_point retry_un
   const std::string_view authorization = request[http::field::authorization];
   const std::string_view type = request[http::field::content_type];
   const auto path = florr::net::route_path(target);
+  if (self->host.startup.rift && path == "/world/accounts/policy") {
+    respond(method == "GET" ? 200 : 405,
+            method == "GET"
+                ? "{\"allowGuests\":true,\"rift\":true,\"rewardPublicKey\":" +
+                      florr::core::quote_json(host.rift_signer->public_key()) + ",\"mainUrl\":" +
+                      florr::core::quote_json(host.rift_main_url) + "}"
+                : "{\"error\":\"method-not-allowed\"}");
+    return;
+  }
+  if (self->host.startup.rift &&
+      (florr::net::is_account_route(target) || florr::net::is_admin_route(target) ||
+       florr::net::is_bug_route(target) || path == "/world/unique" ||
+       path.starts_with("/world/mobs"))) {
+    respond(404, "{\"error\":\"unknown-route\"}");
+    return;
+  }
+  if (path.starts_with("/world/rift/")) {
+    try {
+      auto result = florr::net::handle_rift_reward_request(
+          method, path, authorization, type, request.body(), host.guests, host.sessions,
+          host.rift_trusted_keys);
+      respond(result.status, std::move(result.body));
+    } catch (const std::exception&) {
+      respond(503, "{\"error\":\"reward-unavailable\"}");
+    }
+    return;
+  }
   if (path == "/world/mobs" || path.starts_with("/world/mobs/")) {
     try {
       auto result = method == "GET"
@@ -998,11 +1063,16 @@ int main(int argc, char** argv) {
     std::optional<std::int64_t> tick_ms, publish_ms;
     bool manual_clock{};
     bool pipeline = true;
+    bool rift{};
     std::int64_t publish_elapsed{};
     std::uint64_t queue_overflows{}, projection_failures{};
     std::size_t maximum_queued_bytes{}, maximum_queued_frames{};
     for (int i = 1; i < argc; ++i) {
       const std::string argument = argv[i];
+      if (argument == "--rift") {
+        rift = true;
+        continue;
+      }
       if (i + 1 >= argc) {
         throw std::runtime_error("Missing option value");
       }
@@ -1052,7 +1122,7 @@ int main(int argc, char** argv) {
       throw std::runtime_error("Invalid listen IP address");
     }
     const std::filesystem::path data_root = data;
-    auto identity = florr::app::load_identity(data_root);
+    auto identity = florr::app::load_identity(data_root, rift);
     if (tick_ms) {
       identity.intervals.simulation_step = florr::core::milliseconds(*tick_ms);
     }
@@ -1060,7 +1130,10 @@ int main(int argc, char** argv) {
       identity.intervals.publish = florr::core::milliseconds(*publish_ms);
     }
     (void)florr::core::FixedScheduler(identity.intervals, identity.max_catch_up_steps);
-    if (database.empty()) {
+    if (rift && !database.empty()) {
+      throw std::runtime_error("--database cannot be used with --rift");
+    }
+    if (!rift && database.empty()) {
       database = (data_root / "local" / "guests.sqlite").string();
     }
     std::cout << florr::app::startup_record(identity) << std::endl;

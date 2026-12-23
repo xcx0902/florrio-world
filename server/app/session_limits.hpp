@@ -17,6 +17,7 @@ inline constexpr std::size_t maximum_physical_connections = 5;
 inline constexpr std::size_t maximum_inbound_frame_bytes = 64 * 1024;
 inline constexpr std::size_t maximum_simulation_threads = 64;
 inline constexpr std::size_t entities_per_worker_helper = 512;
+inline constexpr std::uint32_t rift_duration_seconds = 3600;
 
 inline constexpr std::uint32_t first_player_entity_handle = 32769;
 inline constexpr std::uint32_t first_dynamic_entity_handle = 32772;

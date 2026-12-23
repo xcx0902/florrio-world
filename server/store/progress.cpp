@@ -1,4 +1,5 @@
 #include "store/guests.hpp"
+#include "store/transient.hpp"
 
 #include "core/id.hpp"
 #include "store/account_queries.hpp"
@@ -90,6 +91,8 @@ PickupResult Guests::pickup(const std::string& token, const std::string& drop_ke
                             std::uint32_t type, int rarity, std::int64_t count,
                             const std::string& rules_version) {
   std::lock_guard lock(mutex_);
+  if (memory_) return memory_->pickup({token, drop_key, type, rarity, count}, rules_version,
+                                      *operations_, std::numeric_limits<std::int64_t>::max());
   Transaction transaction(db_);
   PickupBatch batch{db_, *operations_, rules_version, {}, {}};
   auto result = batch.claim({token, drop_key, type, rarity, count},
@@ -104,6 +107,13 @@ std::vector<bool> Guests::claim_pickups(std::span<const PickupClaim> claims,
   if (claims.empty()) return committed;
   committed.reserve(claims.size());
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    for (const auto& claim : claims) {
+      committed.push_back(memory_->pickup(claim, rules_version, *operations_,
+                                          std::numeric_limits<std::uint32_t>::max()).committed);
+    }
+    return committed;
+  }
   Transaction transaction(db_);
   PickupBatch batch{db_, *operations_, rules_version, {}, {}};
   for (const auto& claim : claims) {
@@ -115,6 +125,15 @@ std::vector<bool> Guests::claim_pickups(std::span<const PickupClaim> claims,
 
 std::vector<InventoryEntry> Guests::inventory(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    std::vector<InventoryEntry> result;
+    if (const auto* account = memory_->find(token)) {
+      for (const auto& [item, count] : account->inventory) {
+        if (count > 0) result.push_back({item.first, item.second, count});
+      }
+    }
+    return result;
+  }
   Statement select(
       db_, "SELECT type,rarity,sum(count) FROM ("
            "SELECT type,rarity,count FROM inventory WHERE account=?1 "
@@ -129,6 +148,7 @@ std::vector<InventoryEntry> Guests::inventory(const std::string& token) const {
 }
 
 std::vector<InventoryEntry> Guests::administrative_inventory(const std::string& token) const {
+  if (memory_) return inventory(token);
   std::lock_guard lock(mutex_);
   Statement select(
       db_, "SELECT type,rarity,count FROM inventory WHERE account=?1 ORDER BY type,rarity", token);
@@ -150,6 +170,22 @@ void Guests::record_mob_defeats(std::span<const DefeatReward> rewards) {
     return;
   }
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    std::lock_guard guard(operations_->mutex);
+    for (const auto& [token, key, type, rarity, experience] : rewards) {
+      auto* account = memory_->find(token);
+      if (!account || key.empty() || key.size() > limits::drop_key_bytes ||
+          type == 0 || rarity > limits::maximum_rarity ||
+          !operations_->defeats.insert(key).second) continue;
+      auto& count = account->defeats[{type, rarity}];
+      const auto increment = count != std::numeric_limits<std::uint32_t>::max() ? 1 : 0;
+      count += increment;
+      account->score = std::min(account->score, limits::maximum_experience - experience) + experience;
+      operations_->record_change(token, {++account->version, ProfileChange::Kind::defeat, type,
+                                         rarity, increment, account->score});
+    }
+    return;
+  }
   Transaction transaction(db_);
   std::set<std::string> staged;
   std::vector<std::pair<const std::string*, ProfileChange>> changes;
@@ -206,6 +242,15 @@ bool Guests::profile_changes(const std::string& token, std::uint64_t from,
 
 std::vector<MobDefeatCount> Guests::mob_defeats(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    std::vector<MobDefeatCount> result;
+    if (const auto* account = memory_->find(token)) {
+      for (const auto& [item, count] : account->defeats) {
+        result.push_back({item.first, static_cast<std::uint8_t>(item.second), count});
+      }
+    }
+    return result;
+  }
   Statement select(db_,
                    "SELECT type,rarity,count FROM mob_defeats WHERE account=?1 "
                    "ORDER BY type,rarity",
@@ -297,6 +342,10 @@ void Guests::prune_operations(const std::set<std::string>& retryable,
 
 std::optional<WorldProgress> Guests::world_progress(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    const auto* account = memory_->find(token);
+    return account ? account->progress : std::nullopt;
+  }
   Statement query(
       db_,
       "SELECT map_id,checkpoint_map,checkpoint_id,tier,last_touched,death_count,eligible,selected_map "
@@ -316,6 +365,11 @@ std::optional<WorldProgress> Guests::world_progress(const std::string& token) co
 }
 std::vector<std::string> Guests::visited_maps(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    const auto* account = memory_->find(token);
+    return account ? std::vector<std::string>(account->visited.begin(), account->visited.end())
+                   : std::vector<std::string>{};
+  }
   Statement query(db_, "SELECT map_id FROM visited_maps WHERE account=?1 ORDER BY map_id", token);
   std::vector<std::string> result;
   while (query.step() == SQLITE_ROW) {
@@ -325,6 +379,10 @@ std::vector<std::string> Guests::visited_maps(const std::string& token) const {
 }
 double Guests::hel_until(const std::string& token) const {
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    const auto* account = memory_->find(token);
+    return account ? account->hel_until : 0;
+  }
   Statement query(db_, "SELECT until FROM hel_confinement WHERE account=?1", token);
   return query.step() == SQLITE_ROW ? sqlite3_column_double(query.value, 0) : 0;
 }
@@ -335,6 +393,15 @@ void Guests::mark_in_hel(const std::string& token, double until) {
     throw std::invalid_argument("Invalid Hel deadline");
   }
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    if (auto* account = memory_->find(token)) {
+      account->hel_until = until;
+      account->visited.insert("br/hel");
+      account->progress = WorldProgress{"br/hel", {}, {}, 0, 0, 0, true, "br/hel"};
+      ++account->version;
+    }
+    return;
+  }
   Transaction transaction(db_);
   run(db_, "UPDATE profiles SET version=version+1 WHERE account=?1 AND version<9223372036854775807", token);
   if (sqlite3_changes(db_) != 1) throw std::runtime_error("Unknown account or exhausted profile version");
@@ -361,6 +428,16 @@ void Guests::save_world_progress(const std::string& token, const WorldProgress& 
     throw std::invalid_argument("Invalid world progress");
   }
   std::lock_guard lock(mutex_);
+  if (memory_) {
+    if (auto* account = memory_->find(token)) {
+      if (account->visited.insert(progress.map_id).second) ++account->version;
+      auto updated = progress;
+      if (updated.selected_map.empty() && account->progress)
+        updated.selected_map = account->progress->selected_map;
+      account->progress = std::move(updated);
+    }
+    return;
+  }
   Transaction transaction(db_);
   run(db_, "INSERT INTO visited_maps(account,map_id) VALUES(?1,?2) ON CONFLICT DO NOTHING", token,
       progress.map_id);

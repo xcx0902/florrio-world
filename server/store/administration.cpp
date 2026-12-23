@@ -46,6 +46,7 @@ bool valid_bug_status(std::string_view status) {
 }
 
 std::vector<BugReport> Guests::bug_reports(std::int64_t before, const std::string& status) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement query(db_,
                   "SELECT b.id,b.username,b.title,b.description,b.status,b.created_at,"
@@ -74,6 +75,7 @@ std::vector<BugReport> Guests::bug_reports(std::int64_t before, const std::strin
 
 BugResult Guests::report_bug(const std::string& actor, const std::string& title,
                              const std::string& description) {
+  if (memory_) return {0, "unavailable-in-rift"};
   if (!valid_bug_text(title, 300, false) || !valid_bug_text(description, 12000, true)) {
     return {0, "invalid-report"};
   }
@@ -90,6 +92,7 @@ BugResult Guests::report_bug(const std::string& actor, const std::string& title,
 }
 
 std::optional<BugReplies> Guests::bug_replies(std::int64_t bug, std::int64_t before) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement find(db_,
                  "SELECT (SELECT count(*) FROM bug_replies WHERE bug_id=bug_reports.id) "
@@ -112,6 +115,7 @@ std::optional<BugReplies> Guests::bug_replies(std::int64_t bug, std::int64_t bef
 
 BugResult Guests::reply_to_bug(const std::string& actor, std::int64_t bug,
                                const std::string& content) {
+  if (memory_) return {0, "unavailable-in-rift"};
   if (bug <= 0 || !valid_bug_text(content, 12000, true)) {
     return {0, "invalid-reply"};
   }
@@ -135,6 +139,7 @@ BugResult Guests::reply_to_bug(const std::string& actor, std::int64_t bug,
 }
 
 AdminResult Guests::reward_bug(const std::string& actor, std::int64_t bug) {
+  if (memory_) return {false, "unavailable-in-rift"};
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   if (!administrator(db_, actor)) {
@@ -182,6 +187,7 @@ AdminResult Guests::reward_bug(const std::string& actor, std::int64_t bug) {
 
 AdminResult Guests::moderate_bug(const std::string& actor, std::int64_t id, std::int64_t version,
                                  const std::optional<std::string>& status) {
+  if (memory_) return {false, "unavailable-in-rift"};
   if (id <= 0 || version < 0 || (status && !valid_bug_status(*status))) {
     return {false, "invalid-request"};
   }
@@ -211,6 +217,7 @@ AdminResult Guests::moderate_bug(const std::string& actor, std::int64_t id, std:
 }
 
 std::vector<AdminUser> Guests::admin_users() const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement query(
       db_,
@@ -238,6 +245,7 @@ std::vector<AdminUser> Guests::admin_users() const {
 }
 
 std::optional<std::int64_t> Guests::ban_until(const std::string& account, double now) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement query(db_, "SELECT ban_until FROM account_bans WHERE account=?1 AND ban_until>?2", account, now);
   if (query.step() != SQLITE_ROW) return std::nullopt;
@@ -247,6 +255,7 @@ std::optional<std::int64_t> Guests::ban_until(const std::string& account, double
 AdminResult Guests::admin_ban_user(const std::string& actor, const std::string& account,
                                    std::uint64_t version,
                                    std::optional<std::int64_t> duration_seconds, double now) {
+  if (memory_) return {false, "unavailable-in-rift"};
   if (!std::isfinite(now) || now < 0 || now >= 1e12 ||
       (duration_seconds && (*duration_seconds < 0 ||
                            *duration_seconds > std::numeric_limits<std::uint32_t>::max()))) {
@@ -272,6 +281,7 @@ AdminResult Guests::admin_ban_user(const std::string& actor, const std::string& 
 }
 
 StarterGrant Guests::starter_grant() const {
+  if (memory_) return {1, {{1, 0, 4}, {5, 0, 1}}};
   std::lock_guard lock(mutex_);
   StarterGrant result;
   Statement version(db_, "SELECT version FROM starter_grant_config WHERE id=1");
@@ -287,6 +297,7 @@ StarterGrant Guests::starter_grant() const {
 }
 
 WorldSettings Guests::world_settings(bool include_lists) const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement query(db_, "SELECT version,allow_guests,base_drop_multiplier,squad_level_limit,"
                        "initial_level,forge_min_seconds,forge_max_seconds,super_spawn_cooldown_seconds,area_per_mob,daily_login_stars,"
@@ -343,6 +354,7 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
                                   area_per_mob_overrides,
                               std::optional<std::int64_t> daily_login_stars,
                               std::optional<bool> cancel_mark_confinement) {
+  if (memory_) return {false, "unavailable-in-rift"};
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   if (!administrator(db_, actor)) {
@@ -446,6 +458,7 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
 }
 
 std::vector<PublicUnique> Guests::public_uniques() const {
+  if (memory_) return {};
   std::lock_guard lock(mutex_);
   Statement query(db_, "SELECT f.type,p.name,f.owner,round(f.forged_at*1000),round(f.ready_at*1000),"
                        "f.forge_count FROM forged_uniques f JOIN profiles p ON p.account=f.owner "
@@ -463,6 +476,7 @@ std::vector<PublicUnique> Guests::public_uniques() const {
 AdminResult Guests::admin_update_unique(const std::string& actor, std::int64_t type,
                                          std::uint64_t forge_count, std::int64_t ready_at_ms,
                                          std::int64_t remaining_seconds, double now) {
+  if (memory_) return {false, "unavailable-in-rift"};
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   if (!administrator(db_, actor)) return {false, "admin-required"};
@@ -482,6 +496,7 @@ AdminResult Guests::admin_update_unique(const std::string& actor, std::int64_t t
 
 AdminResult Guests::admin_update_starter(const std::string& actor, std::uint64_t version,
                                          const std::vector<InventoryEntry>& inventory) {
+  if (memory_) return {false, "unavailable-in-rift"};
   if (!valid_admin_inventory(inventory)) {
     return {false, "invalid-inventory"};
   }
@@ -514,6 +529,7 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
                                       const std::vector<InventoryEntry>& inventory,
                                       std::optional<std::uint32_t> level,
                                       std::optional<std::uint32_t> stars) {
+  if (memory_) return {false, "unavailable-in-rift"};
   if (!valid_admin_inventory(inventory) ||
       (level && (*level < 1 || *level > core::level_experience_thresholds.size()))) {
     return {false, "invalid-profile"};

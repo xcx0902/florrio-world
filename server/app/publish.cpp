@@ -852,6 +852,10 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
 }
 
 void Session::finish_tick(Result& result, const store::PublishProfiles& profiles) {
+  if (state_ && state_->rift_close) {
+    result.close = true;
+    result.reason = "Rift reward selected";
+  }
   if (result.close || !publishes() || !sessions_.current(state_)) {
     return;
   }

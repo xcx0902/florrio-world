@@ -7,7 +7,7 @@
 namespace florr::world {
 
 InteractionRules::InteractionRules(const WorldInstance& world)
-    : world_(world), pvp_(world.map().map_id() == "hel"),
+    : world_(world), pvp_(world.map().map_id() == "hel" || world.catalog()->rift_mode()),
       team_healing_(!pvp_ && world.map().map_id() != "rift") {}
 
 InteractionRules::Relation InteractionRules::relation(core::AccountId first,

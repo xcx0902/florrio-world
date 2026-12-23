@@ -196,6 +196,10 @@ npm start
 - **WSL 文件位置**：例如 Linux 中的 `~/florrio-world/data/local/`；可在该目录执行 `explorer.exe .` 用 Windows 资源管理器打开。
 - **监听范围**：Node.js 入口默认绑定 `127.0.0.1`；通过 `--host` 或 `WORLD_PREVIEW_HOST` 可指定监听 IP。C++ 后端由入口代理，仍使用自动分配的回环端口。
 
+### 独立 Rift 模式
+
+同一套构建可使用 `npm start -- --rift` 启动 Rift，不读写任何 SQLite 数据库，也不提供管理、注册或 Bug 页面。与主服同时运行时指定不同端口，例如 `npm start -- --rift --port 8492 --rift-main-url http://localhost:8490/`。一局结束后，死亡玩家须点 Continue 并由客户端确认回到主页；所有玩家均已退出游戏或断线，且奖励凭据已确认收到后进程关闭。部署、复活和奖励公钥配置见 [Rift 独立模式](docs/rift.md)。
+
 ### 清理旧存档记录
 
 新版服务端首次打开旧存档时自动升级到 v31，删除 `pickup_outbox`、`pickup_operations`、`mob_defeat_events`、`economy_operations` 和 `npc_operation_results` 五张表及其全部历史记录。玩家的库存、经验、累计击杀、NPC 冷却和锻造归属继续持久保存。重启后玩家通过完整库存同步恢复物品，旧拾取动画不会补发。

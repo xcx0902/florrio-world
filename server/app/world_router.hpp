@@ -77,6 +77,7 @@ class WorldRouter {
   [[nodiscard]] std::size_t simulation_threads() const { return simulation_threads_; }
   [[nodiscard]] std::size_t worker_threads() const;
   void load_maps(const std::filesystem::path& index);
+  bool rift_destination(core::AccountId account, core::ConnectionId connection, bool victory);
   void register_map(std::shared_ptr<const world::GardenMap> map);
   void set_initializer(std::function<void(world::WorldInstance&)> initializer);
   [[nodiscard]] world::WorldInstance* find_world(std::string_view map) const;

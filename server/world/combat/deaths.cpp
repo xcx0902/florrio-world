@@ -301,7 +301,8 @@ void WorldInstance::settle_deaths() {
     std::set<core::AccountId> recipients;
     for (const auto& [account, amount] : ranked) {
       recipients.insert(account);
-      if (map_->map_id() == "hel" || (!loot_squad_reader_ && !squad_handler_)) continue;
+      if (map_->map_id() == "hel" || catalog_->rift_mode() ||
+          (!loot_squad_reader_ && !squad_handler_)) continue;
       const auto members = loot_squad_reader_ ? loot_squad_reader_(account) : squad_for(account);
       for (const auto member : members) {
         if (players_.find_account(member)) recipients.insert(member);
@@ -326,7 +327,7 @@ void WorldInstance::settle_deaths() {
     const auto& definition = mob_definition(reward_mob);
     const bool illuminated = pyramid_illuminated(position, value->radius);
     const auto experience = mob_experience(definition, rarity);
-    if (illuminated && map_->map_id() == "hel") {
+    if (illuminated && (map_->map_id() == "hel" || catalog_->rift_mode())) {
       // Apply once at defeat, independently of durable XP retries. Only this
       // life's living flower retains score; account XP still rewards dead contributors.
       for (const auto account : recipients) {
@@ -376,6 +377,8 @@ void WorldInstance::settle_deaths() {
         rarity == Rarity::eternal || rarity == Rarity::unique ? 10 : 1;
     const auto base_rolls = tier_multiplier * base_drop_multiplier();
     for (const auto account : recipients) {
+      // Rift has one public loot roll, using its leading contributor's petal effects.
+      if (catalog_->rift_mode() && account != ranked.front().first) continue;
       const auto* recipient = players_.find_account(account);
       const auto recipient_life = recipient ? recipient->life : core::LifeId{};
       const auto first_drop = drops_.size();
@@ -434,22 +437,16 @@ void WorldInstance::settle_deaths() {
           }
           const auto count = std::min(
               remaining, static_cast<std::uint64_t>(std::numeric_limits<std::uint32_t>::max()));
-          const auto drop = spawn_drop(reward.first, reward.second, position, account, count);
-          record(event::DropCreated{count, id, account}, drop, {}, position);
+          const auto owner = catalog_->rift_mode() ? core::AccountId{} : account;
+          const auto drop = spawn_drop(reward.first, reward.second, position, owner, count);
+          record(event::DropCreated{count, id, owner}, drop, {}, position);
           remaining -= count;
         }
         if (capacity_reached) {
           break;
         }
       }
-      const auto count = drops_.size() - first_drop;
-      if (count > 1) {
-        for (std::size_t index = 0; index < count; ++index) {
-          const double angle = tau * static_cast<double>(index) / static_cast<double>(count);
-          drops_[first_drop + index].destination =
-              map_->resolve_move(position, core::Vec2{std::cos(angle), std::sin(angle)} * 75, 35);
-        }
-      }
+      spread_drops(first_drop, position);
       if (capacity_reached) {
         break;
       }

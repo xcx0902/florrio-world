@@ -333,13 +333,24 @@ struct SocialResult {
 };
 
 struct OperationCache;
+struct TransientStore;
 
 class Guests {
  public:
-  explicit Guests(const std::filesystem::path& path);
+  PickupResult redeem_rift_reward(const std::string& token, const std::string& receipt_id,
+                                   std::uint32_t type, int rarity, double now = -1);
+  static constexpr double rift_crown_lease_seconds = 3 * 3600;
+  [[nodiscard]] std::vector<std::string> expire_rift_crowns(double now);
+  explicit Guests(const std::filesystem::path& path, bool transient = false);
   ~Guests();
   Guests(const Guests&) = delete;
   Guests& operator=(const Guests&) = delete;
+  [[nodiscard]] bool transient() const { return static_cast<bool>(memory_); }
+  void reset_score(const std::string& token);
+  void add_score(const std::string& token, std::int64_t amount);
+  [[nodiscard]] int highest_rarity(const std::string& token) const;
+  EconomyResult death_drop(const std::string& token, const std::string& key,
+                            const std::vector<EquipmentEntry>& items);
   // Dedicated connection for synchronous world callbacks, owned by this store.
   Guests& simulation_store();
   // A second writer must not hold the simulation reader's mutex during WAL sync.
@@ -539,6 +550,7 @@ class Guests {
   class WalCheckpointer;
   std::unique_ptr<WalCheckpointer> checkpointer_;
   std::unique_ptr<Guests> simulation_;
+  std::unique_ptr<TransientStore> memory_;
   sqlite3* db_{};
   bool nonblocking_writes_{};
   mutable std::mutex mutex_;

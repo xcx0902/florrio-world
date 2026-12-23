@@ -393,7 +393,7 @@ void WorldInstance::approach_corpse(PetalAction& action) {
     return;
   }
   if (mark) {
-    if (map_->map_id() == "rift") return;
+    if (catalog_->rift_mode() || map_->map_id() == "rift") return;
     marked_lives_.insert(fallen->life);
     mark_requests_.push_back({fallen->account, fallen->controller, fallen->life,
                               action.player->account, slot.rarity,

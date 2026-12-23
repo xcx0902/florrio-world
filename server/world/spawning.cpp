@@ -131,7 +131,9 @@ void WorldInstance::balance_super_spawns() {
   double expected{}, peak{};
   for (auto& slot : spawn_slots_) {
     const auto& area = *slot.area;
-    slot.rarity_weights = rarity_weights(area.difficulty);
+    const double difficulty = area.difficulty + (catalog_->rift_mode()
+        ? std::clamp(rift_elapsed_ / 60, 0.0, 60.0) : 0);
+    slot.rarity_weights = rarity_weights(difficulty);
     if (area.force_rarity || (area.max_rarity && *area.max_rarity < Rarity::super) ||
         std::ranges::none_of(area.mobs, [](const auto& choice) {
           return choice.kind != Mob::none && choice.map_object == MapObjectKind::none;
@@ -143,14 +145,25 @@ void WorldInstance::balance_super_spawns() {
     const auto capacity = area.spawn_rectangles.empty()
                               ? slot.capacity
                               : std::min(slot.capacity, 6 * area.spawn_rectangles.size());
-    peak = std::max(peak, area.difficulty);
+    peak = std::max(peak, difficulty);
     expected += static_cast<double>(capacity) * super_weight(slot.rarity_weights);
   }
   // Target one Super per full map refill, before luck, placement and cooldowns.
   // Short Pyramid layouts can end below difficulty 60.
-  if (expected == 0 || (peak < 60 && map_->map_id() != "pyramid")) return;
+  if (expected == 0 || (peak < 60 && map_->map_id() != "pyramid" &&
+                        map_->map_id() != "br/pyramid")) return;
   super_scale_ = 1 / expected;
   for (auto& slot : spawn_slots_) scale_super(slot.rarity_weights, super_scale_);
+}
+
+void WorldInstance::set_rift_elapsed(double elapsed) {
+  if (!(elapsed >= 0) || !std::isfinite(elapsed)) {
+    throw std::invalid_argument("Invalid Rift elapsed time");
+  }
+  if (!catalog_->rift_mode()) return;
+  const auto previous_minute = std::floor(rift_elapsed_ / 60);
+  rift_elapsed_ = elapsed;
+  if (std::floor(elapsed / 60) != previous_minute) balance_super_spawns();
 }
 
 void WorldInstance::update_spawn_areas() {
@@ -181,6 +194,8 @@ void WorldInstance::update_spawn_areas() {
   for (std::size_t index = 0; index < spawn_slots_.size(); ++index) {
     auto& slot = spawn_slots_[index];
     const auto& area = *slot.area;
+    const double difficulty = area.difficulty + (catalog_->rift_mode()
+        ? std::clamp(rift_elapsed_ / 60, 0.0, 60.0) : 0);
     if (slot.population >= slot.capacity || slot.next_spawn > elapsed_) {
       continue;
     }
@@ -241,9 +256,9 @@ void WorldInstance::update_spawn_areas() {
         }
         auto weights = slot.rarity_weights;
         if (special) {
-          weights = rarity_weights(area.difficulty);
+          weights = rarity_weights(difficulty);
         } else if (nearby_luck > 0 && !area.force_rarity) {
-          weights = rarity_weights(area.difficulty + std::log1p(nearby_luck) / std::log(1.3));
+          weights = rarity_weights(difficulty + std::log1p(nearby_luck) / std::log(1.3));
           if (super_scale_ > 0) scale_super(weights, super_scale_);
         }
         if (super_blocked) weights[super] = 0;

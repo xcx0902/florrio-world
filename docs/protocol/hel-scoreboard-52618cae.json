@@ -40,7 +40,7 @@
     "consumer": "f2242 function-relative lines 2728-3104 consume component 18 row IDs, unsigned scores, names, count and alive population. Lines 3112-3394 append an alive viewer absent from the rows using the player's score. Matching the viewer's native flower ID selects its highlight.",
     "format": "f2242 lines 3433-3505 convert unsigned score to f64, interpolate and call the original f637 number formatter.",
     "range": "Server accumulation and ordering use saturating uint64. Native table scores saturate at UINT32_MAX. The auxiliary f32 player field is clamped to 0xffffff00, the largest float below 2^32; the native fallback rejects 2^32. Supplying self explicitly avoids f32 integer precision loss in its table row.",
-    "unknown": "Fields 64 (+92) and 67 (+180) also belong to component 18. Their gameplay meanings are unconfirmed and they are not emitted."
+    "timer": "Fields 64 (+92) and 67 (+180) are remaining and total seconds. f2242 lines 6311-6317 gate on both being nonzero, 6391-6397 divide them for a bar, and 6603-6609 format remaining through duration formatter f567. Used by Rift; ordinary Hel leaves them unset. See docs/rift-protocol.md."
   },
   "runtimeEvidence": {
     "probe": "tools/client/hel-scoreboard-probe.mjs",

@@ -114,7 +114,8 @@ std::optional<TransferPlayer> WorldInstance::transfer_snapshot_impl(
   const auto* value = body ? profile(body->id) : nullptr;
   if (!player || !player->controller.valid() || !body || !value ||
       (marked ? player->life != expected_life || player->phase != sim::PlayerPhase::dead ||
-                    !marked_lives_.contains(expected_life) || map_->map_id() == "rift"
+                    !marked_lives_.contains(expected_life) || catalog_->rift_mode() ||
+                    map_->map_id() == "rift"
               : player->phase != sim::PlayerPhase::alive || !body->alive || !(value->health > 0))) {
     return {};
   }
@@ -129,6 +130,7 @@ std::optional<TransferPlayer> WorldInstance::transfer_snapshot_impl(
   result.loadout = initial_loadout(account);
   result.talents = player_talents(account);
   result.level = player_level(account);
+  result.rift_slots = talent_stats(account).slots;
   // A completed Mark starts a fresh life. Do not transport poison, Undead,
   // unrevivable timers, mana or Second Chance state from the corpse.
   if (marked) {
@@ -178,7 +180,7 @@ std::optional<core::Vec2> WorldInstance::available_transfer_point(core::AccountI
 }
 
 std::optional<core::Vec2> WorldInstance::available_mark_spawn(core::AccountId account) {
-  if (map_->map_id() != "hel" || !account.valid() ||
+  if ((map_->map_id() != "hel" && !catalog_->rift_mode()) || !account.valid() ||
       store_.size() + active_loadout_slots + 1 >= maximum_entities) {
     return {};
   }
@@ -193,8 +195,8 @@ std::optional<core::Vec2> WorldInstance::available_mark_spawn(core::AccountId ac
       bounds.max_y - bounds.min_y <= player_radius * 2) {
     return {};
   }
-  // Every Hel entry can land anywhere. Rejection sampling respects the star's
-  // geometry; one local broad phase serves every probe on a crowded map.
+  // Rejection sampling respects map geometry; one local broad phase serves
+  // every probe on a crowded Hel or Rift map.
   EntityQuery targets(*this);
   const auto& blockers = targets.index();
   const auto available = [&](core::Vec2 point) {
@@ -271,6 +273,10 @@ bool WorldInstance::accept_transfer(const TransferPlayer& incoming, core::Vec2 p
       controlled && controlled->account != incoming.account) {
     return false;
   }
+  if (catalog_->rift_mode()) {
+    if (incoming.rift_slots < 5 || incoming.rift_slots > active_loadout_slots) return false;
+    rift_slots_[incoming.account] = incoming.rift_slots;
+  }
   talents_.insert_or_assign(incoming.account, ActiveTalents(incoming.talents));
   levels_[incoming.account] = incoming.level;
   second_chance_ready_[incoming.account] = elapsed_ + incoming.second_chance_remaining;
@@ -299,10 +305,12 @@ bool WorldInstance::accept_transfer(const TransferPlayer& incoming, core::Vec2 p
   value.health = incoming.health;
   value.max_health = std::max(incoming.health, incoming.max_health);
   value.damage =
-      level_base_stats(incoming.level).body_damage * talent_stats(incoming.account).body_damage;
+      level_base_stats(player_level(incoming.account)).body_damage *
+      talent_stats(incoming.account).body_damage;
   value.owner = incoming.account;
   value.owner_life = result.life;
-  value.hel_score = incoming.hel_score_instance == id_ ? incoming.hel_score : 0;
+  value.hel_score = incoming.hel_score_instance == id_ || catalog_->rift_mode()
+                        ? incoming.hel_score : 0;
   value.status.invulnerable_until = elapsed_ + combat_rules_.respawn_protection;
   if (incoming.undead_remaining > 0) {
     value.status.undead_until = elapsed_ + incoming.undead_remaining;

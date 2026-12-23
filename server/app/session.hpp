@@ -121,6 +121,13 @@ struct LogicalSession {
   // session state is the server's authority over that transition; it is not
   // inferred from a view flag or written into browser memory.
   bool playing{}, spawn_pending{}, start_page_pending{}, start_page_map_pending{};
+  bool rift{}, rift_revive_used{}, rift_revive_pending{}, rift_eliminated{};
+  bool rift_close{};
+  double rift_dead_at{-1};
+  double rift_seconds{};
+  std::uint32_t rift_time_left{};
+  std::optional<std::uint32_t> last_rift_time_left;
+  std::shared_ptr<const world::HelScoreboard> rift_scoreboard;
   // Projection/reconnect may run before the queued join's next simulation step.
   std::optional<std::uint64_t> join_requested_at;
   core::AccountId account;
@@ -144,7 +151,7 @@ struct LogicalSession {
   bool ban_applied{};
   Bytes last_npc_interaction;
   std::uint32_t hel_scoreboard_handle{};
-  std::map<core::EntityId, std::uint32_t> hel_score_handles;
+  std::map<core::AccountId, std::uint32_t> hel_score_handles;
   Bytes last_hel_scoreboard;
   std::shared_ptr<const Bytes> unique_cooldowns, last_unique_cooldowns;
   std::shared_ptr<const Bytes> shop_projection, last_shop_projection;
@@ -166,6 +173,7 @@ struct LogicalSession {
   };
   std::array<PetalSlotProjection, world::active_loadout_slots> petal_slots{};
   float view_zoom{1};
+  std::uint32_t view_flags{};
   std::uint64_t map_revision{};
   bool map_changing{};
   std::optional<std::uint32_t> pyramid_map_key;
@@ -331,6 +339,16 @@ class Sessions {
     return static_cast<double>((clock_ ? clock_ : &system)->unix_milliseconds()) / 1000;
   }
   std::size_t broadcast_notice(std::string_view message, std::array<std::uint8_t, 3> color);
+  [[nodiscard]] bool rift_mode() const { return guests_.transient(); }
+  bool join_rift(LogicalSession& state);
+  bool revive_rift(LogicalSession& state);
+  void update_rift(double dt);
+  [[nodiscard]] bool rift_shutdown_ready() const;
+  void set_rift_reward_issuer(std::function<std::string(std::uint32_t, int)> issue) {
+    rift_reward_issuer_ = std::move(issue);
+  }
+  [[nodiscard]] std::string rift_receipt(const std::string& identity) const;
+  bool acknowledge_rift_receipt(const std::string& identity);
 
  private:
   friend class Session;
@@ -350,6 +368,21 @@ class Sessions {
   auth::PasskeyConfig passkeys_;
   const core::WallClock* clock_{};
   std::mt19937_64 npc_random_{std::random_device{}()};
+  struct RiftPlayer {
+    std::string identity, receipt;
+    core::LifeId death;
+    double revive_at{-1}, selected_at{-1};
+    bool left{}, revived{}, winner{}, receipt_ack{};
+  };
+  std::map<core::AccountId, RiftPlayer> rift_players_;
+  std::map<core::WorldInstanceId, std::uint64_t> rift_event_cursors_;
+  bool rift_started_{}, rift_ended_{};
+  double rift_elapsed_{};
+  unsigned rift_ending_notice_{};
+  std::function<std::string(std::uint32_t, int)> rift_reward_issuer_;
+  std::vector<bool> rift_pickups(std::span<const world::PickupRequest> pickups);
+  void end_rift(std::optional<core::AccountId> winner);
+  void rift_death(world::WorldInstance& instance, const world::WorldEvent& event);
   std::shared_ptr<const Bytes> forge_projection_;
   std::shared_ptr<const Bytes> shop_projection_;
   std::int64_t shop_rotation_{-1};

@@ -63,6 +63,11 @@ inline std::vector<std::uint8_t> map_region_delta(std::uint32_t handle, std::uin
       }).finish();
 }
 
+inline std::vector<std::uint8_t> rift_mode_delta(std::uint32_t handle, bool enabled) {
+  // The original world component's sparse field71 selects its Rift UI and stats.
+  return SparseEntity(handle).u8(71, enabled ? 1 : 0).finish();
+}
+
 // The world reader's clock fields install the native world singleton. Monotonic milliseconds
 // drive Target Dummy DPS, and Unix seconds drive map eligibility deadlines.
 // The original home button also requires this component.
@@ -81,6 +86,14 @@ inline std::vector<std::uint8_t> world_time_delta(std::uint32_t handle,
 
 // Original resource names, retained in projection-fields.json.
 inline std::uint16_t map_resource_kind(std::string_view name) {
+  if (name == "br/main") return 22;
+  if (name == "br/ant_hell") return 23;
+  if (name == "br/factory") return 24;
+  if (name == "br/hel") return 25;
+  if (name == "br/ocean") return 26;
+  if (name == "br/sewers") return 27;
+  if (name == "br/pyramid") return 28;
+  if (name == "br/victory") return 29;
   if (name == "training_grounds") {
     return 0;
   }

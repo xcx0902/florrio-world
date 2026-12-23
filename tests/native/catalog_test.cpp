@@ -6,6 +6,7 @@
 
 #include <cstdlib>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -105,6 +106,71 @@ void drop_chance_contract(const w::WorldCatalog& catalog) {
             moon.roll(w::Rarity::super, 0.01) == w::Rarity::ultra &&
             !moon.roll(w::Rarity::super, 0.03),
         "each petal keeps its actual droppable tier mask");
+}
+
+void rift_catalog_contract(const w::WorldCatalog& world) {
+  const auto root = std::filesystem::path(WORLD_SOURCE_ROOT);
+  const auto catalog = w::WorldCatalog::load(root / "data/catalog/rift.json",
+                                            root / "data/behaviors/behaviors.json");
+  check(!world.rift_mode() && catalog.rift_mode(),
+        "Rift and World catalogs retain independent mode identities");
+  const auto& basic = catalog.petal(w::Petal::basic).rarities[w::Rarity::mythic];
+  const auto& rose = catalog.petal(w::Petal::rose).rarities[w::Rarity::mythic];
+  const auto& root_petal = catalog.petal(w::Petal::root).rarities[w::Rarity::mythic];
+  const auto& bee = catalog.mob(w::Mob::bee).rarities[w::Rarity::mythic];
+  check(basic->health == 36 && basic->damage == 36 &&
+            rose->attributes.at("heal") == 27 && root_petal->attributes.at("flower_armor") == 9,
+        "Rift petal stats come from the client's Rift constructors");
+  check(std::abs(bee->health.value() - 1632.9599609375) < 1e-9 &&
+            bee->damage == 180 && bee->armor == 3,
+        "Rift mob health, damage and armor differ from World");
+  const auto& crown = catalog.petal(w::Petal::pharaoh_crown).rarities[w::Rarity::mythic];
+  check(crown && !crown->exported && crown->duration_seconds == 6 &&
+            crown->activation_seconds == 1,
+        "Rift special Mythic rewards resolve sparse native deltas without inventing export flags");
+  const auto provenance = core::parse_json(core::read_text_file(
+      root / "data/catalog/rift-exports/provenance.json", 1024 * 1024));
+  std::size_t compared{};
+  for (const auto& witness : provenance.at("petalDropWitness").items()) {
+    const auto mob = w::mob_from_client(witness.at("mob").as_integer()).value();
+    const auto petal = w::petal_from_client(witness.at("petal").as_integer()).value();
+    const auto& drops = catalog.mob(mob).drops;
+    const w::MobDropDefinition* drop{};
+    for (const auto& candidate : drops) {
+      if (candidate.petal == petal) drop = &candidate;
+    }
+    check(drop && drop->base_chance == witness.at("baseChance").as_number(),
+          "Rift drop witness matches its exported mob and base chance");
+    if (!drop) continue;
+    for (std::size_t mob_tier = 0; mob_tier < w::rarity_count; ++mob_tier) {
+      for (std::size_t petal_tier = 0; petal_tier < w::rarity_count; ++petal_tier) {
+        const auto expected = witness.at("chances").at(mob_tier).at(petal_tier).as_number();
+        check(std::abs(drop->chances[mob_tier][petal_tier] - expected) < 1e-9,
+              "Rift drop chances agree with the original petal-specific calculator");
+        ++compared;
+      }
+    }
+  }
+  check(compared == 800, "Rift witnesses cover eight drops at every mob and petal rarity");
+  for (const auto& mob : catalog.mobs()) {
+    for (const auto& drop : mob.drops) {
+      for (const auto& row : drop.chances) {
+        for (std::size_t tier = w::client_rarity(w::Rarity::ultra);
+             tier < w::rarity_count; ++tier) {
+          check(row[tier] == 0, "ordinary Rift drops are capped at Mythic for every mob rarity");
+        }
+      }
+    }
+  }
+  const auto& light = catalog.mob(w::Mob::ladybug).drops.at(0);
+  check(light.petal == w::Petal::light &&
+            light.chances[w::client_rarity(w::Rarity::common)]
+                         [w::client_rarity(w::Rarity::mythic)] > 0,
+        "even Common Rift mobs can drop Mythic petals");
+  const auto& moon = catalog.mob(w::Mob::rock).drops.at(2);
+  check(moon.petal == w::Petal::moon && !moon.roll(w::Rarity::common, 0.5) &&
+            moon.roll(w::Rarity::common, 0) == w::Rarity::mythic,
+        "World Ultra-only Moon becomes a Mythic-only Rift drop");
 }
 
 void petal_reload_contract(const w::WorldCatalog& catalog) {
@@ -277,6 +343,9 @@ void malformed_enum_packages() {
               "unknown role enum is rejected");
   reject_edit("\"status\": \"exported\"", "\"status\": \"unknown\"",
               "unknown catalog status enum is rejected");
+  reject_edit("\"schema\": \"world.content-catalog/1\"",
+              "\"schema\": \"world.content-catalog/1\", \"mode\": \"unknown\"",
+              "unknown catalog mode is rejected");
   std::ofstream(path) << original;
   rejects([&] { (void)w::WorldCatalog::load(path); }, "missing behavior package is rejected");
   const auto incomplete = temporary.path / "behaviors.json";
@@ -339,6 +408,7 @@ int main() {
     enum_contracts(*identity.content);
     behavior_parameters();
     drop_chance_contract(*identity.content);
+    rift_catalog_contract(*identity.content);
     petal_reload_contract(*identity.content);
     unique_petal_contract(*identity.content);
     unique_mob_contract(*identity.content);

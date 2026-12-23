@@ -20,6 +20,7 @@ function boot(
   } = {},
 ) {
   const storage = new Map([['other-setting', 'preserved']]);
+  const sessionStorage = new Map();
   if (storedToken !== null) storage.set('cp6_player_id', storedToken);
   const scripts = [];
   const events = [];
@@ -68,6 +69,12 @@ function boot(
         if (blockedRead) throw new Error('Storage blocked');
         return storage.get(key);
       },
+      removeItem(key) { storage.delete(key); },
+    },
+    sessionStorage: {
+      setItem(key, value) { sessionStorage.set(key, String(value)); },
+      getItem(key) { return sessionStorage.get(key) ?? null; },
+      removeItem(key) { sessionStorage.delete(key); },
     },
     history: {
       replaceState(_state, _unused, value) {
@@ -87,7 +94,7 @@ function boot(
     },
   };
   const originalFetch = window.fetch;
-  const done = vm.runInNewContext(source, { window, URL, Response, ReadableStream });
+  const done = vm.runInNewContext(source, { window, URL, URLSearchParams, Response, ReadableStream });
   return { done, window, scripts, storage, elements, events, timers, originalFetch,
     tick(milliseconds) {
       now += milliseconds;
@@ -95,6 +102,77 @@ function boot(
     },
   };
 }
+
+test('Rift isolates identity and hands the receipt to the manual redemption page without storage', async () => {
+  const receipt = 'R1.' + 'f'.repeat(250);
+  let saved;
+  const runtime = boot(`http://localhost:8492/?token=${token}`, {
+    storedToken: token,
+    policy: async () => ({ ok: true, json: async () => ({
+      allowGuests: true, rift: true, mainUrl: 'http://localhost:8490/',
+    }) }),
+    resource: async (route) => {
+      if (route === '/world/rift/reward')
+        return { status: saved ? 200 : 204, json: async () => ({ receipt }) };
+      assert.equal(route, '/world/rift/reward/ack');
+      assert.equal(runtime.storage.has('world_rift_rewards'), false);
+      return { ok: true };
+    },
+  });
+  await runtime.done;
+  assert.equal(runtime.scripts.length, 1);
+  assert.equal(runtime.storage.get('cp6_player_id'), token);
+  assert.equal(runtime.window.localStorage.getItem('cp6_player_id'), null);
+  runtime.window.localStorage.setItem('cp6_player_id', 'b'.repeat(64));
+  assert.equal(runtime.storage.get('cp6_player_id'), token);
+  saved = true;
+  runtime.tick(250);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(new URL(runtime.window.location.href).origin, 'http://localhost:8490');
+  assert.equal(new URL(runtime.window.location.href).pathname, '/rift-redeem');
+  assert.match(runtime.window.location.href, /#riftReward=R1/);
+  assert.equal(runtime.storage.has('world_rift_rewards'), false);
+});
+
+test('main bootstrap neither stores nor redeems reward fragments', async () => {
+  const receipt = 'R1.' + 'e'.repeat(250);
+  let claims = 0;
+  const runtime = boot('http://localhost:8490/#riftReward=' + receipt, {
+    storedToken: token,
+    resource: async () => {
+      claims++;
+      throw new Error('No reward request belongs to bootstrap');
+    },
+  });
+  await runtime.done;
+  assert.equal(runtime.storage.get('cp6_player_id'), token);
+  assert.equal(runtime.window.location.href, 'http://localhost:8490/#riftReward=' + receipt);
+  runtime.tick(5000);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(claims, 0);
+  assert.equal(runtime.storage.has('world_rift_rewards'), false);
+});
+
+test('Rift without a main URL waits to acknowledge until its standalone receipt page loads', async () => {
+  const receipt = 'R1.' + 'f'.repeat(250);
+  let ready = false;
+  const runtime = boot('http://localhost:8492/', {
+    policy: async () => ({ ok: true, json: async () => ({ allowGuests: true, rift: true }) }),
+    resource: async route => {
+      assert.equal(route, '/world/rift/reward');
+      return { status: ready ? 200 : 204, json: async () => ({ receipt }) };
+    },
+  });
+  await runtime.done;
+  runtime.window.localStorage.setItem('cp6_player_id', 'b'.repeat(64));
+  ready = true;
+  runtime.tick(250);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(new URL(runtime.window.location.href).pathname, '/rift-redeem');
+  assert.equal(new URLSearchParams(new URL(runtime.window.location.href).hash.slice(1))
+    .get('riftReward'), receipt);
+  assert.equal(runtime.storage.has('world_rift_rewards'), false);
+});
 
 test('a token link verifies and replaces an existing account before any client code starts', async () => {
   let release;
