@@ -235,10 +235,18 @@ void WorldInstance::try_sacrifice(const sim::PlayerRecord& player, const PetalSl
                                   std::size_t slots, core::Vec2 position) {
   const auto& areas = map_->spawn_areas();
   if (areas.empty()) return;
+  const auto summon_area = [](const auto& area) {
+    return std::ranges::any_of(area.mobs, [](const auto& entry) {
+      return entry.kind != Mob::none && entry.map_object == MapObjectKind::none && entry.weight > 0;
+    });
+  };
+  // NPC regions can cover the entire map ahead of its ordinary mob regions.
   const auto local = std::ranges::find_if(areas, [&](const auto& area) {
-    return area.contains(position);
+    return summon_area(area) && area.contains(position);
   });
-  const auto& pool = (local == areas.end() ? areas.front() : *local).mobs;
+  const auto fallback = local == areas.end() ? std::ranges::find_if(areas, summon_area) : local;
+  if (fallback == areas.end()) return;
+  const auto& pool = fallback->mobs;
   double total = 0;
   for (const auto& entry : pool) total += entry.weight;
   if (total <= 0) return;

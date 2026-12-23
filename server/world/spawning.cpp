@@ -9,6 +9,7 @@
 #include <limits>
 #include <numeric>
 #include <stdexcept>
+#include <vector>
 
 namespace florr::world {
 
@@ -167,6 +168,9 @@ void WorldInstance::set_rift_elapsed(double elapsed) {
 }
 
 void WorldInstance::update_spawn_areas() {
+  constexpr double player_spawn_exclusion_radius = 500.0;
+  constexpr double player_spawn_exclusion_radius_squared =
+      player_spawn_exclusion_radius * player_spawn_exclusion_radius;
   if (fixture_spawned_) {
     return;
   }
@@ -179,6 +183,20 @@ void WorldInstance::update_spawn_areas() {
       })) {
     return;
   }
+
+  struct SpawnPlayer {
+    core::Vec2 position;
+    double luck;
+  };
+  std::vector<SpawnPlayer> alive_players;
+  // Build once per refill pass; every placement attempt scans only living players.
+  players_.for_each_present([&](const auto& player) {
+    if (player.phase != sim::PlayerPhase::alive) return;
+    const auto* body = store_.find(player.body);
+    if (body && body->alive) {
+      alive_players.push_back({body->position, 1 + player_stats(player.life).luck});
+    }
+  });
 
   // Spawns must see every placement made earlier in this pass.
   entity_index_.clear();
@@ -245,14 +263,20 @@ void WorldInstance::update_spawn_areas() {
           const double vertical = rng_.unit(core::RngStream::ecology);
           position = area.sample_position(horizontal, vertical);
         }
+        bool near_player = false;
         double nearby_luck = 0;
-        for (const auto& [account, player] : players_.records()) {
-          (void)account;
-          const auto* body = store_.find(player.body);
-          if (player.phase == sim::PlayerPhase::alive && body &&
-              (body->position - position).length() <= 3000) {
-            nearby_luck += 1 + player_stats(player.life).luck;
+        for (const auto& player : alive_players) {
+          const auto distance_squared = (player.position - position).squared_length();
+          if (distance_squared < player_spawn_exclusion_radius_squared) {
+            near_player = true;
+            break;
           }
+          if (distance_squared <= 3000.0 * 3000.0) {
+            nearby_luck += player.luck;
+          }
+        }
+        if (near_player) {
+          continue;
         }
         auto weights = slot.rarity_weights;
         if (special) {

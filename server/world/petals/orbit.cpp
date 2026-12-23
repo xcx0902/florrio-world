@@ -135,12 +135,24 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       }
       slot.travel_origin = owner_profile->previous_position;
       slot.travel_origin_known = true;
-      value->radius = std::min(behavior_value.param("maximumRadius", 30),
-                               slot.radius + slot.travel_distance *
-                                                 behavior_value.param("radiusPerTravelUnit", .025));
+      const double maximum_radius = behavior_value.param("maximumRadius", 30);
+      value->radius = std::min(maximum_radius, slot.radius + slot.travel_distance *
+                                                         behavior_value.param("radiusPerTravelUnit", .025));
       value->display_radius = value->radius;
+      if (const auto* rules = definition_for_rarity(slot.kind, slot.rarity);
+          rules && rules->damage_range) {
+        const double radius_span = maximum_radius - slot.radius;
+        const double progress = radius_span > 0
+                                    ? std::clamp((value->radius - slot.radius) / radius_span,
+                                                 0.0, 1.0)
+                                    : 1.0;
+        slot.damage = rules->damage_range->front() +
+                      (rules->damage_range->back() - rules->damage_range->front()) * progress;
+        value->damage = slot.damage;
+      }
     }
-    const bool wearable = petal_definition(slot.kind).passive;
+    const bool ground_monstera = slot.kind == Petal::monstera && slot.placed == slot.entity;
+    const bool wearable = petal_definition(slot.kind).passive && !ground_monstera;
     const auto& rules = petal_definition(slot.kind).rarities[slot.rarity];
     if (slot.kind != Petal::moon) value->previous_position = body->position;
     const bool defending_stance = player->defend && !player->attack;
@@ -213,7 +225,12 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       orbit_target += core::Vec2{std::cos(slot.ability_timer), std::sin(slot.ability_timer)} *
                       behavior_value.param("jitterRadius", 4.0);
     }
-    if (wearable) {
+    if (ground_monstera) {
+      orbit_target = body->position;
+      value->orbit_radius = 0;
+      value->orbit = false;
+      value->orbit_velocity = {};
+    } else if (wearable) {
       orbit_target = owner->position;
       value->orbit_radius = 0;
       value->orbit = false;
@@ -239,7 +256,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       orbit_target += core::Vec2{std::cos(slot.phase), std::sin(slot.phase)} * cluster_radius;
       orbit_target += core::Vec2{std::cos(angle), std::sin(angle)} * cluster_radius;
     }
-    if (owner_profile->status.burrow_until > elapsed_ && !wearable) {
+    if (owner_profile->status.burrow_until > elapsed_ && !wearable && !ground_monstera) {
       body->position =
           advance_orbit_spring(body->position, orbit_target, value->orbit_velocity, dt);
       continue;
@@ -407,6 +424,10 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
     }
   }
 
+  for (auto& [target, heal] : pass.monstera_heals) {
+    (void)target;
+    pending_health_.push_back(std::move(heal));
+  }
   apply_lasers(pass.laser_sources, dt);
   const double bubble_retention = std::pow(.992, dt * 1000);
   for (const auto& [life, impulse] : pass.bubble_impulses) {

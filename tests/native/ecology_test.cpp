@@ -6,6 +6,8 @@
 #include <memory>
 #include <sstream>
 #include <stdexcept>
+#include <utility>
+#include <vector>
 
 namespace core = florr::core;
 namespace w = florr::world;
@@ -132,6 +134,52 @@ void failed_spawn_retries(const std::shared_ptr<const w::WorldCatalog>& catalog)
   }
 }
 
+void player_spawn_exclusion(const std::shared_ptr<const w::WorldCatalog>& catalog) {
+  auto map = w::GardenMap::load_from_text(R"({
+    "schema":"world.compiled-map/1","mapId":"fixture","source":{"sha256":"fixture"},
+    "grid":{"width":16,"height":16,"tileWidth":512},
+    "bounds":{"minX":0,"minY":0,"maxX":8192,"maxY":8192},
+    "playableRegion":{"minX":0,"minY":0,"maxX":8192,"maxY":8192},
+    "spawn":[1500,1500],"collision":[],"checkpoints":[],"warps":[],"respawnAreas":[],
+    "spawnAreas":[{"id":"near-player","points":[[1400,1400],[1600,1400],[1600,1600],[1400,1600]],
+      "shape":{"kind":"rectangle","points":[[1400,1400],[1600,1400],[1600,1600],[1400,1600]]},
+      "mobs":"rock","density":1,"difficulty":0,"forceRarity":0,"team":0,"extraSpawnDelay":0}]
+  })");
+  w::WorldInstance world(core::WorldInstanceId(6), std::move(map), 5, catalog);
+  world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+  world.step(.05);
+  auto zone = world.spawn_area_status().front();
+  check(zone.capacity > 0 && zone.population == 0 && zone.blocked_attempts == 1,
+        "natural spawns inside a live player's 500-unit clearance zone are rejected");
+
+  const auto player_body = world.players().find_account(core::AccountId(1))->body;
+  world.bodies().find(player_body)->position = {4000, 4000};
+  for (int tick = 0; tick < 82; ++tick) world.step(.05);
+  zone = world.spawn_area_status().front();
+  check(zone.population > 0,
+        "natural spawning resumes after the player moves outside the exclusion zone");
+  const auto player_position = world.bodies().find(player_body)->position;
+  for (const auto& entity : world.visible_entities()) {
+    if (entity.kind == w::EntityKind::mob) {
+      check((world.bodies().find(entity.id)->position - player_position).length() >= 500.0,
+            "naturally spawned mobs are at least 500 units from each living player");
+    }
+  }
+
+  const auto life = world.players().find_account(core::AccountId(1))->life;
+  world.enqueue_kill(life);
+  world.step(.05);
+  world.bodies().find(player_body)->position = {1500, 1500};
+  std::vector<core::EntityId> mobs;
+  for (const auto& entity : world.visible_entities()) {
+    if (entity.kind == w::EntityKind::mob) mobs.push_back(entity.id);
+  }
+  for (const auto id : mobs) world.erase_entity(id);
+  world.step(.05);
+  check(world.spawn_area_status().front().population > 0,
+        "a retained dead player inside the exclusion zone does not block natural spawns");
+}
+
 void balanced_supers(const std::shared_ptr<const w::WorldCatalog>& catalog) {
   for (const int peak : {60, 75}) {
     const auto map = std::make_shared<const w::GardenMap>(fixture("fixture", "fly", peak));
@@ -181,6 +229,20 @@ void pool_contract() {
 
   const auto jungle = fixture("jungle", "jungle");
   const auto& forest = jungle.spawn_areas().front();
+  constexpr double jungle_total = 989.1;
+  check(std::abs(weight(forest, w::Mob::termite_mound) - 9.1 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::bush) - 125 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::leafbug) - 165 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::mantis) - 226 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::firefly) - 91 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::wasp) - 220 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::centipede_evil) - 23 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::ladybug_dark) - 127 / jungle_total) < 1e-12 &&
+            std::abs(weight(forest, w::Mob::leafbug_shiny) - 3 / jungle_total) < 1e-12,
+        "Only the ordinary Jungle mound weight decreases by 30 percent");
+  const auto regional = fixture("jungle", "jungle;termite_mound:0.1");
+  check(std::abs(weight(regional.spawn_areas().front(), w::Mob::termite_mound) -
+                 (9.1 / jungle_total + .1)) < 1e-12, "Regional mound additions remain independent");
   check(weight(forest, w::Mob::centipede) == 0 && weight(forest, w::Mob::centipede_evil) > 0 &&
             weight(forest, w::Mob::ladybug_dark) > 0,
         "Jungle resolves the native evil Centipede and dark Ladybug identities");
@@ -335,6 +397,7 @@ int main() {
     balanced_supers(catalog);
     configurable_population(catalog);
     failed_spawn_retries(catalog);
+    player_spawn_exclusion(catalog);
     w::WorldInstance unchanged(core::WorldInstanceId(1), fixture("fixture", "rock"), 1, catalog);
     check(unchanged.spawn_area_status().front().capacity == 35,
           "other maps keep the previous area-to-population scale");
