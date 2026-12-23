@@ -280,7 +280,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
           behavior_value.ability == PetalAbility::revive || item.kind == Petal::shell) {
         radius = combat_rules_.neutral_radius;
       }
-      radius = (radius - player_radius) * size_multiplier + owner_profile->radius;
+      radius += owner_profile->radius - player_radius;
       auto target = owner_profile->previous_position +
                     core::Vec2{std::cos(phase), std::sin(phase)} *
                         radius * behavior_value.param("orbitScale", 1);

@@ -208,10 +208,10 @@ void titan_equipment_scale() {
     w::Petal kind;
     double radius, orbit, cluster_radius;
   };
-  for (const auto sample : {Case{w::Petal::basic, 150, 2025, 0},
-                            Case{w::Petal::rose, 150, 1050, 0},
-                            Case{w::Petal::stinger, 105, 2025, 141.75},
-                            Case{w::Petal::light, 105, 2025, 0}}) {
+  for (const auto sample : {Case{w::Petal::basic, 450, 1455, 0},
+                            Case{w::Petal::rose, 450, 1390, 0},
+                            Case{w::Petal::stinger, 315, 1455, 425.25},
+                            Case{w::Petal::light, 315, 1455, 0}}) {
     w::WorldInstance world(core::WorldInstanceId(891), fixture(), 2026, catalog());
     std::vector<std::uint32_t> forbidden;
     for (const auto& item : w::petal_registry) {
@@ -222,8 +222,8 @@ void titan_equipment_scale() {
     world.profile(titan)->next_action_time = 1000;
     world.profile(titan)->velocity = {25, 0};
     world.step(.05);
-    check(world.view(titan)->radius == 450 && world.profile(titan)->radius == 450,
-          "Titan's native display and contact body are fifteen times their original radius");
+    check(world.view(titan)->radius == 1350 && world.profile(titan)->radius == 1350,
+          "Titan's native display and contact body are forty-five times their original radius");
     const auto origin = world.profile(titan)->previous_position;
     unsigned petals{};
     double maximum_error{};
@@ -233,25 +233,37 @@ void titan_equipment_scale() {
       const auto* value = world.profile(entity.id);
       check(entity.petal == sample.kind && entity.radius == sample.radius &&
                 value->radius == sample.radius && value->orbit_radius == sample.orbit,
-            "Titan scales native petal bodies and both attack and neutral orbits by fifteen");
+            "Titan adds the normal attack/neutral orbit extension to its real body radius");
       const auto center = origin + core::Vec2{std::cos(value->orbit_phase),
                                               std::sin(value->orbit_phase)} * sample.orbit;
       maximum_error = std::max(maximum_error,
           std::abs((value->previous_position - center).length() - sample.cluster_radius));
-      check((entity.position - value->previous_position).length() < 3,
-            "new Titan petals retain the native spring's small initial motion");
+      check((entity.position - value->previous_position).length() < 9,
+            "new Titan petals retain threefold-scaled initial spring motion");
     }
     check(petals > 0, "each Titan scaling case materializes its real native petals");
     check(maximum_error < 1e-8,
           "Titan scales actual orbit positions, including clustered-copy spacing: " +
               std::string(w::petal_sid(sample.kind)) + " error " + std::to_string(maximum_error));
-    if (sample.kind != w::Petal::basic) continue;
-    for (unsigned tick = 0; tick < 100; ++tick) world.step(.05);
+    if (sample.kind == w::Petal::basic) {
+      for (unsigned tick = 0; tick < 100; ++tick) world.step(.05);
+      for (const auto& entity : world.visible_entities()) {
+        if (entity.projectile_source != titan || entity.kind != w::EntityKind::petal) continue;
+        const auto distance = (entity.position - world.bodies().find(titan)->position).length();
+        check(distance > sample.orbit * .9 && distance < sample.orbit * 1.1,
+              "Titan petals sustain their body-relative orbit at the native angular speed");
+      }
+    }
+    auto rules = world.combat_rules();
+    rules.attack_radius += 20;
+    rules.neutral_radius += 20;
+    world.set_combat_rules(rules);
+    world.profile(titan)->radius += 100;
+    world.step(.001);
     for (const auto& entity : world.visible_entities()) {
       if (entity.projectile_source != titan || entity.kind != w::EntityKind::petal) continue;
-      const auto distance = (entity.position - world.bodies().find(titan)->position).length();
-      check(distance > sample.orbit * .9 && distance < sample.orbit * 1.1,
-            "Titan petals sustain the enlarged orbit at the native angular speed");
+      check(world.profile(entity.id)->orbit_radius == sample.orbit + 120,
+            "Titan orbit follows changes to its actual radius and normal combat radii");
     }
   }
 }

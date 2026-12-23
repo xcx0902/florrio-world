@@ -151,7 +151,7 @@ std::vector<MapMobWeight> parse_mob_weights(std::string_view value) {
       {"jungle",
        {{"bush", 125}, {"leafbug", 165}, {"mantis", 226}, {"firefly", 91},
         {"wasp", 220}, {"centipede_evil", 23}, {"ladybug_dark", 127},
-        {"termite_mound", 13}, {"leafbug_shiny", 3}}},
+        {"termite_mound", 9.1}, {"leafbug_shiny", 3}}},
       {"sewers", {{"roach", 1}, {"silverfish", 1}, {"garbage", 1}, {"spider", 1},
                   {"moth", 1}}}};
   std::vector<MapMobWeight> choices;

@@ -6,6 +6,7 @@
 #include "world/interactions.hpp"
 
 #include <algorithm>
+#include <map>
 
 namespace florr::world {
 
@@ -78,8 +79,42 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
     }
   };
 
+  const auto nearby_bean_ally = [&](const EntityProfile& bean) {
+    constexpr double radius = 500;  // Local choice: center-to-center from the wearer.
+    const auto& map_id = map_->map_id();
+    if (map_id == "hel" || map_id == "battle_royale" ||
+        map_id.starts_with("br/") || map_id.starts_with("pvp")) return false;
+    const auto* wearer = players_.find_life(bean.owner_life);
+    const auto* origin = wearer ? store_.find(wearer->body) : nullptr;
+    if (!origin || !origin->alive || interactions.corrupted(bean.owner_life)) return false;
+    bool found{};
+    snapshot_grid_.for_each(core::aabb_around(origin->position, radius), [&](std::uint32_t slot) {
+      if (found) return;
+      const auto* body = store_.find_slot(slot);
+      const auto* flower = body ? profile(body->id) : nullptr;
+      if (!body || !body->alive || !flower || flower->kind != EntityKind::player ||
+          flower->health <= 0 ||
+          interactions.relation(bean.owner, flower->owner) != InteractionRules::Relation::ally ||
+          (body->position - origin->position).squared_length() > radius * radius) return;
+      const auto* member = players_.find_life(body->life);
+      found = member && member->phase == sim::PlayerPhase::alive && member->controller.valid() &&
+              !interactions.corrupted(member->life);
+    });
+    return found;
+  };
+  // All contacts in this pass use the same pre-impact positions.
+  std::map<core::LifeId, bool> bean_allies;
   const auto attack_damage = [&](const EntityProfile& value, bool orbiting) {
     double damage = value.damage;
+    if (orbiting && value.petal == Petal::bean && value.owner.valid()) {
+      auto [ally, inserted] = bean_allies.try_emplace(value.owner_life);
+      if (inserted) ally->second = nearby_bean_ally(value);
+      if (!ally->second) {
+        if (const auto* rules = definition_for_rarity(value.petal, value.rarity)) {
+          damage = rules->damage_alone.value_or(damage);
+        }
+      }
+    }
     if (orbiting) {
       damage *= petal_behavior(value.petal).param("damageMultiplier", 1);
     }
