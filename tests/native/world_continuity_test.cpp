@@ -208,10 +208,10 @@ void titan_equipment_scale() {
     w::Petal kind;
     double radius, orbit, cluster_radius;
   };
-  for (const auto sample : {Case{w::Petal::basic, 450, 6075, 0},
-                            Case{w::Petal::rose, 450, 3150, 0},
-                            Case{w::Petal::stinger, 315, 6075, 425.25},
-                            Case{w::Petal::light, 315, 6075, 0}}) {
+  for (const auto sample : {Case{w::Petal::basic, 450, 3645, 0},
+                            Case{w::Petal::rose, 450, 1890, 0},
+                            Case{w::Petal::stinger, 315, 3645, 425.25},
+                            Case{w::Petal::light, 315, 3645, 0}}) {
     w::WorldInstance world(core::WorldInstanceId(891), fixture(), 2026, catalog());
     std::vector<std::uint32_t> forbidden;
     for (const auto& item : w::petal_registry) {
@@ -233,7 +233,7 @@ void titan_equipment_scale() {
       const auto* value = world.profile(entity.id);
       check(entity.petal == sample.kind && entity.radius == sample.radius &&
                 value->radius == sample.radius && value->orbit_radius == sample.orbit,
-            "Titan scales native petal bodies and both attack and neutral orbits by forty-five");
+            "Titan triples body and petal size, then scales attack/neutral orbit by 0.6");
       const auto center = origin + core::Vec2{std::cos(value->orbit_phase),
                                               std::sin(value->orbit_phase)} * sample.orbit;
       maximum_error = std::max(maximum_error,
