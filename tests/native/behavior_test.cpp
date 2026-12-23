@@ -501,9 +501,9 @@ void sacrifice_on_death() {
     if (event.is<w::event::Sacrifice>()) fallback_mob = event.entity;
   }
   check(fallback->profile(fallback_mob) &&
-            fallback->profile(fallback_mob)->rarity == w::Rarity::common &&
+            fallback->profile(fallback_mob)->rarity == w::Rarity::unique &&
             fallback->loadout(core::AccountId(1))->at(0).kind == w::Petal::none,
-        "a Unique Sacrifice falls back to a usable Common pool mob when no Unique row exists");
+        "a pool mob with inherited Unique rules is summoned at the requested rarity");
 
   auto blocked = make_sacrifice_world(w::Rarity::eternal, 20, "jellyfish");
   bool low_zone_attempted{};
