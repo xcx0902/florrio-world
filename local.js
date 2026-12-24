@@ -197,10 +197,18 @@
   }
   // Build 52618cae. Embedded assets live in a 272-entry table at 4418320 with
   // 16-byte records { pathPtr, pathLen, contentPtr, contentLen }. Update the
-  // corruption petal description before static constructors (Of) parse i18n.
+  // corruption petal description before static constructors (Of) parse i18n,
+  // and point Corruption's tooltip vtable slot (4537632: f2612, table 16682) to
+  // f1729 (table 1863, calls base f558 only) to drop its unused attribute lines.
   function patchCorruptionDescriptions() {
+    if (!runtime.HEAPU8 || !runtime.HEAPU32) return;
+    const corruptionTooltipSlot = 4537632 >>> 2;
+    if (runtime.HEAPU32.length > corruptionTooltipSlot &&
+        runtime.HEAPU32[corruptionTooltipSlot] === 16682) {
+      runtime.HEAPU32[corruptionTooltipSlot] = 1863;
+    }
     const allocate = runtime.asm?.Qf;
-    if (typeof allocate !== 'function' || !runtime.HEAPU8 || !runtime.HEAPU32) return;
+    if (typeof allocate !== 'function') return;
     const tableStart = 4418320;
     const entryCount = 272;
     if (runtime.HEAPU8.length < tableStart + entryCount * 16) return;
