@@ -28,19 +28,31 @@ function renderServerGuideModal() {
   ).join('\n');
   return `
     <style data-server-guide>
-      #server-guide-overlay { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.58); box-sizing:border-box; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
-      #server-guide-dialog { position:relative; width:min(560px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:hidden; box-sizing:border-box; border:1px solid #65b8ff; border-radius:16px; background:linear-gradient(160deg,#1269b1,#073d78); color:#fff; box-shadow:0 18px 64px rgba(0,0,0,.55); }
-      #server-guide-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px 8px; }
-      #server-guide-title { margin:0; color:#fff; font-size:clamp(20px,5vw,26px); line-height:1.25; }
-      #server-guide-close { flex:none; width:38px; height:38px; padding:0; border:1px solid rgba(255,255,255,.7); border-radius:10px; background:#e23a42; color:white; font-size:25px; font-weight:700; line-height:1; cursor:pointer; }
-      #server-guide-close:hover { background:#c72532; }
+      #server-guide-overlay { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:clamp(12px,3vw,24px); background:radial-gradient(circle at 50% 8%,rgba(91,186,255,.16),transparent 38%),rgba(1,9,26,.72); backdrop-filter:blur(7px) saturate(125%); -webkit-backdrop-filter:blur(7px) saturate(125%); box-sizing:border-box; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+      #server-guide-dialog { position:relative; isolation:isolate; width:min(560px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:hidden; box-sizing:border-box; border:1px solid rgba(165,223,255,.64); border-radius:20px; background:linear-gradient(145deg,rgba(20,117,190,.98) 0%,rgba(11,72,139,.98) 46%,rgba(6,43,91,.99) 100%); color:#fff; box-shadow:0 24px 80px rgba(0,9,27,.64),inset 0 1px 0 rgba(255,255,255,.18); }
+      #server-guide-dialog::before { content:""; position:absolute; inset:-30% -20% auto; height:60%; background:radial-gradient(circle,rgba(164,232,255,.34),transparent 68%); filter:blur(10px); opacity:.45; pointer-events:none; z-index:-1; }
+      #server-guide-dialog::after { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 28%,transparent 72%,rgba(0,18,52,.16)); pointer-events:none; z-index:-1; }
+      #server-guide-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 22px 10px; }
+      #server-guide-title { margin:0; color:#fff; font-size:clamp(20px,5vw,26px); font-weight:750; letter-spacing:.02em; line-height:1.25; text-shadow:0 2px 16px rgba(0,17,45,.3); }
+      #server-guide-title::before { content:""; display:inline-block; width:8px; height:8px; margin:0 10px 3px 0; border-radius:50%; background:#9be7ff; box-shadow:0 0 0 4px rgba(155,231,255,.16),0 0 16px rgba(155,231,255,.85); vertical-align:middle; }
+      #server-guide-close { flex:none; width:40px; height:40px; padding:0; border:1px solid rgba(255,255,255,.68); border-radius:50%; background:linear-gradient(145deg,#f2555d,#cf2635); color:white; font-size:25px; font-weight:700; line-height:1; cursor:pointer; box-shadow:0 8px 18px rgba(68,0,12,.28),inset 0 1px 0 rgba(255,255,255,.25); transition:transform .18s ease,filter .18s ease,box-shadow .18s ease; }
+      #server-guide-close:hover { background:linear-gradient(145deg,#ff6970,#d92a3a); transform:translateY(-1px); filter:brightness(1.04); box-shadow:0 10px 22px rgba(68,0,12,.34),inset 0 1px 0 rgba(255,255,255,.28); }
+      #server-guide-close:active { transform:scale(.96); }
       #server-guide-close:focus-visible, #server-guide-items a:focus-visible { outline:3px solid #ffe27a; outline-offset:2px; }
-      #server-guide-countdown { display:block; padding:0 18px 12px; color:#d8ecff; font-size:12px; }
-      #server-guide-items { display:grid; gap:8px; max-height:min(58vh,520px); overflow-y:auto; margin:0; padding:0 14px 16px; list-style:none; overscroll-behavior:contain; }
-      .server-guide-item { display:grid; gap:5px; min-width:0; padding:10px 12px; border:1px solid rgba(255,255,255,.28); border-radius:9px; background:rgba(4,34,70,.42); color:#fff; font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
-      #server-guide-items a { color:#bfe5ff; text-decoration:underline; text-underline-offset:2px; }
-      @media (max-width:480px) { #server-guide-overlay { padding:10px; } #server-guide-dialog { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); border-radius:13px; } #server-guide-header { padding:12px 13px 7px; } #server-guide-countdown { padding:0 13px 10px; } #server-guide-items { max-height:60vh; padding:0 10px 12px; } .server-guide-item { padding:9px 10px; font-size:13px; } }
-      @media (prefers-reduced-motion:reduce) { #server-guide-dialog { scroll-behavior:auto; } }
+      #server-guide-countdown { display:inline-flex; align-items:center; gap:7px; margin:0 22px 15px; padding:6px 10px; border:1px solid rgba(190,232,255,.28); border-radius:999px; background:rgba(2,30,69,.34); color:#dff3ff; font-size:12px; letter-spacing:.02em; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); }
+      #server-guide-countdown::before { content:""; width:6px; height:6px; flex:none; border-radius:50%; background:#9be7ff; box-shadow:0 0 10px rgba(155,231,255,.95); }
+      #server-guide-items { display:grid; gap:10px; max-height:min(58vh,520px); overflow-y:auto; margin:0; padding:0 18px 20px; list-style:none; overscroll-behavior:contain; scrollbar-color:rgba(165,223,255,.65) rgba(3,25,58,.28); scrollbar-width:thin; }
+      #server-guide-items::-webkit-scrollbar { width:8px; }
+      #server-guide-items::-webkit-scrollbar-track { border-radius:999px; background:rgba(3,25,58,.28); }
+      #server-guide-items::-webkit-scrollbar-thumb { border:2px solid transparent; border-radius:999px; background:rgba(165,223,255,.65); background-clip:padding-box; }
+      .server-guide-item { position:relative; display:grid; gap:5px; min-width:0; padding:12px 14px 12px 16px; border:1px solid rgba(213,239,255,.22); border-radius:12px; background:linear-gradient(135deg,rgba(4,45,91,.46),rgba(2,28,66,.28)); color:#fff; font-size:14px; line-height:1.45; overflow-wrap:anywhere; box-shadow:0 5px 16px rgba(0,9,30,.14),inset 0 1px 0 rgba(255,255,255,.07); transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; }
+      .server-guide-item::before { content:""; position:absolute; top:12px; bottom:12px; left:0; width:3px; border-radius:3px; background:linear-gradient(180deg,#9be7ff,#69b8ff); box-shadow:0 0 10px rgba(125,207,255,.38); opacity:.9; }
+      .server-guide-item:hover { transform:translateY(-1px); border-color:rgba(190,232,255,.48); background:linear-gradient(135deg,rgba(9,67,126,.58),rgba(3,38,82,.42)); box-shadow:0 8px 20px rgba(0,9,30,.22),inset 0 1px 0 rgba(255,255,255,.1); }
+      .server-guide-item span { color:rgba(255,255,255,.98); font-weight:650; }
+      #server-guide-items a { color:#c9f0ff; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; transition:color .18s ease; }
+      #server-guide-items a:hover { color:#fff; }
+      @media (max-width:480px) { #server-guide-overlay { padding:10px; } #server-guide-dialog { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); border-radius:16px; } #server-guide-header { padding:16px 13px 9px; } #server-guide-title::before { width:7px; height:7px; margin-right:8px; } #server-guide-close { width:38px; height:38px; } #server-guide-countdown { margin:0 13px 12px; } #server-guide-items { max-height:60vh; padding:0 10px 14px; } .server-guide-item { padding:10px 12px 10px 14px; font-size:13px; } }
+      @media (prefers-reduced-motion:reduce) { #server-guide-close, .server-guide-item, #server-guide-items a { transition:none; } }
     </style>
     <div id="server-guide-overlay">
       <section id="server-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="server-guide-title">
