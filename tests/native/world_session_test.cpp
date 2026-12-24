@@ -98,6 +98,8 @@ struct Client {
     std::uint32_t petal_owner{};
     std::uint32_t counter{};
     float x{}, y{}, radius{}, zoom{1}, orbit_speed{};
+    float camera_x{}, camera_y{};
+    unsigned camera_x_updates{}, camera_y_updates{};
     float petal_reload_multiplier{1};
     unsigned reload_multiplier_updates{};
     double world_time{};
@@ -498,8 +500,12 @@ struct Client {
           break;
         }
         case entity_field::camera_y:
+          entity.camera_y = reader.f32();
+          ++entity.camera_y_updates;
+          break;
         case entity_field::camera_x:
-          (void)reader.f32();
+          entity.camera_x = reader.f32();
+          ++entity.camera_x_updates;
           break;
         default:
           throw std::runtime_error("Unexpected sparse field " + std::to_string(field));
@@ -4814,6 +4820,63 @@ void crown_virtual_petals(const std::filesystem::path& path) {
   world.step(.05);
   require(virtual_petals().empty(), "Unequipping Crown retires every virtual grant immediately");
 }
+
+void camera_axis_sparse_projection(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  w::WorldInstance world(core::WorldInstanceId(41), garden(), 41, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(0.05);
+  app::Sessions sessions(guests, &world);
+  Client client(sessions);
+  client.identify();
+  client.receipt(client.tick);
+  client.send(requests({{1, client_command::ready, {1}}}));
+  advance(world, client);
+  const auto& view = client.entities.at(32770);
+  require(view.camera_x_updates > 0 && view.camera_y_updates > 0,
+          "World baseline must initialize both camera axes");
+
+  // Move diagonally (down-left, like holding A+S): both camera axes update.
+  auto x_before = view.camera_x_updates;
+  auto y_before = view.camera_y_updates;
+  client.send(requests({{2, client_command::input, input(2.3561945f, 1000.f)}}));
+  advance(world, client);
+  require(view.camera_x_updates == x_before + 1 && view.camera_y_updates == y_before + 1,
+          "Diagonal movement must update both camera axes");
+
+  // Release S while holding A (pure left, angle = pi): only camera_x should update;
+  // re-sending unchanged camera_y resets the original client's 120 ms camera lerp.
+  const auto settled_y = view.camera_y;
+  x_before = view.camera_x_updates;
+  y_before = view.camera_y_updates;
+  client.send(requests({{3, client_command::input, input(3.14159265f, 1000.f)}}));
+  for (int i = 0; i < 4; ++i) {
+    advance(world, client);
+  }
+  require(view.camera_x_updates == x_before + 4 && view.camera_y_updates == y_before &&
+              view.camera_y == settled_y,
+          "Pure horizontal movement must omit unchanged camera_y");
+
+  // Move purely vertically (angle = pi/2): only camera_y should update.
+  const auto settled_x = view.camera_x;
+  x_before = view.camera_x_updates;
+  y_before = view.camera_y_updates;
+  client.send(requests({{4, client_command::input, input(1.57079633f, 1000.f)}}));
+  for (int i = 0; i < 4; ++i) {
+    advance(world, client);
+  }
+  require(view.camera_x_updates == x_before && view.camera_y_updates == y_before + 4 &&
+              view.camera_x == settled_x,
+          "Pure vertical movement must omit unchanged camera_x");
+
+  // Stop completely: neither camera axis should update.
+  x_before = view.camera_x_updates;
+  y_before = view.camera_y_updates;
+  client.send(requests({{5, client_command::input, input(0.f, 0.f)}}));
+  advance(world, client);
+  require(view.camera_x_updates == x_before && view.camera_y_updates == y_before,
+          "Stationary flower must not emit camera updates");
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -4880,6 +4943,7 @@ int main(int argc, char** argv) {
     equipment_visibility(temporary.path / "equipment-visibility.sqlite");
     hide_other_petals(temporary.path / "hide-other-petals.sqlite");
     crown_virtual_petals(temporary.path / "crown-virtual-petals.sqlite");
+    camera_axis_sparse_projection(temporary.path / "camera-axis-sparse.sqlite");
     mob_gallery_and_progression(temporary.path / "gallery.sqlite");
     pharaoh_gallery_and_progression(temporary.path / "pharaoh-gallery.sqlite");
     std::cout

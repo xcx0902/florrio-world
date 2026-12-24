@@ -718,6 +718,25 @@ void updated_projection_layout() {
               camera.varuint() == 2 && camera.f32() == entity.y &&
               camera.varuint() == protocol::tags::end && camera.empty(),
           "New camera fields must send horizontal before vertical coordinates");
+  const auto camera_x_only_bytes =
+      wire::camera_delta(entity.handle, std::optional<float>{entity.x}, std::nullopt);
+  wire::Reader camera_x_only(camera_x_only_bytes);
+  begin_sparse(camera_x_only);
+  require(camera_x_only.varuint() == (protocol::entity_field::camera_x ^ protocol::tags::xor_mask) &&
+              camera_x_only.f32() == entity.x &&
+              camera_x_only.varuint() == protocol::tags::end && camera_x_only.empty(),
+          "Horizontal-only camera delta must omit camera_y");
+  const auto camera_y_only_bytes =
+      wire::camera_delta(entity.handle, std::nullopt, std::optional<float>{entity.y});
+  wire::Reader camera_y_only(camera_y_only_bytes);
+  begin_sparse(camera_y_only);
+  require(camera_y_only.varuint() == (protocol::entity_field::camera_y ^ protocol::tags::xor_mask) &&
+              camera_y_only.f32() == entity.y &&
+              camera_y_only.varuint() == protocol::tags::end && camera_y_only.empty(),
+          "Vertical-only camera delta must omit camera_x");
+  rejects([&] {
+    (void)wire::camera_delta(entity.handle, std::optional<float>{}, std::optional<float>{});
+  }, "Empty camera delta must be rejected");
 
   // 52618cae stores layer27 before flags28, then name58 and metadata59.
   require(wire::entity_style_delta(entity.handle, "A", 6) ==
