@@ -10,6 +10,7 @@
 #include "core/rng.hpp"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
 #include <limits>
@@ -879,7 +880,7 @@ EconomyResult Guests::craft(const std::string& token, const std::string& key, st
                             int rarity, std::uint32_t selected, std::uint32_t observed_count,
                             const std::function<CraftRoll()>& next_roll) {
   if (memory_) return TransientStore::rejected("unavailable-in-rift");
-  // LOCAL-CHOICE: five-material attempts, 64% / 2^rarity chance, 1..4 loss.
+  // LOCAL-CHOICE: five-material attempts, client odds table (64%..1%, Super->Eternal 0.1%), 1..4 loss.
   // Official server pity/boost rules remain unknown; this never consumes equipment.
   if (!bounded_text(key, limits::operation_key_bytes) || type == 0 ||
       type > limits::maximum_petal_type || rarity < 0 ||
@@ -910,7 +911,10 @@ EconomyResult Guests::craft(const std::string& token, const std::string& key, st
   // Reuse failed attempts' survivors until fewer than five selected copies remain;
   // command 34 reports the aggregate output and loss (e.g. 36 -> 2 outputs, 35 loss).
   // Each attempt draws independently, after the replay and ownership checks.
-  const auto chance = std::ldexp(0.64, -rarity);
+  static constexpr std::array<double, 8> craft_chances{
+      0.64, 0.32, 0.16, 0.08, 0.04, 0.02, 0.01, 0.001};
+  static_assert(craft_chances.size() == limits::maximum_droppable_rarity + 1);
+  const auto chance = craft_chances[static_cast<std::size_t>(rarity)];
   while (selected - result.consumed >= 5) {
     const auto roll = next_roll();
     if (!std::isfinite(roll.value) || roll.value < 0 || roll.value >= 1 || roll.failure_loss < 1 ||

@@ -512,6 +512,24 @@ void equipment_and_crafting(const std::filesystem::path& path) {
                 guests.craft(token, "basic", 1, 0, 5, 5, fixed_craft_roll(0.0, 1)).error ==
                     "invalid-craft",
             "Untrusted material counts and noncraftable Common Basic must be rejected");
+    require(guests.pickup(token, "ultra-odds", 5, 6, 15).committed &&
+                guests.pickup(token, "super-odds", 5, 7, 20).committed,
+            "Cannot seed high-rarity craft odds fixtures");
+    const auto ultra_fail = guests.craft(token, "ultra-fail", 5, 6, 5, 15, fixed_craft_roll(0.01, 1));
+    const auto ultra_ok = guests.craft(token, "ultra-ok", 5, 6, 5, 14, fixed_craft_roll(0.0099, 1));
+    const auto super_old_odds_fail =
+        guests.craft(token, "super-old-odds", 5, 7, 5, 20, fixed_craft_roll(0.0049, 1));
+    const auto super_edge_fail =
+        guests.craft(token, "super-edge", 5, 7, 5, 19, fixed_craft_roll(0.001, 1));
+    const auto super_ok = guests.craft(token, "super-ok", 5, 7, 5, 18, fixed_craft_roll(0.0009, 1));
+    require(ultra_fail.committed && !ultra_fail.success && ultra_fail.consumed == 1 &&
+                ultra_ok.committed && ultra_ok.success && ultra_ok.produced == 1 &&
+                super_old_odds_fail.committed && !super_old_odds_fail.success &&
+                super_old_odds_fail.consumed == 1 && super_edge_fail.committed &&
+                !super_edge_fail.success && super_edge_fail.consumed == 1 &&
+                super_ok.committed && super_ok.success && super_ok.produced == 1 &&
+                item_count(guests, token, 5, 8) == 1,
+            "Ultra->Super (1%) and Super->Eternal (0.1%) craft thresholds must match client odds");
 
     Database control(path);
     control.execute("CREATE TRIGGER fail_economy BEFORE UPDATE OF version ON profiles "
