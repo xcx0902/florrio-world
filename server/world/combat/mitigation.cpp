@@ -66,9 +66,9 @@ std::optional<double> WorldInstance::HealthPass::hit_multiplier(Hit hit) {
     return std::nullopt;
   }
   if (victim.kind == EntityKind::player && change.amount < 0 &&
-      ((victim.status.burrow_until > world.elapsed_ && change.cause != DamageCause::sponge_destroyed &&
-        change.cause != DamageCause::sponge_repayment) ||
-       world.map_->shortcut(body.position))) {
+      victim.status.burrow_until > world.elapsed_ &&
+      change.cause != DamageCause::sponge_destroyed &&
+      change.cause != DamageCause::sponge_repayment) {
     return std::nullopt;
   }
   double damage_multiplier = 1;

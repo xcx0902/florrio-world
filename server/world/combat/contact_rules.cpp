@@ -72,8 +72,7 @@ bool InteractionRules::in_contact_index(const EntityProfile& value, bool bodies_
 
 bool InteractionRules::contact_layer(const sim::Body& body, const EntityProfile& value) const {
   return body.alive && value.native_projectile_type != 10 &&
-         (value.kind != EntityKind::player || (value.status.burrow_until <= world_.elapsed_ &&
-                                               !world_.map().shortcut(body.position))) &&
+         (value.kind != EntityKind::player || value.status.burrow_until <= world_.elapsed_) &&
          !world_.mob_underground(body.id);
 }
 

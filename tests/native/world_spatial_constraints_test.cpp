@@ -615,6 +615,102 @@ void shortcuts_are_flower_only() {
         "an actual burrow status still projects the native underground appearance");
 }
 
+void sponge_repayment_on_map_disable() {
+  for (const auto destination : {core::Vec2{450, 300}, core::Vec2{650, 300}}) {
+    auto level = w::GardenMap::load_from_text(R"({
+    "schema":"world.compiled-map/1","mapId":"sponge-disable","source":{"sha256":"test"},
+    "grid":{"width":16,"height":12,"tileWidth":64},
+    "bounds":{"minX":0,"minY":0,"maxX":1024,"maxY":768},
+    "playableRegion":{"minX":0,"minY":0,"maxX":1024,"maxY":768},"spawn":[100,100],
+    "collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],"respawnAreas":[],
+    "shortcuts":[{"bounds":{"minX":400,"minY":100,"maxX":500,"maxY":500},
+                   "shape":{"kind":"rectangle","points":[[400,100],[500,100],[500,500],[400,500]]}}],
+    "disablePetals":[{"bounds":{"minX":600,"minY":100,"maxX":700,"maxY":500},
+                       "shape":{"kind":"rectangle","points":[[600,100],[700,100],[700,500],[600,500]]}}]
+    })");
+    w::WorldInstance instance(core::WorldInstanceId(42), std::move(level), 7, catalog());
+    w::Loadout equipment{};
+    equipment[0] = {w::Petal::sponge, w::Rarity::unusual};
+    instance.enqueue_loadout(core::AccountId(1), equipment);
+    instance.enqueue_level(core::AccountId(1), 55);
+    instance.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    instance.enqueue_fixture("empty");
+    instance.step(.05);
+    const auto* owner = instance.players().find_account(core::AccountId(1));
+    instance.profile(owner->body)->status.invulnerable_until = 0;
+    const auto sponge = instance.petal_states().front().entity;
+    check(instance.profile(sponge), "Sponge is active before map disable");
+    for (const double damage : {60.0, 30.0}) {
+      const auto hit = instance.spawn_entity(w::EntityKind::projectile, "Sponge hit fixture",
+                                             instance.bodies().find(owner->body)->position, 1, 100);
+      auto* incoming = instance.profile(hit);
+      incoming->petal = w::Petal::missile;
+      incoming->hostile = true;
+      incoming->damage = damage;
+      incoming->lifetime = 2;
+    }
+    instance.step(.05);
+    check(instance.profile(sponge)->sponge_damage.size() == 2 &&
+              std::abs(instance.profile(sponge)->petal_counter - 90) < 1e-8,
+          "Sponge stores both incoming hits before map disable");
+    instance.bodies().find(owner->body)->position = destination;
+    instance.step(.05);
+    const auto* flower = instance.profile(owner->body);
+    check(!instance.profile(sponge) &&
+              !instance.petal_slot_status(owner->life)[0].counter &&
+              std::abs(flower->max_health - flower->health - 90) < 1e-8,
+          "map disable immediately repays every Sponge debt, including the final periodic slice");
+    const auto health = flower->health;
+    for (int tick = 0; tick < 4; ++tick) instance.step(.05);
+    check(std::abs(instance.profile(owner->body)->health - health) < 1e-8,
+          "disabled Sponge cannot repay the same debt again");
+    auto* target = instance.profile(owner->body);
+    target->status.poison_dps = 60;
+    target->status.poison_until = instance.elapsed() + .05;
+    instance.step(.05);
+    check(std::abs(instance.profile(owner->body)->health - (health - 3)) < 1e-8,
+          "map disable does not grant immunity to ordinary damage");
+    const double health_fraction =
+        instance.profile(owner->body)->health / instance.profile(owner->body)->max_health;
+    instance.bodies().find(owner->body)->position = {100, 100};
+    for (int tick = 0; tick < 140; ++tick) instance.step(.05);
+    const auto restored = instance.petal_states().front().entity;
+    flower = instance.profile(owner->body);
+    check(instance.profile(restored) && instance.profile(restored)->sponge_damage.empty() &&
+              std::abs(flower->health / flower->max_health - health_fraction) < 1e-8,
+          "re-enabling Sponge cannot restore or repay cleared debt");
+    if (!instance.map().shortcut(destination)) continue;
+
+    instance.bodies().find(owner->body)->position = destination;
+    instance.step(.05);
+    const double before_projectile = instance.profile(owner->body)->health;
+    const auto missile = instance.spawn_entity(w::EntityKind::projectile, "outside missile",
+                                                {350, 300}, 3, 100);
+    auto* incoming = instance.profile(missile);
+    incoming->petal = w::Petal::missile;
+    incoming->hostile = true;
+    incoming->damage = 15;
+    incoming->velocity = {2000, 0};
+    incoming->lifetime = 2;
+    instance.step(.05);
+    check(std::abs(instance.profile(owner->body)->health - (before_projectile - 15)) < 1e-8,
+          "a projectile from outside can hit a flower inside a shortcut");
+
+    instance.bodies().find(owner->body)->position = {401, 300};
+    instance.profile(owner->body)->knockback = {};
+    const auto rock = instance.spawn_mob(w::Mob::rock, {380, 300}, 20, 1000000);
+    instance.profile(rock)->damage = 12;
+    const double before_contact = instance.profile(owner->body)->health;
+    instance.step(.05);
+    check(std::abs(instance.profile(owner->body)->health - (before_contact - 12)) < 1e-8 &&
+              instance.profile(rock)->health < 1000000,
+          "a flower inside a shortcut exchanges body damage with an outside mob");
+    check(instance.bodies().find(owner->body)->position.x > 401 &&
+              instance.bodies().find(rock)->position == core::Vec2{380, 300},
+          "shortcut boundaries preserve physical collision response with outside mobs");
+  }
+}
+
 void recorded_flower_movement() {
   auto instance = world();
   const auto* owner = instance->players().find_account(core::AccountId(1));
@@ -852,6 +948,7 @@ int main() {
     navigation();
     administrative_spawning();
     shortcuts_are_flower_only();
+    sponge_repayment_on_map_disable();
     recorded_flower_movement();
     crowds_and_walls();
     crowded_placement_keeps_living_mobs();
