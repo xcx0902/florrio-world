@@ -45,6 +45,7 @@ struct PoisonEffect {
 struct StatusEffects {
   double poison_dps{};
   double poison_until{};
+  double poison_duration{};
   core::EntityId poison_source;
   core::LifeId poison_life;  // source life for kill attribution
   std::vector<PoisonEffect> poison_effects;
@@ -55,6 +56,10 @@ struct StatusEffects {
     poison_until = 0;
     poison_source = {};
     poison_life = {};
+    if (poison_effects.empty()) {
+      poison_duration = 0;
+      return;
+    }
     std::map<decltype(PoisonEffect{}.group()), const PoisonEffect*> groups;
     for (const auto& effect : poison_effects) {
       auto& best = groups[effect.group()];
@@ -75,6 +80,7 @@ struct StatusEffects {
 
   double slow_factor{1};
   double slow_until{};
+  double slow_duration{};
   Rarity slow_rarity{Rarity::common};
   bool slow_electric{};
   // Ground Web/Electric Web share one strongest-contact channel. Other
@@ -85,6 +91,7 @@ struct StatusEffects {
 
   double armor_debuff{};
   double armor_debuff_until{};
+  double armor_debuff_duration{};
   struct ArmorDebuff {
     double amount{};  // positive reduction; effective armor may become negative
     double until{};
@@ -97,6 +104,10 @@ struct StatusEffects {
     double strongest = 0;
     armor_debuff = 0;
     armor_debuff_until = 0;
+    if (armor_debuffs.empty()) {
+      armor_debuff_duration = 0;
+      return;
+    }
     for (const auto& effect : armor_debuffs) {
       if (effect.stacks) armor_debuff += effect.amount;
       else strongest = std::max(strongest, effect.amount);
@@ -107,12 +118,17 @@ struct StatusEffects {
 
   double heal_reduction{};
   double heal_reduction_until{};
+  double heal_reduction_duration{};
   std::vector<std::pair<double, double>> healing_debuffs;  // fraction, expiration
 
   void refresh_healing_debuffs(double now) {
     std::erase_if(healing_debuffs, [now](const auto& effect) { return effect.second <= now; });
     heal_reduction = 0;
     heal_reduction_until = 0;
+    if (healing_debuffs.empty()) {
+      heal_reduction_duration = 0;
+      return;
+    }
     for (const auto& [fraction, until] : healing_debuffs) {
       heal_reduction += fraction;
       heal_reduction_until = std::max(heal_reduction_until, until);
@@ -128,7 +144,12 @@ struct StatusEffects {
   double second_chance_until{};
   double shock_until{};
   double burrow_until{};
+  double burrow_duration{};
   double corrupted_until{};
+  double corrupted_duration{};
+  double uranium_radiation_until{};
+  double barrel_radiation_until{};
+  double monstera_heal_until{};
 
   double shield{};
   double shield_max{};
@@ -138,23 +159,27 @@ struct StatusEffects {
     if (poison_until <= now) {
       poison_dps = 0;
       poison_until = 0;
+      poison_duration = 0;
       poison_source = {};
       poison_life = {};
     }
     if (slow_until <= now) {
       slow_factor = 1;
       slow_until = 0;
+      slow_duration = 0;
       slow_electric = false;
     }
     if (!armor_debuffs.empty()) refresh_armor_debuffs(now);
     if (armor_debuff_until <= now) {
       armor_debuff = 0;
       armor_debuff_until = 0;
+      armor_debuff_duration = 0;
     }
     if (!healing_debuffs.empty()) refresh_healing_debuffs(now);
     if (heal_reduction_until <= now) {
       heal_reduction = 0;
       heal_reduction_until = 0;
+      heal_reduction_duration = 0;
     }
     if (undead_until <= now) {
       undead_until = 0;
@@ -162,7 +187,17 @@ struct StatusEffects {
     if (shock_until <= now) {
       shock_until = 0;
     }
-    if (corrupted_until <= now) corrupted_until = 0;
+    if (burrow_until <= now) {
+      burrow_until = 0;
+      burrow_duration = 0;
+    }
+    if (corrupted_until <= now) {
+      corrupted_until = 0;
+      corrupted_duration = 0;
+    }
+    if (uranium_radiation_until <= now) uranium_radiation_until = 0;
+    if (barrel_radiation_until <= now) barrel_radiation_until = 0;
+    if (monstera_heal_until <= now) monstera_heal_until = 0;
   }
 
   [[nodiscard]] double movement_scale(double now) const {

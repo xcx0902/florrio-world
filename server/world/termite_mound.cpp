@@ -134,6 +134,10 @@ bool WorldInstance::evacuate_termite_mound(
     status.second_chance_until = remap_time(status.second_chance_until);
     status.shock_until = remap_time(status.shock_until);
     status.burrow_until = remap_time(status.burrow_until);
+    status.corrupted_until = remap_time(status.corrupted_until);
+    status.uranium_radiation_until = remap_time(status.uranium_radiation_until);
+    status.barrel_radiation_until = remap_time(status.barrel_radiation_until);
+    status.monstera_heal_until = remap_time(status.monstera_heal_until);
     status.web_slow_factor = 1;
     if (const auto found = contributions_.find(entity.id); found != contributions_.end()) {
       destination.contributions_[spawned] = found->second;

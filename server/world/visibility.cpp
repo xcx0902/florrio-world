@@ -70,6 +70,57 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
   const auto unrevivable_duration = unrevivable_duration_.find(value->owner);
   const bool bandage_effect = value->status.undead(elapsed_) ||
                               (!body->alive && value->status.undead_duration > 0);
+  const bool dandelion_effect =
+      value->status.heal_reduction_until > elapsed_ &&
+      (!value->status.healing_debuffs.empty() || value->status.heal_reduction > 0);
+  const auto pstats = player ? std::optional<PlayerStats>{player_stats(body->life)} : std::nullopt;
+  PlayerStatusBars status_bars{};
+  if (value->kind == EntityKind::player) {
+    if (value->status.poisoned(elapsed_)) {
+      status_bars.poison_remaining = std::max(0.0, value->status.poison_until - elapsed_);
+      status_bars.poison_duration =
+          std::max(value->status.poison_duration, status_bars.poison_remaining);
+    }
+    if (value->status.armor_debuff > 0 && value->status.armor_debuff_until > elapsed_) {
+      status_bars.armor_debuff = value->status.armor_debuff;
+      status_bars.armor_debuff_remaining =
+          std::max(0.0, value->status.armor_debuff_until - elapsed_);
+      status_bars.armor_debuff_duration =
+          std::max(value->status.armor_debuff_duration, status_bars.armor_debuff_remaining);
+    }
+    if (dandelion_effect) {
+      status_bars.dandelion_stacks = static_cast<std::uint32_t>(
+          !value->status.healing_debuffs.empty() ? value->status.healing_debuffs.size() : 1);
+      status_bars.dandelion_remaining =
+          std::max(0.0, value->status.heal_reduction_until - elapsed_);
+      status_bars.dandelion_duration =
+          std::max(value->status.heal_reduction_duration, status_bars.dandelion_remaining);
+    }
+    if (value->status.slow_until > elapsed_ && value->status.slow_factor < 1.0) {
+      status_bars.slow_remaining = std::max(0.0, value->status.slow_until - elapsed_);
+      status_bars.slow_duration = std::max(value->status.slow_duration, status_bars.slow_remaining);
+    }
+    if (value->status.burrow_until > elapsed_) {
+      status_bars.burrow_remaining = std::max(0.0, value->status.burrow_until - elapsed_);
+      status_bars.burrow_duration =
+          std::max(value->status.burrow_duration, status_bars.burrow_remaining);
+    }
+    if (value->status.corrupted_until > elapsed_) {
+      status_bars.corrupted_remaining = std::max(0.0, value->status.corrupted_until - elapsed_);
+      status_bars.corrupted_duration =
+          std::max(value->status.corrupted_duration, status_bars.corrupted_remaining);
+    }
+    status_bars.web_slowed = value->status.web_slow_factor < 1.0;
+    status_bars.uranium_radiated = value->status.uranium_radiation_until > elapsed_;
+    status_bars.barrel_radiated = value->status.barrel_radiation_until > elapsed_;
+    status_bars.monstera_healing = value->status.monstera_heal_until > elapsed_;
+    status_bars.lucky_drop_buff = pstats && pstats->extra_drop_chance > 0;
+    if (!body->alive) {
+      const auto summoned = sacrifice_mobs_.find(body->life);
+      const auto* mob = summoned == sacrifice_mobs_.end() ? nullptr : profile(summoned->second);
+      status_bars.sacrifice_unrevivable = mob && mob->health > 0;
+    }
+  }
   return WorldEntityView{
       body->id,
       body->life,
@@ -100,6 +151,7 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
       value->status.shield,
       value->native_web,
       static_cast<std::uint16_t>((value->status.poisoned(elapsed_) ? 1 : 0) |
+                                 (dandelion_effect ? 2 : 0) |
                                  (bandage_effect ? 20 : 0) |
                                  (underground ? 8 : 0) | (invulnerable ? 32 : 0)),
       attached,
@@ -117,7 +169,7 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
       value->drop_count,
       player ? player_level(player->account) : 1,
       player && body->alive && mana_.contains(body->life) ? mana_.at(body->life) : 0,
-      player && body->alive ? player_stats(body->life).max_mana : 0,
+      pstats && body->alive ? pstats->max_mana : 0,
       static_cast<std::uint8_t>(
           value->petal == Petal::coral
               ? value->coral_depth
@@ -135,11 +187,12 @@ std::optional<WorldEntityView> WorldInstance::view(core::EntityId id) const {
       value->map_pickup,
       value->assembler_recipe,
       value->npc_equipment,
-      player ? static_cast<float>(player_stats(body->life).reload_multiplier / talent.reload) : 1,
+      pstats ? static_cast<float>(pstats->reload_multiplier / talent.reload) : 1,
       value->card_suit,
       value->domino_tile,
       value->teleport_revision,
-      value->hel_score};
+      value->hel_score,
+      status_bars};
 }
 
 HelScoreboard WorldInstance::hel_scoreboard() const {

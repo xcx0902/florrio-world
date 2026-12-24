@@ -673,13 +673,18 @@ void WorldInstance::MobAttack::aura(const MobAbility& ability) {
       if (!other) {
         continue;
       }
-      const auto* victim = world.profile(other->id);
+      auto* victim = world.profile(other->id);
       if (!victim || !other->alive || victim->health <= 0 ||
           !interactions.can_target(source, *victim, InteractionRules::Attack::mob_aura) ||
           (other->position - origin).length() > radius + victim->radius) {
         continue;
       }
       damage_per_second(other->id, per_second, DamageKind::poison, DamageCause::poison_aura);
+      if (victim->kind == EntityKind::player) {
+        victim->status.barrel_radiation_until =
+            std::max(victim->status.barrel_radiation_until,
+                     world.elapsed_ + std::max(dt * 3.0, 0.25));
+      }
     }
     return;
   }

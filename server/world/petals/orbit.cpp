@@ -475,6 +475,8 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       continue;
     }
     value->status.burrow_until = std::max(value->status.burrow_until, until);
+    value->status.burrow_duration =
+        std::max(value->status.burrow_duration, std::max(0.0, until - elapsed_));
     const auto* body = store_.find(owner->body);
     const bool retain_healing = body && !map_->petals_disabled(body->position);
     for (auto& slot : petal_slots_) {

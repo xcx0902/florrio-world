@@ -238,8 +238,11 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
       auto* flower = candidate ? profile(candidate->id) : nullptr;
       if (!candidate || !candidate->alive || !flower || flower->kind != EntityKind::player ||
           flower->health <= 0 || (candidate->position - owner->position).length() > range) continue;
+      const double duration = rules.mechanic("corruptionDurationSeconds", 1);
       flower->status.corrupted_until =
-          elapsed_ + rules.mechanic("corruptionDurationSeconds", 1);
+          std::max(flower->status.corrupted_until, elapsed_ + duration);
+      flower->status.corrupted_duration =
+          std::max(flower->status.corrupted_duration, duration);
       corrupt_summoned_beetles(candidate->life);
       // Corruption removes the native Undead state. Let the ordinary expiry
       // path handle the resulting death, preserving its locked Bandage rules.
@@ -473,11 +476,15 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
         for (const auto& [account, player] : players_.records()) {
           (void)account;
           const auto* recipient = store_.find(player.body);
-          const auto* recipient_profile = profile(player.body);
+          auto* recipient_profile = profile(player.body);
           if (player.phase == sim::PlayerPhase::alive && recipient && recipient_profile &&
-              petal_healing_capacity(*recipient_profile, stats(player.life), elapsed_) > 0 &&
               (recipient->position - owner->position).squared_length() <= range * range) {
-            aura_healing[player.body] = std::max(aura_healing[player.body], heal);
+            recipient_profile->status.monstera_heal_until =
+                std::max(recipient_profile->status.monstera_heal_until,
+                         elapsed_ + std::max(dt * 3.0, 0.25));
+            if (petal_healing_capacity(*recipient_profile, stats(player.life), elapsed_) > 0) {
+              aura_healing[player.body] = std::max(aura_healing[player.body], heal);
+            }
           }
         }
       }

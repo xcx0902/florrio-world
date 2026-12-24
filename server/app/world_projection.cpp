@@ -294,23 +294,70 @@ std::optional<wire::PetalStatusLabel> projected_unrevivable(const world::WorldEn
 struct PlayerStatusLabel {
   std::optional<wire::TalentStatusLabel> talent;
   std::optional<wire::PetalStatusLabel> petal;
+  std::optional<wire::SpecialStatusLabel> special;
   bool operator==(const PlayerStatusLabel&) const = default;
 };
 
-using PlayerStatusLabels = std::array<PlayerStatusLabel, 3>;
+using PlayerStatusLabels = std::array<PlayerStatusLabel, 16>;
 
 PlayerStatusLabels projected_status_labels(const world::WorldEntityView& entity) {
   PlayerStatusLabels labels{};
   std::size_t index{};
+  const auto push_talent = [&](std::optional<wire::TalentStatusLabel> status) {
+    if (status && index < labels.size()) labels[index++].talent = status;
+  };
+  const auto push_petal = [&](std::optional<wire::PetalStatusLabel> status) {
+    if (status && index < labels.size()) labels[index++].petal = status;
+  };
+  const auto push_special = [&](std::optional<wire::SpecialStatusLabel> status) {
+    if (status && index < labels.size()) labels[index++].special = status;
+  };
+  const auto& bars = entity.status_bars;
   // Pyramid keeps labels compact, with Unrevivable before Second Chance.
-  if (const auto status = projected_unrevivable(entity)) {
-    labels[index++].petal = status;
+  push_petal(projected_unrevivable(entity));
+  push_talent(projected_second_chance(entity));
+  push_petal(projected_bandage(entity));
+  if (!entity.alive && bars.sacrifice_unrevivable) {
+    push_petal(wire::petal_status_label(world::client_petal(world::Petal::sacrifice), 1, 1, true));
   }
-  if (const auto status = projected_second_chance(entity)) {
-    labels[index++].talent = status;
-  }
-  if (const auto status = projected_bandage(entity)) {
-    labels[index++].petal = status;
+  push_petal(wire::petal_status_label(world::client_petal(world::Petal::corruption),
+                                      bars.corrupted_remaining, bars.corrupted_duration, true));
+  if (entity.alive) {
+    if (bars.dandelion_stacks > 0 && bars.dandelion_remaining > 0) {
+      push_petal(wire::petal_status_label(
+          world::client_petal(world::Petal::dandelion), bars.dandelion_remaining,
+          bars.dandelion_duration, true, static_cast<std::int32_t>(bars.dandelion_stacks)));
+    }
+    if (bars.armor_debuff > 0 && bars.armor_debuff_remaining > 0) {
+      const auto display = -std::max<std::int32_t>(
+          1, static_cast<std::int32_t>(std::lround(bars.armor_debuff)));
+      push_petal(wire::petal_status_label(
+          world::client_petal(world::Petal::bur), bars.armor_debuff_remaining,
+          bars.armor_debuff_duration, true, display));
+    }
+    push_special(wire::special_status_label(wire::special_status::poison,
+                                            bars.poison_remaining, bars.poison_duration, true));
+    if (bars.uranium_radiated) {
+      push_petal(wire::petal_status_label(world::client_petal(world::Petal::uranium), 1, 1, true));
+    }
+    if (bars.barrel_radiated) {
+      push_special(wire::special_status_label(wire::special_status::barrel_radiation, 1, 1, true));
+    }
+    push_special(wire::special_status_label(wire::special_status::pincer_slow,
+                                            bars.slow_remaining, bars.slow_duration, true));
+    if (bars.web_slowed) {
+      push_special(wire::special_status_label(wire::special_status::web_slow, 1, 1, true));
+    }
+    push_petal(wire::petal_status_label(world::client_petal(world::Petal::shovel),
+                                        bars.burrow_remaining, bars.burrow_duration, false));
+    if (bars.monstera_healing) {
+      push_petal(wire::petal_status_label(world::client_petal(world::Petal::monstera), 1, 1, false));
+    }
+    if (bars.lucky_drop_buff) {
+      push_petal(wire::petal_status_label(
+          world::client_petal(world::Petal::clover), 1, 1, false, 0,
+          static_cast<std::uint8_t>(world::client_rarity(world::Rarity::legendary))));
+    }
   }
   return labels;
 }
@@ -319,6 +366,7 @@ void append_player_status_labels(std::vector<Bytes>& records, std::uint32_t hand
                                  const world::WorldEntityView& entity,
                                  const world::WorldEntityView* previous = nullptr) {
   if (previous &&
+      previous->alive == entity.alive &&
       previous->second_chance_active_remaining == entity.second_chance_active_remaining &&
       previous->second_chance_cooldown_remaining == entity.second_chance_cooldown_remaining &&
       previous->undead_remaining == entity.undead_remaining &&
@@ -326,7 +374,8 @@ void append_player_status_labels(std::vector<Bytes>& records, std::uint32_t hand
       previous->second_chance_active_duration == entity.second_chance_active_duration &&
       previous->second_chance_cooldown_duration == entity.second_chance_cooldown_duration &&
       previous->undead_duration == entity.undead_duration &&
-      previous->unrevivable_duration == entity.unrevivable_duration) {
+      previous->unrevivable_duration == entity.unrevivable_duration &&
+      previous->status_bars == entity.status_bars) {
     return;
   }
   const auto labels = projected_status_labels(entity);
@@ -338,6 +387,8 @@ void append_player_status_labels(std::vector<Bytes>& records, std::uint32_t hand
     const auto slot = static_cast<std::uint8_t>(index + 1);
     if (labels[index].talent) {
       records.push_back(wire::talent_status_delta(handle, slot, labels[index].talent));
+    } else if (labels[index].special) {
+      records.push_back(wire::special_status_delta(handle, slot, labels[index].special));
     } else {
       records.push_back(wire::petal_status_delta(handle, slot, labels[index].petal));
     }
