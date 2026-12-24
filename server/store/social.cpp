@@ -60,6 +60,9 @@ bool Guests::save_social_settings(const std::string& token, const SocialSettings
 }
 
 namespace {
+constexpr auto guild_tag_query =
+    "SELECT g.tag FROM guild_members m JOIN guilds g ON g.id=m.guild_id WHERE m.account=?1";
+
 std::string member_guild(sqlite3* db, const std::string& account) {
   Statement query(db, "SELECT guild_id FROM guild_members WHERE account=?1", account);
   return query.step() == SQLITE_ROW ? column_text(query.value, 0) : std::string{};
@@ -187,9 +190,10 @@ std::optional<std::string> Guests::account_by_public_id(const std::string& id) c
   return std::nullopt;
 }
 
-PublishProfiles Guests::publish_profiles(std::span<const std::string> accounts) const {
+PublishProfiles Guests::publish_profiles(std::span<const std::string> accounts,
+                                        std::span<const std::string> guild_tag_accounts) const {
   PublishProfiles profiles;
-  if (accounts.empty()) {
+  if (accounts.empty() && guild_tag_accounts.empty()) {
     return profiles;
   }
   std::lock_guard lock(mutex_);
@@ -198,6 +202,7 @@ PublishProfiles Guests::publish_profiles(std::span<const std::string> accounts) 
       const auto* account = memory_->find(token);
       profiles[token].version = account ? account->version : 0;
     }
+    for (const auto& token : guild_tag_accounts) profiles.try_emplace(token);
     return profiles;
   }
   // Hold the WAL read lock once per batch. Release it before world projection
@@ -228,6 +233,17 @@ PublishProfiles Guests::publish_profiles(std::span<const std::string> accounts) 
     }
     check(sqlite3_reset(query.value), db_);
   }
+  if (!guild_tag_accounts.empty()) {
+    Statement tags(db_, guild_tag_query);
+    for (const auto& account : guild_tag_accounts) {
+      auto [profile, inserted] = profiles.try_emplace(account);
+      if (!inserted) continue;
+      tags.bind(1, account);
+      if (tags.step() == SQLITE_ROW)
+        profile->second.standalone_guild_tag = column_text(tags.value, 0);
+      check(sqlite3_reset(tags.value), db_);
+    }
+  }
   snapshot.commit();
   return profiles;
 }
@@ -241,10 +257,7 @@ std::optional<Guild> Guests::guild(const std::string& token) const {
 std::string Guests::guild_tag(const std::string& token) const {
   if (memory_) return {};
   std::lock_guard lock(mutex_);
-  Statement query(db_,
-                  "SELECT g.tag FROM guild_members m JOIN guilds g ON g.id=m.guild_id "
-                  "WHERE m.account=?1",
-                  token);
+  Statement query(db_, guild_tag_query, token);
   return query.step() == SQLITE_ROW ? column_text(query.value, 0) : std::string{};
 }
 

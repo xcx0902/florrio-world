@@ -147,6 +147,16 @@ std::shared_ptr<LogicalSession> Sessions::online(const std::string& identity) co
   auto state = found->second.lock();
   return state && !state->connections.empty() ? state : nullptr;
 }
+std::shared_ptr<LogicalSession> Sessions::present(const std::string& identity) const {
+  const auto found = by_identity_.find(identity);
+  if (found == by_identity_.end()) return {};
+  auto state = found->second.lock();
+  if (!state || !state->world) return {};
+  if (!state->connections.empty()) return state;
+  return std::chrono::steady_clock::now() - state->last_seen < limits::session_expiry
+             ? state
+             : nullptr;
+}
 world::WorldInstance* Sessions::social_world(const LogicalSession& state) const {
   return router_ ? router_->world_for(state.account) : state.world;
 }
@@ -162,22 +172,31 @@ bool Sessions::squad_eligible(const LogicalSession& state) const {
 void Sessions::reconcile_squads() {
   std::vector<std::string> departed;
   for (const auto& [identity, id] : squad_members_) {
-    const auto player = online(identity);
+    const auto player = present(identity);
     if (!player) {
       departed.push_back(identity);
       continue;
     }
     auto* world = social_world(*player);
-    if (squad_scope(world) != squads_.at(id).scope || !squads_allowed(read_world(world))) {
+    if (squad_scope(world) != squads_.at(id).scope || !squads_allowed(read_world(world)) ||
+        squads_.at(id).members.size() < 2) {
       departed.push_back(identity);
     }
   }
   for (const auto& identity : departed) leave_squad(identity);
+  const auto now = std::chrono::steady_clock::now();
   std::erase_if(squad_invites_, [&](const auto& entry) {
-    const auto recipient = online(entry.first);
-    const auto inviter = online(entry.second.inviter);
-    return (recipient && !squads_allowed(read_world(social_world(*recipient)))) ||
-           (inviter && !squads_allowed(read_world(social_world(*inviter))));
+    if (entry.second.expires <= now) return true;
+    if (entry.second.squad && !squads_.contains(entry.second.squad)) return true;
+    const auto recipient = present(entry.first);
+    const auto inviter = present(entry.second.inviter);
+    if (!recipient || !inviter) return true;
+    auto* recipient_world = social_world(*recipient);
+    auto* inviter_world = social_world(*inviter);
+    return !squads_allowed(read_world(recipient_world)) ||
+           !squads_allowed(read_world(inviter_world)) ||
+           squad_scope(inviter_world) != entry.second.scope ||
+           squad_scope(recipient_world) != entry.second.scope;
   });
 }
 std::vector<std::string> Sessions::squad_roster(const LogicalSession& state) const {
@@ -194,7 +213,7 @@ std::vector<core::AccountId> Sessions::squad_map_members(const LogicalSession& s
   std::size_t teammates{};
   for (const auto& identity : squad_roster(state)) {
     if (identity != state.identity && teammates++ == wire::limits::squad_capacity) break;
-    const auto player = online(identity);
+    const auto player = present(identity);
     if (player && player->playing && social_world(*player) == state.world)
       result.push_back(player->account);
   }
@@ -204,7 +223,7 @@ std::vector<core::AccountId> Sessions::squad_map_members(const LogicalSession& s
 std::vector<core::AccountId> Sessions::reward_squad(core::AccountId account) const {
   const auto identity = known_accounts_.find(account);
   if (identity == known_accounts_.end()) return {};
-  const auto player = online(identity->second);
+  const auto player = present(identity->second);
   if (!player || !player->playing || !player->world ||
       !squads_allowed(read_world(social_world(*player)))) return {};
   const auto membership = squad_members_.find(identity->second);
@@ -212,7 +231,7 @@ std::vector<core::AccountId> Sessions::reward_squad(core::AccountId account) con
   const auto* current_world = social_world(*player);
   std::vector<core::AccountId> result;
   for (const auto& member : squads_.at(membership->second).members) {
-    const auto candidate = online(member);
+    const auto candidate = present(member);
     if (!candidate || !candidate->playing ||
         !squads_allowed(read_world(social_world(*candidate)))) continue;
     const auto* candidate_world = social_world(*candidate);
@@ -246,7 +265,7 @@ const std::shared_ptr<const GuildRoster>& Sessions::guild_roster(const store::Gu
   roster->leader = store::public_account_id(guild.leader);
   roster->members.reserve(guild.members.size());
   for (const auto& member : guild.members) {
-    const auto player = online(member.account);
+    const auto player = present(member.account);
     const auto* world = player ? social_world(*player) : nullptr;
     auto& entry = roster->members.emplace_back();
     entry.name = member.name;
@@ -355,7 +374,7 @@ void Sessions::receive_social(LogicalSession& state, std::uint32_t command,
     if (!guild) return;
     for (const auto& member : guild->members) {
       if (member.account != state.identity) {
-        if (auto player = online(member.account)) queue_social(*player, notice);
+        if (auto player = present(member.account)) queue_social(*player, notice);
       }
     }
   };
@@ -396,7 +415,7 @@ void Sessions::receive_social(LogicalSession& state, std::uint32_t command,
     [&](const GuildInvite& invite) {
       const auto target = resolve_target(invite.target);
       if (!target) return;
-      auto player = online(*target);
+      auto player = present(*target);
       if (!player || !nearby(state, *player)) {
         queue_social(state, localized_notice("Chat/CommandError/TargetNotFound"));
         return;
@@ -435,7 +454,7 @@ void Sessions::receive_social(LogicalSession& state, std::uint32_t command,
       if (target && guild_result(guests_.kick_guild(state.identity, *target), "Chat/Guild/Kicked")) {
         notify_guild(guests_.guild(state.identity),
                      localized_notice("Chat/Guild/PlayerLeft", {guests_.name(*target)}));
-        if (auto player = online(*target)) queue_social(*player, localized_notice("Chat/Guild/Left"));
+        if (auto player = present(*target)) queue_social(*player, localized_notice("Chat/Guild/Left"));
       }
     },
     [&](GuildAccept) {
@@ -498,7 +517,7 @@ void Sessions::chat_message(LogicalSession& state, std::string message, ChatChan
       return;
     }
     for (const auto& identity : squads_.at(membership->second).members) {
-      if (auto recipient = online(identity)) recipients.push_back(std::move(recipient));
+      if (auto recipient = present(identity)) recipients.push_back(std::move(recipient));
     }
   } else if (channel == ChatChannel::guild) {
     const auto guild = guests_.guild(state.identity);
@@ -511,7 +530,7 @@ void Sessions::chat_message(LogicalSession& state, std::string message, ChatChan
       return;
     }
     for (const auto& member : guild->members) {
-      if (auto recipient = online(member.account)) recipients.push_back(std::move(recipient));
+      if (auto recipient = present(member.account)) recipients.push_back(std::move(recipient));
     }
   } else {
     for (const auto& [identity, weak] : by_identity_) {
@@ -566,7 +585,7 @@ void Sessions::chat_message(LogicalSession& state, std::string message, ChatChan
 }
 
 bool Sessions::invite_squad(LogicalSession& state, const std::string& target) {
-  auto recipient = online(target);
+  auto recipient = present(target);
   if (!recipient) {
     queue_social(state, localized_notice("Chat/CommandError/TargetDisconnected"));
     return false;
@@ -605,7 +624,7 @@ bool Sessions::invite_squad(LogicalSession& state, const std::string& target) {
         ? "Chat/CommandError/BothInSquadsAlready" : "Chat/Squad/Error/AlreadyHasSquad"));
     return false;
   }
-  auto membership = squad_members_.find(state.identity);
+  const auto membership = squad_members_.find(state.identity);
   if (membership != squad_members_.end() &&
       squads_.at(membership->second).members.size() >= wire::limits::squad_capacity) {
     queue_social(state, localized_notice("Chat/CommandError/SquadFull"));
@@ -616,22 +635,21 @@ bool Sessions::invite_squad(LogicalSession& state, const std::string& target) {
     queue_social(state, localized_notice("Chat/Squad/Error/PendingInvite"));
     return false;
   }
-  if (membership == squad_members_.end()) {
-    const auto id = next_squad_++;
-    squads_.emplace(id, Squad{id, {state.identity}, squad_scope(social_world(state))});
-    membership = squad_members_.emplace(state.identity, id).first;
-    queue_social(state, localized_notice("Chat/Squad/Created"));
-  }
-  squad_invites_[target] = {membership->second, state.identity,
+  const auto squad_id = membership == squad_members_.end() ? 0 : membership->second;
+  squad_invites_[target] = {squad_id, state.identity, squad_scope(social_world(state)),
                            std::chrono::steady_clock::now() + invitation_lifetime};
   queue_social(state, localized_notice("Chat/Squad/InviteSent", {display_name(*recipient)}));
   queue_social(*recipient, localized_notice("UI/Squad/Invited2", {display_name(state)}));
   return true;
 }
 void Sessions::join_squad(Squad& squad, LogicalSession& state) {
+  squad_invites_.erase(state.identity);
+  std::erase_if(squad_invites_, [&](const auto& entry) {
+    return entry.second.inviter == state.identity && entry.second.squad == 0;
+  });
   const auto joined = localized_notice("Chat/Squad/MemberJoined", {display_name(state)});
   for (const auto& member : squad.members) {
-    if (auto recipient = online(member)) queue_social(*recipient, joined);
+    if (auto recipient = present(member)) queue_social(*recipient, joined);
   }
   squad.members.push_back(state.identity);
   squad_members_[state.identity] = squad.id;
@@ -645,7 +663,7 @@ void Sessions::accept_squad(LogicalSession& state) {
   }
   const auto invite = squad_invites_.find(state.identity);
   if (invite == squad_invites_.end() || invite->second.expires <= std::chrono::steady_clock::now() ||
-      !squads_.contains(invite->second.squad)) {
+      (invite->second.squad && !squads_.contains(invite->second.squad))) {
     squad_invites_.erase(state.identity);
     queue_social(state, localized_notice("Chat/Squad/Error/InviteExpired"));
     return;
@@ -654,20 +672,34 @@ void Sessions::accept_squad(LogicalSession& state) {
     queue_social(state, localized_notice("Chat/Squad/Error/CannotJoin"));
     return;
   }
-  auto& squad = squads_.at(invite->second.squad);
-  if (squad.members.size() >= wire::limits::squad_capacity) {
-    queue_social(state, localized_notice("Chat/Squad/Error/Full"));
-    return;
-  }
-  const auto inviter = online(invite->second.inviter);
+  const auto inviter = present(invite->second.inviter);
   if (!inviter) {
+    squad_invites_.erase(invite);
     queue_social(state, localized_notice("Chat/CommandError/TargetDisconnected"));
     return;
   }
   const auto inviter_membership = squad_members_.find(invite->second.inviter);
+  const auto target_squad_id = invite->second.squad
+                                   ? invite->second.squad
+                                   : (inviter_membership != squad_members_.end()
+                                          ? inviter_membership->second
+                                          : std::uint64_t{0});
+  if (invite->second.squad &&
+      (inviter_membership == squad_members_.end() ||
+       inviter_membership->second != invite->second.squad)) {
+    squad_invites_.erase(invite);
+    queue_social(state, localized_notice("Chat/Squad/Error/CannotJoin"));
+    return;
+  }
+  if (target_squad_id &&
+      squads_.at(target_squad_id).members.size() >= wire::limits::squad_capacity) {
+    queue_social(state, localized_notice("Chat/Squad/Error/Full"));
+    return;
+  }
   if (!squad_eligible(state) || !squad_eligible(*inviter) ||
-      squad_scope(social_world(state)) != squad.scope || social_world(*inviter) != social_world(state) ||
-      inviter_membership == squad_members_.end() || inviter_membership->second != squad.id) {
+      squad_scope(social_world(state)) != invite->second.scope ||
+      social_world(*inviter) != social_world(state) ||
+      (target_squad_id && squads_.at(target_squad_id).scope != invite->second.scope)) {
     squad_invites_.erase(invite);
     queue_social(state, localized_notice("Chat/Squad/Error/CannotJoin"));
     return;
@@ -679,8 +711,23 @@ void Sessions::accept_squad(LogicalSession& state) {
     queue_social(state, localized_notice("Chat/Squad/Error/LevelDifference"));
     return;
   }
+  const auto scope = invite->second.scope;
   squad_invites_.erase(invite);
-  join_squad(squad, state);
+  auto squad_id = target_squad_id;
+  if (!squad_id) {
+    squad_id = next_squad_++;
+    squads_.emplace(squad_id, Squad{squad_id, {inviter->identity}, scope});
+    squad_members_.emplace(inviter->identity, squad_id);
+    squad_invites_.erase(inviter->identity);
+    for (auto& [recipient_identity, pending] : squad_invites_) {
+      (void)recipient_identity;
+      if (pending.inviter == inviter->identity && pending.squad == 0) {
+        pending.squad = squad_id;
+      }
+    }
+    queue_social(*inviter, localized_notice("Chat/Squad/Created"));
+  }
+  join_squad(squads_.at(squad_id), state);
 }
 void Sessions::match_squad(LogicalSession& state) {
   if (!state.playing || !state.social_settings.auto_join_squads || !squad_eligible(state) ||
@@ -708,6 +755,9 @@ void Sessions::match_squad(LogicalSession& state) {
       const auto id = next_squad_++;
       squads_.emplace(id, Squad{id, {identity}, squad_scope(social_world(state))});
       membership = squad_members_.emplace(identity, id).first;
+      std::erase_if(squad_invites_, [&](const auto& entry) {
+        return entry.second.inviter == identity && entry.second.squad == 0;
+      });
       queue_social(*candidate, localized_notice("Chat/Squad/Created"));
     }
     join_squad(squads_.at(membership->second), state);
@@ -726,7 +776,7 @@ void Sessions::leave_squad(const std::string& identity) {
   auto& members = squads_.at(id).members;
   std::erase(members, identity);
   squad_members_.erase(membership);
-  const auto departing = online(identity);
+  const auto departing = present(identity);
   if (departing) {
     departing->squad_auto_after = std::chrono::steady_clock::now() + std::chrono::seconds(30);
     queue_social(*departing, localized_notice("Chat/Squad/Left"));
@@ -736,13 +786,13 @@ void Sessions::leave_squad(const std::string& identity) {
     if (name.empty()) name = "Guest";
     const auto left = localized_notice("Chat/Squad/MemberLeft", {name});
     for (const auto& member : members) {
-      if (auto recipient = online(member)) queue_social(*recipient, left);
+      if (auto recipient = present(member)) queue_social(*recipient, left);
     }
   }
   if (members.size() < 2) {
     for (const auto& member : members) {
       squad_members_.erase(member);
-      if (auto player = online(member))
+      if (auto player = present(member))
         player->squad_auto_after = std::chrono::steady_clock::now() + std::chrono::seconds(30);
     }
     squads_.erase(id);
@@ -769,7 +819,7 @@ LogicalSession::PendingProjection Sessions::project_guild_tags(
       const auto profile = profiles.find(identity->second);
       std::string tag;
       if (profile == profiles.end()) tag = guests_.guild_tag(identity->second);
-      else if (profile->second.guild) tag = profile->second.guild->tag;
+      else tag = profile->second.guild_tag();
       tag_entry = cache.tags.emplace(owner, std::move(tag)).first;
     }
     const auto& tag = tag_entry->second;
@@ -859,11 +909,11 @@ LogicalSession::PendingProjection Sessions::project_social(
     for (const auto& identity : members) {
       if (identity == state.identity) continue;
       if (index == wire::limits::squad_capacity) break;
-      auto player = online(identity);
+      auto player = present(identity);
       value.member_names[index] = player ? display_name(*player) : guests_.name(identity);
       const auto member = profiles.find(identity);
       if (member == profiles.end()) value.member_guild_tags[index] = guests_.guild_tag(identity);
-      else if (member->second.guild) value.member_guild_tags[index] = member->second.guild->tag;
+      else value.member_guild_tags[index] = member->second.guild_tag();
       value.member_ids[index] = social_id(player ? player->public_id : store::public_account_id(identity));
       const auto* world = player ? social_world(*player) : nullptr;
       // With no flower, f869 renders '?' for flags 5 and a death portrait for 1.
@@ -886,7 +936,7 @@ LogicalSession::PendingProjection Sessions::project_social(
   } else remove(23, state.squad_handle);
   std::optional<std::string> inviter;
   if (const auto invite = squad_invites_.find(state.identity); invite != squad_invites_.end()) {
-    if (auto player = online(invite->second.inviter)) inviter = display_name(*player);
+    if (auto player = present(invite->second.inviter)) inviter = display_name(*player);
   }
   std::optional<wire::SocialGuildInvite> guild_invite;
   if (!profile.invite_tag.empty()) {

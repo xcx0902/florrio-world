@@ -468,6 +468,10 @@ test('World resource host and native socket boundaries', { timeout: 30000 }, asy
         404,
       );
       assert.equal(
+        (await fetch(host.url + 'world/test/expire-sessions', { method: 'POST' })).status,
+        404,
+      );
+      assert.equal(
         (await fetch(host.url + 'world/test/projection?step=delta', { method: 'POST' })).status,
         405,
       );

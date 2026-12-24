@@ -317,6 +317,7 @@ class Sessions {
   void set_reward_executor(RewardExecutor executor) { reward_executor_ = std::move(executor); }
   void configure_rewards(world::WorldInstance& instance);
   void prune_operations();
+  void expire_disconnected();
   void prepare_squads();
   void publish(std::span<Publication> batch, const PublishOptions& options = {});
   [[nodiscard]] world::WorldRead read_world(const world::WorldInstance* instance) const {
@@ -389,6 +390,8 @@ class Sessions {
   std::vector<std::uint32_t> forged_unique_types_;
   bool forge_projection_dirty_{true};
   std::map<std::string, std::shared_ptr<LogicalSession>> sessions_;
+  // One deadline per disconnected session; reconnect removes it.
+  std::set<std::pair<std::chrono::steady_clock::time_point, std::string>> session_expiries_;
   std::map<std::string, std::weak_ptr<LogicalSession>> by_identity_;
   // A queued defeat can still commit after its logical session expires.
   std::map<core::AccountId, std::string> known_accounts_;
@@ -409,6 +412,7 @@ class Sessions {
   struct SquadInvite {
     std::uint64_t squad{};
     std::string inviter;
+    world::WorldInstance* scope{};
     std::chrono::steady_clock::time_point expires;
   };
   std::map<std::uint64_t, Squad> squads_;
@@ -416,6 +420,7 @@ class Sessions {
   std::map<std::string, SquadInvite> squad_invites_;
   std::uint64_t next_squad_{1};
   std::shared_ptr<LogicalSession> online(const std::string& identity) const;
+  std::shared_ptr<LogicalSession> present(const std::string& identity) const;
   std::optional<std::string> social_target(std::string_view target) const;
   void queue_social(LogicalSession& state, Bytes command, std::uint32_t copies = 1);
   void social_notice(LogicalSession& state, std::string_view message);
@@ -446,6 +451,7 @@ class Sessions {
   LogicalSession::PendingProjection project_guild_tags(LogicalSession& state,
                                                        const store::PublishProfiles& profiles);
   void prune();
+  void prune_expired(std::chrono::steady_clock::time_point now);
   std::shared_ptr<LogicalSession> create(const std::string& account_token);
   void bind_identity(LogicalSession& state, const std::string& identity);
   std::shared_ptr<LogicalSession> resume(const std::string& connection_token);

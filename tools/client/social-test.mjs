@@ -301,6 +301,12 @@ try {
   await offline.context.close();
   retiredClients.push(offline);
   clients.splice(clients.indexOf(offline), 1);
+  // Disconnected sessions remain online until logical session expiry.
+  await until(async () => (await serverState()).connections.filter(
+    item => item.kind === 'game' && item.session.identified).length, count => count === 3,
+    'closed browser sockets detached from host');
+  const expireOffline = await fetch(host.url + 'world/test/expire-sessions', { method: 'POST' });
+  assert.equal(expireOffline.status, 200);
   const expectedOrder = [alice.name, mixedOnline.name, bob.name, offline.name, mixedOffline.name];
   const ranked = await until(() => socialState(bob), value =>
     JSON.stringify(value.guildMembers.map(member => member.name)) === JSON.stringify(expectedOrder) &&
@@ -310,6 +316,11 @@ try {
   await alice.context.close();
   retiredClients.push(alice);
   clients.splice(clients.indexOf(alice), 1);
+  await until(async () => (await serverState()).connections.filter(
+    item => item.kind === 'game' && item.session.identified).length, count => count === 2,
+    'closed leader browser socket detached from host');
+  const expireLeader = await fetch(host.url + 'world/test/expire-sessions', { method: 'POST' });
+  assert.equal(expireLeader.status, 200);
   const offlineLeader = await until(() => socialState(bob), value =>
     JSON.stringify(value.guildMembers.map(member => member.name)) === JSON.stringify(expectedOrder) &&
       !value.guildMembers[0].online && value.guildMembers[1].online && value.guildMembers[2].online,

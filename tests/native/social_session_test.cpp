@@ -1320,7 +1320,10 @@ void distant_guild_members(const std::filesystem::path& path) {
           "Cannot rejoin the guild fixture");
   require(count() == solo_count + 1, "Rejoining the guild failed to restore its map marker");
   bob->session.disconnect();
-  require(count() == solo_count, "An offline guild member retained a distant map marker");
+  require(count() == solo_count + 1,
+          "A transiently disconnected guild member must keep their map marker until session expiry");
+  sessions.expire_disconnected();
+  require(count() == solo_count, "An expired offline guild member retained a distant map marker");
 }
 
 void distant_squad_and_transfer_replay(const std::filesystem::path& path) {
@@ -1465,20 +1468,38 @@ void distant_squad_and_transfer_replay(const std::filesystem::path& path) {
           "Closing one socket in a pool removed a connected squad member");
   backup.session.disconnect();
   alice->poll();
-  require(alice->consumer.localized("Chat/Squad/MemberLeft", {"Bobby"}),
-          "Closing the last socket did not notify the squad");
+  require(!alice->consumer.localized("Chat/Squad/MemberLeft", {"Bobby"}) &&
+              sessions.reward_squad(alice->session.account()).size() == 3 &&
+              sessions.reward_squad(bob->session.account()).size() == 3,
+          "A transient physical disconnect must keep the squad member until session expiry");
+  alice->chat("during-tab-switch", 1);
   auto reconnected = std::make_unique<Client>(sessions);
   reconnected->identity = bob->identity;
   reconnected->sequence = bob->sequence;
   reconnected->consumer = bob->consumer;
   reconnected->resume(bob->connection_token);
   bob = std::move(reconnected);
+  sessions.expire_disconnected();
   garden.step(0.05);
   drain({alice.get(), bob.get(), eve.get()});
-  require(sessions.reward_squad(alice->session.account()).size() == 2 &&
-              sessions.reward_squad(bob->session.account()).empty() &&
+  require(sessions.reward_squad(alice->session.account()).size() == 3 &&
+              sessions.reward_squad(bob->session.account()).size() == 3 &&
+              bob->consumer.has("during-tab-switch") &&
               garden.players().find_account(bob->session.account())->life == bob_life,
-          "Resuming the same life after full disconnect restored a departed squad member");
+          "Resuming the same logical session must preserve squad membership and queued squad chat");
+  bob->session.disconnect();
+  sessions.expire_disconnected();
+  garden.step(0.05);
+  alice->poll();
+  require(alice->consumer.localized("Chat/Squad/MemberLeft", {"Bobby"}) &&
+              sessions.reward_squad(alice->session.account()).size() == 2 &&
+              sessions.reward_squad(bob->session.account()).empty(),
+          "Expiring a disconnected logical session must remove the squad member and notify the squad");
+  Client expired(sessions);
+  const auto rejected = expired.send(
+      wire::Writer{}.u8(transport::resume_hello).cstring(bob->connection_token).bytes);
+  require(rejected.close && rejected.reason == "Unknown or expired connection token",
+          "A second disconnect must reschedule expiry and invalidate the old resume token");
 
   // A map change retires the old world projection while a pooled successor
   // still needs any unread social effect, under the effect's original tick.
@@ -1613,8 +1634,13 @@ void squad_return_capacity_and_maps(const std::filesystem::path& path) {
     bob->session.disconnect();
     alice->control(client_command::squad_invite, wire::Writer{}.cstring("Fifth").bytes);
     fifth->control(client_command::squad_accept);
+    require(sessions.reward_squad(fifth->session.account()).empty(),
+            "A transiently disconnected teammate at home must retain their seat until session expiry");
+    sessions.expire_disconnected();
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("Fifth").bytes);
+    fifth->control(client_command::squad_accept);
     require(sessions.reward_squad(fifth->session.account()).size() == 4,
-            "Disconnecting from home must free the squad seat immediately");
+            "Expiring a disconnected session from home must free the squad seat");
     Client replacement(sessions);
     replacement.identify(fifth->identity);
     replacement.control(client_command::ready, {1});
@@ -1674,6 +1700,266 @@ void squad_return_capacity_and_maps(const std::filesystem::path& path) {
             "Death-return membership survived a change of map");
   }
 }
+
+std::optional<wire::SocialGuildProjection> guild_update(const std::vector<Bytes>& frames) {
+  std::optional<wire::SocialGuildProjection> result;
+  for (const auto& frame : frames) {
+    wire::Reader reader(frame);
+    if (reader.u8() != transport::world_snapshot) continue;
+    (void)reader.varuint();
+    (void)reader.varuint();
+    (void)reader.varuint();
+    wire::Reader projection(reader.take(reader.varuint()));
+    const auto deleted = projection.varuint();
+    (void)projection.take(transport::snapshot_deletion_prefix_bytes + deleted * 4 +
+                          transport::snapshot_entity_prefix_bytes);
+    const auto entity = projection.u32();
+    if (!entity || projection.u8() != wire::protocol::entity_header::xor_mask ||
+        projection.varuint() != wire::protocol::tags::end ||
+        (projection.varuint() ^ wire::protocol::tags::xor_mask) !=
+            wire::protocol::entity_field::guild_member_names) continue;
+    wire::SocialGuildProjection value;
+    const auto indexed = [&](auto& values, auto read) {
+      for (auto& item : values) {
+        require((projection.varuint() ^ wire::protocol::tags::xor_mask) == 1,
+                "Guild projection skipped an indexed member");
+        item = read();
+      }
+      require(projection.varuint() == wire::protocol::tags::end,
+              "Guild projection exceeded its native member capacity");
+    };
+    indexed(value.member_names, [&] { return projection.cstring(); });
+    require((projection.varuint() ^ wire::protocol::tags::xor_mask) == 1, "Guild IDs out of order");
+    indexed(value.member_ids, [&] { return projection.u32(); });
+    require((projection.varuint() ^ wire::protocol::tags::xor_mask) == 1, "Guild name out of order");
+    value.name = projection.cstring();
+    require((projection.varuint() ^ wire::protocol::tags::xor_mask) == 1, "Guild flags out of order");
+    indexed(value.member_flags, [&] { return projection.u8(); });
+    require((projection.varuint() ^ wire::protocol::tags::xor_mask) == 1, "Guild MOTD out of order");
+    value.motd = projection.cstring();
+    require((projection.varuint() ^ wire::protocol::tags::xor_mask) == 1, "Guild maps out of order");
+    indexed(value.member_maps, [&] { return static_cast<std::uint16_t>(projection.varuint()); });
+    require((projection.varuint() ^ wire::protocol::tags::xor_mask) == 1, "Guild leader out of order");
+    value.leader = projection.cstring();
+    require((projection.varuint() ^ wire::protocol::tags::xor_mask) == 1, "Guild flowers out of order");
+    indexed(value.member_flowers, [&] { return projection.u32(); });
+    require((projection.varuint() ^ wire::protocol::tags::xor_mask) == 1, "Guild tag out of order");
+    value.tag = projection.cstring();
+    require((projection.varuint() ^ wire::protocol::tags::xor_mask) == 1, "Guild accounts out of order");
+    indexed(value.member_accounts, [&] { return projection.cstring(); });
+    require(projection.varuint() == wire::protocol::tags::end,
+            "Guild projection contained an unexpected field");
+    result = std::move(value);
+  }
+  return result;
+}
+
+void disconnected_squad_guild_tags(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
+  auto alice = named(sessions, guests, "TagAlice");
+  auto bob = named(sessions, guests, "TagBobby");
+  auto carol = named(sessions, guests, "TagCarol");
+  enter(world, {alice.get(), bob.get(), carol.get()});
+  alice->control(client_command::squad_invite, wire::Writer{}.cstring("TagBobby").bytes);
+  bob->control(client_command::squad_accept);
+  alice->control(client_command::squad_invite, wire::Writer{}.cstring("TagCarol").bytes);
+  carol->control(client_command::squad_accept);
+  drain({alice.get(), bob.get(), carol.get()});
+  require(sessions.reward_squad(alice->session.account()).size() == 3,
+          "Cannot form the guild tag projection fixture squad");
+  bob->session.disconnect();
+  world.step(0.05);
+
+  const auto leader = guests.identify("").token;
+  require(guests.set_name(leader, "TagLeader").committed &&
+              guests.create_guild(leader, "BatchTags", "BT").committed &&
+              guests.invite_guild(leader, bob->identity).committed &&
+              guests.accept_guild(bob->identity).committed,
+          "Cannot set a guild tag for the disconnected squad member");
+  const auto check_tag = [&](std::string_view expected) {
+    app::Publication batch[]{{&alice->session}, {&carol->session}};
+    sessions.publish(batch, {.freeze_worlds = true});
+    const std::array observers{alice.get(), carol.get()};
+    for (std::size_t i = 0; i < observers.size(); ++i) {
+      if (batch[i].error) std::rethrow_exception(batch[i].error);
+      const auto projection = squad_update(observers[i]->consume(batch[i].result));
+      require(projection.has_value(), "Missing shared squad update");
+      const auto member = std::find(projection->member_names.begin(),
+                                    projection->member_names.end(), "TagBobby");
+      require(member != projection->member_names.end() &&
+                  projection->member_guild_tags[member - projection->member_names.begin()] ==
+                      expected,
+              "A disconnected squad member's guild tag was missing or stale");
+      observers[i]->receipt();
+    }
+  };
+  check_tag("BT");
+  require(guests.leave_guild(bob->identity).committed, "Cannot clear the disconnected member's tag");
+  world.step(0.05);
+  check_tag("");
+}
+
+void pending_invites_and_disconnect_presence(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
+
+  // 1. Ignoring a solo invite must never leave the inviter stuck in a 1-person squad.
+  {
+    auto alice = named(sessions, guests, "SoloAlice");
+    auto bob = named(sessions, guests, "SoloBobby");
+    auto carol = named(sessions, guests, "SoloCarol");
+    auto dana = named(sessions, guests, "SoloDana");
+    enter(world, {alice.get(), bob.get(), carol.get(), dana.get()});
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("SoloBobby").bytes);
+    bob->control(client_command::squad_ignore);
+    drain({alice.get(), bob.get()});
+    require(!alice->consumer.localized("Chat/Squad/Created") &&
+                alice->consumer.localized("Chat/Squad/InviteSent", {"SoloBobby"}) &&
+                sessions.reward_squad(alice->session.account()).empty(),
+            "A pending or ignored solo invite created a ghost single-member squad");
+    carol->control(client_command::squad_invite, wire::Writer{}.cstring("SoloDana").bytes);
+    dana->control(client_command::squad_accept);
+    clear({alice.get(), bob.get(), carol.get(), dana.get()});
+    carol->control(client_command::squad_invite, wire::Writer{}.cstring("SoloAlice").bytes);
+    alice->control(client_command::squad_accept);
+    drain({alice.get(), carol.get(), dana.get()});
+    require(!carol->consumer.localized("Chat/CommandError/BothInSquadsAlready") &&
+                !carol->consumer.localized("Chat/Squad/Error/AlreadyHasSquad") &&
+                sessions.reward_squad(alice->session.account()).size() == 3,
+            "Former solo inviter was erroneously reported as already in a squad");
+    alice->control(client_command::squad_leave);
+    carol->control(client_command::squad_leave);
+    drain({alice.get(), carol.get(), dana.get()});
+  }
+
+  // 2. Mutual invites between two solo players must succeed without AlreadyHasSquad.
+  {
+    auto alice = named(sessions, guests, "MutAlice");
+    auto bob = named(sessions, guests, "MutBobby");
+    enter(world, {alice.get(), bob.get()});
+    clear({alice.get(), bob.get()});
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("MutBobby").bytes);
+    bob->control(client_command::squad_invite, wire::Writer{}.cstring("MutAlice").bytes);
+    drain({alice.get(), bob.get()});
+    require(!bob->consumer.localized("Chat/Squad/Error/AlreadyHasSquad") &&
+                !bob->consumer.localized("Chat/CommandError/BothInSquadsAlready") &&
+                alice->consumer.localized("UI/Squad/Invited2", {"MutBobby"}) &&
+                bob->consumer.localized("UI/Squad/Invited2", {"MutAlice"}),
+            "Mutual solo invites failed with a false already-in-squad error");
+    bob->control(client_command::squad_accept);
+    drain({alice.get(), bob.get()});
+    require(alice->consumer.localized("Chat/Squad/Created") &&
+                sessions.reward_squad(alice->session.account()).size() == 2,
+            "Accepting a mutual solo invite did not create the two-member squad");
+    alice->control(client_command::squad_leave);
+    drain({alice.get(), bob.get()});
+  }
+
+  // 3. Multiple outgoing solo invites bind to the squad once the first invitee accepts,
+  //    and expire if that squad dissolves before the second invitee accepts.
+  {
+    auto alice = named(sessions, guests, "MultiAlice");
+    auto bob = named(sessions, guests, "MultiBobby");
+    auto carol = named(sessions, guests, "MultiCarol");
+    enter(world, {alice.get(), bob.get(), carol.get()});
+    clear({alice.get(), bob.get(), carol.get()});
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("MultiBobby").bytes);
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("MultiCarol").bytes);
+    bob->control(client_command::squad_accept);
+    carol->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get()});
+    require(sessions.reward_squad(alice->session.account()).size() == 3,
+            "A second pending solo invite did not join the squad created by the first acceptance");
+    alice->control(client_command::squad_leave);
+    bob->control(client_command::squad_leave);
+    drain({alice.get(), bob.get(), carol.get()});
+  }
+  {
+    auto alice = named(sessions, guests, "DissolveAlice");
+    auto bob = named(sessions, guests, "DissolveBobby");
+    auto carol = named(sessions, guests, "DissolveCarol");
+    enter(world, {alice.get(), bob.get(), carol.get()});
+    clear({alice.get(), bob.get(), carol.get()});
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("DissolveBobby").bytes);
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("DissolveCarol").bytes);
+    bob->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get()});
+    require(sessions.reward_squad(alice->session.account()).size() == 2 &&
+                carol->consumer.localized("UI/Squad/Invited2", {"DissolveAlice"}),
+            "Sibling solo invite dissolution fixture did not form the initial squad");
+    bob->control(client_command::squad_leave);
+    carol->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get()});
+    require(carol->consumer.localized("Chat/Squad/Error/InviteExpired") &&
+                sessions.reward_squad(alice->session.account()).empty(),
+            "Dissolving a squad formed from solo invites did not expire sibling invites");
+  }
+
+  // 4. Joining another squad cancels prior outgoing solo invites.
+  {
+    auto alice = named(sessions, guests, "CancelAlice");
+    auto bob = named(sessions, guests, "CancelBobby");
+    auto carol = named(sessions, guests, "CancelCarol");
+    enter(world, {alice.get(), bob.get(), carol.get()});
+    clear({alice.get(), bob.get(), carol.get()});
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("CancelBobby").bytes);
+    carol->control(client_command::squad_invite, wire::Writer{}.cstring("CancelAlice").bytes);
+    drain({alice.get(), bob.get(), carol.get()});
+    require(bob->consumer.localized("UI/Squad/Invited2", {"CancelAlice"}) &&
+                alice->consumer.localized("UI/Squad/Invited2", {"CancelCarol"}),
+            "Outgoing solo invite cancellation fixture did not deliver both invites");
+    alice->control(client_command::squad_accept);
+    bob->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get()});
+    require(bob->consumer.localized("Chat/Squad/Error/InviteExpired") &&
+                sessions.reward_squad(carol->session.account()).size() == 2 &&
+                sessions.reward_squad(bob->session.account()).empty(),
+            "Accepting another player's squad invite did not cancel prior outgoing solo invites");
+    alice->control(client_command::squad_leave);
+    drain({alice.get(), carol.get()});
+  }
+
+  // 5. Guild online status and flower marker stay online across transient disconnect
+  //    and switch offline only when the logical session expires.
+  {
+    auto alice = named(sessions, guests, "GuildAlice");
+    auto bob = named(sessions, guests, "GuildBobby");
+    enter(world, {alice.get(), bob.get()});
+    require(guests.create_guild(alice->identity, "Presence", "PR").committed &&
+                guests.invite_guild(alice->identity, bob->identity).committed &&
+                guests.accept_guild(bob->identity).committed,
+            "Cannot create guild presence fixture");
+    const auto find_bob = [](const wire::SocialGuildProjection& roster) {
+      for (std::size_t i = 0; i < roster.member_names.size(); ++i) {
+        if (roster.member_names[i] == "GuildBobby") return i;
+      }
+      throw std::runtime_error("Missing GuildBobby in guild roster");
+    };
+    const auto initial_guild = guild_update(alice->poll());
+    require(initial_guild.has_value(), "Initial guild roster missing");
+    const auto initial_bob = find_bob(*initial_guild);
+    require((initial_guild->member_flags[initial_bob] & 4) != 0 &&
+                (initial_guild->member_flags[initial_bob] & 32) != 0 &&
+                initial_guild->member_flowers[initial_bob] != 0,
+            "Connected guild member did not appear online on the same map");
+    bob->session.disconnect();
+    require(!guild_update(alice->poll()).has_value(),
+            "Transient disconnect unexpectedly changed the guild roster to offline");
+    sessions.expire_disconnected();
+    world.step(0.05);
+    const auto expired_guild = guild_update(alice->poll());
+    require(expired_guild.has_value(), "Expiring a guild member did not update the guild roster");
+    const auto expired_bob = find_bob(*expired_guild);
+    require((expired_guild->member_flags[expired_bob] & 4) == 0 &&
+                (expired_guild->member_flags[expired_bob] & 32) == 0 &&
+                expired_guild->member_flowers[expired_bob] == 0 &&
+                expired_guild->member_maps[expired_bob] == 0,
+            "Expired guild member did not transition to offline");
+  }
+}
 }  // namespace
 int main() {
   try {
@@ -1696,6 +1982,8 @@ int main() {
     distant_squad_and_transfer_replay(temporary.path / "minimap-transfer.sqlite");
     termite_mound_squad(temporary.path / "mound-squad.sqlite");
     squad_return_capacity_and_maps(temporary.path / "death-return.sqlite");
+    pending_invites_and_disconnect_presence(temporary.path / "pending-invites-presence.sqlite");
+    disconnected_squad_guild_tags(temporary.path / "disconnected-squad-guild-tags.sqlite");
     std::cout << "Social channels, membership, validation, duplicate requests and pooled replay passed\n";
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

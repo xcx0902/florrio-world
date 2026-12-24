@@ -190,6 +190,10 @@ DevReply handle_dev_request(const DevRequest& request, const DevAccess& access) 
     const auto closed = access.close_game_sockets("Development physical disconnect");
     return {true, 200, "{\"closed\":" + std::to_string(closed) + "}"};
   }
+  if (request.target == "/world/test/expire-sessions" && request.method == "POST" &&
+      access.expire_disconnected_sessions) {
+    return {true, 200, access.expire_disconnected_sessions()};
+  }
   return {};
 }
 

@@ -304,6 +304,10 @@ struct PublishProfile {
   std::uint64_t version{};
   std::shared_ptr<const Guild> guild;
   std::string invite_tag, invite_name;
+  std::string standalone_guild_tag;
+  [[nodiscard]] const std::string& guild_tag() const {
+    return guild ? guild->tag : standalone_guild_tag;
+  }
 };
 using PublishProfiles = std::map<std::string, PublishProfile>;
 enum class SocialError : std::uint8_t {
@@ -505,7 +509,10 @@ class Guests {
   [[nodiscard]] std::string name(const std::string& token) const;
   NameResult set_name(const std::string& token, const std::string& name);
   [[nodiscard]] std::uint64_t profile_version(const std::string& token) const;
-  [[nodiscard]] PublishProfiles publish_profiles(std::span<const std::string> accounts) const;
+  // Tag-only accounts share the read transaction but do not load profiles or rosters.
+  [[nodiscard]] PublishProfiles publish_profiles(
+      std::span<const std::string> accounts,
+      std::span<const std::string> guild_tag_accounts = {}) const;
   [[nodiscard]] std::uint64_t pickup_count() const;
   // Called between world steps with all keys that can still be resubmitted.
   void prune_operations(const std::set<std::string>& retryable,

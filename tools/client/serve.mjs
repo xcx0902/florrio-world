@@ -80,6 +80,7 @@ export async function startWorldHost({
       request.method === 'POST' &&
       [
         '/world/test/disconnect',
+        '/world/test/expire-sessions',
         '/world/test/notice',
         '/world/test/transfer',
         '/world/test/fixture',
