@@ -386,7 +386,7 @@ PETAL_PARAMS = {
     "battery": {"range": 600, "chainRange": 300},
     "yucca": {"radius": 220, "healPerSecond": 6.8},
     "bulb": {"radius": 300},
-    "honey": {"radius": 220},
+    "honey": {"radius": 1000},
     "poo": {"radius": 220},
     "ankh": {"radius": 26},
     "mark": {"radius": 26},

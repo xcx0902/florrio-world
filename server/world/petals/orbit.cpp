@@ -257,7 +257,8 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
     }
     if (!wearable && slot.copies > 1 && slot.kind != Petal::orange &&
         (slot.kind == Petal::coral ||
-         !separate_orbit_copies(slot.kind, slot.rarity, rules ? &*rules : nullptr))) {
+         !separate_orbit_copies(slot.kind, slot.rarity, rules ? &*rules : nullptr,
+                                player->attack))) {
       const double angle = tau * static_cast<double>(slot.copy_index) / slot.copies;
       const double radius = slot.copies == 2 ? slot.radius : slot.radius * 1.35;
       orbit_target += core::Vec2{std::cos(angle), std::sin(angle)} * radius;

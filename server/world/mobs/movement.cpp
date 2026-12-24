@@ -743,10 +743,15 @@ void WorldInstance::MobMotion::pursue(bool fleeing) {
                                 mob.status.movement_scale(world.elapsed_)));
     return;
   }
-  if (const auto* target_profile = world.profile(brain.target);
-      behavior.pursuit == MobPursuit::none && target_profile &&
-      target_profile->petal == Petal::honey) {
-    approach(direction, 0, distance / mob_dt);
+  const auto* target_profile = world.profile(brain.target);
+  const bool targeting_honey =
+      target_profile && target_profile->kind == EntityKind::petal &&
+      target_profile->petal == Petal::honey && !target_profile->orbit;
+  if (targeting_honey &&
+      (behavior.pursuit == MobPursuit::none || behavior.pursuit == MobPursuit::strafe ||
+       behavior.pursuit == MobPursuit::strafe_dash ||
+       behavior.mechanic("standoffIncludesRadii", 0) != 0)) {
+    approach(direction, behavior.mechanic("pursuitTurnRate", 0), distance / mob_dt);
     return;
   }
   if (mob.mob == Mob::crab) {

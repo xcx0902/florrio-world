@@ -17,6 +17,9 @@ constexpr double fallback_aggro_radius = 550;
 }  // namespace
 
 bool WorldInstance::aggro_protected(const EntityProfile& target) const {
+  if (target.kind == EntityKind::petal && target.petal == Petal::honey && !target.orbit) {
+    return false;
+  }
   const auto* flower = &target;
   if (target.kind != EntityKind::player) {
     const auto* owner = target.owner.valid() ? players_.find_life(target.owner_life) : nullptr;
@@ -124,12 +127,17 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
              entity, mob.owner_life, body->position);
     }
   }
-  const bool accepts_honey = !friendly && !(mob.mob == Mob::moth && brain.fled) &&
+  const bool stationary_obstacle =
+      (value.idle == MobIdle::stationary && value.pursuit == MobPursuit::none) ||
+      value.mechanic("immovable", 0) != 0;
+  const bool accepts_honey = !friendly && !always_passive &&
+                             !(mob.mob == Mob::moth && brain.fled) &&
                              brain.honey_exposure_seconds < local_honey_immunity_exposure_seconds &&
-                             value.idle != MobIdle::stationary && value.aggro != MobAggro::npc &&
+                             !stationary_obstacle && value.aggro != MobAggro::npc &&
                              value.aggro != MobAggro::object && mob.mob != Mob::hornet &&
-                             mob.mob != Mob::bumble_bee && mob.mob != Mob::sandstorm &&
-                             mob.mob != Mob::bubble;
+                             mob.mob != Mob::bumble_bee && mob.mob != Mob::jellyfish &&
+                             mob.mob != Mob::sandstorm && mob.mob != Mob::bubble &&
+                             mob.mob != Mob::square;
   const auto honey_target = [&](core::EntityId candidate_id, const EntityProfile& candidate) {
     if (!accepts_honey || candidate.kind != EntityKind::petal || candidate.petal != Petal::honey ||
         candidate.orbit || candidate.health <= 0) {
@@ -222,24 +230,31 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
   };
   if (target && value.mechanic("retainTargetUntilDeath", 0) == 0 && !brain.attached.valid()) {
     const auto* candidate = profile(brain.target);
-    const double target_radius =
-        (candidate ? candidate->radius : 0) * value.mechanic("aggroIncludesTargetRadius", 0);
-    const double distance = (target->position - body->position).length();
-    // Jungle shooters have a wider range for retaining an existing lock
-    // than for acquiring it. Their recorded exits follow distance, rather
-    // than the generic six-second out-of-sight grace.
-    // Poo changes acquisition only; equipping it cannot shorten this range.
-    const double retention =
-        (aggro_radius() + target_radius) * value.mechanic("aggroRetentionScale", 1);
-    if (distance < retention) {
+    if (candidate && candidate->kind == EntityKind::petal &&
+        candidate->petal == Petal::honey && !candidate->orbit) {
+      // honey_target() already enforces Honey's attraction radius; do not let
+      // a mob's shorter aggroRadius or zero aggroMemory drop the lure.
       brain.memory_until = elapsed_ + aggro_memory;
-    } else if (aggro_memory <= 0 || elapsed_ >= brain.memory_until) {
-      record(event::MobDisengage{distance - target_radius}, entity, mob.owner_life, body->position);
-      target = nullptr;
-      brain.target = {};
-      brain.aggro = false;
-      brain.provoked = false;
-      brain.fled = false;
+    } else {
+      const double target_radius =
+          (candidate ? candidate->radius : 0) * value.mechanic("aggroIncludesTargetRadius", 0);
+      const double distance = (target->position - body->position).length();
+      // Jungle shooters have a wider range for retaining an existing lock
+      // than for acquiring it. Their recorded exits follow distance, rather
+      // than the generic six-second out-of-sight grace.
+      // Poo changes acquisition only; equipping it cannot shorten this range.
+      const double retention =
+          (aggro_radius() + target_radius) * value.mechanic("aggroRetentionScale", 1);
+      if (distance < retention) {
+        brain.memory_until = elapsed_ + aggro_memory;
+      } else if (aggro_memory <= 0 || elapsed_ >= brain.memory_until) {
+        record(event::MobDisengage{distance - target_radius}, entity, mob.owner_life, body->position);
+        target = nullptr;
+        brain.target = {};
+        brain.aggro = false;
+        brain.provoked = false;
+        brain.fled = false;
+      }
     }
   }
   // A placed Honey has its own health and becomes the preferred target;

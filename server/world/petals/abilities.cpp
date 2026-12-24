@@ -202,7 +202,9 @@ void WorldInstance::apply_ability(PetalAction& action) {
           // targeting reads this ground Honey instead of taunting the flower.
           // The slot stays charged until this placed body is destroyed.
           value->orbit = false;
-          value->effect_radius = behavior_value.param("radius", 220.0);
+          value->orbit_velocity = {};
+          value->previous_position = body->position;
+          value->effect_radius = behavior_value.param("radius", 1000.0);
           value->lifetime = 0;
           slot.placed = slot.entity;
           slot.entity = {};
