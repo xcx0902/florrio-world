@@ -197,10 +197,18 @@
   }
   // Build 52618cae. Embedded assets live in a 272-entry table at 4418320 with
   // 16-byte records { pathPtr, pathLen, contentPtr, contentLen }. Update the
-  // corruption petal description before static constructors (Of) parse i18n.
+  // corruption petal description before static constructors (Of) parse i18n,
+  // and point Corruption's tooltip vtable slot (4537632: f2612, table 16682) to
+  // f1729 (table 1863, calls base f558 only) to drop its unused attribute lines.
   function patchCorruptionDescriptions() {
+    if (!runtime.HEAPU8 || !runtime.HEAPU32) return;
+    const corruptionTooltipSlot = 4537632 >>> 2;
+    if (runtime.HEAPU32.length > corruptionTooltipSlot &&
+        runtime.HEAPU32[corruptionTooltipSlot] === 16682) {
+      runtime.HEAPU32[corruptionTooltipSlot] = 1863;
+    }
     const allocate = runtime.asm?.Qf;
-    if (typeof allocate !== 'function' || !runtime.HEAPU8 || !runtime.HEAPU32) return;
+    if (typeof allocate !== 'function') return;
     const tableStart = 4418320;
     const entryCount = 272;
     if (runtime.HEAPU8.length < tableStart + entryCount * 16) return;
@@ -240,6 +248,18 @@
       runtime.HEAPU32[entry + 3] = updated.length;
     }
   }
+  // Build 52618cae. When the server cancels Mark's Hel confinement, point Dark
+  // Mark's tooltip vtable entry (4533772: f7866, table 16599) to base f469
+  // (table 16310) so the Petal/Attribute/LockInHel line is omitted while Health
+  // and reload stay intact.
+  function patchMarkConfinementTooltip() {
+    if (!window.__worldPolicy?.cancelMarkConfinement || !runtime.HEAPU32) return;
+    const markTooltipSlot = 4533772 >>> 2;
+    if (runtime.HEAPU32.length > markTooltipSlot &&
+        runtime.HEAPU32[markTooltipSlot] === 16599) {
+      runtime.HEAPU32[markTooltipSlot] = 16310;
+    }
+  }
   const existingPreRun = runtime.preRun;
   runtime.preRun = [
     ...(typeof existingPreRun === 'function'
@@ -248,6 +268,7 @@
         ? existingPreRun
         : []),
     patchCorruptionDescriptions,
+    patchMarkConfinementTooltip,
   ];
   // Build 52618cae. The icon's copied type (+18) lags equipment by one frame.
   // Read the same followed player and unlocked row as the native f885 getter.

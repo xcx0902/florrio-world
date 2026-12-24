@@ -524,3 +524,15 @@ test('a stream failure permits the original Wasm fallback to retry and cancellat
   assert.equal(runtime.elements.get('errorDialog').style.display, 'block');
   assert.equal(runtime.window.fetch, runtime.originalFetch);
 });
+
+test('bootstrap exposes account policy including cancelMarkConfinement before client.js loads', async () => {
+  const runtime = boot('http://localhost:8490/', {
+    policy: async () => ({
+      ok: true,
+      json: async () => ({ allowGuests: true, cancelMarkConfinement: true }),
+    }),
+  });
+  await runtime.done;
+  assert.equal(runtime.scripts.length, 1);
+  assert.equal(runtime.window.__worldPolicy?.cancelMarkConfinement, true);
+});
