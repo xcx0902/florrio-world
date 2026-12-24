@@ -219,6 +219,8 @@ void healing_summons_reload_and_pickup() {
       const auto& row = catalog()->petal(w::Petal::beetle_egg).rarities[w::Rarity::common];
       const double egg_health = row->attributes.at("mob_health");
       check(near(entity.max_health, egg_health * 1.15), "summoner scales the egg's exported minion health");
+      check(near(summoner->profile(entity.id)->damage, row->attributes.at("mob_damage")),
+            "summoner preserves the egg's exported minion damage");
       summoned = true;
       minion = entity.id;
     }

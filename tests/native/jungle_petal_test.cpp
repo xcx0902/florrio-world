@@ -114,8 +114,8 @@ void relic_health_and_termite_hatch() {
       check(near(value->health, attribute(w::Petal::ant_egg, w::Rarity::rare,
                                          "mob_health") * summoner) &&
                 near(value->damage, attribute(w::Petal::ant_egg, w::Rarity::rare,
-                                               "mob_damage") * summoner),
-            "Relic's Soldier Termite retains Ant Egg exported stats and Summoner bonuses");
+                                               "mob_damage")),
+            "Ant Egg hatchlings gain Summoner health while retaining exported damage");
       check(static_cast<float>(value->radius) == 22.894285202026367,
             "Soldier Termite uses the allied Ant Egg radius rather than wild sizing");
       world->profile(id)->health = 0;

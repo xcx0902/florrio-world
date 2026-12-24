@@ -55,7 +55,7 @@ Soldier Termite 的 Legendary 样本集中在约 800，例如 804.36 → 791.43�
 
 旧的固定减伤和任意附近玩家分摊逻辑已替换。2000 和均分规则来自维基；这些录像尚不足以独立确定整个连接边界。伤害邻居通过空间查询取得，空伤害帧不再扫描 Relic 装备。
 
-Relic 在其他生命加成完成后乘上 `1 + flower_health_perc`。Ant Egg 换种后仍采用蛋的 `mob_health` / `mob_damage` 与 Summoner 加成、原召唤尺寸和槽位生命周期，不能改用野生 Termite 的属性。
+Relic 在其他生命加成完成后乘上 `1 + flower_health_perc`。Ant Egg 换种后仍采用蛋的 `mob_health` / `mob_damage`，Summoner 仅增加血量、不改变伤害；原召唤尺寸和槽位生命周期保留，不能改用野生 Termite 的属性。
 
 ## 召唤物、Digger 与 Worm
 

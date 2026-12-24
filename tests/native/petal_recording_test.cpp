@@ -2464,8 +2464,8 @@ void desert_stick_sequential_summons_and_lifetime() {
   if (!active.empty()) {
     value = talented->profile(active.front());
     const double multiplier = talented->talent_stats(core::AccountId(1)).summoner;
-    check(near(value->health, 2430 * multiplier) && near(value->damage, 2430 * multiplier),
-          "Summoner increases both Sandstorm health and damage");
+    check(near(value->health, 2430 * multiplier) && near(value->damage, 2430),
+          "Summoner increases Sandstorm health while preserving its damage");
   }
 }
 
