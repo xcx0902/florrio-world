@@ -1085,9 +1085,11 @@ NpcResult Guests::forge(const std::string& token, const std::string& key, std::u
   if (bounds.step() != SQLITE_ROW) throw std::runtime_error("Missing world settings");
   const auto minimum = sqlite3_column_double(bounds.value, 0);
   const auto maximum = sqlite3_column_double(bounds.value, 1);
-  const auto cooldown = previous.owner.empty()
-                            ? maximum
-                            : std::clamp((now - previous.forged_at) / 2, minimum, maximum);
+  const auto cooldown = type == core::mjolnir_type
+                            ? core::mjolnir_unique_cooldown
+                            : (previous.owner.empty()
+                                   ? maximum
+                                   : std::clamp((now - previous.forged_at) / 2, minimum, maximum));
   run(db_,
       "INSERT INTO forged_uniques(type,owner,forged_at,ready_at,forge_count) VALUES(?1,?2,?3,?4,?5) "
       "ON CONFLICT(type) DO UPDATE SET owner=excluded.owner,forged_at=excluded.forged_at,"

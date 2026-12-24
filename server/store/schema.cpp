@@ -379,6 +379,9 @@ constexpr const char* migrations[] = {
     "UPDATE profiles SET version=version+1 WHERE account IN "
     "(SELECT account FROM rift_crown_leases);"
     "DROP TABLE rift_crown_leases;",
+
+    // Version 39: Unique Mjolnir has a fixed three-hour forge cooldown.
+    "UPDATE forged_uniques SET ready_at=forged_at+10800 WHERE type=94;"
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 

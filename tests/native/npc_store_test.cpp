@@ -233,11 +233,33 @@ void forge_cooldowns(const std::filesystem::path& path) {
   require(guests.admin_update_settings(first, 0, true, 1, std::nullopt, std::nullopt,
                                        std::nullopt, store::ForgeCooldown{15, 90}).committed &&
               guests.pickup(first, "first-supers", 5, 7, 5).committed &&
-              guests.pickup(second, "second-supers", 5, 7, 5).committed,
+              guests.pickup(second, "second-supers", 5, 7, 5).committed &&
+              guests.pickup(second, "second-mjolnir-supers", core::mjolnir_type, 7, 5).committed,
           "Cannot seed configured forge cooldowns");
-  require(guests.forge(first, "forge", 5, 100).committed &&
-              guests.forge_states().front().ready_at == 190,
-          "First forge must use the configured maximum");
+  const auto ready_at = [&](std::uint32_t type) {
+    const auto states = guests.forge_states();
+    const auto it = std::find_if(states.begin(), states.end(),
+                                 [&](const auto& state) { return state.type == type; });
+    require(it != states.end(), "Missing forge state");
+    return it->ready_at;
+  };
+  require(guests.forge(first, "forge", 5, 100).committed && ready_at(5) == 190,
+          "First ordinary forge must use the configured maximum");
+  require(guests.pickup(first, "first-mjolnir-supers", core::mjolnir_type, 7, 5).committed &&
+              guests.forge(first, "mjolnir-forge", core::mjolnir_type, 100).committed &&
+              ready_at(core::mjolnir_type) == 100 + core::mjolnir_unique_cooldown,
+          "Unique Mjolnir must use its fixed three-hour first-forge cooldown");
+  require(guests.forge(second, "mjolnir-reforge", core::mjolnir_type,
+                      100 + core::mjolnir_unique_cooldown).committed &&
+              ready_at(core::mjolnir_type) == 100 + 2 * core::mjolnir_unique_cooldown,
+          "Unique Mjolnir must use its fixed three-hour reforge cooldown");
+  const auto public_uniques = guests.public_uniques();
+  const auto public_mjolnir = std::find_if(
+      public_uniques.begin(), public_uniques.end(),
+      [](const auto& item) { return item.type == core::mjolnir_type; });
+  require(public_mjolnir != public_uniques.end() &&
+              public_mjolnir->ready_at_ms == 21'700'000,
+          "The public Unique page must expose Mjolnir's three-hour ready_at");
   require(guests.admin_update_settings(first, 1, true, 1, std::nullopt, std::nullopt,
                                        std::nullopt, store::ForgeCooldown{8, 30}).committed &&
               guests.admin_update_settings(first, 2, true, 2).committed &&
@@ -249,6 +271,37 @@ void forge_cooldowns(const std::filesystem::path& path) {
               guests.forge_states().front().ready_at == 110 &&
               guests.admin_update_unique(first, 5, 1, 110000, 0, 103).error == "version-conflict",
           "Clearing permits immediate reforge with the new minimum and rejects stale edits");
+}
+
+void migrates_existing_mjolnir_deadline(const std::filesystem::path& path) {
+  {
+    store::Guests guests(path);
+    const auto account = guests.identify("").token;
+    require(guests.pickup(account, "migration-supers", core::mjolnir_type, 7, 5).committed &&
+                guests.forge(account, "migration-forge", core::mjolnir_type, 100).committed,
+            "Cannot seed the existing Mjolnir migration fixture");
+  }
+  {
+    Database fixture(path);
+    fixture.execute("UPDATE forged_uniques SET ready_at=forged_at+32400 WHERE type=94;"
+                    "DELETE FROM schema_migrations WHERE version=39;"
+                    "PRAGMA user_version=38;");
+  }
+  store::Guests reopened(path);
+  const auto states = reopened.forge_states();
+  const auto it = std::find_if(states.begin(), states.end(), [](const auto& state) {
+    return state.type == core::mjolnir_type;
+  });
+  require(it != states.end() && it->ready_at == it->forged_at + core::mjolnir_unique_cooldown,
+          "Existing Mjolnir records migrate from their old deadline to three hours");
+  const auto public_uniques = reopened.public_uniques();
+  const auto public_it = std::find_if(public_uniques.begin(), public_uniques.end(), [](const auto& item) {
+    return item.type == core::mjolnir_type;
+  });
+  require(public_it != public_uniques.end() &&
+              public_it->ready_at_ms == static_cast<std::int64_t>(
+                  (it->forged_at + core::mjolnir_unique_cooldown) * 1000),
+          "Migrated Mjolnir deadline reaches the public Unique page");
 }
 
 void concurrent_forge(const std::filesystem::path& path) {
@@ -327,6 +380,7 @@ int main() {
     assembling(temporary.path / "assembler.sqlite");
     forged_ownership(temporary.path / "forge.sqlite");
     forge_cooldowns(temporary.path / "cooldowns.sqlite");
+    migrates_existing_mjolnir_deadline(temporary.path / "mjolnir-migration.sqlite");
     concurrent_forge(temporary.path / "race.sqlite");
     forged_balance_limits(temporary.path / "limits.sqlite");
     std::cout << "NPC economy, cooldowns, energy, provenance, rollback and concurrency passed\n";
