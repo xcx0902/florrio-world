@@ -14,41 +14,37 @@ namespace florr::app {
 
 namespace server_command = wire::protocol::server_command;
 namespace transport = wire::protocol::transport;
-void Sessions::prune_before(std::chrono::steady_clock::time_point oldest) {
+void Sessions::prune_expired(std::chrono::steady_clock::time_point now) {
   std::vector<std::shared_ptr<LogicalSession>> expired;
-  std::erase_if(sessions_, [&expired, oldest](const auto& entry) {
-    if (!entry.second->connections.empty() || !(entry.second->last_seen < oldest)) {
-      return false;
-    }
-    expired.push_back(entry.second);
-    return true;
-  });
+  while (!session_expiries_.empty() && session_expiries_.begin()->first <= now) {
+    const auto deadline = session_expiries_.begin();
+    const auto session = sessions_.find(deadline->second);
+    expired.push_back(session->second);
+    sessions_.erase(session);
+    session_expiries_.erase(deadline);
+  }
   for (const auto& state : expired) {
-    const bool is_current = current(state);
-    auto* world = router_ ? router_->world_for(state->account) : state->world;
-    state->world = nullptr;
-    if (is_current) {
-      if (const auto found = by_identity_.find(state->identity);
-          found != by_identity_.end() && found->second.lock() == state) {
-        by_identity_.erase(found);
-      }
-      if (world && state->account.valid()) {
-        world->enqueue_expire(state->account);
-      }
-      leave_squad(state->identity);
-      if (router_ && world && world->map().map_id() == "crystal_room") {
-        router_->reset_document(state->account, router_->persistent_map(state->account));
-      }
+    auto* world = std::exchange(state->world, nullptr);
+    const auto identity = by_identity_.find(state->identity);
+    if (identity == by_identity_.end() || identity->second.lock() != state) continue;
+    by_identity_.erase(identity);
+    if (router_) world = router_->world_for(state->account);
+    if (world && state->account.valid()) {
+      world->enqueue_expire(state->account);
+    }
+    leave_squad(state->identity);
+    if (router_ && world && world->map().map_id() == "crystal_room") {
+      router_->reset_document(state->account, router_->persistent_map(state->account));
     }
   }
 }
 
 void Sessions::prune() {
-  prune_before(std::chrono::steady_clock::now() - limits::session_expiry);
+  if (!session_expiries_.empty()) prune_expired(std::chrono::steady_clock::now());
 }
 
 void Sessions::expire_disconnected() {
-  prune_before(std::chrono::steady_clock::time_point::max());
+  prune_expired(std::chrono::steady_clock::time_point::max());
 }
 
 std::shared_ptr<LogicalSession> Sessions::create(const std::string& account_token) {
@@ -99,6 +95,10 @@ void Session::disconnect() {
     const bool current = sessions_.current(state_);
     state_->connections.erase(connection_);
     state_->last_seen = std::chrono::steady_clock::now();
+    if (state_->connections.empty()) {
+      sessions_.session_expiries_.emplace(state_->last_seen + limits::session_expiry,
+                                          state_->connection_token);
+    }
     if (current && state_->account.valid()) {
       auto* world = sessions_.router_ ? sessions_.router_->world_for(state_->account) : state_->world;
       if (world) {
@@ -210,8 +210,13 @@ Result Session::identify(const Bytes& frame) {
       state_->account = account_from_token(state_->identity);
     }
   }
+  const bool was_disconnected = resuming && state_->connections.empty();
   connection_ = sessions_.next_connection_++;
   state_->connections.insert(connection_);
+  if (was_disconnected) {
+    sessions_.session_expiries_.erase(
+        {state_->last_seen + limits::session_expiry, state_->connection_token});
+  }
   state_->last_seen = std::chrono::steady_clock::now();
   sync_world();
   if (state_->account.valid()) {

@@ -819,7 +819,7 @@ LogicalSession::PendingProjection Sessions::project_guild_tags(
       const auto profile = profiles.find(identity->second);
       std::string tag;
       if (profile == profiles.end()) tag = guests_.guild_tag(identity->second);
-      else if (profile->second.guild) tag = profile->second.guild->tag;
+      else tag = profile->second.guild_tag();
       tag_entry = cache.tags.emplace(owner, std::move(tag)).first;
     }
     const auto& tag = tag_entry->second;
@@ -913,7 +913,7 @@ LogicalSession::PendingProjection Sessions::project_social(
       value.member_names[index] = player ? display_name(*player) : guests_.name(identity);
       const auto member = profiles.find(identity);
       if (member == profiles.end()) value.member_guild_tags[index] = guests_.guild_tag(identity);
-      else if (member->second.guild) value.member_guild_tags[index] = member->second.guild->tag;
+      else value.member_guild_tags[index] = member->second.guild_tag();
       value.member_ids[index] = social_id(player ? player->public_id : store::public_account_id(identity));
       const auto* world = player ? social_world(*player) : nullptr;
       // With no flower, f869 renders '?' for flags 5 and a death portrait for 1.

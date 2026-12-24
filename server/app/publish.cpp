@@ -647,10 +647,26 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
   }
   prune();
   reconcile_squads();
+  std::vector<std::string> guild_tag_accounts;
+  if (!session_expiries_.empty()) {
+    for (const auto& account : accounts) {
+      const auto membership = squad_members_.find(account);
+      if (membership == squad_members_.end()) continue;
+      for (const auto& identity : squads_.at(membership->second).members) {
+        if (identity == account) continue;
+        const auto found = by_identity_.find(identity);
+        const auto teammate = found == by_identity_.end() ? nullptr : found->second.lock();
+        if (teammate && teammate->connections.empty()) guild_tag_accounts.push_back(identity);
+      }
+    }
+    std::sort(guild_tag_accounts.begin(), guild_tag_accounts.end());
+    guild_tag_accounts.erase(std::unique(guild_tag_accounts.begin(), guild_tag_accounts.end()),
+                             guild_tag_accounts.end());
+  }
   store::PublishProfiles profiles;
   const auto read_start = TimingWindow::Clock::now();
   try {
-    profiles = guests_.publish_profiles(accounts);
+    profiles = guests_.publish_profiles(accounts, guild_tag_accounts);
   } catch (...) {
     // A failed batch read must not disconnect unrelated players.
     for (auto& item : batch) {

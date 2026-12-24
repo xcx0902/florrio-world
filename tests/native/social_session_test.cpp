@@ -1479,6 +1479,7 @@ void distant_squad_and_transfer_replay(const std::filesystem::path& path) {
   reconnected->consumer = bob->consumer;
   reconnected->resume(bob->connection_token);
   bob = std::move(reconnected);
+  sessions.expire_disconnected();
   garden.step(0.05);
   drain({alice.get(), bob.get(), eve.get()});
   require(sessions.reward_squad(alice->session.account()).size() == 3 &&
@@ -1494,6 +1495,11 @@ void distant_squad_and_transfer_replay(const std::filesystem::path& path) {
               sessions.reward_squad(alice->session.account()).size() == 2 &&
               sessions.reward_squad(bob->session.account()).empty(),
           "Expiring a disconnected logical session must remove the squad member and notify the squad");
+  Client expired(sessions);
+  const auto rejected = expired.send(
+      wire::Writer{}.u8(transport::resume_hello).cstring(bob->connection_token).bytes);
+  require(rejected.close && rejected.reason == "Unknown or expired connection token",
+          "A second disconnect must reschedule expiry and invalidate the old resume token");
 
   // A map change retires the old world projection while a pooled successor
   // still needs any unread social effect, under the effect's original tick.
@@ -1748,6 +1754,53 @@ std::optional<wire::SocialGuildProjection> guild_update(const std::vector<Bytes>
   return result;
 }
 
+void disconnected_squad_guild_tags(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
+  auto alice = named(sessions, guests, "TagAlice");
+  auto bob = named(sessions, guests, "TagBobby");
+  auto carol = named(sessions, guests, "TagCarol");
+  enter(world, {alice.get(), bob.get(), carol.get()});
+  alice->control(client_command::squad_invite, wire::Writer{}.cstring("TagBobby").bytes);
+  bob->control(client_command::squad_accept);
+  alice->control(client_command::squad_invite, wire::Writer{}.cstring("TagCarol").bytes);
+  carol->control(client_command::squad_accept);
+  drain({alice.get(), bob.get(), carol.get()});
+  require(sessions.reward_squad(alice->session.account()).size() == 3,
+          "Cannot form the guild tag projection fixture squad");
+  bob->session.disconnect();
+  world.step(0.05);
+
+  const auto leader = guests.identify("").token;
+  require(guests.set_name(leader, "TagLeader").committed &&
+              guests.create_guild(leader, "BatchTags", "BT").committed &&
+              guests.invite_guild(leader, bob->identity).committed &&
+              guests.accept_guild(bob->identity).committed,
+          "Cannot set a guild tag for the disconnected squad member");
+  const auto check_tag = [&](std::string_view expected) {
+    app::Publication batch[]{{&alice->session}, {&carol->session}};
+    sessions.publish(batch, {.freeze_worlds = true});
+    const std::array observers{alice.get(), carol.get()};
+    for (std::size_t i = 0; i < observers.size(); ++i) {
+      if (batch[i].error) std::rethrow_exception(batch[i].error);
+      const auto projection = squad_update(observers[i]->consume(batch[i].result));
+      require(projection.has_value(), "Missing shared squad update");
+      const auto member = std::find(projection->member_names.begin(),
+                                    projection->member_names.end(), "TagBobby");
+      require(member != projection->member_names.end() &&
+                  projection->member_guild_tags[member - projection->member_names.begin()] ==
+                      expected,
+              "A disconnected squad member's guild tag was missing or stale");
+      observers[i]->receipt();
+    }
+  };
+  check_tag("BT");
+  require(guests.leave_guild(bob->identity).committed, "Cannot clear the disconnected member's tag");
+  world.step(0.05);
+  check_tag("");
+}
+
 void pending_invites_and_disconnect_presence(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
   auto world = florr::test::empty_world();
@@ -1930,6 +1983,7 @@ int main() {
     termite_mound_squad(temporary.path / "mound-squad.sqlite");
     squad_return_capacity_and_maps(temporary.path / "death-return.sqlite");
     pending_invites_and_disconnect_presence(temporary.path / "pending-invites-presence.sqlite");
+    disconnected_squad_guild_tags(temporary.path / "disconnected-squad-guild-tags.sqlite");
     std::cout << "Social channels, membership, validation, duplicate requests and pooled replay passed\n";
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

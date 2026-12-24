@@ -49,6 +49,30 @@ std::string named(florr::store::Guests& guests, const std::string& name) {
   require(guests.set_name(account, name).committed, "Name fixture did not commit");
   return account;
 }
+void publish_guild_tags(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  const auto leader = named(guests, "TagLeader");
+  const auto member = named(guests, "TagMember");
+  const auto solo = named(guests, "TagSolo");
+  require(guests.create_guild(leader, "PublishedTags", "PT").committed &&
+              guests.invite_guild(leader, member).committed &&
+              guests.accept_guild(member).committed,
+          "Cannot create guild tag batch fixture");
+
+  const std::array accounts{leader};
+  const std::array tag_accounts{member, solo, member, leader};
+  const auto profiles = guests.publish_profiles(accounts, tag_accounts);
+  require(profiles.size() == 3 && profiles.at(leader).guild &&
+              profiles.at(leader).guild->members.size() == 2 &&
+              profiles.at(leader).guild_tag() == "PT" &&
+              !profiles.at(member).guild && profiles.at(member).guild_tag() == "PT" &&
+              !profiles.at(solo).guild && profiles.at(solo).guild_tag().empty(),
+          "Tag-only reads must include empty tags without loading guild rosters");
+
+  require(guests.leave_guild(member).committed, "Cannot change membership for the next batch");
+  require(guests.publish_profiles(accounts, tag_accounts).at(member).guild_tag().empty(),
+          "Tag-only reads must reflect current guild membership");
+}
 void social_settings_persistence(const std::filesystem::path& path) {
   using florr::store::SocialSettings;
   const SocialSettings defaults;
@@ -440,6 +464,7 @@ void upgrade_twelve(const std::filesystem::path& path, bool has_social_settings)
 int main() {
   try {
     TemporaryDirectory temporary;
+    publish_guild_tags(temporary.path / "publish-guild-tags.sqlite");
     social_settings_persistence(temporary.path / "settings.sqlite");
     social_settings_wire();
     upgrade_twelve(temporary.path / "upgrade-twelve.sqlite", false);
