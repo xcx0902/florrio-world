@@ -8,12 +8,12 @@ export const SERVER_GUIDE_AUTO_CLOSE_SECONDS = 20;
 export const SERVER_GUIDE_ITEMS = [
   { label: '游戏主页', href: 'http://103.40.14.108:8490/' },
   { label: '注册或登录', href: 'http://103.40.14.108:8490/register' },
-  { label: 'rift 模式', href: 'http://103.91.210.16:8490/' },
-  { label: '反馈 bug（会有 super 奖励）', href: 'http://103.40.14.108:8490/report-bug' },
-  { label: '查 unique 冷却', href: 'http://103.40.14.108:8490/unique' },
-  { label: '查看 Super+ 怪物位置信息', href: 'http://103.40.14.108:8490/mobs' },
-  { label: 'wave 模式已上线', href: 'http://103.91.210.16:8481/' },
-  { label: '声明：我们游戏非原创，原创为 florr.io，我们已经开源了我们的全部代码' },
+  { label: 'Rift 模式（定时开启）', href: 'http://103.91.210.16:8490/' },
+  { label: 'Wave 模式', href: 'http://103.91.210.16:8481/' },
+  { label: '反馈 Bug', href: 'http://103.40.14.108:8490/report-bug' },
+  { label: 'Unique 冷却', href: 'http://103.40.14.108:8490/unique' },
+  { label: 'Super+ 怪物位置', href: 'http://103.40.14.108:8490/mobs' },
+  { label: '本游戏为 florr.io 复刻，完全开源于 https://github.com/xcx0902/florrio-world' },
 ];
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
