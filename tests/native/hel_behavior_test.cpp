@@ -45,7 +45,7 @@ std::unique_ptr<w::WorldInstance> make_world(
   world->enqueue_join(core::AccountId(1), core::ConnectionId(1));
   world->enqueue_fixture("empty");
   world->step(.05);
-  world->profile(player(*world).body)->status.invulnerable_until = 1e9;
+  world->profile(player(*world).body)->status.invulnerable_until = 0;
   return world;
 }
 void until(w::WorldInstance& world, double time) {
@@ -150,6 +150,8 @@ void wasp_physical_five_shot_fan() {
 }
 void spider_immunity_poison_and_spin() {
   auto world = make_world();
+  auto* flower = world->profile(player(*world).body);
+  flower->status.shield = flower->status.shield_max = 1e12;
   const auto spider = world->spawn_mob_from_catalog(w::Mob::spider_hel, w::Rarity::common,
                                                    {6400, 6000});
   const auto* value = world->profile(spider);
@@ -288,6 +290,8 @@ void gambler_equipment_targets_and_corruption() {
   }
   auto world = make_world();
   const auto flower = player(*world).body;
+  auto& status = world->profile(flower)->status;
+  status.shield = status.shield_max = 1e12;
   const auto gambler = world->spawn_mob_from_catalog(w::Mob::gambler, w::Rarity::common,
                                                      {6260, 6000});
   const auto target = world->spawn_mob_from_catalog(w::Mob::wasp_hel, w::Rarity::common,
@@ -423,6 +427,8 @@ void corruption_preserves_egg_stats() {
   check(summoned, "corrupted Beetle Egg materializes a friendly Hel Beetle");
 
   auto converted_world = make_world(loadout);
+  auto& status = converted_world->profile(player(*converted_world).body)->status;
+  status.shield = status.shield_max = 1e12;
   for (const auto& egg : converted_world->petal_states()) converted_world->profile(egg.entity)->health = 0;
   converted_world->step(.05);
   core::EntityId existing;

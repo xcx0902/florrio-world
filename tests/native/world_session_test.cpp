@@ -2005,7 +2005,9 @@ void super_shooter_projection(const std::filesystem::path& path) {
   advance(world, actor);
   const auto player = sole_player(world);
   world.enqueue_loadout(player.account, {});
-  world.profile(player.body)->status.invulnerable_until = 1000;
+  world.profile(player.body)->status.invulnerable_until = 0;
+  auto& status = world.profile(player.body)->status;
+  status.shield = status.shield_max = 1e12;
   advance(world, actor);
   const auto source = world.spawn_mob_from_catalog(w::Mob::hornet, w::Rarity::super,
       world.bodies().find(player.body)->position + core::Vec2{600, 0});

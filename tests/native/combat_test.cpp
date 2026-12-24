@@ -890,6 +890,8 @@ void opposing_summon_contacts_and_targets() {
   instance->enqueue_join(core::AccountId(2), core::ConnectionId(2));
   instance->enqueue_fixture("empty");
   instance->step(0.05);
+  const auto* opponent_owner = instance->players().find_account(core::AccountId(2));
+  instance->profile(opponent_owner->body)->status.invulnerable_until = 0;
   bool allied = false;
   unsigned squad_queries = 0;
   instance->set_squad_handler([&](core::AccountId) {

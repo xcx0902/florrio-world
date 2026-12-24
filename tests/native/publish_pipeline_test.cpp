@@ -219,12 +219,15 @@ void selected_snapshot_preserves_baseline_and_deltas(const std::string& map_name
   instance.enqueue_join(teammate, core::ConnectionId(2));
   instance.step(.05);
   const auto player = *instance.players().find_account(account);
+  // Keep the enlarged Titan in the AOI but its body and petals away from the test mob.
+  instance.bodies().find(player.body)->position = {2048, 2048};
   instance.bodies().find(instance.players().find_account(teammate)->body)->position = {3800, 3800};
   auto mob = instance.spawn_mob_from_catalog(world::Mob::centipede,
-                                             world::Rarity::rare, {1400, 1000});
+                                             world::Rarity::rare, {2936, 2536});
   instance.spawn_petal_from_catalog(player.life, world::Petal::cog,
-                                    world::Rarity::common, {1800, 1400}, 100, 0);
-  instance.spawn_npc(world::MapObjectKind::titan, world::Rarity::unique, {700, 512});
+                                    world::Rarity::common, {3336, 2936}, 100, 0);
+  const auto titan = instance.spawn_npc(world::MapObjectKind::titan,
+                                       world::Rarity::unique, {512, 512});
   instance.spawn_drop(world::Petal::basic, world::Rarity::common, {3800, 3800}, account);
   if (map_name == "pyramid") {
     const auto* body = std::as_const(instance).bodies().find(mob);
@@ -242,7 +245,9 @@ void selected_snapshot_preserves_baseline_and_deltas(const std::string& map_name
     if (tick == 1) {
       check(live.last_entities.contains(mob),
             "teleport fixture must already be visible before its revision changes");
-      ++instance.profile(mob)->teleport_revision;
+      auto* target = instance.profile(mob);
+      check(target != nullptr, "teleport fixture mob must survive until its revision changes");
+      ++target->teleport_revision;
     }
     const auto center = std::as_const(instance).bodies().find(player.body)->position;
     const auto extents = app::world_interest_extents(live);
@@ -273,11 +278,13 @@ void selected_snapshot_preserves_baseline_and_deltas(const std::string& map_name
         : app::world_delta_records(live, phases, live_views, expected_commands);
     if (tick == 0) check(live.last_entities.contains(mob),
                          "AOI baseline must publish mobs even outside Pyramid light circles");
+    if (tick == 0) check(live.last_entities.contains(titan),
+                         "AOI baseline must retain the enlarged Titan");
     // The producer moves on before the consumer reads any frozen value.
     instance.bodies().find(player.body)->position.x += 40;
     if (tick == 2) {
       instance.erase_entity(mob);
-      mob = instance.spawn_mob(world::Mob::rock, {1700, 1400}, 30, 100);
+      mob = instance.spawn_mob(world::Mob::rock, {3236, 2936}, 30, 100);
     }
     instance.step(.05);
     app::PublishViews frozen_views{app::published_world(frozen)};
@@ -385,7 +392,12 @@ void shutdown_drains_a_future_step_without_waiting_for_its_deadline() {
 
 void forge_commits_before_freezing_and_next_simulation() {
   Fixture fixture("jungle");
-  fixture.primary.spawn_npc(world::MapObjectKind::titan, world::Rarity::unique, {700, 512});
+  const double titan_radius = world::map_object_definition(world::MapObjectKind::titan).radius;
+  fixture.primary.spawn_npc(world::MapObjectKind::titan, world::Rarity::unique,
+                            {512 + titan_radius + 100, 512});
+  check(fixture.primary.nearby_npc(fixture.client.session.account(),
+                                  world::MapObjectKind::titan).has_value(),
+        "forge publication fixture must start within Titan interaction range");
   check(fixture.guests.pickup(fixture.token, "forge-material", 5, 7, 5).committed,
         "cannot seed forge materials");
   fixture.publish();

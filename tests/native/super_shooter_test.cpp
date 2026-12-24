@@ -62,7 +62,9 @@ std::unique_ptr<w::WorldInstance> make_world(w::Mob kind, bool spin_only = false
   world->enqueue_fixture("empty");
   world->step(.03);
   const auto flower = world->players().find_account(core::AccountId(1))->body;
-  world->profile(flower)->status.invulnerable_until = 1000;
+  world->profile(flower)->status.invulnerable_until = 0;
+  auto& status = world->profile(flower)->status;
+  status.shield = status.shield_max = 1e12;
   return world;
 }
 core::EntityId mounted(const w::WorldInstance& world, core::EntityId source, w::Rarity rarity) {

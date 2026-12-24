@@ -40,6 +40,10 @@ std::unique_ptr<w::WorldInstance> make_world() {
   result->enqueue_join(core::AccountId(1), core::ConnectionId(1));
   result->enqueue_fixture("empty");
   result->step(.03);
+  auto* flower = result->profile(result->players().find_account(core::AccountId(1))->body);
+  // Shields survive stat recomputation while leaving the flower eligible for aggro.
+  flower->status.invulnerable_until = 0;
+  flower->status.shield = flower->status.shield_max = 1e12;
   return result;
 }
 const sim::PlayerRecord& player(const w::WorldInstance& world) {
@@ -49,7 +53,6 @@ void approach_and_strafe() {
   for (const auto kind : {w::Mob::mantis, w::Mob::wasp}) {
     auto world = make_world();
     const auto flower = player(*world).body;
-    world->profile(flower)->status.invulnerable_until = 100;
     const auto origin = world->bodies().find(flower)->position;
     const auto mob = world->spawn_mob_from_catalog(kind, w::Rarity::common,
                                                    origin - core::Vec2{500, 0});
@@ -88,7 +91,6 @@ void approach_and_strafe() {
 void wasp_windup_and_recoil() {
   auto world = make_world();
   const auto flower = player(*world).body;
-  world->profile(flower)->status.invulnerable_until = 100;
   const auto center = world->bodies().find(flower)->position;
   const auto wasp = world->spawn_mob_from_catalog(w::Mob::wasp, w::Rarity::common,
       center - core::Vec2{500, 0});
@@ -128,7 +130,6 @@ void shooter_lock_hysteresis() {
     for (const auto rarity : {w::Rarity::common, w::Rarity::legendary}) {
       auto world = make_world();
       const auto flower = player(*world).body;
-      world->profile(flower)->status.invulnerable_until = 100;
       const auto center = world->bodies().find(flower)->position;
       const double acquisition = rarity == w::Rarity::common ? 500 : 1500;
       const double retained = rarity == w::Rarity::common ? 800 : 2200;
@@ -140,8 +141,7 @@ void shooter_lock_hysteresis() {
       profile->status.slow_factor = 0;
       profile->status.slow_until = 100;
       const auto place_at = [&](double distance) {
-        // Invulnerability preserves health, but real peas can still knock
-        // the flower back. All range assertions follow its current centre.
+        // Real peas can knock the flower back. Range assertions follow its current centre.
         world->bodies().find(mob)->position =
             world->bodies().find(flower)->position - core::Vec2{distance, 0};
       };
@@ -205,7 +205,6 @@ void natural_standoff_keeps_lock() {
   for (const auto kind : {w::Mob::mantis, w::Mob::wasp}) {
     auto world = make_world();
     const auto flower = player(*world).body;
-    world->profile(flower)->status.invulnerable_until = 100;
     const auto center = world->bodies().find(flower)->position;
     const auto mob = world->spawn_mob_from_catalog(kind, w::Rarity::common,
         center - core::Vec2{500, 0});
@@ -226,7 +225,6 @@ core::Vec2 point(const core::JsonValue& value) {
 void mantis_burst_in_retention_band() {
   auto world = make_world();
   const auto flower = player(*world).body;
-  world->profile(flower)->status.invulnerable_until = 100;
   const auto center = world->bodies().find(flower)->position;
   const auto source = center - core::Vec2{500, 0};
   const auto mantis = world->spawn_mob_from_catalog(w::Mob::mantis, w::Rarity::common, source);

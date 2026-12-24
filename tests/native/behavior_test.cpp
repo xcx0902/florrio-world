@@ -723,7 +723,8 @@ void summon_rarity_progression() {
                             w::Mob::beetle_pharaoh}) {
       auto instance = calibration_world(content);
       instance->enqueue_loadout(player(*instance).account, {});
-      instance->profile(player(*instance).body)->status.invulnerable_until = 1000;
+      auto* flower = instance->profile(player(*instance).body);
+      flower->status.shield = flower->status.shield_max = 1e12;
       const auto parent = instance->spawn_mob_from_catalog(kind, tier.parent, {3200, 3000});
       unsigned births{}, lowered{}, lowered_two{};
       auto sequence = instance->event_cursor();
@@ -1754,8 +1755,8 @@ void bumble_continuous_sine_flight() {
 void super_mob_spin_attacks() {
   auto instance = calibration_world();
   const auto flower = player(*instance).body;
-  instance->profile(flower)->health = instance->profile(flower)->max_health = 1e12;
-  instance->profile(flower)->status.invulnerable_until = instance->elapsed() + 15;
+  auto& status = instance->profile(flower)->status;
+  status.shield = status.shield_max = 1e12;
   const auto mob = instance->spawn_mob_from_catalog(w::Mob::spider, w::Rarity::super, {3400, 3000});
   instance->profile(mob)->damage = 0;
   instance->profile(mob)->poison_on_hit = 0;
@@ -2381,7 +2382,8 @@ void desert_fire_burrow_finite_swarm() {
   auto instance = calibration_world();
   const auto flower = player(*instance).body;
   instance->enqueue_loadout(player(*instance).account, {});
-  instance->profile(flower)->status.invulnerable_until = 100;
+  auto& status = instance->profile(flower)->status;
+  status.shield = status.shield_max = 1e12;
   step(*instance, 1);
   const auto burrow = instance->spawn_mob_from_catalog(w::Mob::fire_ant_burrow,
                                                        w::Rarity::rare, {3500, 3000});
@@ -2481,7 +2483,8 @@ void desert_centipede_targeting_and_combat_burrow() {
   for (const bool promoted_body : {false, true}) {
     auto fighting = calibration_world();
     fighting->enqueue_loadout(player(*fighting).account, {});
-    fighting->profile(player(*fighting).body)->status.invulnerable_until = 100;
+    auto* flower = fighting->profile(player(*fighting).body);
+    flower->status.shield = flower->status.shield_max = 1e12;
     step(*fighting, 1);
     const auto centipede = fighting->spawn_mob_from_catalog(w::Mob::centipede_desert,
                                                             w::Rarity::epic, {3500, 3000});
@@ -2653,7 +2656,8 @@ void pursuit_arrival_and_wall_reversal() {
         w::Rarity::legendary, {3000 + starting_distance, 3000});
     instance->profile(scorpion)->damage = 0;
     // The Legendary Scorpion resumes circling while its tail reloads.
-    instance->profile(player(*instance).body)->status.invulnerable_until = 1000;
+    auto* flower = instance->profile(player(*instance).body);
+    flower->status.shield = flower->status.shield_max = 1e12;
     for (int tick = 0; tick < 55; ++tick) {
       step(*instance, 1);
     }

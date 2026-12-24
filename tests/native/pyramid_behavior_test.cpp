@@ -43,9 +43,9 @@ std::unique_ptr<w::WorldInstance> make_world(std::uint64_t seed = 17,
   world->step(.01);
   const auto* player = world->players().find_account(core::AccountId(1));
   auto* flower = world->profile(player->body);
-  flower->health = flower->max_health = 1e12;
+  flower->status.shield = flower->status.shield_max = 1e12;
   flower->damage = 0;
-  flower->status.invulnerable_until = 10000;
+  flower->status.invulnerable_until = 0;
   return world;
 }
 const sim::PlayerRecord& player(const w::WorldInstance& world) {
@@ -172,11 +172,13 @@ void crown_summons_start_undead() {
   world->enqueue_loadout(core::AccountId(2), {});
   world->enqueue_join(core::AccountId(2), core::ConnectionId(2));
   world->step(.01);
+  const auto* other_owner = world->players().find_account(core::AccountId(2));
+  world->profile(other_owner->body)->status.invulnerable_until = 0;
   const auto other =
       world->spawn_mob_from_catalog(w::Mob::ant_soldier, w::Rarity::common, {8000, 8000});
   freeze(*world, other);
   world->profile(other)->owner = core::AccountId(2);
-  world->profile(other)->owner_life = world->players().find_account(core::AccountId(2))->life;
+  world->profile(other)->owner_life = other_owner->life;
   const auto overlap = [&] {
     for (const auto id : {child, other}) {
       world->bodies().find(id)->position = {8000, 8000};

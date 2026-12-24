@@ -45,6 +45,8 @@ std::unique_ptr<w::WorldInstance> make_world() {
   world->enqueue_join(core::AccountId(1), core::ConnectionId(1));
   world->enqueue_fixture("empty");
   world->step(.05);
+  world->profile(world->players().find_account(core::AccountId(1))->body)
+      ->status.invulnerable_until = 0;
   return world;
 }
 const sim::PlayerRecord& player(const w::WorldInstance& world) {
@@ -193,7 +195,6 @@ void wasp_mounted_homing_missile() {
   const auto source = world->spawn_mob_from_catalog(w::Mob::wasp_mecha, w::Rarity::common,
                                                      center(*world) - core::Vec2{300, 0});
   freeze(*world, source);
-  world->profile(player(*world).body)->status.invulnerable_until = 100;
   world->step(.01);
   const auto mounted = native_missiles(*world, source, true);
   check(mounted.size() == 1, "Mecha Wasp begins with one native type11 mounted missile");
@@ -285,7 +286,8 @@ void spider_lightning_contact() {
 void super_mecha_specials_use_native_entities() {
   {
     auto world = make_world();
-    world->profile(player(*world).body)->status.invulnerable_until = 1000;
+    auto* flower = world->profile(player(*world).body);
+    flower->status.shield = flower->status.shield_max = 1e12;
     const auto source = world->spawn_mob_from_catalog(w::Mob::spider_mecha, w::Rarity::super,
                                                        center(*world) - core::Vec2{2500, 0});
     freeze(*world, source);

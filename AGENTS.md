@@ -10,7 +10,7 @@
 
 在查找维基时，请特别注意，不应参考任何标有「过时」或「非 florr.io 本体相关」的内容。
 
-data/local/recording 中存放了一些由 tools/recorder-extension 录制的游戏片段，也可用作权威参考。其中 websocket 帧可用于分析客户端发送和接收使用的信息格式。
+data/local/recording 中存放了一些由 tools/recorder-extension 录制的游戏片段，也可用作权威参考。其中 websocket 帧（可用 tools 中 recording/protocol 工具解码）可用于分析客户端发送和接收使用的信息格式。
 
 可适当参考同级项目 florrio-legacy, florrio-wave 的实现并复用，但不得以其为基准。
 

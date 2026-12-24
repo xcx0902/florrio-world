@@ -929,7 +929,8 @@ void jellyfish_range_and_cadence() {
   for (const auto rarity : {w::Rarity::common, w::Rarity::mythic}) {
     auto world = make_world();
     const auto flower = player(*world).body;
-    world->profile(flower)->status.invulnerable_until = 100;
+    auto& status = world->profile(flower)->status;
+    status.shield = status.shield_max = 1e12;
     const auto jelly = world->spawn_mob_from_catalog(w::Mob::jellyfish, rarity, center(*world));
     auto* mob = world->profile(jelly);
     mob->status.slow_until = 100;
@@ -1199,7 +1200,8 @@ void mantis_sequential_burst_and_aim() {
            std::pair{w::Rarity::common, 1.0}, std::pair{w::Rarity::unusual, 1.2},
            std::pair{w::Rarity::epic, 1.9}, std::pair{w::Rarity::mythic, 5.0}}) {
     auto world = make_world();
-    world->profile(player(*world).body)->status.invulnerable_until = 100;
+    auto* flower = world->profile(player(*world).body);
+    flower->status.shield = flower->status.shield_max = 1e12;
     const auto mantis = world->spawn_mob_from_catalog(w::Mob::mantis, rarity,
                                                        center(*world) - core::Vec2{350, 0});
     // Immobilize the shooter while preserving its actual targeting/attack pipeline.
@@ -1276,7 +1278,8 @@ void wasp_mounted_release_prediction_and_flight() {
   constexpr double dt = .01;
   for (const auto rarity : {w::Rarity::common, w::Rarity::epic}) {
     auto world = make_world();
-    world->profile(player(*world).body)->status.invulnerable_until = 100;
+    auto* flower = world->profile(player(*world).body);
+    flower->status.shield = flower->status.shield_max = 1e12;
     const auto wasp = world->spawn_mob_from_catalog(w::Mob::wasp, rarity,
                                                     center(*world) - core::Vec2{400, 0});
     auto* mob = world->profile(wasp);

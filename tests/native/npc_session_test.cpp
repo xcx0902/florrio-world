@@ -366,10 +366,16 @@ void square_announcement(const std::filesystem::path& path) {
 
 void forge_requests(const std::filesystem::path& path) {
   Fixture fixture(path, "jungle");
-  fixture.world.spawn_npc(world::MapObjectKind::titan, world::Rarity::unique, {700, 512});
+  const double titan_radius = world::map_object_definition(world::MapObjectKind::titan).radius;
+  // Leave room for entry while keeping the flower within 200 units of Titan's edge.
+  fixture.world.spawn_npc(world::MapObjectKind::titan, world::Rarity::unique,
+                          {512 + titan_radius + 100, 512});
   require(fixture.guests.pickup(fixture.account, "supers", 5, 7, 5).committed,
           "Cannot seed Titan session");
   fixture.enter();
+  require(fixture.world.nearby_npc(fixture.client.session.account(),
+                                  world::MapObjectKind::titan).has_value(),
+          "Titan fixture must enter within forge interaction range");
   fixture.client.send(request(2, 59, descriptor(5, 7)));
   fixture.client.send(request(2, 59, descriptor(5, 7)));
   fixture.clock.advance(5001);
@@ -407,7 +413,10 @@ void forge_requests(const std::filesystem::path& path) {
               count(fixture.guests, fixture.account, 6, 7) == 5 &&
               !fixture.client.has_snapshot_command(craft_notice(6, 9, {0x55, 0x55, 0x55})),
           "Moving out of range during the anti-ping delay must cancel without spending");
-  fixture.move({700, 512});
+  fixture.move({512, 512});
+  require(fixture.world.nearby_npc(fixture.client.session.account(),
+                                  world::MapObjectKind::titan).has_value(),
+          "Titan fixture must return within range before testing leave cancellation");
   fixture.client.send(request(4, 59, descriptor(6, 7)));
   fixture.client.send(request(5, cc::leave_run));
   fixture.clock.advance(5001);

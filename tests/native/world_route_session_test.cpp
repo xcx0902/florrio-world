@@ -619,7 +619,9 @@ void scorpion_projectile_projection(florr::store::Guests& guests,
   client.tick();
   client.receipt(static_cast<std::uint32_t>(client.state().at("tick").as_integer()));
   const auto* player = instance.players().find_account(client.session.account());
-  instance.profile(player->body)->status.invulnerable_until = instance.elapsed() + 60;
+  instance.profile(player->body)->status.invulnerable_until = 0;
+  auto& status = instance.profile(player->body)->status;
+  status.shield = status.shield_max = 1e12;
   const auto position = instance.bodies().find(player->body)->position;
   const auto mob = instance.spawn_mob_from_catalog(
       world::Mob::scorpion, world::Rarity::common, position + core::Vec2{500, 0});

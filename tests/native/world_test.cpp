@@ -186,9 +186,9 @@ void safe_spawn_fallback() {
 void spawn_area_metrics() {
   auto map = w::GardenMap::load_from_text(R"({
     "schema":"world.compiled-map/1","mapId":"fixture","source":{"sha256":"test"},
-    "grid":{"width":32,"height":32,"tileWidth":16},
-    "bounds":{"minX":0,"minY":0,"maxX":512,"maxY":512},
-    "playableRegion":{"minX":0,"minY":0,"maxX":512,"maxY":512},"spawn":[55,55],
+    "grid":{"width":64,"height":64,"tileWidth":16},
+    "bounds":{"minX":0,"minY":0,"maxX":1024,"maxY":1024},
+    "playableRegion":{"minX":0,"minY":0,"maxX":1024,"maxY":1024},"spawn":[900,900],
     "collision":[[[330,330],[495,330],[495,495],[330,495]]],
     "spawnAreas":[
       {"id":"rock-a","points":[[160,160],[288,160],[288,288],[160,288]],"mobs":"rock",
