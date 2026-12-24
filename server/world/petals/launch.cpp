@@ -285,7 +285,6 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
       summoned_profile.damage =
           rarity_attribute(action.rules, "mob_damage", summoned_profile.damage);
       summoned_profile.max_health *= action.talents.summoner;
-      summoned_profile.damage *= action.talents.summoner;
       summoned_profile.health = summoned_profile.max_health;
       if (const double duration = rarity_attribute(action.rules, "duration", 0); duration > 0) {
         summoned_profile.lifetime = elapsed_ + duration;

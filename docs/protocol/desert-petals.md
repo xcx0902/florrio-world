@@ -119,7 +119,7 @@ Common50–75乘Legendary倍率3，再乘召唤比例0.48，得到72–108的近
 Legendary范围72.11248–108.16872。仅这199个Legendary样本不能区分两个相近范围。
 HP2430、damage2430来自Stick导出，而不是借用普通野生Legendary Sandstorm的血量与伤害表。
 
-修复后，Stick保持materialized，每完成5秒activation生成一只，将该只的绝对到期设为20秒后。Summoner同时乘召唤物HP与damage；本录像没有Summoner，倍率来自talent规则而非这199只的反推。到期通过已有death事件退场，不走野生mob掉落/经验结算。保留其他召唤花瓣原有的消耗/装填路径，避免由Stick证据误改所有Egg。
+修复后，Stick保持materialized，每完成5秒activation生成一只，将该只的绝对到期设为20秒后。Summoner仅增加召唤物HP，不改变damage；本录像没有Summoner，生命倍率来自talent规则而非这199只的反推。到期通过已有death事件退场，不走野生mob掉落/经验结算。保留其他召唤花瓣原有的消耗/装填路径，避免由Stick证据误改所有Egg。
 
 尚未恢复的细节包括：召唤物随机运动/姿态控制、精确出生偏移、未录到rarity的尺寸变化，以及装备换出后已存在召唤物的存续。Epic/Mythic尺寸已由后续全录像审计补充。本录像可见的换装边界前，已追踪召唤物已死亡或离开interest，没有可用于严格确认“跨换装仍存活”的完整链。
 
@@ -155,13 +155,13 @@ Shovel的其他机制按当前wiki校准：地下Worm/Desert Centipede可命中�
 
 本篇对应的实现变化为：
 
-- `server/world/petal_abilities.cpp`：仅Stick召唤分支改为连续5秒单只生成；使用导出召唤物血量/伤害，Summoner两者均加成，设置独立20秒寿命。
+- `server/world/petal_abilities.cpp`：仅Stick召唤分支改为连续5秒单只生成；使用导出召唤物血量/伤害，Summoner仅增加血量，设置独立20秒寿命。
 - `server/world/mob_ai.cpp` 的 `WorldInstance::update_mobs`：到期己方mob通过既有death事件退场，避免普通mob掉落/经验结算。
 - `server/world/rarity_radius.hpp`：早期己方Sandstorm使用0.48半径系数，后由全录像审计改为Common随机半径乘稀有度倍率的立方根，Legendary范围72.11248–108.16872。
 - `server/world/status_effects.hpp`、`combat.cpp`、`petal_abilities.cpp`：Third Eye读取当前rarity的`attack_range`，通过独立派生属性在攻击姿态与Reach加算；同种选最高tier、不叠加。保持防御花瓣、穿戴物、投射物、Sawblade的现有范围例外，不把Mythic的90硬编码给其他rarity。
 - `data/behaviors/raw/petals.json` 及生成后的 `behaviors.json`：记录Stick每5秒一只、20秒独立寿命与四只稳态含义；将未测定的召唤控制/偏移继续列为unknown。
 - `data/behaviors/raw/petals.json` 与 `tools/behaviors/merge.py`：保存并导出Light+15、Bur+10的`attackRangeBonus`，来源明确为Desert轨迹拟合；原有wiki描述不被伪装成客户端tooltip参数。运动报告对应实现负责在攻击姿态应用该值。
-- `tests/native/petal_recording_test.cpp`：回归测试5秒前不生成、5/10秒各一只、20秒稳态四只、25秒首只到期与新只替补、无掉落、已有death事件、HP/damage2430、Summoner双属性、Reload不缩短activation。尺寸回归后扩展为Epic/Legendary/Mythic立方根倍率及单次随机抽样。
+- `tests/native/petal_recording_test.cpp`：回归测试5秒前不生成、5/10秒各一只、20秒稳态四只、25秒首只到期与新只替补、无掉落、已有death事件、HP/damage2430、Summoner仅增加HP且damage保持2430、Reload不缩短activation。尺寸回归后扩展为Epic/Legendary/Mythic立方根倍率及单次随机抽样。
 - `tests/native/desert_physics_test.cpp`：独立生产路径测试默认/Reach/ThirdEye/Light/Bur范围、field3旋转端点与共享Cog进度、不同姿态与mob半径的Lentil吸附正反例、200ms不逐tick续锁、远距追踪和保留惯性、到期释放/重获、死亡和地下目标立即清锁。原始录像逐tick轨迹fixture由运动报告对应测试提供，不在本文件重写弹簧公式。
 
 `world_petal_recording_test` 最新构建及运行通过。测试证明本地实现遵守已采用模型；真实5秒/20秒/尺寸观测由上面的录像证据提供，不能把测试通过当作原游戏内部实现的证明。原client显示继续使用其既有实体和death机制，本篇没有新增画面。

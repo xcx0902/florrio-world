@@ -4,7 +4,7 @@
 
 ## Relic 与 Ant Egg
 
-依据 `reference/wiki/en/petals/Mysterious_Relic.md` 的 Function，装备 Relic 的 Ant Egg 应孵化 Soldier Termite。友军 Soldier Termite 的血量和伤害继承 Ant Egg 的 `mob_health`、`mob_damage`，再应用 Summoner；不能套用野生 Soldier Termite 的数值。原导出中的 Rare Ant Egg 为 2250 血量、54 伤害，野生 Common Soldier Termite 的 100/10 不参与这个换种过程。
+依据 `reference/wiki/en/petals/Mysterious_Relic.md` 的 Function，装备 Relic 的 Ant Egg 应孵化 Soldier Termite。友军 Soldier Termite 的血量和伤害继承 Ant Egg 的 `mob_health`、`mob_damage`，Summoner仅增加血量、不改变伤害；不能套用野生 Soldier Termite 的数值。原导出中的 Rare Ant Egg 为 2250 血量、54 伤害，野生 Common Soldier Termite 的 100/10 不参与这个换种过程。
 
 `break_petal` 现在在孵化时检查同一生命的启用 Relic，将物种改为 `termite_soldier`，其余 Egg 所有权、槽位占用、死亡充能及无野怪掉落规则保留。Soldier Termite 沿用同源 Soldier Ant 的召唤半径：Rare 在原生 f32 中为 `22.894285202026367`，而不是野生 Rare 的 30。
 
