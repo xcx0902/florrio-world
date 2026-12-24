@@ -11,6 +11,9 @@ bool administrator(sqlite3* db, const std::string& token);
 bool has_profile(sqlite3* db, const std::string& token);
 std::int64_t owned(sqlite3* db, const std::string& token, std::int64_t type, int rarity);
 std::int64_t usable_owned(sqlite3* db, const std::string& token, std::int64_t type, int rarity);
+NpcResult transfer_unique_ownership(sqlite3* db, std::uint32_t type, const std::string& account,
+                                    double now, double ready_at);
+std::map<std::uint32_t, std::uint32_t> unique_fixed_cooldowns(sqlite3* db);
 void set_balance(sqlite3* db, const std::string& token, std::int64_t type, int rarity,
                  std::int64_t count);
 void insert_equipment(sqlite3* db, const std::string& token, std::uint32_t slot, std::int64_t type,

@@ -251,6 +251,73 @@ void forge_cooldowns(const std::filesystem::path& path) {
           "Clearing permits immediate reforge with the new minimum and rejects stale edits");
 }
 
+void fixed_unique_cooldowns(const std::filesystem::path& path) {
+  store::Guests guests(path);
+  const auto first = guests.identify("").token;
+  const auto second = guests.identify("").token;
+  Database fixture(path);
+  fixture.execute("UPDATE guests SET is_admin=1");
+  require(guests.admin_update_settings(first, 0, true, 1, std::nullopt, std::nullopt,
+                                       std::nullopt, store::ForgeCooldown{15, 90}).committed,
+          "Cannot configure the global cooldown fallback");
+  for (const auto& account : {first, second})
+    require(guests.pickup(account, account + "-mjolnir", 94, 7, 20).committed,
+            "Cannot seed Mjolnir materials");
+  const auto ready_at = [&](std::uint32_t type) {
+    for (const auto& state : guests.forge_states())
+      if (state.type == type) return state.ready_at;
+    throw std::runtime_error("Missing forge state");
+  };
+  require(guests.forge(first, "mjolnir-default", 94, 100).committed && ready_at(94) == 190,
+          "Mjolnir without an override must use global settings rather than three hours");
+  const auto configure = [&](const std::map<std::uint32_t, std::uint32_t>& values) {
+    return guests.admin_update_settings(
+        first, guests.world_settings().version, true, 1,
+        std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+        std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, values).committed;
+  };
+  require(configure({{5, 0}, {94, 17}}) && ready_at(94) == 190,
+          "Setting fixed cooldowns must preserve existing deadlines");
+  {
+    store::Guests reopened(path);
+    require(reopened.world_settings(true).unique_fixed_cooldowns ==
+                std::map<std::uint32_t, std::uint32_t>{{5, 0}, {94, 17}},
+            "Fixed cooldowns must survive reopening the database");
+  }
+  require(guests.forge(second, "mjolnir-reforge", 94, 190).committed && ready_at(94) == 207 &&
+              guests.forge(first, "mjolnir-reforge-again", 94, 207).committed &&
+              ready_at(94) == 224,
+          "Each reforge must use the configured fixed cooldown");
+  require(guests.pickup(first, "zero-supers", 5, 7, 5).committed &&
+              guests.forge(first, "zero-forge", 5, 100).committed && ready_at(5) == 100 &&
+              guests.pickup(first, "fallback-supers", 6, 7, 5).committed &&
+              guests.forge(first, "fallback-forge", 6, 100).committed && ready_at(6) == 190,
+          "Zero is a valid fixed cooldown and other types retain the global fallback");
+  require(configure({}) && guests.forge(second, "mjolnir-fallback", 94, 224).committed &&
+              ready_at(94) == 239 && guests.world_settings(true).unique_fixed_cooldowns.empty(),
+          "Removing an override must restore the bounded dynamic cooldown");
+}
+
+void migrate_main_cooldown(const std::filesystem::path& path) {
+  {
+    store::Guests guests(path);
+    const auto account = guests.identify("").token;
+    require(guests.pickup(account, "migration-supers", 94, 7, 5).committed &&
+                guests.forge(account, "migration-forge", 94, 100).committed,
+            "Cannot seed the main-branch migration fixture");
+  }
+  {
+    Database fixture(path);
+    fixture.execute("ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
+                    "UPDATE forged_uniques SET ready_at=12345 WHERE type=94;"
+                    "DELETE FROM schema_migrations WHERE version>=39; PRAGMA user_version=38;");
+  }
+  store::Guests migrated(path);
+  require(migrated.forge_states().front().ready_at == 12345 &&
+              migrated.world_settings(true).unique_fixed_cooldowns.empty(),
+          "Upgrading main must preserve Mjolnir's existing deadline without forcing three hours");
+}
+
 void concurrent_forge(const std::filesystem::path& path) {
   store::Guests first(path), second(path);
   const auto one = first.identify("").token, two = first.identify("").token;
@@ -327,6 +394,8 @@ int main() {
     assembling(temporary.path / "assembler.sqlite");
     forged_ownership(temporary.path / "forge.sqlite");
     forge_cooldowns(temporary.path / "cooldowns.sqlite");
+    fixed_unique_cooldowns(temporary.path / "fixed-cooldowns.sqlite");
+    migrate_main_cooldown(temporary.path / "main-cooldown.sqlite");
     concurrent_forge(temporary.path / "race.sqlite");
     forged_balance_limits(temporary.path / "limits.sqlite");
     std::cout << "NPC economy, cooldowns, energy, provenance, rollback and concurrency passed\n";

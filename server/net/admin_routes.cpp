@@ -3,6 +3,7 @@
 #include "app/world_router.hpp"
 #include "core/json.hpp"
 #include "core/level_stats.hpp"
+#include "core/npc_rules.hpp"
 #include "world/rarity_radius.hpp"
 
 #include <algorithm>
@@ -42,9 +43,9 @@ std::string spawn_setting_maps_json(const app::Sessions& sessions) {
   return result + "]";
 }
 
-std::string super_cooldowns_json(const store::WorldSettings& settings) {
+std::string cooldowns_json(const std::map<std::uint32_t, std::uint32_t>& cooldowns) {
   std::string result = "[";
-  for (const auto& [type, seconds] : settings.super_spawn_cooldowns) {
+  for (const auto& [type, seconds] : cooldowns) {
     if (result.size() > 1) result += ',';
     result += "{\"type\":" + std::to_string(type) + ",\"seconds\":" + std::to_string(seconds) + "}";
   }
@@ -387,7 +388,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
                        ",\"baseDropMultiplier\":" + std::to_string(settings.base_drop_multiplier) +
                        ",\"superSpawnCooldownSeconds\":" +
                            std::to_string(settings.super_spawn_cooldown_seconds) +
-                       ",\"superSpawnCooldowns\":" + super_cooldowns_json(settings) +
+                       ",\"superSpawnCooldowns\":" + cooldowns_json(settings.super_spawn_cooldowns) +
                        ",\"areaPerMob\":" + std::to_string(settings.area_per_mob) +
                        ",\"areaPerMobOverrides\":" + spawn_areas_json(settings) +
                        ",\"areaPerMobMaps\":" + spawn_setting_maps_json(sessions) +
@@ -396,6 +397,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
                        ",\"dailyLoginStars\":" + std::to_string(settings.daily_login_stars) +
                        ",\"forgeMinSeconds\":" + std::to_string(settings.forge_cooldown.min_seconds) +
                        ",\"forgeMaxSeconds\":" + std::to_string(settings.forge_cooldown.max_seconds) +
+                       ",\"uniqueFixedCooldowns\":" + cooldowns_json(settings.unique_fixed_cooldowns) +
                        ",\"bugRewardPool\":" + inventory_json(settings.bug_reward_pool) + "}"};
     }
     if (route == "/world/admin/users") {
@@ -422,7 +424,13 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           result += ',';
         }
         result += "{\"type\":" + std::to_string(world::client_petal(petal.kind)) +
-                  ",\"name\":" + core::quote_json(petal.name) + ",\"rarities\":[";
+                  ",\"name\":" + core::quote_json(petal.name) +
+                  ",\"forgeableUnique\":" +
+                  (core::forgeable_petal(world::client_petal(petal.kind)) &&
+                           petal.rarities[world::Rarity::unique]
+                       ? "true"
+                       : "false") +
+                  ",\"rarities\":[";
         for (const auto& rarity : world::rarity_registry) {
           if (!petal.rarities[rarity.kind]) {
             continue;
@@ -568,6 +576,26 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         }
       }
       std::optional<store::ForgeCooldown> cooldown;
+      std::optional<std::map<std::uint32_t, std::uint32_t>> fixed_cooldowns;
+      if (const auto* list = input.find("uniqueFixedCooldowns")) {
+        if (!list->is_array() || list->size() > world::petal_registry.size())
+          return error(400, "invalid-forge-cooldown");
+        fixed_cooldowns.emplace();
+        for (const auto& item : list->items()) {
+          const auto raw_type = item.at("type").as_integer();
+          const auto seconds = item.at("seconds").as_integer();
+          const auto kind = raw_type >= 1 && raw_type <= 118
+                                ? world::petal_from_client(static_cast<std::uint32_t>(raw_type))
+                                : std::nullopt;
+          const auto* definition = kind ? catalog.find_petal(*kind) : nullptr;
+          if (!definition || !definition->rarities[world::Rarity::unique] ||
+              !core::forgeable_petal(static_cast<std::uint32_t>(raw_type)) || seconds < 0 ||
+              seconds > std::numeric_limits<std::uint32_t>::max() ||
+              !fixed_cooldowns->emplace(static_cast<std::uint32_t>(raw_type),
+                                         static_cast<std::uint32_t>(seconds)).second)
+            return error(400, "invalid-forge-cooldown");
+        }
+      }
       if (input.find("forgeMinSeconds") || input.find("forgeMaxSeconds")) {
         cooldown = {input.at("forgeMinSeconds").as_integer(), input.at("forgeMaxSeconds").as_integer()};
       }
@@ -580,7 +608,8 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           super_seconds ? std::optional(super_seconds->as_integer()) : std::nullopt, overrides,
           area_per_mob ? std::optional(area_per_mob->as_integer()) : std::nullopt, area_overrides,
           daily_login_stars ? std::optional(daily_login_stars->as_integer()) : std::nullopt,
-          cancel_mark_confinement ? std::optional(cancel_mark_confinement->as_bool()) : std::nullopt);
+          cancel_mark_confinement ? std::optional(cancel_mark_confinement->as_bool()) : std::nullopt,
+          fixed_cooldowns);
       if (result.committed && (super_seconds || overrides)) sessions.reload_super_spawn_cooldowns();
       if (result.committed && (area_per_mob || area_overrides)) sessions.reload_spawn_area_settings();
       if (result.committed && cancel_mark_confinement) sessions.configure_marks();

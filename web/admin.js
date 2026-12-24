@@ -549,6 +549,25 @@ function renderSuperCooldowns(settings) {
   }
 }
 
+function renderUniqueCooldowns(settings) {
+  const overrides = new Map(settings.uniqueFixedCooldowns.map(({ type, seconds }) => [type, seconds]));
+  const fields = $('unique-fixed-cooldowns');
+  fields.replaceChildren();
+  for (const petal of state.catalog.filter((petal) => petal.forgeableUnique)) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.max = '4294967295';
+    input.step = '1';
+    input.placeholder = '全局动态冷却';
+    input.dataset.type = petal.type;
+    input.value = overrides.get(petal.type) ?? '';
+    label.append(petal.name, input);
+    fields.append(label);
+  }
+}
+
 async function loadSettings() {
   $('settings-fields').disabled = true;
   try {
@@ -563,6 +582,7 @@ async function loadSettings() {
     $('squad-level-limit').value = state.settings.squadLevelLimit;
     $('forge-min-seconds').value = state.settings.forgeMinSeconds;
     $('forge-max-seconds').value = state.settings.forgeMaxSeconds;
+    renderUniqueCooldowns(state.settings);
     renderInventory('settings', state.settings.bugRewardPool);
     $('settings-dirty').textContent = '';
     message('settings-status', '');
@@ -811,6 +831,9 @@ $('settings-form').addEventListener('submit', async (event) => {
         squadLevelLimit: Number($('squad-level-limit').value),
         forgeMinSeconds: $('forge-min-seconds').valueAsNumber,
         forgeMaxSeconds: $('forge-max-seconds').valueAsNumber,
+        uniqueFixedCooldowns: [...$('unique-fixed-cooldowns').querySelectorAll('input')]
+          .filter((field) => field.value !== '')
+          .map((field) => ({ type: Number(field.dataset.type), seconds: field.valueAsNumber })),
         bugRewardPool: inventoryInput('settings'),
       }),
     });

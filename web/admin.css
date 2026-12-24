@@ -547,21 +547,25 @@ fieldset {
 #settings-fields .level-row input {
   width: 140px;
 }
+.unique-cooldown-details,
 .super-cooldown-details,
 .spawn-area-details {
   width: 100%;
 }
+.unique-cooldown-details summary,
 .super-cooldown-details summary,
 .spawn-area-details summary {
   cursor: pointer;
   color: #286344;
 }
+#unique-fixed-cooldowns,
 #super-spawn-overrides,
 #area-per-mob-overrides {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
   gap: 10px 24px;
 }
+#unique-fixed-cooldowns label,
 #super-spawn-overrides label,
 #area-per-mob-overrides label {
   display: flex;
@@ -570,6 +574,7 @@ fieldset {
   gap: 8px;
   overflow-wrap: anywhere;
 }
+#settings-fields #unique-fixed-cooldowns input,
 #settings-fields #super-spawn-overrides input,
 #settings-fields #area-per-mob-overrides input {
   width: 110px;

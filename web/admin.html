@@ -311,6 +311,10 @@
                 <label for="forge-max-seconds">最长冷却（秒）</label>
                 <input id="forge-max-seconds" type="number" min="0" max="4294967295" step="1" required />
                 <span class="muted">下次锻造生效。<a href="/unique">查看和调整现有 Unique 冷却</a></span>
+                <details class="unique-cooldown-details">
+                  <summary>按 Unique 设置固定锻造冷却（秒）</summary>
+                  <div id="unique-fixed-cooldowns"></div>
+                </details>
               </div>
               <div class="inventory-heading">
                 <h3>奖励花瓣集合</h3>

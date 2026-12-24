@@ -3,6 +3,7 @@
 #include "store/account_queries.hpp"
 #include "store/sqlite.hpp"
 #include "core/hash.hpp"
+#include "core/json.hpp"
 #include "core/level_stats.hpp"
 #include "core/rng.hpp"
 #include "store/password.hpp"
@@ -89,6 +90,61 @@ std::int64_t usable_owned(sqlite3* db, const std::string& token, std::int64_t ty
   if (rarity != 9) return ordinary;
   Statement forged(db, "SELECT 1 FROM forged_uniques WHERE owner=?1 AND type=?2", token, type);
   return ordinary + (forged.step() == SQLITE_ROW ? 1 : 0);
+}
+
+NpcResult transfer_unique_ownership(sqlite3* db, std::uint32_t type, const std::string& account,
+                                    double now, double ready_at) {
+  NpcResult result;
+  Statement previous(db, "SELECT owner,forge_count FROM forged_uniques WHERE type=?1", type);
+  std::int64_t generation{};
+  if (previous.step() == SQLITE_ROW) {
+    result.displaced_account = column_text(previous.value, 0);
+    generation = sqlite3_column_int64(previous.value, 1);
+  }
+  const auto reject = [&](const char* error) {
+    result.error = error;
+    return result;
+  };
+  if (generation == std::numeric_limits<std::int64_t>::max())
+    return reject("forge-version-exhausted");
+  if (result.displaced_account != account &&
+      owned(db, account, type, 9) >= std::numeric_limits<std::uint32_t>::max())
+    return reject("inventory-overflow");
+  if (result.displaced_account == account) result.displaced_account.clear();
+  if (!result.displaced_account.empty()) {
+    Statement profile(db, "SELECT version FROM profiles WHERE account=?1", result.displaced_account);
+    if (profile.step() != SQLITE_ROW ||
+        sqlite3_column_int64(profile.value, 0) == std::numeric_limits<std::int64_t>::max())
+      return reject("profile-version-exhausted");
+  }
+  run(db, "INSERT INTO forged_uniques(type,owner,forged_at,ready_at,forge_count) "
+          "VALUES(?1,?2,?3,?4,?5) ON CONFLICT(type) DO UPDATE SET owner=excluded.owner,"
+          "forged_at=excluded.forged_at,ready_at=excluded.ready_at,forge_count=excluded.forge_count",
+      type, account, now, ready_at, generation + 1);
+  if (!result.displaced_account.empty()) {
+    const auto remaining = owned(db, result.displaced_account, type, 9);
+    std::int64_t equipped{};
+    for (const auto& item : read_equipment(db, result.displaced_account)) {
+      if (item.type == type && item.rarity == 9 && ++equipped > remaining)
+        run(db, "DELETE FROM equipment WHERE account=?1 AND slot=?2",
+            result.displaced_account, item.slot);
+    }
+    run(db, "UPDATE profiles SET version=version+1 WHERE account=?1", result.displaced_account);
+  }
+  result.success = true;
+  return result;
+}
+
+std::map<std::uint32_t, std::uint32_t> unique_fixed_cooldowns(sqlite3* db) {
+  Statement query(db, "SELECT unique_fixed_cooldowns FROM world_settings WHERE id=1");
+  if (query.step() != SQLITE_ROW) throw std::runtime_error("Missing world settings");
+  const auto values = core::parse_json(column_text(query.value, 0));
+  std::map<std::uint32_t, std::uint32_t> result;
+  for (const auto& item : values.items()) {
+    result.emplace(static_cast<std::uint32_t>(item.at("type").as_integer()),
+                   static_cast<std::uint32_t>(item.at("seconds").as_integer()));
+  }
+  return result;
 }
 
 bool has_profile(sqlite3* db, const std::string& token) {

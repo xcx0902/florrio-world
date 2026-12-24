@@ -2,6 +2,7 @@
 
 #include "core/id.hpp"
 #include "core/level_stats.hpp"
+#include "core/npc_rules.hpp"
 #include "store/account_queries.hpp"
 #include "store/sqlite.hpp"
 
@@ -316,8 +317,9 @@ WorldSettings Guests::world_settings(bool include_lists) const {
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 7)), {},
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 8)), {},
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 9)),
-                       sqlite3_column_int(query.value, 10) != 0};
+                       sqlite3_column_int(query.value, 10) != 0, {}};
   if (include_lists) {
+    result.unique_fixed_cooldowns = unique_fixed_cooldowns(db_);
     Statement areas(db_, "SELECT map_id,area_per_mob FROM spawn_area_overrides");
     while (areas.step() == SQLITE_ROW) {
       result.area_per_mob_overrides.emplace(column_text(areas.value, 0),
@@ -353,7 +355,9 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
                               const std::optional<std::map<std::string, std::uint32_t>>&
                                   area_per_mob_overrides,
                               std::optional<std::int64_t> daily_login_stars,
-                              std::optional<bool> cancel_mark_confinement) {
+                              std::optional<bool> cancel_mark_confinement,
+                              const std::optional<std::map<std::uint32_t, std::uint32_t>>&
+                                  fixed_cooldowns) {
   if (memory_) return {false, "unavailable-in-rift"};
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
@@ -381,6 +385,12 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
   if (forge_cooldown &&
       (forge_cooldown->min_seconds < 0 || forge_cooldown->min_seconds > forge_cooldown->max_seconds ||
        forge_cooldown->max_seconds > std::numeric_limits<std::uint32_t>::max())) {
+    return {false, "invalid-forge-cooldown"};
+  }
+  if (fixed_cooldowns &&
+      std::ranges::any_of(*fixed_cooldowns, [](const auto& entry) {
+        return !core::forgeable_petal(entry.first);
+      })) {
     return {false, "invalid-forge-cooldown"};
   }
   if (super_spawn_cooldown_seconds &&
@@ -430,6 +440,16 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
     execute(db_, "UPDATE profiles SET version=version+1 WHERE version<9223372036854775807 "
                  "AND account IN (SELECT account FROM hel_confinement);"
                  "DELETE FROM hel_confinement;");
+  }
+  if (fixed_cooldowns) {
+    std::string encoded = "[";
+    for (const auto& [type, seconds] : *fixed_cooldowns) {
+      if (encoded.size() > 1) encoded += ',';
+      encoded += "{\"type\":" + std::to_string(type) +
+                 ",\"seconds\":" + std::to_string(seconds) + "}";
+    }
+    encoded += ']';
+    run(db_, "UPDATE world_settings SET unique_fixed_cooldowns=?1 WHERE id=1", encoded);
   }
   if (area_per_mob_overrides) {
     execute(db_, "DELETE FROM spawn_area_overrides");

@@ -161,12 +161,15 @@ void crown_summons_start_undead() {
   }
   check(child.valid(), "Unique Crown summons a Mummy Beetle");
   const auto* value = world->profile(child);
+  check(near(world->profile(common)->radius, common_radius),
+        "Crown-only scaling leaves wild Mummy Beetles unchanged");
   check(value->rarity == w::Rarity::mythic && value->health == 1 &&
             value->status.undead(world->elapsed()) && near(value->status.undead_duration, 6) &&
-            near(value->radius, common_radius * static_cast<float>(std::cbrt(5.0))) &&
-            near(world->view(child)->radius, value->radius) &&
+            near(value->radius, common_radius * static_cast<float>(std::cbrt(5.0)) * 1.5) &&
+            value->display_radius == value->radius && near(world->view(child)->radius, value->radius) &&
+            world->view(child)->collision_radius == value->radius &&
             (world->view(child)->effect_flags & 20) == 20,
-        "Crown births a small Mythic 1HP Undead summon with the native six-second effect");
+        "Crown births an enlarged Mythic 1HP Undead summon with the native six-second effect");
   const double deadline = value->status.undead_until;
   freeze(*world, child);
   world->enqueue_loadout(core::AccountId(2), {});

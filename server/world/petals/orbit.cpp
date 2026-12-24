@@ -151,6 +151,22 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
         value->damage = slot.damage;
       }
     }
+    if (slot.kind == Petal::tomato) {
+      if (const auto* tomato_rules = definition_for_rarity(slot.kind, slot.rarity);
+          tomato_rules && tomato_rules->damage_range) {
+        // Activation is the catalog's one-second delay. Growth then takes one
+        // second; the local radius choice is a modest 1.5x visual/collision scale.
+        constexpr double growth_seconds = 1.0;
+        constexpr double maximum_radius_scale = 1.5;
+        const double progress = std::clamp(
+            (slot.active_seconds - slot.activation_seconds) / growth_seconds, 0.0, 1.0);
+        const auto& damage_range = *tomato_rules->damage_range;
+        slot.damage = damage_range.front() + (damage_range.back() - damage_range.front()) * progress;
+        value->damage = slot.damage;
+        value->radius = slot.radius * (1.0 + (maximum_radius_scale - 1.0) * progress);
+        value->display_radius = value->radius;
+      }
+    }
     const bool ground_monstera = slot.kind == Petal::monstera && slot.placed == slot.entity;
     const bool wearable = petal_definition(slot.kind).passive && !ground_monstera;
     const auto& rules = petal_definition(slot.kind).rarities[slot.rarity];

@@ -262,9 +262,12 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
       const double angle = tau * static_cast<double>(index) / static_cast<double>(count);
       const auto spawn_position =
           owner->position + core::Vec2{std::cos(angle), std::sin(angle)} * 60;
+      auto radius_scale = summoned_mob_radius_scale(behavior_value.summon_kind, summon_rarity);
+      if (slot.kind == Petal::pharaoh_crown && summon_kind == Mob::beetle_mummy) {
+        radius_scale *= 1.5;
+      }
       const auto summoned =
-          spawn_mob_near(summon_kind, summon_rarity, spawn_position,
-                         summoned_mob_radius_scale(behavior_value.summon_kind, summon_rarity));
+          spawn_mob_near(summon_kind, summon_rarity, spawn_position, radius_scale);
       if (!summoned.valid()) {
         continue;
       }

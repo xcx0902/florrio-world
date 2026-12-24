@@ -2,6 +2,7 @@
 #include "store/transient.hpp"
 
 #include "core/id.hpp"
+#include "core/clock.hpp"
 #include "store/account_queries.hpp"
 #include "store/operations.hpp"
 #include "store/sqlite.hpp"
@@ -17,13 +18,16 @@ struct PickupBatch {
   const std::string& rules_version;
   OperationCache::Pickups pickups;
   OperationCache::Notices notices;
+  std::set<std::string> absolute_profiles;
 
   PickupResult claim(const PickupClaim& claim, std::int64_t max_balance);
 
   void publish(Transaction& transaction) {
     std::lock_guard lock(cache.mutex);
     transaction.commit();
+    for (const auto& account : absolute_profiles) cache.profile_history.erase(account);
     for (const auto& [key, pickup] : pickups) {
+      if (absolute_profiles.contains(pickup.account)) continue;
       cache.record_change(pickup.account, {pickup.result.version, ProfileChange::Kind::pickup,
                                            pickup.type, pickup.rarity, pickup.quantity});
     }
@@ -57,6 +61,8 @@ PickupResult PickupBatch::claim(const PickupClaim& claim, std::int64_t max_balan
       }
       auto result = previous.result;
       result.replayed = true;
+      if (rarity == 9 && (type == 104 || type == 118))
+        result.count = usable_owned(db, token, type, rarity);
       return result;
     }
   }
@@ -75,14 +81,25 @@ PickupResult PickupBatch::claim(const PickupClaim& claim, std::int64_t max_balan
     return {false, false, 0, 0, "integer-overflow"};
   }
   ++version;
-  const auto after = current + count;
-  set_balance(db, token, type, rarity, after);
+  const bool crown = rarity == 9 && (type == 104 || type == 118);
+  if (crown) {
+    const auto now = static_cast<double>(core::SystemWallClock{}.unix_milliseconds()) / 1000;
+    const auto transferred = transfer_unique_ownership(db, type, token, now, now);
+    if (!transferred.success) return {false, false, 0, 0, transferred.error};
+    absolute_profiles.insert(token);
+    if (!transferred.displaced_account.empty())
+      absolute_profiles.insert(transferred.displaced_account);
+  } else {
+    set_balance(db, token, type, rarity, current + count);
+  }
+  const auto after = crown ? usable_owned(db, token, type, rarity) : current + count;
   run(db, "UPDATE profiles SET version=?1 WHERE account=?2", version, token);
   const auto profile_version = static_cast<std::uint64_t>(version);
   PickupResult result{true, false, profile_version, after, {}};
   pickups.emplace(drop_key, OperationCache::Pickup{token, rules_version, type, rarity, count, result});
-  notices.emplace(std::pair{token, profile_version},
-                  PickupOutbox{drop_key, type, rarity, count, profile_version});
+  if (!crown)
+    notices.emplace(std::pair{token, profile_version},
+                    PickupOutbox{drop_key, type, rarity, count, profile_version});
   return result;
 }
 }  // namespace
@@ -94,7 +111,7 @@ PickupResult Guests::pickup(const std::string& token, const std::string& drop_ke
   if (memory_) return memory_->pickup({token, drop_key, type, rarity, count}, rules_version,
                                       *operations_, std::numeric_limits<std::int64_t>::max());
   Transaction transaction(db_);
-  PickupBatch batch{db_, *operations_, rules_version, {}, {}};
+  PickupBatch batch{db_, *operations_, rules_version, {}, {}, {}};
   auto result = batch.claim({token, drop_key, type, rarity, count},
                             std::numeric_limits<std::int64_t>::max());
   batch.publish(transaction);
@@ -115,7 +132,7 @@ std::vector<bool> Guests::claim_pickups(std::span<const PickupClaim> claims,
     return committed;
   }
   Transaction transaction(db_);
-  PickupBatch batch{db_, *operations_, rules_version, {}, {}};
+  PickupBatch batch{db_, *operations_, rules_version, {}, {}, {}};
   for (const auto& claim : claims) {
     committed.push_back(batch.claim(claim, std::numeric_limits<std::uint32_t>::max()).committed);
   }

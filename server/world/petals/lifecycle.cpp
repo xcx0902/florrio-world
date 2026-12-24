@@ -46,6 +46,12 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     slot.damage = rules->damage_range->front();
     value.damage = slot.damage;
   }
+  if (slot.kind == Petal::tomato && rules && rules->damage_range) {
+    // Tomato begins at its rarity's exported low damage and grows after its
+    // activation delay; orbit.cpp keeps the slot and entity values synchronized.
+    slot.damage = rules->damage_range->front();
+    value.damage = slot.damage;
+  }
   if (rules && !rules->health && slot.kind != Petal::privet) {
     value.orbit = false;
     value.orbit_radius = 0;
@@ -167,6 +173,9 @@ void WorldInstance::configure_petal(PetalSlot& slot, Petal kind, Rarity rarity) 
                                           ? rules.attributes.at("damage_lightning")
                                           : 0.0);
   if (kind == Petal::clay && rules.damage_range) {
+    slot.damage = rules.damage_range->front();
+  }
+  if (kind == Petal::tomato && rules.damage_range) {
     slot.damage = rules.damage_range->front();
   }
   if (kind == Petal::card) {

@@ -379,6 +379,35 @@ constexpr const char* migrations[] = {
     "UPDATE profiles SET version=version+1 WHERE account IN "
     "(SELECT account FROM rift_crown_leases);"
     "DROP TABLE rift_crown_leases;",
+
+    // Version 39 is reserved for the retired fixed Mjolnir cooldown.
+    "SELECT 1;",
+    // Versions 40-41 retain compatibility with saves from the guide branch.
+    "CREATE TABLE IF NOT EXISTS protected_uniques("
+    "account TEXT NOT NULL REFERENCES profiles(account),"
+    "type INTEGER NOT NULL CHECK(type BETWEEN 1 AND 118),"
+    "count INTEGER NOT NULL CHECK(typeof(count)='integer' AND count>0),"
+    "PRIMARY KEY(account,type));"
+    "CREATE INDEX IF NOT EXISTS protected_uniques_type ON protected_uniques(type);",
+    "CREATE TABLE IF NOT EXISTS crown_unique_owners("
+    "type INTEGER PRIMARY KEY CHECK(type IN(104,118)),"
+    "account TEXT NOT NULL REFERENCES profiles(account));",
+
+    // Version 42: Crown ownership uses the forge ledger; overrides use existing settings.
+    "ALTER TABLE world_settings ADD COLUMN unique_fixed_cooldowns TEXT NOT NULL DEFAULT '[]';"
+    "INSERT INTO forged_uniques(type,owner,forged_at,ready_at,forge_count) "
+    "SELECT o.type,o.account,0,0,1 FROM crown_unique_owners o WHERE o.type=104 AND "
+    "COALESCE((SELECT i.count FROM inventory i WHERE i.account=o.account AND i.type=o.type "
+    "AND i.rarity=9),0)>COALESCE((SELECT p.count FROM protected_uniques p "
+    "WHERE p.account=o.account AND p.type=o.type),0) "
+    "ON CONFLICT(type) DO NOTHING;"
+    "UPDATE inventory SET count=count-1 WHERE type=104 AND rarity=9 AND "
+    "count>COALESCE((SELECT count FROM protected_uniques WHERE account=inventory.account "
+    "AND type=104),0) AND "
+    "account=(SELECT account FROM crown_unique_owners WHERE type=104) AND "
+    "account=(SELECT owner FROM forged_uniques WHERE type=104);"
+    "DROP TABLE crown_unique_owners;"
+    "DROP TABLE protected_uniques;",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 

@@ -52,37 +52,16 @@ PickupResult Guests::redeem_rift_reward(const std::string& token, const std::str
   if (!version) return {false, false, 0, 0, "unknown-account"};
   const auto balance = usable_owned(db_, token, type, rarity);
   std::string previous_owner;
-  std::int64_t forge_count{};
-  if (type == 118) {
-    Statement previous(db_, "SELECT owner,forge_count FROM forged_uniques WHERE type=118");
-    if (previous.step() == SQLITE_ROW) {
-      previous_owner = column_text(previous.value, 0);
-      forge_count = sqlite3_column_int64(previous.value, 1);
-    }
-  }
   if (version >= static_cast<std::uint64_t>(limits::maximum_version) ||
-      (balance >= std::numeric_limits<std::uint32_t>::max() && previous_owner != token) ||
-      forge_count == std::numeric_limits<std::int64_t>::max() ||
-      (!previous_owner.empty() && previous_owner != token &&
-       version_of(db_, previous_owner) >= static_cast<std::uint64_t>(limits::maximum_version))) {
+      (type != 118 && balance >= std::numeric_limits<std::uint32_t>::max())) {
     return {false, false, 0, 0, "integer-overflow"};
   }
   run(db_, "INSERT INTO rift_rewards(receipt,account,type,rarity) VALUES(?1,?2,?3,?4)", receipt_id,
       token, type, rarity);
   if (type == 118) {
-    run(db_, "INSERT INTO forged_uniques(type,owner,forged_at,ready_at,forge_count) "
-             "VALUES(118,?1,?2,?2,?3) ON CONFLICT(type) DO UPDATE SET owner=excluded.owner,"
-             "forged_at=excluded.forged_at,ready_at=excluded.ready_at,forge_count=excluded.forge_count",
-        token, now, forge_count + 1);
-    if (!previous_owner.empty() && previous_owner != token) {
-      const auto available = usable_owned(db_, previous_owner, type, rarity);
-      std::int64_t equipped{};
-      for (const auto& item : read_equipment(db_, previous_owner)) {
-        if (item.type == type && item.rarity == rarity && ++equipped > available)
-          run(db_, "DELETE FROM equipment WHERE account=?1 AND slot=?2", previous_owner, item.slot);
-      }
-      run(db_, "UPDATE profiles SET version=version+1 WHERE account=?1", previous_owner);
-    }
+    const auto transferred = transfer_unique_ownership(db_, type, token, now, now);
+    if (!transferred.success) return {false, false, 0, 0, transferred.error};
+    previous_owner = transferred.displaced_account;
   } else {
     set_balance(db_, token, type, rarity, balance + 1);
   }

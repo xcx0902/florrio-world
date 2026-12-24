@@ -3,12 +3,96 @@ import path from 'node:path';
 import { root } from './verify.mjs';
 import { installCdnFallback } from './cdn-fallback.mjs';
 
+export const SERVER_GUIDE_TITLE = '服务器指引';
+export const SERVER_GUIDE_AUTO_CLOSE_SECONDS = 20;
+export const SERVER_GUIDE_ITEMS = [
+  { label: '游戏主页', href: 'http://103.40.14.108:8490/' },
+  { label: '注册或登录', href: 'http://103.40.14.108:8490/register' },
+  { label: 'rift 模式', href: 'http://103.91.210.16:8490/' },
+  { label: '反馈 bug（会有 super 奖励）', href: 'http://103.40.14.108:8490/report-bug' },
+  { label: '查 unique 冷却', href: 'http://103.40.14.108:8490/unique' },
+  { label: '查看 Super+ 怪物位置信息', href: 'http://103.40.14.108:8490/mobs' },
+  { label: 'wave 模式已上线', href: 'http://103.91.210.16:8481/' },
+  { label: '声明：我们游戏非原创，原创为 florr.io，我们已经开源了我们的全部代码' },
+];
+
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[character]);
+
+function renderServerGuideModal() {
+  const entries = SERVER_GUIDE_ITEMS.map(({ label, href }) =>
+    `<li class="server-guide-item"><span>${escapeHtml(label)}</span>${href
+      ? `<a href="${escapeHtml(href)}">${escapeHtml(href)}</a>`
+      : ''}</li>`,
+  ).join('\n');
+  return `
+    <style data-server-guide>
+      #server-guide-overlay { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:clamp(12px,3vw,24px); background:radial-gradient(circle at 50% 8%,rgba(91,186,255,.16),transparent 38%),rgba(1,9,26,.72); backdrop-filter:blur(7px) saturate(125%); -webkit-backdrop-filter:blur(7px) saturate(125%); box-sizing:border-box; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+      #server-guide-dialog { position:relative; isolation:isolate; width:min(560px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:hidden; box-sizing:border-box; border:1px solid rgba(165,223,255,.64); border-radius:20px; background:linear-gradient(145deg,rgba(20,117,190,.98) 0%,rgba(11,72,139,.98) 46%,rgba(6,43,91,.99) 100%); color:#fff; box-shadow:0 24px 80px rgba(0,9,27,.64),inset 0 1px 0 rgba(255,255,255,.18); }
+      #server-guide-dialog::before { content:""; position:absolute; inset:-30% -20% auto; height:60%; background:radial-gradient(circle,rgba(164,232,255,.34),transparent 68%); filter:blur(10px); opacity:.45; pointer-events:none; z-index:-1; }
+      #server-guide-dialog::after { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 28%,transparent 72%,rgba(0,18,52,.16)); pointer-events:none; z-index:-1; }
+      #server-guide-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 22px 10px; }
+      #server-guide-title { margin:0; color:#fff; font-size:clamp(20px,5vw,26px); font-weight:750; letter-spacing:.02em; line-height:1.25; text-shadow:0 2px 16px rgba(0,17,45,.3); }
+      #server-guide-title::before { content:""; display:inline-block; width:8px; height:8px; margin:0 10px 3px 0; border-radius:50%; background:#9be7ff; box-shadow:0 0 0 4px rgba(155,231,255,.16),0 0 16px rgba(155,231,255,.85); vertical-align:middle; }
+      #server-guide-close { flex:none; width:40px; height:40px; padding:0; border:1px solid rgba(255,255,255,.68); border-radius:50%; background:linear-gradient(145deg,#f2555d,#cf2635); color:white; font-size:25px; font-weight:700; line-height:1; cursor:pointer; box-shadow:0 8px 18px rgba(68,0,12,.28),inset 0 1px 0 rgba(255,255,255,.25); transition:transform .18s ease,filter .18s ease,box-shadow .18s ease; }
+      #server-guide-close:hover { background:linear-gradient(145deg,#ff6970,#d92a3a); transform:translateY(-1px); filter:brightness(1.04); box-shadow:0 10px 22px rgba(68,0,12,.34),inset 0 1px 0 rgba(255,255,255,.28); }
+      #server-guide-close:active { transform:scale(.96); }
+      #server-guide-close:focus-visible, #server-guide-items a:focus-visible { outline:3px solid #ffe27a; outline-offset:2px; }
+      #server-guide-countdown { display:inline-flex; align-items:center; gap:7px; margin:0 22px 15px; padding:6px 10px; border:1px solid rgba(190,232,255,.28); border-radius:999px; background:rgba(2,30,69,.34); color:#dff3ff; font-size:12px; letter-spacing:.02em; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); }
+      #server-guide-countdown::before { content:""; width:6px; height:6px; flex:none; border-radius:50%; background:#9be7ff; box-shadow:0 0 10px rgba(155,231,255,.95); }
+      #server-guide-items { display:grid; gap:10px; max-height:min(58vh,520px); overflow-y:auto; margin:0; padding:0 18px 20px; list-style:none; overscroll-behavior:contain; scrollbar-color:rgba(165,223,255,.65) rgba(3,25,58,.28); scrollbar-width:thin; }
+      #server-guide-items::-webkit-scrollbar { width:8px; }
+      #server-guide-items::-webkit-scrollbar-track { border-radius:999px; background:rgba(3,25,58,.28); }
+      #server-guide-items::-webkit-scrollbar-thumb { border:2px solid transparent; border-radius:999px; background:rgba(165,223,255,.65); background-clip:padding-box; }
+      .server-guide-item { position:relative; display:grid; gap:5px; min-width:0; padding:12px 14px 12px 16px; border:1px solid rgba(213,239,255,.22); border-radius:12px; background:linear-gradient(135deg,rgba(4,45,91,.46),rgba(2,28,66,.28)); color:#fff; font-size:14px; line-height:1.45; overflow-wrap:anywhere; box-shadow:0 5px 16px rgba(0,9,30,.14),inset 0 1px 0 rgba(255,255,255,.07); transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; }
+      .server-guide-item::before { content:""; position:absolute; top:12px; bottom:12px; left:0; width:3px; border-radius:3px; background:linear-gradient(180deg,#9be7ff,#69b8ff); box-shadow:0 0 10px rgba(125,207,255,.38); opacity:.9; }
+      .server-guide-item:hover { transform:translateY(-1px); border-color:rgba(190,232,255,.48); background:linear-gradient(135deg,rgba(9,67,126,.58),rgba(3,38,82,.42)); box-shadow:0 8px 20px rgba(0,9,30,.22),inset 0 1px 0 rgba(255,255,255,.1); }
+      .server-guide-item span { color:rgba(255,255,255,.98); font-weight:650; }
+      #server-guide-items a { color:#c9f0ff; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; transition:color .18s ease; }
+      #server-guide-items a:hover { color:#fff; }
+      @media (max-width:480px) { #server-guide-overlay { padding:10px; } #server-guide-dialog { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); border-radius:16px; } #server-guide-header { padding:16px 13px 9px; } #server-guide-title::before { width:7px; height:7px; margin-right:8px; } #server-guide-close { width:38px; height:38px; } #server-guide-countdown { margin:0 13px 12px; } #server-guide-items { max-height:60vh; padding:0 10px 14px; } .server-guide-item { padding:10px 12px 10px 14px; font-size:13px; } }
+      @media (prefers-reduced-motion:reduce) { #server-guide-close, .server-guide-item, #server-guide-items a { transition:none; } }
+    </style>
+    <div id="server-guide-overlay">
+      <section id="server-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="server-guide-title">
+        <header id="server-guide-header">
+          <h1 id="server-guide-title">${escapeHtml(SERVER_GUIDE_TITLE)}</h1>
+          <button id="server-guide-close" type="button" aria-label="关闭服务器指引">×</button>
+        </header>
+        <span id="server-guide-countdown" role="status">${SERVER_GUIDE_AUTO_CLOSE_SECONDS} 秒后自动关闭</span>
+        <ul id="server-guide-items">${entries}</ul>
+      </section>
+    </div>
+    <script data-server-guide>
+      (() => {
+        const overlay = document.getElementById('server-guide-overlay');
+        const closeButton = document.getElementById('server-guide-close');
+        const countdown = document.getElementById('server-guide-countdown');
+        if (!overlay || !closeButton || !countdown) return;
+        let remaining = ${SERVER_GUIDE_AUTO_CLOSE_SECONDS};
+        let timer = setInterval(() => {
+          remaining -= 1;
+          countdown.textContent = remaining + ' 秒后自动关闭';
+          if (remaining <= 0) close();
+        }, 1000);
+        function close() {
+          if (timer !== null) { clearInterval(timer); timer = null; }
+          overlay.remove();
+        }
+        closeButton.addEventListener('click', close);
+      })();
+    </script>`;
+}
+
 // Keep the host and CDN export on the same public resource allowlist.
 export async function createResources(manifest) {
   const resources = new Map(
     manifest.files.filter((file) => file.serveAt).map((file) => [file.serveAt, file]),
   );
-  resources.set('/', { path: 'web/index.html', contentType: 'text/html; charset=utf-8' });
+  const home = { path: 'web/index.html', contentType: 'text/html; charset=utf-8' };
+  resources.set('/', home);
+  resources.set('/index.html', home);
   for (const file of ['register', 'admin', 'mobs', 'unique', 'report-bug', 'rift-redeem']) {
     const resource = { path: `web/${file}.html`, contentType: 'text/html; charset=utf-8' };
     for (const route of [`/${file}`, `/${file}/`, `/${file}.html`]) resources.set(route, resource);
@@ -103,11 +187,15 @@ export function normalizeCdnPrefix(value) {
 
 export function renderPage(body, { route, adapted, cdn, resources }) {
   let html = body.toString();
-  if (route === '/' && adapted) {
+  const homeRoute = route === '/' || route === '/index.html';
+  if (homeRoute && adapted) {
     html = html.replace(
       '<script src="/bootstrap.js">',
       '<script src="/local.js"></script>\n  <script src="/bootstrap.js">',
     );
+  }
+  if (homeRoute) {
+    html = html.replace('</body>', `${renderServerGuideModal()}\n</body>`);
   }
   if (cdn) {
     // Rewrite only public assets, leaving navigation and /world/ APIs on the page origin.

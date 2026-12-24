@@ -91,8 +91,13 @@ void crown_ownership() {
     Guests store(database);
     winner = store.identify({}).token;
     other = store.identify({}).token;
-    require(store.pickup(winner, "preexisting-crown", 118, 9).committed,
-            "Fixture has an independently granted Crown");
+    sqlite3* db{};
+    florr::store::check(sqlite3_open(database.string().c_str(), &db), db);
+    florr::store::run(db, "UPDATE guests SET is_admin=1 WHERE token=?1", winner);
+    sqlite3_close(db);
+    require(store.admin_update_user(winner, winner, store.profile_version(winner),
+                                     {{118, 9, 1}}, std::nullopt).committed,
+            "Fixture has an administrator-granted Crown");
     const auto granted = store.redeem_rift_reward(winner, receipt('3'), 118, 9, 1000);
     require(granted.committed && granted.count == 2,
             "Crown has no Ultra qualification requirement");
@@ -179,9 +184,11 @@ void migrate_leases() {
     Guests store(database);
     first = store.identify({}).token;
     latest = store.identify({}).token;
-    require(store.pickup(first, "old-and-admin", 118, 9, 3).committed &&
-                store.pickup(latest, "latest", 118, 9).committed,
-            "Migration fixture contains old leases and one administrator grant");
+    sqlite3* db{};
+    florr::store::check(sqlite3_open(database.string().c_str(), &db), db);
+    florr::store::run(db, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,118,9,3)", first);
+    florr::store::run(db, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,118,9,1)", latest);
+    sqlite3_close(db);
     require(store.change_equipment(first, "equip-old",
                 florr::store::equipment_operation::select_loadout,
                 {{0, 118, 9}, {1, 118, 9}, {2, 118, 9}}).committed,
@@ -191,7 +198,8 @@ void migrate_leases() {
   florr::store::check(sqlite3_open(database.string().c_str(), &db), db);
   {
     using namespace florr::store;
-    execute(db, "DELETE FROM schema_migrations WHERE version=38; PRAGMA user_version=37;"
+    execute(db, "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
+                "DELETE FROM schema_migrations WHERE version>=38; PRAGMA user_version=37;"
                 "CREATE TABLE rift_crown_leases(receipt TEXT PRIMARY KEY,account TEXT,expires_at REAL);");
     for (const auto& [id, owner, expiry] :
          std::vector<std::tuple<std::string, std::string, int>>{

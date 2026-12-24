@@ -1085,35 +1085,17 @@ NpcResult Guests::forge(const std::string& token, const std::string& key, std::u
   if (bounds.step() != SQLITE_ROW) throw std::runtime_error("Missing world settings");
   const auto minimum = sqlite3_column_double(bounds.value, 0);
   const auto maximum = sqlite3_column_double(bounds.value, 1);
-  const auto cooldown = previous.owner.empty()
-                            ? maximum
-                            : std::clamp((now - previous.forged_at) / 2, minimum, maximum);
-  run(db_,
-      "INSERT INTO forged_uniques(type,owner,forged_at,ready_at,forge_count) VALUES(?1,?2,?3,?4,?5) "
-      "ON CONFLICT(type) DO UPDATE SET owner=excluded.owner,forged_at=excluded.forged_at,"
-      "ready_at=excluded.ready_at,forge_count=excluded.forge_count",
-      type, token, now, now + cooldown, previous.forge_count + 1);
+  auto cooldown = previous.owner.empty()
+                      ? maximum
+                      : std::clamp((now - previous.forged_at) / 2, minimum, maximum);
+  const auto fixed = unique_fixed_cooldowns(db_);
+  if (const auto configured = fixed.find(type); configured != fixed.end())
+    cooldown = configured->second;
+  auto result = transfer_unique_ownership(db_, type, token, now, now + cooldown);
+  if (!result.success) return result;
   if (!previous.owner.empty()) {
     set_balance(db_, previous.owner, type, 7, owned(db_, previous.owner, type, 7) + 4);
-    // Keep equipped admin-issued copies; remove only copies exceeding the
-    // remaining ordinary balance after Titan transfers its separate ownership.
-    const auto remaining = owned(db_, previous.owner, type, 9);
-    Statement slots(db_, "SELECT slot FROM equipment WHERE account=?1 AND type=?2 AND rarity=9 "
-                        "ORDER BY slot", previous.owner, type);
-    std::vector<std::uint32_t> remove;
-    std::int64_t count{};
-    while (slots.step() == SQLITE_ROW) {
-      if (++count > remaining)
-        remove.push_back(static_cast<std::uint32_t>(sqlite3_column_int(slots.value, 0)));
-    }
-    for (const auto slot : remove)
-      run(db_, "DELETE FROM equipment WHERE account=?1 AND slot=?2", previous.owner, slot);
-    run(db_, "UPDATE profiles SET version=version+1 WHERE account=?1 AND version<9223372036854775807",
-        previous.owner);
-    if (sqlite3_changes(db_) != 1) return reject_npc("profile-version-exhausted");
   }
-  NpcResult result;
-  result.success = true;
   result.produced = 1;
   result.consumed = 5;
   result.displaced_account = previous.owner;
