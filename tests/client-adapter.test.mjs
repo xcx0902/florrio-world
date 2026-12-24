@@ -250,6 +250,8 @@ test('preRun patches embedded Corruption petal descriptions without mutating arc
     return encoded.length;
   };
   const tableStart = 4418320;
+  const corruptionTooltipSlot = 4537632 >>> 2;
+  words[corruptionTooltipSlot] = 16682;
   const fixtures = [
     {
       index: 0,
@@ -286,6 +288,7 @@ test('preRun patches embedded Corruption petal descriptions without mutating arc
   assert.ok(Array.isArray(runtime.preRun));
   for (const fn of runtime.preRun) fn();
   assert.equal(priorCalled, true);
+  assert.equal(words[corruptionTooltipSlot], 1863);
   for (const item of fixtures) {
     const entry = (tableStart + item.index * 16) >>> 2;
     const ptr = words[entry + 2];
