@@ -425,7 +425,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
       if (titan && behavior_value.ability == PetalAbility::revive && interactions.allows_revival()) {
         const auto eligible = [&](const sim::PlayerRecord* player) {
           return player && player->phase == sim::PlayerPhase::dead && player->controller.valid() &&
-                 store_.find(player->body) &&
+                 store_.find(player->body) && !interactions.corrupted(player->life) &&
                  (!unrevivable_until_.contains(player->account) ||
                   unrevivable_until_.at(player->account) <= elapsed_);
         };

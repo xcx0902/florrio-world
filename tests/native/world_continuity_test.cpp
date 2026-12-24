@@ -905,6 +905,178 @@ void yggdrasil_rescue() {
         "carrying Yggdrasil does not cancel its owner's death");
 }
 
+void yggdrasil_moon_overlap_and_rarity_priority() {
+  // 1. A corpse covered by a large friendly Moon (radius 225 > 128) must still
+  // revive instead of silently consuming Yggdrasil and failing placement.
+  {
+    w::WorldInstance world(core::WorldInstanceId(51), fixture(), 1, catalog());
+    world.enqueue_fixture("empty");
+    w::Loadout moon_loadout{};
+    moon_loadout[0] = {w::Petal::moon, w::Rarity::eternal};
+    w::Loadout ygg_loadout{};
+    ygg_loadout[0] = {w::Petal::yggdrasil, w::Rarity::legendary};
+    world.enqueue_loadout(core::AccountId(1), moon_loadout);
+    world.enqueue_loadout(core::AccountId(2), {});
+    world.enqueue_loadout(core::AccountId(3), ygg_loadout);
+    world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    world.enqueue_join(core::AccountId(2), core::ConnectionId(2));
+    world.enqueue_join(core::AccountId(3), core::ConnectionId(3));
+    world.step(0.05);
+    move_to(world, {1000, 1000}, 1);
+    move_to(world, {1000, 1000}, 2);
+    move_to(world, {1060, 1000}, 3);
+    // Position the Eternal Moon right over the corpse so the old 128-unit search fails.
+    for (const auto& petal : world.petal_states()) {
+      if (petal.kind == w::Petal::moon) {
+        world.bodies().find(petal.entity)->position = {1000, 1000};
+      }
+    }
+    const auto old_life = player(world, 2).life;
+    world.enqueue_kill(old_life);
+    world.step(0.05);
+    check(player(world, 2).phase == sim::PlayerPhase::dead,
+          "Target player must enter dead phase before Moon-covered Yggdrasil test");
+    for (int tick = 0; tick < 240 && player(world, 2).phase != sim::PlayerPhase::alive; ++tick) {
+      for (const auto& petal : world.petal_states()) {
+        if (petal.kind == w::Petal::moon) {
+          world.bodies().find(petal.entity)->position = {1000, 1000};
+        }
+      }
+      world.step(0.05);
+    }
+    check(player(world, 2).phase == sim::PlayerPhase::alive && player(world, 2).life != old_life,
+          "Yggdrasil must revive a corpse covered by a large friendly Moon");
+    check((world.bodies().find(player(world, 2).body)->position - core::Vec2{1000, 1000}).length() < 200,
+          "Friendly Moon must not push revived flower outside its 225-unit body");
+  }
+
+  // 2. When a lower-rarity and higher-rarity Yggdrasil are both reviving the
+  // same corpse (even if the lower-rarity petal attached earlier), the
+  // higher-rarity petal takes priority and only the higher-rarity petal is consumed.
+  {
+    w::WorldInstance world(core::WorldInstanceId(52), fixture(), 1, catalog());
+    world.enqueue_fixture("empty");
+    w::Loadout low_loadout{};
+    low_loadout[0] = {w::Petal::yggdrasil, w::Rarity::legendary};
+    w::Loadout high_loadout{};
+    high_loadout[0] = {w::Petal::yggdrasil, w::Rarity::eternal};
+    world.enqueue_loadout(core::AccountId(1), low_loadout);
+    world.enqueue_loadout(core::AccountId(2), high_loadout);
+    world.enqueue_loadout(core::AccountId(3), {});
+    world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    world.enqueue_join(core::AccountId(2), core::ConnectionId(2));
+    world.enqueue_join(core::AccountId(3), core::ConnectionId(3));
+    world.step(0.05);
+    move_to(world, {1040, 1000}, 1);
+    move_to(world, {1500, 1000}, 2);
+    move_to(world, {1000, 1000}, 3);
+    const auto old_life = player(world, 3).life;
+    world.enqueue_kill(old_life);
+    // Let Legendary attach and charge for ~1.5s first.
+    for (int tick = 0; tick < 40; ++tick) world.step(0.05);
+    // Now move Eternal rescuer in range while Legendary is still charging.
+    move_to(world, {960, 1000}, 2);
+    for (int tick = 0; tick < 240 && player(world, 3).phase != sim::PlayerPhase::alive; ++tick) {
+      world.step(0.05);
+    }
+    check(player(world, 3).phase == sim::PlayerPhase::alive && player(world, 3).life != old_life,
+          "Higher-rarity Yggdrasil must complete the revival");
+    const auto revived = world.view(player(world, 3).body);
+    check(revived && revived->unrevivable_duration < 10.0 && revived->unrevivable_remaining > 5.0,
+          "Unrevivable lockout must use the higher-rarity Eternal Yggdrasil duration (~7.4s)");
+    const auto low_life = player(world, 1).life;
+    const auto high_life = player(world, 2).life;
+    bool low_ready{}, high_reloading{};
+    for (const auto& petal : world.petal_states()) {
+      if (petal.owner_life == low_life && petal.kind == w::Petal::yggdrasil) {
+        low_ready = petal.entity.valid() && petal.reload_remaining <= 0;
+      }
+      if (petal.owner_life == high_life && petal.kind == w::Petal::yggdrasil) {
+        high_reloading = !petal.entity.valid() && petal.reload_remaining > 0;
+      }
+    }
+    check(low_ready && high_reloading,
+          "Only the winning higher-rarity Yggdrasil may be consumed");
+  }
+
+  // 3. If the higher-rarity Yggdrasil breaks before finishing, the waiting
+  // lower-rarity Yggdrasil immediately completes the rescue without extra delay.
+  {
+    w::WorldInstance world(core::WorldInstanceId(53), fixture(), 1, catalog());
+    world.enqueue_fixture("empty");
+    w::Loadout low_loadout{};
+    low_loadout[0] = {w::Petal::yggdrasil, w::Rarity::legendary};
+    w::Loadout high_loadout{};
+    high_loadout[0] = {w::Petal::yggdrasil, w::Rarity::eternal};
+    world.enqueue_loadout(core::AccountId(1), low_loadout);
+    world.enqueue_loadout(core::AccountId(2), high_loadout);
+    world.enqueue_loadout(core::AccountId(3), {});
+    world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    world.enqueue_join(core::AccountId(2), core::ConnectionId(2));
+    world.enqueue_join(core::AccountId(3), core::ConnectionId(3));
+    world.step(0.05);
+    move_to(world, {1040, 1000}, 1);
+    move_to(world, {1500, 1000}, 2);
+    move_to(world, {1000, 1000}, 3);
+    const auto old_life = player(world, 3).life;
+    world.enqueue_kill(old_life);
+    for (int tick = 0; tick < 60; ++tick) world.step(0.05);
+    move_to(world, {960, 1000}, 2);
+    // Advance until Legendary has finished its 5s charge and is holding for Eternal.
+    for (int tick = 0; tick < 70; ++tick) world.step(0.05);
+    check(player(world, 3).phase == sim::PlayerPhase::dead,
+          "Legendary Yggdrasil must wait while Eternal Yggdrasil is still charging");
+    // Unequip Eternal Yggdrasil (simulating it breaking/being removed); Legendary takes over immediately.
+    world.enqueue_loadout(core::AccountId(2), {});
+    world.step(0.05);
+    check(player(world, 3).phase == sim::PlayerPhase::alive && player(world, 3).life != old_life,
+          "Waiting lower-rarity Yggdrasil must immediately revive once higher-rarity Yggdrasil is gone");
+    check(world.view(player(world, 3).body)->unrevivable_duration == 600,
+          "Fallback revival must apply the lower-rarity Yggdrasil lockout");
+  }
+
+  // 4. Two same-rarity Yggdrasils finishing on the exact same tick must only
+  // consume one petal.
+  {
+    w::WorldInstance world(core::WorldInstanceId(54), fixture(), 1, catalog());
+    world.enqueue_fixture("empty");
+    w::Loadout dual_ygg{};
+    dual_ygg[0] = {w::Petal::yggdrasil, w::Rarity::eternal};
+    dual_ygg[1] = {w::Petal::yggdrasil, w::Rarity::eternal};
+    world.enqueue_loadout(core::AccountId(1), dual_ygg);
+    world.enqueue_loadout(core::AccountId(2), {});
+    world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    world.enqueue_join(core::AccountId(2), core::ConnectionId(2));
+    world.step(0.05);
+    move_to(world, {1000, 1000}, 1);
+    move_to(world, {1000, 1000}, 2);
+    for (const auto& petal : world.petal_states()) {
+      if (petal.kind == w::Petal::yggdrasil) {
+        world.bodies().find(petal.entity)->position = {1000, 1000};
+      }
+    }
+    const auto old_life = player(world, 2).life;
+    world.enqueue_kill(old_life);
+    world.step(0.05);
+    check(player(world, 2).phase == sim::PlayerPhase::dead,
+          "Target player must enter dead phase before dual-Yggdrasil test");
+    for (int tick = 0; tick < 240 && player(world, 2).phase != sim::PlayerPhase::alive; ++tick) {
+      world.step(0.05);
+    }
+    check(player(world, 2).phase == sim::PlayerPhase::alive && player(world, 2).life != old_life,
+          "Dual same-rarity Yggdrasils must revive the corpse");
+    unsigned consumed{}, remaining{};
+    for (const auto& petal : world.petal_states()) {
+      if (petal.kind == w::Petal::yggdrasil) {
+        if (!petal.entity.valid() && petal.reload_remaining > 0) ++consumed;
+        if (petal.entity.valid() && petal.reload_remaining <= 0) ++remaining;
+      }
+    }
+    check(consumed == 1 && remaining == 1,
+          "Two same-rarity Yggdrasils completing together must consume only one petal");
+  }
+}
+
 void bandage_death_and_revival() {
   w::WorldInstance world(core::WorldInstanceId(6), fixture(), 1, catalog());
   world.enqueue_fixture("empty");
@@ -1102,6 +1274,7 @@ int main() {
     checkpoint_lifecycle();
     transfer_ownership();
     yggdrasil_rescue();
+    yggdrasil_moon_overlap_and_rarity_priority();
     bandage_death_and_revival();
     revival_state_survives_transfer();
     bandage_slot_lock();

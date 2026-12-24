@@ -380,6 +380,9 @@ void WorldInstance::approach_corpse(PetalAction& action) {
       const auto* mob = summoned == sacrifice_mobs_.end() ? nullptr : profile(summoned->second);
       return !mob || mob->health <= 0;
     }
+    if (action.pass.interactions.corrupted(candidate->life)) {
+      return false;
+    }
     const auto cooldown = unrevivable_until_.find(candidate->account);
     return cooldown == unrevivable_until_.end() || cooldown->second <= elapsed_;
   };
@@ -432,9 +435,66 @@ void WorldInstance::approach_corpse(PetalAction& action) {
     consume_petal(action, PetalBreakCause::dark_mark);
     return;
   }
+  const double my_cooldown = rarity_attribute(action.rules, "unrevivable_duration", 600);
+  // If another active Yggdrasil (player or Titan NPC) with strictly shorter
+  // unrevivable lockout (higher rarity) is also reviving this corpse, hold
+  // ready without triggering or consuming so the higher-rarity petal takes
+  // precedence, while staying ready for immediate fallback if it breaks.
+  bool better_reviver = false;
+  for (const auto& other : petal_slots_) {
+    if (other.entity == slot.entity || other.kind != Petal::yggdrasil ||
+        other.revive_target != fallen->life || !other.entity.valid() ||
+        !petal_enabled(other) || petals_disabled(other.owner_life, Petal::yggdrasil)) {
+      continue;
+    }
+    const auto* other_body = store_.find(other.entity);
+    const auto* other_profile = profile(other.entity);
+    const auto* other_player = players_.find_life(other.owner_life);
+    if (!other_body || !other_body->alive || !other_profile || other_profile->health <= 0 ||
+        !other_player || other_player->phase != sim::PlayerPhase::alive) {
+      continue;
+    }
+    const auto* other_rules = definition_for_rarity(other.kind, other.rarity);
+    const double other_cooldown = rarity_attribute(other_rules, "unrevivable_duration", 600);
+    if (other_cooldown + 1e-9 < my_cooldown) {
+      better_reviver = true;
+      break;
+    }
+  }
+  if (!better_reviver) {
+    for (const auto npc_id : npc_ids_) {
+      const auto* npc_body = store_.find(npc_id);
+      const auto* npc_profile = profile(npc_id);
+      const auto* npc_state = npc_states_.find(npc_id);
+      if (!npc_body || !npc_body->alive || !npc_profile ||
+          npc_profile->map_object != MapObjectKind::titan || !npc_state) {
+        continue;
+      }
+      for (std::size_t i = 0; i < npc_state->effective_equipment.size(); ++i) {
+        const auto& item = npc_state->effective_equipment[i];
+        if (item.kind != Petal::yggdrasil) continue;
+        const auto* other_rules = definition_for_rarity(item.kind, item.rarity);
+        const double other_cooldown = rarity_attribute(other_rules, "unrevivable_duration", 600);
+        if (!(other_cooldown + 1e-9 < my_cooldown)) continue;
+        for (const auto& npc_petal : npc_state->petals[i]) {
+          if (npc_petal.revive_target == fallen->life && npc_petal.entity.valid() &&
+              store_.find(npc_petal.entity)) {
+            better_reviver = true;
+            break;
+          }
+        }
+        if (better_reviver) break;
+      }
+      if (better_reviver) break;
+    }
+  }
+  if (better_reviver) {
+    slot.revive_seconds = slot.activation_seconds;
+    return;
+  }
+  // Consumption happens only if rescue_player() succeeds when draining rescue_queue_.
   rescue_queue_.push_back({action.player->controller, action.player->life, fallen->life,
-                           rarity_attribute(action.rules, "unrevivable_duration", 600), true});
-  consume_petal(action, PetalBreakCause::yggdrasil_rescue);
+                           my_cooldown, true, slot.entity});
 }
 
 void WorldInstance::heal_burst(PetalAction& action) {

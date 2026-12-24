@@ -475,10 +475,101 @@ bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target
       unrevivable_until_[target->account] > elapsed_) {
     return false;
   }
-  // An enlarged NPC can cover the corpse; revival must reach clear ground
-  // outside its body using the same bounded placement search.
-  const double spawn_range = 128 + (npc_rescuer ? profile(npc_rescuer->id)->radius : 0);
-  const auto spawn = safe_near(target_body->position, spawn_range, nullptr, target->body);
+  // Find a walkable revival position near the corpse. Friendly Moon petals and
+  // friendly player summons do not collide with friendly flowers, so they must
+  // not block revival; enlarged NPCs (e.g. Titan) and solid wild mobs expand
+  // the clear-ground search radius so the revived flower clears their body.
+  const auto revival_spawn = [&]() -> std::optional<core::Vec2> {
+    if (!target_body->position.finite()) {
+      return {};
+    }
+    const bool target_corrupted = interactions.corrupted(target_life);
+    const auto is_immovable_blocker = [&](const EntityProfile& other) {
+      return other.kind == EntityKind::npc ||
+             (other.kind == EntityKind::mob &&
+              (other.mob == Mob::rock || other.mob == Mob::cactus || other.mob == Mob::sponge ||
+               behavior(other.mob).mechanic("immovable", 0) != 0));
+    };
+    const auto blocks_revival = [&](const sim::Body& body) {
+      if (body.id == target->body || !body.alive) {
+        return false;
+      }
+      const auto* other = profile(body.id);
+      if (!other || !InteractionRules::blocks_placement(*other) || mob_underground(body.id)) {
+        return false;
+      }
+      if (other->kind == EntityKind::petal && other->petal == Petal::moon &&
+          !interactions.pvp_target(other->owner, *target_profile)) {
+        return false;
+      }
+      if (other->kind == EntityKind::mob && other->owner.valid() && !target_corrupted) {
+        return false;
+      }
+      return true;
+    };
+    double max_blocker_radius = npc_rescuer ? profile(npc_rescuer->id)->radius : 0;
+    std::vector<std::pair<core::Vec2, double>> blockers;
+    std::vector<std::pair<core::Vec2, double>> immovable_blockers;
+    store_.for_each([&](const sim::Body& body) {
+      if (!blocks_revival(body)) {
+        return;
+      }
+      const auto* other = profile(body.id);
+      blockers.emplace_back(body.position, other->radius);
+      if (is_immovable_blocker(*other)) {
+        immovable_blockers.emplace_back(body.position, other->radius);
+      }
+      if (core::overlaps(target_body->position, player_radius + 0.01, body.position,
+                         other->radius)) {
+        max_blocker_radius = std::max(max_blocker_radius, other->radius);
+      }
+    });
+    const double search_range =
+        max_blocker_radius > 0 ? std::max(128.0, max_blocker_radius + player_radius + 128.0)
+                               : 128.0;
+    const unsigned rings =
+        std::max<unsigned>(8, static_cast<unsigned>(std::ceil(search_range / 32.0)));
+    const auto search = [&](const std::vector<std::pair<core::Vec2, double>>& obstacles)
+        -> std::optional<core::Vec2> {
+      const auto clear = [&](core::Vec2 point) {
+        if (!map_->reachable(point, player_radius) || map_->blocked(point, player_radius)) {
+          return false;
+        }
+        for (const auto& [center, radius] : obstacles) {
+          if (core::overlaps(point, player_radius + 0.01, center, radius)) {
+            return false;
+          }
+        }
+        return true;
+      };
+      if (clear(target_body->position)) {
+        return target_body->position;
+      }
+      for (unsigned ring = 1; ring <= rings; ++ring) {
+        const double distance = search_range * static_cast<double>(ring) / rings;
+        for (unsigned sample = 0; sample < 16; ++sample) {
+          const double angle = static_cast<double>(sample) * tau / 16;
+          const auto point =
+              target_body->position + core::Vec2{std::cos(angle), std::sin(angle)} * distance;
+          if (clear(point)) {
+            return point;
+          }
+        }
+      }
+      return {};
+    };
+    if (const auto clear = search(blockers)) {
+      return clear;
+    }
+    if (const auto fallback = search(immovable_blockers)) {
+      return fallback;
+    }
+    if (!map_->blocked(target_body->position, player_radius)) {
+      return target_body->position;
+    }
+    return {};
+  };
+  const auto spawn = revival_spawn();
   if (!spawn) {
     return false;
   }

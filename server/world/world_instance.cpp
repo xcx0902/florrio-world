@@ -314,13 +314,31 @@ std::function<void()> WorldInstance::step_until_rewards(double dt, const TickTas
   update_mana(dt);
   update_petals(dt, tasks);
   pyramid_light_dirty_ = true;
+  if (rescue_queue_.size() > 1) {
+    // Prefer higher-rarity Yggdrasil (shorter unrevivable lockout) when multiple
+    // revivers complete on the same tick.
+    std::stable_sort(rescue_queue_.begin(), rescue_queue_.end(),
+                     [](const RescueRequest& a, const RescueRequest& b) {
+                       return a.cooldown + 1e-9 < b.cooldown;
+                     });
+  }
   while (!rescue_queue_.empty()) {
     const auto request = rescue_queue_.front();
     rescue_queue_.pop_front();
     const auto* rescuer = players_.find_connection(request.rescuer);
-    if (rescuer && rescuer->life == request.rescuer_life) {
-      (void)rescue_player(request.rescuer_life, request.target_life, 5, request.cooldown,
-                          request.attached);
+    if (rescuer && rescuer->life == request.rescuer_life &&
+        rescue_player(request.rescuer_life, request.target_life, 5, request.cooldown,
+                      request.attached) &&
+        request.petal.valid()) {
+      for (auto& slot : petal_slots_) {
+        if (slot.entity == request.petal) {
+          const double reload =
+              slot.reload_seconds * player_stats(slot.owner_life).reload_multiplier;
+          break_petal(slot.entity, PetalBreakCause::yggdrasil_rescue);
+          slot.attack_timer = elapsed_ + reload;
+          break;
+        }
+      }
     }
   }
   update_mobs(dt, tasks);
