@@ -2,6 +2,7 @@
 #include "app/world_router.hpp"
 #include "core/json.hpp"
 #include "core/hash.hpp"
+#include "wire/combat_projection.hpp"
 #include "wire/identity.hpp"
 #include "wire/localized_chat.hpp"
 #include "wire/protocol.hpp"
@@ -88,6 +89,9 @@ struct Client {
     struct TalentStatus {
       std::uint32_t talent{};
       std::uint8_t progress{};
+      std::uint32_t variant{};
+      std::int32_t number{};
+      std::uint8_t rarity{};
     };
     std::uint32_t handle{};
     std::string name;
@@ -338,14 +342,19 @@ struct Client {
               continue;
             }
             const auto variant = reader.varuint();
-            require(variant == 0 || variant == 2, "Unexpected status label variant");
+            require(variant == 0 || variant == 2 || variant == 3,
+                    "Unexpected status label variant");
             const auto talent = reader.varuint();
+            std::uint8_t rarity{};
             if (variant == 0) {
-              require(reader.u8() == 0, "Petal status icons must use the recorded Common rarity");
+              rarity = reader.u8();
+              require(rarity <= 9, "Invalid petal status icon rarity");
             }
             const auto progress = reader.u8();
-            require(reader.varuint() == 0, "Status label must have no numeric caption");
-            entity.status_labels[index] = {talent, progress};
+            const auto raw_number = reader.varuint();
+            const auto number = static_cast<std::int32_t>(
+                (raw_number >> 1u) ^ (~(raw_number & 1u) + 1u));
+            entity.status_labels[index] = {talent, progress, variant, number, rarity};
           }
           break;
         }
@@ -2448,6 +2457,205 @@ void pyramid_bandage_projection(const std::filesystem::path& path) {
   actor.publish();
   require(actor.entities.at(handle).status_labels.empty(),
           "Expired Bandage and talent timers must clear every native status slot");
+}
+
+void status_bar_effects_projection(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  w::WorldInstance world(core::WorldInstanceId(30), garden(), 37, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(.05);
+  app::Sessions sessions(guests, &world);
+  Client actor(sessions);
+  actor.identify();
+  actor.receipt(actor.tick);
+  actor.send(requests({{1, client_command::ready, {1}}}));
+  advance(world, actor);
+  const auto player = sole_player(world);
+  const auto handle = static_cast<std::uint32_t>(actor.diagnostic().at("entityHandle").as_integer());
+  world.enqueue_level(player.account, 75);
+  advance(world, actor);
+  world.profile(player.body)->status.invulnerable_until = 0;
+  world.profile(player.body)->max_health = 100'000;
+  world.profile(player.body)->health = 100'000;
+
+  const auto find_label = [&](const Client& viewer, std::uint32_t target_handle,
+                              std::uint32_t variant, std::uint32_t id)
+      -> const Client::EntityRecord::TalentStatus* {
+    const auto entity = viewer.entities.find(target_handle);
+    if (entity == viewer.entities.end()) return nullptr;
+    for (const auto& [slot, label] : entity->second.status_labels) {
+      (void)slot;
+      if (label.variant == variant && label.talent == id) return &label;
+    }
+    return nullptr;
+  };
+  const auto spawn_hit = [&](auto configure) {
+    const auto source = world.spawn_entity(w::EntityKind::projectile, "status-hit",
+        world.bodies().find(player.body)->position, 10, 100);
+    auto* value = world.profile(source);
+    value->petal = w::Petal::missile;
+    value->hostile = true;
+    value->damage = 1;
+    value->lifetime = world.elapsed() + 1.0;
+    configure(*value);
+    advance(world, actor);
+  };
+
+  // 1. Dandelion stacks + pale-yellow sad effect flag + Bur negative armor debuff + Poison + Pincer slow.
+  for (int stack = 1; stack <= 3; ++stack) {
+    spawn_hit([](w::EntityProfile& value) {
+      value.petal = w::Petal::dandelion;
+      value.heal_reduction_on_hit = 0.2;
+      value.heal_reduction_seconds = 30.0;
+    });
+    const auto* dandelion = find_label(actor, handle, 0, w::client_petal(w::Petal::dandelion));
+    require(dandelion && dandelion->progress >= 128 && dandelion->number == stack &&
+                (actor.entities.at(handle).effect_flags & 2) != 0,
+            "Dandelion hits must project pale-yellow effect flag and exact stack count");
+  }
+
+  spawn_hit([](w::EntityProfile& value) {
+    value.petal = w::Petal::bur;
+    value.armor_debuff_on_hit = 121.5;
+    value.armor_debuff_seconds = 3.0;
+  });
+  const auto* bur = find_label(actor, handle, 0, w::client_petal(w::Petal::bur));
+  require(bur && bur->progress >= 128 && bur->number == -122,
+          "Bur armor debuff must project a red Bur status icon with negative reduction");
+
+  spawn_hit([](w::EntityProfile& value) {
+    value.poison_on_hit = 20.0;
+    value.poison_seconds = 2.0;
+    value.slow_on_hit = 0.5;
+    value.slow_seconds = 0.8;
+  });
+  const auto* poison = find_label(actor, handle, 3, wire::special_status::poison);
+  const auto* pincer = find_label(actor, handle, 3, wire::special_status::pincer_slow);
+  require(poison && poison->progress >= 128 && poison->number == 0 &&
+              pincer && pincer->progress >= 128 && pincer->number == 0,
+          "Poison and hit-slow must project native variant3 status icons");
+
+  // 2. Hostile ground Web -> Web Slow variant3/2.
+  const auto web = world.spawn_entity(w::EntityKind::projectile, "web",
+      world.bodies().find(player.body)->position, 40, 100);
+  {
+    auto* value = world.profile(web);
+    value->petal = w::Petal::web;
+    value->hostile = true;
+    value->native_web = true;
+    value->effect_radius = 80;
+    value->lifetime = world.elapsed() + 2.0;
+  }
+  advance(world, actor);
+  require(find_label(actor, handle, 3, wire::special_status::web_slow) != nullptr,
+          "Hostile Web overlap must project native Web Slow status icon");
+  if (auto* web_profile = world.profile(web)) web_profile->lifetime = 0;
+
+  // 3. Uranium radiation, Barrel radiation, Monstera healing, Legendary Clover, Shovel burrow, Corruption.
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::uranium, w::Rarity::ultra};
+  loadout[1] = {w::Petal::monstera, w::Rarity::legendary};
+  loadout[2] = {w::Petal::clover, w::Rarity::legendary};
+  loadout[3] = {w::Petal::shovel, w::Rarity::common};
+  world.enqueue_loadout(player.account, loadout);
+  const auto barrel = world.spawn_mob_from_catalog(w::Mob::barrel, w::Rarity::common,
+      world.bodies().find(player.body)->position + core::Vec2{110, 0});
+  world.profile(barrel)->health = 500'000;
+  world.profile(barrel)->max_health = 500'000;
+  world.profile(barrel)->damage = 0;
+  const auto poke = world.spawn_entity(w::EntityKind::projectile, "barrel-poke",
+      world.bodies().find(barrel)->position, 10, 100, player.account, player.life);
+  world.profile(poke)->petal = w::Petal::missile;
+  world.profile(poke)->damage = 10;
+  world.profile(poke)->lifetime = world.elapsed() + 1.0;
+  world.profile(player.body)->status.corrupted_until = world.elapsed() + 15.0;
+  world.profile(player.body)->status.corrupted_duration = 15.0;
+  for (unsigned tick = 0; tick < 100; ++tick) {
+    if (auto* current = world.profile(player.body)) {
+      current->max_health = 100'000;
+      current->health = 100'000;
+    }
+    advance(world, actor);
+  }
+  const auto* uranium = find_label(actor, handle, 0, w::client_petal(w::Petal::uranium));
+  const auto* barrel_label = find_label(actor, handle, 3, wire::special_status::barrel_radiation);
+  const auto* monstera = find_label(actor, handle, 0, w::client_petal(w::Petal::monstera));
+  const auto* clover = find_label(actor, handle, 0, w::client_petal(w::Petal::clover));
+  const auto* corruption = find_label(actor, handle, 0, w::client_petal(w::Petal::corruption));
+  require(uranium && uranium->progress == 255,
+          "Uranium radiation must project native Uranium status icon");
+  require(world.view(barrel) && (world.view(barrel)->mob_flags & 2) != 0,
+          "Barrel fixture did not open its poison aura");
+  require(barrel_label && barrel_label->progress == 255,
+          "Open Barrel aura must project native variant3 Barrel radiation status icon");
+  require(monstera && monstera->progress == 127,
+          "Monstera aura must project green Monstera status icon");
+  require(clover && clover->progress == 127 && clover->rarity == 4,
+          "Legendary Clover must project green four-leaf Clover status icon");
+  require(corruption && corruption->progress >= 128,
+          "Corruption must project red Corruption timer status icon");
+
+  // 4. Shovel burrow green timer icon.
+  actor.send(requests({{2, client_command::input, input(0, 0, 6)}}));
+  for (unsigned tick = 0; tick < 360 && !(actor.entities.at(handle).effect_flags & 8); ++tick) {
+    if (auto* current = world.profile(player.body)) {
+      current->max_health = 100'000;
+      current->health = 100'000;
+    }
+    advance(world, actor);
+  }
+  const auto* shovel = find_label(actor, handle, 0, w::client_petal(w::Petal::shovel));
+  require(shovel && shovel->progress <= 127 && shovel->number == 0,
+          "Shovel burrow must project a green Shovel status timer icon");
+
+  // 5. Late observer receives Dandelion stacks & effect flag, then timers clear cleanly on expiry.
+  Client observer(sessions);
+  observer.identify();
+  observer.receipt(observer.tick);
+  observer.send(requests({{1, client_command::ready, {1}}}));
+  advance(world, observer);
+  require(std::any_of(observer.entities.begin(), observer.entities.end(), [&](const auto& entry) {
+            if (!entry.second.player) return false;
+            const auto* label = find_label(observer, entry.first, 0, w::client_petal(w::Petal::dandelion));
+            return (entry.second.effect_flags & 2) != 0 && label && label->number == 3;
+          }), "Late observer missed Dandelion stack count and pale-yellow effect flag");
+
+  // 6. Blood Sacrifice appears only while dead with a living sacrifice mob, while Corruption stays.
+  world.enqueue_loadout(player.account, {});
+  if (auto* barrel_profile = world.profile(barrel)) barrel_profile->health = 0;
+  for (unsigned tick = 0; tick < 620; ++tick) {
+    if (auto* current = world.profile(player.body)) {
+      current->max_health = 100'000;
+      current->health = 100'000;
+    }
+    world.step(.05);
+  }
+  actor.publish();
+  require((actor.entities.at(handle).effect_flags & 2) == 0 &&
+              actor.entities.at(handle).status_labels.empty(),
+          "Expired status effects must clear every native status bar slot");
+
+  w::Loadout sac{};
+  sac[0] = {w::Petal::sacrifice, w::Rarity::super};
+  world.enqueue_loadout(player.account, sac);
+  for (unsigned tick = 0; tick < 120; ++tick) advance(world, actor);
+  world.profile(player.body)->status.corrupted_until = world.elapsed() + 5.0;
+  world.profile(player.body)->status.corrupted_duration = 5.0;
+  world.enqueue_kill(player.life);
+  advance(world, actor);
+  const auto* sac_label = find_label(actor, handle, 0, w::client_petal(w::Petal::sacrifice));
+  const auto* dead_corr = find_label(actor, handle, 0, w::client_petal(w::Petal::corruption));
+  require(sac_label && sac_label->progress == 255 && dead_corr && dead_corr->progress >= 128,
+          "Blood Sacrifice and Corruption must display on a dead flower while summon lives");
+  // Kill all summoned mobs in the world to confirm Blood Sacrifice clears immediately.
+  for (const auto& entity : world.visible_entities()) {
+    if (entity.kind == w::EntityKind::mob) {
+      if (auto* mob = world.profile(entity.id)) mob->health = 0;
+    }
+  }
+  advance(world, actor);
+  require(find_label(actor, handle, 0, w::client_petal(w::Petal::sacrifice)) == nullptr,
+          "Blood Sacrifice icon must disappear once its summoned mob dies");
 }
 
 void bandage_equipment_lock(const std::filesystem::path& path) {
@@ -4649,6 +4857,7 @@ int main(int argc, char** argv) {
     shovel_effect_projection(temporary.path / "shovel.sqlite");
     sewers_second_chance_projection(temporary.path / "second-chance.sqlite");
     pyramid_bandage_projection(temporary.path / "bandage.sqlite");
+    status_bar_effects_projection(temporary.path / "status-bar-effects.sqlite");
     bandage_equipment_lock(temporary.path / "bandage-lock.sqlite");
     sewers_damage_feedback(temporary.path / "sewers-damage.sqlite");
     desert_sponge_health_feedback(temporary.path / "desert-sponge.sqlite");

@@ -153,7 +153,12 @@ void WorldInstance::apply_radiation(std::vector<core::EntityId>& radiation_sourc
   for (const auto& [key, hit] : radiation_hits) {
     (void)key;
     apply_damage(hit.event);
-    const auto* target = profile(hit.event.target);
+    auto* target = profile(hit.event.target);
+    if (target && target->kind == EntityKind::player) {
+      target->status.uranium_radiation_until =
+          std::max(target->status.uranium_radiation_until,
+                   elapsed_ + std::max(dt * 3.0, 0.25));
+    }
     const auto* owner = players_.find_life(hit.event.attacker_life);
     auto* found = mob_brains_.find(hit.event.target);
     if (!target || !owner || !found || !found->behavior) {

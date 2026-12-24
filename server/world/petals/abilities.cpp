@@ -160,13 +160,18 @@ void WorldInstance::apply_ability(PetalAction& action) {
             continue;
           }
           const auto* other_body = store_.find(other.body);
-          const auto* other_profile = profile(other.body);
+          auto* other_profile = profile(other.body);
           if (!other_body || !other_profile) {
             continue;
           }
           const double distance = (other_body->position - center).length();
           if (distance > radius) {
             continue;
+          }
+          if (slot.kind == Petal::monstera) {
+            other_profile->status.monstera_heal_until =
+                std::max(other_profile->status.monstera_heal_until,
+                         elapsed_ + std::max(action.dt * 3.0, 0.25));
           }
           if (petal_healing_capacity(*other_profile, stats(other.life), elapsed_) <= 0) {
             continue;

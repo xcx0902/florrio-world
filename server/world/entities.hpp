@@ -313,6 +313,30 @@ struct MobBrain {
 [[nodiscard]] inline bool has_shooter_specials(Mob kind) {
   return kind == Mob::hornet || kind == Mob::wasp || kind == Mob::wasp_mecha;
 }
+struct PlayerStatusBars {
+  double poison_remaining{};
+  double poison_duration{};
+  double armor_debuff{};
+  double armor_debuff_remaining{};
+  double armor_debuff_duration{};
+  std::uint32_t dandelion_stacks{};
+  double dandelion_remaining{};
+  double dandelion_duration{};
+  double slow_remaining{};
+  double slow_duration{};
+  double burrow_remaining{};
+  double burrow_duration{};
+  double corrupted_remaining{};
+  double corrupted_duration{};
+  bool web_slowed{};
+  bool uranium_radiated{};
+  bool barrel_radiated{};
+  bool monstera_healing{};
+  bool lucky_drop_buff{};
+  bool sacrifice_unrevivable{};
+  bool operator==(const PlayerStatusBars&) const = default;
+};
+
 struct WorldEntityView {
   core::EntityId id;
   core::LifeId life;
@@ -368,6 +392,7 @@ struct WorldEntityView {
   std::optional<std::uint8_t> domino_tile;
   std::uint64_t teleport_revision{};
   std::uint64_t hel_score{};
+  PlayerStatusBars status_bars{};
 };
 
 struct PetalStateView {

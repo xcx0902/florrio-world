@@ -254,14 +254,22 @@ inline std::vector<std::uint8_t> talent_status_delta(
   }).finish();
 }
 
+inline std::uint32_t zigzag_encode(std::int32_t value) {
+  return (static_cast<std::uint32_t>(value) << 1u) ^
+         static_cast<std::uint32_t>(value >> 31);
+}
+
 struct PetalStatusLabel {
   std::uint32_t type{};
   std::uint8_t progress{};
+  std::int32_t number{};
+  std::uint8_t rarity{};
   bool operator==(const PetalStatusLabel&) const = default;
 };
 
 inline std::optional<PetalStatusLabel> petal_status_label(
-    std::uint32_t type, double remaining, double duration, bool cooldown) {
+    std::uint32_t type, double remaining, double duration, bool cooldown,
+    std::int32_t number = 0, std::uint8_t rarity = 0) {
   if (!type || !std::isfinite(remaining) || !std::isfinite(duration) || remaining < 0 ||
       duration < 0 || (remaining > 0 && duration == 0)) {
     throw std::runtime_error("Invalid petal status");
@@ -269,7 +277,8 @@ inline std::optional<PetalStatusLabel> petal_status_label(
   if (remaining == 0) return std::nullopt;
   const auto fraction = static_cast<std::uint8_t>(
       std::floor(std::clamp(remaining / duration, 0.0, 1.0) * 255.0) / 2);
-  return PetalStatusLabel{type, static_cast<std::uint8_t>(fraction | (cooldown ? 128 : 0))};
+  return PetalStatusLabel{type, static_cast<std::uint8_t>(fraction | (cooldown ? 128 : 0)),
+                          number, rarity};
 }
 
 // Pyramid uses variant0, Common Bandage/Yggdrasil icons regardless of petal rarity.
@@ -281,7 +290,54 @@ inline std::vector<std::uint8_t> petal_status_delta(
   return SparseEntity(handle).field(protocol::entity_field::status_labels, [&](Writer& writer) {
     writer.varuint(index ^ protocol::tags::xor_mask).u8(label ? 1 : 0);
     if (label) {
-      writer.varuint(0).varuint(label->type).u8(0).u8(label->progress).varuint(0);
+      writer.varuint(0).varuint(label->type).u8(label->rarity).u8(label->progress)
+          .varuint(zigzag_encode(label->number));
+    }
+    writer.varuint(protocol::tags::end);
+  }).finish();
+}
+
+namespace special_status {
+inline constexpr std::uint32_t poison = 0;
+inline constexpr std::uint32_t pincer_slow = 1;
+inline constexpr std::uint32_t web_slow = 2;
+inline constexpr std::uint32_t barrel_radiation = 3;
+}  // namespace special_status
+
+struct SpecialStatusLabel {
+  std::uint32_t kind{};
+  std::uint8_t progress{};
+  std::int32_t number{};
+  bool operator==(const SpecialStatusLabel&) const = default;
+};
+
+inline std::optional<SpecialStatusLabel> special_status_label(
+    std::uint32_t kind, double remaining, double duration, bool cooldown,
+    std::int32_t number = 0) {
+  if (kind > special_status::barrel_radiation || !std::isfinite(remaining) ||
+      !std::isfinite(duration) || remaining < 0 || duration < 0 ||
+      (remaining > 0 && duration == 0)) {
+    throw std::runtime_error("Invalid special status");
+  }
+  if (remaining == 0) return std::nullopt;
+  const auto fraction = static_cast<std::uint8_t>(
+      std::floor(std::clamp(remaining / duration, 0.0, 1.0) * 255.0) / 2);
+  return SpecialStatusLabel{kind, static_cast<std::uint8_t>(fraction | (cooldown ? 128 : 0)),
+                            number};
+}
+
+// Variant3 selects native non-entity status icons: 0=Poison (auto purple),
+// 1=Hit Slow (boot), 2=Web Slow (cobweb), 3=Barrel Radiation (auto purple).
+inline std::vector<std::uint8_t> special_status_delta(
+    std::uint32_t handle, std::uint8_t index, std::optional<SpecialStatusLabel> label) {
+  if (!handle || index == 0 || index > 16) {
+    throw std::runtime_error("Invalid native special status label");
+  }
+  return SparseEntity(handle).field(protocol::entity_field::status_labels, [&](Writer& writer) {
+    writer.varuint(index ^ protocol::tags::xor_mask).u8(label ? 1 : 0);
+    if (label) {
+      writer.varuint(3).varuint(label->kind).u8(label->progress)
+          .varuint(zigzag_encode(label->number));
     }
     writer.varuint(protocol::tags::end);
   }).finish();
