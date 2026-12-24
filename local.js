@@ -155,97 +155,16 @@
   // Apply before the frozen runtime reads its tutorial state.
   window.localStorage?.setItem('florrio_tutorial', 'complete');
   const runtime = window.Module;
-  const corruptionDescriptions = Object.freeze({
-    'i18n/zh_CN/petals.txt': '为了游戏的公平性，我们将不会制作该花瓣及其功能。',
-    'i18n/zh_TW/petals.txt': '為了遊戲的公平性，我們將不會製作該花瓣及其功能。',
-    'i18n/en_US/petals.txt': 'For game fairness, we will not implement this petal or its functionality.',
-    'i18n/ja_JP/petals.txt': 'ゲームの公平性のため、この花びらとその機能は実装されません。',
-    'i18n/pt_BR/petals.txt': 'Pela justiça do jogo, não implementaremos esta pétala nem sua funcionalidade.',
-    'i18n/ru_RU/petals.txt': 'Ради честности игры мы не будем добавлять этот лепесток и его функциональность.',
-    'i18n/vi_VN/petals.txt': 'Vì sự công bằng của trò chơi, chúng tôi sẽ không triển khai cánh hoa này và chức năng của nó.',
-  });
-  function encodeUtf8(text) {
-    const out = [];
-    for (let i = 0; i < text.length; ++i) {
-      const code = text.codePointAt(i);
-      if (code > 0xffff) ++i;
-      if (code < 0x80) {
-        out.push(code);
-      } else if (code < 0x800) {
-        out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
-      } else if (code < 0x10000) {
-        out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
-      } else {
-        out.push(
-          0xf0 | (code >> 18),
-          0x80 | ((code >> 12) & 0x3f),
-          0x80 | ((code >> 6) & 0x3f),
-          0x80 | (code & 0x3f),
-        );
-      }
-    }
-    return new Uint8Array(out);
-  }
-  function findSubarray(haystack, needle) {
-    outer: for (let i = 0; i <= haystack.length - needle.length; ++i) {
-      for (let j = 0; j < needle.length; ++j) {
-        if (haystack[i + j] !== needle[j]) continue outer;
-      }
-      return i;
-    }
-    return -1;
-  }
-  // Build 52618cae. Embedded assets live in a 272-entry table at 4418320 with
-  // 16-byte records { pathPtr, pathLen, contentPtr, contentLen }. Update the
-  // corruption petal description before static constructors (Of) parse i18n,
-  // and point Corruption's tooltip vtable slot (4537632: f2612, table 16682) to
-  // f1729 (table 1863, calls base f558 only) to drop its unused attribute lines.
-  function patchCorruptionDescriptions() {
-    if (!runtime.HEAPU8 || !runtime.HEAPU32) return;
-    const corruptionTooltipSlot = 4537632 >>> 2;
-    if (runtime.HEAPU32.length > corruptionTooltipSlot &&
-        runtime.HEAPU32[corruptionTooltipSlot] === 16682) {
-      runtime.HEAPU32[corruptionTooltipSlot] = 1863;
-    }
-    const allocate = runtime.asm?.Qf;
-    if (typeof allocate !== 'function') return;
-    const tableStart = 4418320;
-    const entryCount = 272;
-    if (runtime.HEAPU8.length < tableStart + entryCount * 16) return;
-    const key = encodeUtf8('Petals/corruption/Description=');
-    for (let index = 0; index < entryCount; ++index) {
-      const words = runtime.HEAPU32;
-      const bytes = runtime.HEAPU8;
-      const entry = (tableStart + index * 16) >>> 2;
-      const pathPtr = words[entry];
-      const pathLen = words[entry + 1];
-      if (!pathPtr || pathLen === 0 || pathLen > 64 || pathPtr + pathLen > bytes.length) continue;
-      let assetPath = '';
-      for (let i = 0; i < pathLen; ++i) assetPath += String.fromCharCode(bytes[pathPtr + i]);
-      const replacementText = corruptionDescriptions[assetPath];
-      if (!replacementText) continue;
-      const contentPtr = words[entry + 2];
-      const contentLen = words[entry + 3];
-      if (!contentPtr || !contentLen || contentPtr + contentLen > bytes.length) continue;
-      const content = bytes.subarray(contentPtr, contentPtr + contentLen);
-      const start = findSubarray(content, key);
-      if (start < 0) continue;
-      const valueStart = start + key.length;
-      let valueEnd = valueStart;
-      while (valueEnd < content.length && content[valueEnd] !== 10 && content[valueEnd] !== 13) {
-        ++valueEnd;
-      }
-      const replacement = encodeUtf8(replacementText);
-      const updated = new Uint8Array(content.length - (valueEnd - valueStart) + replacement.length);
-      updated.set(content.subarray(0, valueStart), 0);
-      updated.set(replacement, valueStart);
-      updated.set(content.subarray(valueEnd), valueStart + replacement.length);
-      const targetPtr = allocate(updated.length);
-      if (!targetPtr) continue;
-      // Re-read heap views after allocation in case Wasm memory grew.
-      runtime.HEAPU8.set(updated, targetPtr);
-      runtime.HEAPU32[entry + 2] = targetPtr;
-      runtime.HEAPU32[entry + 3] = updated.length;
+  // Build 52618cae. When the server cancels Mark's Hel confinement, point Dark
+  // Mark's tooltip vtable entry (4533772: f7866, table 16599) to base f469
+  // (table 16310) so the Petal/Attribute/LockInHel line is omitted while Health
+  // and reload stay intact.
+  function patchMarkConfinementTooltip() {
+    if (!window.__worldPolicy?.cancelMarkConfinement || !runtime.HEAPU32) return;
+    const markTooltipSlot = 4533772 >>> 2;
+    if (runtime.HEAPU32.length > markTooltipSlot &&
+        runtime.HEAPU32[markTooltipSlot] === 16599) {
+      runtime.HEAPU32[markTooltipSlot] = 16310;
     }
   }
   const existingPreRun = runtime.preRun;
@@ -255,7 +174,7 @@
       : Array.isArray(existingPreRun)
         ? existingPreRun
         : []),
-    patchCorruptionDescriptions,
+    patchMarkConfinementTooltip,
   ];
   // Build 52618cae. The icon's copied type (+18) lags equipment by one frame.
   // Read the same followed player and unlocked row as the native f885 getter.

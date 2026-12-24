@@ -1692,8 +1692,8 @@
     {
       "path": "bootstrap.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 12093,
-      "sha256": "a44254f9b05aaa300b39d83a31175b71a02f2c9ba47558966eea3b1f532fa4b9"
+      "bytes": 12150,
+      "sha256": "5263c2075586bcdef2a4ba951eb5d41027a62ca1b2d4b69578cf13bdf3aab513"
     },
     {
       "path": "client.js",
@@ -1734,8 +1734,8 @@
     {
       "path": "local.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 16865,
-      "sha256": "42d5dd7053698c498cd07d1ed32e358fb20ed80bb401010ee3b9a4c4052e81fd"
+      "bytes": 12834,
+      "sha256": "9501864bd8fcee160e483c7702bda4403d6ea955e37180f97616819fc21da6d0"
     },
     {
       "path": "manifest.json",
