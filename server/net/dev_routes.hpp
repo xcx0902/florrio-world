@@ -42,6 +42,7 @@ struct DevAccess {
   std::function<std::string()> saturate_output;
   std::function<std::string()> kill_world_player;
   std::function<std::string()> respawn_world_player;
+  std::function<std::string()> expire_disconnected_sessions;
 };
 
 [[nodiscard]] DevReply handle_dev_request(const DevRequest& request, const DevAccess& access);

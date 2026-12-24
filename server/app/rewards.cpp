@@ -229,13 +229,14 @@ void Sessions::prepare_squads() {
   } else {
     world_->prepare_drop_snapshot(rates);
   }
+  prune();
   reconcile_squads();
   loot_squad_snapshot_.clear();
   for (const auto& [id, squad] : squads_) {
     // A squad can span an entrance, but loot is settled in the actual instance.
     std::map<world::WorldInstance*, std::vector<core::AccountId>> by_world;
     for (const auto& identity : squad.members) {
-      if (const auto state = by_identity_.at(identity).lock())
+      if (const auto state = present(identity))
         by_world[social_world(*state)].push_back(state->account);
     }
     for (const auto& [world, accounts] : by_world) {
@@ -246,7 +247,7 @@ void Sessions::prepare_squads() {
   }
   squad_snapshot_.clear();
   for (const auto& [identity, squad] : squad_members_) {
-    if (const auto member = online(identity)) {
+    if (const auto member = present(identity)) {
       squad_snapshot_.emplace(member->account, reward_squad(member->account));
     }
   }

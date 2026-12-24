@@ -14,25 +14,41 @@ namespace florr::app {
 
 namespace server_command = wire::protocol::server_command;
 namespace transport = wire::protocol::transport;
-void Sessions::prune() {
-  const auto oldest = std::chrono::steady_clock::now() - std::chrono::minutes(5);
-  std::erase_if(sessions_, [this, oldest](const auto& entry) {
+void Sessions::prune_before(std::chrono::steady_clock::time_point oldest) {
+  std::vector<std::shared_ptr<LogicalSession>> expired;
+  std::erase_if(sessions_, [&expired, oldest](const auto& entry) {
     if (!entry.second->connections.empty() || !(entry.second->last_seen < oldest)) {
       return false;
     }
-    if (current(entry.second)) {
-      auto* world = router_ ? router_->world_for(entry.second->account) : entry.second->world;
-      if (world && entry.second->account.valid()) {
-        world->enqueue_expire(entry.second->account);
-      }
-      leave_squad(entry.second->identity);
-      if (router_ && world && world->map().map_id() == "crystal_room") {
-        router_->reset_document(entry.second->account, router_->persistent_map(entry.second->account));
-      }
-    }
-    entry.second->world = nullptr;
+    expired.push_back(entry.second);
     return true;
   });
+  for (const auto& state : expired) {
+    const bool is_current = current(state);
+    auto* world = router_ ? router_->world_for(state->account) : state->world;
+    state->world = nullptr;
+    if (is_current) {
+      if (const auto found = by_identity_.find(state->identity);
+          found != by_identity_.end() && found->second.lock() == state) {
+        by_identity_.erase(found);
+      }
+      if (world && state->account.valid()) {
+        world->enqueue_expire(state->account);
+      }
+      leave_squad(state->identity);
+      if (router_ && world && world->map().map_id() == "crystal_room") {
+        router_->reset_document(state->account, router_->persistent_map(state->account));
+      }
+    }
+  }
+}
+
+void Sessions::prune() {
+  prune_before(std::chrono::steady_clock::now() - limits::session_expiry);
+}
+
+void Sessions::expire_disconnected() {
+  prune_before(std::chrono::steady_clock::time_point::max());
 }
 
 std::shared_ptr<LogicalSession> Sessions::create(const std::string& account_token) {
@@ -81,9 +97,6 @@ void Session::disconnect() {
   if (state_ && connection_) {
     const auto connection = connection_;
     const bool current = sessions_.current(state_);
-    if (current && state_->connections.size() == 1) {
-      sessions_.leave_squad(state_->identity);
-    }
     state_->connections.erase(connection_);
     state_->last_seen = std::chrono::steady_clock::now();
     if (current && state_->account.valid()) {

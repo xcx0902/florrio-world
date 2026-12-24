@@ -645,6 +645,7 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
   for (auto& item : batch) {
     if (item.session->state_) item.session->state_->unique_cooldowns = forge_projection_;
   }
+  prune();
   reconcile_squads();
   store::PublishProfiles profiles;
   const auto read_start = TimingWindow::Clock::now();
@@ -704,7 +705,7 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
     PhaseTimer timer{phases.freeze};
     std::map<const world::WorldInstance*, std::uint64_t> floors;
     for (const auto& [key, state] : sessions_) {
-      if (state->connections.empty()) continue;
+      if (state->connections.empty() && !current(state)) continue;
       if (state->world) {
         floors.try_emplace(state->world, state->world->event_cursor());
       }

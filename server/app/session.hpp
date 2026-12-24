@@ -317,6 +317,7 @@ class Sessions {
   void set_reward_executor(RewardExecutor executor) { reward_executor_ = std::move(executor); }
   void configure_rewards(world::WorldInstance& instance);
   void prune_operations();
+  void expire_disconnected();
   void prepare_squads();
   void publish(std::span<Publication> batch, const PublishOptions& options = {});
   [[nodiscard]] world::WorldRead read_world(const world::WorldInstance* instance) const {
@@ -409,6 +410,7 @@ class Sessions {
   struct SquadInvite {
     std::uint64_t squad{};
     std::string inviter;
+    world::WorldInstance* scope{};
     std::chrono::steady_clock::time_point expires;
   };
   std::map<std::uint64_t, Squad> squads_;
@@ -416,6 +418,7 @@ class Sessions {
   std::map<std::string, SquadInvite> squad_invites_;
   std::uint64_t next_squad_{1};
   std::shared_ptr<LogicalSession> online(const std::string& identity) const;
+  std::shared_ptr<LogicalSession> present(const std::string& identity) const;
   std::optional<std::string> social_target(std::string_view target) const;
   void queue_social(LogicalSession& state, Bytes command, std::uint32_t copies = 1);
   void social_notice(LogicalSession& state, std::string_view message);
@@ -446,6 +449,7 @@ class Sessions {
   LogicalSession::PendingProjection project_guild_tags(LogicalSession& state,
                                                        const store::PublishProfiles& profiles);
   void prune();
+  void prune_before(std::chrono::steady_clock::time_point oldest);
   std::shared_ptr<LogicalSession> create(const std::string& account_token);
   void bind_identity(LogicalSession& state, const std::string& identity);
   std::shared_ptr<LogicalSession> resume(const std::string& connection_token);

@@ -633,6 +633,10 @@ void Host::configure_dev_access() {
     }
     return count;
   };
+  dev.expire_disconnected_sessions = [this]() {
+    sessions.expire_disconnected();
+    return std::string("{\"expired\":true}");
+  };
 }
 void Connection::start() {
   beast::get_lowest_layer(ws).expires_after(std::chrono::seconds(10));

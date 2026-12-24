@@ -57,7 +57,7 @@ void Sessions::publish_announcements(world::WorldInstance& instance) {
   };
   const auto player_for = [&](core::AccountId account) -> std::shared_ptr<LogicalSession> {
     const auto known = known_accounts_.find(account);
-    return known == known_accounts_.end() ? nullptr : online(known->second);
+    return known == known_accounts_.end() ? nullptr : present(known->second);
   };
   const auto notify_player = [&](core::AccountId target, core::AccountId source,
                                  std::string_view key, const char* fallback) {
@@ -76,7 +76,7 @@ void Sessions::publish_announcements(world::WorldInstance& instance) {
       // Highest individual damage wins attribution. Loot can go to several other squads.
       std::vector<std::string> names;
       const auto add_name = [&](const std::string& identity) {
-        const auto player = online(identity);
+        const auto player = present(identity);
         auto name = player ? player->name : guests_.name(identity);
         if (!name.empty()) names.push_back(std::move(name));
       };
