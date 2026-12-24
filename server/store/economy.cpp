@@ -59,7 +59,7 @@ struct Operation {
     return result;
   }
 
-  Result commit(Result result, bool equipment_only = false, bool invalidate_profiles = false) {
+  Result commit(Result result, bool equipment_only = false) {
     auto* db = transaction.db;
     run(db,
         "UPDATE profiles SET version=version+1 WHERE account=?1 "
@@ -78,7 +78,6 @@ struct Operation {
     static_cast<Result&>(entry.result) = result;
     std::lock_guard lock(cache.mutex);
     transaction.commit();
-    if (invalidate_profiles) cache.profile_history.clear();
     if (equipment_only) cache.record_change(token, {result.version, ProfileChange::Kind::equipment});
     cache.economy.merge(staged);
     return result;
@@ -135,13 +134,12 @@ std::int64_t free_materials(sqlite3* db, const std::string& token, std::uint32_t
                      "SELECT count(*) FROM equipment WHERE account=?1 AND type=?2 AND rarity=?3",
                      token, type, rarity);
   equipped.step();
-  std::int64_t reserved = sqlite3_column_int64(equipped.value, 0);
+  auto reserved = sqlite3_column_int64(equipped.value, 0);
   if (rarity == 9) {
     Statement forged(db, "SELECT 1 FROM forged_uniques WHERE owner=?1 AND type=?2", token, type);
     if (forged.step() == SQLITE_ROW) reserved = std::max<std::int64_t>(0, reserved - 1);
-    reserved = std::max(reserved, protected_owned(db, token, type));
   }
-  return std::max<std::int64_t>(0, owned(db, token, type, rarity) - reserved);
+  return owned(db, token, type, rarity) - reserved;
 }
 
 bool inventory_can_add(sqlite3* db, const std::string& token, std::uint32_t type, int rarity,
@@ -267,10 +265,6 @@ EconomyResult Guests::consume_equipped(const std::string& token, const std::stri
   if (const auto replay = write.replay()) {
     return *replay;
   }
-  if (item.rarity == 9 &&
-      owned(db_, token, item.type, item.rarity) <= protected_owned(db_, token, item.type)) {
-    return rejected("protected-unique");
-  }
   run(db_, "DELETE FROM equipment WHERE account=?1 AND slot=?2 AND type=?3 AND rarity=?4",
       token, item.slot, item.type, item.rarity);
   if (sqlite3_changes(db_) != 1) {
@@ -282,12 +276,10 @@ EconomyResult Guests::consume_equipped(const std::string& token, const std::stri
   if (sqlite3_changes(db_) != 1) {
     return rejected("item-not-available");
   }
-  const bool crown = item.rarity == 9 && global_crown_type(item.type);
-  if (crown) reconcile_crown_holders(db_);
   EconomyResult result;
   result.success = true;
   result.consumed = 1;
-  return write.commit(result, false, crown);
+  return write.commit(result);
 }
 
 core::TalentSet Guests::talents(const std::string& token) const {
@@ -1093,37 +1085,17 @@ NpcResult Guests::forge(const std::string& token, const std::string& key, std::u
   if (bounds.step() != SQLITE_ROW) throw std::runtime_error("Missing world settings");
   const auto minimum = sqlite3_column_double(bounds.value, 0);
   const auto maximum = sqlite3_column_double(bounds.value, 1);
-  const auto cooldown = type == core::mjolnir_type
-                            ? core::mjolnir_unique_cooldown
-                            : (previous.owner.empty()
-                                   ? maximum
-                                   : std::clamp((now - previous.forged_at) / 2, minimum, maximum));
-  run(db_,
-      "INSERT INTO forged_uniques(type,owner,forged_at,ready_at,forge_count) VALUES(?1,?2,?3,?4,?5) "
-      "ON CONFLICT(type) DO UPDATE SET owner=excluded.owner,forged_at=excluded.forged_at,"
-      "ready_at=excluded.ready_at,forge_count=excluded.forge_count",
-      type, token, now, now + cooldown, previous.forge_count + 1);
+  auto cooldown = previous.owner.empty()
+                      ? maximum
+                      : std::clamp((now - previous.forged_at) / 2, minimum, maximum);
+  const auto fixed = unique_fixed_cooldowns(db_);
+  if (const auto configured = fixed.find(type); configured != fixed.end())
+    cooldown = configured->second;
+  auto result = transfer_unique_ownership(db_, type, token, now, now + cooldown);
+  if (!result.success) return result;
   if (!previous.owner.empty()) {
     set_balance(db_, previous.owner, type, 7, owned(db_, previous.owner, type, 7) + 4);
-    // Keep equipped admin-issued copies; remove only copies exceeding the
-    // remaining ordinary balance after Titan transfers its separate ownership.
-    const auto remaining = owned(db_, previous.owner, type, 9);
-    Statement slots(db_, "SELECT slot FROM equipment WHERE account=?1 AND type=?2 AND rarity=9 "
-                        "ORDER BY slot", previous.owner, type);
-    std::vector<std::uint32_t> remove;
-    std::int64_t count{};
-    while (slots.step() == SQLITE_ROW) {
-      if (++count > remaining)
-        remove.push_back(static_cast<std::uint32_t>(sqlite3_column_int(slots.value, 0)));
-    }
-    for (const auto slot : remove)
-      run(db_, "DELETE FROM equipment WHERE account=?1 AND slot=?2", previous.owner, slot);
-    run(db_, "UPDATE profiles SET version=version+1 WHERE account=?1 AND version<9223372036854775807",
-        previous.owner);
-    if (sqlite3_changes(db_) != 1) return reject_npc("profile-version-exhausted");
   }
-  NpcResult result;
-  result.success = true;
   result.produced = 1;
   result.consumed = 5;
   result.displaced_account = previous.owner;

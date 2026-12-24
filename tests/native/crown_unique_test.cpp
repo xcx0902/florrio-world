@@ -4,8 +4,8 @@
 #include <chrono>
 #include <filesystem>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
-#include <string>
 
 namespace {
 using namespace florr::store;
@@ -16,8 +16,7 @@ void require(bool condition, const char* message) {
 
 struct TemporaryDirectory {
   std::filesystem::path path = std::filesystem::temp_directory_path() /
-      ("crown-unique-" + std::to_string(
-          std::chrono::steady_clock::now().time_since_epoch().count()));
+      ("crown-unique-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
   TemporaryDirectory() { std::filesystem::create_directory(path); }
   ~TemporaryDirectory() {
     std::error_code ignored;
@@ -31,113 +30,106 @@ std::int64_t balance(Guests& guests, const std::string& account, std::uint32_t t
   return 0;
 }
 
-std::int64_t protected_count(Guests& guests, const std::string& account, std::uint32_t type) {
-  for (const auto& item : guests.protected_uniques(account))
-    if (item.type == type) return item.count;
-  return 0;
-}
-
-void grant(Guests& guests, const std::string& admin, const std::string& account,
-           std::uint32_t type, bool protected_item = false) {
-  const auto result = guests.admin_grant_unique(admin, account, guests.profile_version(account),
-                                                type, protected_item);
-  require(result.committed, "Administrator Crown grant failed");
-}
-
-void mark_admin(const std::filesystem::path& path, const std::string& admin) {
-  sqlite3* db{};
-  require(sqlite3_open(path.string().c_str(), &db) == SQLITE_OK, "Cannot open test database");
-  sqlite3_stmt* statement{};
-  require(sqlite3_prepare_v2(db, "UPDATE guests SET is_admin=1 WHERE token=?1", -1,
-                             &statement, nullptr) == SQLITE_OK,
-          "Cannot prepare admin fixture");
-  sqlite3_bind_text(statement, 1, admin.c_str(), static_cast<int>(admin.size()), SQLITE_TRANSIENT);
-  const auto result = sqlite3_step(statement);
-  sqlite3_finalize(statement);
-  sqlite3_close(db);
-  require(result == SQLITE_DONE, "Cannot mark test administrator");
-}
-
 std::string receipt(char suffix) {
   return std::string(64, 'a') + ":" + std::string(64, suffix);
 }
 
-void global_crown_rules() {
+void crown_ownership() {
   TemporaryDirectory temporary;
   const auto path = temporary.path / "accounts.sqlite";
   Guests guests(path);
-  const auto admin = guests.identify("").token;
   const auto alice = guests.identify("").token;
   const auto bob = guests.identify("").token;
-  const auto carol = guests.identify("").token;
-  const auto dave = guests.identify("").token;
-  mark_admin(path, admin);
-
-  grant(guests, admin, alice, 104);
-  grant(guests, admin, bob, 104);
-  require(balance(guests, alice, 104) == 0 && balance(guests, bob, 104) == 1,
-          "Ordinary Pharaoh Crown grants must transfer the sole ordinary holder");
-  grant(guests, admin, alice, 104, true);
-  grant(guests, admin, carol, 104, true);
-  require(guests.pickup(alice, "ordinary-crown-pickup", 104, 9).committed &&
-              balance(guests, alice, 104) == 2 && balance(guests, bob, 104) == 0 &&
-              balance(guests, carol, 104) == 1 && protected_count(guests, alice, 104) == 1 &&
-              protected_count(guests, carol, 104) == 1,
-          "Pickup transfers ordinary ownership while multiple protected Crowns remain");
-
   sqlite3* db{};
-  require(sqlite3_open(path.string().c_str(), &db) == SQLITE_OK, "Cannot open Crown fixture");
-  sqlite3_stmt* statement{};
-  require(sqlite3_prepare_v2(db,
-                             "UPDATE inventory SET count=count+1 WHERE account=?1 AND type=104 "
-                             "AND rarity=9",
-                             -1, &statement, nullptr) == SQLITE_OK,
-          "Cannot prepare legacy Crown duplicate");
-  sqlite3_bind_text(statement, 1, carol.c_str(), static_cast<int>(carol.size()), SQLITE_TRANSIENT);
-  require(sqlite3_step(statement) == SQLITE_DONE, "Cannot add legacy Crown duplicate");
-  sqlite3_finalize(statement);
+  check(sqlite3_open(path.string().c_str(), &db), db);
+  run(db, "UPDATE guests SET is_admin=1 WHERE token=?1", alice);
+  for (const auto type : {104u, 118u}) {
+    require(guests.admin_update_user(alice, alice, guests.profile_version(alice),
+                                     {{type, 9, 2}}, std::nullopt).committed &&
+                guests.pickup(alice, "first-" + std::to_string(type), type, 9).committed &&
+                balance(guests, alice, type) == 3,
+            "Admin copies and the globally owned Crown must be independent");
+    require(guests.change_equipment(alice, "equip-" + std::to_string(type),
+                equipment_operation::select_loadout,
+                {{0, type, 9}, {1, type, 9}, {2, type, 9}}).committed,
+            "All available Crown copies must be equippable");
+    const auto version = guests.profile_version(alice);
+    std::vector<ProfileChange> changes;
+    require(guests.profile_changes(alice, version, version, changes),
+            "Cannot initialize Crown profile history");
+    const auto key = "second-" + std::to_string(type);
+    require(guests.pickup(bob, key, type, 9).committed &&
+                balance(guests, alice, type) == 2 && balance(guests, bob, type) == 1 &&
+                guests.equipment(alice).size() == 2 &&
+                guests.profile_version(alice) == version + 1 &&
+                !guests.profile_changes(alice, version, guests.profile_version(alice), changes),
+            "Crown transfer must retain admin copies and force an absolute profile");
+    require(guests.pickup(bob, key, type, 9).replayed &&
+                guests.pickup(bob, key + "-again", type, 9).committed &&
+                balance(guests, bob, type) == 1,
+            "Repeated pickups by the holder cannot duplicate global ownership");
+    require(!guests.consume_equipped(alice, "missing-" + key, {2, type, 9}).committed,
+            "Displaced equipment must be removed");
+    const auto bob_version = guests.profile_version(bob);
+    run(db, "UPDATE profiles SET version=9223372036854775807 WHERE account=?1", bob);
+    require(!guests.pickup(alice, "overflow-" + key, type, 9).committed &&
+                balance(guests, bob, type) == 1 && balance(guests, alice, type) == 2,
+            "A transfer with an exhausted displaced version must leave both owners unchanged");
+    run(db, "UPDATE profiles SET version=?2 WHERE account=?1", bob, bob_version);
+  }
+  const auto redeemed = guests.redeem_rift_reward(alice, receipt('1'), 118, 9, 1000);
+  require(redeemed.committed && redeemed.displaced_account == bob &&
+              balance(guests, alice, 118) == 3 && balance(guests, bob, 118) == 0,
+          "Champion reward redemption must use the same ledger as Crown pickups");
+  require(guests.pickup(bob, "champion-return", 118, 9).committed &&
+              guests.redeem_rift_reward(alice, receipt('1'), 118, 9, 2000).replayed &&
+              balance(guests, alice, 118) == 2 && balance(guests, bob, 118) == 1,
+          "Replaying a reward receipt cannot reclaim global ownership");
+  Statement tables(db, "SELECT count(*) FROM sqlite_master WHERE type='table' AND "
+                       "name IN('protected_uniques','crown_unique_owners')");
+  require(tables.step() == SQLITE_ROW && sqlite3_column_int(tables.value, 0) == 0,
+          "Crown ownership must not create separate tables");
+  sqlite3_close_v2(db);
+  Guests reopened(path);
+  require(balance(reopened, alice, 104) == 2 && balance(reopened, bob, 104) == 1 &&
+              balance(reopened, alice, 118) == 2 && balance(reopened, bob, 118) == 1,
+          "Crown ownership and independent inventory must survive restart");
+}
+
+void migrate_guide_branch() {
+  TemporaryDirectory temporary;
+  const auto path = temporary.path / "accounts.sqlite";
+  std::string alice, bob;
+  {
+    Guests guests(path);
+    alice = guests.identify("").token;
+    bob = guests.identify("").token;
+  }
+  sqlite3* db{};
+  check(sqlite3_open(path.string().c_str(), &db), db);
+  execute(db, "CREATE TABLE protected_uniques(account TEXT,type INTEGER,count INTEGER);"
+              "CREATE TABLE crown_unique_owners(type INTEGER PRIMARY KEY,account TEXT);"
+              "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
+              "DELETE FROM schema_migrations WHERE version=42; PRAGMA user_version=41;");
+  run(db, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,104,9,3)", alice);
+  run(db, "INSERT INTO protected_uniques VALUES(?1,104,2)", alice);
+  run(db, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,104,9,1)", bob);
+  run(db, "INSERT INTO protected_uniques VALUES(?1,104,1)", bob);
+  run(db, "INSERT INTO crown_unique_owners VALUES(104,?1)", alice);
   sqlite3_close(db);
-  guests.reconcile_unique_crowns();
-  require(balance(guests, alice, 104) == 2 && balance(guests, bob, 104) == 0 &&
-              balance(guests, carol, 104) == 1 && protected_count(guests, carol, 104) == 1,
-          "Reconciliation removes legacy ordinary duplicates but keeps protected copies");
-
-  grant(guests, admin, dave, 104);
-  require(guests.change_equipment(dave, "equip-ordinary-crown",
-                                  equipment_operation::equip_from_inventory,
-                                  {{0, 104, 9}}).committed &&
-              guests.consume_equipped(dave, "lose-ordinary-crown", {0, 104, 9}).success &&
-              balance(guests, dave, 104) == 0 && balance(guests, carol, 104) == 1 &&
-              protected_count(guests, alice, 104) == 1 &&
-              protected_count(guests, carol, 104) == 1,
-          "Losing the ordinary Crown reconciles the remaining holder without deleting protected ones");
-
-  grant(guests, admin, alice, 118, true);
-  grant(guests, admin, carol, 118);
-  require(guests.redeem_rift_reward(bob, receipt('1'), 118, 9, 1000).committed &&
-              balance(guests, carol, 118) == 0 && balance(guests, bob, 118) == 1 &&
-              protected_count(guests, alice, 118) == 1,
-          "Champion Crown redemption removes other ordinary copies but keeps protected copies");
-  const auto displaced_version = guests.profile_version(bob);
-  const auto transferred = guests.redeem_rift_reward(carol, receipt('2'), 118, 9, 2000);
-  require(transferred.committed && transferred.displaced_account == bob &&
-              balance(guests, bob, 118) == 0 && balance(guests, carol, 118) == 1 &&
-              guests.profile_version(bob) == displaced_version + 1 &&
-              protected_count(guests, alice, 118) == 1,
-          "Champion Crown transfer clears the previous holder and preserves protected copies");
-
-  grant(guests, admin, alice, 94);
-  grant(guests, admin, bob, 94);
-  require(balance(guests, alice, 94) == 1 && balance(guests, bob, 94) == 1 &&
-              protected_count(guests, alice, 94) == 0,
-          "The global single-holder rule applies only to the two Crown types");
+  Guests migrated(path);
+  require(balance(migrated, alice, 104) == 3 && balance(migrated, bob, 104) == 1 &&
+              migrated.pickup(bob, "migrated-transfer", 104, 9).committed &&
+              balance(migrated, alice, 104) == 2 && balance(migrated, bob, 104) == 2,
+          "Upgrading the guide branch must move ordinary ownership and preserve granted copies");
 }
 }  // namespace
 
 int main() {
   try {
-    global_crown_rules();
-    std::cout << "Global Crown ownership and protected exceptions passed\n";
+    crown_ownership();
+    migrate_guide_branch();
+    std::cout << "Crown forge-ledger ownership and independent admin inventory passed\n";
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

@@ -69,10 +69,6 @@ test(
         return response.json();
       };
       assert.deepEqual(await policy(), { allowGuests: true });
-      const adminPage = await (await fetch(host.url + 'admin.html')).text();
-      assert.match(adminPage, /id="grant-user-unique"/);
-      assert.match(adminPage, /id="unique-grant-protected"/);
-      assert.match(adminPage, /永久绑定，不被别人抢走/);
       for (const route of [
         'admin', 'admin/', 'admin.html', 'admin.js', 'admin.css',
         'unique', 'unique/', 'unique.html', 'unique.js', 'unique.css',
@@ -183,6 +179,7 @@ test(
         dailyLoginStars: 0,
         forgeMinSeconds: 3600,
         forgeMaxSeconds: 1209600,
+        uniqueFixedCooldowns: [],
         bugRewardPool: [],
       });
       assert.equal(
@@ -203,6 +200,7 @@ test(
               dailyLoginStars: 777,
               forgeMinSeconds: 0,
               forgeMaxSeconds: 120,
+              uniqueFixedCooldowns: [{ type: 94, seconds: 10800 }, { type: 5, seconds: 0 }],
             },
           })
         ).status,
@@ -219,6 +217,7 @@ test(
         areaPerMobOverrides: [{ map: 'garden', areaPerMob: 1500000 }],
         superSpawnCooldowns: [{ type: 1, seconds: 0 }, { type: 2, seconds: 1200 }],
         forgeMinSeconds: 0, forgeMaxSeconds: 120,
+        uniqueFixedCooldowns: [{ type: 5, seconds: 0 }, { type: 94, seconds: 10800 }],
       });
       assert.deepEqual(await policy(), { allowGuests: false });
       assert.equal(
@@ -250,6 +249,12 @@ test(
         ].map((superSpawnCooldowns) => ({ ...settings, superSpawnCooldowns })),
         ...[-1, 121, 1.5, '1', null, undefined].map((forgeMinSeconds) => ({ ...settings, forgeMinSeconds })),
         { ...settings, forgeMaxSeconds: 4294967296 },
+        ...[null, {}, [{ type: 94, seconds: -1 }], [{ type: 94, seconds: 4294967296 }],
+          [{ type: 94, seconds: 1.5 }], [{ type: 119, seconds: 1 }],
+          [{ type: 0, seconds: 1 }], [{ type: 4294967390, seconds: 1 }],
+          [{ type: 104, seconds: 1 }], [{ type: 118, seconds: 1 }],
+          [{ type: 94, seconds: 1 }, { type: 94, seconds: 2 }],
+        ].map((uniqueFixedCooldowns) => ({ ...settings, uniqueFixedCooldowns })),
         { version: settings.version },
         { version: settings.version, allowGuests: 'false' },
         { version: settings.version, allowGuests: 0 },
@@ -299,34 +304,6 @@ test(
       assert.equal(users.find((user) => user.isAdmin).name, 'AdminUser');
       assert.equal(users.find((user) => user.id === id).online, false);
       assert.equal(users.find((user) => user.id === id).guild.name, 'Flowers');
-      const uniqueRoute = 'users/' + id + '/unique';
-      const beforeUnique = await profile(id);
-      const protectedGrant = await request(uniqueRoute, {
-        method: 'POST',
-        body: { version: beforeUnique.version, type: 94, protected: true },
-      });
-      assert.equal(protectedGrant.status, 200);
-      assert.deepEqual(await protectedGrant.json(), { saved: true, type: 94, protected: true });
-      const afterProtectedGrant = await profile(id);
-      assert.equal(afterProtectedGrant.inventory.find((item) => item.type === 94)?.count, 1);
-      assert.deepEqual(afterProtectedGrant.protectedUniques, [{ type: 94, count: 1 }]);
-      assert.equal((await request(uniqueRoute, {
-        method: 'POST',
-        body: { version: afterProtectedGrant.version, type: 119, protected: true },
-      })).status, 400);
-      assert.equal((await request(uniqueRoute, {
-        method: 'POST',
-        body: { version: afterProtectedGrant.version, type: 94, protected: 'yes' },
-      })).status, 400);
-      const unbind = await request('users/' + id, {
-        method: 'PATCH',
-        body: {
-          version: afterProtectedGrant.version,
-          inventory: [{ type: 94, rarity: 9, count: 0 }],
-        },
-      });
-      assert.equal(unbind.status, 200, 'An administrator can manually remove a protected grant');
-
       const banRoute = 'users/' + id + '/ban';
       const original = await profile(id);
       assert.equal(original.ban, null);
@@ -366,6 +343,9 @@ test(
       const catalog = await (await request('catalog')).json();
       assert.equal(catalog.maxLevel, 200);
       assert.ok(catalog.petals.some((petal) => petal.type === 5 && petal.rarities.includes(0)));
+      assert.ok(catalog.petals.find((petal) => petal.type === 94).forgeableUnique);
+      assert.equal(catalog.petals.find((petal) => petal.type === 104).forgeableUnique, false);
+      assert.equal(catalog.petals.find((petal) => petal.type === 118).forgeableUnique, false);
       assert.ok(catalog.mobs.some((mob) => mob.type === 7 && mob.rarities.includes(2)));
       assert.ok(
         !catalog.mobs.some((mob) => [13, 15, 17, 35, 57, 60, 62, 64, 66, 69, 84].includes(mob.type)),

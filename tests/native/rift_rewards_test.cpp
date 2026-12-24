@@ -91,8 +91,13 @@ void crown_ownership() {
     Guests store(database);
     winner = store.identify({}).token;
     other = store.identify({}).token;
-    require(store.pickup(winner, "preexisting-crown", 118, 9).committed,
-            "Fixture has an independently granted Crown");
+    sqlite3* db{};
+    florr::store::check(sqlite3_open(database.string().c_str(), &db), db);
+    florr::store::run(db, "UPDATE guests SET is_admin=1 WHERE token=?1", winner);
+    sqlite3_close(db);
+    require(store.admin_update_user(winner, winner, store.profile_version(winner),
+                                     {{118, 9, 1}}, std::nullopt).committed,
+            "Fixture has an administrator-granted Crown");
     const auto granted = store.redeem_rift_reward(winner, receipt('3'), 118, 9, 1000);
     require(granted.committed && granted.count == 2,
             "Crown has no Ultra qualification requirement");
@@ -117,17 +122,17 @@ void crown_ownership() {
             "Fixture initializes the previous owner's incremental profile history");
     const auto transferred = store.redeem_rift_reward(other, receipt('4'), 118, 9, 100000);
     require(transferred.committed && transferred.displaced_account == winner &&
-                transferred.count == 1 && balance(store, winner, 118, 9) == 0 &&
+                transferred.count == 1 && balance(store, winner, 118, 9) == 1 &&
                 store.profile_version(winner) == granted_version + 1,
-            "The next redemption transfers ownership and removes ordinary duplicate Crowns");
+            "The next redemption transfers ownership without touching administrator grants");
     require(!store.profile_changes(winner, granted_version, store.profile_version(winner), changes),
             "The displaced account must publish an absolute profile");
     const auto equipped = store.equipment(winner);
-    require(equipped.empty(),
-            "Displacement removes equipment for the former ordinary Crown holder");
+    require(equipped.size() == 1 && equipped.front().slot == 0 && equipped.front().type == 118,
+            "Displacement trims only equipment exceeding the independently granted balance");
     const auto replayed = store.redeem_rift_reward(winner, receipt('3'), 118, 9, 12000);
-    require(replayed.replayed && replayed.count == 0,
-            "A used receipt cannot take ownership back after its ordinary copy is removed");
+    require(replayed.replayed && replayed.count == 1,
+            "A used receipt cannot take ownership back");
     require(balance(store, other, 118, 9) == 1, "Replay leaves the latest owner unchanged");
     require(store.redeem_rift_reward(other, receipt('5'), 118, 9, 100001).count == 1 &&
                 balance(store, other, 118, 9) == 1,
@@ -179,16 +184,11 @@ void migrate_leases() {
     Guests store(database);
     first = store.identify({}).token;
     latest = store.identify({}).token;
-    require(store.pickup(first, "old-and-admin", 118, 9, 3).committed &&
-                store.pickup(latest, "latest", 118, 9).committed,
-            "Migration fixture contains old leases and one administrator grant");
-    sqlite3* fixture{};
-    florr::store::check(sqlite3_open(database.string().c_str(), &fixture), fixture);
-    florr::store::run(fixture,
-                      "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,118,9,3) "
-                      "ON CONFLICT(account,type,rarity) DO UPDATE SET count=excluded.count",
-                      first);
-    sqlite3_close(fixture);
+    sqlite3* db{};
+    florr::store::check(sqlite3_open(database.string().c_str(), &db), db);
+    florr::store::run(db, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,118,9,3)", first);
+    florr::store::run(db, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,118,9,1)", latest);
+    sqlite3_close(db);
     require(store.change_equipment(first, "equip-old",
                 florr::store::equipment_operation::select_loadout,
                 {{0, 118, 9}, {1, 118, 9}, {2, 118, 9}}).committed,
@@ -198,7 +198,8 @@ void migrate_leases() {
   florr::store::check(sqlite3_open(database.string().c_str(), &db), db);
   {
     using namespace florr::store;
-    execute(db, "DELETE FROM schema_migrations WHERE version>=38; PRAGMA user_version=37;"
+    execute(db, "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
+                "DELETE FROM schema_migrations WHERE version>=38; PRAGMA user_version=37;"
                 "CREATE TABLE rift_crown_leases(receipt TEXT PRIMARY KEY,account TEXT,expires_at REAL);");
     for (const auto& [id, owner, expiry] :
          std::vector<std::tuple<std::string, std::string, int>>{
@@ -211,11 +212,11 @@ void migrate_leases() {
   sqlite3_close(db);
   {
     Guests store(database);
-    require(balance(store, first, 118, 9) == 0 && balance(store, latest, 118, 9) == 1 &&
-                store.equipment(first).empty(),
-            "Migration keeps only the latest ordinary Crown owner and clears legacy duplicates");
+    require(balance(store, first, 118, 9) == 1 && balance(store, latest, 118, 9) == 1 &&
+                store.equipment(first).size() == 1,
+            "Migration keeps the latest owner, removes old leased copies and preserves admin grants");
     require(store.redeem_rift_reward(first, receipt('7'), 118, 9, 99999).replayed &&
-                balance(store, first, 118, 9) == 0,
+                balance(store, first, 118, 9) == 1,
             "Migration preserves receipt replay protection");
   }
 }

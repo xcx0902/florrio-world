@@ -2,6 +2,7 @@
 
 #include "core/id.hpp"
 #include "core/level_stats.hpp"
+#include "core/npc_rules.hpp"
 #include "store/account_queries.hpp"
 #include "store/sqlite.hpp"
 
@@ -316,8 +317,9 @@ WorldSettings Guests::world_settings(bool include_lists) const {
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 7)), {},
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 8)), {},
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 9)),
-                       sqlite3_column_int(query.value, 10) != 0};
+                       sqlite3_column_int(query.value, 10) != 0, {}};
   if (include_lists) {
+    result.unique_fixed_cooldowns = unique_fixed_cooldowns(db_);
     Statement areas(db_, "SELECT map_id,area_per_mob FROM spawn_area_overrides");
     while (areas.step() == SQLITE_ROW) {
       result.area_per_mob_overrides.emplace(column_text(areas.value, 0),
@@ -353,7 +355,9 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
                               const std::optional<std::map<std::string, std::uint32_t>>&
                                   area_per_mob_overrides,
                               std::optional<std::int64_t> daily_login_stars,
-                              std::optional<bool> cancel_mark_confinement) {
+                              std::optional<bool> cancel_mark_confinement,
+                              const std::optional<std::map<std::uint32_t, std::uint32_t>>&
+                                  fixed_cooldowns) {
   if (memory_) return {false, "unavailable-in-rift"};
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
@@ -381,6 +385,12 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
   if (forge_cooldown &&
       (forge_cooldown->min_seconds < 0 || forge_cooldown->min_seconds > forge_cooldown->max_seconds ||
        forge_cooldown->max_seconds > std::numeric_limits<std::uint32_t>::max())) {
+    return {false, "invalid-forge-cooldown"};
+  }
+  if (fixed_cooldowns &&
+      std::ranges::any_of(*fixed_cooldowns, [](const auto& entry) {
+        return !core::forgeable_petal(entry.first);
+      })) {
     return {false, "invalid-forge-cooldown"};
   }
   if (super_spawn_cooldown_seconds &&
@@ -430,6 +440,16 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
     execute(db_, "UPDATE profiles SET version=version+1 WHERE version<9223372036854775807 "
                  "AND account IN (SELECT account FROM hel_confinement);"
                  "DELETE FROM hel_confinement;");
+  }
+  if (fixed_cooldowns) {
+    std::string encoded = "[";
+    for (const auto& [type, seconds] : *fixed_cooldowns) {
+      if (encoded.size() > 1) encoded += ',';
+      encoded += "{\"type\":" + std::to_string(type) +
+                 ",\"seconds\":" + std::to_string(seconds) + "}";
+    }
+    encoded += ']';
+    run(db_, "UPDATE world_settings SET unique_fixed_cooldowns=?1 WHERE id=1", encoded);
   }
   if (area_per_mob_overrides) {
     execute(db_, "DELETE FROM spawn_area_overrides");
@@ -561,21 +581,8 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
                           owned(db_, account, item.type, item.rarity))) {
       return {false, "inventory-overflow"};
     }
-    const auto previous_count = owned(db_, account, item.type, item.rarity);
     set_balance(db_, account, item.type, item.rarity, item.count);
-    if (item.rarity == 9) {
-      const auto protected_count =
-          std::min(protected_owned(db_, account, item.type), item.count);
-      set_protected_owned(db_, account, item.type, protected_count);
-      if (global_crown_type(item.type) && item.count > previous_count &&
-          item.count > protected_count) {
-        std::string crown_error;
-        if (!transfer_crown_holder(db_, item.type, account, crown_error))
-          return {false, crown_error};
-      }
-    }
   }
-  reconcile_crown_holders(db_);
   remap_equipment(db_, account, old_slots, new_slots, InventoryCheck::required);
   // Saving inventory alone preserves progress within the current level.
   run(db_, "UPDATE profiles SET version=version+1,experience=?2,"
@@ -585,48 +592,6 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
       stars ? static_cast<std::int64_t>(*stars) : -1);
   transaction.commit();
   return {true, {}};
-}
-
-AdminResult Guests::admin_grant_unique(const std::string& actor, const std::string& account,
-                                        std::uint64_t version, std::uint32_t type,
-                                        bool protected_item) {
-  if (memory_) return {false, "unavailable-in-rift"};
-  if (type < 1 || type > limits::maximum_petal_type) return {false, "invalid-unique-grant"};
-  std::lock_guard lock(mutex_);
-  Transaction transaction(db_);
-  if (!administrator(db_, actor)) return {false, "admin-required"};
-  Statement profile(db_, "SELECT version FROM profiles WHERE account=?1", account);
-  if (profile.step() != SQLITE_ROW) return {false, "unknown-user"};
-  if (static_cast<std::uint64_t>(sqlite3_column_int64(profile.value, 0)) != version ||
-      version >= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
-    return {false, "version-conflict"};
-  }
-  const auto current = owned(db_, account, type, 9);
-  if (current >= std::numeric_limits<std::uint32_t>::max())
-    return {false, "inventory-overflow"};
-  if (!protected_item && global_crown_type(type)) {
-    std::string crown_error;
-    if (!transfer_crown_holder(db_, type, account, crown_error))
-      return {false, crown_error};
-  }
-  set_balance(db_, account, type, 9, current + 1);
-  if (protected_item) {
-    const auto protected_count = protected_owned(db_, account, type);
-    if (protected_count >= std::numeric_limits<std::uint32_t>::max())
-      return {false, "inventory-overflow"};
-    set_protected_owned(db_, account, type, protected_count + 1);
-  }
-  run(db_, "UPDATE profiles SET version=version+1 WHERE account=?1", account);
-  transaction.commit();
-  return {true, {}};
-}
-
-void Guests::reconcile_unique_crowns() {
-  if (memory_) return;
-  std::lock_guard lock(mutex_);
-  Transaction transaction(db_);
-  reconcile_crown_holders(db_);
-  transaction.commit();
 }
 
 }  // namespace florr::store

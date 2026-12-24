@@ -351,7 +351,7 @@ void migration_preserves_confinement(const std::filesystem::path& directory) {
       token = guests.identify("").token;
       guests.mark_in_hel(token, 1800000300);
     }
-    const auto sql = "ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+    const auto sql = "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
                      "DELETE FROM schema_migrations WHERE version>" + std::to_string(schema) +
                      "; PRAGMA user_version=" + std::to_string(schema) + ";";
     execute_sql(path, sql.c_str());

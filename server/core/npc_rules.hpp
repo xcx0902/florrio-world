@@ -7,8 +7,6 @@ namespace florr::core {
 
 inline constexpr double trader_cooldown = 24 * 60 * 60;
 inline constexpr double oracle_cooldown = 28 * 60;
-inline constexpr std::uint32_t mjolnir_type = 94;
-inline constexpr double mjolnir_unique_cooldown = 3 * 60 * 60;
 inline constexpr double crystal_recharge_half_life = 12 * 60 * 60;
 inline constexpr std::array<std::uint32_t, 8> oracle_costs{7, 11, 19, 34, 65, 128, 253, 2503};
 inline constexpr std::array<std::int64_t, 8> absorb_experience{

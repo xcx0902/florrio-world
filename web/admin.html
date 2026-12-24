@@ -175,10 +175,7 @@
                     </div>
                     <div class="section-heading inventory-heading">
                       <h3>Inventory <span class="muted">含装备</span></h3>
-                      <div class="inventory-actions">
-                        <button id="add-user-item" type="button">+ 添加花瓣</button>
-                        <button id="grant-user-unique" type="button">+ 发放 Unique</button>
-                      </div>
+                      <button id="add-user-item" type="button">+ 添加花瓣</button>
                     </div>
                     <div id="user-inventory" class="inventory"></div>
                     <div class="save-row">
@@ -314,6 +311,10 @@
                 <label for="forge-max-seconds">最长冷却（秒）</label>
                 <input id="forge-max-seconds" type="number" min="0" max="4294967295" step="1" required />
                 <span class="muted">下次锻造生效。<a href="/unique">查看和调整现有 Unique 冷却</a></span>
+                <details class="unique-cooldown-details">
+                  <summary>按 Unique 设置固定锻造冷却（秒）</summary>
+                  <div id="unique-fixed-cooldowns"></div>
+                </details>
               </div>
               <div class="inventory-heading">
                 <h3>奖励花瓣集合</h3>
@@ -543,26 +544,6 @@
           <button id="item-remove" class="icon danger" type="button" aria-label="移除花瓣" title="移除花瓣">&#215;</button>
           <button id="item-cancel" type="button">取消</button>
           <button id="item-save" class="primary" type="submit">应用</button>
-        </div>
-      </form>
-    </dialog>
-    <dialog id="unique-grant-dialog" aria-labelledby="unique-grant-title">
-      <form id="unique-grant-form">
-        <div class="section-heading">
-          <h2 id="unique-grant-title">发放 Unique</h2>
-          <button id="unique-grant-close" class="icon" type="button" aria-label="关闭发放窗口" title="关闭">&#215;</button>
-        </div>
-        <label for="unique-grant-type">Unique 花瓣</label>
-        <select id="unique-grant-type" required></select>
-        <label class="checkbox unique-protection-option">
-          <input id="unique-grant-protected" type="checkbox" />
-          发放此 Unique（永久绑定，不被别人抢走）
-        </label>
-        <p class="muted">不勾选则按普通 Unique 规则处理；王冠的普通副本全局仅保留一个持有者。</p>
-        <p id="unique-grant-status" class="message" role="status" hidden></p>
-        <div class="save-row">
-          <button id="unique-grant-cancel" type="button">取消</button>
-          <button id="unique-grant-submit" class="primary" type="submit">确认发放</button>
         </div>
       </form>
     </dialog>

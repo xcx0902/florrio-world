@@ -63,11 +63,6 @@ struct InventoryEntry {
   std::int64_t count{};
 };
 
-struct ProtectedUniqueEntry {
-  std::uint32_t type{};
-  std::int64_t count{};
-};
-
 // Only mutations whose entire effect on the native profile is known can
 // advance a cached version. Other writes leave a gap and force a fresh read.
 struct ProfileChange {
@@ -129,6 +124,7 @@ struct WorldSettings {
   std::map<std::string, std::uint32_t> area_per_mob_overrides;
   std::uint32_t daily_login_stars{};
   bool cancel_mark_confinement{};
+  std::map<std::uint32_t, std::uint32_t> unique_fixed_cooldowns;
 };
 
 struct AdminResult {
@@ -405,8 +401,6 @@ class Guests {
                                 std::uint64_t version, const std::vector<InventoryEntry>& inventory,
                                 std::optional<std::uint32_t> level,
                                 std::optional<std::uint32_t> stars = std::nullopt);
-  AdminResult admin_grant_unique(const std::string& actor, const std::string& account,
-                                 std::uint64_t version, std::uint32_t type, bool protected_item);
   AdminResult admin_update_starter(const std::string& actor, std::uint64_t version,
                                    const std::vector<InventoryEntry>& inventory);
   AdminResult admin_update_settings(
@@ -421,7 +415,8 @@ class Guests {
       std::optional<std::int64_t> area_per_mob = std::nullopt,
       const std::optional<std::map<std::string, std::uint32_t>>& area_per_mob_overrides = std::nullopt,
       std::optional<std::int64_t> daily_login_stars = std::nullopt,
-      std::optional<bool> cancel_mark_confinement = std::nullopt);
+      std::optional<bool> cancel_mark_confinement = std::nullopt,
+      const std::optional<std::map<std::uint32_t, std::uint32_t>>& unique_fixed_cooldowns = std::nullopt);
   [[nodiscard]] std::vector<PublicUnique> public_uniques() const;
   AdminResult admin_update_unique(const std::string& actor, std::int64_t type,
                                   std::uint64_t forge_count, std::int64_t ready_at_ms,
@@ -493,9 +488,6 @@ class Guests {
   // Administrative balances exclude Titan-owned uniques.
   [[nodiscard]] std::vector<InventoryEntry> administrative_inventory(
       const std::string& token) const;
-  [[nodiscard]] std::vector<ProtectedUniqueEntry> protected_uniques(
-      const std::string& token) const;
-  void reconcile_unique_crowns();
   void record_mob_defeat(const std::string& token, const std::string& key, std::uint32_t type,
                          std::uint8_t rarity, std::uint32_t experience);
   [[nodiscard]] std::vector<MobDefeatCount> mob_defeats(const std::string& token) const;

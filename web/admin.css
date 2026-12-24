@@ -453,40 +453,6 @@ fieldset {
   font-size: 12px;
   padding: 4px 8px;
 }
-
-.inventory-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.protected-unique-badge {
-  position: absolute;
-  z-index: 2;
-  right: -4px;
-  bottom: -4px;
-  padding: 2px 5px;
-  border: 1px solid #b99a48;
-  border-radius: 999px;
-  background: #fff7d6;
-  color: #634d12;
-  font-size: 9px;
-  line-height: 1.2;
-  pointer-events: none;
-}
-#unique-grant-dialog {
-  width: min(460px, calc(100% - 28px));
-}
-#unique-grant-dialog form {
-  display: grid;
-  gap: 14px;
-}
-#unique-grant-type {
-  width: 100%;
-}
-.unique-protection-option {
-  white-space: normal;
-  color: #344f3c;
-}
 .inventory-heading h3 span {
   margin-left: 5px;
   font-size: 10px;
@@ -581,21 +547,25 @@ fieldset {
 #settings-fields .level-row input {
   width: 140px;
 }
+.unique-cooldown-details,
 .super-cooldown-details,
 .spawn-area-details {
   width: 100%;
 }
+.unique-cooldown-details summary,
 .super-cooldown-details summary,
 .spawn-area-details summary {
   cursor: pointer;
   color: #286344;
 }
+#unique-fixed-cooldowns,
 #super-spawn-overrides,
 #area-per-mob-overrides {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
   gap: 10px 24px;
 }
+#unique-fixed-cooldowns label,
 #super-spawn-overrides label,
 #area-per-mob-overrides label {
   display: flex;
@@ -604,6 +574,7 @@ fieldset {
   gap: 8px;
   overflow-wrap: anywhere;
 }
+#settings-fields #unique-fixed-cooldowns input,
 #settings-fields #super-spawn-overrides input,
 #settings-fields #area-per-mob-overrides input {
   width: 110px;

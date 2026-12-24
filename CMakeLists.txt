@@ -275,10 +275,6 @@ if(BUILD_TESTING)
   target_link_libraries(world_store_test PRIVATE world_server)
   add_test(NAME world_store COMMAND world_store_test)
 
-  add_executable(world_protected_unique_test tests/native/protected_unique_test.cpp)
-  target_link_libraries(world_protected_unique_test PRIVATE world_server)
-  add_test(NAME world_protected_unique COMMAND world_protected_unique_test)
-
   add_executable(world_crown_unique_test tests/native/crown_unique_test.cpp)
   target_link_libraries(world_crown_unique_test PRIVATE world_server)
   add_test(NAME world_crown_unique COMMAND world_crown_unique_test)
