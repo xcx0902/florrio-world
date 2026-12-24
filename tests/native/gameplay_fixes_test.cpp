@@ -157,6 +157,57 @@ void bean_fixed_damage_and_allied_bonus() {
   }
 }
 
+void tomato_damage_grows_after_activation() {
+  for (const auto& tier : w::rarity_registry) {
+    auto instance = world();
+    const auto& rules = catalog()->petal(w::Petal::tomato).rarities[tier.kind];
+    check(rules && rules->damage_range, "Tomato exports a damage range at every rarity");
+    const double low = rules->damage_range->front();
+    const double high = rules->damage_range->back();
+    const double base_radius = catalog()->petal(w::Petal::tomato).simulation_radius;
+    const auto tomato = petal(*instance, w::Petal::tomato, {3065, 3000}, tier.kind);
+    auto* value = instance->profile(tomato);
+    check(value && std::abs(value->damage - low) < 1e-6 &&
+              std::abs(value->radius - base_radius) < 1e-6 &&
+              std::abs(value->display_radius - base_radius) < 1e-6,
+          "Tomato starts at its rarity's low damage and base radius");
+    check(std::abs(high - low * 14) < std::max(1e-6, high * 1e-12),
+          "Tomato's upper damage endpoint is fourteen times its lower endpoint");
+
+    for (int i = 0; i < 20; ++i) instance->step(.05);
+    check(std::abs(value->damage - low) < 1e-6 &&
+              std::abs(value->radius - base_radius) < 1e-6,
+          "Tomato waits through its one-second activation delay before growing");
+    for (int i = 0; i < 10; ++i) instance->step(.05);
+    const double middle = (low + high) / 2;
+    check(std::abs(value->damage - middle) < 1e-5 &&
+              std::abs(value->radius - base_radius * 1.25) < 1e-6 &&
+              std::abs(value->display_radius - value->radius) < 1e-9,
+          "Tomato damage and collision/display radius grow together halfway through");
+    for (int i = 0; i < 10; ++i) instance->step(.05);
+    check(std::abs(value->damage - high) < 1e-5 &&
+              std::abs(value->radius - base_radius * 1.5) < 1e-6 &&
+              std::abs(value->display_radius - value->radius) < 1e-9,
+          "Tomato reaches and clamps at maximum damage and radius after one growth second");
+    for (int i = 0; i < 20; ++i) instance->step(.05);
+    check(std::abs(value->damage - high) < 1e-5 &&
+              std::abs(value->radius - base_radius * 1.5) < 1e-6,
+          "A fully grown Tomato keeps its maximum values");
+
+    const auto target = instance->spawn_mob(w::Mob::rock,
+        instance->bodies().find(tomato)->position + core::Vec2{34, 0}, 15, 1e6);
+    instance->profile(target)->armor = 0;
+    instance->profile(target)->damage = 0;
+    instance->step(.001);
+    check(std::any_of(instance->events().begin(), instance->events().end(), [&](const auto& event) {
+            const auto* change = event.template get<w::event::HealthChange>();
+            return event.entity == target && change && change->hit.source.entity == tomato &&
+                   change->delta < 0;
+          }),
+          "A grown Tomato produces a real positive-damage contact against a mob");
+  }
+}
+
 void attraction_eligibility() {
   for (const auto kind : {w::Petal::wing, w::Petal::lightning, w::Petal::heavy,
                           w::Petal::bean, w::Petal::magnet}) {
@@ -601,6 +652,7 @@ void invulnerability_prevents_aggro() {
 int main() {
   try {
     bean_fixed_damage_and_allied_bonus();
+    tomato_damage_grows_after_activation();
     attraction_eligibility();
     dandelion_copies_follow_the_orbit();
     poo_changes_acquisition_only();
