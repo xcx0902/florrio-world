@@ -1087,11 +1087,16 @@ std::vector<Bytes> world_delta_records(LogicalSession& state, PhaseDurations& ph
     append_petal_slots(state, records);
     append_npc_interaction(state, records, false);
     if (const auto* body = player_body) {
-      if (state.entity_x != static_cast<float>(body->position.x) ||
-          state.entity_y != static_cast<float>(body->position.y)) {
-        state.entity_x = static_cast<float>(body->position.x);
-        state.entity_y = static_cast<float>(body->position.y);
-        records.push_back(wire::camera_delta(32770, state.entity_x, state.entity_y));
+      const auto next_x = static_cast<float>(body->position.x);
+      const auto next_y = static_cast<float>(body->position.y);
+      const bool x_changed = state.entity_x != next_x;
+      const bool y_changed = state.entity_y != next_y;
+      if (x_changed || y_changed) {
+        state.entity_x = next_x;
+        state.entity_y = next_y;
+        records.push_back(wire::camera_delta(
+            view_handle, x_changed ? std::optional<float>{next_x} : std::nullopt,
+            y_changed ? std::optional<float>{next_y} : std::nullopt));
       }
     }
     const auto zoom = static_cast<float>(1 / (1 + world->player_stats(state.life).vision_delta));
