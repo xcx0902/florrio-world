@@ -14,6 +14,10 @@ std::int64_t usable_owned(sqlite3* db, const std::string& token, std::int64_t ty
 std::int64_t protected_owned(sqlite3* db, const std::string& token, std::int64_t type);
 void set_protected_owned(sqlite3* db, const std::string& token, std::int64_t type,
                          std::int64_t count);
+bool global_crown_type(std::uint32_t type);
+bool transfer_crown_holder(sqlite3* db, std::uint32_t type, const std::string& account,
+                           std::string& error);
+void reconcile_crown_holders(sqlite3* db);
 void set_balance(sqlite3* db, const std::string& token, std::int64_t type, int rarity,
                  std::int64_t count);
 void insert_equipment(sqlite3* db, const std::string& token, std::uint32_t slot, std::int64_t type,

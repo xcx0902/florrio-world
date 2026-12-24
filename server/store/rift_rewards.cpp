@@ -70,19 +70,26 @@ PickupResult Guests::redeem_rift_reward(const std::string& token, const std::str
   run(db_, "INSERT INTO rift_rewards(receipt,account,type,rarity) VALUES(?1,?2,?3,?4)", receipt_id,
       token, type, rarity);
   if (type == 118) {
-    run(db_, "INSERT INTO forged_uniques(type,owner,forged_at,ready_at,forge_count) "
-             "VALUES(118,?1,?2,?2,?3) ON CONFLICT(type) DO UPDATE SET owner=excluded.owner,"
-             "forged_at=excluded.forged_at,ready_at=excluded.ready_at,forge_count=excluded.forge_count",
-        token, now, forge_count + 1);
-    if (!previous_owner.empty() && previous_owner != token) {
-      const auto available = usable_owned(db_, previous_owner, type, rarity);
-      std::int64_t equipped{};
-      for (const auto& item : read_equipment(db_, previous_owner)) {
-        if (item.type == type && item.rarity == rarity && ++equipped > available)
-          run(db_, "DELETE FROM equipment WHERE account=?1 AND slot=?2", previous_owner, item.slot);
-      }
-      run(db_, "UPDATE profiles SET version=version+1 WHERE account=?1", previous_owner);
+    if (previous_owner.empty()) {
+      run(db_, "INSERT INTO forged_uniques(type,owner,forged_at,ready_at,forge_count) "
+               "VALUES(118,?1,?2,?2,1)", token, now);
+    } else if (previous_owner == token) {
+      run(db_, "UPDATE forged_uniques SET forged_at=?1,ready_at=?1,forge_count=forge_count+1 "
+               "WHERE type=118 AND owner=?2 AND forge_count<9223372036854775807", now, token);
+      if (sqlite3_changes(db_) != 1)
+        return {false, false, 0, 0, "integer-overflow"};
+    } else {
+      std::string crown_error;
+      if (!transfer_crown_holder(db_, type, token, crown_error))
+        return {false, false, 0, 0, crown_error};
+      run(db_, "UPDATE forged_uniques SET forged_at=?1,ready_at=?1 WHERE type=118 AND owner=?2",
+          now, token);
+      if (sqlite3_changes(db_) != 1)
+        return {false, false, 0, 0, "crown-transfer-failed"};
     }
+    std::string crown_error;
+    if (!transfer_crown_holder(db_, type, token, crown_error))
+      return {false, false, 0, 0, crown_error};
   } else {
     set_balance(db_, token, type, rarity, balance + 1);
   }
@@ -92,12 +99,8 @@ PickupResult Guests::redeem_rift_reward(const std::string& token, const std::str
   std::lock_guard cache_lock(operations_->mutex);
   transaction.commit();
   if (type == 118) {
-    // Ownership changes require absolute inventories, not ordinary pickup increments.
-    for (const auto& account : {token, previous_owner}) {
-      if (const auto history = operations_->profile_history.find(account);
-          history != operations_->profile_history.end())
-        history->second = {};
-    }
+    // Ownership changes and duplicate Crown cleanup require absolute inventories.
+    operations_->profile_history.clear();
   } else {
     operations_->record_change(token, {next, ProfileChange::Kind::pickup, type, rarity, 1});
     operations_->notices.emplace(std::pair{token, next},

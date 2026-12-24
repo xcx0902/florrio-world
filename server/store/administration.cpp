@@ -561,13 +561,21 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
                           owned(db_, account, item.type, item.rarity))) {
       return {false, "inventory-overflow"};
     }
+    const auto previous_count = owned(db_, account, item.type, item.rarity);
     set_balance(db_, account, item.type, item.rarity, item.count);
     if (item.rarity == 9) {
       const auto protected_count =
           std::min(protected_owned(db_, account, item.type), item.count);
       set_protected_owned(db_, account, item.type, protected_count);
+      if (global_crown_type(item.type) && item.count > previous_count &&
+          item.count > protected_count) {
+        std::string crown_error;
+        if (!transfer_crown_holder(db_, item.type, account, crown_error))
+          return {false, crown_error};
+      }
     }
   }
+  reconcile_crown_holders(db_);
   remap_equipment(db_, account, old_slots, new_slots, InventoryCheck::required);
   // Saving inventory alone preserves progress within the current level.
   run(db_, "UPDATE profiles SET version=version+1,experience=?2,"
@@ -596,6 +604,11 @@ AdminResult Guests::admin_grant_unique(const std::string& actor, const std::stri
   const auto current = owned(db_, account, type, 9);
   if (current >= std::numeric_limits<std::uint32_t>::max())
     return {false, "inventory-overflow"};
+  if (!protected_item && global_crown_type(type)) {
+    std::string crown_error;
+    if (!transfer_crown_holder(db_, type, account, crown_error))
+      return {false, crown_error};
+  }
   set_balance(db_, account, type, 9, current + 1);
   if (protected_item) {
     const auto protected_count = protected_owned(db_, account, type);
@@ -606,6 +619,14 @@ AdminResult Guests::admin_grant_unique(const std::string& actor, const std::stri
   run(db_, "UPDATE profiles SET version=version+1 WHERE account=?1", account);
   transaction.commit();
   return {true, {}};
+}
+
+void Guests::reconcile_unique_crowns() {
+  if (memory_) return;
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  reconcile_crown_holders(db_);
+  transaction.commit();
 }
 
 }  // namespace florr::store

@@ -117,17 +117,17 @@ void crown_ownership() {
             "Fixture initializes the previous owner's incremental profile history");
     const auto transferred = store.redeem_rift_reward(other, receipt('4'), 118, 9, 100000);
     require(transferred.committed && transferred.displaced_account == winner &&
-                transferred.count == 1 && balance(store, winner, 118, 9) == 1 &&
+                transferred.count == 1 && balance(store, winner, 118, 9) == 0 &&
                 store.profile_version(winner) == granted_version + 1,
-            "The next redemption transfers ownership without touching administrator grants");
+            "The next redemption transfers ownership and removes ordinary duplicate Crowns");
     require(!store.profile_changes(winner, granted_version, store.profile_version(winner), changes),
             "The displaced account must publish an absolute profile");
     const auto equipped = store.equipment(winner);
-    require(equipped.size() == 1 && equipped.front().slot == 0 && equipped.front().type == 118,
-            "Displacement trims only equipment exceeding the independently granted balance");
+    require(equipped.empty(),
+            "Displacement removes equipment for the former ordinary Crown holder");
     const auto replayed = store.redeem_rift_reward(winner, receipt('3'), 118, 9, 12000);
-    require(replayed.replayed && replayed.count == 1,
-            "A used receipt cannot take ownership back");
+    require(replayed.replayed && replayed.count == 0,
+            "A used receipt cannot take ownership back after its ordinary copy is removed");
     require(balance(store, other, 118, 9) == 1, "Replay leaves the latest owner unchanged");
     require(store.redeem_rift_reward(other, receipt('5'), 118, 9, 100001).count == 1 &&
                 balance(store, other, 118, 9) == 1,
@@ -182,6 +182,13 @@ void migrate_leases() {
     require(store.pickup(first, "old-and-admin", 118, 9, 3).committed &&
                 store.pickup(latest, "latest", 118, 9).committed,
             "Migration fixture contains old leases and one administrator grant");
+    sqlite3* fixture{};
+    florr::store::check(sqlite3_open(database.string().c_str(), &fixture), fixture);
+    florr::store::run(fixture,
+                      "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,118,9,3) "
+                      "ON CONFLICT(account,type,rarity) DO UPDATE SET count=excluded.count",
+                      first);
+    sqlite3_close(fixture);
     require(store.change_equipment(first, "equip-old",
                 florr::store::equipment_operation::select_loadout,
                 {{0, 118, 9}, {1, 118, 9}, {2, 118, 9}}).committed,
@@ -204,11 +211,11 @@ void migrate_leases() {
   sqlite3_close(db);
   {
     Guests store(database);
-    require(balance(store, first, 118, 9) == 1 && balance(store, latest, 118, 9) == 1 &&
-                store.equipment(first).size() == 1,
-            "Migration keeps the latest owner, removes old leased copies and preserves admin grants");
+    require(balance(store, first, 118, 9) == 0 && balance(store, latest, 118, 9) == 1 &&
+                store.equipment(first).empty(),
+            "Migration keeps only the latest ordinary Crown owner and clears legacy duplicates");
     require(store.redeem_rift_reward(first, receipt('7'), 118, 9, 99999).replayed &&
-                balance(store, first, 118, 9) == 1,
+                balance(store, first, 118, 9) == 0,
             "Migration preserves receipt replay protection");
   }
 }

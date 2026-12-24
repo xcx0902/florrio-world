@@ -59,7 +59,7 @@ struct Operation {
     return result;
   }
 
-  Result commit(Result result, bool equipment_only = false) {
+  Result commit(Result result, bool equipment_only = false, bool invalidate_profiles = false) {
     auto* db = transaction.db;
     run(db,
         "UPDATE profiles SET version=version+1 WHERE account=?1 "
@@ -78,6 +78,7 @@ struct Operation {
     static_cast<Result&>(entry.result) = result;
     std::lock_guard lock(cache.mutex);
     transaction.commit();
+    if (invalidate_profiles) cache.profile_history.clear();
     if (equipment_only) cache.record_change(token, {result.version, ProfileChange::Kind::equipment});
     cache.economy.merge(staged);
     return result;
@@ -281,10 +282,12 @@ EconomyResult Guests::consume_equipped(const std::string& token, const std::stri
   if (sqlite3_changes(db_) != 1) {
     return rejected("item-not-available");
   }
+  const bool crown = item.rarity == 9 && global_crown_type(item.type);
+  if (crown) reconcile_crown_holders(db_);
   EconomyResult result;
   result.success = true;
   result.consumed = 1;
-  return write.commit(result);
+  return write.commit(result, false, crown);
 }
 
 core::TalentSet Guests::talents(const std::string& token) const {

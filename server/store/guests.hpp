@@ -495,6 +495,7 @@ class Guests {
       const std::string& token) const;
   [[nodiscard]] std::vector<ProtectedUniqueEntry> protected_uniques(
       const std::string& token) const;
+  void reconcile_unique_crowns();
   void record_mob_defeat(const std::string& token, const std::string& key, std::uint32_t type,
                          std::uint8_t rarity, std::uint32_t experience);
   [[nodiscard]] std::vector<MobDefeatCount> mob_defeats(const std::string& token) const;

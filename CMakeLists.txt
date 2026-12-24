@@ -279,6 +279,10 @@ if(BUILD_TESTING)
   target_link_libraries(world_protected_unique_test PRIVATE world_server)
   add_test(NAME world_protected_unique COMMAND world_protected_unique_test)
 
+  add_executable(world_crown_unique_test tests/native/crown_unique_test.cpp)
+  target_link_libraries(world_crown_unique_test PRIVATE world_server)
+  add_test(NAME world_crown_unique COMMAND world_crown_unique_test)
+
   add_executable(world_npc_store_test tests/native/npc_store_test.cpp)
   target_link_libraries(world_npc_store_test PRIVATE world_server)
   add_test(NAME world_npc_store COMMAND world_npc_store_test)

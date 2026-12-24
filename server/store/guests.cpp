@@ -110,6 +110,105 @@ void set_protected_owned(sqlite3* db, const std::string& token, std::int64_t typ
       token, type, count);
 }
 
+bool global_crown_type(std::uint32_t type) { return type == 104 || type == 118; }
+
+bool transfer_crown_holder(sqlite3* db, std::uint32_t type, const std::string& account,
+                           std::string& error) {
+  if (!global_crown_type(type) || !has_profile(db, account)) {
+    error = "invalid-crown-owner";
+    return false;
+  }
+  std::set<std::string> displaced;
+  Statement holders(
+      db, "SELECT i.account FROM inventory i WHERE i.type=?1 AND i.rarity=9 AND "
+          "i.count>COALESCE((SELECT p.count FROM protected_uniques p "
+          "WHERE p.account=i.account AND p.type=i.type),0) AND i.account<>?2",
+      type, account);
+  while (holders.step() == SQLITE_ROW) displaced.insert(column_text(holders.value, 0));
+  std::string forged_owner;
+  if (type == 118) {
+    Statement forged(db, "SELECT owner,forge_count FROM forged_uniques WHERE type=118");
+    if (forged.step() == SQLITE_ROW) {
+      forged_owner = column_text(forged.value, 0);
+      if (forged_owner != account) displaced.insert(forged_owner);
+      if (forged_owner != account && sqlite3_column_int64(forged.value, 1) >=
+                                          std::numeric_limits<std::int64_t>::max()) {
+        error = "crown-version-exhausted";
+        return false;
+      }
+    }
+  }
+  // Preflight every visible profile mutation before changing either owner.
+  for (const auto& owner : displaced) {
+    Statement profile(db, "SELECT version FROM profiles WHERE account=?1", owner);
+    if (profile.step() != SQLITE_ROW || sqlite3_column_int64(profile.value, 0) >=
+                                            std::numeric_limits<std::int64_t>::max()) {
+      error = "profile-version-exhausted";
+      return false;
+    }
+  }
+  for (const auto& owner : displaced) {
+    const auto balance = owned(db, owner, type, 9);
+    const auto protected_count = std::min(balance, protected_owned(db, owner, type));
+    if (protected_count != protected_owned(db, owner, type))
+      set_protected_owned(db, owner, type, protected_count);
+    if (balance != protected_count) set_balance(db, owner, type, 9, protected_count);
+    std::int64_t keep_equipped{};
+    for (const auto& item : read_equipment(db, owner)) {
+      if (item.type != type || item.rarity != 9) continue;
+      if (++keep_equipped > protected_count)
+        run(db, "DELETE FROM equipment WHERE account=?1 AND slot=?2", owner, item.slot);
+    }
+    run(db, "UPDATE profiles SET version=version+1 WHERE account=?1", owner);
+  }
+  if (type == 118 && !forged_owner.empty() && forged_owner != account) {
+    run(db, "UPDATE forged_uniques SET owner=?1,forge_count=forge_count+1 WHERE type=118 "
+            "AND owner=?2 AND forge_count<9223372036854775807", account, forged_owner);
+    if (sqlite3_changes(db) != 1) {
+      error = "crown-version-exhausted";
+      return false;
+    }
+  }
+  run(db, "INSERT INTO crown_unique_owners(type,account) VALUES(?1,?2) "
+          "ON CONFLICT(type) DO UPDATE SET account=excluded.account", type, account);
+  return true;
+}
+
+void reconcile_crown_holders(sqlite3* db) {
+  for (const std::uint32_t type : {104u, 118u}) {
+    std::string holder;
+    if (type == 118) {
+      Statement forged(db, "SELECT owner FROM forged_uniques WHERE type=118");
+      if (forged.step() == SQLITE_ROW) holder = column_text(forged.value, 0);
+    }
+    if (holder.empty()) {
+      Statement current(db, "SELECT account FROM crown_unique_owners WHERE type=?1", type);
+      if (current.step() == SQLITE_ROW) {
+        const auto candidate = column_text(current.value, 0);
+        if (owned(db, candidate, type, 9) > protected_owned(db, candidate, type))
+          holder = candidate;
+      }
+    }
+    if (holder.empty()) {
+      Statement candidate(
+          db, "SELECT i.account FROM inventory i WHERE i.type=?1 AND i.rarity=9 AND "
+              "i.count>COALESCE((SELECT p.count FROM protected_uniques p "
+              "WHERE p.account=i.account AND p.type=i.type),0) "
+              "ORDER BY i.count-COALESCE((SELECT p.count FROM protected_uniques p "
+              "WHERE p.account=i.account AND p.type=i.type),0) DESC,i.account LIMIT 1",
+          type);
+      if (candidate.step() == SQLITE_ROW) holder = column_text(candidate.value, 0);
+    }
+    if (holder.empty()) {
+      run(db, "DELETE FROM crown_unique_owners WHERE type=?1", type);
+      continue;
+    }
+    std::string error;
+    if (!transfer_crown_holder(db, type, holder, error))
+      throw std::runtime_error("Cannot reconcile Crown ownership: " + error);
+  }
+}
+
 bool has_profile(sqlite3* db, const std::string& token) {
   Statement profile(db, "SELECT 1 FROM profiles WHERE account=?1", token);
   return profile.step() == SQLITE_ROW;

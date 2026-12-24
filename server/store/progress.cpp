@@ -17,13 +17,16 @@ struct PickupBatch {
   const std::string& rules_version;
   OperationCache::Pickups pickups;
   OperationCache::Notices notices;
+  bool invalidate_profile_history{};
 
   PickupResult claim(const PickupClaim& claim, std::int64_t max_balance);
 
   void publish(Transaction& transaction) {
     std::lock_guard lock(cache.mutex);
     transaction.commit();
+    if (invalidate_profile_history) cache.profile_history.clear();
     for (const auto& [key, pickup] : pickups) {
+      if (pickup.rarity == 9 && global_crown_type(pickup.type)) continue;
       cache.record_change(pickup.account, {pickup.result.version, ProfileChange::Kind::pickup,
                                            pickup.type, pickup.rarity, pickup.quantity});
     }
@@ -77,12 +80,20 @@ PickupResult PickupBatch::claim(const PickupClaim& claim, std::int64_t max_balan
   ++version;
   const auto after = current + count;
   set_balance(db, token, type, rarity, after);
+  if (rarity == 9 && global_crown_type(type)) {
+    std::string crown_error;
+    if (!transfer_crown_holder(db, type, token, crown_error))
+      throw std::runtime_error("Cannot transfer Crown pickup: " + crown_error);
+    invalidate_profile_history = true;
+  }
   run(db, "UPDATE profiles SET version=?1 WHERE account=?2", version, token);
   const auto profile_version = static_cast<std::uint64_t>(version);
   PickupResult result{true, false, profile_version, after, {}};
   pickups.emplace(drop_key, OperationCache::Pickup{token, rules_version, type, rarity, count, result});
-  notices.emplace(std::pair{token, profile_version},
-                  PickupOutbox{drop_key, type, rarity, count, profile_version});
+  if (!(rarity == 9 && global_crown_type(type))) {
+    notices.emplace(std::pair{token, profile_version},
+                    PickupOutbox{drop_key, type, rarity, count, profile_version});
+  }
   return result;
 }
 }  // namespace

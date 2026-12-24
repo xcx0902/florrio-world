@@ -388,7 +388,11 @@ constexpr const char* migrations[] = {
     "type INTEGER NOT NULL CHECK(type BETWEEN 1 AND 118),"
     "count INTEGER NOT NULL CHECK(typeof(count)='integer' AND count>0),"
     "PRIMARY KEY(account,type));"
-    "CREATE INDEX IF NOT EXISTS protected_uniques_type ON protected_uniques(type);"
+    "CREATE INDEX IF NOT EXISTS protected_uniques_type ON protected_uniques(type);",
+    // Version 41: one ordinary Crown holder per supported Crown type.
+    "CREATE TABLE IF NOT EXISTS crown_unique_owners("
+    "type INTEGER PRIMARY KEY CHECK(type IN(104,118)),"
+    "account TEXT NOT NULL REFERENCES profiles(account));"
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 
@@ -530,6 +534,7 @@ Guests::Guests(const std::filesystem::path& path, bool transient) {
           db_);
     check(sqlite3_busy_timeout(db_, 250), db_);
     migrate(db_);
+    reconcile_unique_crowns();
     operations_ = operations_for(db_);
     squad_level_limit_.store(world_settings().squad_level_limit, std::memory_order_relaxed);
     if (const auto* file = sqlite3_db_filename(db_, "main"); file && *file) {
