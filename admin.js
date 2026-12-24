@@ -263,16 +263,6 @@ function paintInventory(kind) {
     const definition = state.catalog.find((petal) => petal.type === item.type);
     const tile = gameIcon('petals', item, definition);
     tile.classList.add('inventory-row');
-    if (kind === 'user' && item.rarity === 9) {
-      const protectedCount = state.user?.protectedUniques?.find((entry) => entry.type === item.type)?.count || 0;
-      if (protectedCount > 0) {
-        tile.setAttribute('aria-label', `${tile.title}；永久绑定 ${protectedCount} 个`);
-        const badge = document.createElement('span');
-        badge.className = 'protected-unique-badge';
-        badge.textContent = `绑定 ×${protectedCount}`;
-        tile.append(badge);
-      }
-    }
     tile.addEventListener('click', () => openItemPicker(kind, index));
     return tile;
   }));
@@ -505,50 +495,6 @@ async function loadUser(id) {
   }
 }
 
-function openUniqueGrantDialog() {
-  if (!state.user) return;
-  const select = $('unique-grant-type');
-  select.replaceChildren(...state.catalog.filter((petal) => petal.rarities.includes(9)).map((petal) => {
-    const option = document.createElement('option');
-    option.value = String(petal.type);
-    option.textContent = `${petal.name} (#${petal.type})`;
-    return option;
-  }));
-  $('unique-grant-protected').checked = false;
-  $('unique-grant-submit').disabled = select.options.length === 0;
-  message('unique-grant-status', '');
-  $('unique-grant-dialog').showModal();
-}
-$('grant-user-unique').addEventListener('click', openUniqueGrantDialog);
-for (const id of ['unique-grant-close', 'unique-grant-cancel'])
-  $(id).addEventListener('click', () => $('unique-grant-dialog').close());
-$('unique-grant-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  if (!state.user) return;
-  const user = state.user;
-  const button = $('unique-grant-submit');
-  button.disabled = true;
-  try {
-    const result = await api('users/' + user.id + '/unique', {
-      method: 'POST',
-      body: JSON.stringify({
-        version: user.version,
-        type: Number($('unique-grant-type').value),
-        protected: $('unique-grant-protected').checked,
-      }),
-    });
-    await loadUser(user.id);
-    $('unique-grant-dialog').close();
-    message('user-status', result.protected
-      ? '已发放永久绑定 Unique。'
-      : '已发放普通 Unique。');
-  } catch (error) {
-    message('unique-grant-status', error.message, true);
-  } finally {
-    button.disabled = false;
-  }
-});
-
 async function loadStarter() {
   $('starter-fields').disabled = true;
   try {
@@ -603,6 +549,25 @@ function renderSuperCooldowns(settings) {
   }
 }
 
+function renderUniqueCooldowns(settings) {
+  const overrides = new Map(settings.uniqueFixedCooldowns.map(({ type, seconds }) => [type, seconds]));
+  const fields = $('unique-fixed-cooldowns');
+  fields.replaceChildren();
+  for (const petal of state.catalog.filter((petal) => petal.forgeableUnique)) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.max = '4294967295';
+    input.step = '1';
+    input.placeholder = '全局动态冷却';
+    input.dataset.type = petal.type;
+    input.value = overrides.get(petal.type) ?? '';
+    label.append(petal.name, input);
+    fields.append(label);
+  }
+}
+
 async function loadSettings() {
   $('settings-fields').disabled = true;
   try {
@@ -617,6 +582,7 @@ async function loadSettings() {
     $('squad-level-limit').value = state.settings.squadLevelLimit;
     $('forge-min-seconds').value = state.settings.forgeMinSeconds;
     $('forge-max-seconds').value = state.settings.forgeMaxSeconds;
+    renderUniqueCooldowns(state.settings);
     renderInventory('settings', state.settings.bugRewardPool);
     $('settings-dirty').textContent = '';
     message('settings-status', '');
@@ -865,6 +831,9 @@ $('settings-form').addEventListener('submit', async (event) => {
         squadLevelLimit: Number($('squad-level-limit').value),
         forgeMinSeconds: $('forge-min-seconds').valueAsNumber,
         forgeMaxSeconds: $('forge-max-seconds').valueAsNumber,
+        uniqueFixedCooldowns: [...$('unique-fixed-cooldowns').querySelectorAll('input')]
+          .filter((field) => field.value !== '')
+          .map((field) => ({ type: Number(field.dataset.type), seconds: field.valueAsNumber })),
         bugRewardPool: inventoryInput('settings'),
       }),
     });
