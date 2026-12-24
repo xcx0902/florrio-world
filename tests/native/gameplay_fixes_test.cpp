@@ -647,6 +647,111 @@ void invulnerability_prevents_aggro() {
           return event.template is<w::event::MobBurrowTrigger>() && event.entity == burrow;
         }), "a Fire Ant Burrow can trigger after invulnerability ends");
 }
+void dust_fans_out_when_attacking() {
+  w::Loadout equipment{};
+  equipment[0] = {w::Petal::wing, w::Rarity::ultra};
+  equipment[1] = {w::Petal::wing, w::Rarity::ultra};
+  equipment[2] = {w::Petal::wing, w::Rarity::ultra};
+  equipment[3] = {w::Petal::wing, w::Rarity::legendary};
+  equipment[4] = {w::Petal::dust, w::Rarity::ultra};
+  auto instance = world(equipment);
+  auto rules = instance->combat_rules();
+  rules.orbit_speed = .001;
+  instance->set_combat_rules(rules);
+  steps(*instance, 40);
+
+  const auto dust_positions = [&] {
+    std::vector<core::Vec2> positions;
+    for (const auto& state : instance->petal_states()) {
+      if (state.kind == w::Petal::dust) {
+        const auto* body = instance->bodies().find(state.entity);
+        check(body != nullptr, "every recharged Dust copy has a body");
+        positions.push_back(body->position);
+      }
+    }
+    return positions;
+  };
+
+  auto neutral = dust_positions();
+  check(neutral.size() == 3, "Ultra Dust has three copies");
+  for (std::size_t i = 0; i < neutral.size(); ++i) {
+    for (std::size_t j = i + 1; j < neutral.size(); ++j) {
+      check((neutral[i] - neutral[j]).length() < 35,
+            "Dust copies clump together like Sand while neutral");
+    }
+  }
+
+  instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+      {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_attack_bit), 0, 0, 255, 1});
+  steps(*instance, 60);
+  auto attacking = dust_positions();
+  check(attacking.size() == 3, "all three Dust copies remain active while attacking");
+  for (std::size_t i = 0; i < attacking.size(); ++i) {
+    for (std::size_t j = i + 1; j < attacking.size(); ++j) {
+      check((attacking[i] - attacking[j]).length() > 90,
+            "Dust copies fan out into separate orbit positions like Light while attacking");
+    }
+  }
+
+  instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+      {2, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_defend_bit), 0, 0, 255, 1});
+  steps(*instance, 60);
+  auto defending = dust_positions();
+  for (std::size_t i = 0; i < defending.size(); ++i) {
+    for (std::size_t j = i + 1; j < defending.size(); ++j) {
+      check((defending[i] - defending[j]).length() < 35,
+            "Dust copies re-clump together while defending");
+    }
+  }
+}
+
+void honey_attracts_mobs_across_range_and_pursuits() {
+  w::Loadout equipment{};
+  equipment[0] = {w::Petal::honey, w::Rarity::mythic};
+  auto instance = world(equipment);
+  const auto flower = player(*instance).body;
+  // Ground Honey should still lure mobs even while the flower is briefly spawn-invulnerable.
+  instance->profile(flower)->status.invulnerable_until = 100;
+  steps(*instance, 12);
+  instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+      {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_attack_bit), 0, 0, 255, 1});
+  instance->step(.05);
+  const auto status = instance->petal_slot_status(player(*instance).life)[0];
+  const auto honey = status.petals[0];
+  check(honey.valid() && instance->profile(honey) && !instance->profile(honey)->orbit,
+        "activated Honey deploys onto the ground");
+  check(instance->profile(honey)->effect_radius >= 900,
+        "ground Honey has a large attraction radius");
+  const auto ground = instance->bodies().find(honey)->position;
+  instance->bodies().find(flower)->position = ground + core::Vec2{1500, 0};
+
+  // Mobs far beyond the old 220-unit radius, including standoff/strafe and stationary-idle
+  // pursuers, must approach ground Honey and retain the lock past aggroRadius / zero memory.
+  const auto scorpion = instance->spawn_mob_from_catalog(
+      w::Mob::scorpion, w::Rarity::common, ground + core::Vec2{0, 750});
+  const auto starfish = instance->spawn_mob_from_catalog(
+      w::Mob::starfish, w::Rarity::common, ground + core::Vec2{750, 0});
+  const auto crab = instance->spawn_mob_from_catalog(
+      w::Mob::crab, w::Rarity::common, ground + core::Vec2{-400, 0});
+  const auto jellyfish = instance->spawn_mob_from_catalog(
+      w::Mob::jellyfish, w::Rarity::common, ground + core::Vec2{0, -400});
+  const auto square = instance->spawn_mob_from_catalog(
+      w::Mob::square, w::Rarity::common, ground + core::Vec2{0, 200});
+  for (const auto mob : {scorpion, starfish, crab, jellyfish, square}) {
+    instance->profile(mob)->damage = 0;
+  }
+  steps(*instance, 40);
+  check((instance->bodies().find(scorpion)->position - ground).length() < 450,
+        "Scorpion is lured across long range and approaches inside its normal 500 standoff");
+  check((instance->bodies().find(starfish)->position - ground).length() < 550,
+        "Starfish is attracted by Honey despite stationary idle behavior");
+  check((instance->bodies().find(crab)->position - ground).length() < 200,
+        "Crab walks directly to Honey instead of holding standoff");
+  check((instance->view(jellyfish)->mob_state & 1) == 0,
+        "Jellyfish remains immune to Honey");
+  check((instance->view(square)->mob_state & 1) == 0,
+        "Square remains immune to Honey");
+}
 }  // namespace
 
 int main() {
@@ -655,6 +760,8 @@ int main() {
     tomato_damage_grows_after_activation();
     attraction_eligibility();
     dandelion_copies_follow_the_orbit();
+    dust_fans_out_when_attacking();
+    honey_attracts_mobs_across_range_and_pursuits();
     poo_changes_acquisition_only();
     moon_orbit_and_bubble_recipient();
     moon_and_shortcut_collision_boxes();

@@ -404,12 +404,14 @@ void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool 
   if (equipped.empty()) {
     return;
   }
+  const auto* owner_player = players_.find_life(life);
+  const bool attacking = owner_player && owner_player->attack;
   std::size_t orbit_positions = 0;
   for (const auto& [index, slots] : equipped) {
     (void)index;
     const auto& slot = *slots.front();
-    const bool separate =
-        separate_orbit_copies(slot.kind, slot.rarity, definition_for_rarity(slot.kind, slot.rarity));
+    const bool separate = separate_orbit_copies(
+        slot.kind, slot.rarity, definition_for_rarity(slot.kind, slot.rarity), attacking);
     orbit_positions += separate ? slots.size() : 1;
   }
   const auto yin_yangs =
@@ -430,7 +432,7 @@ void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool 
         (void)index;
         const auto& first = *slots.front();
         const bool separate = separate_orbit_copies(
-            first.kind, first.rarity, definition_for_rarity(first.kind, first.rarity));
+            first.kind, first.rarity, definition_for_rarity(first.kind, first.rarity), attacking);
         for (const auto* slot : slots) {
           if (!slot->entering_orbit && (!require_body || store_.find(slot->entity))) {
             initial_phase = slot->phase - step * static_cast<double>(orbit_index % columns);
@@ -458,7 +460,7 @@ void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool 
     (void)index;
     const auto& first = *slots.front();
     const bool separate = separate_orbit_copies(
-        first.kind, first.rarity, definition_for_rarity(first.kind, first.rarity));
+        first.kind, first.rarity, definition_for_rarity(first.kind, first.rarity), attacking);
     for (auto* slot : slots) {
       slot->phase =
           std::fmod(initial_phase + step * static_cast<double>(orbit_index % columns), tau);

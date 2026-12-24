@@ -3375,7 +3375,7 @@
    "ability": "debuff_aura",
    "activation": "attack_or_defend",
    "params": {
-    "radius": 220
+    "radius": 1000
    },
    "summary": "Ground petal that is thrown down and lures nearby mobs to itself, with mobs gaining immunity over time.",
    "notes": "Activating Honey (either mouse button) drops it to the ground, where it pulls in nearby mobs and makes them prioritise it over flowers. A Honey attracts mobs one rarity below its own, and mobs that stay affected build up immunity to it after a while. It does nothing to other flowers, and mobs such as Hornets, Sandstorms, Bubble mobs and obstacle mobs are not attracted.",
