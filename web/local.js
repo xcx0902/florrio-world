@@ -248,6 +248,18 @@
       runtime.HEAPU32[entry + 3] = updated.length;
     }
   }
+  // Build 52618cae. When the server cancels Mark's Hel confinement, point Dark
+  // Mark's tooltip vtable entry (4533772: f7866, table 16599) to base f469
+  // (table 16310) so the Petal/Attribute/LockInHel line is omitted while Health
+  // and reload stay intact.
+  function patchMarkConfinementTooltip() {
+    if (!window.__worldPolicy?.cancelMarkConfinement || !runtime.HEAPU32) return;
+    const markTooltipSlot = 4533772 >>> 2;
+    if (runtime.HEAPU32.length > markTooltipSlot &&
+        runtime.HEAPU32[markTooltipSlot] === 16599) {
+      runtime.HEAPU32[markTooltipSlot] = 16310;
+    }
+  }
   const existingPreRun = runtime.preRun;
   runtime.preRun = [
     ...(typeof existingPreRun === 'function'
@@ -256,6 +268,7 @@
         ? existingPreRun
         : []),
     patchCorruptionDescriptions,
+    patchMarkConfinementTooltip,
   ];
   // Build 52618cae. The icon's copied type (+18) lags equipment by one frame.
   // Read the same followed player and unlocked row as the native f885 getter.

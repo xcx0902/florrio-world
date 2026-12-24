@@ -68,7 +68,7 @@ test(
         assert.equal(response.headers.get('cache-control'), 'no-store');
         return response.json();
       };
-      assert.deepEqual(await policy(), { allowGuests: true });
+      assert.deepEqual(await policy(), { allowGuests: true, cancelMarkConfinement: false });
       for (const route of [
         'admin', 'admin/', 'admin.html', 'admin.js', 'admin.css',
         'unique', 'unique/', 'unique.html', 'unique.js', 'unique.css',
@@ -219,7 +219,7 @@ test(
         forgeMinSeconds: 0, forgeMaxSeconds: 120,
         uniqueFixedCooldowns: [{ type: 5, seconds: 0 }, { type: 94, seconds: 10800 }],
       });
-      assert.deepEqual(await policy(), { allowGuests: false });
+      assert.deepEqual(await policy(), { allowGuests: false, cancelMarkConfinement: true });
       assert.equal(
         (await request('settings', { method: 'PUT', body: initialSettings })).status,
         409,
@@ -558,7 +558,7 @@ test(
       await host.close();
       host = await startWorldHost({ database });
       assert.deepEqual(await (await request('settings')).json(), settings);
-      assert.deepEqual(await policy(), { allowGuests: false });
+      assert.deepEqual(await policy(), { allowGuests: false, cancelMarkConfinement: true });
       assert.equal((await profile(id)).stars, 12345, 'Stars survive host restart');
       grant = await (await request('starter-grant')).json();
       assert.deepEqual(grant.inventory, updatedGrant);
@@ -628,7 +628,7 @@ test(
       assert.equal((await request('users')).status, 403);
       assert.equal((await request('notices', { method: 'POST', body: notice })).status, 403);
       assert.equal((await request('settings', { method: 'PUT', body: settings })).status, 403);
-      assert.deepEqual(await policy(), { allowGuests: false });
+      assert.deepEqual(await policy(), { allowGuests: false, cancelMarkConfinement: true });
       assert.equal(
         (await request('users/' + id, { method: 'PATCH', body: { version: '0', level: 2 } }))
           .status,

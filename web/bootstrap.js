@@ -222,6 +222,7 @@
     if (typeof policy.allowGuests !== 'boolean') {
       throw new Error('Account policy unavailable. Please reload to retry.');
     }
+    window.__worldPolicy = Object.freeze({ ...policy });
     const startRewards = installRiftRewards(policy);
     const url = new URL(window.location.href);
     if (policy.rift && url.searchParams.has('token')) {

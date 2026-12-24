@@ -299,3 +299,17 @@ test('preRun patches embedded Corruption petal descriptions without mutating arc
     assert.ok(!updated.includes("Corrupts one's soul"));
   }
 });
+
+test('preRun drops Dark Mark confinement tooltip line only when cancelMarkConfinement is enabled', () => {
+  const markTooltipSlot = 4533772 >>> 2;
+  for (const cancelMarkConfinement of [false, true]) {
+    const words = new Uint32Array(markTooltipSlot + 16);
+    words[markTooltipSlot] = 16599;
+    const runtime = { HEAPU32: words };
+    const { window } = environment('http://localhost:8490/', runtime);
+    window.__worldPolicy = { allowGuests: true, cancelMarkConfinement };
+    assert.ok(Array.isArray(runtime.preRun));
+    for (const fn of runtime.preRun) fn();
+    assert.equal(words[markTooltipSlot], cancelMarkConfinement ? 16310 : 16599);
+  }
+});
