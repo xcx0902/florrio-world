@@ -64,6 +64,16 @@ std::string inventory_json(const std::vector<store::InventoryEntry>& inventory) 
   return result + ']';
 }
 
+std::string protected_uniques_json(const std::vector<store::ProtectedUniqueEntry>& items) {
+  std::string result = "[";
+  for (const auto& item : items) {
+    if (result.size() > 1) result += ',';
+    result += "{\"type\":" + std::to_string(item.type) +
+              ",\"count\":" + std::to_string(item.count) + "}";
+  }
+  return result + ']';
+}
+
 std::string user_json(const store::AdminUser& user, const app::Sessions& sessions) {
   const auto map = sessions.online_map(user.account);
   const bool banned = user.ban_until > sessions.unix_seconds();
@@ -445,16 +455,20 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           result.pop_back();
           return {200, result + ",\"inventory\":" +
                            inventory_json(guests.administrative_inventory(user.account)) +
-                           "}"};
+                           ",\"protectedUniques\":" +
+                           protected_uniques_json(guests.protected_uniques(user.account)) + "}"};
         }
       }
       return error(404, "unknown-user");
     }
     return error(404, "unknown-route");
   }
+  constexpr std::string_view user_prefix = "/world/admin/users/";
   const bool notice = route == "/world/admin/notices" && method == "POST";
   const bool spawn = route == "/world/admin/spawn" && method == "POST";
-  if (method != "PATCH" && method != "PUT" && !notice && !spawn) {
+  const bool unique_grant = route.starts_with(user_prefix) && route.ends_with("/unique") &&
+                            method == "POST";
+  if (method != "PATCH" && method != "PUT" && !notice && !spawn && !unique_grant) {
     return error(405, "method-not-allowed");
   }
   if (auto failure = validate_json_body(body, content_type, 131072)) {
@@ -462,6 +476,29 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
   }
   try {
     const auto input = core::parse_json(body);
+    if (unique_grant) {
+      auto id = route.substr(user_prefix.size());
+      id.remove_suffix(std::string_view("/unique").size());
+      if (id.empty() || id.find('/') != std::string_view::npos)
+        return error(404, "unknown-user");
+      const auto account = guests.account_by_public_id(std::string(id));
+      if (!account) return error(404, "unknown-user");
+      const auto raw_type = input.at("type").as_integer();
+      const bool protected_item = input.at("protected").as_bool();
+      if (raw_type < 1 || raw_type > 118) {
+        return error(400, "invalid-unique-grant");
+      }
+      const auto kind = world::petal_from_client(static_cast<std::uint32_t>(raw_type));
+      const auto* definition = kind ? catalog.find_petal(*kind) : nullptr;
+      if (!definition || !definition->rarities[world::Rarity::unique])
+        return error(400, "invalid-unique-grant");
+      const auto result = guests.admin_grant_unique(
+          actor, *account, version_of(input), static_cast<std::uint32_t>(raw_type), protected_item);
+      if (result.committed) sessions.refresh_admin_profile(*account);
+      if (!result.committed) return mutation_result(result);
+      return {200, "{\"saved\":true,\"type\":" + std::to_string(raw_type) +
+                       ",\"protected\":" + (protected_item ? "true" : "false") + "}"};
+    }
     if (spawn) {
       const auto& map_id = input.at("map").as_string();
       const auto& revision = input.at("revision").as_string();

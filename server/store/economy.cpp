@@ -134,12 +134,13 @@ std::int64_t free_materials(sqlite3* db, const std::string& token, std::uint32_t
                      "SELECT count(*) FROM equipment WHERE account=?1 AND type=?2 AND rarity=?3",
                      token, type, rarity);
   equipped.step();
-  auto reserved = sqlite3_column_int64(equipped.value, 0);
+  std::int64_t reserved = sqlite3_column_int64(equipped.value, 0);
   if (rarity == 9) {
     Statement forged(db, "SELECT 1 FROM forged_uniques WHERE owner=?1 AND type=?2", token, type);
     if (forged.step() == SQLITE_ROW) reserved = std::max<std::int64_t>(0, reserved - 1);
+    reserved = std::max(reserved, protected_owned(db, token, type));
   }
-  return owned(db, token, type, rarity) - reserved;
+  return std::max<std::int64_t>(0, owned(db, token, type, rarity) - reserved);
 }
 
 bool inventory_can_add(sqlite3* db, const std::string& token, std::uint32_t type, int rarity,
@@ -264,6 +265,10 @@ EconomyResult Guests::consume_equipped(const std::string& token, const std::stri
   EconomyOperation write{Transaction(db_), *operations_, token, key, fingerprint};
   if (const auto replay = write.replay()) {
     return *replay;
+  }
+  if (item.rarity == 9 &&
+      owned(db_, token, item.type, item.rarity) <= protected_owned(db_, token, item.type)) {
+    return rejected("protected-unique");
   }
   run(db_, "DELETE FROM equipment WHERE account=?1 AND slot=?2 AND type=?3 AND rarity=?4",
       token, item.slot, item.type, item.rarity);

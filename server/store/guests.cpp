@@ -8,8 +8,11 @@
 #include "store/password.hpp"
 #include "store/transient.hpp"
 
+#include <algorithm>
 #include <limits>
 #include <map>
+#include <set>
+#include <vector>
 
 namespace florr::store {
 std::string public_account_id(std::string_view token) {
@@ -89,6 +92,22 @@ std::int64_t usable_owned(sqlite3* db, const std::string& token, std::int64_t ty
   if (rarity != 9) return ordinary;
   Statement forged(db, "SELECT 1 FROM forged_uniques WHERE owner=?1 AND type=?2", token, type);
   return ordinary + (forged.step() == SQLITE_ROW ? 1 : 0);
+}
+
+std::int64_t protected_owned(sqlite3* db, const std::string& token, std::int64_t type) {
+  Statement query(db, "SELECT count FROM protected_uniques WHERE account=?1 AND type=?2", token, type);
+  return query.step() == SQLITE_ROW ? sqlite3_column_int64(query.value, 0) : 0;
+}
+
+void set_protected_owned(sqlite3* db, const std::string& token, std::int64_t type,
+                         std::int64_t count) {
+  if (count <= 0) {
+    run(db, "DELETE FROM protected_uniques WHERE account=?1 AND type=?2", token, type);
+    return;
+  }
+  run(db, "INSERT INTO protected_uniques(account,type,count) VALUES(?1,?2,?3) "
+          "ON CONFLICT(account,type) DO UPDATE SET count=excluded.count",
+      token, type, count);
 }
 
 bool has_profile(sqlite3* db, const std::string& token) {

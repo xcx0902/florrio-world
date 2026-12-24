@@ -191,7 +191,7 @@ void migrate_leases() {
   florr::store::check(sqlite3_open(database.string().c_str(), &db), db);
   {
     using namespace florr::store;
-    execute(db, "DELETE FROM schema_migrations WHERE version=38; PRAGMA user_version=37;"
+    execute(db, "DELETE FROM schema_migrations WHERE version>=38; PRAGMA user_version=37;"
                 "CREATE TABLE rift_crown_leases(receipt TEXT PRIMARY KEY,account TEXT,expires_at REAL);");
     for (const auto& [id, owner, expiry] :
          std::vector<std::tuple<std::string, std::string, int>>{

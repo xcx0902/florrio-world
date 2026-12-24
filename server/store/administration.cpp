@@ -562,6 +562,11 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
       return {false, "inventory-overflow"};
     }
     set_balance(db_, account, item.type, item.rarity, item.count);
+    if (item.rarity == 9) {
+      const auto protected_count =
+          std::min(protected_owned(db_, account, item.type), item.count);
+      set_protected_owned(db_, account, item.type, protected_count);
+    }
   }
   remap_equipment(db_, account, old_slots, new_slots, InventoryCheck::required);
   // Saving inventory alone preserves progress within the current level.
@@ -570,6 +575,35 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
       level && *level != previous_level ? core::level_experience_thresholds.at(*level - 1)
                                         : sqlite3_column_int64(profile.value, 1),
       stars ? static_cast<std::int64_t>(*stars) : -1);
+  transaction.commit();
+  return {true, {}};
+}
+
+AdminResult Guests::admin_grant_unique(const std::string& actor, const std::string& account,
+                                        std::uint64_t version, std::uint32_t type,
+                                        bool protected_item) {
+  if (memory_) return {false, "unavailable-in-rift"};
+  if (type < 1 || type > limits::maximum_petal_type) return {false, "invalid-unique-grant"};
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) return {false, "admin-required"};
+  Statement profile(db_, "SELECT version FROM profiles WHERE account=?1", account);
+  if (profile.step() != SQLITE_ROW) return {false, "unknown-user"};
+  if (static_cast<std::uint64_t>(sqlite3_column_int64(profile.value, 0)) != version ||
+      version >= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+    return {false, "version-conflict"};
+  }
+  const auto current = owned(db_, account, type, 9);
+  if (current >= std::numeric_limits<std::uint32_t>::max())
+    return {false, "inventory-overflow"};
+  set_balance(db_, account, type, 9, current + 1);
+  if (protected_item) {
+    const auto protected_count = protected_owned(db_, account, type);
+    if (protected_count >= std::numeric_limits<std::uint32_t>::max())
+      return {false, "inventory-overflow"};
+    set_protected_owned(db_, account, type, protected_count + 1);
+  }
+  run(db_, "UPDATE profiles SET version=version+1 WHERE account=?1", account);
   transaction.commit();
   return {true, {}};
 }

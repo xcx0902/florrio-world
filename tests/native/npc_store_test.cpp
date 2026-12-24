@@ -284,7 +284,7 @@ void migrates_existing_mjolnir_deadline(const std::filesystem::path& path) {
   {
     Database fixture(path);
     fixture.execute("UPDATE forged_uniques SET ready_at=forged_at+32400 WHERE type=94;"
-                    "DELETE FROM schema_migrations WHERE version=39;"
+                    "DELETE FROM schema_migrations WHERE version>=39;"
                     "PRAGMA user_version=38;");
   }
   store::Guests reopened(path);

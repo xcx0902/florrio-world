@@ -63,6 +63,11 @@ struct InventoryEntry {
   std::int64_t count{};
 };
 
+struct ProtectedUniqueEntry {
+  std::uint32_t type{};
+  std::int64_t count{};
+};
+
 // Only mutations whose entire effect on the native profile is known can
 // advance a cached version. Other writes leave a gap and force a fresh read.
 struct ProfileChange {
@@ -400,6 +405,8 @@ class Guests {
                                 std::uint64_t version, const std::vector<InventoryEntry>& inventory,
                                 std::optional<std::uint32_t> level,
                                 std::optional<std::uint32_t> stars = std::nullopt);
+  AdminResult admin_grant_unique(const std::string& actor, const std::string& account,
+                                 std::uint64_t version, std::uint32_t type, bool protected_item);
   AdminResult admin_update_starter(const std::string& actor, std::uint64_t version,
                                    const std::vector<InventoryEntry>& inventory);
   AdminResult admin_update_settings(
@@ -485,6 +492,8 @@ class Guests {
   [[nodiscard]] std::vector<InventoryEntry> inventory(const std::string& token) const;
   // Administrative balances exclude Titan-owned uniques.
   [[nodiscard]] std::vector<InventoryEntry> administrative_inventory(
+      const std::string& token) const;
+  [[nodiscard]] std::vector<ProtectedUniqueEntry> protected_uniques(
       const std::string& token) const;
   void record_mob_defeat(const std::string& token, const std::string& key, std::uint32_t type,
                          std::uint8_t rarity, std::uint32_t experience);

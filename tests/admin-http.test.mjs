@@ -69,6 +69,10 @@ test(
         return response.json();
       };
       assert.deepEqual(await policy(), { allowGuests: true });
+      const adminPage = await (await fetch(host.url + 'admin.html')).text();
+      assert.match(adminPage, /id="grant-user-unique"/);
+      assert.match(adminPage, /id="unique-grant-protected"/);
+      assert.match(adminPage, /永久绑定，不被别人抢走/);
       for (const route of [
         'admin', 'admin/', 'admin.html', 'admin.js', 'admin.css',
         'unique', 'unique/', 'unique.html', 'unique.js', 'unique.css',
@@ -295,6 +299,34 @@ test(
       assert.equal(users.find((user) => user.isAdmin).name, 'AdminUser');
       assert.equal(users.find((user) => user.id === id).online, false);
       assert.equal(users.find((user) => user.id === id).guild.name, 'Flowers');
+      const uniqueRoute = 'users/' + id + '/unique';
+      const beforeUnique = await profile(id);
+      const protectedGrant = await request(uniqueRoute, {
+        method: 'POST',
+        body: { version: beforeUnique.version, type: 94, protected: true },
+      });
+      assert.equal(protectedGrant.status, 200);
+      assert.deepEqual(await protectedGrant.json(), { saved: true, type: 94, protected: true });
+      const afterProtectedGrant = await profile(id);
+      assert.equal(afterProtectedGrant.inventory.find((item) => item.type === 94)?.count, 1);
+      assert.deepEqual(afterProtectedGrant.protectedUniques, [{ type: 94, count: 1 }]);
+      assert.equal((await request(uniqueRoute, {
+        method: 'POST',
+        body: { version: afterProtectedGrant.version, type: 119, protected: true },
+      })).status, 400);
+      assert.equal((await request(uniqueRoute, {
+        method: 'POST',
+        body: { version: afterProtectedGrant.version, type: 94, protected: 'yes' },
+      })).status, 400);
+      const unbind = await request('users/' + id, {
+        method: 'PATCH',
+        body: {
+          version: afterProtectedGrant.version,
+          inventory: [{ type: 94, rarity: 9, count: 0 }],
+        },
+      });
+      assert.equal(unbind.status, 200, 'An administrator can manually remove a protected grant');
+
       const banRoute = 'users/' + id + '/ban';
       const original = await profile(id);
       assert.equal(original.ban, null);

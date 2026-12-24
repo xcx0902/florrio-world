@@ -159,6 +159,18 @@ std::vector<InventoryEntry> Guests::administrative_inventory(const std::string& 
   }
   return result;
 }
+
+std::vector<ProtectedUniqueEntry> Guests::protected_uniques(const std::string& token) const {
+  if (memory_) return {};
+  std::lock_guard lock(mutex_);
+  Statement select(db_, "SELECT type,count FROM protected_uniques WHERE account=?1 ORDER BY type", token);
+  std::vector<ProtectedUniqueEntry> result;
+  while (select.step() == SQLITE_ROW) {
+    result.push_back({static_cast<std::uint32_t>(sqlite3_column_int64(select.value, 0)),
+                      sqlite3_column_int64(select.value, 1)});
+  }
+  return result;
+}
 void Guests::record_mob_defeat(const std::string& token, const std::string& key, std::uint32_t type,
                                std::uint8_t rarity, std::uint32_t experience) {
   const DefeatReward reward{token, key, type, rarity, experience};

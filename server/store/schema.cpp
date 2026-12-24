@@ -381,7 +381,14 @@ constexpr const char* migrations[] = {
     "DROP TABLE rift_crown_leases;",
 
     // Version 39: Unique Mjolnir has a fixed three-hour forge cooldown.
-    "UPDATE forged_uniques SET ready_at=forged_at+10800 WHERE type=94;"
+    "UPDATE forged_uniques SET ready_at=forged_at+10800 WHERE type=94;",
+    // Version 40: protected Unique grants remain attached to their account.
+    "CREATE TABLE IF NOT EXISTS protected_uniques("
+    "account TEXT NOT NULL REFERENCES profiles(account),"
+    "type INTEGER NOT NULL CHECK(type BETWEEN 1 AND 118),"
+    "count INTEGER NOT NULL CHECK(typeof(count)='integer' AND count>0),"
+    "PRIMARY KEY(account,type));"
+    "CREATE INDEX IF NOT EXISTS protected_uniques_type ON protected_uniques(type);"
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 
