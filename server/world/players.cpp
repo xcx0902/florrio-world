@@ -475,11 +475,9 @@ bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target
       unrevivable_until_[target->account] > elapsed_) {
     return false;
   }
-  // An enlarged NPC can cover the corpse; revival must reach clear ground
-  // outside its body using the same bounded placement search.
-  const double spawn_range = 128 + (npc_rescuer ? profile(npc_rescuer->id)->radius : 0);
-  const auto spawn = safe_near(target_body->position, spawn_range, nullptr, target->body);
-  if (!spawn) {
+  // Revive at the corpse; the normal contact pass separates overlapping bodies.
+  const auto spawn = target_body->position;
+  if (!spawn.finite()) {
     return false;
   }
   const auto old_body = target->body;
@@ -489,7 +487,7 @@ bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target
   const auto source_account = rescuer ? rescuer->account : core::AccountId{};
   const auto source_mob = npc_rescuer ? profile(source_id)->mob : Mob::none;
   auto next_profile = *target_profile;
-  const auto revived = players_.respawn(target_connection, target_life, *spawn);
+  const auto revived = players_.respawn(target_connection, target_life, spawn);
   if (!revived.ok) {
     return false;
   }
@@ -508,7 +506,7 @@ bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target
   input_queue_.erase(target_connection);
   respawn_queue_.erase(target_connection);
   record(event::Rescue{protection, {source_id, source_account, rescuer_life}},
-         revived.body, revived.life, *spawn);
+         revived.body, revived.life, spawn);
   queue_chat(PlayerRevivedAnnouncement{target_account, source_account, source_mob});
   return true;
 }

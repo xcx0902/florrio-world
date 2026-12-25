@@ -744,6 +744,7 @@ class WorldInstance {
     core::LifeId rescuer_life, target_life;
     double cooldown{600};
     bool attached{};
+    core::EntityId petal;
   };
   std::deque<RescueRequest> rescue_queue_;
   std::map<core::LifeId, core::EntityId> sacrifice_mobs_;
