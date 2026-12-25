@@ -117,7 +117,8 @@ struct Client {
     std::uint32_t player_rarity{};
     std::uint8_t selected_loadout{};
     std::uint16_t angle{}, recharge_progress{}, effect_flags{};
-    bool full{}, arriving{}, player{}, petal{}, drop{}, native_web{}, target_dummy{};
+    bool full{}, arriving{}, player{}, petal{}, drop{}, native_web{}, target_dummy{},
+        has_name_component{};
     wire::Equipment equipment{};
     wire::SlotPetals slot_petals{};
     wire::TalentBits talents{};
@@ -452,9 +453,11 @@ struct Client {
           break;
         case entity_field::name:
           entity.name = reader.cstring();
+          entity.has_name_component = true;
           break;
         case entity_field::name_metadata:
           (void)reader.cstring();
+          entity.has_name_component = true;
           break;
         case entity_field::mob_descriptor:
           entity.mob_type = reader.varuint();
@@ -1123,7 +1126,7 @@ void player_face_visibility(const std::filesystem::path& path) {
   actor.send(requests({{5, client_command::input, input(3.14159265359f, 0, 4)}}));
   publish_both();
   check_face(0, 128);
-  for (const auto kind : {w::Mob::mecha_flower, w::Mob::gambler, w::Mob::digger}) {
+  for (const auto kind : {w::Mob::mecha_flower, w::Mob::gambler, w::Mob::digger, w::Mob::ghost}) {
     const auto mob = world.spawn_mob_from_catalog(kind, w::Rarity::common,
         world.bodies().find(body)->position + core::Vec2{300, 0});
     world.profile(mob)->damage = 0;
@@ -1132,10 +1135,13 @@ void player_face_visibility(const std::filesystem::path& path) {
     publish_both();
     for (const auto* viewer : {&actor, &observer}) {
       require(std::ranges::any_of(viewer->entities, [&](const auto& item) {
-                return item.second.mob_type == w::client_mob(kind) && item.second.name.empty();
-              }), "Flower-shaped mobs must use native descriptors without player nameplates");
+                return item.second.mob_type == w::client_mob(kind) &&
+                       item.second.name.empty() && !item.second.has_name_component;
+              }), "Flower-shaped mobs must omit component 15 (name) so native Alt player pointers ignore them");
     }
   }
+  require(actor.entities.at(handle).has_name_component,
+          "Real player entities must retain component 15 (name)");
 }
 
 void projection_arrivals(const std::filesystem::path& path) {

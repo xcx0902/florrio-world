@@ -87,9 +87,11 @@ bool InteractionRules::can_target(AttackSource source, const EntityProfile& targ
     // owned bodies that do not have an ordinary attackable hitbox.
     case Attack::mob_laser:
       return target.kind != EntityKind::petal &&
-             (wild ? player_side_target(target) : is_hostile_mob_body(target));
+             (wild ? (player_side_target(target) || target.mob == Mob::gambler)
+                   : is_hostile_mob_body(target));
     case Attack::mob_aura:
-      return wild ? is_friendly_body(target) : is_hostile_mob_body(target);
+      return wild ? (is_friendly_body(target) || target.mob == Mob::gambler)
+                  : is_hostile_mob_body(target);
     case Attack::attraction:
       if (target.health <= 0 || target.mob == Mob::assembler || target.mob == Mob::termite_mound ||
           target.mob == Mob::fire_ant_burrow) {
@@ -115,7 +117,7 @@ bool InteractionRules::can_target(AttackSource source, const EntityProfile& targ
       break;
   }
   if (wild) {
-    return player_side_target(target);
+    return player_side_target(target) || target.mob == Mob::gambler;
   }
   return is_hostile_mob_body(target) ||
          (source.side == AttackSource::Side::any_player ? pvp_candidate(target)
@@ -177,7 +179,7 @@ bool InteractionRules::wild_target(Mob attacker, const EntityProfile& target) co
   if (attacker == Mob::mecha_flower && is_mecha_mob(target.mob)) {
     return false;
   }
-  return is_friendly_body(target) ||
+  return is_friendly_body(target) || target.mob == Mob::gambler ||
          ((attacker == Mob::gambler || attacker == Mob::mecha_flower) && combat_mob(target));
 }
 
