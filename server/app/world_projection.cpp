@@ -1028,9 +1028,11 @@ std::vector<Bytes> world_delta_records(LogicalSession& state, PhaseDurations& ph
          wire_angle(*last) != wire_angle(entity))) {
       records.push_back(wire::position_delta(project_transform(handle, entity)));
     }
-    if (teleported) {
+    if (teleported && entity.id != state.body) {
       // Native command83 consumes these pending coordinates and collapses the
       // 120 ms transform interpolation. The snapshot writes commands after records.
+      // Omit it for the viewer's own flower so it stays in phase with the
+      // 120 ms camera_x/camera_y lerp on view_handle (which has no snap command).
       commands.push_back(wire::snap_transform_command(handle));
     }
     if (entity.kind == world::EntityKind::player &&
