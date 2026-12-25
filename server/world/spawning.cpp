@@ -2,6 +2,7 @@
 
 #include "core/npc_rules.hpp"
 #include "world/combat_math.hpp"
+#include "world/natural_spawn_rarity.hpp"
 #include "world/rarity_radius.hpp"
 
 #include <algorithm>
@@ -286,19 +287,28 @@ void WorldInstance::update_spawn_areas() {
           if (super_scale_ > 0) scale_super(weights, super_scale_);
         }
         if (super_blocked) weights[super] = 0;
-        const std::optional<Rarity> rarity = definition || special
+        const std::optional<Rarity> selected_rarity = definition || special
             ? choose_spawn_rarity(definition, weights, rarity_roll, area)
             : area.force_rarity.value_or(Rarity::common);
-        if (!rarity) {
+        if (!selected_rarity) {
           ++slot.unsupported_spawns;
           record(event::SpawnUnsupported{area.id, std::string(mob_sid(choice->kind))},
                  {}, {}, position);
           supported = false;
           break;
         }
+        const bool area_allows_eternal = natural_spawn_area_allows_eternal(area);
+        const bool has_eternal_data = definition &&
+            definition->rarities[Rarity::eternal].has_value();
+        const bool roll_for_eternal = *selected_rarity == Rarity::super &&
+            has_eternal_data && area_allows_eternal;
+        const auto spawn_rarity = resolve_natural_spawn_rarity(
+            *selected_rarity, has_eternal_data, area_allows_eternal,
+            roll_for_eternal ? rng_.unit(core::RngStream::ecology) : 1.0);
+        const auto rarity = spawn_rarity.rarity;
         const double radius = definition
-                                  ? sample_mob_radius(choice->kind, *rarity)
-                                  : map_object_radius_for_rarity(choice->map_object, *rarity);
+                                  ? sample_mob_radius(choice->kind, rarity)
+                                  : map_object_radius_for_rarity(choice->map_object, rarity);
         if (!area.contains(position) ||
             (special ? !map_->reachable(position, std::min(25.0, radius))
                      : !position_available(position, radius, {}, &entity_index_,
@@ -307,11 +317,13 @@ void WorldInstance::update_spawn_areas() {
         }
         core::EntityId entity;
         if (definition) {
-          entity = spawn_mob_with_radius(choice->kind, *rarity, position, radius, &entity_index_);
-          if (*rarity == Rarity::super) natural_supers_[choice->kind].living.insert(entity);
-          announce_spawn(choice->kind, *rarity);
+          entity = spawn_mob_with_radius(choice->kind, rarity, position, radius, &entity_index_);
+          if (spawn_rarity.consumes_super_slot) {
+            natural_supers_[choice->kind].living.insert(entity);
+          }
+          announce_spawn(choice->kind, rarity);
         } else if (special) {
-          entity = spawn_npc(choice->map_object, *rarity, position,
+          entity = spawn_npc(choice->map_object, rarity, position,
                              static_cast<std::uint32_t>(rng_.unit(core::RngStream::ecology) *
                                                         core::assembler_recipes.size()));
         } else {
@@ -321,27 +333,27 @@ void WorldInstance::update_spawn_areas() {
               spawn_entity(EntityKind::mob, std::string(object.name), position, radius, health);
           auto& object_profile = profiles_.at(entity);
           object_profile.map_object = choice->map_object;
-          object_profile.rarity = *rarity;
+          object_profile.rarity = rarity;
           object_profile.damage =
-              object.damage * std::pow(3.0, std::min(8U, client_rarity(*rarity)));
-          object_profile.armor = target_dummy_armor.at(client_rarity(*rarity));
+              object.damage * std::pow(3.0, std::min(8U, client_rarity(rarity)));
+          object_profile.armor = target_dummy_armor.at(client_rarity(rarity));
           entity_index_.insert(entity.slot, core::aabb_around(position, radius));
         }
         auto& value = profiles_.at(entity);
         value.spawn_area = index;
         ++slot.population;
         ++slot.successful_spawns;
-        if (*rarity >= Rarity::ultra) {
+        if (rarity >= Rarity::ultra) {
           ++slot.rare_spawns;
         }
         ++population;
         spawned = true;
         record(special
-               ? WorldEventPayload{event::NpcSpawn{*rarity, area.id}}
-               : WorldEventPayload{event::MobSpawn{*rarity, area.id}},
+               ? WorldEventPayload{event::NpcSpawn{rarity, area.id}}
+               : WorldEventPayload{event::MobSpawn{rarity, area.id}},
                entity, {}, position);
-        if (*rarity >= Rarity::ultra && (!special || choice->map_object == MapObjectKind::assembler)) {
-          record(event::RareSpawn{*rarity, area.id}, entity, {}, position);
+        if (rarity >= Rarity::ultra && (!special || choice->map_object == MapObjectKind::assembler)) {
+          record(event::RareSpawn{rarity, area.id}, entity, {}, position);
         }
       }
       if (!spawned) {
