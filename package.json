@@ -48,6 +48,7 @@
     "db:cleanup": "python3 tools/store/cleanup.py",
     "catalog:generate": "python3 tools/catalog/generate.py",
     "catalog:check": "python3 tools/catalog/generate.py --check",
+    "test:catalog-tooltips": "node tools/client/catalog-tooltip-test.mjs",
     "behaviors:merge": "python3 tools/behaviors/merge.py",
     "behaviors:check": "python3 tools/behaviors/merge.py --check",
     "test:name": "node tools/client/name-test.mjs",

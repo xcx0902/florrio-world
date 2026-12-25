@@ -246,7 +246,8 @@ WorldInstance::petal_slot_status(core::LifeId life) const {
     auto& current = status[slot.loadout_slot];
     const bool suppressed = petals_disabled(life, slot.kind);
     const auto active_entity =
-        (slot.kind == Petal::wax || slot.kind == Petal::honey) && slot.placed.valid()
+        (slot.kind == Petal::wax || slot.kind == Petal::honey || slot.kind == Petal::ankh) &&
+                slot.placed.valid()
             ? slot.placed
             : slot.entity;
     if (slot.copy_index < current.petals.size()) {

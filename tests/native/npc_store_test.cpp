@@ -309,6 +309,7 @@ void migrate_main_cooldown(const std::filesystem::path& path) {
   {
     Database fixture(path);
     fixture.execute("ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
+                    "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
                     "UPDATE forged_uniques SET ready_at=12345 WHERE type=94;"
                     "DELETE FROM schema_migrations WHERE version>=39; PRAGMA user_version=38;");
   }

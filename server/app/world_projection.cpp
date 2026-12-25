@@ -757,9 +757,28 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
   return records;
 }
 
+bool always_visible_other_petal(world::Petal kind) {
+  switch (kind) {
+    case world::Petal::bulb:
+    case world::Petal::mark:
+    case world::Petal::yggdrasil:
+    case world::Petal::moon:
+    case world::Petal::wax:
+    case world::Petal::monstera:
+    case world::Petal::honey:
+    case world::Petal::web:
+    case world::Petal::electric_web:
+    case world::Petal::ankh:
+      return true;
+    default:
+      return false;
+  }
+}
+
 bool hidden_other_petal(const LogicalSession& state, const world::WorldEntityView& entity) {
   return state.hide_other_petals && entity.owner.valid() && entity.owner != state.account &&
-         (entity.kind == world::EntityKind::petal || entity.kind == world::EntityKind::projectile);
+         (entity.kind == world::EntityKind::petal || entity.kind == world::EntityKind::projectile) &&
+         !always_visible_other_petal(entity.petal);
 }
 
 std::vector<const world::WorldEntityView*> world_interest_entities(const LogicalSession& state,
@@ -1028,9 +1047,11 @@ std::vector<Bytes> world_delta_records(LogicalSession& state, PhaseDurations& ph
          wire_angle(*last) != wire_angle(entity))) {
       records.push_back(wire::position_delta(project_transform(handle, entity)));
     }
-    if (teleported) {
+    if (teleported && entity.id != state.body) {
       // Native command83 consumes these pending coordinates and collapses the
       // 120 ms transform interpolation. The snapshot writes commands after records.
+      // Omit it for the viewer's own flower so it stays in phase with the
+      // 120 ms camera_x/camera_y lerp on view_handle (which has no snap command).
       commands.push_back(wire::snap_transform_command(handle));
     }
     if (entity.kind == world::EntityKind::player &&

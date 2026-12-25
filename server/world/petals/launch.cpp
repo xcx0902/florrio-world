@@ -261,15 +261,88 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
     const int count =
         continuous ? 1 : std::max(1, static_cast<int>(behavior_value.param("count", 1)));
     for (int index = 0; index < count; ++index) {
-      const double angle = tau * static_cast<double>(index) / static_cast<double>(count);
-      const auto spawn_position =
-          owner->position + core::Vec2{std::cos(angle), std::sin(angle)} * 60;
       auto radius_scale = summoned_mob_radius_scale(behavior_value.summon_kind, summon_rarity);
       if (slot.kind == Petal::pharaoh_crown && summon_kind == Mob::beetle_mummy) {
         radius_scale *= 1.5;
       }
-      const auto summoned =
-          spawn_mob_near(summon_kind, summon_rarity, spawn_position, radius_scale);
+      core::EntityId summoned;
+      core::Vec2 spawn_position{};
+      if (continuous) {
+        const auto& definition = mob_definition(summon_kind);
+        if (!definition.rarities[summon_rarity] || store_.size() >= maximum_entities) {
+          continue;
+        }
+        const double radius = sample_mob_radius(summon_kind, summon_rarity, radius_scale);
+        const double clearance = GardenMap::mob_wall_radius(radius);
+        const auto terrain_clear = [&](core::Vec2 candidate) {
+          return candidate.finite() && !map_->mob_blocked(candidate, radius) &&
+                 map_->reachable(candidate, clearance);
+        };
+        const auto desired = action.body ? action.body->position : owner->position;
+        std::optional<core::Vec2> placed;
+        if (terrain_clear(desired)) {
+          placed = desired;
+        } else {
+          // Sandstorms phase through flowers, mobs, Moon, Wax and each other.
+          // Only clamp against map walls/safe zones when the orbiting Stick
+          // pokes outside mob-reachable terrain.
+          const auto anchor = action.pass.orbit_anchors.find(slot.owner_life);
+          const auto* moon =
+              anchor != action.pass.orbit_anchors.end() ? store_.find(anchor->second) : nullptr;
+          for (const auto origin : {moon ? std::optional(moon->position) : std::nullopt,
+                                    std::optional(owner->position)}) {
+            if (!origin || !terrain_clear(*origin)) {
+              continue;
+            }
+            const auto resolved = map_->resolve_mob_move(*origin, desired - *origin, radius);
+            if (terrain_clear(resolved)) {
+              placed = resolved;
+              break;
+            }
+          }
+          if (!placed) {
+            const auto& bounds = map_->bounds();
+            if (bounds.max_x - bounds.min_x >= clearance * 2 &&
+                bounds.max_y - bounds.min_y >= clearance * 2) {
+              const core::Vec2 clamped{
+                  std::clamp(desired.x, bounds.min_x + clearance, bounds.max_x - clearance),
+                  std::clamp(desired.y, bounds.min_y + clearance, bounds.max_y - clearance)};
+              const double stride = std::max(1.0, clearance);
+              for (unsigned ring = 0; ring <= 8 && !placed; ++ring) {
+                const unsigned samples = ring == 0 ? 1 : 16 * ring;
+                for (unsigned sample = 0; sample < samples; ++sample) {
+                  const double probe_angle = tau * sample / samples;
+                  const auto candidate =
+                      clamped +
+                      core::Vec2{std::cos(probe_angle), std::sin(probe_angle)} * (stride * ring);
+                  if (terrain_clear(candidate)) {
+                    placed = candidate;
+                    break;
+                  }
+                }
+              }
+            }
+            if (!placed) {
+              const core::QuadTree terrain_only(map_->bounds());
+              placed = free_near(desired, radius, {}, &terrain_only, false);
+            }
+          }
+        }
+        if (!placed) {
+          continue;
+        }
+        spawn_position = *placed;
+        summoned = spawn_mob_with_radius(summon_kind, summon_rarity, spawn_position, radius);
+      } else {
+        const double angle = tau * static_cast<double>(index) / static_cast<double>(count);
+        spawn_position = owner->position + core::Vec2{std::cos(angle), std::sin(angle)} * 60;
+        summoned = spawn_mob_near(summon_kind, summon_rarity, spawn_position, radius_scale);
+        if (summoned.valid()) {
+          if (const auto* summoned_body = store_.find(summoned)) {
+            spawn_position = summoned_body->position;
+          }
+        }
+      }
       if (!summoned.valid()) {
         continue;
       }
@@ -277,6 +350,9 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
                                ManaUse::sandstorm_spawn)) {
         erase_entity(summoned);
         continue;
+      }
+      if (continuous) {
+        mob_brains_[summoned].hatch_time = elapsed_;
       }
       auto& summoned_profile = profiles_.at(summoned);
       summoned_profile.petal = slot.kind;

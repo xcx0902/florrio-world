@@ -361,7 +361,26 @@ void eye_stick_and_bubble() {
   check(events(*stick, "petal-summon") == 20 && near(mana(*stick), 600),
         "Magic Stick continuously pays 20 per individual summon and stops at twenty");
   auto depleted = make_world(loadout, {}, 20);
-  steps(*depleted, 30);
+  {
+    core::EntityId first_storm;
+    unsigned stepped = 0;
+    for (; stepped < 30 && !first_storm.valid(); ++stepped) {
+      depleted->step(.05);
+      for (const auto& body : depleted->bodies().snapshot()) {
+        const auto* value = depleted->profile(body.id);
+        if (value && value->kind == w::EntityKind::mob && value->petal == w::Petal::magic_stick) {
+          first_storm = body.id;
+          break;
+        }
+      }
+    }
+    const auto stick_id = slot(*depleted, 1).entity;
+    const auto stick_pos = depleted->bodies().find(stick_id)->position;
+    check(first_storm.valid() &&
+              (depleted->bodies().find(first_storm)->position - stick_pos).length() < 1e-6,
+          "Magic Stick spawns its Sandstorm at the Magic Stick petal's position");
+    if (stepped < 30) steps(*depleted, 30 - stepped);
+  }
   check(near(mana(*depleted), 0), "one Sandstorm drains the remaining mana");
   for (auto* world : {stick.get(), depleted.get()}) {
     const auto id = slot(*world, 1).entity;
@@ -372,15 +391,12 @@ void eye_stick_and_bubble() {
           "Magic Stick keeps orbiting at the summon cap or with insufficient mana");
   }
   core::EntityId oldest;
-  const auto& stick_common =
-      catalog()->petal(w::Petal::magic_stick).rarities[w::Rarity::common]->attributes;
   for (const auto& entity : stick->visible_entities()) {
     const auto* value = stick->profile(entity.id);
     if (entity.kind != w::EntityKind::mob || value->petal != w::Petal::magic_stick) continue;
     if (!oldest.valid()) oldest = entity.id;
-    check(near(value->max_health, stick_common.at("mob_health")) &&
-              near(value->damage, stick_common.at("mob_damage")),
-          "Magic Stick summons use their catalog stats");
+    check(near(value->max_health, 30) && near(value->damage, 30),
+          "Magic Stick summons use their exported stats");
   }
   check(oldest.valid(), "Magic Stick created owned Sandstorms");
   while (stick->elapsed() < 20.6) stick->step(.05);

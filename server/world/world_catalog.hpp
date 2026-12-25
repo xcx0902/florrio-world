@@ -118,6 +118,9 @@ class WorldCatalog {
   [[nodiscard]] const std::string& client_build() const { return client_build_; }
   [[nodiscard]] bool rift_mode() const { return rift_mode_; }
   [[nodiscard]] const std::string& sha256() const { return sha256_; }
+  // Keep the validated startup package for policy responses without reopening
+  // the catalog or rebuilding its JSON for each client.
+  [[nodiscard]] const std::string& json() const { return json_; }
   [[nodiscard]] std::size_t petal_count() const { return petals_.size(); }
   [[nodiscard]] std::size_t mob_count() const { return mobs_.size(); }
   [[nodiscard]] std::size_t exported_mob_count() const;
@@ -144,6 +147,7 @@ class WorldCatalog {
   std::string version_;
   std::string client_build_;
   std::string sha256_;
+  std::string json_;
   bool rift_mode_{};
   std::vector<PetalDefinition> petals_;
   std::vector<MobDefinition> mobs_;

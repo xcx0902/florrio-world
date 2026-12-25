@@ -110,7 +110,8 @@ void migrate_guide_branch() {
   execute(db, "CREATE TABLE protected_uniques(account TEXT,type INTEGER,count INTEGER);"
               "CREATE TABLE crown_unique_owners(type INTEGER PRIMARY KEY,account TEXT);"
               "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
-              "DELETE FROM schema_migrations WHERE version=42; PRAGMA user_version=41;");
+              "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
+              "DELETE FROM schema_migrations WHERE version>=42; PRAGMA user_version=41;");
   run(db, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,104,9,3)", alice);
   run(db, "INSERT INTO protected_uniques VALUES(?1,104,2)", alice);
   run(db, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,104,9,1)", bob);

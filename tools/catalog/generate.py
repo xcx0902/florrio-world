@@ -34,6 +34,7 @@ MOBS_SOURCE = REFERENCE / "exports" / "mobs.jsonl"
 CANDIDATES_SOURCE = REFERENCE / "analysis" / "catalog-candidates.json"
 OUTPUT = ROOT / "data" / "catalog" / "catalog.json"
 SUMMON_BUFF_OUTPUT = ROOT / "data" / "catalog" / "summon-buff.json"
+BALANCE_OUTPUT = ROOT / "data" / "catalog" / "balance.json"
 RIFT_OUTPUT = ROOT / "data" / "catalog" / "rift.json"
 RIFT_EXPORTS = ROOT / "data" / "catalog" / "rift-exports"
 REGISTRY_OUTPUT = ROOT / "server" / "world" / "catalog_registry.hpp"
@@ -589,75 +590,70 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
             "sha256": sha256(RIFT_EXPORTS / "provenance.json"),
             "descriptorMode": 1,
         }
-    else:
-        stick_sources = ("stick", "magic_stick")
-        stick_attributes = ("mob_health", "mob_damage")
-        catalog["localSimulation"]["stickBuff"] = {
-            "petals": list(stick_sources),
-            "attributes": list(stick_attributes),
-            "multiplier": 2.0,
-        }
-        catalog["localSimulation"]["jellyBuff"] = {
-            "petal": "jelly",
-            "reloadMs": 5000,
-            "knockbackMultiplier": 3.0,
-        }
-        catalog["localSimulation"]["markBuff"] = {
-            "petal": "mark",
-            "lockInHelSeconds": 300,
-        }
-        for petal in catalog["petals"]:
-            if petal["sid"] in stick_sources:
-                for rarity in petal["rarities"]:
-                    if "derived" not in rarity:
-                        continue
-                    for attribute in stick_attributes:
-                        rarity["derived"]["attributes"][attribute] *= 2
-            elif petal["sid"] == "jelly":
-                for rarity in petal["rarities"]:
-                    derived = rarity.get("derived")
-                    if not derived:
-                        continue
-                    if "reloadMs" in derived:
-                        derived["reloadMs"] = 5000
-                    if "knockback" in derived["attributes"]:
-                        derived["attributes"]["knockback"] *= 3
-            elif petal["sid"] == "mark":
-                for rarity in petal["rarities"]:
-                    derived = rarity.get("derived")
-                    if not derived:
-                        continue
-                    if "lock_in_hel" in derived["attributes"]:
-                        derived["attributes"]["lock_in_hel"] = 300
     return catalog
 
 
 def build_summon_buff_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
     result = copy.deepcopy(catalog)
     result["version"] += "-summon-buff"
-    egg_sources = ("beetle_egg", "ant_egg")
-    all_sources = ("stick", "magic_stick", "beetle_egg", "ant_egg")
+    sources = ("stick", "magic_stick", "beetle_egg", "ant_egg")
     attributes = ("mob_health", "mob_damage")
-    # Stick and Magic Stick already carry their 2.0x adjustment in the base
-    # World catalog; do not compound them with the 1.3x Egg summon buff.
     result["localSimulation"]["summonBuff"] = {
-        "petals": list(all_sources),
+        "petals": list(sources),
         "attributes": list(attributes),
-        "multipliers": {
-            "stick": 2.0,
-            "magic_stick": 2.0,
-            "beetle_egg": 1.3,
-            "ant_egg": 1.3,
-        },
+        "multiplier": 1.3,
     }
     for petal in result["petals"]:
-        if petal["sid"] not in egg_sources:
+        if petal["sid"] not in sources:
             continue
         for rarity in petal["rarities"]:
             if "derived" not in rarity:
                 continue
             for attribute in attributes:
                 rarity["derived"]["attributes"][attribute] *= 1.3
+    return result
+
+
+def build_balance_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
+    result = copy.deepcopy(catalog)
+    result["version"] += "-balance"
+    multipliers = {
+        "stick": 2.0,
+        "magic_stick": 2.0,
+        "beetle_egg": 1.3,
+        "ant_egg": 1.3,
+    }
+    attributes = ("mob_health", "mob_damage")
+    result["localSimulation"]["summonBuff"] = {
+        "petals": list(multipliers),
+        "attributes": list(attributes),
+        "multipliers": multipliers,
+    }
+    result["localSimulation"]["jellyBuff"] = {
+        "petal": "jelly",
+        "reloadMs": 5000,
+        "knockbackMultiplier": 3.0,
+    }
+    result["localSimulation"]["markBuff"] = {
+        "petal": "mark",
+        "lockInHelSeconds": 300,
+    }
+    for petal in result["petals"]:
+        sid = petal["sid"]
+        for rarity in petal["rarities"]:
+            derived = rarity.get("derived")
+            if not derived:
+                continue
+            if sid in multipliers:
+                for attribute in attributes:
+                    derived["attributes"][attribute] *= multipliers[sid]
+            elif sid == "jelly":
+                if "reloadMs" in derived:
+                    derived["reloadMs"] = 5000
+                if "knockback" in derived["attributes"]:
+                    derived["attributes"]["knockback"] *= 3
+            elif sid == "mark" and "lock_in_hel" in derived["attributes"]:
+                derived["attributes"]["lock_in_hel"] = 300
     return result
 
 
@@ -727,6 +723,7 @@ def main() -> int:
     outputs = {RIFT_OUTPUT: serialized(catalog)} if args.rift else {
         OUTPUT: serialized(catalog),
         SUMMON_BUFF_OUTPUT: serialized(build_summon_buff_catalog(catalog)),
+        BALANCE_OUTPUT: serialized(build_balance_catalog(catalog)),
         REGISTRY_OUTPUT: registry_header(catalog),
     }
     if args.check:

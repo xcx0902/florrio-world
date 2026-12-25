@@ -16,10 +16,12 @@ bool ground_contact(const EntityProfile& value, double now) {
   switch (value.petal) {
     case Petal::pollen:
     case Petal::uranium:
+    case Petal::monstera:
       return value.lifetime > now;
     case Petal::honey:
       return true;
     case Petal::wax:
+    case Petal::ankh:
       return value.health > 0;
     default:
       return false;

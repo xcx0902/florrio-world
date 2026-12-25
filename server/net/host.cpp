@@ -704,7 +704,8 @@ void Connection::dispatch_request(std::chrono::steady_clock::time_point retry_un
             method == "GET"
                 ? "{\"allowGuests\":true,\"rift\":true,\"rewardPublicKey\":" +
                       florr::core::quote_json(host.rift_signer->public_key()) + ",\"mainUrl\":" +
-                      florr::core::quote_json(host.rift_main_url) + "}"
+                      florr::core::quote_json(host.rift_main_url) + ",\"catalog\":" +
+                      host.startup.content->json() + "}"
                 : "{\"error\":\"method-not-allowed\"}");
     return;
   }
@@ -750,10 +751,11 @@ void Connection::dispatch_request(std::chrono::steady_clock::time_point retry_un
     }
     return;
   }
+  const bool chat_preferences_route = path == "/world/accounts/chat-preferences";
   const bool bug_route = florr::net::is_bug_route(target);
   const bool admin_route = florr::net::is_admin_route(target);
   std::unique_lock<std::mutex> admission;
-  if ((bug_route || admin_route) && method != "GET" && method != "HEAD") {
+  if ((bug_route || admin_route || chat_preferences_route) && method != "GET" && method != "HEAD") {
     // Preserve the previous writer timeout without sleeping on the I/O loop.
     try {
       admission = host.guests.try_write_access();
@@ -774,6 +776,16 @@ void Connection::dispatch_request(std::chrono::steady_clock::time_point retry_un
       });
       return;
     }
+  }
+  if (chat_preferences_route) {
+    try {
+      auto result = florr::net::handle_chat_preferences_request(
+          method, authorization, type, request.body(), self->host.guests, self->host.sessions);
+      self->respond(result.status, std::move(result.body));
+    } catch (const std::exception&) {
+      self->respond(503, "{\"error\":\"chat-preferences-unavailable\"}");
+    }
+    return;
   }
   if (bug_route) {
     try {

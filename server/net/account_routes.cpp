@@ -1,100 +1,10 @@
 #include "net/account_routes.hpp"
 
+#include "app/session.hpp"
 #include "core/json.hpp"
 #include "world/world_catalog.hpp"
 
-#include <array>
-#include <cmath>
-#include <iomanip>
-#include <sstream>
-
 namespace florr::net {
-namespace {
-
-std::string format_stat(double value) {
-  if (std::trunc(value) == value && std::abs(value) < 9.007199254740992e15) {
-    return std::to_string(static_cast<std::int64_t>(value));
-  }
-  std::ostringstream out;
-  out << std::setprecision(12) << value;
-  return out.str();
-}
-
-std::string summon_stats_json(const world::WorldCatalog* catalog) {
-  if (!catalog || catalog->rift_mode()) {
-    return {};
-  }
-  struct Baseline {
-    world::Petal kind;
-    const char* sid;
-    double health;
-    double damage;
-  };
-  constexpr std::array<Baseline, 4> baselines{{
-      {world::Petal::stick, "stick", 30.0, 30.0},
-      {world::Petal::magic_stick, "magic_stick", 30.0, 30.0},
-      {world::Petal::beetle_egg, "beetle_egg", 500.0, 7.0},
-      {world::Petal::ant_egg, "ant_egg", 250.0, 6.0},
-  }};
-  std::string entries;
-  for (const auto& item : baselines) {
-    const auto& common = catalog->petal(item.kind).rarities[world::Rarity::common];
-    if (!common) continue;
-    const auto hp = common->attributes.find("mob_health");
-    const auto dmg = common->attributes.find("mob_damage");
-    if (hp == common->attributes.end() || dmg == common->attributes.end()) continue;
-    if (std::abs(hp->second - item.health) < 1e-9 && std::abs(dmg->second - item.damage) < 1e-9) {
-      continue;
-    }
-    if (!entries.empty()) entries += ',';
-    entries += '"';
-    entries += item.sid;
-    entries += "\":[";
-    entries += format_stat(hp->second);
-    entries += ',';
-    entries += format_stat(dmg->second);
-    entries += ']';
-  }
-  if (entries.empty()) {
-    return {};
-  }
-  return ",\"summonStats\":{" + entries + "}";
-}
-
-std::string jelly_stats_json(const world::WorldCatalog* catalog) {
-  if (!catalog || catalog->rift_mode()) {
-    return {};
-  }
-  const auto& common = catalog->petal(world::Petal::jelly).rarities[world::Rarity::common];
-  if (!common) {
-    return {};
-  }
-  const double reload_ms = common->reload_seconds.value_or(10.0) * 1000.0;
-  const auto knockback = common->attributes.find("knockback");
-  const double knockback_value = knockback == common->attributes.end() ? 300.0 : knockback->second;
-  if (std::abs(reload_ms - 10000.0) < 1e-9 && std::abs(knockback_value - 300.0) < 1e-9) {
-    return {};
-  }
-  return ",\"jellyStats\":{\"reloadMs\":" + format_stat(reload_ms) +
-         ",\"knockback\":" + format_stat(knockback_value) + "}";
-}
-
-std::string mark_lock_json(const world::WorldCatalog* catalog) {
-  if (!catalog || catalog->rift_mode()) {
-    return {};
-  }
-  const auto& eternal = catalog->petal(world::Petal::mark).rarities[world::Rarity::eternal];
-  if (!eternal) {
-    return {};
-  }
-  const auto lock = eternal->attributes.find("lock_in_hel");
-  if (lock == eternal->attributes.end() || std::abs(lock->second - 3600.0) < 1e-9) {
-    return {};
-  }
-  return ",\"markLockSeconds\":" + format_stat(lock->second);
-}
-
-}  // namespace
 
 bool is_account_route(std::string_view target) {
   const auto path = route_path(target);
@@ -119,8 +29,7 @@ AccountResponse handle_account_request(std::string_view method, std::string_view
                      (settings.allow_guests ? "true" : "false") +
                      ",\"cancelMarkConfinement\":" +
                      (settings.cancel_mark_confinement ? "true" : "false") +
-                     summon_stats_json(catalog) + jelly_stats_json(catalog) +
-                     mark_lock_json(catalog) + "}"};
+                     (catalog ? ",\"catalog\":" + catalog->json() : "") + "}"};
   }
   if (method != "POST") {
     return error(405, "method-not-allowed");
@@ -175,5 +84,44 @@ AccountResponse handle_account_request(std::string_view method, std::string_view
   return {registration ? 201U : 200U, "{\"username\":\"" + account.name + "\",\"token\":\"" +
                                           account.token + "\",\"url\":\"/?token=" + account.token +
                                           "\"}"};
+}
+
+AccountResponse handle_chat_preferences_request(std::string_view method,
+                                                std::string_view authorization,
+                                                std::string_view content_type,
+                                                std::string_view body, store::Guests& guests,
+                                                app::Sessions& sessions) {
+  if (method != "GET" && method != "POST") {
+    return error(405, "method-not-allowed");
+  }
+  const auto account = authenticated_account(authorization, guests);
+  if (account.empty()) {
+    return error(401, "invalid-token");
+  }
+  if (method == "GET") {
+    const auto settings = guests.social_settings(account);
+    return {200, std::string("{\"superCraft\":") +
+                     (settings.super_craft_chat ? "true}" : "false}")};
+  }
+  if (auto failure = validate_json_body(body, content_type, 256)) {
+    return *failure;
+  }
+  core::JsonValue input;
+  try {
+    input = core::parse_json(body);
+  } catch (const core::JsonError&) {
+    return error(400, "invalid-request");
+  }
+  if (!input.is_object() || input.size() != 1) {
+    return error(400, "invalid-request");
+  }
+  const auto* enabled = input.find("superCraft");
+  if (!enabled || !enabled->is_boolean()) {
+    return error(400, "invalid-request");
+  }
+  if (!sessions.set_super_craft_chat(account, enabled->as_bool())) {
+    return error(401, "invalid-token");
+  }
+  return {200, std::string("{\"superCraft\":") + (enabled->as_bool() ? "true}" : "false}")};
 }
 }  // namespace florr::net

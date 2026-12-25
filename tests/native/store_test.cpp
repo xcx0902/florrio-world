@@ -138,8 +138,8 @@ void identities_and_restart(const std::filesystem::path& path) {
             "A restart restores the full inventory without old pickup animations or claims");
   }
   Database inspect(path);
-  require(inspect.scalar("PRAGMA user_version") == 42 &&
-              inspect.scalar("SELECT count(*) FROM schema_migrations") == 42 &&
+  require(inspect.scalar("PRAGMA user_version") == 43 &&
+              inspect.scalar("SELECT count(*) FROM schema_migrations") == 43 &&
               inspect.scalar(operation_tables) == 0,
           "Pickup claims and notices must stay out of the save");
 }
@@ -160,6 +160,7 @@ void retire_operation_tables(const std::filesystem::path& path) {
       "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
       "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
       "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+      "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
       "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
       "ALTER TABLE pickup_outbox ADD COLUMN account TEXT;"
       "ALTER TABLE pickup_outbox ADD COLUMN profile_version INTEGER;"
@@ -178,8 +179,8 @@ void retire_operation_tables(const std::filesystem::path& path) {
       "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=31; PRAGMA user_version=30;");
   for (int attempt = 0; attempt < 2; ++attempt) {
     Guests migrated(path);
-    require(control.scalar("PRAGMA user_version") == 42 &&
-                control.scalar("SELECT count(*) FROM schema_migrations") == 42 &&
+    require(control.scalar("PRAGMA user_version") == 43 &&
+                control.scalar("SELECT count(*) FROM schema_migrations") == 43 &&
                 control.scalar(operation_tables) == 0 &&
                 control.scalar("SELECT count(*) FROM pragma_foreign_key_check") == 0,
             "Migration retires all five tables, their indexes and triggers exactly once");
@@ -211,6 +212,7 @@ void pickup_migration_and_batches(const std::filesystem::path& path) {
                   "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
                   "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
                   "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+                  "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
                   "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
                   "ALTER TABLE profiles DROP COLUMN equipment_slots;"
                   "ALTER TABLE world_progress DROP COLUMN selected_map;"
@@ -841,6 +843,7 @@ void selected_map_migration(const std::filesystem::path& path) {
                 "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
                 "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
                 "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+                "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
                 "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
                 "ALTER TABLE profiles DROP COLUMN equipment_slots;"
                 "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"
@@ -1073,6 +1076,7 @@ void native_preferences_migration(const std::filesystem::path& path) {
                 "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
                 "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
                 "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+                "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
                 "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
                 "ALTER TABLE profiles DROP COLUMN equipment_slots;"
                 "ALTER TABLE world_progress DROP COLUMN selected_map;"
@@ -1096,7 +1100,7 @@ void native_preferences_migration(const std::filesystem::path& path) {
               migrated.settings(token).hide_other_petals,
           "Schema 22 upgrades preserve old preferences and enable raw native settings");
   Database inspect(path);
-  require(inspect.scalar("PRAGMA user_version") == 42 &&
+  require(inspect.scalar("PRAGMA user_version") == 43 &&
               inspect.scalar("SELECT count(*) FROM schema_migrations WHERE version=23") == 1,
           "Native settings migration commits its version and checksum once");
 }
@@ -1137,7 +1141,7 @@ void visited_maps_migration(const std::filesystem::path& path) {
               migrated.settings(token).loadouts.empty(),
           "Schema 9 migration restores Garden and the current/checkpoint maps without inventing presets");
   Database inspect(path);
-  require(inspect.scalar("PRAGMA user_version") == 42 &&
+  require(inspect.scalar("PRAGMA user_version") == 43 &&
               inspect.scalar("SELECT count(*) FROM schema_migrations WHERE version=10") == 1,
           "Map and saved-loadout migration commits its schema version and checksum once");
 }
@@ -1268,6 +1272,7 @@ void equipment_slots_migration(const std::filesystem::path& path) {
     control.execute("ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
                     "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
                     "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+                    "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
                     "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
                     "ALTER TABLE profiles DROP COLUMN equipment_slots;"
                     "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"

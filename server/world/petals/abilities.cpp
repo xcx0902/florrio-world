@@ -11,8 +11,9 @@ namespace florr::world {
 
 namespace {
 // LOCAL-CHOICE: both wikis establish eventual despawn, but neither the export
-// nor these recordings identifies how long a dropped Uranium remains alive.
+// nor these recordings identifies how long a dropped Uranium or Monstera remains alive.
 constexpr double local_uranium_ground_seconds = 30.0;
+constexpr double local_monstera_ground_seconds = 30.0;
 }  // namespace
 
 void WorldInstance::consume_petal(PetalAction& action, PetalBreakCause cause) {
@@ -65,20 +66,16 @@ void WorldInstance::apply_ability(PetalAction& action) {
         action.advance_orbit();
         break;
       }
-      // Place the anchor on the ground and free the orbit slot.
-      record(event::PetalAnchor{}, slot.entity, slot.owner_life, owner->position);
-      slot.placed = spawn_entity(EntityKind::petal, slot.name, owner->position, value->radius,
-                                 value->health, player->account, slot.owner_life);
-      {
-        auto& anchor = profiles_.at(slot.placed);
-        anchor.petal = slot.kind;
-        anchor.rarity = slot.rarity;
-        anchor.orbit = false;
-        anchor.lifetime = 0;
-        anchor.effect_radius = behavior_value.param("radius", 24);
-      }
-      erase_entity(slot.entity);
-      action.detach();
+      // Keep the native petal entity anchored on the ground until destroyed,
+      // swapped out, or unequipped; losing it teleports the owner back here.
+      value->orbit = false;
+      value->orbit_velocity = {};
+      value->previous_position = body->position;
+      value->lifetime = 0;
+      value->effect_radius = behavior_value.param("radius", 26);
+      record(event::PetalAnchor{}, slot.entity, slot.owner_life, body->position);
+      slot.placed = slot.entity;
+      slot.entity = {};
       break;
     }
     case PetalAbility::radiation: {
@@ -108,18 +105,27 @@ void WorldInstance::apply_ability(PetalAction& action) {
       break;
     }
     case PetalAbility::heal_aura: {
-      const bool ground_monstera = slot.kind == Petal::monstera && slot.placed == slot.entity;
-      if (!ground_monstera) action.advance_orbit();
-      if (slot.kind == Petal::monstera && slot.placed != slot.entity &&
-          (player->attack || player->defend)) {
-        // Monstera keeps the same equipped entity alive so the aura can continue
-        // healing from its ground position instead of entering reload.
-        slot.placed = slot.entity;
-        value->orbit = false;
-        value->orbit_velocity = {};
-        value->effect_radius = behavior_value.param("radius", 260);
-        record(event::GroundPetal{Petal::monstera, value->effect_radius}, slot.entity,
-               slot.owner_life, body->position);
+      action.advance_orbit();
+      if (slot.kind == Petal::monstera) {
+        if ((player->attack || player->defend) &&
+            slot.active_seconds + 1e-9 >= slot.activation_seconds) {
+          // Like Uranium, deploying Monstera leaves the entity on the ground
+          // and frees the slot to reload and place additional copies.
+          value->orbit = false;
+          value->orbit_velocity = {};
+          value->previous_position = body->position;
+          value->effect_radius = behavior_value.param("radius", 260);
+          value->lifetime =
+              elapsed_ + behavior_value.param("groundLifetime", local_monstera_ground_seconds);
+          record(event::GroundPetal{Petal::monstera, value->effect_radius}, slot.entity,
+                 slot.owner_life, body->position);
+          slot.placed = {};
+          action.detach();
+          slot.active_seconds = 0;
+        } else {
+          action.pass.monstera_sources.push_back(slot.entity);
+        }
+        break;
       }
       if (slot.kind == Petal::leaf || slot.kind == Petal::yucca || slot.kind == Petal::starfish) {
         break;
@@ -141,60 +147,13 @@ void WorldInstance::apply_ability(PetalAction& action) {
       // Ultra+ scaling exported by the frozen client. Integrate actual time;
       // the old quarter-strength pulse also ignored the petal's rarity.
       {
-        const double radius = behavior_value.param("radius", 200);
         const double heal = rarity_attribute(action.rules, "heal_per_second",
                                              behavior_value.param("healPerSecond", slot.heal)) *
                             healing_seconds;
-        const auto center = slot.kind == Petal::monstera && slot.placed == slot.entity
-                                ? body->position
-                                : owner->position;
-        for (const auto& [account, other] : players_.records()) {
-          if (other.phase != sim::PlayerPhase::alive) {
-            continue;
-          }
-          // Only Monstera shares this passive healing with nearby flowers.
-          if (other.life != slot.owner_life &&
-              (slot.kind != Petal::monstera ||
-               action.pass.interactions.relation(player->account, account) ==
-                   InteractionRules::Relation::enemy)) {
-            continue;
-          }
-          const auto* other_body = store_.find(other.body);
-          auto* other_profile = profile(other.body);
-          if (!other_body || !other_profile) {
-            continue;
-          }
-          const double distance = (other_body->position - center).length();
-          if (distance > radius) {
-            continue;
-          }
-          if (slot.kind == Petal::monstera) {
-            other_profile->status.monstera_heal_until =
-                std::max(other_profile->status.monstera_heal_until,
-                         elapsed_ + std::max(action.dt * 3.0, 0.25));
-          }
-          if (petal_healing_capacity(*other_profile, stats(other.life), elapsed_) <= 0) {
-            continue;
-          }
-          // Basil boosts its owner's healing; Medic also applies to allies.
-          const double heal_multiplier = other.life == slot.owner_life
-                                             ? action.life_stats.heal_multiplier
-                                             : action.talents.medic;
-          const double falloff = slot.kind == Petal::monstera
-                                     ? std::max(0.0, 1.0 - distance / radius)
-                                     : 1.0;
-          DamageEvent change{other.body, slot.entity, player->account, slot.owner_life,
-                             heal * heal_multiplier * falloff, DamageKind::true_damage,
-                             DamageCause::petal_heal_aura};
-          if (slot.kind == Petal::monstera) {
-            const auto found = action.pass.monstera_heals.find(other.body);
-            if (found == action.pass.monstera_heals.end() ||
-                change.amount > found->second.amount) {
-              action.pass.monstera_heals.insert_or_assign(other.body, std::move(change));
-            }
-          } else {
-            pending_health_.push_back(std::move(change));
-          }
+        if (petal_healing_capacity(*action.owner_profile, action.life_stats, elapsed_) > 0) {
+          pending_health_.push_back({player->body, slot.entity, player->account, slot.owner_life,
+                                     heal * action.life_stats.heal_multiplier,
+                                     DamageKind::true_damage, DamageCause::petal_heal_aura});
         }
       }
       break;
@@ -433,7 +392,8 @@ void WorldInstance::approach_corpse(PetalAction& action) {
     marked_lives_.insert(fallen->life);
     mark_requests_.push_back({fallen->account, fallen->controller, fallen->life,
                               action.player->account, slot.rarity,
-                              rarity_attribute(action.rules, "lock_in_hel", 300)});
+                              rarity_attribute(action.rules, "lock_in_hel",
+                                               slot.rarity >= Rarity::eternal ? 3600 : 300)});
     queue_chat(PlayerMarkedAnnouncement{fallen->account, action.player->account});
     consume_petal(action, PetalBreakCause::dark_mark);
     return;

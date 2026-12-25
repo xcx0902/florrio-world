@@ -14,12 +14,12 @@ SocialSettings Guests::social_settings(const std::string& token) const {
   std::lock_guard lock(mutex_);
   if (memory_) {
     const auto* account = memory_->find(token);
-    return account ? account->social : SocialSettings{false, false, false, false, false, false};
+    return account ? account->social : SocialSettings{false, false, false, false, false, false, true};
   }
   SocialSettings result;
   Statement query(db_,
                   "SELECT auto_join_squads,receive_squad_invites,local_chat,whispers,"
-                  "squad_chat,guild_chat FROM social_settings WHERE account=?1",
+                  "squad_chat,guild_chat,super_craft_chat FROM social_settings WHERE account=?1",
                   token);
   if (query.step() == SQLITE_ROW) {
     result.auto_join_squads = sqlite3_column_int(query.value, 0) != 0;
@@ -28,6 +28,7 @@ SocialSettings Guests::social_settings(const std::string& token) const {
     result.whispers = sqlite3_column_int(query.value, 3) != 0;
     result.squad_chat = sqlite3_column_int(query.value, 4) != 0;
     result.guild_chat = sqlite3_column_int(query.value, 5) != 0;
+    result.super_craft_chat = sqlite3_column_int(query.value, 6) != 0;
   }
   return result;
 }
@@ -36,7 +37,7 @@ bool Guests::save_social_settings(const std::string& token, const SocialSettings
   std::lock_guard lock(mutex_);
   if (memory_) {
     if (auto* account = memory_->find(token)) {
-      account->social = {false, false, false, false, false, false};
+      account->social = {false, false, false, false, false, false, settings.super_craft_chat};
       return true;
     }
     return false;
@@ -47,14 +48,15 @@ bool Guests::save_social_settings(const std::string& token, const SocialSettings
   }
   run(db_,
       "INSERT INTO social_settings(account,auto_join_squads,receive_squad_invites,"
-      "local_chat,whispers,squad_chat,guild_chat) VALUES(?1,?2,?3,?4,?5,?6,?7) "
+      "local_chat,whispers,squad_chat,guild_chat,super_craft_chat) VALUES(?1,?2,?3,?4,?5,?6,?7,?8) "
       "ON CONFLICT(account) DO UPDATE SET "
       "auto_join_squads=excluded.auto_join_squads,"
       "receive_squad_invites=excluded.receive_squad_invites,"
       "local_chat=excluded.local_chat,whispers=excluded.whispers,"
-      "squad_chat=excluded.squad_chat,guild_chat=excluded.guild_chat",
+      "squad_chat=excluded.squad_chat,guild_chat=excluded.guild_chat,"
+      "super_craft_chat=excluded.super_craft_chat",
       token, settings.auto_join_squads, settings.receive_squad_invites, settings.local_chat,
-      settings.whispers, settings.squad_chat, settings.guild_chat);
+      settings.whispers, settings.squad_chat, settings.guild_chat, settings.super_craft_chat);
   transaction.commit();
   return true;
 }

@@ -314,7 +314,10 @@ test('preRun drops Dark Mark confinement tooltip line only when cancelMarkConfin
   }
 });
 
-test('instantiateWasm and preRun patch summon and Jelly tooltip stats to match active catalog', async () => {
+test('complete policy catalog drives native summon, Jelly and Mark tooltip patches', async () => {
+  const catalog = (name) => JSON.parse(readFileSync(
+    new URL(`../data/catalog/${name}.json`, import.meta.url), 'utf8',
+  ));
   const wasmBytes = readFileSync(
     new URL(`../reference/${buildHash.slice(0, 8)}/client.wasm`, import.meta.url),
   );
@@ -377,16 +380,7 @@ test('instantiateWasm and preRun patch summon and Jelly tooltip stats to match a
   assert.equal(untouched.jellyReloadValue, 16477);
 
   // With summon-buff, Jelly and Mark overrides, all patched constants and Jelly's reload vtable update cleanly.
-  const buffed = await runInstantiate({
-    summonStats: {
-      stick: [60, 60],
-      magic_stick: [60, 60],
-      beetle_egg: [650, 9.1],
-      ant_egg: [325, 7.8],
-    },
-    jellyStats: { reloadMs: 5000, knockback: 900 },
-    markLockSeconds: 300,
-  });
+  const buffed = await runInstantiate({ catalog: catalog('balance') });
   assert.equal(buffed.jellyReloadValue, 16458);
   assert.equal(patchedPayloads.length, 1);
   const patched = patchedPayloads[0];
@@ -399,7 +393,270 @@ test('instantiateWasm and preRun patch summon and Jelly tooltip stats to match a
   assert.equal(view.getFloat64(5105281 + 1, true), 650);
   assert.equal(view.getFloat64(5105681 + 1, true), 9.1);
   assert.equal(view.getFloat64(5185724 + 1, true), 325);
-  assert.equal(view.getFloat64(5186124 + 1, true), 7.8);
+  assert.ok(Math.abs(view.getFloat64(5186124 + 1, true) - 7.8) < 1e-9);
   assert.equal(view.getFloat64(5145551 + 1, true), 900);
   assert.equal(view.getFloat32(5470435 + 1, true), 300);
+
+  const original = await runInstantiate({ catalog: catalog('catalog') });
+  assert.equal(streamed, 2);
+  assert.equal(original.jellyReloadValue, 16477);
+  assert.equal(patchedPayloads.length, 1);
+
+  const summons = await runInstantiate({ catalog: catalog('summon-buff') });
+  assert.equal(summons.jellyReloadValue, 16477);
+  const summonBytes = patchedPayloads.at(-1);
+  assert.equal(WebAssembly.validate(summonBytes), true);
+  const summonView = new DataView(summonBytes.buffer);
+  assert.equal(summonView.getFloat64(5169565 + 1, true), 39);
+  assert.equal(summonView.getFloat64(5105281 + 1, true), 650);
+  assert.equal(summonView.getFloat64(5145551 + 1, true), 300);
+  assert.equal(summonView.getFloat32(5470435 + 1, true), 3600);
+
+  // The displayed value comes from derived rules, not localSimulation metadata
+  // or a separate server-maintained whitelist of policy fields.
+  const customCatalog = catalog('balance');
+  customCatalog.petals.find((petal) => petal.sid === 'stick')
+    .rarities[0].derived.attributes.mob_health = 75;
+  await runInstantiate({ catalog: customCatalog });
+  const customBytes = patchedPayloads.at(-1);
+  assert.equal(WebAssembly.validate(customBytes), true);
+  assert.equal(new DataView(customBytes.buffer).getFloat64(5169565 + 1, true), 75);
+  const patchedCount = patchedPayloads.length;
+  for (const policy of [
+    { rift: true, catalog: catalog('balance') },
+    { catalog: catalog('rift') },
+    { catalog: { ...catalog('balance'), clientBuild: 'different-build' } },
+  ]) {
+    const untouched = await runInstantiate(policy);
+    assert.equal(untouched.jellyReloadValue, 16477);
+    assert.equal(patchedPayloads.length, patchedCount);
+  }
+});
+
+test('Super Craft chat toggle matches native checkbox behavior, filters live chat and locks tab token', async () => {
+  const token = 'a'.repeat(64);
+  const otherToken = 'b'.repeat(64);
+  const storage = new Map([['cp6_player_id', otherToken]]);
+  const listeners = new Map();
+  const requests = [];
+  const drawnTexts = [];
+  const pillFills = [];
+  const heapBuffer = new ArrayBuffer(5818040 + 1632 * 100 + 8192);
+  const heapU8 = new Uint8Array(heapBuffer);
+  const heapU32 = new Uint32Array(heapBuffer);
+  const runtime = { HEAPU8: heapU8, HEAPU32: heapU32 };
+
+  // Build synthetic chat buffer entries at 5818040 (stride 1632).
+  let nextHeap = 5818040 + 1632 * 100 + 64;
+  const alloc = (size) => {
+    const ptr = nextHeap;
+    nextHeap = (nextHeap + size + 15) & ~15;
+    return ptr;
+  };
+  const writeChatEntry = (index, lines, rgb, { localized = 1, channel = 6 } = {}) => {
+    const entry = 5818040 + index * 1632;
+    const lineList = Array.isArray(lines) ? lines : [lines];
+    const linesPtr = alloc(32 * lineList.length);
+    heapU8[entry + 17] = 0;
+    heapU8[entry + 19] = localized;
+    heapU32[(entry + 44) >>> 2] = channel;
+    heapU32[(entry + 4) >>> 2] = lineList.length;
+    heapU32[(entry + 12) >>> 2] = linesPtr;
+    for (let li = 0; li < lineList.length; ++li) {
+      const linePtr = linesPtr + li * 32;
+      const spansPtr = alloc(56);
+      const encoded = Buffer.from(lineList[li], 'utf8');
+      const strPtr = alloc(encoded.length + 1);
+      heapU8.set(encoded, strPtr);
+      heapU32[linePtr >>> 2] = 1;
+      heapU32[(linePtr + 8) >>> 2] = spansPtr;
+      heapU8[spansPtr + 52] = 0;
+      const textSpan = spansPtr + 4;
+      heapU32[(textSpan + 20) >>> 2] = strPtr;
+      heapU32[(textSpan + 24) >>> 2] = encoded.length;
+      heapU8[textSpan + 31] = 0x80;
+      heapU8[textSpan + 32] = rgb[0];
+      heapU8[textSpan + 33] = rgb[1];
+      heapU8[textSpan + 34] = rgb[2];
+    }
+    return entry;
+  };
+  const superCraftEn = writeChatEntry(0, ['A Super Wing has', 'been crafted by dev!'], [0x2b, 0xff, 0xa3]);
+  const superSpawn = writeChatEntry(1, 'A Super Beetle has spawned somewhere!', [0x2b, 0xff, 0xa3]);
+  const superDefeat = writeChatEntry(2, 'A Super Firefly has been defeated by dev!', [0x2b, 0xff, 0xa3]);
+  const eternalCraft = writeChatEntry(3, 'An Eternal Wing has been crafted by dev!', [0xee, 0xee, 0xee]);
+  const superCraftZh = writeChatEntry(4, 'dev合成了一个超级翅膀！', [0x2b, 0xff, 0xa3]);
+  const superCraftJa = writeChatEntry(5, 'スーパーのウイングがdevによってクラフトされた！', [0x2b, 0xff, 0xa3]);
+  const playerChatMimic = writeChatEntry(
+    6, 'A Super Wing has been crafted by dev!', [0x2b, 0xff, 0xa3], { localized: 0, channel: 0 },
+  );
+  heapU8[5818032] = 7;
+
+  const mainCanvas = {
+    id: 'canvas',
+    width: 1280,
+    height: 720,
+    style: { cursor: '' },
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 1280, height: 720 }),
+  };
+  class CanvasRenderingContext2D {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.font = '700 14px Game, Microsoft YaHei, sans-serif';
+      this.globalAlpha = 1;
+      this.textAlign = 'left';
+      this.textBaseline = 'alphabetic';
+    }
+    save() {}
+    restore() {}
+    setTransform() {}
+    getTransform() { return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }; }
+    beginPath() {}
+    closePath() {}
+    moveTo() {}
+    lineTo() {}
+    quadraticCurveTo() {}
+    rect() {}
+    fillRect() {}
+    roundRect() {}
+    fill() {
+      if (this.canvas === mainCanvas && String(this.fillStyle).startsWith('rgba(')) {
+        pillFills.push(this.fillStyle);
+      }
+    }
+    stroke() {}
+    clearRect() {}
+    drawImage() {}
+    measureText(text) { return { width: String(text).length * 8, actualBoundingBoxAscent: 11, actualBoundingBoxDescent: 3 }; }
+    strokeText() {}
+    fillText(text, x, y) {
+      if (this.canvas === mainCanvas) drawnTexts.push({ text: String(text), x, y, fillStyle: this.fillStyle });
+    }
+  }
+  const window = {
+    location: { href: `http://localhost:8490/?token=${token}` },
+    localStorage: {
+      getItem: (key) => (storage.has(key) ? storage.get(key) : null),
+      setItem: (key, value) => storage.set(key, String(value)),
+    },
+    Module: runtime,
+    addEventListener(type, fn) {
+      if (!listeners.has(type)) listeners.set(type, []);
+      listeners.get(type).push(fn);
+    },
+    async fetch(url, options = {}) {
+      requests.push({ url, method: options.method || 'GET', headers: options.headers, body: options.body });
+      return { ok: true, status: 200, json: async () => ({ superCraft: true }) };
+    },
+  };
+  const document = { getElementById: (id) => (id === 'canvas' ? mainCanvas : null) };
+  vm.runInNewContext(localSource, { window, URL, performance, CanvasRenderingContext2D, document, TextDecoder });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  const mainCtx = new CanvasRenderingContext2D(mainCanvas);
+  const drawEnglishRow = () => {
+    const labels = [
+      { text: 'Local', x: 20, w: 66 },
+      { text: 'Squad', x: 94, w: 72 },
+      { text: 'Guild', x: 174, w: 64 },
+      { text: 'Whisper', x: 246, w: 86 },
+    ];
+    for (const item of labels) {
+      const offCanvas = { id: '', width: 100, height: 24 };
+      const offCtx = new CanvasRenderingContext2D(offCanvas);
+      offCtx.fillText(item.text, 4, 16);
+      mainCtx.roundRect(item.x, 520, item.w, 24, [3, 3, 3, 3]);
+      mainCtx.drawImage(offCanvas, item.x + 22, 520);
+    }
+  };
+  drawEnglishRow();
+  assert.ok(drawnTexts.some((entry) => entry.text === 'Super Craft' && entry.fillStyle === '#2bffa3'));
+  const pillRect = window.__worldSuperCraftChatToggle.getRect();
+  const boxRect = window.__worldSuperCraftChatToggle.getBoxRect();
+  assert.ok(pillRect && boxRect && boxRect.right < pillRect.right - 20);
+  assert.equal(window.__worldSuperCraftChatToggle.isEnabled(), true);
+
+  // Hovering the pill does NOT highlight the pill background (matches native pills).
+  for (const fn of listeners.get('pointermove') || []) {
+    fn({ clientX: pillRect.right - 10, clientY: (pillRect.top + pillRect.bottom) / 2 });
+  }
+  pillFills.length = 0;
+  drawEnglishRow();
+  assert.deepEqual(pillFills, ['rgba(0, 0, 0, 0.30)']);
+
+  // Clicking the label text (outside the checkbox square) must NOT toggle.
+  let labelPrevented = false;
+  for (const fn of listeners.get('pointerdown') || []) {
+    fn({
+      type: 'pointerdown',
+      button: 0,
+      clientX: pillRect.right - 10,
+      clientY: (pillRect.top + pillRect.bottom) / 2,
+      preventDefault: () => { labelPrevented = true; },
+      stopImmediatePropagation: () => {},
+    });
+  }
+  assert.equal(labelPrevented, false);
+  assert.equal(window.__worldSuperCraftChatToggle.isEnabled(), true);
+
+  // Clicking the checkbox square toggles, hides only Super craft entries live,
+  // and posts with this tab's locked URL token (not otherToken in localStorage).
+  let prevented = false;
+  let stopped = false;
+  for (const fn of listeners.get('pointerdown') || []) {
+    fn({
+      type: 'pointerdown',
+      button: 0,
+      clientX: (boxRect.left + boxRect.right) / 2,
+      clientY: (boxRect.top + boxRect.bottom) / 2,
+      preventDefault: () => { prevented = true; },
+      stopImmediatePropagation: () => { stopped = true; },
+    });
+  }
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(prevented, true);
+  assert.equal(stopped, true);
+  assert.equal(window.__worldSuperCraftChatToggle.isEnabled(), false);
+  assert.equal(storage.get(`world_chat_super_craft:${token}`), '0');
+  assert.equal(heapU32[(superCraftEn + 4) >>> 2], 0);
+  assert.equal(heapU32[(superCraftZh + 4) >>> 2], 0);
+  assert.equal(heapU32[(superCraftJa + 4) >>> 2], 0);
+  assert.equal(heapU32[(superSpawn + 4) >>> 2], 1);
+  assert.equal(heapU32[(superDefeat + 4) >>> 2], 1);
+  assert.equal(heapU32[(eternalCraft + 4) >>> 2], 1);
+  assert.equal(heapU32[(playerChatMimic + 4) >>> 2], 1);
+  const postCall = requests.find((entry) => entry.method === 'POST' && entry.url === '/world/accounts/chat-preferences');
+  assert.ok(postCall);
+  assert.equal(postCall.headers.Authorization, 'Bearer ' + token);
+  assert.deepEqual(JSON.parse(postCall.body), { superCraft: false });
+
+  // Re-checking restores previously hidden Super craft entries immediately.
+  for (const fn of listeners.get('pointerdown') || []) {
+    fn({
+      type: 'pointerdown',
+      button: 0,
+      clientX: (boxRect.left + boxRect.right) / 2,
+      clientY: (boxRect.top + boxRect.bottom) / 2,
+      preventDefault: () => {},
+      stopImmediatePropagation: () => {},
+    });
+  }
+  assert.equal(window.__worldSuperCraftChatToggle.isEnabled(), true);
+  assert.equal(heapU32[(superCraftEn + 4) >>> 2], 2);
+  assert.equal(heapU32[(superCraftZh + 4) >>> 2], 1);
+  assert.equal(heapU32[(superCraftJa + 4) >>> 2], 1);
+
+  // Localized channel labels render the matching localized Super Craft label.
+  drawnTexts.length = 0;
+  const zhLabels = [
+    { text: '附近', x: 20, w: 66 },
+    { text: '小队', x: 94, w: 66 },
+    { text: '公会', x: 168, w: 66 },
+    { text: '密语', x: 242, w: 66 },
+  ];
+  for (const item of zhLabels) {
+    mainCtx.roundRect(item.x, 520, item.w, 24, [3, 3, 3, 3]);
+    mainCtx.fillText(item.text, item.x + 24, 536);
+  }
+  assert.ok(drawnTexts.some((entry) => entry.text === '超级合成' && entry.fillStyle === '#2bffa3'));
 });
