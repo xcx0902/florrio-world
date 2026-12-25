@@ -366,18 +366,20 @@ void npc_equipment_and_allied_effects() {
   hold_only(w::Petal::yggdrasil);
   const auto before_death = player(world).life;
   move_to(world, world.bodies().find(titan)->position + core::Vec2{100, 0});
+  const auto corpse_position = world.bodies().find(player(world).body)->position;
   world.enqueue_kill(before_death);
   for (int tick = 0; tick < 240 && player(world).life == before_death; ++tick) world.step(.05);
   check(player(world).phase == sim::PlayerPhase::alive && player(world).life != before_death &&
             std::ranges::any_of(world.events(), [&](const auto& event) {
               const auto* rescue = event.template get<w::event::Rescue>();
-              return rescue && rescue->rescuer.entity == titan && rescue->rescuer.life == titan_life;
+              return rescue && rescue->rescuer.entity == titan && rescue->rescuer.life == titan_life &&
+                     event.position == corpse_position;
             }),
-        "Titan Unique Yggdrasil revives through the existing authoritative player lifecycle");
+        "Titan Unique Yggdrasil revives at the corpse through the authoritative player lifecycle");
   check((world.bodies().find(player(world).body)->position -
          world.bodies().find(titan)->position).length() >=
             world.profile(titan)->radius + world.profile(player(world).body)->radius,
-        "Titan revives a flower beneath its enlarged body at a clear position");
+        "Normal collision separates a flower revived beneath Titan's enlarged body");
   const std::array mimic_pool{w::Petal::light, w::Petal::mimic};
   hold_types(mimic_pool);
   const auto mimic_equipment = *world.view(titan)->npc_equipment;
@@ -946,8 +948,10 @@ void yggdrasil_moon_overlap_and_rarity_priority() {
     }
     check(player(world, 2).phase == sim::PlayerPhase::alive && player(world, 2).life != old_life,
           "Yggdrasil must revive a corpse covered by a large friendly Moon");
-    check((world.bodies().find(player(world, 2).body)->position - core::Vec2{1000, 1000}).length() < 200,
-          "Friendly Moon must not push revived flower outside its 225-unit body");
+    check(std::ranges::any_of(world.events(), [&](const auto& event) {
+            return event.template is<w::event::Rescue>() &&
+                   event.entity == player(world, 2).body && event.position == core::Vec2{1000, 1000};
+          }), "Moon-covered Yggdrasil revival must use the exact corpse position");
   }
 
   // 2. When a lower-rarity and higher-rarity Yggdrasil are both reviving the
@@ -1074,6 +1078,41 @@ void yggdrasil_moon_overlap_and_rarity_priority() {
     }
     check(consumed == 1 && remaining == 1,
           "Two same-rarity Yggdrasils completing together must consume only one petal");
+  }
+}
+
+void revival_at_corpse_with_overlapping_mobs() {
+  for (const auto kind : {w::Mob::ladybug, w::Mob::rock}) {
+    w::WorldInstance world(core::WorldInstanceId(55), fixture(), 1, catalog());
+    world.enqueue_fixture("empty");
+    world.enqueue_loadout(core::AccountId(1), {});
+    world.enqueue_loadout(core::AccountId(2), {});
+    world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    world.enqueue_join(core::AccountId(2), core::ConnectionId(2));
+    world.step(0.05);
+    const core::Vec2 corpse_position{1000, 1000};
+    move_to(world, {1200, 1000}, 1);
+    move_to(world, corpse_position, 2);
+    const auto old_life = player(world, 2).life;
+    world.enqueue_kill(old_life);
+    world.step(0.05);
+    const auto mob = world.spawn_mob(kind, corpse_position, 225, 1000);
+    world.profile(mob)->damage = 0;
+    world.enqueue_rescue(core::ConnectionId(1), player(world, 1).life, old_life);
+    world.step(0.05);
+    check(player(world, 2).phase == sim::PlayerPhase::alive && player(world, 2).life != old_life,
+          "An overlapping mob must not prevent revival");
+    const auto revived_body = player(world, 2).body;
+    check(std::ranges::any_of(world.events(), [&](const auto& event) {
+            return event.template is<w::event::Rescue>() && event.entity == revived_body &&
+                   event.position == corpse_position;
+          }), "Revival must use the exact corpse position even inside a solid mob");
+    check((world.bodies().find(revived_body)->position - world.bodies().find(mob)->position).length() +
+                  1e-3 >= world.profile(revived_body)->radius + world.profile(mob)->radius,
+          "Normal collision must separate the revived flower and the overlapping mob");
+    check(world.profile(revived_body)->health == world.profile(revived_body)->max_health &&
+              world.view(revived_body)->invulnerable,
+          "Revival protection must survive collision separation");
   }
 }
 
@@ -1275,6 +1314,7 @@ int main() {
     transfer_ownership();
     yggdrasil_rescue();
     yggdrasil_moon_overlap_and_rarity_priority();
+    revival_at_corpse_with_overlapping_mobs();
     bandage_death_and_revival();
     revival_state_survives_transfer();
     bandage_slot_lock();
