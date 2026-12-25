@@ -203,9 +203,9 @@ void Sessions::update_rift(double dt) {
         state->rift_scoreboard = board;
     }
     if (rift_elapsed_ >= limits::rift_duration_seconds ||
-        (!pending && board->alive <= 1 && rift_players_.size() >= 2))
+        (rift_elapsed_ >= 600 && !pending && board->alive <= 1 && rift_players_.size() >= 2))
       end_rift(winner);
-    else if (!pending && board->alive == 0) end_rift({});
+    else if (rift_elapsed_ >= 600 && !pending && board->alive == 0) end_rift({});
     const auto remaining = std::max(0.0, limits::rift_duration_seconds - rift_elapsed_);
     const auto minute = static_cast<unsigned>(std::ceil(remaining / 60));
     if (!rift_ended_ && minute <= 5 && minute != rift_ending_notice_) {

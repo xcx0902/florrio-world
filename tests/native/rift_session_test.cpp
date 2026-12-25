@@ -173,6 +173,9 @@ void lifecycle() {
   f.world.enqueue_kill(f.player(b).life);
   f.step(); a.publish(); b.publish();
   b.command(wire::protocol::client_command::input, revive);
+  check(f.router.world_for(a.session.account())->map().map_id() == "br/main",
+        "An eliminated opponent must not end the match while entry remains open");
+  f.sessions.update_rift(600);
   check(f.router.world_for(a.session.account())->map().map_id() == "br/victory" &&
         f.router.world_for(b.session.account())->map().map_id() == "br/hel",
         "Winner and loser must enter their original separate maps");
@@ -318,9 +321,40 @@ void pvp_and_all_left() {
   a.session.disconnect();
   b.session.disconnect();
   f.step();
-  check(f.sessions.rift_shutdown_ready(), "All disconnected participants must end the process");
+  check(!f.sessions.rift_shutdown_ready(),
+        "All disconnected participants must keep the match open during entry");
   f.step();
   check(f.world.players().live_count() == 0, "Departed participants must not leave hostile bodies");
+  Client newcomer(f.sessions, f.guests.identify("").token);
+  newcomer.command(wire::protocol::client_command::ready, {1});
+  f.step(); newcomer.publish();
+  check(f.player(newcomer).phase == sim::PlayerPhase::alive,
+        "An empty match must still accept participants during entry");
+  newcomer.session.disconnect();
+  f.sessions.update_rift(600);
+  check(f.sessions.rift_shutdown_ready(),
+        "All disconnected participants must end the process after entry closes");
+}
+void entry_window_settlement() {
+  for (const auto survivors : {0, 1}) {
+    Fixture f;
+    Client a(f.sessions, f.guests.identify("").token), b(f.sessions, f.guests.identify("").token);
+    a.command(wire::protocol::client_command::ready, {1});
+    b.command(wire::protocol::client_command::ready, {1});
+    f.step(1); a.publish(); b.publish();
+    if (!survivors) f.world.enqueue_kill(f.player(a).life);
+    f.world.enqueue_kill(f.player(b).life);
+    f.step(1); a.publish(); b.publish();
+    f.sessions.update_rift(597);
+    check(f.router.world_for(a.session.account())->map().map_id() == "br/main" &&
+          f.router.world_for(b.session.account())->map().map_id() == "br/main",
+          "Zero or one survivor must not settle before the entry window closes");
+    f.sessions.update_rift(1);
+    check(f.router.world_for(a.session.account())->map().map_id() ==
+              (survivors ? "br/victory" : "br/hel") &&
+          f.router.world_for(b.session.account())->map().map_id() == "br/hel",
+          "Existing survivor settlement must resume exactly when entry closes");
+  }
 }
 void simultaneous_deaths() {
   Fixture f;
@@ -343,6 +377,7 @@ int main() {
     all_dead_wait_for_continue();
     late_join_and_timeout();
     pvp_and_all_left();
+    entry_window_settlement();
     simultaneous_deaths();
   }
   catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
