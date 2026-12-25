@@ -96,6 +96,7 @@ struct Client {
     std::uint32_t handle{};
     std::string name;
     std::uint32_t petal_owner{};
+    std::uint32_t follow{};
     std::uint32_t counter{};
     float x{}, y{}, radius{}, zoom{1}, orbit_speed{};
     float camera_x{}, camera_y{};
@@ -433,7 +434,7 @@ struct Client {
           entity.monotonic_time = reader.f64();
           break;
         case entity_field::view_follow:
-          (void)reader.u32();
+          entity.follow = reader.u32();
           break;
         case entity_field::position_y:
           entity.y = reader.f32();
@@ -4723,7 +4724,7 @@ void hide_other_petals_exceptions(const std::filesystem::path& path) {
   owner.identify();
   viewer.identify();
   const auto equip = [&](std::string op_prefix, std::initializer_list<w::Petal> kinds) {
-    std::vector<florr::store::EquipmentUpdate> updates;
+    std::vector<florr::store::EquipmentEntry> updates;
     std::uint32_t slot = 0;
     for (const auto kind : kinds) {
       const auto type = w::client_petal(kind);
@@ -4732,7 +4733,7 @@ void hide_other_petals_exceptions(const std::filesystem::path& path) {
                               type, 8).committed,
                 "Hide-other-petals exception fixture must grant test petals");
       }
-      updates.push_back({slot++, type, kind == w::Petal::basic ? 0u : 8u});
+      updates.push_back({slot++, type, kind == w::Petal::basic ? 0 : 8});
     }
     while (slot < 5) updates.push_back({slot++, 0u, 0u});
     require(guests.change_equipment(owner.identity, op_prefix + "-equip",
@@ -4785,7 +4786,7 @@ void hide_other_petals_exceptions(const std::filesystem::path& path) {
 
   // Batch 1: ordinary Basic must stay hidden while Bulb, Mark, Yggdrasil and Moon remain visible.
   equip("batch1", {w::Petal::basic, w::Petal::bulb, w::Petal::mark, w::Petal::yggdrasil, w::Petal::moon});
-  advance_both(210, 0.5);
+  advance_both(2100);
   require(!viewer_sees_other_petal(viewer, w::Petal::basic) &&
               viewer_sees_other_petal(viewer, w::Petal::bulb) &&
               viewer_sees_other_petal(viewer, w::Petal::mark) &&
@@ -4815,8 +4816,8 @@ void hide_other_petals_exceptions(const std::filesystem::path& path) {
 
   // Batch 2: Wax plus ground-deployed Monstera, Honey and Ankh must remain visible while Basic stays hidden.
   equip("batch2", {w::Petal::basic, w::Petal::wax, w::Petal::monstera, w::Petal::honey, w::Petal::ankh});
-  for (unsigned i = 0; i < 70; ++i) {
-    world.step(0.5);
+  for (unsigned i = 0; i < 700; ++i) {
+    world.step(0.05);
     owner.publish();
     reloaded.publish();
   }
@@ -5137,7 +5138,7 @@ void ankh_teleport_camera_sync(const std::filesystem::path& path) {
   mover.receipt(mover.tick);
   observer.receipt(observer.tick);
   const auto ankh_type = w::client_petal(w::Petal::ankh);
-  require(guests.grant_inventory(mover.identity, {{ankh_type, 4, 1}}).committed,
+  require(guests.pickup(mover.identity, "ankh", ankh_type, 4).committed,
           "Grant Legendary Ankh to mover");
   mover.send(requests({{1, client_command::ready, {1}}}));
   observer.send(requests({{1, client_command::ready, {1}}}));
@@ -5157,15 +5158,18 @@ void ankh_teleport_camera_sync(const std::filesystem::path& path) {
   world.bodies().find(observer_record->body)->position = ankh_spot + core::Vec2{150, 0};
 
   // Equip Ankh in slot 0 and wait for reload + activation to place it on the ground.
-  mover.send(requests({{2, client_command::equip, wire::Writer{}.varuint(0).varuint(ankh_type).u8(4).bytes}}));
-  for (int i = 0; i < 90; ++i) {
+  mover.send(requests({{2, client_command::equip_from_inventory,
+                        wire::Writer{}.u8(0).varuint(ankh_type).u8(4).bytes},
+                       {3, client_command::input, input(0, 0, 5)}}));
+  for (int i = 0; i < 360; ++i) {
     step_both();
   }
-  const auto states = world.petal_states();
   core::EntityId placed_ankh;
-  for (const auto& state : states) {
-    if (state.owner_life == mover_record->life && state.kind == w::Petal::ankh && state.placed.valid()) {
-      placed_ankh = state.placed;
+  for (const auto& entity : world.visible_entities()) {
+    const auto* profile = world.profile(entity.id);
+    if (profile && profile->owner_life == mover_record->life &&
+        profile->petal == w::Petal::ankh && !profile->orbit) {
+      placed_ankh = entity.id;
       break;
     }
   }
@@ -5178,7 +5182,8 @@ void ankh_teleport_camera_sync(const std::filesystem::path& path) {
   mover.snapped_transforms.clear();
   observer.snapped_transforms.clear();
 
-  mover.send(requests({{3, client_command::equip, wire::Writer{}.varuint(0).varuint(0).bytes}}));
+  mover.send(requests({{4, client_command::unequip_to_inventory,
+                        wire::Writer{}.u8(0).varuint(ankh_type).u8(4).bytes}}));
   step_both();
 
   const auto& mover_view = mover.entities.at(32770);
