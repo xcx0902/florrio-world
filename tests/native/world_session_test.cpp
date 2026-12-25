@@ -146,6 +146,7 @@ struct Client {
   std::vector<std::pair<std::uint32_t, std::vector<std::string>>> localized_notices;
   wire::ChatColor defeat_color{};
   std::vector<std::array<float, 4>> lightning_arcs;
+  std::vector<std::uint32_t> snapped_transforms;
   std::vector<std::uint32_t> hit_flashes;
   std::map<std::uint32_t, std::vector<std::uint8_t>> hit_flash_amounts;
   std::map<std::uint32_t, double> damage_numbers;
@@ -576,6 +577,8 @@ struct Client {
         std::array<float, 4> arc{};
         for (auto& coordinate : arc) coordinate = reader.f32();
         lightning_arcs.push_back(arc);
+      } else if (command == server_command::snap_transform) {
+        snapped_transforms.push_back(reader.u32());
       } else if (!read_combat_feedback(command, reader)) {
         throw std::runtime_error("Unexpected native world command: " + std::to_string(command));
       }
@@ -5028,6 +5031,89 @@ void camera_axis_sparse_projection(const std::filesystem::path& path) {
   require(view.camera_x_updates == x_before && view.camera_y_updates == y_before,
           "Stationary flower must not emit camera updates");
 }
+
+void ankh_teleport_camera_sync(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  w::WorldInstance world(core::WorldInstanceId(42), garden(), 42, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(0.05);
+  app::Sessions sessions(guests, &world);
+  Client mover(sessions);
+  Client observer(sessions);
+  mover.identify();
+  observer.identify();
+  mover.receipt(mover.tick);
+  observer.receipt(observer.tick);
+  const auto ankh_type = w::client_petal(w::Petal::ankh);
+  require(guests.grant_inventory(mover.identity, {{ankh_type, 4, 1}}).committed,
+          "Grant Legendary Ankh to mover");
+  mover.send(requests({{1, client_command::ready, {1}}}));
+  observer.send(requests({{1, client_command::ready, {1}}}));
+  const auto step_both = [&] {
+    world.step(0.05);
+    mover.publish();
+    observer.publish();
+  };
+  step_both();
+
+  const auto mover_account = mover.session.account();
+  const auto* mover_record = world.players().find_account(mover_account);
+  const auto* observer_record = world.players().find_account(observer.session.account());
+  require(mover_record && observer_record, "Both players must join the world");
+  const core::Vec2 ankh_spot = world.bodies().find(mover_record->body)->position;
+  // Place observer nearby so mover stays in observer's interest before and after teleport.
+  world.bodies().find(observer_record->body)->position = ankh_spot + core::Vec2{150, 0};
+
+  // Equip Ankh in slot 0 and wait for reload + activation to place it on the ground.
+  mover.send(requests({{2, client_command::equip, wire::Writer{}.varuint(0).varuint(ankh_type).u8(4).bytes}}));
+  for (int i = 0; i < 90; ++i) {
+    step_both();
+  }
+  const auto states = world.petal_states();
+  core::EntityId placed_ankh;
+  for (const auto& state : states) {
+    if (state.owner_life == mover_record->life && state.kind == w::Petal::ankh && state.placed.valid()) {
+      placed_ankh = state.placed;
+      break;
+    }
+  }
+  require(placed_ankh.valid(), "Ankh must place itself on the ground after activation");
+  const auto placed_pos = world.bodies().find(placed_ankh)->position;
+
+  // Move mover to the right of Ankh, then unequip Ankh to trigger teleport back left.
+  world.bodies().find(mover_record->body)->position = placed_pos + core::Vec2{300, 0};
+  step_both();
+  mover.snapped_transforms.clear();
+  observer.snapped_transforms.clear();
+
+  mover.send(requests({{3, client_command::equip, wire::Writer{}.varuint(0).varuint(0).bytes}}));
+  step_both();
+
+  const auto& mover_view = mover.entities.at(32770);
+  const auto mover_self_handle = mover_view.follow;
+  require(mover_self_handle != 0, "Mover view must follow mover flower");
+  const auto& mover_flower = mover.entities.at(mover_self_handle);
+  require(std::abs(mover_flower.x - static_cast<float>(placed_pos.x)) < 1.f &&
+              std::abs(mover_flower.y - static_cast<float>(placed_pos.y)) < 1.f &&
+              std::abs(mover_view.camera_x - mover_flower.x) < 1e-3f &&
+              std::abs(mover_view.camera_y - mover_flower.y) < 1e-3f,
+          "Ankh teleport must update own flower position and camera together to the Ankh");
+  require(std::ranges::find(mover.snapped_transforms, mover_self_handle) ==
+              mover.snapped_transforms.end(),
+          "Own flower must not receive snap_transform so it stays in phase with the 120 ms camera lerp");
+
+  std::uint32_t mover_in_observer{};
+  for (const auto& [handle, record] : observer.entities) {
+    if (record.player && handle != observer.entities.at(32770).follow) {
+      mover_in_observer = handle;
+      break;
+    }
+  }
+  require(mover_in_observer != 0 &&
+              std::ranges::find(observer.snapped_transforms, mover_in_observer) !=
+                  observer.snapped_transforms.end(),
+          "Other observers must still receive snap_transform for the teleported flower");
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -5096,6 +5182,7 @@ int main(int argc, char** argv) {
     hide_other_petals_exceptions(temporary.path / "hide-other-petals-exceptions.sqlite");
     crown_virtual_petals(temporary.path / "crown-virtual-petals.sqlite");
     camera_axis_sparse_projection(temporary.path / "camera-axis-sparse.sqlite");
+    ankh_teleport_camera_sync(temporary.path / "ankh-teleport-camera.sqlite");
     mob_gallery_and_progression(temporary.path / "gallery.sqlite");
     pharaoh_gallery_and_progression(temporary.path / "pharaoh-gallery.sqlite");
     std::cout

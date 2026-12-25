@@ -491,6 +491,7 @@ void WorldInstance::apply_pending_talents() {
       const auto life = player->life;
       const auto effects = talent_stats(account);
       std::vector<core::EntityId> removed;
+      std::optional<core::Vec2> ankh_teleport;
       for (auto& slot : petal_slots_) {
         if (slot.owner_life != life || slot.crown_source.valid()) {
           continue;
@@ -498,6 +499,11 @@ void WorldInstance::apply_pending_talents() {
         const auto copies = orbit_copies(life, slot.kind, slot.rarity, slot.loadout_slot);
         slot.copies = copies;
         if (slot.loadout_slot >= effects.slots || slot.copy_index >= copies) {
+          if (slot.kind == Petal::ankh && slot.placed.valid()) {
+            if (const auto* placed_body = store_.find(slot.placed)) {
+              ankh_teleport = placed_body->position;
+            }
+          }
           remove_petal_summons(slot);
           removed.push_back(slot.entity);
           removed.push_back(slot.placed);
@@ -513,6 +519,9 @@ void WorldInstance::apply_pending_talents() {
         }
         return slot.loadout_slot >= effects.slots || slot.copy_index >= slot.copies;
       });
+      if (ankh_teleport) {
+        teleport_to_ankh(life, *ankh_teleport);
+      }
       const auto* saved = loadout(account);
       const auto* body = store_.find(player->body);
       if (saved && body) {
@@ -555,6 +564,7 @@ void WorldInstance::apply_pending_loadouts() {
     const auto* player = players_.find_account(account);
     const auto* body = player ? store_.find(player->body) : nullptr;
     if (player && body && player->phase == sim::PlayerPhase::alive) {
+      std::optional<core::Vec2> ankh_teleport;
       for (std::size_t index = 0; index < talent_stats(account).slots; ++index) {
         const auto found =
             std::find_if(petal_slots_.begin(), petal_slots_.end(), [&](const auto& slot) {
@@ -570,8 +580,14 @@ void WorldInstance::apply_pending_loadouts() {
           if (slot.owner_life == player->life && slot.loadout_slot == index) {
             remove_petal_summons(slot);
             removed.push_back(slot.entity);
-            if (slot.kind == Petal::wax || slot.kind == Petal::honey)
+            if (slot.kind == Petal::ankh && slot.placed.valid()) {
+              if (const auto* placed_body = store_.find(slot.placed)) {
+                ankh_teleport = placed_body->position;
+              }
               removed.push_back(slot.placed);
+            } else if (slot.kind == Petal::wax || slot.kind == Petal::honey) {
+              removed.push_back(slot.placed);
+            }
           }
         }
         for (const auto entity : removed) {
@@ -592,6 +608,9 @@ void WorldInstance::apply_pending_loadouts() {
       }
       space_equipped_petals(player->life, 0, true);
       resolve_mimics(player->life, /*swapped=*/true);
+      if (ankh_teleport) {
+        teleport_to_ankh(player->life, *ankh_teleport);
+      }
     }
     loadouts_[account] = next;
   }

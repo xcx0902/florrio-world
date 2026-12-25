@@ -1012,7 +1012,7 @@ void monstera_ground_healing() {
   auto world = make_world(loadout);
   world->enqueue_loadout(core::AccountId(2), {});
   world->enqueue_join(core::AccountId(2), core::ConnectionId(2));
-  world->step(.05);
+  steps(*world, 10);
   const auto owner = player(*world).body;
   const auto ally = world->players().find_account(core::AccountId(2))->body;
   const auto petal = world->petal_states().front().entity;
@@ -1039,7 +1039,11 @@ void monstera_ground_healing() {
           return world_event_name(event) == "ground-petal";
         }) == 1,
         "placing Monstera records one ground deployment");
+  check(!world->petal_states().front().entity.valid() &&
+            world->petal_states().front().reload_remaining > 0,
+        "placing Monstera frees its slot immediately to reload another copy");
 
+  action(*world, 2, 0);
   owner_profile->health = owner_profile->max_health;
   ally_profile->health = 10;
   world->bodies().find(ally)->position = ground + core::Vec2{230, 0};
@@ -1059,10 +1063,27 @@ void monstera_ground_healing() {
     const double displacement = moved_ground_body ? (moved_ground_body->position - fixed).length() : -1;
     check(moved_ground_body && displacement < 1.0,
           "a placed Monstera remains at its ground position when its owner moves");
+
+    // Let the single Monstera slot finish reloading (2.5s) and activation (0.5s), then place a second copy.
+    steps(*world, 60);
+    const auto second = world->petal_states().front().entity;
+    check(second.valid() && second != petal,
+          "a single Monstera slot recharges a fresh petal while the first copy stays on the ground");
+    action(*world, 3, sim::input_attack_bit);
+    world->step(.05);
+    action(*world, 4, 0);
+    check(world->bodies().find(petal) && world->bodies().find(second),
+          "a single Monstera slot can maintain multiple placed ground Monsteras simultaneously");
+
+    // Ground Monsteras survive unequipping their loadout slot and can still be destroyed or expire.
+    world->enqueue_loadout(core::AccountId(1), {});
+    world->step(.05);
+    check(world->bodies().find(petal) && world->bodies().find(second),
+          "placed ground Monsteras survive unequipping the slot");
     if (auto* planted_profile = world->profile(petal)) planted_profile->health = 0;
     world->step(.05);
-    check(!world->bodies().find(petal),
-          "a destroyed ground Monstera clears its placed entity and follows normal reload");
+    check(!world->bodies().find(petal) && world->bodies().find(second),
+          "destroying one ground Monstera removes only that entity");
   }
 
   w::Loadout second_monstera{};
@@ -1072,29 +1093,29 @@ void monstera_ground_healing() {
   overlap->enqueue_join(core::AccountId(2), core::ConnectionId(2));
   overlap->enqueue_loadout(core::AccountId(3), {});
   overlap->enqueue_join(core::AccountId(3), core::ConnectionId(3));
-  // A newly joined account's equipped petals use their normal startup reload.
-  // Let the second Monstera finish that recharge before testing two live auras.
-  steps(*overlap, 51);
+  // Let the second Monstera finish its startup reload (2.5s) and activation windup (0.5s).
+  steps(*overlap, 62);
   const auto owner_one = overlap->players().find_account(core::AccountId(1))->body;
   const auto owner_two = overlap->players().find_account(core::AccountId(2))->body;
   const auto recipient = overlap->players().find_account(core::AccountId(3))->body;
   overlap->bodies().find(owner_one)->position = {2800, 3000};
   overlap->bodies().find(owner_two)->position = {3200, 3000};
   overlap->bodies().find(recipient)->position = {3000, 3000};
-  overlap->profile(recipient)->health = 10;
+  overlap->step(.05);
   const auto life_one = overlap->players().find_account(core::AccountId(1))->life;
   const auto life_two = overlap->players().find_account(core::AccountId(2))->life;
-  overlap->enqueue_input(core::ConnectionId(1), life_one,
-                         {1, sim::input_baseline_bit | sim::input_attack_bit, 0, 0, 255, 1});
-  overlap->enqueue_input(core::ConnectionId(2), life_two,
-                         {1, sim::input_baseline_bit | sim::input_defend_bit, 0, 0, 255, 1});
-  overlap->step(.05);
   core::EntityId first_petal, second_petal;
   for (const auto& state : overlap->petal_states()) {
     if (state.kind != w::Petal::monstera) continue;
     if (state.owner_life == life_one) first_petal = state.entity;
     if (state.owner_life == life_two) second_petal = state.entity;
   }
+  overlap->profile(recipient)->health = 10;
+  overlap->enqueue_input(core::ConnectionId(1), life_one,
+                         {1, sim::input_baseline_bit | sim::input_attack_bit, 0, 0, 255, 1});
+  overlap->enqueue_input(core::ConnectionId(2), life_two,
+                         {1, sim::input_baseline_bit | sim::input_defend_bit, 0, 0, 255, 1});
+  overlap->step(.05);
   const auto* recipient_body = overlap->bodies().find(recipient);
   const auto* first_body = overlap->bodies().find(first_petal);
   const auto* second_body = overlap->bodies().find(second_petal);
@@ -1112,6 +1133,113 @@ void monstera_ground_healing() {
     check(std::abs(overlap->profile(recipient)->health - 10 -
                    std::max(first_heal, second_heal)) < 1e-5,
           "overlapping Monsteras apply only the strongest distance-scaled heal");
+  }
+}
+
+void ankh_teleport_mechanics() {
+  // 1) Combat destruction of a placed Ankh teleports the owner back and starts reload.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::ankh, w::Rarity::eternal};
+    auto world = make_world(loadout);
+    steps(*world, 12);
+    const auto owner = player(*world).body;
+    const auto ankh = world->petal_states().front().entity;
+    action(*world, 1, sim::input_attack_bit);
+    world->step(.05);
+    action(*world, 2, 0);
+    const auto* placed = world->bodies().find(ankh);
+    check(placed != nullptr, "Ankh keeps its native entity when placed on the ground");
+    const auto anchor = placed ? placed->position : core::Vec2{};
+    const auto slots = world->petal_slot_status(player(*world).life);
+    check(slots[0].petals[0] == ankh,
+          "placed Ankh keeps its loadout slot occupied without starting reload");
+    steps(*world, 40);
+    check(world->bodies().find(ankh) != nullptr && !world->petal_states().front().entity.valid(),
+          "placed Ankh remains indefinitely on the ground without spawning duplicates");
+
+    world->bodies().find(owner)->position = anchor + core::Vec2{500, 0};
+    const auto rev_before = world->profile(owner)->teleport_revision;
+    const auto mob = world->spawn_mob(w::Mob::rock, anchor, 30, 1e9);
+    world->profile(mob)->damage = 1e9;
+    world->step(.05);
+    check(!world->bodies().find(ankh), "hostile mob contact can destroy a placed Ankh");
+    check((world->bodies().find(owner)->position - anchor).length() < 1e-3 &&
+              world->profile(owner)->teleport_revision > rev_before,
+          "destroying a placed Ankh teleports the owner back and bumps teleport_revision");
+    check(world->petal_states().front().reload_remaining > 0,
+          "destroying a placed Ankh starts the slot reload");
+  }
+
+  // 2) Unequipping a placed Ankh teleports the owner back, releases Sponge debt, and resets
+  //    orbiting petals only when teleporting far away.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::ankh, w::Rarity::eternal};
+    loadout[1] = {w::Petal::basic, w::Rarity::common};
+    loadout[2] = {w::Petal::sponge, w::Rarity::common};
+    auto world = make_world(loadout);
+    steps(*world, 12);
+    const auto owner = player(*world).body;
+    core::EntityId ankh, basic, sponge;
+    for (const auto& state : world->petal_states()) {
+      if (state.kind == w::Petal::ankh) ankh = state.entity;
+      if (state.kind == w::Petal::basic) basic = state.entity;
+      if (state.kind == w::Petal::sponge) sponge = state.entity;
+    }
+    action(*world, 1, sim::input_defend_bit);
+    world->step(.05);
+    action(*world, 2, 0);
+    const auto anchor = world->bodies().find(ankh)->position;
+
+    // Move far away (> 1200 units) and give Sponge pending damage debt.
+    world->bodies().find(owner)->position = anchor + core::Vec2{1600, 0};
+    auto* owner_profile = world->profile(owner);
+    owner_profile->health = owner_profile->max_health;
+    const double hp_before = owner_profile->health;
+    world->profile(sponge)->sponge_damage.push_back({100.0, 10.0, false});
+    const auto rev_before = owner_profile->teleport_revision;
+
+    // Swap out the Ankh slot -> triggers teleport + Sponge release + far petal reset.
+    w::Loadout swapped = loadout;
+    swapped[0] = {w::Petal::none, w::Rarity::common};
+    world->enqueue_loadout(core::AccountId(1), swapped);
+    world->step(.05);
+    check(!world->bodies().find(ankh), "unequipping Ankh removes its ground anchor");
+    check((world->bodies().find(owner)->position - anchor).length() < 1e-3 &&
+              owner_profile->teleport_revision > rev_before,
+          "unequipping a placed Ankh teleports the flower to the anchor");
+    check(owner_profile->health < hp_before - 50.0,
+          "Ankh teleport immediately releases Sponge absorbed damage");
+    check(!world->bodies().find(basic),
+          "a long-distance Ankh teleport resets orbiting main-loadout petals into reload");
+  }
+
+  // 3) A short-distance Ankh teleport preserves orbiting main-loadout petals.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::ankh, w::Rarity::eternal};
+    loadout[1] = {w::Petal::basic, w::Rarity::common};
+    auto world = make_world(loadout);
+    steps(*world, 12);
+    const auto owner = player(*world).body;
+    core::EntityId ankh, basic;
+    for (const auto& state : world->petal_states()) {
+      if (state.kind == w::Petal::ankh) ankh = state.entity;
+      if (state.kind == w::Petal::basic) basic = state.entity;
+    }
+    action(*world, 1, sim::input_attack_bit);
+    world->step(.05);
+    action(*world, 2, 0);
+    const auto anchor = world->bodies().find(ankh)->position;
+    world->bodies().find(owner)->position = anchor + core::Vec2{400, 0};
+    w::Loadout swapped = loadout;
+    swapped[0] = {w::Petal::none, w::Rarity::common};
+    world->enqueue_loadout(core::AccountId(1), swapped);
+    world->step(.05);
+    check((world->bodies().find(owner)->position - anchor).length() < 1e-3 &&
+              world->bodies().find(basic) != nullptr,
+          "a short-distance Ankh teleport brings the flower back without resetting orbiting petals");
   }
 }
 
@@ -2953,6 +3081,7 @@ int main() {
   continuous_healing_requires_first_recharge();
   basil_passive_healing_recipients();
   monstera_ground_healing();
+  ankh_teleport_mechanics();
   disc_collision_damage_resistance();
   yucca_stance_and_cooldown();
   blood_stinger_spawn_cost();
