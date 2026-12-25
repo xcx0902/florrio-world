@@ -742,6 +742,9 @@ void updated_projection_layout() {
   require(wire::entity_style_delta(entity.handle, "A", 6) ==
               unhex("01000200cb011a0600001f4100000001"),
           "Style must retain renderer semantics and the current primary nickname slot");
+  require(wire::entity_render_style_delta(entity.handle, 6) ==
+              unhex("01000200cb011a06000001"),
+          "Render-only style must omit name and name_metadata fields so component 15 is not installed");
   require(wire::petal_slot_delta(entity.handle, 2, 64, 128, true) ==
               unhex("01000200cb0117800100400002000201"),
           "Slot recharge, index, health and flags must follow the current native field order");

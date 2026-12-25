@@ -452,6 +452,186 @@ void corruption_preserves_egg_stats() {
             near(converted->damage, before.damage) && near(converted->radius, before.radius),
         "a shocked Gambler's aura converts an existing owned Beetle in the same tick without rerolling stats");
 }
+void mobs_retaliate_against_gambler_without_sight_aggro() {
+  // 1. Hel mobs are neutral on sight toward Gambler, but immediately retaliate when hit by Gambler's petals.
+  {
+    auto world = make_world();
+    world->bodies().find(player(*world).body)->position = {1000, 1000};
+    const auto gambler =
+        world->spawn_mob_from_catalog(w::Mob::gambler, w::Rarity::common, {6000, 6000});
+    const auto beetle =
+        world->spawn_mob_from_catalog(w::Mob::beetle_hel, w::Rarity::common, {6450, 6000});
+    world->profile(gambler)->health = world->profile(gambler)->max_health = 1e6;
+    world->profile(gambler)->status.shock_until = 1e9;
+    world->profile(beetle)->health = world->profile(beetle)->max_health = 1e6;
+    world->profile(beetle)->damage = 0;
+    for (int i = 0; i < 10; ++i) world->step(.05);
+    check((world->view(beetle)->mob_state & 1) == 0 && effects(*world, 10).empty(),
+          "Hel Beetle does not proactively aggro on an idle Gambler before being attacked");
+
+    // Touch Hel Beetle with one of Gambler's real orbiting petals.
+    core::EntityId chip;
+    for (const auto& petal : owned_petals(*world, gambler)) {
+      if (petal.petal == w::Petal::chip) chip = petal.id;
+    }
+    check(chip.valid(), "Gambler Chip petal must exist for retaliation fixture");
+    if (chip.valid()) {
+      world->bodies().find(beetle)->position = world->bodies().find(chip)->position;
+      world->profile(beetle)->previous_position = world->bodies().find(beetle)->position;
+      world->step(.05);
+      // Move Beetle away facing Gambler after the initial petal hit so retention, movement, and teleport are verified.
+      world->bodies().find(beetle)->position = {6500, 6000};
+      world->bodies().find(beetle)->facing = {-1, 0};
+      world->profile(beetle)->previous_position = {6500, 6000};
+      const double before_x = world->bodies().find(beetle)->position.x;
+      for (int tick = 0; tick < 60 && effects(*world, 10).empty(); ++tick) world->step(.05);
+      check((world->view(beetle)->mob_state & 1) != 0,
+            "Hel Beetle acquires and retains aggro after being struck by Gambler's petal");
+      check(world->bodies().find(beetle)->position.x < before_x && !effects(*world, 10).empty(),
+            "Provoked Hel Beetle pursues and teleports toward the attacking Gambler");
+    }
+  }
+
+  // 2. Provoked Hel Wasp shoots tooth missiles that hit and damage the Gambler.
+  {
+    auto world = make_world();
+    world->bodies().find(player(*world).body)->position = {1000, 1000};
+    const auto gambler =
+        world->spawn_mob_from_catalog(w::Mob::gambler, w::Rarity::common, {6000, 6000});
+    const auto wasp =
+        world->spawn_mob_from_catalog(w::Mob::wasp_hel, w::Rarity::common, {6350, 6000});
+    world->profile(gambler)->health = world->profile(gambler)->max_health = 10000;
+    world->profile(gambler)->armor = 0;
+    world->profile(gambler)->status.shock_until = 1e9;
+    world->profile(wasp)->health = world->profile(wasp)->max_health = 1e6;
+    world->profile(wasp)->damage = 0;
+    world->step(.05);
+    check((world->view(wasp)->mob_state & 1) == 0,
+          "Hel Wasp stays neutral to Gambler before being attacked");
+    // Trigger body contact so Wasp is provoked by Gambler.
+    world->bodies().find(wasp)->position = world->bodies().find(gambler)->position;
+    world->profile(wasp)->previous_position = world->bodies().find(wasp)->position;
+    world->step(.05);
+    // Erase Gambler petals so Wasp's volley hits Gambler's body directly.
+    for (const auto& petal : owned_petals(*world, gambler)) world->erase_entity(petal.id);
+    world->bodies().find(wasp)->position = {6300, 6000};
+    world->profile(wasp)->previous_position = {6300, 6000};
+    const double hp_before = world->profile(gambler)->health;
+    bool launched{};
+    for (int tick = 0; tick < 60 && world->profile(gambler)->health >= hp_before; ++tick) {
+      world->step(.05);
+      for (const auto& shot : effects(*world, 9)) {
+        if (!shot.projectile_attached) launched = true;
+      }
+    }
+    check((world->view(wasp)->mob_state & 1) != 0 && launched,
+          "Provoked Hel Wasp locks onto Gambler and fires its tooth missiles");
+    check(world->profile(gambler)->health < hp_before,
+          "Hel Wasp tooth missiles collide with and damage Gambler");
+  }
+
+  // 3. Provoked Legendary+ Hel Spider weaves a native web that slows Gambler.
+  {
+    auto world = make_world();
+    world->bodies().find(player(*world).body)->position = {1000, 1000};
+    const auto gambler =
+        world->spawn_mob_from_catalog(w::Mob::gambler, w::Rarity::legendary, {6000, 6000});
+    const auto spider =
+        world->spawn_mob_from_catalog(w::Mob::spider_hel, w::Rarity::legendary, {6000, 6000});
+    world->profile(gambler)->health = world->profile(gambler)->max_health = 1e6;
+    world->profile(gambler)->status.shock_until = 1e9;
+    world->profile(spider)->health = world->profile(spider)->max_health = 1e6;
+    world->profile(spider)->damage = 0;
+    world->profile(spider)->poison_on_hit = 0;
+    core::EntityId web_id;
+    core::Vec2 web_pos{};
+    for (int tick = 0; tick < 40 && !web_id.valid(); ++tick) {
+      world->step(.05);
+      for (const auto& e : world->visible_entities()) {
+        if (e.native_web && e.projectile_source == spider) {
+          web_id = e.id;
+          web_pos = e.position;
+          break;
+        }
+      }
+    }
+    check((world->view(spider)->mob_state & 1) != 0 && web_id.valid(),
+          "Provoked Hel Spider locks onto Gambler and weaves native webs");
+    if (web_id.valid()) {
+      world->bodies().find(gambler)->position = web_pos;
+      world->profile(gambler)->previous_position = web_pos;
+      world->step(.05);
+      check(world->profile(gambler)->status.web_slow_factor < 1.0,
+            "Hel Spider native web slows Gambler when stepped on");
+    }
+  }
+
+  // 4. Hel Centipede head retaliates when struck by Gambler, trailing hits keep the head
+  // unprovoked, and cutting a middle segment with a breaking Gambler petal promotes the
+  // successor to retaliate against Gambler.
+  {
+    auto world = make_world();
+    world->bodies().find(player(*world).body)->position = {1000, 1000};
+    const auto head =
+        world->spawn_mob_from_catalog(w::Mob::centipede_hel, w::Rarity::epic, {6000, 6000});
+    world->step(.05);
+    std::vector<core::EntityId> chain{head};
+    while (chain.size() < 10) {
+      const auto entities = world->visible_entities();
+      const auto next = std::ranges::find_if(entities, [&](const auto& entity) {
+        return entity.segmented && entity.segment_leader == chain.back();
+      });
+      if (next == entities.end()) break;
+      chain.push_back(next->id);
+    }
+    check(chain.size() >= 4, "Hel Centipede chain spawns with trailing segments");
+    if (chain.size() >= 4) {
+      const auto tail = chain.back();
+      const auto gambler = world->spawn_mob_from_catalog(
+          w::Mob::gambler, w::Rarity::epic, world->bodies().find(tail)->position);
+      world->profile(gambler)->health = world->profile(gambler)->max_health = 1e6;
+      world->profile(gambler)->status.shock_until = 1e9;
+      for (const auto seg : chain) {
+        world->profile(seg)->health = world->profile(seg)->max_health = 1e6;
+        world->profile(seg)->damage = 0;
+        world->profile(seg)->armor = 0;
+      }
+      world->step(.05);
+      check((world->view(head)->mob_state & 1) == 0,
+            "Attacking only a trailing Hel Centipede segment leaves an unprovoked head passive");
+
+      // Hitting the head directly provokes the head against Gambler.
+      world->bodies().find(gambler)->position = world->bodies().find(head)->position;
+      world->profile(gambler)->previous_position = world->bodies().find(head)->position;
+      world->step(.05);
+      check((world->view(head)->mob_state & 1) != 0,
+            "Attacking a Hel Centipede head provokes it against Gambler");
+
+      // Kill a middle segment with a Gambler petal that breaks on the same tick and verify
+      // the promoted successor resolves Gambler and retaliates.
+      const auto cut = chain[1], successor = chain[2];
+      world->bodies().find(gambler)->position = {6800, 6000};
+      world->profile(gambler)->previous_position = {6800, 6000};
+      world->step(.05);
+      core::EntityId dice;
+      for (const auto& petal : owned_petals(*world, gambler)) {
+        if (petal.petal == w::Petal::dice) dice = petal.id;
+      }
+      check(dice.valid(), "Epic Gambler Dice petal must exist for Centipede cut fixture");
+      if (dice.valid()) {
+        world->profile(cut)->health = 1;
+        world->profile(cut)->damage = 1e6;
+        world->profile(dice)->health = 1;
+        world->bodies().find(cut)->position = world->bodies().find(dice)->position;
+        world->profile(cut)->previous_position = world->bodies().find(cut)->position;
+        world->step(.05);
+        check(!world->profile(cut) && !world->profile(dice) && world->profile(successor) &&
+                  (world->view(successor)->mob_state & 1) != 0,
+              "Hel Centipede segment promoted after a breaking Gambler petal kill retaliates against Gambler");
+      }
+    }
+  }
+}
 void corruption_disables_bandage() {
   for (const bool corrupted : {false, true}) {
     w::Loadout loadout{};
@@ -478,6 +658,7 @@ int main() {
   centipede_independent_links_and_split();
   gambler_equipment_targets_and_corruption();
   gambler_rewards_require_player_damage();
+  mobs_retaliate_against_gambler_without_sight_aggro();
   corruption_preserves_egg_stats();
   corruption_disables_bandage();
   return failures ? 1 : 0;

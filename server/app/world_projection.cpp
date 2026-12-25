@@ -673,10 +673,12 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
     const auto layer = render_layer(entity);
     records.push_back(entity.kind == Kind::player
                           ? wire::basic_appearance_delta(projected, layer)
-                          // Mob descriptors supply their native localized labels.
-                          // A name component on flower-shaped mobs creates a player nameplate.
-                          : wire::entity_style_delta(
-                                handle, entity.kind == Kind::mob ? "" : entity.name, layer));
+                          // Mob and NPC descriptors supply their native localized labels.
+                          // Installing component 15 (name) on flower-shaped mobs/NPCs that
+                          // also carry player state triggers the Alt player pointer chevron.
+                          : entity.kind == Kind::mob || entity.kind == Kind::npc
+                                ? wire::entity_render_style_delta(handle, layer)
+                                : wire::entity_style_delta(handle, entity.name, layer));
     if (const auto flags = render_flags(entity)) {
       records.push_back(wire::entity_render_flags_delta(handle, flags));
     }
