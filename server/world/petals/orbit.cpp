@@ -423,6 +423,8 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
                        player,
                        owner,
                        owner_profile,
+                       moon ? moon : owner,
+                       moon_profile ? moon_profile : owner_profile,
                        body,
                        value,
                        life_stats,

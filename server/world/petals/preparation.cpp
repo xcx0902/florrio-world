@@ -242,7 +242,9 @@ void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& 
       }
       const auto entity = materialize_petal(slot);
       if (entity.valid()) {
-        record(event::PetalRecharged{}, entity, slot.owner_life, owner->position);
+        const auto* spawned = store_.find(entity);
+        record(event::PetalRecharged{}, entity, slot.owner_life,
+               spawned ? spawned->position : owner->position);
       }
       body = store_.find(slot.entity);
       if (!body) {

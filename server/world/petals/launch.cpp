@@ -11,7 +11,7 @@ namespace florr::world {
 
 namespace {
 core::Vec2 advance_pearl_leash(core::Vec2 position, core::Vec2 owner, core::Vec2 follow_target,
-                               core::Vec2& velocity, double dt) {
+                               core::Vec2& velocity, double dt, double radius_padding = 0) {
   // Jungle-2 fits a 1.4 units/ms outward impulse inside 200. Outside 1000
   // it instead uses the shared spring's saturated .035 units/ms^2 toward
   // the rotating orbit target, followed by the same .992/ms drag.
@@ -22,13 +22,15 @@ core::Vec2 advance_pearl_leash(core::Vec2 position, core::Vec2 owner, core::Vec2
   const double seconds = dt / count;
   const double impulse = 1.4 * (normalized ? seconds / .03 : 1.0);
   const double damping = std::pow(limits::spring_damping_per_ms, seconds * 1000);
+  const double inner_radius = 200 + radius_padding;
+  const double outer_radius = 1000 + radius_padding;
   for (int index = 0; index < count; ++index) {
     const auto offset = position - owner;
     const double distance = offset.length();
     const auto outward = core::normalized_or(offset, {1, 0}, 1e-9);
-    if (distance < 200) {
+    if (distance < inner_radius) {
       velocity += outward * impulse;
-    } else if (distance > 1000) {
+    } else if (distance > outer_radius) {
       velocity += core::normalized_or(follow_target - position, {-outward.x, -outward.y}, 1e-9) *
                   (35 * seconds);
     }
@@ -46,7 +48,6 @@ void WorldInstance::launch_petal(PetalAction& action) {
   auto* body = action.body;
   auto* value = action.value;
   const auto* player = action.player;
-  auto* owner = action.owner;
   if (slot.kind == Petal::pearl) {
     if (player->attack && slot.active_seconds + 1e-9 >= slot.activation_seconds) {
       // This remains the equipped native type-32 petal, with the same
@@ -62,8 +63,9 @@ void WorldInstance::launch_petal(PetalAction& action) {
       const auto follow_target =
           action.orbit_target + core::Vec2{std::cos(slot.phase), std::sin(slot.phase)} *
                                     (action.talents.reach + action.life_stats.attack_range_bonus);
-      body->position = advance_pearl_leash(body->position, action.owner_profile->previous_position,
-                                           follow_target, value->orbit_velocity, action.dt);
+      body->position = advance_pearl_leash(body->position, action.anchor_profile->previous_position,
+                                           follow_target, value->orbit_velocity, action.dt,
+                                           action.anchor_profile->radius - player_radius);
     } else {
       if (slot.placed == slot.entity) {
         slot.placed = {};
@@ -77,8 +79,8 @@ void WorldInstance::launch_petal(PetalAction& action) {
                        slot.kind == Petal::mecha_missile;
   if (missile) {
     const auto facing_center = slot.kind == Petal::magic_missile
-                                   ? owner->position
-                                   : action.owner_profile->previous_position;
+                                   ? action.anchor_body->position
+                                   : action.anchor_profile->previous_position;
     body->facing = core::normalized_or(body->position - facing_center,
                                        {std::cos(slot.phase), std::sin(slot.phase)}, 1e-9);
   }
