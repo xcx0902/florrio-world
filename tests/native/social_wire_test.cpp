@@ -94,7 +94,7 @@ void fixtures() {
     chat.channel = channel;
     chat.message = "你好🌸 channel-" + std::to_string(channel);
     chat.sender_name = "Sender中文";
-    chat.sender_account.assign(64, 'a');
+    chat.sender_guild_tag.assign(64, 'a');
     chat.sender_id = chat.sender_flower = 32769;
     if (channel % 2 == 0) {
       chat.bubble_position = core::Vec2{123.25, -456.75};
