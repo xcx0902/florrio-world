@@ -280,18 +280,20 @@ void moon_orbit_and_bubble_recipient() {
     rules.orbit_speed = .001;
     instance->set_combat_rules(rules);
     const auto flower = player(*instance).body;
+    const double mythic_moon_radius = 6 * 28.5714286;
     const auto moon = petal(*instance, w::Petal::moon, {3400, 3000}, w::Rarity::mythic);
-    const auto basic = petal(*instance, w::Petal::basic, {3590, 3000});
-    const auto bubble = petal(*instance, bubble_kind, {3590, 3000});
+    const auto basic = petal(*instance, w::Petal::basic, {3400 + mythic_moon_radius + 40, 3000});
+    const auto bubble = petal(*instance, bubble_kind, {3400 + mythic_moon_radius + 40, 3000});
     check(bubble.valid(), "the Bubble materializes before activation");
     steps(*instance, 40);
-    check(std::abs(instance->profile(moon)->radius - 150) < 1e-6,
-          "Moon uses its rarity-dependent radius");
+    check(std::abs(instance->profile(moon)->radius - mythic_moon_radius) < 1e-4,
+          "Moon uses the native client.wasm rarity-dependent radius");
     const auto moon_before = instance->bodies().find(moon)->position;
     const auto flower_before = instance->bodies().find(flower)->position;
     const auto offset = instance->bodies().find(basic)->position - moon_before;
-    check(std::abs(offset.length() - 190) < 3 && (moon_before - core::Vec2{3400, 3000}).length() < 1e-6,
-          "ordinary petals clear Moon's surface while the anchor stays independent of the flower");
+    check(std::abs(offset.length() - (mythic_moon_radius + 40)) < 3 &&
+              (moon_before - core::Vec2{3400, 3000}).length() < 1e-6,
+          "ordinary petals clear Moon's native rendered surface while the anchor stays independent of the flower");
     instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
         {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_defend_bit), 0, 0, 255, 1});
     // Magic Bubble follows the flower's aim when its controller is stationary.
@@ -309,14 +311,123 @@ void moon_orbit_and_bubble_recipient() {
   }
 }
 
+void moon_anchor_petal_reload_and_radial_direction() {
+  // 1. Player stands to the right of Moon while Bubble's orbit slot is on the left.
+  //    Reloading Bubble while holding defend must materialize at Moon and keep pushing
+  //    Moon right instead of spawning on the distant player and pushing Moon left.
+  {
+    auto instance = world();
+    auto rules = instance->combat_rules();
+    rules.orbit_speed = .001;
+    instance->set_combat_rules(rules);
+    const auto flower = player(*instance).body;
+    instance->bodies().find(flower)->position = {3900, 3000};
+    instance->profile(flower)->previous_position = {3900, 3000};
+    const double eternal_moon_radius = 9 * 28.5714286;
+    const auto moon = petal(*instance, w::Petal::moon, {3000, 3000}, w::Rarity::eternal);
+    const auto leaf = instance->spawn_petal_from_catalog(
+        player(*instance).life, w::Petal::basic, w::Rarity::eternal,
+        {3000, 3000 + eternal_moon_radius + 40}, 65, std::numbers::pi / 2);
+    const auto initial_bubble = instance->spawn_petal_from_catalog(
+        player(*instance).life, w::Petal::bubble, w::Rarity::eternal,
+        {3000 - eternal_moon_radius - 40, 3000}, 65, std::numbers::pi);
+    check(initial_bubble.valid(), "initial Eternal Bubble materializes on the left of Moon");
+    steps(*instance, 4);
+    check(instance->profile(leaf)->orbit_radius > eternal_moon_radius + 39 &&
+              (instance->bodies().find(leaf)->position - instance->bodies().find(moon)->position)
+                      .length() > eternal_moon_radius + 35,
+          "neutral orbit clears Eternal Moon's native 257.14 rendered radius");
+    double previous_x = instance->bodies().find(moon)->position.x;
+    int pops = 0;
+    bool reloaded_away_from_moon = false;
+    bool pushed_left = false;
+    bool defend_cleared_moon = false;
+    std::uint32_t seq = 1;
+    for (int tick = 0; tick < 16; ++tick) {
+      instance->enqueue_input(
+          core::ConnectionId(1), player(*instance).life,
+          {seq++, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_defend_bit), 0, 0,
+           255, 1});
+      const auto cursor = instance->events().size();
+      instance->step(.05);
+      if (instance->profile(leaf)->orbit_radius > eternal_moon_radius + 14) {
+        defend_cleared_moon = true;
+      }
+      const double moon_x = instance->bodies().find(moon)->position.x;
+      if (moon_x + 1e-6 < previous_x) {
+        pushed_left = true;
+      }
+      previous_x = moon_x;
+      for (std::size_t i = cursor; i < instance->events().size(); ++i) {
+        const auto& ev = instance->events()[i];
+        if (std::holds_alternative<w::event::PetalPropel>(ev.payload)) {
+          ++pops;
+        }
+        if (std::holds_alternative<w::event::PetalRecharged>(ev.payload)) {
+          if (std::abs(ev.position.x - moon_x) > 150) {
+            reloaded_away_from_moon = true;
+          }
+        }
+      }
+    }
+    check(defend_cleared_moon,
+          "defending orbit stays outside Eternal Moon's native 257.14 rendered radius");
+    check(pops >= 3, "holding defend triggers multiple Eternal Bubble reload-and-propel cycles");
+    check(!reloaded_away_from_moon,
+          "reloaded Bubble materializes at the active Moon anchor rather than the distant flower");
+    check(!pushed_left && instance->bodies().find(moon)->position.x > 3150,
+          "Bubble on the left of Moon continuously propels Moon right even when the player stands right of Moon");
+  }
+
+  // 2. Web, Missile, Laser, and Pearl orbiting on the right of Moon (between Moon and a
+  //    distant player further right) must orient, launch, and leash radially away from Moon.
+  {
+    auto instance = world();
+    auto rules = instance->combat_rules();
+    rules.orbit_speed = .001;
+    instance->set_combat_rules(rules);
+    const auto flower = player(*instance).body;
+    instance->bodies().find(flower)->position = {4200, 3000};
+    instance->profile(flower)->previous_position = {4200, 3000};
+    const auto moon = petal(*instance, w::Petal::moon, {3000, 3000}, w::Rarity::mythic);
+    const auto web = instance->spawn_petal_from_catalog(
+        player(*instance).life, w::Petal::web, w::Rarity::common, {3212, 3000}, 65, 0);
+    const auto missile = instance->spawn_petal_from_catalog(
+        player(*instance).life, w::Petal::missile, w::Rarity::common, {3212, 3000}, 65, 0);
+    const auto laser = instance->spawn_petal_from_catalog(
+        player(*instance).life, w::Petal::laser, w::Rarity::common, {3212, 3000}, 65, 0);
+    const auto pearl = instance->spawn_petal_from_catalog(
+        player(*instance).life, w::Petal::pearl, w::Rarity::common, {3160, 3000}, 65, 0);
+    steps(*instance, 20);
+    check(instance->bodies().find(laser)->facing.x > 0.9,
+          "Laser on the right of Moon aims radially outward from Moon, not left away from the player");
+    const double pearl_before = instance->bodies().find(pearl)->position.x;
+    instance->enqueue_input(
+        core::ConnectionId(1), player(*instance).life,
+        {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_attack_bit), 0, 0, 255,
+         1});
+    instance->step(.05);
+    check(instance->profile(web)->web_flight && instance->profile(web)->velocity.x > 100,
+          "Web on the right of Moon launches rightward away from Moon");
+    check(instance->profile(missile)->kind == w::EntityKind::projectile &&
+              instance->profile(missile)->velocity.x > 100,
+          "Missile on the right of Moon launches rightward away from Moon");
+    check(instance->bodies().find(pearl)->position.x > pearl_before,
+          "Pearl deployed on the right of Moon is pushed rightward away from Moon");
+    (void)moon;
+  }
+}
+
 void moon_and_shortcut_collision_boxes() {
   auto instance = world();
   const auto moon = petal(*instance, w::Petal::moon, {3400, 3000}, w::Rarity::mythic);
   const auto rock = instance->spawn_mob(w::Mob::rock, {3500, 3000}, 60, 1e9);
   instance->profile(rock)->damage = 0;
   instance->step(.05);
-  check((instance->bodies().find(moon)->position - instance->bodies().find(rock)->position).length() >= 210 - 1e-5,
-        "Moon's full body separates from a solid mob");
+  const double expected_separation = 6 * 28.5714286 + 60;
+  check((instance->bodies().find(moon)->position - instance->bodies().find(rock)->position).length() >=
+            expected_separation - 1e-4,
+        "Moon's full native body separates from a solid mob");
 
   instance->enqueue_join(core::AccountId(2), core::ConnectionId(2));
   instance->step(.05);
@@ -764,6 +875,7 @@ int main() {
     honey_attracts_mobs_across_range_and_pursuits();
     poo_changes_acquisition_only();
     moon_orbit_and_bubble_recipient();
+    moon_anchor_petal_reload_and_radial_direction();
     moon_and_shortcut_collision_boxes();
     second_chance_resets_after_continuing();
     privet_bursts_existing_poison_once();

@@ -42,10 +42,10 @@ void WorldInstance::apply_ability(PetalAction& action) {
         action.advance_orbit();
         break;
       }
-      // Garden-3: the existing petal flies radially away from its flower,
+      // Garden-3: the existing petal flies radially away from its orbit anchor,
       // retaining its orbit velocity. Mouse aim does not steer the launch.
       // LOCAL-FIT: 2200 is the radial impulse fit, not a decoded constant.
-      const auto outward = core::normalized_or(body->position - owner->position,
+      const auto outward = core::normalized_or(body->position - action.anchor_body->position,
                                                {std::cos(slot.phase), std::sin(slot.phase)}, 1e-9);
       value->velocity =
           value->orbit_velocity * 1000 + outward * behavior_value.param("launchImpulse", 2200);
@@ -238,15 +238,12 @@ void WorldInstance::apply_ability(PetalAction& action) {
       // opposing Bubbles cancel and slot order cannot change the direction.
       const bool bubble = slot.kind == Petal::bubble || slot.kind == Petal::magic_bubble;
       if (bubble && player->defend && slot.active_seconds + 1e-9 >= slot.activation_seconds) {
-        const auto anchor = action.pass.orbit_anchors.find(slot.owner_life);
-        const auto* anchor_profile = anchor != action.pass.orbit_anchors.end()
-                                         ? profile(anchor->second) : action.owner_profile;
-        const auto* anchor_body = anchor != action.pass.orbit_anchors.end()
-                                      ? store_.find(anchor->second) : owner;
+        const auto anchor_previous =
+            slot.active_seconds <= 1e-9 ? action.anchor_body->position
+                                        : action.anchor_profile->previous_position;
         const auto orbit_outward = core::Vec2{std::cos(slot.phase), std::sin(slot.phase)};
         const auto outward =
-            core::normalized_or(value->previous_position - anchor_profile->previous_position,
-                                orbit_outward, 1e-9);
+            core::normalized_or(value->previous_position - anchor_previous, orbit_outward, 1e-9);
         const auto direction =
             slot.kind == Petal::magic_bubble
                 ? core::normalized_or(
@@ -258,7 +255,7 @@ void WorldInstance::apply_ability(PetalAction& action) {
                 : outward * -1;
         const double speed = behavior_value.param("propelSpeed", 1400);
         action.pass.bubble_impulses[slot.owner_life] += direction * speed;
-        record(event::PetalPropel{speed}, slot.entity, slot.owner_life, anchor_body->position);
+        record(event::PetalPropel{speed}, slot.entity, slot.owner_life, action.anchor_body->position);
         consume_petal(action, PetalBreakCause::petal_propel);
       }
       break;
@@ -601,9 +598,9 @@ void WorldInstance::update_contact_petal(PetalAction& action) {
   const auto* player = action.player;
   auto* owner = action.owner;
   if (slot.kind == Petal::laser) {
-    // The native angle uses the preceding petal and flower endpoints,
+    // The native angle uses the preceding petal and orbit anchor endpoints,
     // rather than the phase or the newly integrated orbit position.
-    body->facing = core::normalized_or(body->position - action.owner_profile->previous_position,
+    body->facing = core::normalized_or(body->position - action.anchor_profile->previous_position,
                                        body->facing, 1e-9);
     action.advance_orbit();
     action.pass.laser_sources.push_back(slot.entity);
