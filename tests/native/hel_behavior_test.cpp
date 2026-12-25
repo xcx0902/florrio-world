@@ -1,7 +1,6 @@
 #include "world/world_catalog.hpp"
 #include "world/world_instance.hpp"
 #include "wire/combat_projection.hpp"
-#include "world/petal_summon_stats.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -421,10 +420,8 @@ void corruption_preserves_egg_stats() {
     if (entity.mob != w::Mob::beetle_hel || entity.owner != player(*world).account) continue;
     summoned = true;
     const auto& egg = catalog()->petal(w::Petal::beetle_egg).rarities[w::Rarity::common];
-    check(near(world->profile(entity.id)->max_health,
-                   w::rarity_attribute(egg, "mob_health", 0) * w::summoned_petal_stat_multiplier) &&
-              near(world->profile(entity.id)->damage,
-                   w::rarity_attribute(egg, "mob_damage", 0) * w::summoned_petal_stat_multiplier),
+    check(near(world->profile(entity.id)->max_health, w::rarity_attribute(egg, "mob_health", 0)) &&
+              near(world->profile(entity.id)->damage, w::rarity_attribute(egg, "mob_damage", 0)),
           "corrupted egg summons gain Hel teleportation while retaining exported egg health/damage");
   }
   check(summoned, "corrupted Beetle Egg materializes a friendly Hel Beetle");

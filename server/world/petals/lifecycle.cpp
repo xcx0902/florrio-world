@@ -1,7 +1,5 @@
 #include "world/world_instance.hpp"
 
-#include "world/petal_summon_stats.hpp"
-
 #include "world/interactions.hpp"
 #include "world/rarity_radius.hpp"
 
@@ -265,9 +263,6 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
           minion.damage = damage->second;
         }
       }
-      const double stat_scale = summoned_petal_stat_scale(value->petal);
-      minion.max_health *= stat_scale;
-      minion.damage *= stat_scale;
       minion.max_health *= talent_stats(owner).summoner;
       minion.health = minion.max_health;
       record(event::PetalSummon{summon_kind}, summoned, life, position);

@@ -23,6 +23,7 @@ export async function startWorldHost({
   staticOnly = false,
   rift = false,
   riftMainUrl,
+  catalog,
   nativeBinary = path.join(root, 'build/world/native/world_host'),
   database = path.join(root, 'data/local/guests.sqlite'),
   discovery = 'normal',
@@ -34,6 +35,11 @@ export async function startWorldHost({
   cdn,
 } = {}) {
   cdn = normalizeCdnPrefix(cdn);
+  if (catalog !== undefined) {
+    if (typeof catalog !== 'string' || !catalog.trim())
+      throw new Error('--catalog requires a non-empty path');
+    if (rift) throw new Error('--catalog cannot be used with --rift');
+  }
   if (riftMainUrl !== undefined) {
     const main = new URL(riftMainUrl);
     if (!['http:', 'https:'].includes(main.protocol) || main.username || main.password ||
@@ -325,6 +331,7 @@ export async function startWorldHost({
           '--port',
           '0',
           ...(rift ? ['--rift'] : ['--database', database]),
+          ...(catalog === undefined ? [] : ['--catalog', catalog]),
           '--origin',
           backendOrigin,
           '--world-threads',
@@ -425,6 +432,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       port: { type: 'string', default: process.env.WORLD_PREVIEW_PORT || '8490' },
       static: { type: 'boolean', default: false },
       rift: { type: 'boolean', default: false },
+      catalog: { type: 'string' },
       'rift-main-url': { type: 'string' },
       cdn: { type: 'string' },
       'world-threads': { type: 'string', default: '0' },
@@ -438,6 +446,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     port: Number(values.port),
     staticOnly: values.static,
     rift: values.rift,
+    catalog: values.catalog,
     riftMainUrl: values['rift-main-url'],
     cdn: values.cdn,
     worldThreads: Number(values['world-threads']),

@@ -1,7 +1,5 @@
 #include "world/world_instance.hpp"
 
-#include "world/petal_summon_stats.hpp"
-
 #include "world/petals/action.hpp"
 #include "world/combat_math.hpp"
 #include "world/rarity_radius.hpp"
@@ -282,11 +280,10 @@ void WorldInstance::summon_from_petal(PetalAction& action) {
       summoned_profile.petal = slot.kind;
       summoned_profile.owner = player->account;
       summoned_profile.owner_life = slot.owner_life;
-      const double stat_scale = summoned_petal_stat_scale(slot.kind);
       summoned_profile.max_health =
-          rarity_attribute(action.rules, "mob_health", summoned_profile.max_health) * stat_scale;
+          rarity_attribute(action.rules, "mob_health", summoned_profile.max_health);
       summoned_profile.damage =
-          rarity_attribute(action.rules, "mob_damage", summoned_profile.damage) * stat_scale;
+          rarity_attribute(action.rules, "mob_damage", summoned_profile.damage);
       summoned_profile.max_health *= action.talents.summoner;
       summoned_profile.health = summoned_profile.max_health;
       if (const double duration = rarity_attribute(action.rules, "duration", 0); duration > 0) {

@@ -1057,6 +1057,7 @@ int main(int argc, char** argv) {
     unsigned port = 8491;
     std::string database;
     std::string data = "data";
+    std::string world_catalog;
     std::string origin;
     std::size_t world_threads{};
     std::optional<std::int64_t> tick_ms, publish_ms;
@@ -1083,6 +1084,11 @@ int main(int argc, char** argv) {
         database = argv[++i];
       } else if (argument == "--data") {
         data = argv[++i];
+      } else if (argument == "--catalog") {
+        world_catalog = argv[++i];
+        if (world_catalog.empty()) {
+          throw std::runtime_error("--catalog requires a non-empty path");
+        }
       } else if (argument == "--origin") {
         origin = argv[++i];
       } else if (argument == "--tick-ms" || argument == "--publish-ms") {
@@ -1121,7 +1127,7 @@ int main(int argc, char** argv) {
       throw std::runtime_error("Invalid listen IP address");
     }
     const std::filesystem::path data_root = data;
-    auto identity = florr::app::load_identity(data_root, rift);
+    auto identity = florr::app::load_identity(data_root, rift, world_catalog);
     if (tick_ms) {
       identity.intervals.simulation_step = florr::core::milliseconds(*tick_ms);
     }

@@ -9,7 +9,19 @@ python3 tools/catalog/generate.py --self-test
 npm run catalog:check
 ```
 
-生成器同时生成 JSON 和 C++ 枚举注册表，`--check` 同时校验两份产物。注册表随源码提交，正常 C++ 构建无需运行 Python。
+生成器同时生成主世界的 `catalog.json`、`summon-buff.json` 和 C++ 枚举注册表，`--check` 同时校验三份产物。注册表随源码提交，正常 C++ 构建无需运行 Python。
+
+主世界默认使用原始 `catalog.json`。选择可选的召唤物强化目录：
+
+```sh
+npm start -- --catalog data/catalog/summon-buff.json
+# 直接运行原生服务端：
+build/world/native/world_host --catalog data/catalog/summon-buff.json
+```
+
+`summon-buff.json` 是完整的主世界目录，仅将 Stick、Magic Stick、Beetle Egg、Ant Egg 各稀有度的 `derived.attributes.mob_health`、`mob_damage` 乘以 1.3；Unique 沿用现有 Eternal 继承规则。原始 `raw` 证据、花瓣本体属性、其他召唤来源和野生怪物数值保持原值，调整在 `localSimulation.summonBuff` 中标为本地配置。召唤物直接读取所选目录的数值，生命值继续叠加 Summoner 天赋。
+
+`--catalog` 的相对路径基于启动时的工作目录。启动记录包含所选文件路径，启动及 health 记录均包含所选目录的 SHA-256。此选项只用于主世界，不能与 `--rift` 同用；Rift 仍固定加载现有的 `rift.json`，生成器的 `--rift` 行为不变。
 
 导出来源由 `data/client.json.build` 选择对应的 `reference/<build前8字符>/`。升级客户端后重新生成，目录身份及每条证据路径随所选 build 更新；历史导出保留在原快照。
 

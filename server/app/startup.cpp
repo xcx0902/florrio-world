@@ -97,19 +97,28 @@ std::string timing_record(const TimingSummary& summary) {
 }
 }  // namespace
 
-StartupIdentity load_identity(const std::filesystem::path& data_root, bool rift) {
+StartupIdentity load_identity(const std::filesystem::path& data_root, bool rift,
+                              const std::filesystem::path& world_catalog) {
+  if (rift && !world_catalog.empty()) {
+    throw core::JsonError("--catalog cannot be used with --rift");
+  }
   StartupIdentity identity;
   identity.rift = rift;
   identity.client_path = data_root / "client.json";
   identity.rules_path = data_root / "rules" / "rules.json";
   identity.world_index_path = data_root / "maps" / "index.json";
-  identity.catalog_path = data_root / "catalog" / (rift ? "rift.json" : "catalog.json");
+  identity.catalog_path = world_catalog.empty()
+                              ? data_root / "catalog" / (rift ? "rift.json" : "catalog.json")
+                              : world_catalog;
   identity.client = catalog::ClientSnapshot::load(identity.client_path);
   identity.rules = catalog::RulesPackage::load(identity.rules_path);
   identity.content =
       std::make_shared<world::WorldCatalog>(world::WorldCatalog::load(identity.catalog_path));
   if (identity.content->client_build() != identity.client.build) {
     throw core::JsonError("Content catalog does not match the selected client");
+  }
+  if (identity.content->rift_mode() != rift) {
+    throw core::JsonError("Content catalog does not match the selected server mode");
   }
   const auto index_bytes = core::read_text_file(identity.world_index_path, 8 * 1024 * 1024);
   identity.world_index_sha256 = core::sha256_hex(index_bytes);

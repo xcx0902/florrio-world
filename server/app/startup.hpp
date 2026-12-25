@@ -34,7 +34,8 @@ struct StartupIdentity {
 };
 
 // Loads the selected client, rules, current world map index and content catalog.
-[[nodiscard]] StartupIdentity load_identity(const std::filesystem::path& data_root, bool rift = false);
+[[nodiscard]] StartupIdentity load_identity(const std::filesystem::path& data_root, bool rift = false,
+                                            const std::filesystem::path& world_catalog = {});
 
 [[nodiscard]] std::string startup_record(const StartupIdentity& identity);
 

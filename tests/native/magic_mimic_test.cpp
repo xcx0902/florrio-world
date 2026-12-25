@@ -2,7 +2,6 @@
 #include "world/world_event_debug.hpp"
 #include "wire/reader.hpp"
 #include "world/world_instance.hpp"
-#include "world/petal_summon_stats.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -377,8 +376,7 @@ void eye_stick_and_bubble() {
     const auto* value = stick->profile(entity.id);
     if (entity.kind != w::EntityKind::mob || value->petal != w::Petal::magic_stick) continue;
     if (!oldest.valid()) oldest = entity.id;
-    check(near(value->max_health, 30 * w::summoned_petal_stat_multiplier) &&
-          near(value->damage, 30 * w::summoned_petal_stat_multiplier),
+    check(near(value->max_health, 30) && near(value->damage, 30),
           "Magic Stick summons use their exported stats");
   }
   check(oldest.valid(), "Magic Stick created owned Sandstorms");
@@ -404,34 +402,34 @@ void eye_stick_and_bubble() {
         "a stationary Magic Bubble does not propel toward the mouse");
 }
 
-void magic_stick_summon_stats_across_rarities() {
-  for (unsigned tier = 0; tier <= 9; ++tier) {
-    const auto rarity = static_cast<w::Rarity>(tier);
-    auto content = std::make_shared<w::WorldCatalog>(*catalog());
-    auto& rules = const_cast<w::PetalRarityRules&>(
-        *content->petal(w::Petal::magic_stick).rarities[rarity]);
-    rules.attributes["spawn_mana_cost"] = 0;
-    w::Loadout loadout{};
-    loadout[0] = {w::Petal::magic_cactus, w::Rarity::common};
-    loadout[1] = {w::Petal::magic_stick, rarity};
-    auto world = make_world(loadout, {}, 0, content);
-    steps(*world, 120);
-    bool found = false;
-    const double expected_health = attribute(w::Petal::magic_stick, rarity, "mob_health") *
-                                   w::summoned_petal_stat_multiplier;
-    const double expected_damage = attribute(w::Petal::magic_stick, rarity, "mob_damage") *
-                                   w::summoned_petal_stat_multiplier;
-    for (const auto& body : world->bodies().snapshot()) {
-      const auto* value = world->profile(body.id);
-      if (!value || value->kind != w::EntityKind::mob || value->petal != w::Petal::magic_stick)
-        continue;
-      found = true;
-      check(near(value->max_health, expected_health) && near(value->health, expected_health) &&
-                near(value->damage, expected_damage),
-            "Magic Stick Sandstorm stats equal source rarity stats times 1.3");
+void magic_stick_uses_selected_catalog() {
+  for (const auto* file : {"catalog.json", "summon-buff.json"}) {
+    const auto selected = w::WorldCatalog::load(
+        std::string(WORLD_SOURCE_ROOT) + "/data/catalog/" + file);
+    for (const auto& tier : w::rarity_registry) {
+      auto content = std::make_shared<w::WorldCatalog>(selected);
+      auto& rules = const_cast<w::PetalRarityRules&>(
+          *content->petal(w::Petal::magic_stick).rarities[tier.kind]);
+      // Neutralize mana cost to exercise every tier's actual summon path.
+      rules.attributes["spawn_mana_cost"] = 0;
+      w::Loadout loadout{};
+      loadout[0] = {w::Petal::magic_cactus, w::Rarity::common};
+      loadout[1] = {w::Petal::magic_stick, tier.kind};
+      auto world = make_world(loadout, {}, 0, content);
+      steps(*world, 120);
+      bool found{};
+      for (const auto& body : world->bodies().snapshot()) {
+        const auto* value = world->profile(body.id);
+        if (!value || value->kind != w::EntityKind::mob ||
+            value->petal != w::Petal::magic_stick) continue;
+        found = true;
+        check(near(value->max_health, rules.attributes.at("mob_health")) &&
+                  near(value->health, rules.attributes.at("mob_health")) &&
+                  near(value->damage, rules.attributes.at("mob_damage")),
+              std::string(file) + " supplies Magic Stick summon stats");
+      }
+      check(found, "Magic Stick summons at tier " + std::to_string(tier.client_id));
     }
-    check(found, "Magic Stick rarity tier " + std::to_string(tier) +
-                      " reaches its mana-funded summon with the test cost neutralized");
   }
 }
 
@@ -1008,7 +1006,7 @@ int main() {
     sources_and_capacity();
     cotton_damage_and_order();
     eye_stick_and_bubble();
-    magic_stick_summon_stats_across_rarities();
+    magic_stick_uses_selected_catalog();
     magic_stick_independent_caps();
     mimic_identity_and_neighbors();
     mimic_swap_recharge();

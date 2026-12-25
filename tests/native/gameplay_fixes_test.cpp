@@ -1,5 +1,4 @@
 #include "world/world_instance.hpp"
-#include "world/petal_summon_stats.hpp"
 
 #include <algorithm>
 #include <array>
@@ -533,17 +532,11 @@ void crown_summon_and_mummy_totem_exclusion() {
   auto instance = world();
   petal(*instance, w::Petal::pharaoh_crown, {3065, 3000}, w::Rarity::unique);
   steps(*instance, 100);
-  const auto reference = instance->spawn_mob_from_catalog(w::Mob::beetle_mummy, w::Rarity::mythic,
-                                                            {5000, 5000});
-  const auto* reference_profile = instance->profile(reference);
   bool summoned{};
   for (const auto& body : instance->bodies().snapshot()) {
     const auto* value = instance->profile(body.id);
     if (!value || value->mob != w::Mob::beetle_mummy || !value->owner.valid()) continue;
     check(value->rarity == w::Rarity::mythic, "Unique Pharaoh Crown summons Mythic Mummy Beetles");
-    check(reference_profile && std::abs(value->max_health - reference_profile->max_health) < 1e-6 &&
-              std::abs(value->damage - reference_profile->damage) < 1e-6,
-          "Crown Mummy Beetle max health and damage are unchanged by the source-scoped boost");
     summoned = true;
   }
   check(summoned, "Pharaoh Crown produces its summons");
