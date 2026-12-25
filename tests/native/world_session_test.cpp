@@ -4883,6 +4883,98 @@ void camera_axis_sparse_projection(const std::filesystem::path& path) {
   require(view.camera_x_updates == x_before && view.camera_y_updates == y_before,
           "Stationary flower must not emit camera updates");
 }
+
+void super_craft_chat_toggle(const std::filesystem::path& path) {
+  std::string muted_id;
+  {
+    florr::store::Guests guests(path);
+    w::WorldInstance world(core::WorldInstanceId(51), garden(), 79, content_catalog());
+    world.enqueue_fixture("empty");
+    world.step(.05);
+    app::Sessions sessions(guests, &world);
+    Client crafter(sessions), muted(sessions), viewer(sessions);
+    const auto enter = [&](Client& client, const char* name) {
+      const auto token = guests.identify("").token;
+      require(guests.set_name(token, name).committed, "Cannot name Super Craft toggle player");
+      client.identify(token);
+      client.send(requests({{1, client_command::ready, {1}}}));
+      world.enqueue_level(client.session.account(), 75);
+    };
+    enter(crafter, "Crafter");
+    enter(muted, "Muted");
+    enter(viewer, "Viewer");
+    muted_id = muted.identity;
+    world.step(.05);
+    for (auto* client : {&crafter, &muted, &viewer}) client->publish();
+
+    require(sessions.set_super_craft_chat(muted.identity, false) &&
+                !guests.social_settings(muted.identity).super_craft_chat &&
+                guests.social_settings(viewer.identity).super_craft_chat,
+            "Disabling Super Craft chat must persist without affecting other accounts");
+
+    // Seed enough Ultra Basic (type 1, rarity 6) to guarantee at least one Super (rarity 7),
+    // plus Unusual Square (type 4, rarity 1) to craft Rare Square (rarity 2).
+    require(guests.pickup(crafter.identity, "super-mats", 1, 6, 4000).committed &&
+                guests.pickup(crafter.identity, "square-mats", 4, 1, 250).committed,
+            "Cannot seed Super Craft toggle materials");
+    const auto super_craft = wire::Writer{}.varuint(4000).varuint(4000).varuint(1).u8(6).bytes;
+    crafter.send(requests({{2, client_command::craft, super_craft}}));
+    const auto super_produced = crafter.craft_results.back()[3];
+    require(super_produced > 0, "Expected at least one Super Basic crafted");
+    const auto square_craft = wire::Writer{}.varuint(250).varuint(250).varuint(4).u8(1).bytes;
+    crafter.send(requests({{3, client_command::craft, square_craft}}));
+    const auto square_produced = crafter.craft_results.back()[3];
+    require(square_produced > 0, "Expected at least one Rare Square crafted");
+
+    // Spawn a Super mob to verify Super mob broadcasts remain unaffected.
+    (void)world.spawn_mob_from_catalog(w::Mob::rock, w::Rarity::super, {6500, 6500});
+    world.step(.05);
+    for (int tick = 0; tick < 3; ++tick) {
+      for (auto* client : {&crafter, &muted, &viewer}) client->publish();
+    }
+    const auto count_petal = [](const Client& client, std::string_view petal_arg) {
+      return std::ranges::count_if(client.localized_notices, [&](const auto& notice) {
+        return notice.first == wire::chat_key_id("Chat/PetalCraftedNamed") &&
+               notice.second.size() == 2 && notice.second[0] == petal_arg &&
+               notice.second[1] == "Crafter";
+      });
+    };
+    const auto count_key = [](const Client& client, std::string_view key) {
+      return std::ranges::count_if(client.localized_notices, [&](const auto& notice) {
+        return notice.first == wire::chat_key_id(key);
+      });
+    };
+    require(count_petal(viewer, "1/7") == super_produced &&
+                count_petal(crafter, "1/7") == super_produced &&
+                count_petal(muted, "1/7") == 0,
+            "Disabling Super Craft chat must suppress Super craft notices only for that account");
+    require(count_petal(viewer, "4/2") == square_produced &&
+                count_petal(muted, "4/2") == square_produced &&
+                count_key(muted, "Chat/MobSpawnedHere") == 1,
+            "Disabling Super Craft chat must not suppress Rare Square crafts or Super mob spawns");
+
+    // Re-enabling immediately restores Super craft notices for the same session.
+    require(sessions.set_super_craft_chat(muted.identity, true) &&
+                guests.social_settings(muted.identity).super_craft_chat,
+            "Re-enabling Super Craft chat failed");
+    require(guests.pickup(crafter.identity, "super-mats-2", 1, 6, 4000).committed,
+            "Cannot seed second Super batch");
+    crafter.send(requests({{4, client_command::craft, super_craft}}));
+    const auto second_super = crafter.craft_results.back()[3];
+    require(second_super > 0, "Expected second Super Basic crafted");
+    for (int tick = 0; tick < 3; ++tick) {
+      for (auto* client : {&crafter, &muted, &viewer}) client->publish();
+    }
+    require(count_petal(muted, "1/7") == second_super &&
+                count_petal(viewer, "1/7") == super_produced + second_super,
+            "Re-enabling Super Craft chat must restore Super craft notices immediately");
+    require(sessions.set_super_craft_chat(muted.identity, false),
+            "Persist final disabled preference for restart check");
+  }
+  florr::store::Guests reopened(path);
+  require(!reopened.social_settings(muted_id).super_craft_chat,
+          "Disabled Super Craft chat preference must survive host restart");
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -4941,6 +5033,7 @@ int main(int argc, char** argv) {
     localized_mob_chat(temporary.path / "super-chat.sqlite", w::Rarity::super, {0x2b, 0xff, 0xa3});
     localized_mob_chat(temporary.path / "eternal-chat.sqlite", w::Rarity::eternal, {0xee, 0xee, 0xee});
     localized_corpse_chat(temporary.path / "localized-corpse-chat.sqlite");
+    super_craft_chat_toggle(temporary.path / "super-craft-chat-toggle.sqlite");
     squad_authoritative_status(temporary.path / "squad-status.sqlite");
     antennae_visibility(temporary.path / "antennae.sqlite");
     antennae_slow_consumer(temporary.path / "antennae-slow-consumer.sqlite");

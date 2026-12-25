@@ -1,5 +1,6 @@
 #include "net/account_routes.hpp"
 
+#include "app/session.hpp"
 #include "core/json.hpp"
 
 namespace florr::net {
@@ -80,5 +81,44 @@ AccountResponse handle_account_request(std::string_view method, std::string_view
   return {registration ? 201U : 200U, "{\"username\":\"" + account.name + "\",\"token\":\"" +
                                           account.token + "\",\"url\":\"/?token=" + account.token +
                                           "\"}"};
+}
+
+AccountResponse handle_chat_preferences_request(std::string_view method,
+                                                std::string_view authorization,
+                                                std::string_view content_type,
+                                                std::string_view body, store::Guests& guests,
+                                                app::Sessions& sessions) {
+  if (method != "GET" && method != "POST") {
+    return error(405, "method-not-allowed");
+  }
+  const auto account = authenticated_account(authorization, guests);
+  if (account.empty()) {
+    return error(401, "invalid-token");
+  }
+  if (method == "GET") {
+    const auto settings = guests.social_settings(account);
+    return {200, std::string("{\"superCraft\":") +
+                     (settings.super_craft_chat ? "true}" : "false}")};
+  }
+  if (auto failure = validate_json_body(body, content_type, 256)) {
+    return *failure;
+  }
+  core::JsonValue input;
+  try {
+    input = core::parse_json(body);
+  } catch (const core::JsonError&) {
+    return error(400, "invalid-request");
+  }
+  if (!input.is_object() || input.size() != 1) {
+    return error(400, "invalid-request");
+  }
+  const auto* enabled = input.find("superCraft");
+  if (!enabled || !enabled->is_boolean()) {
+    return error(400, "invalid-request");
+  }
+  if (!sessions.set_super_craft_chat(account, enabled->as_bool())) {
+    return error(401, "invalid-token");
+  }
+  return {200, std::string("{\"superCraft\":") + (enabled->as_bool() ? "true}" : "false}")};
 }
 }  // namespace florr::net

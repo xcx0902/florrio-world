@@ -199,6 +199,7 @@ void migrate_leases() {
   {
     using namespace florr::store;
     execute(db, "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
+                "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
                 "DELETE FROM schema_migrations WHERE version>=38; PRAGMA user_version=37;"
                 "CREATE TABLE rift_crown_leases(receipt TEXT PRIMARY KEY,account TEXT,expires_at REAL);");
     for (const auto& [id, owner, expiry] :

@@ -345,6 +345,20 @@ std::size_t Sessions::broadcast_chat(const Bytes& command, std::uint32_t copies)
   return recipients;
 }
 
+bool Sessions::set_super_craft_chat(const std::string& identity, bool enabled) {
+  auto settings = guests_.social_settings(identity);
+  settings.super_craft_chat = enabled;
+  if (!guests_.save_social_settings(identity, settings)) {
+    return false;
+  }
+  if (const auto found = by_identity_.find(identity); found != by_identity_.end()) {
+    if (auto state = found->second.lock()) {
+      state->social_settings.super_craft_chat = enabled;
+    }
+  }
+  return true;
+}
+
 void Sessions::receive_social(LogicalSession& state, std::uint32_t command,
                                std::span<const std::uint8_t> payload) {
   auto request = decode_social(command, payload);

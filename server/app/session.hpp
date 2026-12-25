@@ -340,6 +340,7 @@ class Sessions {
     return static_cast<double>((clock_ ? clock_ : &system)->unix_milliseconds()) / 1000;
   }
   std::size_t broadcast_notice(std::string_view message, std::array<std::uint8_t, 3> color);
+  bool set_super_craft_chat(const std::string& identity, bool enabled);
   [[nodiscard]] bool rift_mode() const { return guests_.transient(); }
   bool join_rift(LogicalSession& state);
   bool revive_rift(LogicalSession& state);

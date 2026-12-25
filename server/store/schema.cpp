@@ -408,6 +408,10 @@ constexpr const char* migrations[] = {
     "account=(SELECT owner FROM forged_uniques WHERE type=104);"
     "DROP TABLE crown_unique_owners;"
     "DROP TABLE protected_uniques;",
+
+    // Version 43: allow players to opt out of Super craft chat broadcasts.
+    "ALTER TABLE social_settings ADD COLUMN super_craft_chat INTEGER NOT NULL DEFAULT 1 "
+    "CHECK(super_craft_chat IN(0,1));",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 

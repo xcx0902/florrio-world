@@ -36,8 +36,19 @@ void Sessions::announce_craft(const LogicalSession& player, std::uint32_t type, 
   const std::array<wire::ChatArgument, 2> arguments{petal, player.name};
   const bool named = !player.name.empty();
   const auto key = named ? "Chat/PetalCraftedNamed" : "Chat/PetalCraftedUnnamed";
-  broadcast_chat(wire::localized_notice(key, std::span(arguments).first(named ? 2 : 1),
-                                         rarity_colors[petal.rarity]), produced);
+  const auto notice = wire::localized_notice(key, std::span(arguments).first(named ? 2 : 1),
+                                             rarity_colors[petal.rarity]);
+  if (*tier == world::Rarity::super) {
+    for (const auto& [identity, weak] : by_identity_) {
+      (void)identity;
+      if (auto state = weak.lock();
+          state && !state->connections.empty() && state->social_settings.super_craft_chat) {
+        queue_social(*state, notice, produced);
+      }
+    }
+    return;
+  }
+  broadcast_chat(notice, produced);
 }
 
 void Sessions::publish_announcements(world::WorldInstance& instance) {

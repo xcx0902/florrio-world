@@ -110,6 +110,7 @@ export async function startWorldHost({
         '/world/accounts/token',
         '/world/accounts/verify',
         '/world/accounts/reset-password',
+        '/world/accounts/chat-preferences',
       ].includes(route);
     const adminWrite =
       !staticOnly &&
