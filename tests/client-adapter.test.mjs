@@ -314,6 +314,125 @@ test('preRun drops Dark Mark confinement tooltip line only when cancelMarkConfin
   }
 });
 
+test('complete policy catalog drives native summon, Jelly and Mark tooltip patches', async () => {
+  const catalog = (name) => JSON.parse(readFileSync(
+    new URL(`../data/catalog/${name}.json`, import.meta.url), 'utf8',
+  ));
+  const wasmBytes = readFileSync(
+    new URL(`../reference/${buildHash.slice(0, 8)}/client.wasm`, import.meta.url),
+  );
+  const patchedPayloads = [];
+  let streamed = 0;
+  const fakeWebAssembly = {
+    async instantiate(bytes, imports) {
+      patchedPayloads.push(new Uint8Array(bytes));
+      return { instance: { exports: { imports } } };
+    },
+    async instantiateStreaming(response, imports) {
+      streamed += 1;
+      return { instance: { exports: { response, imports } } };
+    },
+  };
+  const runInstantiate = async (policy) => {
+    const storage = new Map();
+    const jellyReloadSlot = 4528448 >>> 2;
+    const words = new Uint32Array(jellyReloadSlot + 8);
+    words[jellyReloadSlot] = 16477;
+    const runtime = { locateFile: (name) => '/' + name, HEAPU32: words };
+    const window = {
+      location: { href: 'http://localhost:8490/' },
+      localStorage: { setItem: (key, value) => storage.set(key, value) },
+      Module: runtime,
+      __worldPolicy: { allowGuests: true, ...policy },
+      async fetch(url) {
+        assert.equal(url, '/client.wasm');
+        const copy = new Uint8Array(wasmBytes);
+        return { ok: true, status: 200, arrayBuffer: async () => copy.buffer };
+      },
+    };
+    const document = { getElementById: () => null };
+    class CanvasRenderingContext2D {
+      fillText() {}
+      strokeText() {}
+      clearRect() {}
+    }
+    vm.runInNewContext(localSource, {
+      window,
+      URL,
+      performance,
+      CanvasRenderingContext2D,
+      document,
+      WebAssembly: fakeWebAssembly,
+    });
+    assert.equal(typeof runtime.instantiateWasm, 'function');
+    for (const fn of runtime.preRun) fn();
+    await new Promise((resolve, reject) => {
+      runtime.onAbort = reject;
+      runtime.instantiateWasm({ a: {} }, resolve);
+    });
+    return { jellyReloadValue: words[jellyReloadSlot] };
+  };
+
+  // Without overrides, streaming instantiation and Jelly reload vtable stay untouched.
+  const untouched = await runInstantiate({});
+  assert.equal(streamed, 1);
+  assert.equal(patchedPayloads.length, 0);
+  assert.equal(untouched.jellyReloadValue, 16477);
+
+  // With summon-buff, Jelly and Mark overrides, all patched constants and Jelly's reload vtable update cleanly.
+  const buffed = await runInstantiate({ catalog: catalog('balance') });
+  assert.equal(buffed.jellyReloadValue, 16458);
+  assert.equal(patchedPayloads.length, 1);
+  const patched = patchedPayloads[0];
+  assert.equal(WebAssembly.validate(patched), true);
+  const view = new DataView(patched.buffer, patched.byteOffset, patched.byteLength);
+  assert.equal(view.getFloat64(5169565 + 1, true), 60);
+  assert.equal(view.getFloat64(5169965 + 1, true), 60);
+  assert.equal(view.getFloat64(2922494 + 1, true), 60);
+  assert.equal(view.getFloat64(2922895 + 1, true), 60);
+  assert.equal(view.getFloat64(5105281 + 1, true), 650);
+  assert.equal(view.getFloat64(5105681 + 1, true), 9.1);
+  assert.equal(view.getFloat64(5185724 + 1, true), 325);
+  assert.ok(Math.abs(view.getFloat64(5186124 + 1, true) - 7.8) < 1e-9);
+  assert.equal(view.getFloat64(5145551 + 1, true), 900);
+  assert.equal(view.getFloat32(5470435 + 1, true), 300);
+
+  const original = await runInstantiate({ catalog: catalog('catalog') });
+  assert.equal(streamed, 2);
+  assert.equal(original.jellyReloadValue, 16477);
+  assert.equal(patchedPayloads.length, 1);
+
+  const summons = await runInstantiate({ catalog: catalog('summon-buff') });
+  assert.equal(summons.jellyReloadValue, 16477);
+  const summonBytes = patchedPayloads.at(-1);
+  assert.equal(WebAssembly.validate(summonBytes), true);
+  const summonView = new DataView(summonBytes.buffer);
+  assert.equal(summonView.getFloat64(5169565 + 1, true), 39);
+  assert.equal(summonView.getFloat64(5105281 + 1, true), 650);
+  assert.equal(summonView.getFloat64(5145551 + 1, true), 300);
+  assert.equal(summonView.getFloat32(5470435 + 1, true), 3600);
+
+  // The displayed value comes from derived rules, not localSimulation metadata
+  // or a separate server-maintained whitelist of policy fields.
+  const customCatalog = catalog('balance');
+  customCatalog.petals.find((petal) => petal.sid === 'stick')
+    .rarities[0].derived.attributes.mob_health = 75;
+  await runInstantiate({ catalog: customCatalog });
+  const customBytes = patchedPayloads.at(-1);
+  assert.equal(WebAssembly.validate(customBytes), true);
+  assert.equal(new DataView(customBytes.buffer).getFloat64(5169565 + 1, true), 75);
+  const patchedCount = patchedPayloads.length;
+  for (const policy of [
+    { rift: true, catalog: catalog('balance') },
+    { catalog: catalog('rift') },
+    { catalog: { ...catalog('balance'), clientBuild: 'different-build' } },
+  ]) {
+    const untouched = await runInstantiate(policy);
+    assert.equal(untouched.jellyReloadValue, 16477);
+    assert.equal(patchedPayloads.length, patchedCount);
+  }
+});
+
 test('Super Craft chat toggle matches native checkbox behavior, filters live chat and locks tab token', async () => {
   const token = 'a'.repeat(64);
   const otherToken = 'b'.repeat(64);

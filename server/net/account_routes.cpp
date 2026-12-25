@@ -2,6 +2,7 @@
 
 #include "app/session.hpp"
 #include "core/json.hpp"
+#include "world/world_catalog.hpp"
 
 namespace florr::net {
 
@@ -14,7 +15,8 @@ bool is_account_route(std::string_view target) {
 
 AccountResponse handle_account_request(std::string_view method, std::string_view target,
                                        std::string_view content_type, std::string_view body,
-                                       store::Guests& guests) {
+                                       store::Guests& guests,
+                                       const world::WorldCatalog* catalog) {
   if (!is_account_route(target)) {
     return error(404, "unknown-route");
   }
@@ -26,7 +28,8 @@ AccountResponse handle_account_request(std::string_view method, std::string_view
     return {200, std::string("{\"allowGuests\":") +
                      (settings.allow_guests ? "true" : "false") +
                      ",\"cancelMarkConfinement\":" +
-                     (settings.cancel_mark_confinement ? "true" : "false") + "}"};
+                     (settings.cancel_mark_confinement ? "true" : "false") +
+                     (catalog ? ",\"catalog\":" + catalog->json() : "") + "}"};
   }
   if (method != "POST") {
     return error(405, "method-not-allowed");

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
@@ -8,6 +9,10 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { startWorldHost } from '../tools/client/serve.mjs';
+
+const readCatalog = (name) => JSON.parse(readFileSync(
+  new URL(`../data/catalog/${name}.json`, import.meta.url), 'utf8',
+));
 
 const nativeBinary = fileURLToPath(new URL('../build/world/native/world_host', import.meta.url));
 
@@ -68,6 +73,7 @@ test('production Rift uses no database and hides persistent-server pages and API
       rift: true,
       rewardPublicKey: key.publicKey,
       mainUrl: 'https://main.example.test/',
+      catalog: readCatalog('rift'),
     });
     assert.equal(host.riftPublicKey, key.publicKey);
     for (const route of [
@@ -152,6 +158,7 @@ test('main-server Rift redemption is trusted, durable, idempotent and has no Ult
     assert.deepEqual(await (await request('accounts/policy')).json(), {
       allowGuests: true,
       cancelMarkConfinement: false,
+      catalog: readCatalog('catalog'),
     });
     for (const route of ['register', 'admin', 'report-bug', 'mobs', 'unique', 'rift-redeem']) {
       assert.equal((await fetch(host.url + route)).status, 200, route);
@@ -231,6 +238,7 @@ test('main-server Rift redemption is trusted, durable, idempotent and has no Ult
     assert.deepEqual(await (await request('accounts/policy')).json(), {
       allowGuests: true,
       cancelMarkConfinement: false,
+      catalog: readCatalog('catalog'),
     });
   } finally {
     await host?.close();

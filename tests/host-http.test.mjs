@@ -128,23 +128,32 @@ test('health reports effective world thread overrides and actual worker counts',
   }
 });
 
-test('World can select the summon-buff catalog through the host launcher', async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), 'world-catalog-'));
-  const catalog = path.join(root, 'data/catalog/summon-buff.json');
-  let host;
-  try {
-    host = await startWorldHost({ database: path.join(directory, 'guests.sqlite'), catalog });
-    const response = await fetch(host.url + 'world/health');
-    assert.equal(response.status, 200);
-    const health = await response.json();
-    assert.equal(health.catalog.sha256,
-      createHash('sha256').update(await readFile(catalog)).digest('hex'));
-    assert.match(health.catalog.version, /-summon-buff$/);
-  } finally {
-    await host?.close();
-    await rm(directory, { recursive: true, force: true });
-  }
-});
+for (const name of ['catalog', 'summon-buff', 'balance']) {
+  test(`World policy returns the entire selected ${name} catalog`, async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), 'world-catalog-'));
+    const catalog = path.join(root, `data/catalog/${name}.json`);
+    let host;
+    try {
+      host = await startWorldHost({ database: path.join(directory, 'guests.sqlite'), catalog });
+      const response = await fetch(host.url + 'world/health');
+      assert.equal(response.status, 200);
+      const health = await response.json();
+      assert.equal(health.catalog.sha256,
+        createHash('sha256').update(await readFile(catalog)).digest('hex'));
+      const policy = await fetch(host.url + 'world/accounts/policy');
+      assert.equal(policy.status, 200);
+      assert.equal(policy.headers.get('cache-control'), 'no-store');
+      assert.deepEqual(await policy.json(), {
+        allowGuests: true,
+        cancelMarkConfinement: false,
+        catalog: JSON.parse(await readFile(catalog, 'utf8')),
+      });
+    } finally {
+      await host?.close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+}
 
 test('catalog overrides reject invalid paths and cannot change Rift', async () => {
   for (const catalog of ['', ' ', null, 1]) {

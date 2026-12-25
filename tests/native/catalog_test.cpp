@@ -150,6 +150,39 @@ void summon_buff_catalog_contract(const app::StartupIdentity& original) {
           "a missing override fails instead of silently falling back");
 }
 
+void balance_catalog_contract(const app::StartupIdentity& original) {
+  const auto root = std::filesystem::path(WORLD_SOURCE_ROOT) / "data";
+  const auto selected = app::load_identity(root, false, root / "catalog/balance.json");
+  const auto& catalog = *selected.content;
+  check(catalog.version().ends_with("-balance") &&
+            catalog.sha256() == core::sha256_hex(catalog.json()) &&
+            catalog.json() == core::read_text_file(selected.catalog_path, 4 * 1024 * 1024),
+        "balance policy retains the complete validated startup package and its identity");
+  for (const auto kind : {w::Petal::stick, w::Petal::magic_stick}) {
+    for (const auto& tier : w::rarity_registry) {
+      const auto& before = original.content->petal(kind).rarities[tier.kind];
+      const auto& after = catalog.petal(kind).rarities[tier.kind];
+      check(before && after && after->health == before->health && after->damage == before->damage &&
+                after->attributes.at("mob_health") == 2 * before->attributes.at("mob_health") &&
+                after->attributes.at("mob_damage") == 2 * before->attributes.at("mob_damage"),
+            "only the independent balance catalog doubles Stick summons, including Unique");
+    }
+  }
+  for (const auto& tier : w::rarity_registry) {
+    const auto& before = original.content->petal(w::Petal::jelly).rarities[tier.kind];
+    const auto& jelly = catalog.petal(w::Petal::jelly).rarities[tier.kind];
+    const auto& mark = catalog.petal(w::Petal::mark).rarities[tier.kind];
+    check(before && jelly && jelly->reload_seconds == 5.0 && before->reload_seconds == 10.0 &&
+              jelly->attributes.at("knockback") == 3 * before->attributes.at("knockback"),
+          "balance Jelly rules resolve the 5s reload and triple knockback for every rarity");
+    check(mark && mark->attributes.at("lock_in_hel") == 300,
+          "balance Marks confine for five minutes at every rarity");
+  }
+  const auto& eternal_mark = original.content->petal(w::Petal::mark).rarities[w::Rarity::eternal];
+  check(eternal_mark->attributes.at("lock_in_hel") == 3600,
+        "loading balance does not mutate the original catalog or its Mark duration");
+}
+
 void rift_catalog_contract(const w::WorldCatalog& world) {
   const auto root = std::filesystem::path(WORLD_SOURCE_ROOT);
   const auto catalog = w::WorldCatalog::load(root / "data/catalog/rift.json",
@@ -452,6 +485,7 @@ int main() {
     behavior_parameters();
     drop_chance_contract(*identity.content);
     summon_buff_catalog_contract(identity);
+    balance_catalog_contract(identity);
     rift_catalog_contract(*identity.content);
     petal_reload_contract(*identity.content);
     unique_petal_contract(*identity.content);

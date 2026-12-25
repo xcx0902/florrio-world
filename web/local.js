@@ -1204,6 +1204,227 @@
       runtime.HEAPU32[entry + 3] = updated.length;
     }
   }
+  // Build 52618cae. When the server's active catalog adjusts summon petal base
+  // MobHealth / MobDamage (e.g. 2x Stick/Magic Stick or summon-buff Egg stats),
+  // patch the exact f64.const immediates inside the four summon tooltip
+  // functions (f7298 Stick, f2640 Magic Stick, f7212 Beetle Egg, f7327 Ant Egg)
+  // in memory right before WebAssembly.instantiate so the native tooltip UI
+  // reflects the real server stats across all rarities, talents and languages
+  // without modifying client.wasm on disk.
+  // Policy carries the complete selected catalog. Resolve sparse derived rows
+  // here so future display adapters can use the same package without adding
+  // petal-specific HTTP fields. Never apply World bytecode patches to Rift or
+  // to a different frozen-client build.
+  function catalogPetalRules(policy, sid, rarity = 0) {
+    const catalog = policy?.catalog;
+    if (!catalog || policy.rift || catalog.mode === 'rift' ||
+        catalog.schema !== 'world.content-catalog/1' ||
+        catalog.clientBuild !== '52618caec8c835bda88ce34c17aa6214ef3f7f84' ||
+        !Array.isArray(catalog.petals)) return;
+    const petal = catalog.petals.find((entry) => entry.sid === sid);
+    if (!Array.isArray(petal?.rarities)) return;
+    const resolved = {};
+    for (let tier = 0; tier <= rarity; ++tier) {
+      const row = petal.rarities.find((entry) => entry.rarity === tier);
+      if (row?.derived && typeof row.derived === 'object') {
+        Object.assign(resolved, row.derived);
+      }
+    }
+    return resolved;
+  }
+  const summonTooltipPatchSpecs = Object.freeze({
+    stick: Object.freeze({
+      hpOffset: 5169565,
+      hpBase: 30,
+      dmgOffset: 5169965,
+      dmgBase: 30,
+    }),
+    magic_stick: Object.freeze({
+      hpOffset: 2922494,
+      hpBase: 30,
+      dmgOffset: 2922895,
+      dmgBase: 30,
+    }),
+    beetle_egg: Object.freeze({
+      hpOffset: 5105281,
+      hpBase: 500,
+      dmgOffset: 5105681,
+      dmgBase: 7,
+    }),
+    ant_egg: Object.freeze({
+      hpOffset: 5185724,
+      hpBase: 250,
+      dmgOffset: 5186124,
+      dmgBase: 6,
+    }),
+  });
+  const jellyKnockbackPatchSpec = Object.freeze({
+    offset: 5145551,
+    base: 300,
+  });
+  // Build 52618cae f7866 (Dark Mark tooltip): f32.const 300.0 (5470430),
+  // f32.const 3600.0 (5470435), local.get 1, i32.const 8, i32.lt_u, select, f32.store.
+  const markHighLockPatchSpec = Object.freeze({
+    lowOffset: 5470430,
+    lowBase: 300,
+    highOffset: 5470435,
+    highBase: 3600,
+  });
+  const jellyReloadTableByMs = Object.freeze({
+    1500: 16337,
+    2000: 16386,
+    2500: 16311,
+    3000: 16326,
+    3500: 16336,
+    4000: 16354,
+    5000: 16458,
+    7000: 16435,
+    7500: 16611,
+    8000: 16760,
+    10000: 16477,
+  });
+  function patchTooltipWasm(bytes, policy) {
+    if (!bytes || !policy || typeof policy !== 'object') return 0;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let patched = 0;
+    const patchConst = (offset, expectedBase, nextValue, isDamage) => {
+      if (!(Number.isFinite(nextValue) && nextValue >= 0)) return;
+      if (Math.abs(nextValue - expectedBase) < 1e-9) return;
+      if (offset < 4 || offset + 12 > bytes.byteLength) return;
+      // Guard with the exact Build 52618cae instruction window:
+      // i32.add (0x6a), f64.load align=3 offset=0 (0x2b 0x03 0x00), f64.const (0x44),
+      // <f64 base>, f64.mul (0xa2), followed by f64.const (0x44) or f32.demote+f32.store (0xb6 0x38).
+      if (bytes[offset - 4] !== 0x6a || bytes[offset - 3] !== 0x2b ||
+          bytes[offset - 2] !== 0x03 || bytes[offset - 1] !== 0x00 ||
+          bytes[offset] !== 0x44 || bytes[offset + 9] !== 0xa2) {
+        return;
+      }
+      if (isDamage) {
+        if (bytes[offset + 10] !== 0xb6 || bytes[offset + 11] !== 0x38) return;
+      } else if (bytes[offset + 10] !== 0x44) {
+        return;
+      }
+      if (view.getFloat64(offset + 1, true) !== expectedBase) return;
+      view.setFloat64(offset + 1, nextValue, true);
+      patched += 1;
+    };
+    for (const [sid, spec] of Object.entries(summonTooltipPatchSpecs)) {
+      const attributes = catalogPetalRules(policy, sid)?.attributes;
+      patchConst(spec.hpOffset, spec.hpBase, attributes?.mob_health, false);
+      patchConst(spec.dmgOffset, spec.dmgBase, attributes?.mob_damage, true);
+    }
+    const jellyKb = catalogPetalRules(policy, 'jelly')?.attributes?.knockback;
+    if (Number.isFinite(jellyKb) && jellyKb >= 0 &&
+        Math.abs(jellyKb - jellyKnockbackPatchSpec.base) >= 1e-9) {
+      const off = jellyKnockbackPatchSpec.offset;
+      // Build 52618cae f7258: local.tee 4, local.get 4, f64.mul, f64.const 300.0,
+      // f64.mul, f32.demote_f64, f32.store.
+      if (off >= 5 && off + 12 <= bytes.byteLength &&
+          bytes[off - 5] === 0x22 && bytes[off - 4] === 0x04 &&
+          bytes[off - 3] === 0x20 && bytes[off - 2] === 0x04 &&
+          bytes[off - 1] === 0xa2 && bytes[off] === 0x44 &&
+          bytes[off + 9] === 0xa2 && bytes[off + 10] === 0xb6 && bytes[off + 11] === 0x38 &&
+          view.getFloat64(off + 1, true) === jellyKnockbackPatchSpec.base) {
+        view.setFloat64(off + 1, jellyKb, true);
+        patched += 1;
+      }
+    }
+    const markLock = catalogPetalRules(policy, 'mark', 8)?.attributes?.lock_in_hel;
+    if (Number.isFinite(markLock) && markLock >= 0 &&
+        Math.abs(markLock - markHighLockPatchSpec.highBase) >= 1e-6) {
+      const lowOff = markHighLockPatchSpec.lowOffset;
+      const highOff = markHighLockPatchSpec.highOffset;
+      if (lowOff >= 0 && highOff + 14 <= bytes.byteLength &&
+          bytes[lowOff] === 0x43 && bytes[highOff] === 0x43 &&
+          bytes[highOff + 5] === 0x20 && bytes[highOff + 6] === 0x01 &&
+          bytes[highOff + 7] === 0x41 && bytes[highOff + 8] === 0x08 &&
+          bytes[highOff + 9] === 0x49 && bytes[highOff + 10] === 0x1b &&
+          bytes[highOff + 11] === 0x38 &&
+          view.getFloat32(lowOff + 1, true) === markHighLockPatchSpec.lowBase &&
+          view.getFloat32(highOff + 1, true) === markHighLockPatchSpec.highBase) {
+        view.setFloat32(highOff + 1, markLock, true);
+        patched += 1;
+      }
+    }
+    return patched;
+  }
+  function hasTooltipWasmOverrides(policy) {
+    if (!policy || typeof policy !== 'object') return false;
+    for (const [sid, spec] of Object.entries(summonTooltipPatchSpecs)) {
+      const attributes = catalogPetalRules(policy, sid)?.attributes;
+      const hp = attributes?.mob_health;
+      const dmg = attributes?.mob_damage;
+      if ((Number.isFinite(hp) && hp >= 0 && Math.abs(hp - spec.hpBase) >= 1e-9) ||
+          (Number.isFinite(dmg) && dmg >= 0 && Math.abs(dmg - spec.dmgBase) >= 1e-9)) {
+        return true;
+      }
+    }
+    const jellyKb = catalogPetalRules(policy, 'jelly')?.attributes?.knockback;
+    if (Number.isFinite(jellyKb) && jellyKb >= 0 &&
+        Math.abs(jellyKb - jellyKnockbackPatchSpec.base) >= 1e-9) {
+      return true;
+    }
+    const markLock = catalogPetalRules(policy, 'mark', 8)?.attributes?.lock_in_hel;
+    return Number.isFinite(markLock) && markLock >= 0 &&
+      Math.abs(markLock - markHighLockPatchSpec.highBase) >= 1e-6;
+  }
+  if (runtime && typeof runtime === 'object' && typeof WebAssembly === 'object' &&
+      !runtime.instantiateWasm) {
+    runtime.instantiateWasm = function (imports, receiveInstance) {
+      const wasmUrl = typeof runtime.locateFile === 'function'
+        ? runtime.locateFile('client.wasm')
+        : '/client.wasm';
+      const policy = window.__worldPolicy;
+      const needsPatch = hasTooltipWasmOverrides(policy);
+      const fetchWasmBytes = async () => {
+        const response = await window.fetch(wasmUrl, { credentials: 'same-origin' });
+        if (!response.ok) throw new Error(`Failed to fetch client.wasm (${response.status})`);
+        return new Uint8Array(await response.arrayBuffer());
+      };
+      const load = async () => {
+        if (!needsPatch && typeof WebAssembly.instantiateStreaming === 'function') {
+          try {
+            const response = await window.fetch(wasmUrl, { credentials: 'same-origin' });
+            if (!response.ok) throw new Error(`Failed to fetch client.wasm (${response.status})`);
+            const streamed = await WebAssembly.instantiateStreaming(response, imports);
+            receiveInstance(streamed.instance);
+            return;
+          } catch {}
+          // Streaming failed (e.g. non-wasm MIME or interrupted stream); retry once as bytes.
+          const retryBytes = await fetchWasmBytes();
+          const result = await WebAssembly.instantiate(retryBytes, imports);
+          receiveInstance(result.instance);
+          return;
+        }
+        let bytes;
+        try {
+          bytes = await fetchWasmBytes();
+        } catch {
+          bytes = await fetchWasmBytes();
+        }
+        if (needsPatch) patchTooltipWasm(bytes, policy);
+        const result = await WebAssembly.instantiate(bytes, imports);
+        receiveInstance(result.instance);
+      };
+      load().catch((error) => {
+        runtime.onAbort?.(error);
+      });
+      return {};
+    };
+  }
+  // Build 52618cae. Point Jelly's reloadTime vtable slot (4528448: f1004 10000ms,
+  // table 16477) to the matching native reloadTime getter (e.g. f1002 5000ms,
+  // table 16458) when the active catalog overrides Jelly's reload duration.
+  function patchJellyReloadTooltip() {
+    const reloadMs = Math.round(catalogPetalRules(window.__worldPolicy, 'jelly')?.reloadMs);
+    const tableIndex = jellyReloadTableByMs[reloadMs];
+    if (!tableIndex || tableIndex === 16477 || !runtime.HEAPU32) return;
+    const jellyReloadSlot = 4528448 >>> 2;
+    if (runtime.HEAPU32.length > jellyReloadSlot &&
+        runtime.HEAPU32[jellyReloadSlot] === 16477) {
+      runtime.HEAPU32[jellyReloadSlot] = tableIndex;
+    }
+  }
   // Build 52618cae. When the server cancels Mark's Hel confinement, point Dark
   // Mark's tooltip vtable entry (4533772: f7866, table 16599) to base f469
   // (table 16310) so the Petal/Attribute/LockInHel line is omitted while Health
@@ -1225,6 +1446,7 @@
         : []),
     patchCorruptionDescriptions,
     patchMarkConfinementTooltip,
+    patchJellyReloadTooltip,
   ];
   // Build 52618cae. The icon's copied type (+18) lags equipment by one frame.
   // Read the same followed player and unlocked row as the native f885 getter.

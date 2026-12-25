@@ -34,6 +34,7 @@ MOBS_SOURCE = REFERENCE / "exports" / "mobs.jsonl"
 CANDIDATES_SOURCE = REFERENCE / "analysis" / "catalog-candidates.json"
 OUTPUT = ROOT / "data" / "catalog" / "catalog.json"
 SUMMON_BUFF_OUTPUT = ROOT / "data" / "catalog" / "summon-buff.json"
+BALANCE_OUTPUT = ROOT / "data" / "catalog" / "balance.json"
 RIFT_OUTPUT = ROOT / "data" / "catalog" / "rift.json"
 RIFT_EXPORTS = ROOT / "data" / "catalog" / "rift-exports"
 REGISTRY_OUTPUT = ROOT / "server" / "world" / "catalog_registry.hpp"
@@ -457,7 +458,7 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
             "name": candidate_petals.get(sid, {}).get("name", sid),
             "simulation": {"radius": petal_radius(sid)},
             "evidence": {
-                "source": str(petals_source.relative_to(ROOT)),
+                "source": petals_source.relative_to(ROOT).as_posix(),
                 "line": petals_lines[record["id"]],
                 "sha256": sha256(petals_source),
             },
@@ -490,7 +491,7 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
                     **({"parentId": gap["parentId"]} if "parentId" in gap else {}),
                     "simulation": mob_simulation(gap["sid"]),
                     "evidence": {
-                        "source": str(CANDIDATES_SOURCE.relative_to(ROOT)),
+                        "source": CANDIDATES_SOURCE.relative_to(ROOT).as_posix(),
                         "line": candidate.get("line"),
                         "wasmFileOffset": candidate.get("wasmFileOffset"),
                     },
@@ -522,7 +523,7 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
                 "role": "mob",
                 "simulation": mob_simulation(sid),
                 "evidence": {
-                    "source": str(mobs_source.relative_to(ROOT)),
+                    "source": mobs_source.relative_to(ROOT).as_posix(),
                     "line": mobs_lines[mob_id],
                     "sha256": sha256(mobs_source),
                 },
@@ -537,19 +538,19 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
         "clientBuild": CLIENT_BUILD,
         "sources": {
             "petals": {
-                "path": str(petals_source.relative_to(ROOT)),
+                "path": petals_source.relative_to(ROOT).as_posix(),
                 "sha256": sha256(petals_source),
                 "records": len(petals_raw),
                 "function": "_Util_GetPetals",
             },
             "mobs": {
-                "path": str(mobs_source.relative_to(ROOT)),
+                "path": mobs_source.relative_to(ROOT).as_posix(),
                 "sha256": sha256(mobs_source),
                 "records": len(mobs_raw),
                 "function": "_Util_GetMobs",
             },
             "names": {
-                "path": str(CANDIDATES_SOURCE.relative_to(ROOT)),
+                "path": CANDIDATES_SOURCE.relative_to(ROOT).as_posix(),
                 "sha256": sha256(CANDIDATES_SOURCE),
             },
         },
@@ -585,7 +586,7 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
     if rift:
         catalog["mode"] = "rift"
         catalog["sources"]["extraction"] = {
-            "path": str((RIFT_EXPORTS / "provenance.json").relative_to(ROOT)),
+            "path": (RIFT_EXPORTS / "provenance.json").relative_to(ROOT).as_posix(),
             "sha256": sha256(RIFT_EXPORTS / "provenance.json"),
             "descriptorMode": 1,
         }
@@ -610,6 +611,49 @@ def build_summon_buff_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
                 continue
             for attribute in attributes:
                 rarity["derived"]["attributes"][attribute] *= 1.3
+    return result
+
+
+def build_balance_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
+    result = copy.deepcopy(catalog)
+    result["version"] += "-balance"
+    multipliers = {
+        "stick": 2.0,
+        "magic_stick": 2.0,
+        "beetle_egg": 1.3,
+        "ant_egg": 1.3,
+    }
+    attributes = ("mob_health", "mob_damage")
+    result["localSimulation"]["summonBuff"] = {
+        "petals": list(multipliers),
+        "attributes": list(attributes),
+        "multipliers": multipliers,
+    }
+    result["localSimulation"]["jellyBuff"] = {
+        "petal": "jelly",
+        "reloadMs": 5000,
+        "knockbackMultiplier": 3.0,
+    }
+    result["localSimulation"]["markBuff"] = {
+        "petal": "mark",
+        "lockInHelSeconds": 300,
+    }
+    for petal in result["petals"]:
+        sid = petal["sid"]
+        for rarity in petal["rarities"]:
+            derived = rarity.get("derived")
+            if not derived:
+                continue
+            if sid in multipliers:
+                for attribute in attributes:
+                    derived["attributes"][attribute] *= multipliers[sid]
+            elif sid == "jelly":
+                if "reloadMs" in derived:
+                    derived["reloadMs"] = 5000
+                if "knockback" in derived["attributes"]:
+                    derived["attributes"]["knockback"] *= 3
+            elif sid == "mark" and "lock_in_hel" in derived["attributes"]:
+                derived["attributes"]["lock_in_hel"] = 300
     return result
 
 
@@ -679,6 +723,7 @@ def main() -> int:
     outputs = {RIFT_OUTPUT: serialized(catalog)} if args.rift else {
         OUTPUT: serialized(catalog),
         SUMMON_BUFF_OUTPUT: serialized(build_summon_buff_catalog(catalog)),
+        BALANCE_OUTPUT: serialized(build_balance_catalog(catalog)),
         REGISTRY_OUTPUT: registry_header(catalog),
     }
     if args.check:
@@ -693,7 +738,7 @@ def main() -> int:
         return 0
     for path, text in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
         print(f"wrote {path.relative_to(ROOT)}")
     return 0
 
