@@ -6,13 +6,13 @@ import { installCdnFallback } from './cdn-fallback.mjs';
 export const SERVER_GUIDE_TITLE = '服务器指引';
 export const SERVER_GUIDE_AUTO_CLOSE_SECONDS = 20;
 export const SERVER_GUIDE_ITEMS = [
-  { label: '游戏主页', href: 'http://103.40.14.108:8490/' },
-  { label: '注册或登录', href: 'http://103.40.14.108:8490/register' },
+  { label: '游戏主页', href: 'https://florr.acombcom.cn/' },
+  { label: '注册或登录', href: 'https://florr.acombcom.cn/register' },
   { label: 'Rift 模式（定时开启）', href: 'http://103.91.210.16:8490/' },
   { label: 'Wave 模式', href: 'http://103.91.210.16:8481/' },
-  { label: '反馈 Bug', href: 'http://103.40.14.108:8490/report-bug' },
-  { label: 'Unique 冷却', href: 'http://103.40.14.108:8490/unique' },
-  { label: 'Super+ 怪物位置', href: 'http://103.40.14.108:8490/mobs' },
+  { label: '反馈 Bug', href: 'https://florr.acombcom.cn/report-bug' },
+  { label: 'Unique 冷却', href: 'https://florr.acombcom.cn/unique' },
+  { label: 'Super+ 怪物位置', href: 'https://florr.acombcom.cn/mobs' },
   { label: '本游戏为 florr.io 复刻，完全开源于 https://github.com/xcx0902/florrio-world' },
 ];
 
