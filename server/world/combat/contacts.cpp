@@ -245,8 +245,9 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
           second_profile->petal != Petal::jelly;
       const bool target_projectile = second_profile->kind == EntityKind::projectile &&
                                      second_profile->native_projectile_type != 0;
-      const bool durability_exchange = petal_exchange || durable_projectile ||
-                                       ((player || summon || orbiting_petal) && target_projectile);
+      const bool durability_exchange =
+          petal_exchange || durable_projectile ||
+          ((player || summon || role == Role::gambler || orbiting_petal) && target_projectile);
       hit.amount = durability_exchange ? -damage : -contact_damage(*first_profile, damage);
       hit.pvp_body_petal = pvp_body_petal;
       if (durability_exchange) {

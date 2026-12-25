@@ -37,9 +37,14 @@ void WorldInstance::settle_deaths() {
   // Damage from death effects is queued for the next health pass. Snapshot
   // only depleted IDs in slot order and recheck them after earlier removals.
   std::vector<core::EntityId> depleted;
+  std::map<core::EntityId, core::EntityId> depleted_petal_source;
   for (const auto& [id, value] : profiles_) {
     if (value.health <= 0) {
       depleted.push_back(id);
+      if (value.kind == EntityKind::petal && !value.owner.valid() &&
+          value.projectile_source.valid()) {
+        depleted_petal_source.emplace(id, value.projectile_source);
+      }
     }
   }
   if (depleted.empty()) {
@@ -239,10 +244,34 @@ void WorldInstance::settle_deaths() {
                                 (!successor_behavior->aggro_min_rarity ||
                                  client_rarity(successor->rarity) >=
                                      client_rarity(*successor_behavior->aggro_min_rarity));
+        core::EntityId retaliate_target;
+        if (living_killer && !aggro_protected(*killer_profile)) {
+          retaliate_target = killer->body;
+        } else if (!detail.owner.valid() && detail.attacker.valid()) {
+          core::EntityId source_id = detail.attacker;
+          const auto* source_profile = profile(source_id);
+          if (source_profile && source_profile->kind == EntityKind::petal &&
+              source_profile->projectile_source.valid()) {
+            source_id = source_profile->projectile_source;
+            source_profile = profile(source_id);
+          } else if (!source_profile) {
+            if (const auto prior = depleted_petal_source.find(source_id);
+                prior != depleted_petal_source.end()) {
+              source_id = prior->second;
+              source_profile = profile(source_id);
+            }
+          }
+          const auto* source_body = source_profile ? store_.find(source_id) : nullptr;
+          if (source_profile && source_profile->kind == EntityKind::mob &&
+              source_profile->mob == Mob::gambler && source_profile->health > 0 &&
+              source_body && source_body->alive && !aggro_protected(*source_profile)) {
+            retaliate_target = source_id;
+          }
+        }
         // Garden-SuperHornet: Rare successors keep wandering at25; Epic+
         // successors turn toward the cutter and pursue at300.
-        if (living_killer && retaliates && !aggro_protected(*killer_profile)) {
-          other_brain.target = killer->body;
+        if (retaliate_target.valid() && retaliates) {
+          other_brain.target = retaliate_target;
           other_brain.aggro = true;
           other_brain.provoked = true;
           other_brain.memory_until = elapsed_ + aggro_memory_seconds;

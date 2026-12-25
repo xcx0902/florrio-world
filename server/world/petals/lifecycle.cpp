@@ -20,7 +20,25 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
       !spend_mana(slot, mana_cost(slot), ManaUse::petal_spawn)) {
     return {};
   }
-  const auto position = owner->position;
+  auto position = owner->position;
+  if (slot.kind != Petal::moon && slot.kind != Petal::wax &&
+      !petal_definition(slot.kind).passive) {
+    // Orbiting petals materialize at the active Moon anchor rather than the flower;
+    // spawning on a distant flower puts freshly reloaded Bubbles on the wrong side
+    // of Moon and reverses their propulsion when they pop before crossing Moon.
+    for (const auto index : petal_indices(slot.owner_life)) {
+      const auto& candidate = petal_slots_[index];
+      if (candidate.kind != Petal::moon || !candidate.entity.valid()) {
+        continue;
+      }
+      const auto* anchor_body = store_.find(candidate.entity);
+      const auto* anchor_profile = profile(candidate.entity);
+      if (anchor_body && anchor_body->alive && anchor_profile && anchor_profile->health > 0) {
+        position = anchor_body->position;
+        break;
+      }
+    }
+  }
   const auto* credited = slot.crown_life.valid() ? players_.find_life(slot.crown_life) : player;
   if (!credited || credited->phase != sim::PlayerPhase::alive) return {};
   const double health = slot.health * talent_stats(credited->account).petal_health;
@@ -162,7 +180,9 @@ void WorldInstance::configure_petal(PetalSlot& slot, Petal kind, Rarity rarity) 
                     ? rules.attributes.at("radius")
                     : definition.simulation_radius;
   if (kind == Petal::moon) {
-    slot.radius = 25 * (std::min(client_rarity(rarity), 8u) + 1);
+    // Native client.wasm (f4081 / f2597) draws Moon's outer rim at
+    // (min(rarity, 8) + 1) * 28.5714286 (200/7; Ultra = 200, Eternal = 257.14).
+    slot.radius = 28.5714286 * (std::min(client_rarity(rarity), 8u) + 1);
   }
   if (kind == Petal::coral || kind == Petal::broccoli) {
     slot.radius = 15;

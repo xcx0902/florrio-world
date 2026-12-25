@@ -97,6 +97,21 @@ inline std::vector<std::uint8_t> entity_style_delta(std::uint32_t handle,
       .cstring(protocol::entity_field::name_metadata, "").finish();
 }
 
+// Emits render_layer and render_flags without installing component 15 (name).
+// Flower-shaped mobs/NPCs that also install component 2 (player) for native
+// face rendering (Gambler, Titan, Mecha Flower, Ghost, Trader) must omit
+// component 15, or native f2421 (mask 0x404A) draws the Alt player pointer
+// chevron above them.
+inline std::vector<std::uint8_t> entity_render_style_delta(std::uint32_t handle,
+                                                           std::uint8_t render_layer = 0) {
+  if (!handle) {
+    throw std::runtime_error("Invalid entity render style projection");
+  }
+  return SparseEntity(handle)
+      .u8(protocol::entity_field::render_layer, render_layer)
+      .u8(protocol::entity_field::render_flags, 0).finish();
+}
+
 // petal_owner links a petal to its flower independently of its transform.
 // The renderer uses this link and layers 15/16 to sort the followed player's petals
 // above other flowers and immediately below the followed flower.

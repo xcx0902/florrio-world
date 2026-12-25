@@ -168,13 +168,17 @@ InteractionRules::damage_contact(Source role, const sim::Body& body, const Entit
   const auto* parent =
       target.orbit && target.hostile ? world_.profile(target.projectile_source) : nullptr;
   const bool gambler_petal = parent && parent->mob == Mob::gambler;
+  const bool hostile_projectile =
+      target.kind == EntityKind::projectile && target.hostile && target.health > 0 &&
+      !target.native_web;
   const bool pvp = pvp_target(source.owner, target);
   switch (role) {
     case Source::none:
       return {};
     case Source::gambler:
-      if (!is_hostile_mob_body(target) || !combat_mob(target) ||
-          (target.mob == Mob::gambler && other.id < body.id)) {
+      if (!hostile_projectile &&
+          (!is_hostile_mob_body(target) || !combat_mob(target) ||
+           (target.mob == Mob::gambler && other.id < body.id))) {
         return {};
       }
       break;
@@ -185,8 +189,9 @@ InteractionRules::damage_contact(Source role, const sim::Body& body, const Entit
             (gambler_petal && other.id < body.id)) {
           return {};
         }
-      } else if (other.id == source.projectile_source || !is_hostile_mob_body(target) ||
-                 !combat_mob(target)) {
+      } else if (!hostile_projectile &&
+                 (other.id == source.projectile_source || !is_hostile_mob_body(target) ||
+                  !combat_mob(target))) {
         return {};
       }
       break;
@@ -202,7 +207,9 @@ InteractionRules::damage_contact(Source role, const sim::Body& body, const Entit
       }
       break;
     case Source::hostile_projectile:
-      if (target.kind == EntityKind::projectile || !player_side_target(target)) {
+      if (target.kind == EntityKind::projectile ||
+          (!player_side_target(target) && target.mob != Mob::gambler) ||
+          source.projectile_source == other.id) {
         return {};
       }
       break;
@@ -348,7 +355,8 @@ InteractionRules::Response InteractionRules::collision(const Collider& left,
 
   // Petals also exchange collision impulses with enemy flowers in PvP.
   const auto pushes = [&](const EntityProfile& effect, const EntityProfile& target) {
-    return effect.hostile ? target.kind != EntityKind::projectile && player_side_target(target)
+    return effect.hostile ? target.kind != EntityKind::projectile &&
+                                (player_side_target(target) || target.mob == Mob::gambler)
                           : effect.owner.valid() &&
                                 (is_hostile_mob_body(target) ||
                                  (effect.kind == EntityKind::petal &&

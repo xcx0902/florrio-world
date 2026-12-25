@@ -14,7 +14,24 @@ void WorldInstance::HealthPass::provoke_mob(Hit hit, bool digger_attack) {
       found->aura_open = true;
     }
   }
-  if (!change.owner.valid() && !digger_attack) {
+  core::EntityId wild_provoker;
+  if (!change.owner.valid()) {
+    if (digger_attack) {
+      wild_provoker = change.attacker;
+    } else if (const auto* attacker = world.profile(change.attacker)) {
+      core::EntityId source_id = change.attacker;
+      if (attacker->kind == EntityKind::petal && attacker->projectile_source.valid()) {
+        source_id = attacker->projectile_source;
+        attacker = world.profile(source_id);
+      }
+      const auto* source_body = attacker ? world.store_.find(source_id) : nullptr;
+      if (attacker && attacker->kind == EntityKind::mob && attacker->mob == Mob::gambler &&
+          attacker->health > 0 && source_body && source_body->alive) {
+        wild_provoker = source_id;
+      }
+    }
+  }
+  if (!change.owner.valid() && !wild_provoker.valid()) {
     return;
   }
   auto* found = world.mob_brains_.find(body.id);
@@ -46,9 +63,7 @@ void WorldInstance::HealthPass::provoke_mob(Hit hit, bool digger_attack) {
                              owner_body->alive && owner_body->life == owner->life &&
                              owner_profile && owner_profile->kind == EntityKind::player &&
                              owner_profile->owner == change.owner && owner_profile->health > 0;
-  core::EntityId provoker = current_owner   ? owner->body
-                            : digger_attack ? change.attacker
-                                            : core::EntityId{};
+  core::EntityId provoker = current_owner ? owner->body : wild_provoker;
   if (current_owner) {
     const auto* attacker = world.store_.find(change.attacker);
     const auto* attacker_profile = world.profile(change.attacker);

@@ -55,6 +55,8 @@ struct WorldInstance::PetalAction {
   const sim::PlayerRecord* player;
   sim::Body* owner;
   const EntityProfile* owner_profile;
+  const sim::Body* anchor_body;
+  const EntityProfile* anchor_profile;
   sim::Body* body;
   EntityProfile* value;
   const PlayerStats& life_stats;
