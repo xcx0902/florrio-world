@@ -146,6 +146,7 @@ struct Client {
   std::vector<std::pair<std::uint32_t, std::vector<std::string>>> localized_notices;
   wire::ChatColor defeat_color{};
   std::vector<std::array<float, 4>> lightning_arcs;
+  std::vector<std::uint32_t> snapped_transforms;
   std::vector<std::uint32_t> hit_flashes;
   std::map<std::uint32_t, std::vector<std::uint8_t>> hit_flash_amounts;
   std::map<std::uint32_t, double> damage_numbers;
@@ -576,6 +577,8 @@ struct Client {
         std::array<float, 4> arc{};
         for (auto& coordinate : arc) coordinate = reader.f32();
         lightning_arcs.push_back(arc);
+      } else if (command == server_command::snap_transform) {
+        snapped_transforms.push_back(reader.u32());
       } else if (!read_combat_feedback(command, reader)) {
         throw std::runtime_error("Unexpected native world command: " + std::to_string(command));
       }
@@ -4712,6 +4715,151 @@ void hide_other_petals(const std::filesystem::path& path) {
           "The initial world baseline must respect the restored petal visibility setting");
 }
 
+void hide_other_petals_exceptions(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
+  Client owner(sessions), viewer(sessions);
+  owner.identify();
+  viewer.identify();
+  const auto equip = [&](std::string op_prefix, std::initializer_list<w::Petal> kinds) {
+    std::vector<florr::store::EquipmentUpdate> updates;
+    std::uint32_t slot = 0;
+    for (const auto kind : kinds) {
+      const auto type = w::client_petal(kind);
+      if (kind != w::Petal::basic) {
+        require(guests.pickup(owner.identity, op_prefix + "-drop-" + std::to_string(slot),
+                              type, 8).committed,
+                "Hide-other-petals exception fixture must grant test petals");
+      }
+      updates.push_back({slot++, type, kind == w::Petal::basic ? 0u : 8u});
+    }
+    while (slot < 5) updates.push_back({slot++, 0u, 0u});
+    require(guests.change_equipment(owner.identity, op_prefix + "-equip",
+                florr::store::equipment_operation::select_loadout, updates).committed,
+            "Hide-other-petals exception fixture must equip test petals");
+    sessions.refresh_admin_profile(owner.identity);
+  };
+  owner.send(requests({{1, client_command::ready, {1}}}));
+  viewer.send(requests({{1, client_command::ready, {1}}}));
+  world.step(.05);
+  const auto* owner_record = world.players().find_account(owner.session.account());
+  const auto* viewer_record = world.players().find_account(viewer.session.account());
+  world.bodies().find(owner_record->body)->position = {4096, 4096};
+  world.bodies().find(viewer_record->body)->position = {4240, 4096};
+  {
+    wire::PlayerSettings settings;
+    settings.hide_other_petals = true;
+    const auto command = wire::player_settings_command(settings);
+    wire::Reader reader(command);
+    (void)reader.varuint();
+    const auto payload = reader.take(reader.remaining());
+    require(!viewer.send(requests({{2, client_command::settings,
+                                    Bytes(payload.begin(), payload.end())}})).close,
+            "Viewer must accept Hide other petals");
+  }
+  const auto advance_both = [&](unsigned ticks, double dt = 0.05) {
+    for (unsigned i = 0; i < ticks; ++i) {
+      world.step(dt);
+      owner.publish();
+      viewer.publish();
+    }
+  };
+  const auto viewer_sees_other_petal = [&](const Client& client, w::Petal kind) {
+    const auto self_handle =
+        static_cast<std::uint32_t>(client.diagnostic().at("entityHandle").as_integer());
+    const auto type = w::client_petal(kind);
+    return std::ranges::any_of(client.entities, [&](const auto& entry) {
+      return entry.second.petal && entry.second.petal_type == type &&
+             entry.second.petal_owner && entry.second.petal_owner != self_handle;
+    });
+  };
+  const auto viewer_sees_other_web = [&](const Client& client, std::uint8_t flags) {
+    const auto self_handle =
+        static_cast<std::uint32_t>(client.diagnostic().at("entityHandle").as_integer());
+    return std::ranges::any_of(client.entities, [&](const auto& entry) {
+      return entry.second.native_web && entry.second.native_web_flags == flags &&
+             entry.second.projectile_source && entry.second.projectile_source != self_handle;
+    });
+  };
+
+  // Batch 1: ordinary Basic must stay hidden while Bulb, Mark, Yggdrasil and Moon remain visible.
+  equip("batch1", {w::Petal::basic, w::Petal::bulb, w::Petal::mark, w::Petal::yggdrasil, w::Petal::moon});
+  advance_both(210, 0.5);
+  require(!viewer_sees_other_petal(viewer, w::Petal::basic) &&
+              viewer_sees_other_petal(viewer, w::Petal::bulb) &&
+              viewer_sees_other_petal(viewer, w::Petal::mark) &&
+              viewer_sees_other_petal(viewer, w::Petal::yggdrasil) &&
+              viewer_sees_other_petal(viewer, w::Petal::moon),
+          "Hide other petals must hide Basic while keeping Bulb, Mark, Yggdrasil and Moon visible");
+
+  // Fresh reconnect baseline must preserve the same exception visibility.
+  const auto viewer_id = viewer.identity;
+  viewer.session.disconnect();
+  world.step(.05);
+  Client reloaded(sessions);
+  reloaded.identify(viewer_id);
+  reloaded.send(requests({{1, client_command::ready, {1}}}));
+  world.step(.05);
+  const auto* reloaded_record = world.players().find_account(reloaded.session.account());
+  world.bodies().find(reloaded_record->body)->position = {4240, 4096};
+  world.step(.05);
+  owner.publish();
+  reloaded.publish();
+  require(!viewer_sees_other_petal(reloaded, w::Petal::basic) &&
+              viewer_sees_other_petal(reloaded, w::Petal::bulb) &&
+              viewer_sees_other_petal(reloaded, w::Petal::mark) &&
+              viewer_sees_other_petal(reloaded, w::Petal::yggdrasil) &&
+              viewer_sees_other_petal(reloaded, w::Petal::moon),
+          "Initial world baseline must keep exception petals visible when Hide other petals is saved");
+
+  // Batch 2: Wax plus ground-deployed Monstera, Honey and Ankh must remain visible while Basic stays hidden.
+  equip("batch2", {w::Petal::basic, w::Petal::wax, w::Petal::monstera, w::Petal::honey, w::Petal::ankh});
+  for (unsigned i = 0; i < 70; ++i) {
+    world.step(0.5);
+    owner.publish();
+    reloaded.publish();
+  }
+  owner.send(requests({{2, client_command::input, input(0, 0, 5)}}));
+  for (unsigned i = 0; i < 20; ++i) {
+    world.step(0.05);
+    owner.publish();
+    reloaded.publish();
+  }
+  owner.send(requests({{3, client_command::input, input(0, 0, 4)}}));
+  world.step(0.05);
+  owner.publish();
+  reloaded.publish();
+  require(!viewer_sees_other_petal(reloaded, w::Petal::basic) &&
+              viewer_sees_other_petal(reloaded, w::Petal::wax) &&
+              viewer_sees_other_petal(reloaded, w::Petal::monstera) &&
+              viewer_sees_other_petal(reloaded, w::Petal::honey) &&
+              viewer_sees_other_petal(reloaded, w::Petal::ankh),
+          "Hide other petals must keep Wax, Monstera, Honey and Ankh visible after ground deployment");
+
+  // Batch 3: Web and Electric Web must remain visible both while orbiting and once deployed as ground webs.
+  equip("batch3", {w::Petal::basic, w::Petal::web, w::Petal::electric_web});
+  for (unsigned i = 0; i < 80; ++i) {
+    world.step(0.05);
+    owner.publish();
+    reloaded.publish();
+  }
+  require(!viewer_sees_other_petal(reloaded, w::Petal::basic) &&
+              viewer_sees_other_petal(reloaded, w::Petal::web) &&
+              viewer_sees_other_petal(reloaded, w::Petal::electric_web),
+          "Hide other petals must keep orbiting Web and Electric Web visible");
+  owner.send(requests({{4, client_command::input, input(0, 0, 5)}}));
+  for (unsigned i = 0; i < 25; ++i) {
+    world.step(0.05);
+    owner.publish();
+    reloaded.publish();
+  }
+  require(!viewer_sees_other_petal(reloaded, w::Petal::basic) &&
+              viewer_sees_other_web(reloaded, 1) &&
+              viewer_sees_other_web(reloaded, 3),
+          "Hide other petals must keep deployed Web and Electric Web ground nets visible");
+}
+
 void crown_virtual_petals(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
   auto world = florr::test::empty_world();
@@ -4975,6 +5123,89 @@ void super_craft_chat_toggle(const std::filesystem::path& path) {
   require(!reopened.social_settings(muted_id).super_craft_chat,
           "Disabled Super Craft chat preference must survive host restart");
 }
+
+void ankh_teleport_camera_sync(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  w::WorldInstance world(core::WorldInstanceId(42), garden(), 42, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(0.05);
+  app::Sessions sessions(guests, &world);
+  Client mover(sessions);
+  Client observer(sessions);
+  mover.identify();
+  observer.identify();
+  mover.receipt(mover.tick);
+  observer.receipt(observer.tick);
+  const auto ankh_type = w::client_petal(w::Petal::ankh);
+  require(guests.grant_inventory(mover.identity, {{ankh_type, 4, 1}}).committed,
+          "Grant Legendary Ankh to mover");
+  mover.send(requests({{1, client_command::ready, {1}}}));
+  observer.send(requests({{1, client_command::ready, {1}}}));
+  const auto step_both = [&] {
+    world.step(0.05);
+    mover.publish();
+    observer.publish();
+  };
+  step_both();
+
+  const auto mover_account = mover.session.account();
+  const auto* mover_record = world.players().find_account(mover_account);
+  const auto* observer_record = world.players().find_account(observer.session.account());
+  require(mover_record && observer_record, "Both players must join the world");
+  const core::Vec2 ankh_spot = world.bodies().find(mover_record->body)->position;
+  // Place observer nearby so mover stays in observer's interest before and after teleport.
+  world.bodies().find(observer_record->body)->position = ankh_spot + core::Vec2{150, 0};
+
+  // Equip Ankh in slot 0 and wait for reload + activation to place it on the ground.
+  mover.send(requests({{2, client_command::equip, wire::Writer{}.varuint(0).varuint(ankh_type).u8(4).bytes}}));
+  for (int i = 0; i < 90; ++i) {
+    step_both();
+  }
+  const auto states = world.petal_states();
+  core::EntityId placed_ankh;
+  for (const auto& state : states) {
+    if (state.owner_life == mover_record->life && state.kind == w::Petal::ankh && state.placed.valid()) {
+      placed_ankh = state.placed;
+      break;
+    }
+  }
+  require(placed_ankh.valid(), "Ankh must place itself on the ground after activation");
+  const auto placed_pos = world.bodies().find(placed_ankh)->position;
+
+  // Move mover to the right of Ankh, then unequip Ankh to trigger teleport back left.
+  world.bodies().find(mover_record->body)->position = placed_pos + core::Vec2{300, 0};
+  step_both();
+  mover.snapped_transforms.clear();
+  observer.snapped_transforms.clear();
+
+  mover.send(requests({{3, client_command::equip, wire::Writer{}.varuint(0).varuint(0).bytes}}));
+  step_both();
+
+  const auto& mover_view = mover.entities.at(32770);
+  const auto mover_self_handle = mover_view.follow;
+  require(mover_self_handle != 0, "Mover view must follow mover flower");
+  const auto& mover_flower = mover.entities.at(mover_self_handle);
+  require(std::abs(mover_flower.x - static_cast<float>(placed_pos.x)) < 1.f &&
+              std::abs(mover_flower.y - static_cast<float>(placed_pos.y)) < 1.f &&
+              std::abs(mover_view.camera_x - mover_flower.x) < 1e-3f &&
+              std::abs(mover_view.camera_y - mover_flower.y) < 1e-3f,
+          "Ankh teleport must update own flower position and camera together to the Ankh");
+  require(std::ranges::find(mover.snapped_transforms, mover_self_handle) ==
+              mover.snapped_transforms.end(),
+          "Own flower must not receive snap_transform so it stays in phase with the 120 ms camera lerp");
+
+  std::uint32_t mover_in_observer{};
+  for (const auto& [handle, record] : observer.entities) {
+    if (record.player && handle != observer.entities.at(32770).follow) {
+      mover_in_observer = handle;
+      break;
+    }
+  }
+  require(mover_in_observer != 0 &&
+              std::ranges::find(observer.snapped_transforms, mover_in_observer) !=
+                  observer.snapped_transforms.end(),
+          "Other observers must still receive snap_transform for the teleported flower");
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -5041,8 +5272,10 @@ int main(int argc, char** argv) {
     root_counter_projection(temporary.path / "root-counter.sqlite");
     equipment_visibility(temporary.path / "equipment-visibility.sqlite");
     hide_other_petals(temporary.path / "hide-other-petals.sqlite");
+    hide_other_petals_exceptions(temporary.path / "hide-other-petals-exceptions.sqlite");
     crown_virtual_petals(temporary.path / "crown-virtual-petals.sqlite");
     camera_axis_sparse_projection(temporary.path / "camera-axis-sparse.sqlite");
+    ankh_teleport_camera_sync(temporary.path / "ankh-teleport-camera.sqlite");
     mob_gallery_and_progression(temporary.path / "gallery.sqlite");
     pharaoh_gallery_and_progression(temporary.path / "pharaoh-gallery.sqlite");
     std::cout

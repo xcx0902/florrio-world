@@ -589,7 +589,9 @@ class WorldInstance {
   void corrupt_summoned_beetles(core::LifeId life);
   void update_contact_petal(PetalAction& action);
   void apply_lasers(const std::vector<core::EntityId>& laser_sources, double dt);
+  void apply_monstera_healing(std::vector<core::EntityId>& monstera_sources, double dt);
   void apply_radiation(std::vector<core::EntityId>& radiation_sources, double dt);
+  void teleport_to_ankh(core::LifeId life, core::Vec2 destination);
   void apply_petal_on_death(core::LifeId life);
   void apply_petal_on_hit(core::LifeId life);
   void explode_petal(core::EntityId entity, EntityProfile& petal, core::Vec2 position);

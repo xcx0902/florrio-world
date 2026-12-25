@@ -46,12 +46,12 @@ struct TemporaryDirectory {
   }
 };
 struct Message {
-  std::string text, sender, account, whisper_target;
+  std::string text, sender, guild_tag, whisper_target;
   std::uint32_t key{};
   std::vector<std::string> arguments;
   std::array<std::uint8_t, 3> color{};
   std::uint32_t channel{};
-  std::uint32_t sender_flower{}, bubble_region{}, bubble_flower{}, level{};
+  std::uint32_t sender_id{}, bubble_region{}, bubble_flower{}, level{};
   std::optional<core::Vec2> bubble_position;
   bool chat{};
 };
@@ -107,8 +107,8 @@ struct Consumer {
       message.text = reader.cstring();
       require(reader.varuint() == 0, "Player chat must use a literal sender variant");
       message.sender = reader.cstring();
-      message.account = reader.cstring();
-      message.sender_flower = reader.u32();
+      message.guild_tag = reader.cstring();
+      message.sender_id = reader.u32();
       (void)reader.cstring();
       if (reader.u8()) message.bubble_position = core::Vec2{reader.f32(), reader.f32()};
       message.bubble_region = reader.u32();
@@ -316,14 +316,14 @@ void channel_delivery(const std::filesystem::path& path) {
   drain({alice.get(), bob.get(), eve.get()});
   require(alice->consumer.has("你好🌻") && bob->consumer.has("你好🌻") && eve->consumer.has("你好🌻"),
           "Local chat did not reach nearby logical sessions");
-  require(alice->consumer.message("你好🌻 literal {#not-a-format}").sender_flower == 32770,
+  require(alice->consumer.message("你好🌻 literal {#not-a-format}").sender_id == 32770,
           "Own chat must identify the view entity for the native yellow sender name");
   bool structured{};
   for (const auto& message : bob->consumer.messages) {
     if (message.chat && message.text.find("你好🌻") != std::string::npos) {
       structured = true;
-      require(message.account == core::sha256_hex("passkey-user/1:" + alice->identity) &&
-                  message.account != alice->identity && message.sender == "Alice" && message.channel == 0,
+      require(message.guild_tag.empty() && message.sender_id != 0 && message.sender_id != 32770 &&
+                  message.sender == "Alice" && message.channel == 0,
               "Native chat exposed a bearer or lost sender/channel metadata");
     }
   }
@@ -333,7 +333,7 @@ void channel_delivery(const std::filesystem::path& path) {
   drain({alice.get(), bob.get(), eve.get()});
   require(alice->consumer.has("private-one") && bob->consumer.has("private-one") && !eve->consumer.has("private-one"),
           "Whisper leaked to a nearby unrelated account");
-  require(alice->consumer.message("private-one").sender_flower == 32770,
+  require(alice->consumer.message("private-one").sender_id == 32770,
           "The outgoing whisper echo must also use the local view identity");
   bob->chat("private-reply", 3, "Alice");
   drain({alice.get(), bob.get(), eve.get()});
@@ -1124,12 +1124,12 @@ void cross_map_channels(const std::filesystem::path& path) {
           "Local or map chat leaked across world ownership");
   const auto& nearby = bob->consumer.message("local-map-boundary");
   require(nearby.bubble_position && nearby.bubble_region == 32771 &&
-              nearby.bubble_flower != 0 && nearby.bubble_flower == nearby.sender_flower &&
+              nearby.bubble_flower != 0 && nearby.sender_id != 0 && nearby.sender_id != 32770 &&
               nearby.level > 1,
           "Nearby chat must attach the native overhead bubble to the sender's projected flower");
   const auto& own = alice->consumer.message("local-map-boundary");
-  require(own.sender_flower == 32770 && own.bubble_position &&
-              own.bubble_flower != 0 && own.bubble_flower != own.sender_flower,
+  require(own.sender_id == 32770 && own.bubble_position &&
+              own.bubble_flower != 0 && own.bubble_flower != own.sender_id,
           "Own chat uses the view identity and independently attaches its bubble to the flower");
   alice->chat("global-across-maps", 5);
   alice->chat("whisper-across-maps", 3, "Remote");
@@ -1960,6 +1960,67 @@ void pending_invites_and_disconnect_presence(const std::filesystem::path& path) 
             "Expired guild member did not transition to offline");
   }
 }
+
+void chat_sender_color_identities(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
+  auto alice = named(sessions, guests, "ColorAlice");
+  auto bob = named(sessions, guests, "ColorBob");
+  auto carol = named(sessions, guests, "ColorCarol");
+  auto outsider = named(sessions, guests, "ColorOut");
+  enter(world, {alice.get(), bob.get(), carol.get(), outsider.get()});
+
+  // Put Alice, Bob and Carol into the same guild "TK"; put only Alice and Bob in a squad.
+  alice->control(client_command::guild_create,
+                 wire::Writer{}.cstring("ColorGuild").cstring("TK").bytes);
+  alice->control(client_command::guild_invite, wire::Writer{}.cstring("ColorBob").bytes);
+  bob->control(client_command::guild_accept);
+  alice->control(client_command::guild_invite, wire::Writer{}.cstring("ColorCarol").bytes);
+  carol->control(client_command::guild_accept);
+  drain({alice.get(), bob.get(), carol.get(), outsider.get()});
+  alice->control(client_command::squad_invite, wire::Writer{}.cstring("ColorBob").bytes);
+  bob->control(client_command::squad_accept);
+  world.step(0.05);
+  const auto alice_squad = squad_update(alice->poll());
+  drain({bob.get(), carol.get(), outsider.get()});
+  require(alice_squad.has_value(), "Alice must receive a squad projection containing Bob");
+  const auto bob_slot = std::find(alice_squad->member_names.begin(),
+                                  alice_squad->member_names.end(), "ColorBob");
+  require(bob_slot != alice_squad->member_names.end(), "Bob missing from Alice's squad roster");
+  const std::size_t bob_index = static_cast<std::size_t>(bob_slot - alice_squad->member_names.begin());
+  const auto bob_squad_id = alice_squad->member_ids[bob_index];
+  require(bob_squad_id != 0 && bob_squad_id != 32770 && (alice_squad->member_flags[bob_index] & 1),
+          "Squad member ID must be occupied, non-zero, and distinct from view_handle");
+
+  clear({alice.get(), bob.get(), carol.get(), outsider.get()});
+  bob->chat("guild-from-squadmate", 2);
+  bob->chat("local-from-squadmate", 0);
+  bob->chat("squad-from-squadmate", 1);
+  carol->chat("local-from-guildmate", 0);
+  outsider->chat("local-from-outsider", 0);
+  drain({alice.get(), bob.get(), carol.get(), outsider.get()});
+
+  // In Guild, Local and Squad chat, Bob's sender_id must match Alice's squad_member_ids
+  // so native f2418 picks squad pink (#ff94c9) ahead of guild cyan (#1fdbde) or default grey.
+  for (const auto text : {"guild-from-squadmate", "local-from-squadmate", "squad-from-squadmate"}) {
+    const auto& received = alice->consumer.message(text);
+    require(received.sender_id == bob_squad_id && received.guild_tag == "TK",
+            "Squadmate chat must carry squad_member_ids sender_id and guild tag");
+    require(bob->consumer.message(text).sender_id == 32770,
+            "Sender echo must keep view_handle for native yellow self color");
+  }
+  // Carol is a guildmate (not in squad): Local chat must match guild_tag "TK" without matching squad.
+  const auto& guild_local = alice->consumer.message("local-from-guildmate");
+  require(guild_local.guild_tag == "TK" && guild_local.sender_id != 0 &&
+              guild_local.sender_id != 32770 && guild_local.sender_id != bob_squad_id,
+          "Guildmate local chat must carry matching guild_tag for native cyan color");
+  // Outsider has no guild and is not in squad: guild_tag must be empty for native grey color.
+  const auto& outsider_local = alice->consumer.message("local-from-outsider");
+  require(outsider_local.guild_tag.empty() && outsider_local.sender_id != 0 &&
+              outsider_local.sender_id != 32770 && outsider_local.sender_id != bob_squad_id,
+          "Non-guild player local chat must carry empty guild_tag");
+}
 }  // namespace
 int main() {
   try {
@@ -1984,6 +2045,7 @@ int main() {
     squad_return_capacity_and_maps(temporary.path / "death-return.sqlite");
     pending_invites_and_disconnect_presence(temporary.path / "pending-invites-presence.sqlite");
     disconnected_squad_guild_tags(temporary.path / "disconnected-squad-guild-tags.sqlite");
+    chat_sender_color_identities(temporary.path / "chat-sender-color-identities.sqlite");
     std::cout << "Social channels, membership, validation, duplicate requests and pooled replay passed\n";
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

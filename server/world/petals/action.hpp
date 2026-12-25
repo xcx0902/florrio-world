@@ -43,7 +43,7 @@ struct WorldInstance::PetalPass {
   std::map<core::LifeId, core::Vec2> bubble_impulses;
   std::vector<core::EntityId> radiation_sources;
   std::vector<core::EntityId> laser_sources;
-  std::map<core::EntityId, DamageEvent> monstera_heals;
+  std::vector<core::EntityId> monstera_sources;
   std::vector<PetalSlot> coral_pieces;
   std::vector<std::pair<PetalSlot*, const PetalBehavior*>> active_petals;
 };

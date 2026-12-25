@@ -107,8 +107,9 @@ std::string display_name(const LogicalSession& state) {
 }
 std::uint32_t social_id(std::string_view digest) {
   std::uint32_t value{};
-  std::from_chars(digest.data(), digest.data() + 8, value, 16);
-  return value ? value : 1;
+  std::from_chars(digest.data(), digest.data() + std::min<std::size_t>(digest.size(), 8),
+                  value, 16);
+  return value && value != view_handle ? value : 1;
 }
 enum class GuildAction { other, create, invite };
 
@@ -561,9 +562,11 @@ void Sessions::chat_message(LogicalSession& state, std::string message, ChatChan
   chat.channel = static_cast<std::uint32_t>(channel);
   chat.message = message;
   chat.sender_name = display_name(state);
-  chat.sender_account = store::public_account_id(state.identity);
+  chat.sender_guild_tag = guests_.guild_tag(state.identity);
   chat.level = world::level_from_experience(guests_.experience(state.identity));
   if (channel == ChatChannel::whisper) chat.whisper_target = display_name(*recipients.front());
+  const auto sender_social_id = social_id(
+      state.public_id.empty() ? store::public_account_id(state.identity) : state.public_id);
   std::size_t delivered{};
   for (const auto& recipient : recipients) {
     const auto& settings = recipient->social_settings;
@@ -576,9 +579,10 @@ void Sessions::chat_message(LogicalSession& state, std::string message, ChatChan
     const auto flower = recipient->world == state.world
                             ? recipient->wire_handles.find(state.body) : recipient->wire_handles.end();
     chat.sender_flower = flower == recipient->wire_handles.end() ? 0 : flower->second;
-    // f2418 compares the sender identity with the local view entity, while the
-    // overhead bubble independently attaches to the actual flower entity.
-    chat.sender_id = recipient.get() == &state ? view_handle : chat.sender_flower;
+    // f2418 compares sender_id with the local view entity (own yellow) and with
+    // squad_member_ids (teammate pink), while the overhead bubble independently
+    // attaches to sender_flower.
+    chat.sender_id = recipient.get() == &state ? view_handle : sender_social_id;
     chat.bubble_position = state.playing && chat.sender_flower
                                ? std::optional{social_position(state)} : std::nullopt;
     chat.bubble_region = chat.bubble_position ? region_handle : 0;

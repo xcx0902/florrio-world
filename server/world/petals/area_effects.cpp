@@ -2,6 +2,7 @@
 
 #include "world/combat/damage.hpp"
 #include "world/interactions.hpp"
+#include "world/petals/action.hpp"
 
 #include <algorithm>
 #include <utility>
@@ -81,6 +82,87 @@ void WorldInstance::apply_lasers(const std::vector<core::EntityId>& laser_source
       event.cause = DamageCause::laser_beam;
       apply_damage(event);
     }
+  }
+}
+
+void WorldInstance::apply_monstera_healing(std::vector<core::EntityId>& monstera_sources,
+                                           double dt) {
+  // Ground Monsteras continue healing without occupying their slot, just like
+  // ground Uranium. Across all orbiting and ground copies, each player receives
+  // only the strongest single distance-scaled heal.
+  for (const auto& [entity, value] : profiles_) {
+    if (value.kind == EntityKind::petal && value.petal == Petal::monstera && !value.orbit &&
+        value.lifetime > elapsed_ && value.health > 0) {
+      monstera_sources.push_back(entity);
+    }
+  }
+  if (monstera_sources.empty()) {
+    return;
+  }
+  const InteractionRules interactions(*this);
+  const auto& behavior_value = petal_behavior(Petal::monstera);
+  const double default_radius = behavior_value.param("radius", 260);
+  const double default_rate = behavior_value.param("healPerSecond", 6.8);
+  std::map<core::EntityId, DamageEvent> best_heals;
+  for (const auto source : monstera_sources) {
+    const auto* value = profile(source);
+    const auto* body = store_.find(source);
+    if (!value || !body || !body->alive || value->health <= 0 ||
+        (!value->orbit && value->lifetime <= elapsed_)) {
+      continue;
+    }
+    const auto* rules = definition_for_rarity(value->petal, value->rarity);
+    const double rate = rarity_attribute(rules, "heal_per_second", default_rate);
+    const double heal = rate * dt;
+    const double radius = value->effect_radius > 0 ? value->effect_radius : default_radius;
+    if (heal <= 0 || radius <= 0) {
+      continue;
+    }
+    const auto* owner_player = players_.find_life(value->owner_life);
+    const auto* owner_body = owner_player ? store_.find(owner_player->body) : nullptr;
+    const auto center = (!value->orbit || !owner_body) ? body->position : owner_body->position;
+    const double owner_heal_multiplier =
+        owner_player ? stats(value->owner_life).heal_multiplier : 1.0;
+    const double ally_heal_multiplier =
+        value->owner.valid() ? talent_stats(value->owner).medic : 1.0;
+    for (const auto& [account, other] : players_.records()) {
+      if (other.phase != sim::PlayerPhase::alive) {
+        continue;
+      }
+      if (other.life != value->owner_life && value->owner.valid() &&
+          interactions.relation(value->owner, account) == InteractionRules::Relation::enemy) {
+        continue;
+      }
+      const auto* other_body = store_.find(other.body);
+      auto* other_profile = profile(other.body);
+      if (!other_body || !other_profile) {
+        continue;
+      }
+      const double distance = (other_body->position - center).length();
+      if (distance > radius) {
+        continue;
+      }
+      other_profile->status.monstera_heal_until =
+          std::max(other_profile->status.monstera_heal_until,
+                   elapsed_ + std::max(dt * 3.0, 0.25));
+      if (petal_healing_capacity(*other_profile, stats(other.life), elapsed_) <= 0) {
+        continue;
+      }
+      const double heal_multiplier =
+          other.life == value->owner_life ? owner_heal_multiplier : ally_heal_multiplier;
+      const double falloff = std::max(0.0, 1.0 - distance / radius);
+      DamageEvent change{other.body, source, value->owner, value->owner_life,
+                         heal * heal_multiplier * falloff, DamageKind::true_damage,
+                         DamageCause::petal_heal_aura};
+      const auto found = best_heals.find(other.body);
+      if (found == best_heals.end() || change.amount > found->second.amount) {
+        best_heals.insert_or_assign(other.body, std::move(change));
+      }
+    }
+  }
+  for (auto& [target, change] : best_heals) {
+    (void)target;
+    pending_health_.push_back(std::move(change));
   }
 }
 

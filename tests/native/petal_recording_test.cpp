@@ -1012,7 +1012,7 @@ void monstera_ground_healing() {
   auto world = make_world(loadout);
   world->enqueue_loadout(core::AccountId(2), {});
   world->enqueue_join(core::AccountId(2), core::ConnectionId(2));
-  world->step(.05);
+  steps(*world, 10);
   const auto owner = player(*world).body;
   const auto ally = world->players().find_account(core::AccountId(2))->body;
   const auto petal = world->petal_states().front().entity;
@@ -1039,7 +1039,11 @@ void monstera_ground_healing() {
           return world_event_name(event) == "ground-petal";
         }) == 1,
         "placing Monstera records one ground deployment");
+  check(!world->petal_states().front().entity.valid() &&
+            world->petal_states().front().reload_remaining > 0,
+        "placing Monstera frees its slot immediately to reload another copy");
 
+  action(*world, 2, 0);
   owner_profile->health = owner_profile->max_health;
   ally_profile->health = 10;
   world->bodies().find(ally)->position = ground + core::Vec2{230, 0};
@@ -1059,10 +1063,27 @@ void monstera_ground_healing() {
     const double displacement = moved_ground_body ? (moved_ground_body->position - fixed).length() : -1;
     check(moved_ground_body && displacement < 1.0,
           "a placed Monstera remains at its ground position when its owner moves");
+
+    // Let the single Monstera slot finish reloading (2.5s) and activation (0.5s), then place a second copy.
+    steps(*world, 60);
+    const auto second = world->petal_states().front().entity;
+    check(second.valid() && second != petal,
+          "a single Monstera slot recharges a fresh petal while the first copy stays on the ground");
+    action(*world, 3, sim::input_attack_bit);
+    world->step(.05);
+    action(*world, 4, 0);
+    check(world->bodies().find(petal) && world->bodies().find(second),
+          "a single Monstera slot can maintain multiple placed ground Monsteras simultaneously");
+
+    // Ground Monsteras survive unequipping their loadout slot and can still be destroyed or expire.
+    world->enqueue_loadout(core::AccountId(1), {});
+    world->step(.05);
+    check(world->bodies().find(petal) && world->bodies().find(second),
+          "placed ground Monsteras survive unequipping the slot");
     if (auto* planted_profile = world->profile(petal)) planted_profile->health = 0;
     world->step(.05);
-    check(!world->bodies().find(petal),
-          "a destroyed ground Monstera clears its placed entity and follows normal reload");
+    check(!world->bodies().find(petal) && world->bodies().find(second),
+          "destroying one ground Monstera removes only that entity");
   }
 
   w::Loadout second_monstera{};
@@ -1072,29 +1093,29 @@ void monstera_ground_healing() {
   overlap->enqueue_join(core::AccountId(2), core::ConnectionId(2));
   overlap->enqueue_loadout(core::AccountId(3), {});
   overlap->enqueue_join(core::AccountId(3), core::ConnectionId(3));
-  // A newly joined account's equipped petals use their normal startup reload.
-  // Let the second Monstera finish that recharge before testing two live auras.
-  steps(*overlap, 51);
+  // Let the second Monstera finish its startup reload (2.5s) and activation windup (0.5s).
+  steps(*overlap, 62);
   const auto owner_one = overlap->players().find_account(core::AccountId(1))->body;
   const auto owner_two = overlap->players().find_account(core::AccountId(2))->body;
   const auto recipient = overlap->players().find_account(core::AccountId(3))->body;
   overlap->bodies().find(owner_one)->position = {2800, 3000};
   overlap->bodies().find(owner_two)->position = {3200, 3000};
   overlap->bodies().find(recipient)->position = {3000, 3000};
-  overlap->profile(recipient)->health = 10;
+  overlap->step(.05);
   const auto life_one = overlap->players().find_account(core::AccountId(1))->life;
   const auto life_two = overlap->players().find_account(core::AccountId(2))->life;
-  overlap->enqueue_input(core::ConnectionId(1), life_one,
-                         {1, sim::input_baseline_bit | sim::input_attack_bit, 0, 0, 255, 1});
-  overlap->enqueue_input(core::ConnectionId(2), life_two,
-                         {1, sim::input_baseline_bit | sim::input_defend_bit, 0, 0, 255, 1});
-  overlap->step(.05);
   core::EntityId first_petal, second_petal;
   for (const auto& state : overlap->petal_states()) {
     if (state.kind != w::Petal::monstera) continue;
     if (state.owner_life == life_one) first_petal = state.entity;
     if (state.owner_life == life_two) second_petal = state.entity;
   }
+  overlap->profile(recipient)->health = 10;
+  overlap->enqueue_input(core::ConnectionId(1), life_one,
+                         {1, sim::input_baseline_bit | sim::input_attack_bit, 0, 0, 255, 1});
+  overlap->enqueue_input(core::ConnectionId(2), life_two,
+                         {1, sim::input_baseline_bit | sim::input_defend_bit, 0, 0, 255, 1});
+  overlap->step(.05);
   const auto* recipient_body = overlap->bodies().find(recipient);
   const auto* first_body = overlap->bodies().find(first_petal);
   const auto* second_body = overlap->bodies().find(second_petal);
@@ -1112,6 +1133,113 @@ void monstera_ground_healing() {
     check(std::abs(overlap->profile(recipient)->health - 10 -
                    std::max(first_heal, second_heal)) < 1e-5,
           "overlapping Monsteras apply only the strongest distance-scaled heal");
+  }
+}
+
+void ankh_teleport_mechanics() {
+  // 1) Combat destruction of a placed Ankh teleports the owner back and starts reload.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::ankh, w::Rarity::eternal};
+    auto world = make_world(loadout);
+    steps(*world, 12);
+    const auto owner = player(*world).body;
+    const auto ankh = world->petal_states().front().entity;
+    action(*world, 1, sim::input_attack_bit);
+    world->step(.05);
+    action(*world, 2, 0);
+    const auto* placed = world->bodies().find(ankh);
+    check(placed != nullptr, "Ankh keeps its native entity when placed on the ground");
+    const auto anchor = placed ? placed->position : core::Vec2{};
+    const auto slots = world->petal_slot_status(player(*world).life);
+    check(slots[0].petals[0] == ankh,
+          "placed Ankh keeps its loadout slot occupied without starting reload");
+    steps(*world, 40);
+    check(world->bodies().find(ankh) != nullptr && !world->petal_states().front().entity.valid(),
+          "placed Ankh remains indefinitely on the ground without spawning duplicates");
+
+    world->bodies().find(owner)->position = anchor + core::Vec2{500, 0};
+    const auto rev_before = world->profile(owner)->teleport_revision;
+    const auto mob = world->spawn_mob(w::Mob::rock, anchor, 30, 1e9);
+    world->profile(mob)->damage = 1e9;
+    world->step(.05);
+    check(!world->bodies().find(ankh), "hostile mob contact can destroy a placed Ankh");
+    check((world->bodies().find(owner)->position - anchor).length() < 1e-3 &&
+              world->profile(owner)->teleport_revision > rev_before,
+          "destroying a placed Ankh teleports the owner back and bumps teleport_revision");
+    check(world->petal_states().front().reload_remaining > 0,
+          "destroying a placed Ankh starts the slot reload");
+  }
+
+  // 2) Unequipping a placed Ankh teleports the owner back, releases Sponge debt, and resets
+  //    orbiting petals only when teleporting far away.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::ankh, w::Rarity::eternal};
+    loadout[1] = {w::Petal::basic, w::Rarity::common};
+    loadout[2] = {w::Petal::sponge, w::Rarity::common};
+    auto world = make_world(loadout);
+    steps(*world, 12);
+    const auto owner = player(*world).body;
+    core::EntityId ankh, basic, sponge;
+    for (const auto& state : world->petal_states()) {
+      if (state.kind == w::Petal::ankh) ankh = state.entity;
+      if (state.kind == w::Petal::basic) basic = state.entity;
+      if (state.kind == w::Petal::sponge) sponge = state.entity;
+    }
+    action(*world, 1, sim::input_defend_bit);
+    world->step(.05);
+    action(*world, 2, 0);
+    const auto anchor = world->bodies().find(ankh)->position;
+
+    // Move far away (> 1200 units) and give Sponge pending damage debt.
+    world->bodies().find(owner)->position = anchor + core::Vec2{1600, 0};
+    auto* owner_profile = world->profile(owner);
+    owner_profile->health = owner_profile->max_health;
+    const double hp_before = owner_profile->health;
+    world->profile(sponge)->sponge_damage.push_back({100.0, 10.0, false});
+    const auto rev_before = owner_profile->teleport_revision;
+
+    // Swap out the Ankh slot -> triggers teleport + Sponge release + far petal reset.
+    w::Loadout swapped = loadout;
+    swapped[0] = {w::Petal::none, w::Rarity::common};
+    world->enqueue_loadout(core::AccountId(1), swapped);
+    world->step(.05);
+    check(!world->bodies().find(ankh), "unequipping Ankh removes its ground anchor");
+    check((world->bodies().find(owner)->position - anchor).length() < 1e-3 &&
+              owner_profile->teleport_revision > rev_before,
+          "unequipping a placed Ankh teleports the flower to the anchor");
+    check(owner_profile->health < hp_before - 50.0,
+          "Ankh teleport immediately releases Sponge absorbed damage");
+    check(!world->bodies().find(basic),
+          "a long-distance Ankh teleport resets orbiting main-loadout petals into reload");
+  }
+
+  // 3) A short-distance Ankh teleport preserves orbiting main-loadout petals.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::ankh, w::Rarity::eternal};
+    loadout[1] = {w::Petal::basic, w::Rarity::common};
+    auto world = make_world(loadout);
+    steps(*world, 12);
+    const auto owner = player(*world).body;
+    core::EntityId ankh, basic;
+    for (const auto& state : world->petal_states()) {
+      if (state.kind == w::Petal::ankh) ankh = state.entity;
+      if (state.kind == w::Petal::basic) basic = state.entity;
+    }
+    action(*world, 1, sim::input_attack_bit);
+    world->step(.05);
+    action(*world, 2, 0);
+    const auto anchor = world->bodies().find(ankh)->position;
+    world->bodies().find(owner)->position = anchor + core::Vec2{400, 0};
+    w::Loadout swapped = loadout;
+    swapped[0] = {w::Petal::none, w::Rarity::common};
+    world->enqueue_loadout(core::AccountId(1), swapped);
+    world->step(.05);
+    check((world->bodies().find(owner)->position - anchor).length() < 1e-3 &&
+              world->bodies().find(basic) != nullptr,
+          "a short-distance Ankh teleport brings the flower back without resetting orbiting petals");
   }
 }
 
@@ -2506,6 +2634,148 @@ void desert_stick_sequential_summons_and_lifetime() {
   }
 }
 
+void stick_summons_at_petal_position() {
+  const auto summons = [](const w::WorldInstance& world) {
+    std::vector<core::EntityId> result;
+    for (const auto& body : world.bodies().snapshot()) {
+      const auto* value = world.profile(body.id);
+      if (value && value->kind == w::EntityKind::mob && value->mob == w::Mob::sandstorm &&
+          value->owner == core::AccountId(1)) result.push_back(body.id);
+    }
+    return result;
+  };
+  const auto summon_event_position = [](const w::WorldInstance& world, core::EntityId entity) {
+    for (const auto& event : world.events()) {
+      const auto* summoned = event.get<w::event::PetalSummon>();
+      if (summoned && event.entity == entity) return event.position;
+    }
+    return core::Vec2{};
+  };
+
+  // Large Eternal Sandstorm overlapping the flower and prior Sandstorms must
+  // still spawn at the Stick petal's exact position (including when extended).
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::stick, w::Rarity::eternal};
+    auto world = make_world(loadout);
+    auto rules = world->combat_rules();
+    // Advance phase to pi (directly left of the flower) at t = 5s.
+    rules.orbit_speed = std::numbers::pi / 5.0;
+    world->set_combat_rules(rules);
+    const auto stick = world->petal_states().front().entity;
+    action(*world, 1, sim::input_attack_bit);
+    // make_world already ran one 0.05s step, so 98 more steps reach 4.95s.
+    steps(*world, 98);
+    check(summons(*world).empty(), "Eternal Stick waits five seconds before summoning");
+    action(*world, 2, sim::input_attack_bit);
+    world->step(.05);
+    const auto first_batch = summons(*world);
+    check(first_batch.size() == 1, "Eternal Stick spawns its first Sandstorm at five seconds");
+    if (!first_batch.empty()) {
+      const auto first = first_batch.front();
+      const auto stick_pos = world->bodies().find(stick)->position;
+      const auto storm_pos = world->bodies().find(first)->position;
+      const auto owner_pos = world->bodies().find(player(*world).body)->position;
+      check(stick_pos.x < owner_pos.x - 100 &&
+                (storm_pos - stick_pos).length() < 1e-6 &&
+                (summon_event_position(*world, first) - stick_pos).length() < 1e-6,
+            "Eternal Stick spawns its Sandstorm at the extended Stick petal position");
+    }
+    // Second summon while overlapping the existing Sandstorm and flower (100 steps = +5.00s).
+    steps(*world, 99);
+    world->step(.05);
+    const auto second_batch = summons(*world);
+    check(second_batch.size() == 2, "Eternal Stick spawns a second Sandstorm at ten seconds");
+    if (second_batch.size() == 2) {
+      const auto second = second_batch.back();
+      const auto stick_pos = world->bodies().find(stick)->position;
+      const auto storm_pos = world->bodies().find(second)->position;
+      check((storm_pos - stick_pos).length() < 1e-6,
+            "subsequent Sandstorms spawn at the Stick position without body-avoidance displacement");
+    }
+  }
+
+  // When Stick orbits a Moon away from the flower, the Sandstorm spawns at the
+  // Stick around the Moon rather than beside the flower.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::moon, w::Rarity::legendary};
+    loadout[1] = {w::Petal::stick, w::Rarity::legendary};
+    auto world = make_world(loadout);
+    steps(*world, 5);
+    core::EntityId moon, stick;
+    for (const auto& state : world->petal_states()) {
+      if (state.kind == w::Petal::moon) moon = state.entity;
+      if (state.kind == w::Petal::stick) stick = state.entity;
+    }
+    check(moon.valid() && stick.valid(), "Moon and Stick materialize together");
+    if (moon.valid() && stick.valid()) {
+      world->bodies().find(moon)->position = {3400, 3000};
+      world->bodies().find(stick)->position = {3400, 3200};
+      std::vector<core::EntityId> active;
+      for (unsigned i = 0; i < 120 && active.empty(); ++i) {
+        world->step(.05);
+        active = summons(*world);
+      }
+      check(active.size() == 1, "Moon-anchored Stick summons a Sandstorm");
+      if (!active.empty()) {
+        const auto stick_pos = world->bodies().find(stick)->position;
+        const auto storm_pos = world->bodies().find(active.front())->position;
+        const auto owner_pos = world->bodies().find(player(*world).body)->position;
+        check((stick_pos - owner_pos).length() > 250 &&
+                  (storm_pos - stick_pos).length() < 1e-6,
+              "Moon-anchored Stick spawns Sandstorm at the Stick position around Moon");
+      }
+    }
+  }
+
+  // If the orbiting Stick pokes inside a wall, clamp along the wall next to the
+  // Stick without spawning inside blocked geometry or flinging to +x.
+  {
+    auto walled = w::GardenMap::load_from_text(R"({
+      "schema":"world.compiled-map/1","mapId":"stick-wall","source":{"sha256":"test"},
+      "grid":{"width":100,"height":100,"tileWidth":64},
+      "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
+      "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
+      "spawn":[3000,3000],
+      "collision":[[[2800,2600],[2960,2600],[2960,3400],[2800,3400]]],
+      "spawnAreas":[],"checkpoints":[],"warps":[],
+      "respawnAreas":[{"x":2980,"y":2900,"width":200,"height":200,"center":[3000,3000],
+                      "shape":{"kind":"rectangle","points":[[2980,2900],[3180,2900],[3180,3100],[2980,3100]]}}]
+    })");
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::stick, w::Rarity::legendary};
+    auto world =
+        std::make_unique<w::WorldInstance>(core::WorldInstanceId(92), std::move(walled), 7, catalog());
+    world->enqueue_loadout(core::AccountId(1), loadout);
+    world->enqueue_level(core::AccountId(1), 55);
+    world->enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    world->enqueue_fixture("empty");
+    world->step(.05);
+    auto rules = world->combat_rules();
+    rules.orbit_speed = std::numbers::pi / 5.0;
+    world->set_combat_rules(rules);
+    world->bodies().find(player(*world).body)->position = {3000, 3000};
+    world->profile(player(*world).body)->previous_position = {3000, 3000};
+    action(*world, 1, sim::input_attack_bit);
+    std::vector<core::EntityId> active;
+    for (unsigned i = 0; i < 120 && active.empty(); ++i) {
+      world->step(.05);
+      active = summons(*world);
+    }
+    check(active.size() == 1, "Stick poking into a wall still summons a Sandstorm");
+    if (!active.empty()) {
+      const auto storm_pos = world->bodies().find(active.front())->position;
+      const auto radius = world->profile(active.front())->radius;
+      check(!world->map().mob_blocked(storm_pos, radius) &&
+                world->map().reachable(storm_pos, w::GardenMap::mob_wall_radius(radius)) &&
+                storm_pos.x >= 2985 - 1e-3 && storm_pos.x <= 3000 + 1e-3 &&
+                std::abs(storm_pos.y - 3000) < 10,
+            "walled Stick clamps Sandstorm cleanly to the playable wall face beside the Stick");
+    }
+  }
+}
+
 void factory_clay_travel_radius() {
   for (unsigned rarity_index = 0; rarity_index < 10; ++rarity_index) {
     const auto rarity = static_cast<w::Rarity>(rarity_index);
@@ -2811,6 +3081,7 @@ int main() {
   continuous_healing_requires_first_recharge();
   basil_passive_healing_recipients();
   monstera_ground_healing();
+  ankh_teleport_mechanics();
   disc_collision_damage_resistance();
   yucca_stance_and_cooldown();
   blood_stinger_spawn_cost();
@@ -2845,6 +3116,7 @@ int main() {
   sewers_bubble_trajectory();
   petal_projection_preserves_swept_path();
   desert_stick_sequential_summons_and_lifetime();
+  stick_summons_at_petal_position();
   factory_clay_travel_radius();
   factory_missile_recorded_motion();
   factory_laser_native_beam();
