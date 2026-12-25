@@ -433,8 +433,7 @@ void WorldInstance::approach_corpse(PetalAction& action) {
     marked_lives_.insert(fallen->life);
     mark_requests_.push_back({fallen->account, fallen->controller, fallen->life,
                               action.player->account, slot.rarity,
-                              rarity_attribute(action.rules, "lock_in_hel",
-                                               slot.rarity >= Rarity::eternal ? 3600 : 300)});
+                              rarity_attribute(action.rules, "lock_in_hel", 300)});
     queue_chat(PlayerMarkedAnnouncement{fallen->account, action.player->account});
     consume_petal(action, PetalBreakCause::dark_mark);
     return;

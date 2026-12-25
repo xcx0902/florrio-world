@@ -457,7 +457,7 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
             "name": candidate_petals.get(sid, {}).get("name", sid),
             "simulation": {"radius": petal_radius(sid)},
             "evidence": {
-                "source": str(petals_source.relative_to(ROOT)),
+                "source": petals_source.relative_to(ROOT).as_posix(),
                 "line": petals_lines[record["id"]],
                 "sha256": sha256(petals_source),
             },
@@ -490,7 +490,7 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
                     **({"parentId": gap["parentId"]} if "parentId" in gap else {}),
                     "simulation": mob_simulation(gap["sid"]),
                     "evidence": {
-                        "source": str(CANDIDATES_SOURCE.relative_to(ROOT)),
+                        "source": CANDIDATES_SOURCE.relative_to(ROOT).as_posix(),
                         "line": candidate.get("line"),
                         "wasmFileOffset": candidate.get("wasmFileOffset"),
                     },
@@ -522,7 +522,7 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
                 "role": "mob",
                 "simulation": mob_simulation(sid),
                 "evidence": {
-                    "source": str(mobs_source.relative_to(ROOT)),
+                    "source": mobs_source.relative_to(ROOT).as_posix(),
                     "line": mobs_lines[mob_id],
                     "sha256": sha256(mobs_source),
                 },
@@ -537,19 +537,19 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
         "clientBuild": CLIENT_BUILD,
         "sources": {
             "petals": {
-                "path": str(petals_source.relative_to(ROOT)),
+                "path": petals_source.relative_to(ROOT).as_posix(),
                 "sha256": sha256(petals_source),
                 "records": len(petals_raw),
                 "function": "_Util_GetPetals",
             },
             "mobs": {
-                "path": str(mobs_source.relative_to(ROOT)),
+                "path": mobs_source.relative_to(ROOT).as_posix(),
                 "sha256": sha256(mobs_source),
                 "records": len(mobs_raw),
                 "function": "_Util_GetMobs",
             },
             "names": {
-                "path": str(CANDIDATES_SOURCE.relative_to(ROOT)),
+                "path": CANDIDATES_SOURCE.relative_to(ROOT).as_posix(),
                 "sha256": sha256(CANDIDATES_SOURCE),
             },
         },
@@ -585,25 +585,73 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
     if rift:
         catalog["mode"] = "rift"
         catalog["sources"]["extraction"] = {
-            "path": str((RIFT_EXPORTS / "provenance.json").relative_to(ROOT)),
+            "path": (RIFT_EXPORTS / "provenance.json").relative_to(ROOT).as_posix(),
             "sha256": sha256(RIFT_EXPORTS / "provenance.json"),
             "descriptorMode": 1,
         }
+    else:
+        stick_sources = ("stick", "magic_stick")
+        stick_attributes = ("mob_health", "mob_damage")
+        catalog["localSimulation"]["stickBuff"] = {
+            "petals": list(stick_sources),
+            "attributes": list(stick_attributes),
+            "multiplier": 2.0,
+        }
+        catalog["localSimulation"]["jellyBuff"] = {
+            "petal": "jelly",
+            "reloadMs": 5000,
+            "knockbackMultiplier": 3.0,
+        }
+        catalog["localSimulation"]["markBuff"] = {
+            "petal": "mark",
+            "lockInHelSeconds": 300,
+        }
+        for petal in catalog["petals"]:
+            if petal["sid"] in stick_sources:
+                for rarity in petal["rarities"]:
+                    if "derived" not in rarity:
+                        continue
+                    for attribute in stick_attributes:
+                        rarity["derived"]["attributes"][attribute] *= 2
+            elif petal["sid"] == "jelly":
+                for rarity in petal["rarities"]:
+                    derived = rarity.get("derived")
+                    if not derived:
+                        continue
+                    if "reloadMs" in derived:
+                        derived["reloadMs"] = 5000
+                    if "knockback" in derived["attributes"]:
+                        derived["attributes"]["knockback"] *= 3
+            elif petal["sid"] == "mark":
+                for rarity in petal["rarities"]:
+                    derived = rarity.get("derived")
+                    if not derived:
+                        continue
+                    if "lock_in_hel" in derived["attributes"]:
+                        derived["attributes"]["lock_in_hel"] = 300
     return catalog
 
 
 def build_summon_buff_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
     result = copy.deepcopy(catalog)
     result["version"] += "-summon-buff"
-    sources = ("stick", "magic_stick", "beetle_egg", "ant_egg")
+    egg_sources = ("beetle_egg", "ant_egg")
+    all_sources = ("stick", "magic_stick", "beetle_egg", "ant_egg")
     attributes = ("mob_health", "mob_damage")
+    # Stick and Magic Stick already carry their 2.0x adjustment in the base
+    # World catalog; do not compound them with the 1.3x Egg summon buff.
     result["localSimulation"]["summonBuff"] = {
-        "petals": list(sources),
+        "petals": list(all_sources),
         "attributes": list(attributes),
-        "multiplier": 1.3,
+        "multipliers": {
+            "stick": 2.0,
+            "magic_stick": 2.0,
+            "beetle_egg": 1.3,
+            "ant_egg": 1.3,
+        },
     }
     for petal in result["petals"]:
-        if petal["sid"] not in sources:
+        if petal["sid"] not in egg_sources:
             continue
         for rarity in petal["rarities"]:
             if "derived" not in rarity:
@@ -693,7 +741,7 @@ def main() -> int:
         return 0
     for path, text in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
         print(f"wrote {path.relative_to(ROOT)}")
     return 0
 

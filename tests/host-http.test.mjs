@@ -140,6 +140,17 @@ test('World can select the summon-buff catalog through the host launcher', async
     assert.equal(health.catalog.sha256,
       createHash('sha256').update(await readFile(catalog)).digest('hex'));
     assert.match(health.catalog.version, /-summon-buff$/);
+    const policy = await fetch(host.url + 'world/accounts/policy');
+    assert.equal(policy.status, 200);
+    const policyBody = await policy.json();
+    assert.deepEqual(policyBody.summonStats, {
+      stick: [60, 60],
+      magic_stick: [60, 60],
+      beetle_egg: [650, 9.1],
+      ant_egg: [325, 7.8],
+    });
+    assert.deepEqual(policyBody.jellyStats, { reloadMs: 5000, knockback: 900 });
+    assert.equal(policyBody.markLockSeconds, 300);
   } finally {
     await host?.close();
     await rm(directory, { recursive: true, force: true });

@@ -109,6 +109,26 @@
   "localSimulation": {
     "status": "LOCAL-CHOICE",
     "note": "Only ids/sids/names and displayed tooltip/drop values come from the frozen client. Selected mob radii use recording evidence; fitted and unmeasured values remain local choices. See docs/catalog.md and docs/protocol/evidence/ant-hell-radii.json.",
+    "stickBuff": {
+      "petals": [
+        "stick",
+        "magic_stick"
+      ],
+      "attributes": [
+        "mob_health",
+        "mob_damage"
+      ],
+      "multiplier": 2.0
+    },
+    "jellyBuff": {
+      "petal": "jelly",
+      "reloadMs": 5000,
+      "knockbackMultiplier": 3.0
+    },
+    "markBuff": {
+      "petal": "mark",
+      "lockInHelSeconds": 300
+    },
     "summonBuff": {
       "petals": [
         "stick",
@@ -120,7 +140,12 @@
         "mob_health",
         "mob_damage"
       ],
-      "multiplier": 1.3
+      "multipliers": {
+        "stick": 2.0,
+        "magic_stick": 2.0,
+        "beetle_egg": 1.3,
+        "ant_egg": 1.3
+      }
     }
   },
   "petals": [
@@ -10355,11 +10380,11 @@
           "derived": {
             "health": 10,
             "damage": 10,
-            "reloadMs": 10000,
+            "reloadMs": 5000,
             "attributes": {
               "health": 10,
               "damage": 10,
-              "knockback": 300
+              "knockback": 900
             },
             "body": {
               "health": 10,
@@ -10392,7 +10417,7 @@
             "attributes": {
               "health": 30,
               "damage": 30,
-              "knockback": 432.0000305175781
+              "knockback": 1296.0000915527344
             },
             "body": {
               "health": 30,
@@ -10425,7 +10450,7 @@
             "attributes": {
               "health": 90,
               "damage": 90,
-              "knockback": 675
+              "knockback": 2025
             },
             "body": {
               "health": 90,
@@ -10458,7 +10483,7 @@
             "attributes": {
               "health": 270,
               "damage": 270,
-              "knockback": 1083
+              "knockback": 3249
             },
             "body": {
               "health": 270,
@@ -10491,7 +10516,7 @@
             "attributes": {
               "health": 810,
               "damage": 810,
-              "knockback": 2700
+              "knockback": 8100
             },
             "body": {
               "health": 810,
@@ -10524,7 +10549,7 @@
             "attributes": {
               "health": 2430,
               "damage": 2430,
-              "knockback": 7500
+              "knockback": 22500
             },
             "body": {
               "health": 2430,
@@ -10557,7 +10582,7 @@
             "attributes": {
               "health": 7290,
               "damage": 7290,
-              "knockback": 19200
+              "knockback": 57600
             },
             "body": {
               "health": 7290,
@@ -10591,7 +10616,7 @@
             "attributes": {
               "health": 21870,
               "damage": 21870,
-              "knockback": 50700
+              "knockback": 152100
             },
             "body": {
               "health": 21870,
@@ -10625,7 +10650,7 @@
             "attributes": {
               "health": 65610,
               "damage": 65610,
-              "knockback": 120000
+              "knockback": 360000
             },
             "body": {
               "health": 65610,
@@ -13485,8 +13510,8 @@
                   "sandstorm"
                 ]
               ],
-              "mob_health": 39.0,
-              "mob_damage": 39.0,
+              "mob_health": 60,
+              "mob_damage": 60,
               "duration": 20
             }
           }
@@ -13528,8 +13553,8 @@
                   "sandstorm"
                 ]
               ],
-              "mob_health": 117.0,
-              "mob_damage": 117.0,
+              "mob_health": 180,
+              "mob_damage": 180,
               "duration": 20
             }
           }
@@ -13571,8 +13596,8 @@
                   "sandstorm"
                 ]
               ],
-              "mob_health": 351.0,
-              "mob_damage": 351.0,
+              "mob_health": 540,
+              "mob_damage": 540,
               "duration": 20
             }
           }
@@ -13616,8 +13641,8 @@
                   "sandstorm"
                 ]
               ],
-              "mob_health": 1053.0,
-              "mob_damage": 1053.0,
+              "mob_health": 1620,
+              "mob_damage": 1620,
               "duration": 20
             }
           }
@@ -13659,8 +13684,8 @@
                   "sandstorm"
                 ]
               ],
-              "mob_health": 3159.0,
-              "mob_damage": 3159.0,
+              "mob_health": 4860,
+              "mob_damage": 4860,
               "duration": 20
             }
           }
@@ -13702,8 +13727,8 @@
                   "sandstorm"
                 ]
               ],
-              "mob_health": 9477.0,
-              "mob_damage": 9477.0,
+              "mob_health": 14580,
+              "mob_damage": 14580,
               "duration": 20
             }
           }
@@ -13745,8 +13770,8 @@
                   "sandstorm"
                 ]
               ],
-              "mob_health": 28431.0,
-              "mob_damage": 28431.0,
+              "mob_health": 43740,
+              "mob_damage": 43740,
               "duration": 20
             }
           }
@@ -13789,8 +13814,8 @@
                   "sandstorm"
                 ]
               ],
-              "mob_health": 85293.0,
-              "mob_damage": 85293.0,
+              "mob_health": 131220,
+              "mob_damage": 131220,
               "duration": 20
             }
           }
@@ -13833,8 +13858,8 @@
                   "sandstorm"
                 ]
               ],
-              "mob_health": 255879.0,
-              "mob_damage": 255879.0,
+              "mob_health": 393660,
+              "mob_damage": 393660,
               "duration": 20
             }
           }
@@ -18370,7 +18395,7 @@
             "activationMs": 2000,
             "attributes": {
               "health": 65610,
-              "lock_in_hel": 3600
+              "lock_in_hel": 300
             },
             "body": {
               "health": 65610
@@ -25857,8 +25882,8 @@
                 ]
               ],
               "spawn_mana_cost": 20,
-              "mob_health": 39.0,
-              "mob_damage": 39.0,
+              "mob_health": 60,
+              "mob_damage": 60,
               "duration": 20
             }
           }
@@ -25905,8 +25930,8 @@
                 ]
               ],
               "spawn_mana_cost": 40,
-              "mob_health": 117.0,
-              "mob_damage": 117.0,
+              "mob_health": 180,
+              "mob_damage": 180,
               "duration": 20
             }
           }
@@ -25953,8 +25978,8 @@
                 ]
               ],
               "spawn_mana_cost": 80,
-              "mob_health": 351.0,
-              "mob_damage": 351.0,
+              "mob_health": 540,
+              "mob_damage": 540,
               "duration": 20
             }
           }
@@ -26003,8 +26028,8 @@
                 ]
               ],
               "spawn_mana_cost": 160,
-              "mob_health": 1053.0,
-              "mob_damage": 1053.0,
+              "mob_health": 1620,
+              "mob_damage": 1620,
               "duration": 20
             }
           }
@@ -26051,8 +26076,8 @@
                 ]
               ],
               "spawn_mana_cost": 320,
-              "mob_health": 3159.0,
-              "mob_damage": 3159.0,
+              "mob_health": 4860,
+              "mob_damage": 4860,
               "duration": 20
             }
           }
@@ -26099,8 +26124,8 @@
                 ]
               ],
               "spawn_mana_cost": 640,
-              "mob_health": 9477.0,
-              "mob_damage": 9477.0,
+              "mob_health": 14580,
+              "mob_damage": 14580,
               "duration": 20
             }
           }
@@ -26147,8 +26172,8 @@
                 ]
               ],
               "spawn_mana_cost": 1280,
-              "mob_health": 28431.0,
-              "mob_damage": 28431.0,
+              "mob_health": 43740,
+              "mob_damage": 43740,
               "duration": 20
             }
           }
@@ -26196,8 +26221,8 @@
                 ]
               ],
               "spawn_mana_cost": 2560,
-              "mob_health": 85293.0,
-              "mob_damage": 85293.0,
+              "mob_health": 131220,
+              "mob_damage": 131220,
               "duration": 20
             }
           }
@@ -26245,8 +26270,8 @@
                 ]
               ],
               "spawn_mana_cost": 5120,
-              "mob_health": 255879.0,
-              "mob_damage": 255879.0,
+              "mob_health": 393660,
+              "mob_damage": 393660,
               "duration": 20
             }
           }

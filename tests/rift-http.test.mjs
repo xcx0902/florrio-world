@@ -152,6 +152,15 @@ test('main-server Rift redemption is trusted, durable, idempotent and has no Ult
     assert.deepEqual(await (await request('accounts/policy')).json(), {
       allowGuests: true,
       cancelMarkConfinement: false,
+      summonStats: {
+        stick: [60, 60],
+        magic_stick: [60, 60],
+      },
+      jellyStats: {
+        reloadMs: 5000,
+        knockback: 900,
+      },
+      markLockSeconds: 300,
     });
     for (const route of ['register', 'admin', 'report-bug', 'mobs', 'unique', 'rift-redeem']) {
       assert.equal((await fetch(host.url + route)).status, 200, route);
@@ -231,6 +240,15 @@ test('main-server Rift redemption is trusted, durable, idempotent and has no Ult
     assert.deepEqual(await (await request('accounts/policy')).json(), {
       allowGuests: true,
       cancelMarkConfinement: false,
+      summonStats: {
+        stick: [60, 60],
+        magic_stick: [60, 60],
+      },
+      jellyStats: {
+        reloadMs: 5000,
+        knockback: 900,
+      },
+      markLockSeconds: 300,
     });
   } finally {
     await host?.close();

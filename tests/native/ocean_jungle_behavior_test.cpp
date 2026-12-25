@@ -653,8 +653,9 @@ void jelly_recorded_knockback() {
     auto* petal = world->profile(jelly);
     petal->petal = w::Petal::jelly;
     petal->health = petal->max_health = 2430 * 1.35;
-    petal->knockback_amount = catalog()->petal(w::Petal::jelly)
-                                  .rarities[w::Rarity::mythic]->attributes.at("knockback");
+    const double expected_knockback = catalog()->petal(w::Petal::jelly)
+                                          .rarities[w::Rarity::mythic]->attributes.at("knockback");
+    petal->knockback_amount = expected_knockback;
     world->step(.001);
     const double expected_damage = 2430 - 65;
     check(world->profile(jelly) && near(petal->health, 2430 * 1.35 - 2025) &&
@@ -664,7 +665,7 @@ void jelly_recorded_knockback() {
     const auto impulse = mob->knockback;
     const auto direction = core::normalized_or(
         world->bodies().find(target)->position - center(*world), {}, 1e-9);
-    check(near(impulse.length(), 7500 * 500 / (radius * radius)) &&
+    check(near(impulse.length(), expected_knockback * 500 / (radius * radius)) &&
               near(impulse.dot(direction), impulse.length()),
           "each Jelly exchange adds radius-squared-scaled knockback away from its flower");
     if (world->profile(jelly)) {

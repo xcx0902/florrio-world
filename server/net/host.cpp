@@ -838,8 +838,9 @@ void Connection::dispatch_request(std::chrono::steady_clock::time_point retry_un
       florr::net::AccountResponse result;
       try {
         auto& host = self->host;
-        result = florr::net::handle_account_request(method, target, type, self->request.body(),
-                                                    host.account_store ? *host.account_store : host.guests);
+        result = florr::net::handle_account_request(
+            method, target, type, self->request.body(),
+            host.account_store ? *host.account_store : host.guests, host.startup.content.get());
       } catch (const std::exception&) {
         result = {503, "{\"error\":\"account-unavailable\"}"};
       }

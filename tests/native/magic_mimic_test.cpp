@@ -372,12 +372,15 @@ void eye_stick_and_bubble() {
           "Magic Stick keeps orbiting at the summon cap or with insufficient mana");
   }
   core::EntityId oldest;
+  const auto& stick_common =
+      catalog()->petal(w::Petal::magic_stick).rarities[w::Rarity::common]->attributes;
   for (const auto& entity : stick->visible_entities()) {
     const auto* value = stick->profile(entity.id);
     if (entity.kind != w::EntityKind::mob || value->petal != w::Petal::magic_stick) continue;
     if (!oldest.valid()) oldest = entity.id;
-    check(near(value->max_health, 30) && near(value->damage, 30),
-          "Magic Stick summons use their exported stats");
+    check(near(value->max_health, stick_common.at("mob_health")) &&
+              near(value->damage, stick_common.at("mob_damage")),
+          "Magic Stick summons use their catalog stats");
   }
   check(oldest.valid(), "Magic Stick created owned Sandstorms");
   while (stick->elapsed() < 20.6) stick->step(.05);

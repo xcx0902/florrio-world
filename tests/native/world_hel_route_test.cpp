@@ -210,15 +210,15 @@ void lifecycle_and_restart(const std::filesystem::path& path) {
     fixture.clock.advance(100000);
     auto life = fixture.begin_mark(caster, target, world::Rarity::eternal);
     fixture.finish_mark(account, life);
-    require(guests.hel_until(target_token) == 1800003700,
-            "Eternal Mark in Hel did not reset the deadline to one hour");
+    require(guests.hel_until(target_token) == 1800000400,
+            "Eternal Mark in Hel must also confine for five minutes");
     target.tick();
     fixture.clock.advance(1000);
     life = fixture.begin_mark(caster, target, world::Rarity::super);
     fixture.finish_mark(account, life);
     deadline = 1800000401;
     require(guests.hel_until(target_token) == deadline,
-            "A new Mark must reset, rather than extend/max, the confinement timer");
+            "A new Mark must reset the confinement timer from current time");
     Client replacement(fixture.sessions, target_token);
     require(replacement.session.active_world() == hel && fixture.router.hel_locked(account) &&
                 !fixture.router.select_start_map(account, "garden"),
@@ -270,7 +270,7 @@ void failed_commit_retries(const std::filesystem::path& path, bool cancel = fals
           "Failed Mark commit moved the flower or partially saved unlock/deadline/version");
   execute_sql(path, "DROP TRIGGER fail_mark;");
   fixture.finish_mark(account, life);
-  require(guests.hel_until(token) == (cancel ? 0 : 1800003600) &&
+  require(guests.hel_until(token) == (cancel ? 0 : 1800000300) &&
               fixture.router.hel_locked(account) == !cancel &&
               fixture.router.world_for(account)->map().map_id() == "hel",
           "A failed persistence attempt lost the completed Mark instead of retrying");
@@ -333,9 +333,9 @@ void global_confinement_setting(const std::filesystem::path& path) {
     life = fixture.begin_mark(caster, target, world::Rarity::unique);
     fixture.finish_mark(account, life);
     target.tick();
-    require(reopened.hel_until(target_token) == 1800003600 && fixture.router.hel_locked(account) &&
+    require(reopened.hel_until(target_token) == 1800000300 && fixture.router.hel_locked(account) &&
                 !fixture.router.select_start_map(account, "garden"),
-            "Disabling cancellation must restore the inherited one-hour Unique confinement");
+            "Disabling cancellation must restore the five-minute Unique confinement");
     set_cancel_confinement(reopened, fixture, caster_token, true);
     require(fixture.router.select_start_map(account, "garden"),
             "Cancelling active confinement must immediately allow selecting another map");

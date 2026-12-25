@@ -313,3 +313,93 @@ test('preRun drops Dark Mark confinement tooltip line only when cancelMarkConfin
     assert.equal(words[markTooltipSlot], cancelMarkConfinement ? 16310 : 16599);
   }
 });
+
+test('instantiateWasm and preRun patch summon and Jelly tooltip stats to match active catalog', async () => {
+  const wasmBytes = readFileSync(
+    new URL(`../reference/${buildHash.slice(0, 8)}/client.wasm`, import.meta.url),
+  );
+  const patchedPayloads = [];
+  let streamed = 0;
+  const fakeWebAssembly = {
+    async instantiate(bytes, imports) {
+      patchedPayloads.push(new Uint8Array(bytes));
+      return { instance: { exports: { imports } } };
+    },
+    async instantiateStreaming(response, imports) {
+      streamed += 1;
+      return { instance: { exports: { response, imports } } };
+    },
+  };
+  const runInstantiate = async (policy) => {
+    const storage = new Map();
+    const jellyReloadSlot = 4528448 >>> 2;
+    const words = new Uint32Array(jellyReloadSlot + 8);
+    words[jellyReloadSlot] = 16477;
+    const runtime = { locateFile: (name) => '/' + name, HEAPU32: words };
+    const window = {
+      location: { href: 'http://localhost:8490/' },
+      localStorage: { setItem: (key, value) => storage.set(key, value) },
+      Module: runtime,
+      __worldPolicy: { allowGuests: true, ...policy },
+      async fetch(url) {
+        assert.equal(url, '/client.wasm');
+        const copy = new Uint8Array(wasmBytes);
+        return { ok: true, status: 200, arrayBuffer: async () => copy.buffer };
+      },
+    };
+    const document = { getElementById: () => null };
+    class CanvasRenderingContext2D {
+      fillText() {}
+      strokeText() {}
+      clearRect() {}
+    }
+    vm.runInNewContext(localSource, {
+      window,
+      URL,
+      performance,
+      CanvasRenderingContext2D,
+      document,
+      WebAssembly: fakeWebAssembly,
+    });
+    assert.equal(typeof runtime.instantiateWasm, 'function');
+    for (const fn of runtime.preRun) fn();
+    await new Promise((resolve, reject) => {
+      runtime.onAbort = reject;
+      runtime.instantiateWasm({ a: {} }, resolve);
+    });
+    return { jellyReloadValue: words[jellyReloadSlot] };
+  };
+
+  // Without overrides, streaming instantiation and Jelly reload vtable stay untouched.
+  const untouched = await runInstantiate({});
+  assert.equal(streamed, 1);
+  assert.equal(patchedPayloads.length, 0);
+  assert.equal(untouched.jellyReloadValue, 16477);
+
+  // With summon-buff, Jelly and Mark overrides, all patched constants and Jelly's reload vtable update cleanly.
+  const buffed = await runInstantiate({
+    summonStats: {
+      stick: [60, 60],
+      magic_stick: [60, 60],
+      beetle_egg: [650, 9.1],
+      ant_egg: [325, 7.8],
+    },
+    jellyStats: { reloadMs: 5000, knockback: 900 },
+    markLockSeconds: 300,
+  });
+  assert.equal(buffed.jellyReloadValue, 16458);
+  assert.equal(patchedPayloads.length, 1);
+  const patched = patchedPayloads[0];
+  assert.equal(WebAssembly.validate(patched), true);
+  const view = new DataView(patched.buffer, patched.byteOffset, patched.byteLength);
+  assert.equal(view.getFloat64(5169565 + 1, true), 60);
+  assert.equal(view.getFloat64(5169965 + 1, true), 60);
+  assert.equal(view.getFloat64(2922494 + 1, true), 60);
+  assert.equal(view.getFloat64(2922895 + 1, true), 60);
+  assert.equal(view.getFloat64(5105281 + 1, true), 650);
+  assert.equal(view.getFloat64(5105681 + 1, true), 9.1);
+  assert.equal(view.getFloat64(5185724 + 1, true), 325);
+  assert.equal(view.getFloat64(5186124 + 1, true), 7.8);
+  assert.equal(view.getFloat64(5145551 + 1, true), 900);
+  assert.equal(view.getFloat32(5470435 + 1, true), 300);
+});

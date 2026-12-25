@@ -11,7 +11,12 @@ npm run catalog:check
 
 生成器同时生成主世界的 `catalog.json`、`summon-buff.json` 和 C++ 枚举注册表，`--check` 同时校验三份产物。注册表随源码提交，正常 C++ 构建无需运行 Python。
 
-主世界默认使用原始 `catalog.json`。选择可选的召唤物强化目录：
+主世界默认目录 `catalog.json` 已包含以下本地平衡调整（原始 `raw` 证据保持原值）：
+- Stick、Magic Stick 各稀有度的 `derived.attributes.mob_health`、`mob_damage` 调整为原版导出值的 **2 倍**（记于 `localSimulation.stickBuff`）。
+- Jelly 冷却时间由 `10s` 下调至 **`5s`**，各稀有度 `derived.attributes.knockback` 提高为原版导出值的 **3 倍**（记于 `localSimulation.jellyBuff`）。
+- Dark Mark 全稀有度（含 Eternal/Unique）的 `derived.attributes.lock_in_hel` 统一为 **`300` 秒（5 分钟）**（记于 `localSimulation.markBuff`）。
+
+选择可选的召唤物强化目录：
 
 ```sh
 npm start -- --catalog data/catalog/summon-buff.json
@@ -19,7 +24,7 @@ npm start -- --catalog data/catalog/summon-buff.json
 build/world/native/world_host --catalog data/catalog/summon-buff.json
 ```
 
-`summon-buff.json` 是完整的主世界目录，仅将 Stick、Magic Stick、Beetle Egg、Ant Egg 各稀有度的 `derived.attributes.mob_health`、`mob_damage` 乘以 1.3；Unique 沿用现有 Eternal 继承规则。原始 `raw` 证据、花瓣本体属性、其他召唤来源和野生怪物数值保持原值，调整在 `localSimulation.summonBuff` 中标为本地配置。召唤物直接读取所选目录的数值，生命值继续叠加 Summoner 天赋。
+`summon-buff.json` 是完整的主世界目录：Stick、Magic Stick 保持相对原版 2 倍（不与 1.3 倍叠加），Jelly 保持 `5s` 冷却与 3 倍推力，Dark Mark 保持全稀有度 5 分钟禁足，Beetle Egg、Ant Egg 各稀有度的 `derived.attributes.mob_health`、`mob_damage` 乘以 1.3；Unique 沿用现有 Eternal 继承规则。原始 `raw` 证据、其他花瓣属性和野生怪物数值保持原值，调整在 `localSimulation.summonBuff` 中标为本地配置。召唤物直接读取所选目录的数值，生命值继续叠加 Summoner 天赋；服务端同时通过 `/world/accounts/policy` 下发当前目录的召唤物、Jelly 与 Dark Mark 面板数值，供客户端适配器同步更新游戏内 tooltip 显示。
 
 `--catalog` 的相对路径基于启动时的工作目录。启动记录包含所选文件路径，启动及 health 记录均包含所选目录的 SHA-256。此选项只用于主世界，不能与 `--rift` 同用；Rift 仍固定加载现有的 `rift.json`，生成器的 `--rift` 行为不变。
 

@@ -197,8 +197,8 @@ void hel_revival_and_high_rarity_duration() {
     const auto old_position = world->bodies().find(old_body)->position;
     require(!world->mark_respawn(old_life), "Hel cannot revive an unfinished Mark");
     const auto request = activation(*world);
-    require(request.confinement_seconds == 3600,
-            "Eternal and inherited Unique Marks must confine for one hour");
+    require(request.confinement_seconds == 300,
+            "Eternal and inherited Unique Marks must confine for five minutes");
     const auto reserved = world->available_mark_spawn(request.account);
     require(reserved && !world->mark_respawn(old_life, core::Vec2{-10, -10}) &&
                 world->players().find_life(old_life)->phase == sim::PlayerPhase::dead,
