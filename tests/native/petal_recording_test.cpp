@@ -2506,6 +2506,148 @@ void desert_stick_sequential_summons_and_lifetime() {
   }
 }
 
+void stick_summons_at_petal_position() {
+  const auto summons = [](const w::WorldInstance& world) {
+    std::vector<core::EntityId> result;
+    for (const auto& body : world.bodies().snapshot()) {
+      const auto* value = world.profile(body.id);
+      if (value && value->kind == w::EntityKind::mob && value->mob == w::Mob::sandstorm &&
+          value->owner == core::AccountId(1)) result.push_back(body.id);
+    }
+    return result;
+  };
+  const auto summon_event_position = [](const w::WorldInstance& world, core::EntityId entity) {
+    for (const auto& event : world.events()) {
+      const auto* summoned = event.get<w::event::PetalSummon>();
+      if (summoned && event.entity == entity) return event.position;
+    }
+    return core::Vec2{};
+  };
+
+  // Large Eternal Sandstorm overlapping the flower and prior Sandstorms must
+  // still spawn at the Stick petal's exact position (including when extended).
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::stick, w::Rarity::eternal};
+    auto world = make_world(loadout);
+    auto rules = world->combat_rules();
+    // Advance phase to pi (directly left of the flower) at t = 5s.
+    rules.orbit_speed = std::numbers::pi / 5.0;
+    world->set_combat_rules(rules);
+    const auto stick = world->petal_states().front().entity;
+    action(*world, 1, sim::input_attack_bit);
+    // make_world already ran one 0.05s step, so 98 more steps reach 4.95s.
+    steps(*world, 98);
+    check(summons(*world).empty(), "Eternal Stick waits five seconds before summoning");
+    action(*world, 2, sim::input_attack_bit);
+    world->step(.05);
+    const auto first_batch = summons(*world);
+    check(first_batch.size() == 1, "Eternal Stick spawns its first Sandstorm at five seconds");
+    if (!first_batch.empty()) {
+      const auto first = first_batch.front();
+      const auto stick_pos = world->bodies().find(stick)->position;
+      const auto storm_pos = world->bodies().find(first)->position;
+      const auto owner_pos = world->bodies().find(player(*world).body)->position;
+      check(stick_pos.x < owner_pos.x - 100 &&
+                (storm_pos - stick_pos).length() < 1e-6 &&
+                (summon_event_position(*world, first) - stick_pos).length() < 1e-6,
+            "Eternal Stick spawns its Sandstorm at the extended Stick petal position");
+    }
+    // Second summon while overlapping the existing Sandstorm and flower (100 steps = +5.00s).
+    steps(*world, 99);
+    world->step(.05);
+    const auto second_batch = summons(*world);
+    check(second_batch.size() == 2, "Eternal Stick spawns a second Sandstorm at ten seconds");
+    if (second_batch.size() == 2) {
+      const auto second = second_batch.back();
+      const auto stick_pos = world->bodies().find(stick)->position;
+      const auto storm_pos = world->bodies().find(second)->position;
+      check((storm_pos - stick_pos).length() < 1e-6,
+            "subsequent Sandstorms spawn at the Stick position without body-avoidance displacement");
+    }
+  }
+
+  // When Stick orbits a Moon away from the flower, the Sandstorm spawns at the
+  // Stick around the Moon rather than beside the flower.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::moon, w::Rarity::legendary};
+    loadout[1] = {w::Petal::stick, w::Rarity::legendary};
+    auto world = make_world(loadout);
+    steps(*world, 5);
+    core::EntityId moon, stick;
+    for (const auto& state : world->petal_states()) {
+      if (state.kind == w::Petal::moon) moon = state.entity;
+      if (state.kind == w::Petal::stick) stick = state.entity;
+    }
+    check(moon.valid() && stick.valid(), "Moon and Stick materialize together");
+    if (moon.valid() && stick.valid()) {
+      world->bodies().find(moon)->position = {3400, 3000};
+      world->bodies().find(stick)->position = {3400, 3200};
+      std::vector<core::EntityId> active;
+      for (unsigned i = 0; i < 120 && active.empty(); ++i) {
+        world->step(.05);
+        active = summons(*world);
+      }
+      check(active.size() == 1, "Moon-anchored Stick summons a Sandstorm");
+      if (!active.empty()) {
+        const auto stick_pos = world->bodies().find(stick)->position;
+        const auto storm_pos = world->bodies().find(active.front())->position;
+        const auto owner_pos = world->bodies().find(player(*world).body)->position;
+        check((stick_pos - owner_pos).length() > 250 &&
+                  (storm_pos - stick_pos).length() < 1e-6,
+              "Moon-anchored Stick spawns Sandstorm at the Stick position around Moon");
+      }
+    }
+  }
+
+  // If the orbiting Stick pokes inside a wall, clamp along the wall next to the
+  // Stick without spawning inside blocked geometry or flinging to +x.
+  {
+    auto walled = w::GardenMap::load_from_text(R"({
+      "schema":"world.compiled-map/1","mapId":"stick-wall","source":{"sha256":"test"},
+      "grid":{"width":100,"height":100,"tileWidth":64},
+      "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
+      "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
+      "spawn":[3000,3000],
+      "collision":[[[2800,2600],[2960,2600],[2960,3400],[2800,3400]]],
+      "spawnAreas":[],"checkpoints":[],"warps":[],
+      "respawnAreas":[{"x":2980,"y":2900,"width":200,"height":200,"center":[3000,3000],
+                      "shape":{"kind":"rectangle","points":[[2980,2900],[3180,2900],[3180,3100],[2980,3100]]}}]
+    })");
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::stick, w::Rarity::legendary};
+    auto world =
+        std::make_unique<w::WorldInstance>(core::WorldInstanceId(92), std::move(walled), 7, catalog());
+    world->enqueue_loadout(core::AccountId(1), loadout);
+    world->enqueue_level(core::AccountId(1), 55);
+    world->enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    world->enqueue_fixture("empty");
+    world->step(.05);
+    auto rules = world->combat_rules();
+    rules.orbit_speed = std::numbers::pi / 5.0;
+    world->set_combat_rules(rules);
+    world->bodies().find(player(*world).body)->position = {3000, 3000};
+    world->profile(player(*world).body)->previous_position = {3000, 3000};
+    action(*world, 1, sim::input_attack_bit);
+    std::vector<core::EntityId> active;
+    for (unsigned i = 0; i < 120 && active.empty(); ++i) {
+      world->step(.05);
+      active = summons(*world);
+    }
+    check(active.size() == 1, "Stick poking into a wall still summons a Sandstorm");
+    if (!active.empty()) {
+      const auto storm_pos = world->bodies().find(active.front())->position;
+      const auto radius = world->profile(active.front())->radius;
+      check(!world->map().mob_blocked(storm_pos, radius) &&
+                world->map().reachable(storm_pos, w::GardenMap::mob_wall_radius(radius)) &&
+                storm_pos.x >= 2985 - 1e-3 && storm_pos.x <= 3000 + 1e-3 &&
+                std::abs(storm_pos.y - 3000) < 10,
+            "walled Stick clamps Sandstorm cleanly to the playable wall face beside the Stick");
+    }
+  }
+}
+
 void factory_clay_travel_radius() {
   for (unsigned rarity_index = 0; rarity_index < 10; ++rarity_index) {
     const auto rarity = static_cast<w::Rarity>(rarity_index);
@@ -2845,6 +2987,7 @@ int main() {
   sewers_bubble_trajectory();
   petal_projection_preserves_swept_path();
   desert_stick_sequential_summons_and_lifetime();
+  stick_summons_at_petal_position();
   factory_clay_travel_radius();
   factory_missile_recorded_motion();
   factory_laser_native_beam();
