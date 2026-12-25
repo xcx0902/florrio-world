@@ -132,6 +132,7 @@ test('CDN export contains the complete public asset set and the same runtime tra
     const bundle = await exportCdn({ output });
     assert.equal(bundle.client, 'adapted');
     assert.equal(bundle.headers['Access-Control-Allow-Origin'], '*');
+    assert.equal(bundle.headers['Cache-Control'], 'public, max-age=0, must-revalidate');
     const files = new Map(bundle.files.map((file) => [file.path, file]));
     assert.equal(await readFile(path.join(output, 'client.js'), 'utf8'), adaptClient().source);
     assert.equal(files.get('client.wasm').contentType, 'application/wasm');
@@ -143,10 +144,10 @@ test('CDN export contains the complete public asset set and the same runtime tra
     }
     const metadata = JSON.parse(await readFile(path.join(output, 'cdn-manifest.json'), 'utf8'));
     assert.deepEqual(metadata.files, bundle.files);
-    assert.match(
-      await readFile(path.join(output, '_headers'), 'utf8'),
-      /Content-Type: application\/wasm/,
-    );
+    assert.deepEqual(metadata.headers, bundle.headers);
+    const headers = await readFile(path.join(output, '_headers'), 'utf8');
+    assert.match(headers, /^\/\*\n(?:  [^\n]+\n)*  Cache-Control: public, max-age=0, must-revalidate\n/);
+    assert.match(headers, /Content-Type: application\/wasm/);
     const app = JSON.parse(await readFile(path.join(output, 'manifest.json'), 'utf8'));
     for (const icon of app.icons) assert.ok(files.has(icon.src.replace(/^\.\//, '')));
     for (const name of ['register.css', 'report-bug.css', 'game-icons.css']) {
