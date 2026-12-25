@@ -191,6 +191,7 @@ void migration(const std::filesystem::path& path) {
       "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
       "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
       "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+      "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
       "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
       "ALTER TABLE profiles DROP COLUMN equipment_slots;"
       "ALTER TABLE world_progress DROP COLUMN selected_map;"
@@ -207,7 +208,7 @@ void migration(const std::filesystem::path& path) {
                 guests.register_account("NewAccount", "example-password").success &&
                 guests.world_settings().allow_guests &&
                 guests.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 42 &&
+                scalar(path, "PRAGMA user_version") == 43 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=15") == 1,
             "Schema 14 migration must preserve existing accounts without inventing passwords");
   }
@@ -256,6 +257,7 @@ void drop_settings_migration(const std::filesystem::path& path) {
       "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
       "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
       "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+      "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
       "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
       "ALTER TABLE profiles DROP COLUMN equipment_slots;"
       "ALTER TABLE world_progress DROP COLUMN selected_map;"
@@ -273,7 +275,7 @@ void drop_settings_migration(const std::filesystem::path& path) {
     require(migrated.has_account(account) && migrated.is_admin(account) &&
                 migrated.world_settings().version == 1 && !migrated.world_settings().allow_guests &&
                 migrated.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 42 &&
+                scalar(path, "PRAGMA user_version") == 43 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=18") == 1,
             "Schema 17 upgrades must default to 1x and preserve policy, version and accounts");
     require(migrated.admin_update_settings(account, 1, false, 4294967295LL).committed &&
@@ -299,6 +301,7 @@ void spawn_area_settings_migration(const std::filesystem::path& path) {
   execute(path, "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
                 "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
                 "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+                "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
                 "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
                 "DROP TABLE spawn_area_overrides; ALTER TABLE world_settings DROP COLUMN area_per_mob;"
                 "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=33; PRAGMA user_version=32;");
@@ -422,6 +425,7 @@ void squad_settings_migration(const std::filesystem::path& path) {
   execute(path, "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
                 "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
                 "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+                "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
                 "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
                 "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"
                 "ALTER TABLE world_settings DROP COLUMN area_per_mob; ALTER TABLE world_settings DROP COLUMN super_spawn_cooldown_seconds;"
@@ -436,7 +440,7 @@ void squad_settings_migration(const std::filesystem::path& path) {
                 migrated.world_settings().squad_level_limit == 20 &&
                 migrated.world_settings().version == 3 && !migrated.world_settings().allow_guests &&
                 migrated.world_settings().base_drop_multiplier == 5 &&
-                scalar(path, "PRAGMA user_version") == 42 &&
+                scalar(path, "PRAGMA user_version") == 43 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=26") == 1 &&
                 migrated.admin_update_settings(account, 3, false, 5, std::nullopt, 199).committed,
             "Schema 25 migration must seed the old limit and preserve policy, version and accounts");
@@ -483,6 +487,36 @@ void routes(const std::filesystem::path& path) {
                   R"({"username":"httpuser","password":"another-password"})")
                   .status == 409,
       "HTTP registration, credential recovery and token validation must identify one account");
+  auto world = florr::test::empty_world();
+  florr::app::Sessions sessions(guests, &world);
+  const auto prefs = [&](std::string_view method, std::string_view auth,
+                         std::string_view body = "", std::string_view type = "application/json") {
+    return florr::net::handle_chat_preferences_request(method, auth, type, body, guests, sessions);
+  };
+  const auto bearer = "Bearer " + token;
+  require(prefs("GET", "").status == 401 &&
+              prefs("GET", "Bearer " + std::string(64, 'f')).status == 401 &&
+              prefs("DELETE", bearer).status == 405 &&
+              prefs("POST", bearer, R"({"superCraft":false})", "text/plain").status == 415 &&
+              prefs("POST", bearer, R"({"superCraft":"no"})").status == 400 &&
+              prefs("POST", bearer, R"({})").status == 400 &&
+              prefs("POST", bearer, R"({"superCraft":true,"extra":1})").status == 400,
+          "Chat preferences route must enforce auth, method, media type and strict JSON schema");
+  const auto initial = prefs("GET", bearer);
+  require(initial.status == 200 &&
+              florr::core::parse_json(initial.body).at("superCraft").as_bool(),
+          "Super Craft broadcast preference defaults to enabled");
+  const auto disabled = prefs("POST", bearer, R"({"superCraft":false})");
+  require(disabled.status == 200 &&
+              !florr::core::parse_json(disabled.body).at("superCraft").as_bool() &&
+              !guests.social_settings(token).super_craft_chat &&
+              !florr::core::parse_json(prefs("GET", bearer).body).at("superCraft").as_bool(),
+          "Disabling Super Craft broadcast preference must persist and be readable");
+  const auto reenabled = prefs("POST", bearer, R"({"superCraft":true})");
+  require(reenabled.status == 200 &&
+              florr::core::parse_json(reenabled.body).at("superCraft").as_bool() &&
+              guests.social_settings(token).super_craft_chat,
+          "Re-enabling Super Craft broadcast preference must persist");
 }
 }  // namespace
 

@@ -67,11 +67,25 @@ test(
       ]);
       assert.deepEqual(concurrent.map((response) => response.status).sort(), [201, 409]);
       assert.equal((await fetch(host.url + 'world/health')).status, 200);
+      const authHeaders = { Authorization: 'Bearer ' + account.token };
+      assert.equal((await fetch(host.url + 'world/accounts/chat-preferences')).status, 401);
+      assert.deepEqual(
+        await (await fetch(host.url + 'world/accounts/chat-preferences', { headers: authHeaders })).json(),
+        { superCraft: true },
+      );
+      assert.equal((await post('chat-preferences', { superCraft: 'yes' }, authHeaders)).status, 400);
+      const updatedPrefs = await post('chat-preferences', { superCraft: false }, authHeaders);
+      assert.equal(updatedPrefs.status, 200);
+      assert.deepEqual(await updatedPrefs.json(), { superCraft: false });
       await host.close();
       host = await startWorldHost({ database });
       const updated = { ...input, password: reset.password };
       assert.deepEqual(await (await post('token', updated)).json(), account);
       assert.equal((await post('verify', { token: account.token })).status, 204);
+      assert.deepEqual(
+        await (await fetch(host.url + 'world/accounts/chat-preferences', { headers: authHeaders })).json(),
+        { superCraft: false },
+      );
     } finally {
       await host?.close();
       await rm(directory, { recursive: true, force: true });

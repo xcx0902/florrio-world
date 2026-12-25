@@ -76,15 +76,16 @@ void publish_guild_tags(const std::filesystem::path& path) {
 void social_settings_persistence(const std::filesystem::path& path) {
   using florr::store::SocialSettings;
   const SocialSettings defaults;
-  const SocialSettings enabled{true, true, true, true, true, true};
-  const SocialSettings disabled{false, false, false, false, false, false};
-  const SocialSettings mixed{true, false, true, false, true, false};
+  const SocialSettings enabled{true, true, true, true, true, true, true};
+  const SocialSettings disabled{false, false, false, false, false, false, false};
+  const SocialSettings mixed{true, false, true, false, true, false, false};
   std::string first, second;
   {
     florr::store::Guests guests(path);
     first = named(guests, "SettingsA"); second = named(guests, "SettingsB");
     require(!defaults.auto_join_squads && defaults.receive_squad_invites && defaults.local_chat &&
             defaults.whispers && defaults.squad_chat && defaults.guild_chat &&
+            defaults.super_craft_chat &&
             guests.social_settings(first) == defaults && guests.social_settings("missing") == defaults,
             "Absent social settings return the configured defaults");
     require(!guests.save_social_settings("missing", enabled) &&
@@ -112,7 +113,7 @@ void social_settings_persistence(const std::filesystem::path& path) {
     require(guests.social_settings(third) == defaults,
             "SQLite defaults agree with absent social preferences");
     for (const auto* column : {"auto_join_squads", "receive_squad_invites", "local_chat", "whispers",
-                               "squad_chat", "guild_chat"}) {
+                               "squad_chat", "guild_chat", "super_craft_chat"}) {
       const auto sql = std::string("UPDATE social_settings SET ") + column + "=2";
       bool rejected{};
       try { execute(path, sql.c_str()); } catch (const std::runtime_error&) { rejected = true; }
@@ -297,8 +298,8 @@ void guild_lifecycle(const std::filesystem::path& path) {
             guests.set_blocked(member, third, true).committed &&
             guests.clear_blocks(member) == 1 && guests.clear_blocks(member) == 0,
             "Unblock, missing-target feedback and clear counts remain durable");
-    require(scalar(path, "PRAGMA user_version") == 42 &&
-                scalar(path, "SELECT count(*) FROM schema_migrations") == 42 &&
+    require(scalar(path, "PRAGMA user_version") == 43 &&
+                scalar(path, "SELECT count(*) FROM schema_migrations") == 43 &&
                 scalar(path, "SELECT count(*) FROM pragma_foreign_key_check") == 0,
             "Schema migration and relational invariants hold");
   }
@@ -383,7 +384,7 @@ void upgrade_eleven(const std::filesystem::path& path) {
               upgraded.social_settings(account) == florr::store::SocialSettings{} &&
               upgraded.save_social_settings(account, {true, false, true, false, true, false}) &&
               upgraded.create_guild(account, "Preserved", "UP").committed &&
-              scalar(path, "PRAGMA user_version") == 42 &&
+              scalar(path, "PRAGMA user_version") == 43 &&
               scalar(path, "SELECT count(*) FROM schema_migrations WHERE version<=11") == 11,
           "Schema 11 migration preserves existing identity, progress and historical checksums");
 }
@@ -410,6 +411,7 @@ void upgrade_twelve(const std::filesystem::path& path, bool has_social_settings)
   // Both schema 12 variants existed: the deployed guild-only migration and a
   // later build which appended social_settings without advancing user_version.
   if (!has_social_settings) execute(path, "DROP TABLE social_settings");
+  else execute(path, "ALTER TABLE social_settings DROP COLUMN super_craft_chat");
   const std::string checksum = has_social_settings
       ? "c307e5ef5168f20d2a7217c17ac2fdc00ddef593acc3d25d44494cb4ead9ea02"
       : "a53fdb847bd2916634a5e73f69cc3adf33adab1d288a75f93a1eb3de2b9ddfd7";
@@ -446,7 +448,7 @@ void upgrade_twelve(const std::filesystem::path& path, bool has_social_settings)
                 upgraded.blocked_accounts(account) == std::vector<std::string>{member},
             "Preferences migration must preserve account progress and existing social data");
     require(
-        scalar(path, "PRAGMA user_version") == 42 &&
+        scalar(path, "PRAGMA user_version") == 43 &&
             scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=13") == 1 &&
             scalar(path, ("SELECT count(*) FROM schema_migrations WHERE version=12 AND checksum='" +
                           checksum + "'")

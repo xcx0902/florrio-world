@@ -96,6 +96,7 @@ struct Client {
     std::uint32_t handle{};
     std::string name;
     std::uint32_t petal_owner{};
+    std::uint32_t follow{};
     std::uint32_t counter{};
     float x{}, y{}, radius{}, zoom{1}, orbit_speed{};
     float camera_x{}, camera_y{};
@@ -433,7 +434,7 @@ struct Client {
           entity.monotonic_time = reader.f64();
           break;
         case entity_field::view_follow:
-          (void)reader.u32();
+          entity.follow = reader.u32();
           break;
         case entity_field::position_y:
           entity.y = reader.f32();
@@ -4723,7 +4724,7 @@ void hide_other_petals_exceptions(const std::filesystem::path& path) {
   owner.identify();
   viewer.identify();
   const auto equip = [&](std::string op_prefix, std::initializer_list<w::Petal> kinds) {
-    std::vector<florr::store::EquipmentUpdate> updates;
+    std::vector<florr::store::EquipmentEntry> updates;
     std::uint32_t slot = 0;
     for (const auto kind : kinds) {
       const auto type = w::client_petal(kind);
@@ -4732,7 +4733,7 @@ void hide_other_petals_exceptions(const std::filesystem::path& path) {
                               type, 8).committed,
                 "Hide-other-petals exception fixture must grant test petals");
       }
-      updates.push_back({slot++, type, kind == w::Petal::basic ? 0u : 8u});
+      updates.push_back({slot++, type, kind == w::Petal::basic ? 0 : 8});
     }
     while (slot < 5) updates.push_back({slot++, 0u, 0u});
     require(guests.change_equipment(owner.identity, op_prefix + "-equip",
@@ -4785,7 +4786,7 @@ void hide_other_petals_exceptions(const std::filesystem::path& path) {
 
   // Batch 1: ordinary Basic must stay hidden while Bulb, Mark, Yggdrasil and Moon remain visible.
   equip("batch1", {w::Petal::basic, w::Petal::bulb, w::Petal::mark, w::Petal::yggdrasil, w::Petal::moon});
-  advance_both(210, 0.5);
+  advance_both(2100);
   require(!viewer_sees_other_petal(viewer, w::Petal::basic) &&
               viewer_sees_other_petal(viewer, w::Petal::bulb) &&
               viewer_sees_other_petal(viewer, w::Petal::mark) &&
@@ -4815,8 +4816,8 @@ void hide_other_petals_exceptions(const std::filesystem::path& path) {
 
   // Batch 2: Wax plus ground-deployed Monstera, Honey and Ankh must remain visible while Basic stays hidden.
   equip("batch2", {w::Petal::basic, w::Petal::wax, w::Petal::monstera, w::Petal::honey, w::Petal::ankh});
-  for (unsigned i = 0; i < 70; ++i) {
-    world.step(0.5);
+  for (unsigned i = 0; i < 700; ++i) {
+    world.step(0.05);
     owner.publish();
     reloaded.publish();
   }
@@ -5032,6 +5033,98 @@ void camera_axis_sparse_projection(const std::filesystem::path& path) {
           "Stationary flower must not emit camera updates");
 }
 
+void super_craft_chat_toggle(const std::filesystem::path& path) {
+  std::string muted_id;
+  {
+    florr::store::Guests guests(path);
+    w::WorldInstance world(core::WorldInstanceId(51), garden(), 79, content_catalog());
+    world.enqueue_fixture("empty");
+    world.step(.05);
+    app::Sessions sessions(guests, &world);
+    Client crafter(sessions), muted(sessions), viewer(sessions);
+    const auto enter = [&](Client& client, const char* name) {
+      const auto token = guests.identify("").token;
+      require(guests.set_name(token, name).committed, "Cannot name Super Craft toggle player");
+      client.identify(token);
+      client.send(requests({{1, client_command::ready, {1}}}));
+      world.enqueue_level(client.session.account(), 75);
+    };
+    enter(crafter, "Crafter");
+    enter(muted, "Muted");
+    enter(viewer, "Viewer");
+    muted_id = muted.identity;
+    world.step(.05);
+    for (auto* client : {&crafter, &muted, &viewer}) client->publish();
+
+    require(sessions.set_super_craft_chat(muted.identity, false) &&
+                !guests.social_settings(muted.identity).super_craft_chat &&
+                guests.social_settings(viewer.identity).super_craft_chat,
+            "Disabling Super Craft chat must persist without affecting other accounts");
+
+    // Seed enough Ultra Basic (type 1, rarity 6) to guarantee at least one Super (rarity 7),
+    // plus Unusual Square (type 4, rarity 1) to craft Rare Square (rarity 2).
+    require(guests.pickup(crafter.identity, "super-mats", 1, 6, 4000).committed &&
+                guests.pickup(crafter.identity, "square-mats", 4, 1, 250).committed,
+            "Cannot seed Super Craft toggle materials");
+    const auto super_craft = wire::Writer{}.varuint(4000).varuint(4000).varuint(1).u8(6).bytes;
+    crafter.send(requests({{2, client_command::craft, super_craft}}));
+    const auto super_produced = crafter.craft_results.back()[3];
+    require(super_produced > 0, "Expected at least one Super Basic crafted");
+    const auto square_craft = wire::Writer{}.varuint(250).varuint(250).varuint(4).u8(1).bytes;
+    crafter.send(requests({{3, client_command::craft, square_craft}}));
+    const auto square_produced = crafter.craft_results.back()[3];
+    require(square_produced > 0, "Expected at least one Rare Square crafted");
+
+    // Spawn a Super mob to verify Super mob broadcasts remain unaffected.
+    (void)world.spawn_mob_from_catalog(w::Mob::rock, w::Rarity::super, {6500, 6500});
+    world.step(.05);
+    for (int tick = 0; tick < 3; ++tick) {
+      for (auto* client : {&crafter, &muted, &viewer}) client->publish();
+    }
+    const auto count_petal = [](const Client& client, std::string_view petal_arg) {
+      return std::ranges::count_if(client.localized_notices, [&](const auto& notice) {
+        return notice.first == wire::chat_key_id("Chat/PetalCraftedNamed") &&
+               notice.second.size() == 2 && notice.second[0] == petal_arg &&
+               notice.second[1] == "Crafter";
+      });
+    };
+    const auto count_key = [](const Client& client, std::string_view key) {
+      return std::ranges::count_if(client.localized_notices, [&](const auto& notice) {
+        return notice.first == wire::chat_key_id(key);
+      });
+    };
+    require(count_petal(viewer, "1/7") == super_produced &&
+                count_petal(crafter, "1/7") == super_produced &&
+                count_petal(muted, "1/7") == 0,
+            "Disabling Super Craft chat must suppress Super craft notices only for that account");
+    require(count_petal(viewer, "4/2") == square_produced &&
+                count_petal(muted, "4/2") == square_produced &&
+                count_key(muted, "Chat/MobSpawnedHere") == 1,
+            "Disabling Super Craft chat must not suppress Rare Square crafts or Super mob spawns");
+
+    // Re-enabling immediately restores Super craft notices for the same session.
+    require(sessions.set_super_craft_chat(muted.identity, true) &&
+                guests.social_settings(muted.identity).super_craft_chat,
+            "Re-enabling Super Craft chat failed");
+    require(guests.pickup(crafter.identity, "super-mats-2", 1, 6, 4000).committed,
+            "Cannot seed second Super batch");
+    crafter.send(requests({{4, client_command::craft, super_craft}}));
+    const auto second_super = crafter.craft_results.back()[3];
+    require(second_super > 0, "Expected second Super Basic crafted");
+    for (int tick = 0; tick < 3; ++tick) {
+      for (auto* client : {&crafter, &muted, &viewer}) client->publish();
+    }
+    require(count_petal(muted, "1/7") == second_super &&
+                count_petal(viewer, "1/7") == super_produced + second_super,
+            "Re-enabling Super Craft chat must restore Super craft notices immediately");
+    require(sessions.set_super_craft_chat(muted.identity, false),
+            "Persist final disabled preference for restart check");
+  }
+  florr::store::Guests reopened(path);
+  require(!reopened.social_settings(muted_id).super_craft_chat,
+          "Disabled Super Craft chat preference must survive host restart");
+}
+
 void ankh_teleport_camera_sync(const std::filesystem::path& path) {
   florr::store::Guests guests(path);
   w::WorldInstance world(core::WorldInstanceId(42), garden(), 42, content_catalog());
@@ -5045,7 +5138,7 @@ void ankh_teleport_camera_sync(const std::filesystem::path& path) {
   mover.receipt(mover.tick);
   observer.receipt(observer.tick);
   const auto ankh_type = w::client_petal(w::Petal::ankh);
-  require(guests.grant_inventory(mover.identity, {{ankh_type, 4, 1}}).committed,
+  require(guests.pickup(mover.identity, "ankh", ankh_type, 4).committed,
           "Grant Legendary Ankh to mover");
   mover.send(requests({{1, client_command::ready, {1}}}));
   observer.send(requests({{1, client_command::ready, {1}}}));
@@ -5065,15 +5158,18 @@ void ankh_teleport_camera_sync(const std::filesystem::path& path) {
   world.bodies().find(observer_record->body)->position = ankh_spot + core::Vec2{150, 0};
 
   // Equip Ankh in slot 0 and wait for reload + activation to place it on the ground.
-  mover.send(requests({{2, client_command::equip, wire::Writer{}.varuint(0).varuint(ankh_type).u8(4).bytes}}));
-  for (int i = 0; i < 90; ++i) {
+  mover.send(requests({{2, client_command::equip_from_inventory,
+                        wire::Writer{}.u8(0).varuint(ankh_type).u8(4).bytes},
+                       {3, client_command::input, input(0, 0, 5)}}));
+  for (int i = 0; i < 360; ++i) {
     step_both();
   }
-  const auto states = world.petal_states();
   core::EntityId placed_ankh;
-  for (const auto& state : states) {
-    if (state.owner_life == mover_record->life && state.kind == w::Petal::ankh && state.placed.valid()) {
-      placed_ankh = state.placed;
+  for (const auto& entity : world.visible_entities()) {
+    const auto* profile = world.profile(entity.id);
+    if (profile && profile->owner_life == mover_record->life &&
+        profile->petal == w::Petal::ankh && !profile->orbit) {
+      placed_ankh = entity.id;
       break;
     }
   }
@@ -5086,7 +5182,8 @@ void ankh_teleport_camera_sync(const std::filesystem::path& path) {
   mover.snapped_transforms.clear();
   observer.snapped_transforms.clear();
 
-  mover.send(requests({{3, client_command::equip, wire::Writer{}.varuint(0).varuint(0).bytes}}));
+  mover.send(requests({{4, client_command::unequip_to_inventory,
+                        wire::Writer{}.u8(0).varuint(ankh_type).u8(4).bytes}}));
   step_both();
 
   const auto& mover_view = mover.entities.at(32770);
@@ -5172,6 +5269,7 @@ int main(int argc, char** argv) {
     localized_mob_chat(temporary.path / "super-chat.sqlite", w::Rarity::super, {0x2b, 0xff, 0xa3});
     localized_mob_chat(temporary.path / "eternal-chat.sqlite", w::Rarity::eternal, {0xee, 0xee, 0xee});
     localized_corpse_chat(temporary.path / "localized-corpse-chat.sqlite");
+    super_craft_chat_toggle(temporary.path / "super-craft-chat-toggle.sqlite");
     squad_authoritative_status(temporary.path / "squad-status.sqlite");
     antennae_visibility(temporary.path / "antennae.sqlite");
     antennae_slow_consumer(temporary.path / "antennae-slow-consumer.sqlite");

@@ -210,6 +210,7 @@ struct SocialSettings {
   bool whispers{true};
   bool squad_chat{true};
   bool guild_chat{true};
+  bool super_craft_chat{true};
   bool operator==(const SocialSettings&) const = default;
 };
 
