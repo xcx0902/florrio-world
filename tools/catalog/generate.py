@@ -7,15 +7,18 @@ mechanically derived display values under ``derived``.  It never invents a
 server algorithm. Simulation defaults are local choices except where linked
 recording evidence supplies measured radii; Rock ranges and summon ratios keep
 their explicit inference boundaries in docs/protocol/evidence/ant-hell-radii.json.
+The separate summon-buff variant applies a documented local balance adjustment
+to derived summon attributes while retaining the original raw evidence.
 
 Usage:
-  python3 tools/catalog/generate.py            # write data/catalog/catalog.json
+  python3 tools/catalog/generate.py            # write World catalogs and registry
   python3 tools/catalog/generate.py --check    # fail when the file is stale
   python3 tools/catalog/generate.py --self-test
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import re
@@ -30,6 +33,7 @@ PETALS_SOURCE = REFERENCE / "exports" / "petals.jsonl"
 MOBS_SOURCE = REFERENCE / "exports" / "mobs.jsonl"
 CANDIDATES_SOURCE = REFERENCE / "analysis" / "catalog-candidates.json"
 OUTPUT = ROOT / "data" / "catalog" / "catalog.json"
+SUMMON_BUFF_OUTPUT = ROOT / "data" / "catalog" / "summon-buff.json"
 RIFT_OUTPUT = ROOT / "data" / "catalog" / "rift.json"
 RIFT_EXPORTS = ROOT / "data" / "catalog" / "rift-exports"
 REGISTRY_OUTPUT = ROOT / "server" / "world" / "catalog_registry.hpp"
@@ -588,6 +592,27 @@ def build_catalog(*, rift: bool = False) -> dict[str, Any]:
     return catalog
 
 
+def build_summon_buff_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
+    result = copy.deepcopy(catalog)
+    result["version"] += "-summon-buff"
+    sources = ("stick", "magic_stick", "beetle_egg", "ant_egg")
+    attributes = ("mob_health", "mob_damage")
+    result["localSimulation"]["summonBuff"] = {
+        "petals": list(sources),
+        "attributes": list(attributes),
+        "multiplier": 1.3,
+    }
+    for petal in result["petals"]:
+        if petal["sid"] not in sources:
+            continue
+        for rarity in petal["rarities"]:
+            if "derived" not in rarity:
+                continue
+            for attribute in attributes:
+                rarity["derived"]["attributes"][attribute] *= 1.3
+    return result
+
+
 def serialized(catalog: dict[str, Any]) -> str:
     return json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
 
@@ -652,7 +677,10 @@ def main() -> int:
     catalog = build_catalog(rift=args.rift)
     self_test(catalog)
     outputs = {RIFT_OUTPUT: serialized(catalog)} if args.rift else {
-        OUTPUT: serialized(catalog), REGISTRY_OUTPUT: registry_header(catalog)}
+        OUTPUT: serialized(catalog),
+        SUMMON_BUFF_OUTPUT: serialized(build_summon_buff_catalog(catalog)),
+        REGISTRY_OUTPUT: registry_header(catalog),
+    }
     if args.check:
         for path, text in outputs.items():
             if not path.is_file() or path.read_text(encoding="utf-8") != text:

@@ -108,6 +108,48 @@ void drop_chance_contract(const w::WorldCatalog& catalog) {
         "each petal keeps its actual droppable tier mask");
 }
 
+void summon_buff_catalog_contract(const app::StartupIdentity& original) {
+  const auto root = std::filesystem::path(WORLD_SOURCE_ROOT) / "data";
+  const auto path = root / "catalog/summon-buff.json";
+  const auto selected = app::load_identity(root, false, path);
+  check(original.catalog_path == root / "catalog/catalog.json" &&
+            selected.catalog_path == path && !selected.content->rift_mode(),
+        "World keeps its original default and can select the summon-buff catalog");
+  check(selected.content->sha256() ==
+                core::sha256_hex(core::read_text_file(path, 4 * 1024 * 1024)) &&
+            selected.content->sha256() != original.content->sha256(),
+        "selected catalog identity hashes its own exact file");
+  for (const auto& petal : original.content->petals()) {
+    const bool boosted = petal.kind == w::Petal::stick || petal.kind == w::Petal::magic_stick ||
+                         petal.kind == w::Petal::beetle_egg || petal.kind == w::Petal::ant_egg;
+    for (const auto& tier : w::rarity_registry) {
+      const auto& before = petal.rarities[tier.kind];
+      const auto& after = selected.content->petal(petal.kind).rarities[tier.kind];
+      check(before.has_value() == after.has_value(), "catalog selection preserves rarity support");
+      if (!before || !after) continue;
+      check(before->health == after->health && before->damage == after->damage &&
+                before->reload_seconds == after->reload_seconds,
+            "summon-buff preserves petal body and reload stats");
+      check(before->attributes.size() == after->attributes.size(),
+            "summon-buff preserves the petal attribute set");
+      for (const auto& [name, value] : before->attributes) {
+        const double scale = boosted && (name == "mob_health" || name == "mob_damage") ? 1.3 : 1;
+        check(std::abs(after->attributes.at(name) - value * scale) < 1e-6,
+              "only four sources' summon health and damage change across all ten tiers");
+      }
+    }
+  }
+  const auto health = core::parse_json(app::health_record(selected));
+  check(health.at("catalog").at("sha256").as_string() == selected.content->sha256(),
+        "health identifies the selected catalog");
+  rejects([&] { (void)app::load_identity(root, true, path); },
+          "Rift refuses World catalog overrides");
+  rejects([&] { (void)app::load_identity(root, false, root / "catalog/rift.json"); },
+          "World refuses a Rift catalog");
+  rejects([&] { (void)app::load_identity(root, false, root / "catalog/missing.json"); },
+          "a missing override fails instead of silently falling back");
+}
+
 void rift_catalog_contract(const w::WorldCatalog& world) {
   const auto root = std::filesystem::path(WORLD_SOURCE_ROOT);
   const auto catalog = w::WorldCatalog::load(root / "data/catalog/rift.json",
@@ -409,6 +451,7 @@ int main() {
     enum_contracts(*identity.content);
     behavior_parameters();
     drop_chance_contract(*identity.content);
+    summon_buff_catalog_contract(identity);
     rift_catalog_contract(*identity.content);
     petal_reload_contract(*identity.content);
     unique_petal_contract(*identity.content);

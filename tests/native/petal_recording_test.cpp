@@ -43,9 +43,11 @@ w::GardenMap fixture_map() {
                     "shape":{"kind":"rectangle","points":[[2900,2900],[3100,2900],[3100,3100],[2900,3100]]}}]
   })");
 }
-std::unique_ptr<w::WorldInstance> make_world(w::Loadout loadout = {}, bool ready = true) {
+std::unique_ptr<w::WorldInstance> make_world(
+    w::Loadout loadout = {}, bool ready = true,
+    std::shared_ptr<const w::WorldCatalog> content = catalog()) {
   auto result = std::make_unique<w::WorldInstance>(core::WorldInstanceId(91), fixture_map(),
-                                                  7, catalog());
+                                                  7, content);
   result->enqueue_loadout(core::AccountId(1), loadout);
   result->enqueue_level(core::AccountId(1), 55);
   result->enqueue_join(core::AccountId(1), core::ConnectionId(1));
@@ -91,6 +93,41 @@ std::vector<core::EntityId> owned_summons(const w::WorldInstance& world) {
         value->owner == core::AccountId(1)) result.push_back(body.id);
   }
   return result;
+}
+
+void summons_use_selected_catalog() {
+  for (const auto* file : {"catalog.json", "summon-buff.json"}) {
+    const auto content = std::make_shared<const w::WorldCatalog>(
+        w::WorldCatalog::load(std::string(WORLD_SOURCE_ROOT) + "/data/catalog/" + file));
+    for (const auto kind : {w::Petal::beetle_egg, w::Petal::ant_egg, w::Petal::stick}) {
+      for (const auto& tier : w::rarity_registry) {
+        w::Loadout loadout{};
+        loadout[0] = {kind, tier.kind};
+        auto world = make_world(loadout, true, content);
+        if (kind == w::Petal::stick) {
+          steps(*world, 100);
+        } else {
+          for (const auto& egg : world->petal_states()) {
+            if (egg.kind == kind) world->profile(egg.entity)->health = 0;
+          }
+          world->step(.05);
+        }
+        const auto active = owned_summons(*world);
+        const auto& attributes = content->petal(kind).rarities[tier.kind]->attributes;
+        check(active.size() == (kind == w::Petal::ant_egg ? 4u : 1u),
+              "selected catalog preserves Egg and first Stick summon counts");
+        for (const auto id : active) {
+          const auto* value = world->profile(id);
+          check(near(value->max_health, attributes.at("mob_health")) &&
+                    near(value->health, attributes.at("mob_health")) &&
+                    near(value->damage, attributes.at("mob_damage")),
+                std::string(file) + " supplies summon health and damage for " +
+                    std::string(w::petal_sid(kind)) + " tier " +
+                    std::to_string(tier.client_id));
+        }
+      }
+    }
+  }
 }
 
 void recorded_summon_radii() {
@@ -2756,6 +2793,7 @@ void honey_slot_lifecycle() {
 
 int main() {
   recorded_summon_radii();
+  summons_use_selected_catalog();
   egg_summons_hold_slots_until_death();
   hatched_eggs_release_orbit_positions();
   egg_spacing_handles_swap_and_yin_yang();

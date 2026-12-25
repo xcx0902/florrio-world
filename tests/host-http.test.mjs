@@ -19,6 +19,8 @@ test('health exposes embedded build source hashes and the current runtime and CP
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('cache-control'), 'no-store');
     const health = await response.json();
+    assert.equal(health.catalog.sha256, createHash('sha256')
+      .update(await readFile(path.join(root, 'data/catalog/catalog.json'))).digest('hex'));
     assert.match(health.buildTime, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
     assert.ok(Number.isFinite(Date.parse(health.buildTime)));
     assert.ok(health.buildType.length > 0);
@@ -124,6 +126,38 @@ test('health reports effective world thread overrides and actual worker counts',
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test('World can select the summon-buff catalog through the host launcher', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'world-catalog-'));
+  const catalog = path.join(root, 'data/catalog/summon-buff.json');
+  let host;
+  try {
+    host = await startWorldHost({ database: path.join(directory, 'guests.sqlite'), catalog });
+    const response = await fetch(host.url + 'world/health');
+    assert.equal(response.status, 200);
+    const health = await response.json();
+    assert.equal(health.catalog.sha256,
+      createHash('sha256').update(await readFile(catalog)).digest('hex'));
+    assert.match(health.catalog.version, /-summon-buff$/);
+  } finally {
+    await host?.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('catalog overrides reject invalid paths and cannot change Rift', async () => {
+  for (const catalog of ['', ' ', null, 1]) {
+    await assert.rejects(startWorldHost({ catalog }), /--catalog requires a non-empty path/);
+  }
+  const catalog = path.join(root, 'data/catalog/summon-buff.json');
+  await assert.rejects(startWorldHost({ rift: true, catalog }),
+    /--catalog cannot be used with --rift/);
+  const rejected = spawnSync(path.join(root, 'build/world/native/world_host'),
+    ['--rift', '--catalog', catalog], { encoding: 'utf8', timeout: 3000 });
+  assert.equal(rejected.status, 1);
+  assert.equal(rejected.stdout, '');
+  assert.match(rejected.stderr, /--catalog cannot be used with --rift/);
 });
 
 test('World simulation thread limits reject invalid values before starting a host', async () => {

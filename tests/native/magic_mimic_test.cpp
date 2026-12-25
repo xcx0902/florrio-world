@@ -47,9 +47,10 @@ double mana(const w::WorldInstance& world) { return world.view(player(world).bod
 void steps(w::WorldInstance& world, unsigned count) {
   while (count--) world.step(.05);
 }
-std::unique_ptr<w::WorldInstance> make_world(w::Loadout loadout = {},
-                                            w::TalentSet talents = {}, double initial_mana = 0) {
-  auto world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(93), map(), 42, catalog());
+std::unique_ptr<w::WorldInstance> make_world(
+    w::Loadout loadout = {}, w::TalentSet talents = {}, double initial_mana = 0,
+    std::shared_ptr<const w::WorldCatalog> content = catalog()) {
+  auto world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(93), map(), 42, content);
   world->enqueue_loadout(core::AccountId(1), loadout);
   world->enqueue_talents(core::AccountId(1), talents);
   world->enqueue_join(core::AccountId(1), core::ConnectionId(1));
@@ -58,7 +59,7 @@ std::unique_ptr<w::WorldInstance> make_world(w::Loadout loadout = {},
   if (initial_mana > 0) {
     auto incoming = *world->transfer_snapshot(core::AccountId(1));
     incoming.mana = initial_mana;
-    world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(94), map(), 42, catalog());
+    world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(94), map(), 42, content);
     check(world->accept_transfer(incoming, {3000, 3000}), "seeded mana transfer accepted");
     world->enqueue_fixture("empty");
     world->step(.05);
@@ -399,6 +400,37 @@ void eye_stick_and_bubble() {
   action(*bubble, sim::input_defend_bit, 0, 0);
   check((center(*bubble) - start).length() < 1e-6,
         "a stationary Magic Bubble does not propel toward the mouse");
+}
+
+void magic_stick_uses_selected_catalog() {
+  for (const auto* file : {"catalog.json", "summon-buff.json"}) {
+    const auto selected = w::WorldCatalog::load(
+        std::string(WORLD_SOURCE_ROOT) + "/data/catalog/" + file);
+    for (const auto& tier : w::rarity_registry) {
+      auto content = std::make_shared<w::WorldCatalog>(selected);
+      auto& rules = const_cast<w::PetalRarityRules&>(
+          *content->petal(w::Petal::magic_stick).rarities[tier.kind]);
+      // Neutralize mana cost to exercise every tier's actual summon path.
+      rules.attributes["spawn_mana_cost"] = 0;
+      w::Loadout loadout{};
+      loadout[0] = {w::Petal::magic_cactus, w::Rarity::common};
+      loadout[1] = {w::Petal::magic_stick, tier.kind};
+      auto world = make_world(loadout, {}, 0, content);
+      steps(*world, 120);
+      bool found{};
+      for (const auto& body : world->bodies().snapshot()) {
+        const auto* value = world->profile(body.id);
+        if (!value || value->kind != w::EntityKind::mob ||
+            value->petal != w::Petal::magic_stick) continue;
+        found = true;
+        check(near(value->max_health, rules.attributes.at("mob_health")) &&
+                  near(value->health, rules.attributes.at("mob_health")) &&
+                  near(value->damage, rules.attributes.at("mob_damage")),
+              std::string(file) + " supplies Magic Stick summon stats");
+      }
+      check(found, "Magic Stick summons at tier " + std::to_string(tier.client_id));
+    }
+  }
 }
 
 void magic_stick_independent_caps() {
@@ -974,6 +1006,7 @@ int main() {
     sources_and_capacity();
     cotton_damage_and_order();
     eye_stick_and_bubble();
+    magic_stick_uses_selected_catalog();
     magic_stick_independent_caps();
     mimic_identity_and_neighbors();
     mimic_swap_recharge();

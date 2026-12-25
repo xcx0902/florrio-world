@@ -1,6 +1,7 @@
 #include "app/world_router.hpp"
 #include "world/world_event_debug.hpp"
 #include "world/world_snapshot.hpp"
+#include "world/natural_spawn_rarity.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -46,6 +47,47 @@ world::GardenMap map(const std::string& name, const std::string& mob = "ant_baby
       "center":[512,512],"level":1,
       "shape":{"kind":"rectangle","points":[[256,256],[768,256],[768,768],[256,768]]}}],
     "warps":[],"respawnAreas":[]})");
+}
+
+void natural_super_eternal_conversion() {
+  constexpr std::size_t samples = 100000;
+  std::size_t promoted = 0;
+  for (std::size_t i = 0; i < samples; ++i) {
+    const auto result = world::resolve_natural_spawn_rarity(
+        world::Rarity::super, true, true, static_cast<double>(i) / samples);
+    promoted += result.rarity == world::Rarity::eternal;
+    check(result.consumes_super_slot,
+          "an Eternal promoted from Super must still consume the Super slot");
+  }
+  check(promoted == samples / 20,
+        "uniform 100000-point ecology samples must promote exactly 5 percent of Supers");
+  check(world::resolve_natural_spawn_rarity(world::Rarity::super, true, true, 0.049999).rarity ==
+            world::Rarity::eternal &&
+            world::resolve_natural_spawn_rarity(world::Rarity::super, true, true, 0.05).rarity ==
+                world::Rarity::super,
+        "the 5 percent cutoff leaves the remaining 95 percent Super");
+  check(world::resolve_natural_spawn_rarity(world::Rarity::rare, true, true, 0.0).rarity ==
+            world::Rarity::rare,
+        "non-Super natural results cannot be promoted");
+  world::MapSpawnArea capped_area;
+  capped_area.max_rarity = world::Rarity::super;
+  world::MapSpawnArea eternal_area;
+  eternal_area.max_rarity = world::Rarity::eternal;
+  world::MapSpawnArea forced_super_area;
+  forced_super_area.force_rarity = world::Rarity::super;
+  check(!world::natural_spawn_area_allows_eternal(capped_area) &&
+            world::natural_spawn_area_allows_eternal(eternal_area) &&
+            !world::natural_spawn_area_allows_eternal(forced_super_area),
+        "area max-rarity and exact forced-rarity rules gate Eternal promotion");
+  check(world::resolve_natural_spawn_rarity(world::Rarity::super, false, true, 0.0).rarity ==
+            world::Rarity::super &&
+            world::resolve_natural_spawn_rarity(world::Rarity::super, true, false, 0.0).rarity ==
+                world::Rarity::super,
+        "missing Eternal data or a disallowing area must keep a natural Super unchanged");
+  const auto promoted_super = world::resolve_natural_spawn_rarity(
+      world::Rarity::super, true, true, 0.0);
+  check(promoted_super.rarity == world::Rarity::eternal && promoted_super.consumes_super_slot,
+        "promoted Eternal remains marked for natural Super cooldown and living tracking");
 }
 
 void natural_super_cooldowns(std::size_t threads) {
@@ -363,6 +405,7 @@ int main() {
     exceptions_join_workers_and_release_dispatchers();
     exceptions_join_workers_and_release_dispatchers(true);
     crowded_world(4);
+    natural_super_eternal_conversion();
     natural_super_cooldowns(1);
     natural_super_cooldowns(3);
     std::cout << "parallel world simulation passed\n";
