@@ -227,6 +227,7 @@ void WorldInstance::teleport_to_ankh(core::LifeId life, core::Vec2 destination) 
                           : destination;
   const double distance = (target - owner->position).length();
   owner->position = target;
+  refresh_entity_query(owner->id);
   owner_profile->previous_position = target;
   owner_profile->velocity = {};
   owner_profile->knockback = {};
