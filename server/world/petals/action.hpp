@@ -12,9 +12,10 @@ inline unsigned natural_petal_copies(Petal kind, Rarity rarity, const PetalRarit
   return rules ? static_cast<unsigned>(std::max(1.0, rules->num_copies.value_or(1))) : 1;
 }
 
-inline bool separate_orbit_copies(Petal kind, Rarity rarity, const PetalRarityRules* rules) {
+inline bool separate_orbit_copies(Petal kind, Rarity rarity, const PetalRarityRules* rules,
+                                  bool attacking = false) {
   return kind == Petal::light || kind == Petal::dandelion || kind == Petal::ant_egg ||
-         kind == Petal::pollen ||
+         kind == Petal::pollen || (kind == Petal::dust && attacking) ||
          natural_petal_copies(kind, rarity, rules) == 1;
 }
 

@@ -422,6 +422,80 @@ void sewers_second_chance_labels() {
           "Status label accepted active time without a duration");
 }
 
+void status_bar_label_encoding() {
+  require(wire::zigzag_encode(0) == 0 && wire::zigzag_encode(1) == 2 &&
+              wire::zigzag_encode(-1) == 1 && wire::zigzag_encode(3) == 6 &&
+              wire::zigzag_encode(-122) == 243 && wire::zigzag_encode(-1094) == 2187,
+          "ZigZag encoding did not match the native signed status number format");
+  const auto decode_label = [](const std::vector<std::uint8_t>& bytes, std::uint32_t expected_handle,
+                               std::uint32_t expected_slot, bool& present, std::uint32_t& variant,
+                               std::uint32_t& id, std::uint8_t& rarity, std::uint8_t& progress,
+                               std::int32_t& number) {
+    wire::Reader reader(bytes);
+    require(reader.u32() == expected_handle &&
+                reader.u8() == protocol::entity_header::xor_mask &&
+                reader.varuint() == protocol::tags::end &&
+                reader.varuint() == (protocol::entity_field::status_labels ^ protocol::tags::xor_mask),
+            "Status delta did not target entity_field::status_labels");
+    require(reader.varuint() == (expected_slot ^ protocol::tags::xor_mask),
+            "Status delta slot index mismatch");
+    present = reader.u8() == 1;
+    if (present) {
+      variant = reader.varuint();
+      id = reader.varuint();
+      rarity = variant == 0 ? reader.u8() : 0;
+      progress = reader.u8();
+      const auto raw = reader.varuint();
+      number = static_cast<std::int32_t>((raw >> 1u) ^ (~(raw & 1u) + 1u));
+    }
+    require(reader.varuint() == protocol::tags::end &&
+                reader.varuint() == protocol::tags::end && reader.empty(),
+            "Status delta had unexpected trailing bytes");
+  };
+
+  bool present{};
+  std::uint32_t variant{}, id{};
+  std::uint8_t rarity{}, progress{};
+  std::int32_t number{};
+
+  const auto dandelion = wire::petal_status_label(15, 15, 30, true, 3);
+  require(dandelion && dandelion->number == 3 && dandelion->progress >= 128,
+          "Dandelion status label must encode red debuff progress and stack count");
+  decode_label(wire::petal_status_delta(99, 2, dandelion), 99, 2,
+               present, variant, id, rarity, progress, number);
+  require(present && variant == 0 && id == 15 && rarity == 0 && progress == dandelion->progress &&
+              number == 3,
+          "Dandelion status delta failed round-trip decoding");
+
+  const auto bur = wire::petal_status_label(64, 3, 3, true, -122);
+  decode_label(wire::petal_status_delta(99, 3, bur), 99, 3,
+               present, variant, id, rarity, progress, number);
+  require(present && variant == 0 && id == 64 && rarity == 0 && progress == 255 && number == -122,
+          "Bur status delta must round-trip negative armor reduction");
+
+  const auto clover = wire::petal_status_label(55, 1, 1, false, 0, 4);
+  decode_label(wire::petal_status_delta(99, 4, clover), 99, 4,
+               present, variant, id, rarity, progress, number);
+  require(present && variant == 0 && id == 55 && rarity == 4 && progress == 127 && number == 0,
+          "Clover status delta must preserve Legendary four-leaf rarity");
+
+  for (const auto kind : {wire::special_status::poison, wire::special_status::pincer_slow,
+                          wire::special_status::web_slow, wire::special_status::barrel_radiation}) {
+    const auto special = wire::special_status_label(kind, 2, 4, true);
+    decode_label(wire::special_status_delta(99, 5, special), 99, 5,
+                 present, variant, id, rarity, progress, number);
+    require(present && variant == 3 && id == kind && progress == special->progress && number == 0,
+            "Special status delta failed variant3 round-trip decoding");
+  }
+  decode_label(wire::special_status_delta(99, 5, std::nullopt), 99, 5,
+               present, variant, id, rarity, progress, number);
+  require(!present, "Clearing a special status slot must send presence 0");
+  rejects([&] { (void)wire::special_status_label(4, 1, 1, true); },
+          "Special status accepted an unknown icon id");
+  rejects([&] { (void)wire::special_status_delta(99, 17, std::nullopt); },
+          "Special status delta accepted a slot index above 16");
+}
+
 void recorded_hit_feedback() {
   std::ifstream input(WORLD_SOURCE_ROOT "/docs/protocol/fixtures/hit-feedback-recorded.tsv");
   require(input.good(), "Missing original recording hit feedback fixtures");
@@ -644,6 +718,25 @@ void updated_projection_layout() {
               camera.varuint() == 2 && camera.f32() == entity.y &&
               camera.varuint() == protocol::tags::end && camera.empty(),
           "New camera fields must send horizontal before vertical coordinates");
+  const auto camera_x_only_bytes =
+      wire::camera_delta(entity.handle, std::optional<float>{entity.x}, std::nullopt);
+  wire::Reader camera_x_only(camera_x_only_bytes);
+  begin_sparse(camera_x_only);
+  require(camera_x_only.varuint() == (protocol::entity_field::camera_x ^ protocol::tags::xor_mask) &&
+              camera_x_only.f32() == entity.x &&
+              camera_x_only.varuint() == protocol::tags::end && camera_x_only.empty(),
+          "Horizontal-only camera delta must omit camera_y");
+  const auto camera_y_only_bytes =
+      wire::camera_delta(entity.handle, std::nullopt, std::optional<float>{entity.y});
+  wire::Reader camera_y_only(camera_y_only_bytes);
+  begin_sparse(camera_y_only);
+  require(camera_y_only.varuint() == (protocol::entity_field::camera_y ^ protocol::tags::xor_mask) &&
+              camera_y_only.f32() == entity.y &&
+              camera_y_only.varuint() == protocol::tags::end && camera_y_only.empty(),
+          "Vertical-only camera delta must omit camera_x");
+  rejects([&] {
+    (void)wire::camera_delta(entity.handle, std::optional<float>{}, std::optional<float>{});
+  }, "Empty camera delta must be rejected");
 
   // 52618cae stores layer27 before flags28, then name58 and metadata59.
   require(wire::entity_style_delta(entity.handle, "A", 6) ==
@@ -811,6 +904,7 @@ int main() {
     combat_feedback_bytes();
     snapshot_command_boundary();
     sewers_second_chance_labels();
+    status_bar_label_encoding();
     recorded_hit_feedback();
     saved_loadout_settings();
     native_settings_roundtrip();

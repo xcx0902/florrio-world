@@ -102,8 +102,9 @@ void WorldInstance::HealthPass::apply_statuses(Hit hit, const TalentEffects& sou
   auto [change, body, victim] = hit;
   // Payload statuses apply even when the raw damage is fully mitigated.
   if (change.poison_dps > 0 && victim.kind != EntityKind::petal) {
+    const double duration = change.poison_seconds * source_talents.poison_duration;
     PoisonEffect effect{change.poison_dps * source_talents.poison,
-                        world.elapsed_ + change.poison_seconds * source_talents.poison_duration,
+                        world.elapsed_ + duration,
                         change.attacker,
                         change.attacker_life,
                         change.owner,
@@ -117,12 +118,19 @@ void WorldInstance::HealthPass::apply_statuses(Hit hit, const TalentEffects& sou
     } else {
       same->until = std::max(same->until, effect.until);
     }
+    if (duration > 0) {
+      victim.status.poison_duration = std::max(victim.status.poison_duration, duration);
+    }
     victim.status.refresh_poison(world.elapsed_);
   }
   if (change.armor_debuff > 0) {
     victim.status.armor_debuffs.push_back({change.armor_debuff,
                                            world.elapsed_ + change.armor_debuff_seconds,
                                            change.armor_debuff_stacks});
+    if (change.armor_debuff_seconds > 0) {
+      victim.status.armor_debuff_duration =
+          std::max(victim.status.armor_debuff_duration, change.armor_debuff_seconds);
+    }
     victim.status.refresh_armor_debuffs(world.elapsed_);
   }
   if (change.heal_reduction > 0) {
@@ -130,12 +138,17 @@ void WorldInstance::HealthPass::apply_statuses(Hit hit, const TalentEffects& sou
     // Per-hit expiry is a local model; the client exports no timer algorithm.
     victim.status.healing_debuffs.emplace_back(change.heal_reduction,
                                                world.elapsed_ + change.heal_reduction_seconds);
+    if (change.heal_reduction_seconds > 0) {
+      victim.status.heal_reduction_duration =
+          std::max(victim.status.heal_reduction_duration, change.heal_reduction_seconds);
+    }
     victim.status.refresh_healing_debuffs(world.elapsed_);
   }
   if (change.slow_factor < 1 && change.slow_seconds > 0) {
     victim.status.slow_factor = std::min(victim.status.slow_factor, change.slow_factor);
     victim.status.slow_until =
         std::max(victim.status.slow_until, world.elapsed_ + change.slow_seconds);
+    victim.status.slow_duration = std::max(victim.status.slow_duration, change.slow_seconds);
     victim.status.slow_rarity = change.slow_rarity;
     victim.status.slow_electric = change.slow_electric;
   }

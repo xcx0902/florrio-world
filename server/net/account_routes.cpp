@@ -21,8 +21,11 @@ AccountResponse handle_account_request(std::string_view method, std::string_view
     if (method != "GET") {
       return error(405, "method-not-allowed");
     }
+    const auto settings = guests.world_settings();
     return {200, std::string("{\"allowGuests\":") +
-                     (guests.world_settings().allow_guests ? "true" : "false") + "}"};
+                     (settings.allow_guests ? "true" : "false") +
+                     ",\"cancelMarkConfinement\":" +
+                     (settings.cancel_mark_confinement ? "true" : "false") + "}"};
   }
   if (method != "POST") {
     return error(405, "method-not-allowed");

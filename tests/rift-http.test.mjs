@@ -149,7 +149,10 @@ test('main-server Rift redemption is trusted, durable, idempotent and has no Ult
   const trustedEnvironment = { WORLD_RIFT_PUBLIC_KEYS: untrusted.publicKey + ',' + key.publicKey };
   try {
     host = await startWithEnvironment({ database }, { WORLD_RIFT_PUBLIC_KEYS: undefined });
-    assert.deepEqual(await (await request('accounts/policy')).json(), { allowGuests: true });
+    assert.deepEqual(await (await request('accounts/policy')).json(), {
+      allowGuests: true,
+      cancelMarkConfinement: false,
+    });
     for (const route of ['register', 'admin', 'report-bug', 'mobs', 'unique', 'rift-redeem']) {
       assert.equal((await fetch(host.url + route)).status, 200, route);
     }
@@ -225,7 +228,10 @@ test('main-server Rift redemption is trusted, durable, idempotent and has no Ult
     assert.equal((await redeem(player.token, crown)).status, 200);
     assert.equal(count(player.token, 118, 9), 0, 'old receipt cannot reclaim Crown');
     assert.equal((await request('health')).status, 200);
-    assert.deepEqual(await (await request('accounts/policy')).json(), { allowGuests: true });
+    assert.deepEqual(await (await request('accounts/policy')).json(), {
+      allowGuests: true,
+      cancelMarkConfinement: false,
+    });
   } finally {
     await host?.close();
     await rm(directory, { recursive: true, force: true });

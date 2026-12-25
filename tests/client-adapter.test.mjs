@@ -222,3 +222,94 @@ test('local routes preserve comma groups and fail closed for unimplemented world
   );
   assert.equal(discoveryResponse('/world/discovery/endpoint/florrio-map-0-blue/findEach/'), null);
 });
+
+test('preRun patches embedded Corruption petal descriptions without mutating archived assets', () => {
+  let priorCalled = false;
+  const heapSize = 4600000;
+  const buffer = new ArrayBuffer(heapSize);
+  const bytes = new Uint8Array(buffer);
+  const words = new Uint32Array(buffer);
+  let nextAlloc = 4500000;
+  const runtime = {
+    preRun: () => {
+      priorCalled = true;
+    },
+    HEAPU8: bytes,
+    HEAPU32: words,
+    asm: {
+      Qf(size) {
+        const ptr = nextAlloc;
+        nextAlloc = (nextAlloc + size + 15) & ~15;
+        return ptr;
+      },
+    },
+  };
+  const writeBytes = (offset, text) => {
+    const encoded = Buffer.from(text, 'utf8');
+    bytes.set(encoded, offset);
+    return encoded.length;
+  };
+  const tableStart = 4418320;
+  const corruptionTooltipSlot = 4537632 >>> 2;
+  words[corruptionTooltipSlot] = 16682;
+  const fixtures = [
+    {
+      index: 0,
+      path: 'i18n/zh_CN/petals.txt',
+      pathPtr: 368122,
+      contentPtr: 1363648,
+      body:
+        'Petals/corruption/Name=腐化\n' +
+        'Petals/corruption/Description=腐蚀花朵的灵魂，堕落的自我让他们与同类为敌。\n' +
+        'Petals/corruption/Py=fuhua\n',
+      expected: '为了游戏的公平性，我们将不会制作该花瓣及其功能。',
+    },
+    {
+      index: 1,
+      path: 'i18n/en_US/petals.txt',
+      pathPtr: 368034,
+      contentPtr: 523760,
+      body:
+        'Petals/corruption/Name=Corruption\n' +
+        "Petals/corruption/Description=Corrupts one's soul, turning them against their own kind.\n",
+      expected: 'For game fairness, we will not implement this petal or its functionality.',
+    },
+  ];
+  for (const item of fixtures) {
+    const pathLen = writeBytes(item.pathPtr, item.path);
+    const contentLen = writeBytes(item.contentPtr, item.body);
+    const entry = (tableStart + item.index * 16) >>> 2;
+    words[entry] = item.pathPtr;
+    words[entry + 1] = pathLen;
+    words[entry + 2] = item.contentPtr;
+    words[entry + 3] = contentLen;
+  }
+  environment('http://localhost:8490/', runtime);
+  assert.ok(Array.isArray(runtime.preRun));
+  for (const fn of runtime.preRun) fn();
+  assert.equal(priorCalled, true);
+  assert.equal(words[corruptionTooltipSlot], 1863);
+  for (const item of fixtures) {
+    const entry = (tableStart + item.index * 16) >>> 2;
+    const ptr = words[entry + 2];
+    const len = words[entry + 3];
+    const updated = Buffer.from(bytes.subarray(ptr, ptr + len)).toString('utf8');
+    assert.ok(updated.includes(`Petals/corruption/Description=${item.expected}\n`));
+    assert.ok(!updated.includes('腐蚀花朵的灵魂'));
+    assert.ok(!updated.includes("Corrupts one's soul"));
+  }
+});
+
+test('preRun drops Dark Mark confinement tooltip line only when cancelMarkConfinement is enabled', () => {
+  const markTooltipSlot = 4533772 >>> 2;
+  for (const cancelMarkConfinement of [false, true]) {
+    const words = new Uint32Array(markTooltipSlot + 16);
+    words[markTooltipSlot] = 16599;
+    const runtime = { HEAPU32: words };
+    const { window } = environment('http://localhost:8490/', runtime);
+    window.__worldPolicy = { allowGuests: true, cancelMarkConfinement };
+    assert.ok(Array.isArray(runtime.preRun));
+    for (const fn of runtime.preRun) fn();
+    assert.equal(words[markTooltipSlot], cancelMarkConfinement ? 16310 : 16599);
+  }
+});

@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -217,14 +218,25 @@ inline std::vector<std::uint8_t> view_delta(std::uint32_t handle, std::uint32_t 
 }
 
 // The renderer reads the independent interpolated camera center from view state.
-// The followed handle alone does
-// not move this camera; leaving these fields at zero keeps the player offscreen.
-inline std::vector<std::uint8_t> camera_delta(std::uint32_t handle, float x, float y) {
-  if (!handle || !std::isfinite(x) || !std::isfinite(y)) {
+// The followed handle alone does not move this camera; leaving these fields at
+// zero keeps the player offscreen. Original f1568 resets camera_x/camera_y's
+// 120 ms lerp timer unconditionally on every received field (unlike transform
+// position_x/position_y, which deduplicates equal floats), so per-tick deltas
+// must omit unchanged axes to stay in phase with the flower transform.
+inline std::vector<std::uint8_t> camera_delta(std::uint32_t handle,
+                                              std::optional<float> x,
+                                              std::optional<float> y) {
+  if (!handle || (!x && !y) || (x && !std::isfinite(*x)) || (y && !std::isfinite(*y))) {
     throw std::runtime_error("Invalid camera projection");
   }
-  return SparseEntity(handle).f32(protocol::entity_field::camera_x, x)
-      .f32(protocol::entity_field::camera_y, y).finish();
+  SparseEntity sparse(handle);
+  if (x) sparse.f32(protocol::entity_field::camera_x, *x);
+  if (y) sparse.f32(protocol::entity_field::camera_y, *y);
+  return sparse.finish();
+}
+
+inline std::vector<std::uint8_t> camera_delta(std::uint32_t handle, float x, float y) {
+  return camera_delta(handle, std::optional<float>{x}, std::optional<float>{y});
 }
 
 // Sparse fields auto-install their owning component. An empty component stream

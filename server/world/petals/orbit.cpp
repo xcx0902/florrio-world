@@ -257,7 +257,8 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
     }
     if (!wearable && slot.copies > 1 && slot.kind != Petal::orange &&
         (slot.kind == Petal::coral ||
-         !separate_orbit_copies(slot.kind, slot.rarity, rules ? &*rules : nullptr))) {
+         !separate_orbit_copies(slot.kind, slot.rarity, rules ? &*rules : nullptr,
+                                player->attack))) {
       const double angle = tau * static_cast<double>(slot.copy_index) / slot.copies;
       const double radius = slot.copies == 2 ? slot.radius : slot.radius * 1.35;
       orbit_target += core::Vec2{std::cos(angle), std::sin(angle)} * radius;
@@ -474,6 +475,8 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       continue;
     }
     value->status.burrow_until = std::max(value->status.burrow_until, until);
+    value->status.burrow_duration =
+        std::max(value->status.burrow_duration, std::max(0.0, until - elapsed_));
     const auto* body = store_.find(owner->body);
     const bool retain_healing = body && !map_->petals_disabled(body->position);
     for (auto& slot : petal_slots_) {
