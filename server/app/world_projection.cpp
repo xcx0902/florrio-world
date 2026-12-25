@@ -757,9 +757,28 @@ std::vector<Bytes> world_entity_records(LogicalSession& state, const world::Worl
   return records;
 }
 
+bool always_visible_other_petal(world::Petal kind) {
+  switch (kind) {
+    case world::Petal::bulb:
+    case world::Petal::mark:
+    case world::Petal::yggdrasil:
+    case world::Petal::moon:
+    case world::Petal::wax:
+    case world::Petal::monstera:
+    case world::Petal::honey:
+    case world::Petal::web:
+    case world::Petal::electric_web:
+    case world::Petal::ankh:
+      return true;
+    default:
+      return false;
+  }
+}
+
 bool hidden_other_petal(const LogicalSession& state, const world::WorldEntityView& entity) {
   return state.hide_other_petals && entity.owner.valid() && entity.owner != state.account &&
-         (entity.kind == world::EntityKind::petal || entity.kind == world::EntityKind::projectile);
+         (entity.kind == world::EntityKind::petal || entity.kind == world::EntityKind::projectile) &&
+         !always_visible_other_petal(entity.petal);
 }
 
 std::vector<const world::WorldEntityView*> world_interest_entities(const LogicalSession& state,

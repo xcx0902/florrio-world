@@ -28,5 +28,7 @@ updates retain prior fields and participate in the existing settings transaction
 and request replay ledger. Existing loadouts and social preferences are preserved.
 
 Petal visibility is filtered during each viewer's native world projection.
-Toggling it removes or reinstalls other players' petal and projectile entities
-without changing combat or hiding their flowers and summons.
+Toggling it removes or reinstalls other players' ordinary petal and projectile
+entities without changing combat or hiding their flowers, summons, or
+always-visible utility/world petals (`bulb`, `mark`, `yggdrasil`, `moon`,
+`wax`, `monstera`, `honey`, `web`, `electric_web`, and `ankh`).
