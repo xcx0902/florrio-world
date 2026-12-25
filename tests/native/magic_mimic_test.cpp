@@ -2,6 +2,7 @@
 #include "world/world_event_debug.hpp"
 #include "wire/reader.hpp"
 #include "world/world_instance.hpp"
+#include "world/petal_summon_stats.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -47,9 +48,10 @@ double mana(const w::WorldInstance& world) { return world.view(player(world).bod
 void steps(w::WorldInstance& world, unsigned count) {
   while (count--) world.step(.05);
 }
-std::unique_ptr<w::WorldInstance> make_world(w::Loadout loadout = {},
-                                            w::TalentSet talents = {}, double initial_mana = 0) {
-  auto world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(93), map(), 42, catalog());
+std::unique_ptr<w::WorldInstance> make_world(
+    w::Loadout loadout = {}, w::TalentSet talents = {}, double initial_mana = 0,
+    std::shared_ptr<const w::WorldCatalog> content = catalog()) {
+  auto world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(93), map(), 42, content);
   world->enqueue_loadout(core::AccountId(1), loadout);
   world->enqueue_talents(core::AccountId(1), talents);
   world->enqueue_join(core::AccountId(1), core::ConnectionId(1));
@@ -58,7 +60,7 @@ std::unique_ptr<w::WorldInstance> make_world(w::Loadout loadout = {},
   if (initial_mana > 0) {
     auto incoming = *world->transfer_snapshot(core::AccountId(1));
     incoming.mana = initial_mana;
-    world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(94), map(), 42, catalog());
+    world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(94), map(), 42, content);
     check(world->accept_transfer(incoming, {3000, 3000}), "seeded mana transfer accepted");
     world->enqueue_fixture("empty");
     world->step(.05);
@@ -375,7 +377,8 @@ void eye_stick_and_bubble() {
     const auto* value = stick->profile(entity.id);
     if (entity.kind != w::EntityKind::mob || value->petal != w::Petal::magic_stick) continue;
     if (!oldest.valid()) oldest = entity.id;
-    check(near(value->max_health, 30) && near(value->damage, 30),
+    check(near(value->max_health, 30 * w::summoned_petal_stat_multiplier) &&
+          near(value->damage, 30 * w::summoned_petal_stat_multiplier),
           "Magic Stick summons use their exported stats");
   }
   check(oldest.valid(), "Magic Stick created owned Sandstorms");
@@ -399,6 +402,37 @@ void eye_stick_and_bubble() {
   action(*bubble, sim::input_defend_bit, 0, 0);
   check((center(*bubble) - start).length() < 1e-6,
         "a stationary Magic Bubble does not propel toward the mouse");
+}
+
+void magic_stick_summon_stats_across_rarities() {
+  for (unsigned tier = 0; tier <= 9; ++tier) {
+    const auto rarity = static_cast<w::Rarity>(tier);
+    auto content = std::make_shared<w::WorldCatalog>(*catalog());
+    auto& rules = const_cast<w::PetalRarityRules&>(
+        *content->petal(w::Petal::magic_stick).rarities[rarity]);
+    rules.attributes["spawn_mana_cost"] = 0;
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::magic_cactus, w::Rarity::common};
+    loadout[1] = {w::Petal::magic_stick, rarity};
+    auto world = make_world(loadout, {}, 0, content);
+    steps(*world, 120);
+    bool found = false;
+    const double expected_health = attribute(w::Petal::magic_stick, rarity, "mob_health") *
+                                   w::summoned_petal_stat_multiplier;
+    const double expected_damage = attribute(w::Petal::magic_stick, rarity, "mob_damage") *
+                                   w::summoned_petal_stat_multiplier;
+    for (const auto& body : world->bodies().snapshot()) {
+      const auto* value = world->profile(body.id);
+      if (!value || value->kind != w::EntityKind::mob || value->petal != w::Petal::magic_stick)
+        continue;
+      found = true;
+      check(near(value->max_health, expected_health) && near(value->health, expected_health) &&
+                near(value->damage, expected_damage),
+            "Magic Stick Sandstorm stats equal source rarity stats times 1.3");
+    }
+    check(found, "Magic Stick rarity tier " + std::to_string(tier) +
+                      " reaches its mana-funded summon with the test cost neutralized");
+  }
 }
 
 void magic_stick_independent_caps() {
@@ -974,6 +1008,7 @@ int main() {
     sources_and_capacity();
     cotton_damage_and_order();
     eye_stick_and_bubble();
+    magic_stick_summon_stats_across_rarities();
     magic_stick_independent_caps();
     mimic_identity_and_neighbors();
     mimic_swap_recharge();

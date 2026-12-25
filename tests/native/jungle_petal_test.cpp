@@ -1,6 +1,7 @@
 #include "core/json.hpp"
 #include "world/world_catalog.hpp"
 #include "world/world_instance.hpp"
+#include "world/petal_summon_stats.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -112,9 +113,9 @@ void relic_health_and_termite_hatch() {
       check(value->mob == (relic ? w::Mob::termite_soldier : w::Mob::ant_soldier),
             "an enabled Relic changes the Ant Egg hatchling into Soldier Termite");
       check(near(value->health, attribute(w::Petal::ant_egg, w::Rarity::rare,
-                                         "mob_health") * summoner) &&
+                                         "mob_health") * w::summoned_petal_stat_multiplier * summoner) &&
                 near(value->damage, attribute(w::Petal::ant_egg, w::Rarity::rare,
-                                               "mob_damage")),
+                                               "mob_damage") * w::summoned_petal_stat_multiplier),
             "Ant Egg hatchlings gain Summoner health while retaining exported damage");
       check(static_cast<float>(value->radius) == 22.894285202026367,
             "Soldier Termite uses the allied Ant Egg radius rather than wild sizing");

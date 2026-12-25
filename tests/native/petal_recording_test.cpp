@@ -2,6 +2,7 @@
 #include "world/world_event_debug.hpp"
 #include "world/world_catalog.hpp"
 #include "world/world_instance.hpp"
+#include "world/petal_summon_stats.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -175,6 +176,59 @@ void recorded_summon_radii() {
                control->profile(wild)->radius / sample.multiplier),
           "summon placement and body reuse one random Common radius without resampling");
   }
+}
+
+void summoned_petal_stats_are_boosted_by_source_and_rarity() {
+  for (const auto kind : {w::Petal::beetle_egg, w::Petal::ant_egg}) {
+    for (unsigned tier = 0; tier <= 9; ++tier) {
+      const auto rarity = static_cast<w::Rarity>(tier);
+      w::Loadout loadout{};
+      loadout[0] = {kind, rarity};
+      auto world = make_world(loadout);
+      for (const auto& egg : world->petal_states()) {
+        if (egg.kind == kind) world->profile(egg.entity)->health = 0;
+      }
+      world->step(.05);
+      const auto active = owned_summons(*world);
+      const auto copies = kind == w::Petal::ant_egg ? 4u : 1u;
+      const double expected_health = attribute(kind, rarity, "mob_health") *
+                                     w::summoned_petal_stat_multiplier;
+      const double expected_damage = attribute(kind, rarity, "mob_damage") *
+                                     w::summoned_petal_stat_multiplier;
+      check(active.size() == copies, "each Egg rarity hatches its ordinary summon count");
+      for (const auto id : active) {
+        const auto* minion = world->profile(id);
+        check(minion && near(minion->max_health, expected_health) &&
+                  near(minion->health, expected_health) && near(minion->damage, expected_damage),
+              "Egg summon max/current health and damage equal source rarity stats times 1.3");
+      }
+    }
+  }
+
+  for (unsigned tier = 0; tier <= 9; ++tier) {
+    const auto rarity = static_cast<w::Rarity>(tier);
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::stick, rarity};
+    auto world = make_world(loadout);
+    steps(*world, 100);
+    const auto active = owned_summons(*world);
+    const double expected_health = attribute(w::Petal::stick, rarity, "mob_health") *
+                                   w::summoned_petal_stat_multiplier;
+    const double expected_damage = attribute(w::Petal::stick, rarity, "mob_damage") *
+                                   w::summoned_petal_stat_multiplier;
+    check(!active.empty(), "each Stick rarity reaches its first timed summon");
+    for (const auto id : active) {
+      const auto* storm = world->profile(id);
+      check(storm && near(storm->max_health, expected_health) &&
+                near(storm->health, expected_health) && near(storm->damage, expected_damage),
+            "Stick Sandstorm max/current health and damage equal source rarity stats times 1.3");
+    }
+  }
+
+  check(near(w::summoned_petal_stat_scale(w::Petal::pharaoh_crown), 1.0) &&
+            near(w::summoned_petal_stat_scale(w::Petal::champion_crown), 1.0) &&
+            near(w::summoned_petal_stat_scale(w::Petal::square), 1.0),
+        "Crown and unrelated summon sources are not included in the stat boost");
 }
 
 void egg_summons_hold_slots_until_death() {
@@ -2409,8 +2463,10 @@ void desert_stick_sequential_summons_and_lifetime() {
   for (const auto id : storms) {
     const auto* storm = unique->profile(id);
     check(storm->rarity == w::Rarity::unique &&
-              near(storm->health, attribute(w::Petal::stick, w::Rarity::unique, "mob_health")) &&
-              near(storm->damage, attribute(w::Petal::stick, w::Rarity::unique, "mob_damage")),
+              near(storm->health, attribute(w::Petal::stick, w::Rarity::unique, "mob_health") *
+                                      w::summoned_petal_stat_multiplier) &&
+              near(storm->damage, attribute(w::Petal::stick, w::Rarity::unique, "mob_damage") *
+                                      w::summoned_petal_stat_multiplier),
           "Unique Stick summons Unique Sandstorms with the petal's stats");
   }
 
@@ -2425,8 +2481,10 @@ void desert_stick_sequential_summons_and_lifetime() {
   if (active.empty()) return;
   const auto first = active.front();
   const auto* value = world->profile(first);
-  check(near(value->health, attribute(w::Petal::stick, w::Rarity::legendary, "mob_health")) &&
-            near(value->damage, attribute(w::Petal::stick, w::Rarity::legendary, "mob_damage")),
+  check(near(value->health, attribute(w::Petal::stick, w::Rarity::legendary, "mob_health") *
+                                     w::summoned_petal_stat_multiplier) &&
+            near(value->damage, attribute(w::Petal::stick, w::Rarity::legendary, "mob_damage") *
+                                     w::summoned_petal_stat_multiplier),
         "allied Sandstorm health and damage use Stick attributes rather than wild mob stats");
   check(value->radius >= 72.11247 && value->radius <= 108.16873,
         "Legendary allied Sandstorm uses Common50..75 times cbrt3");
@@ -2464,7 +2522,8 @@ void desert_stick_sequential_summons_and_lifetime() {
   if (!active.empty()) {
     value = talented->profile(active.front());
     const double multiplier = talented->talent_stats(core::AccountId(1)).summoner;
-    check(near(value->health, 2430 * multiplier) && near(value->damage, 2430),
+    check(near(value->health, 2430 * w::summoned_petal_stat_multiplier * multiplier) &&
+              near(value->damage, 2430 * w::summoned_petal_stat_multiplier),
           "Summoner increases Sandstorm health while preserving its damage");
   }
 }
