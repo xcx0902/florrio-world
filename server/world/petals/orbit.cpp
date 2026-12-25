@@ -167,8 +167,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
         value->display_radius = value->radius;
       }
     }
-    const bool ground_monstera = slot.kind == Petal::monstera && slot.placed == slot.entity;
-    const bool wearable = petal_definition(slot.kind).passive && !ground_monstera;
+    const bool wearable = petal_definition(slot.kind).passive;
     const auto& rules = petal_definition(slot.kind).rarities[slot.rarity];
     if (slot.kind != Petal::moon) value->previous_position = body->position;
     const bool defending_stance = player->defend && !player->attack;
@@ -241,12 +240,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       orbit_target += core::Vec2{std::cos(slot.ability_timer), std::sin(slot.ability_timer)} *
                       behavior_value.param("jitterRadius", 4.0);
     }
-    if (ground_monstera) {
-      orbit_target = body->position;
-      value->orbit_radius = 0;
-      value->orbit = false;
-      value->orbit_velocity = {};
-    } else if (wearable) {
+    if (wearable) {
       orbit_target = owner->position;
       value->orbit_radius = 0;
       value->orbit = false;
@@ -273,7 +267,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       orbit_target += core::Vec2{std::cos(slot.phase), std::sin(slot.phase)} * cluster_radius;
       orbit_target += core::Vec2{std::cos(angle), std::sin(angle)} * cluster_radius;
     }
-    if (owner_profile->status.burrow_until > elapsed_ && !wearable && !ground_monstera) {
+    if (owner_profile->status.burrow_until > elapsed_ && !wearable) {
       body->position =
           advance_orbit_spring(body->position, orbit_target, value->orbit_velocity, dt);
       continue;
@@ -443,10 +437,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
     }
   }
 
-  for (auto& [target, heal] : pass.monstera_heals) {
-    (void)target;
-    pending_health_.push_back(std::move(heal));
-  }
+  apply_monstera_healing(pass.monstera_sources, dt);
   apply_lasers(pass.laser_sources, dt);
   const double bubble_retention = std::pow(.992, dt * 1000);
   for (const auto& [life, impulse] : pass.bubble_impulses) {

@@ -214,6 +214,62 @@ void WorldInstance::remove_petal_summons(PetalSlot& slot) {
   }
 }
 
+void WorldInstance::teleport_to_ankh(core::LifeId life, core::Vec2 destination) {
+  const auto* player = players_.find_life(life);
+  auto* owner = player ? store_.find(player->body) : nullptr;
+  auto* owner_profile = player ? profile(player->body) : nullptr;
+  if (!player || player->phase != sim::PlayerPhase::alive || !owner || !owner->alive ||
+      !owner_profile || owner_profile->health <= 0 || !destination.finite()) {
+    return;
+  }
+  const auto target = map_->blocked(destination, owner_profile->radius)
+                          ? map_->resolve_move(destination, {}, owner_profile->radius)
+                          : destination;
+  const double distance = (target - owner->position).length();
+  owner->position = target;
+  owner_profile->previous_position = target;
+  owner_profile->velocity = {};
+  owner_profile->knockback = {};
+  owner_profile->knockback_displacement = {};
+  ++owner_profile->teleport_revision;
+
+  // Sponge releases its stored damage immediately when teleported by Ankh.
+  for (const auto i : petal_indices(life)) {
+    const auto& slot = petal_slots_[i];
+    if (slot.kind == Petal::sponge && slot.entity.valid()) {
+      release_petal_effects(slot.entity);
+    }
+  }
+  // Detach any Leeches latched onto the teleported flower.
+  for (auto& [mob_id, brain] : mob_brains_) {
+    (void)mob_id;
+    if (brain.attached == player->body) {
+      brain.attached = {};
+    }
+  }
+  // Teleporting too far resets orbiting main-loadout petals into reload.
+  constexpr double ankh_petal_reset_distance = 1200.0;
+  if (distance > ankh_petal_reset_distance) {
+    const double reload = player_stats(life).reload_multiplier;
+    for (const auto i : petal_indices(life)) {
+      auto& slot = petal_slots_[i];
+      if (!slot.entity.valid() || petal_definition(slot.kind).passive ||
+          slot.kind == Petal::moon || slot.kind == Petal::wax) {
+        continue;
+      }
+      const auto* petal = profile(slot.entity);
+      if (!petal || !petal->orbit) {
+        continue;
+      }
+      const auto removed = slot.entity;
+      slot.entity = {};
+      erase_entity(removed);
+      slot.start_reload(slot.reload_seconds * reload);
+      slot.active_seconds = 0;
+    }
+  }
+}
+
 void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
                                 core::QuadTree* placement) {
   auto* value = profile(entity);
@@ -221,6 +277,9 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
   if (!value || !body) {
     return;
   }
+  const bool ankh_teleport = value->petal == Petal::ankh && (!value->orbit || value->health <= 0);
+  const auto ankh_life = value->owner_life;
+  const auto ankh_position = body->position;
   record(event::PetalBroken{cause}, entity, body->life, body->position);
   const auto& ability = petal_behavior(value->petal);
   if (ability.ability == PetalAbility::web && !value->native_web) {
@@ -290,7 +349,8 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
   }
   for (auto& slot : petal_slots_) {
     if (slot.entity == entity ||
-        ((slot.kind == Petal::wax || slot.kind == Petal::honey) && slot.placed == entity)) {
+        ((slot.kind == Petal::wax || slot.kind == Petal::honey || slot.kind == Petal::ankh) &&
+         slot.placed == entity)) {
       if (slot.entity == entity) slot.entity = {};
       if (slot.placed == entity) slot.placed = {};
       if (slot.kind == Petal::card && value->health <= 0) {
@@ -309,6 +369,9 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
     }
   }
   erase_entity(entity);
+  if (ankh_teleport) {
+    teleport_to_ankh(ankh_life, ankh_position);
+  }
 }
 
 core::EntityId WorldInstance::spawn_petal(core::LifeId owner_life, Petal kind, core::Vec2 position,
