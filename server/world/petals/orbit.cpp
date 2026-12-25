@@ -464,6 +464,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
     body->position = value->petal == Petal::moon
                          ? map_->resolve_mob_move(before, travel, value->radius)
                          : map_->resolve_move(before, travel, value->radius);
+    refresh_entity_query(target);
     value->knockback_displacement += body->position - before;
     value->knockback += impulse * bubble_retention;
   }

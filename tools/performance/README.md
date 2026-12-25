@@ -49,6 +49,7 @@ python3 tools/performance/pipeline_compare.py --world-threads 10 --paced \
 `--all-worlds` 中其他地图沿用正式 router 的种子 1。`--ticks`、`--warmup` 可调整采样量；
 `--min-seconds 20` 使测量同时满足 tick 数和至少 20 秒墙钟时长，适合外部采样。
 默认采用当前规则中的模拟和发布间隔；`--step-ms 60` 仅为基准覆盖模拟步长。
+`--publish-ms 100` 可覆盖发布间隔，模拟步长和发布节奏应分别与线上配置对齐。
 发布采用规则中的独立间隔，与正式 host 一致，每次发布后处理客户端累计确认。
 JSON 的 `budgetMs` 为实际测试步长，`publishMs` 和 `publishes` 记录发布间隔和计时内发布次数，
 同时记录规则版本和 hash。
@@ -158,6 +159,7 @@ HTTP、游戏请求、回执与断线的权威状态变更在模拟边界应用�
 
 300 人分散移动的修改前后对照、冻结与内存开销，以及并发验证结果见
 [Tick / Publish 流水线实测](../../reports/tick-publish-pipeline-2026-12-19.md)。
+500 人集中与分散场景对照见 [2026-12-25 扩容复测](../../reports/world-performance-scaling-2026-12-25.md)。
 
 ## 历史转图与高频确认
 

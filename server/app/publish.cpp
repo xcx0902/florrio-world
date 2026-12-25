@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <deque>
 #include <iterator>
 #include <limits>
@@ -15,6 +16,63 @@
 namespace florr::app {
 
 namespace {
+constexpr std::size_t min_observers_per_job = 12;
+
+struct WorldCapture {
+  const world::WorldInstance& instance;
+  std::vector<const LogicalSession*> observers;
+  std::vector<world::SnapshotSelection> parts;
+
+  void collect(std::size_t part) {
+    auto& selection = parts[part];
+    const auto begin = observers.size() * part / parts.size();
+    const auto end = observers.size() * (part + 1) / parts.size();
+    selection.interests.reserve(end - begin);
+    // Each job owns its marks. AOI IDs are live; a prior handle must still
+    // match the world and generation before it can claim a slot.
+    std::vector<std::uint8_t> marked;
+    const auto add = [&](core::EntityId id, bool live) {
+      if (id.slot < marked.size() && marked[id.slot]) return;
+      if (!live && !instance.bodies().find(id)) return;
+      if (id.slot >= marked.size()) marked.resize(static_cast<std::size_t>(id.slot) + 1);
+      marked[id.slot] = 1;
+      selection.render.push_back(id);
+    };
+    for (auto i = begin; i < end; ++i) {
+      const auto& state = *observers[i];
+      const auto* player = instance.players().find_life(state.life);
+      const auto* body = player ? instance.bodies().find(player->body) : nullptr;
+      const auto center = body ? body->position : instance.spawn_point();
+      const auto extents = world_interest_extents(state);
+      auto ids = instance.interest_ids(center, extents);
+      for (const auto id : ids) add(id, true);
+      selection.interests.push_back({state.account, center, extents, std::move(ids)});
+      for (const auto& [id, handle] : state.wire_handles) add(id, false);
+      for (const auto& [id, retiring] : state.retiring_entities) {
+        add(id, false);
+        add(retiring.pickup_target, false);
+      }
+    }
+  }
+
+  std::unique_ptr<world::WorldSnapshot> finish(std::uint64_t floor) {
+    auto& selection = parts.front();
+    selection.interests.reserve(observers.size());
+    for (std::size_t i = 1; i < parts.size(); ++i) {
+      auto& part = parts[i];
+      selection.render.insert(selection.render.end(), part.render.begin(), part.render.end());
+      selection.interests.insert(selection.interests.end(),
+                                 std::make_move_iterator(part.interests.begin()),
+                                 std::make_move_iterator(part.interests.end()));
+    }
+    // Remote squad/guild references need flowers, not their surroundings.
+    instance.players().for_each_present([&](const auto& record) {
+      if (record.body.valid()) selection.render.push_back(record.body);
+    });
+    return std::make_unique<world::WorldSnapshot>(instance, floor, std::move(selection));
+  }
+};
+
 bool world_projection_credit(const LogicalSession& state) {
   std::size_t retained_records{};
   std::size_t retained_bytes{};
@@ -740,49 +798,42 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
         }
       }
     }
-    std::vector<std::function<void()>> captures;
+    std::deque<WorldCapture> work;
+    std::vector<std::function<void()>> prepare, captures, finish;
+    const auto threads = router_ ? router_->simulation_threads() : 1;
     for (const auto& [world, floor] : floors) {
       auto& target = publication_worlds_[world];
-      std::vector<const LogicalSession*> observers;
+      auto& capture = work.emplace_back(WorldCapture{*world, {}, {}});
       if (const auto group = groups.find(world); group != groups.end()) {
         for (const auto* member : group->second) {
           if (member->world_credit)
-            observers.push_back(member->session->state_.get());
+            capture.observers.push_back(member->session->state_.get());
         }
       }
-      captures.emplace_back([world, floor, observers = std::move(observers), &target] {
-        world->prepare_visibility();
-        world::SnapshotSelection selection;
-        const auto add = [&](core::EntityId id) { selection.render.push_back(id); };
-        // Remote squad/guild flower references do not need their surrounding
-        // entities. All flower views are cheap and shared across observers.
-        world->players().for_each_present([&](const auto& record) {
-          if (record.body.valid()) add(record.body);
+      const auto count =
+          std::clamp(capture.observers.size() / min_observers_per_job, std::size_t{1}, threads);
+      capture.parts.resize(count);
+      if (count == 1) {
+        captures.emplace_back([world, floor, &capture, &target] {
+          world->prepare_visibility();
+          capture.collect(0);
+          target = capture.finish(floor);
         });
-        for (const auto* state : observers) {
-          const auto* player = world->players().find_life(state->life);
-          const auto* body = player ? world->bodies().find(player->body) : nullptr;
-          const auto center = body ? body->position : world->spawn_point();
-          const auto extents = world_interest_extents(*state);
-          auto ids = world->interest_ids(center, extents);
-          selection.render.insert(selection.render.end(), ids.begin(), ids.end());
-          selection.interests.push_back({state->account, center, extents, std::move(ids)});
-          // Retained pickup/deletion animations can refer just outside the new
-          // AOI. Freeze those references too, including their prior generations.
-          for (const auto& [id, handle] : state->wire_handles) {
-            (void)handle;
-            add(id);
-          }
-          for (const auto& [id, retiring] : state->retiring_entities) {
-            add(id);
-            add(retiring.pickup_target);
-          }
-        }
-        target = std::make_unique<world::WorldSnapshot>(*world, floor, std::move(selection));
-      });
+        continue;
+      }
+      prepare.emplace_back([world] { world->prepare_visibility(); });
+      for (std::size_t i = 0; i < count; ++i) {
+        captures.emplace_back([&capture, i] { capture.collect(i); });
+      }
+      finish.emplace_back([floor, &capture, &target] { target = capture.finish(floor); });
     }
-    if (router_) router_->project(captures);
-    else for (const auto& capture : captures) capture();
+    // Finish all lazy grid writes before parallel reads. Join every live
+    // capture before after_freeze can dispatch the next simulation.
+    for (const auto* stage : {&prepare, &captures, &finish}) {
+      if (stage->empty()) continue;
+      if (router_) router_->project(*stage);
+      else for (const auto& job : *stage) job();
+    }
     for (const auto& [world, snapshot] : publication_worlds_) {
       snapshot_storage.bytes += snapshot->owned_bytes();
       snapshot_storage.entities += snapshot->entity_count();
@@ -806,7 +857,6 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
   std::vector<std::function<void()>> jobs;
   {
     PhaseTimer timer{phases.world_projection};
-    constexpr std::size_t min_observers_per_job = 12;
     const auto threads = router_ ? router_->simulation_threads() : 1;
     for (auto& [world, members] : groups) {
       const auto count = std::clamp(members.size() / min_observers_per_job, std::size_t{1}, threads);

@@ -168,8 +168,9 @@ void WorldInstance::remove_owned_entities(core::LifeId life) {
       removed.push_back(entity);
     }
   }
-  for (const auto& slot : petal_slots_) {
-    if (slot.crown_source.valid() && slot.owner_life == life) removed.push_back(slot.entity);
+  for (const auto i : petal_indices(life)) {
+    const auto& slot = petal_slots_[i];
+    if (slot.crown_source.valid()) removed.push_back(slot.entity);
   }
   for (const auto entity : removed) {
     erase_entity(entity);
@@ -189,12 +190,13 @@ void WorldInstance::remove_owned_entities(core::LifeId life) {
 
 void WorldInstance::remove_orphans() {
   std::vector<core::LifeId> removed_lives;
-  for (const auto& slot : petal_slots_) {
-    const auto* player = players_.find_life(slot.owner_life);
+  for (const auto& [life, indices] : petal_indices_) {
+    const auto* player = players_.find_life(life);
     if (!player || player->phase != sim::PlayerPhase::alive) {
-      removed_lives.push_back(slot.owner_life);
+      removed_lives.push_back(life);
     }
   }
+  std::ranges::sort(removed_lives, {}, [&](auto life) { return petal_indices_.at(life).front(); });
   for (const auto life : removed_lives) {
     remove_owned_entities(life);
   }
@@ -307,6 +309,7 @@ void WorldInstance::apply_death(core::LifeId life) {
   if (!result.ok) {
     return;
   }
+  refresh_entity_query(result.body);
   if (sacrifice != petal_slots_.end()) {
     try_sacrifice(*player, *sacrifice, slots, store_.find(result.body)->position);
   }
@@ -501,6 +504,7 @@ bool WorldInstance::rescue_player(core::LifeId rescuer_life, core::LifeId target
   next_profile.poison_death = false;
   next_profile.knockback = {};
   profiles_[revived.body] = std::move(next_profile);
+  refresh_entity_query(revived.body);
   equip_initial_petals(revived.life);
   prevent_revival(target_account, cooldown);
   input_queue_.erase(target_connection);

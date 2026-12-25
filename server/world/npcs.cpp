@@ -453,6 +453,7 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
         if (corpse) {
           if (approach(corpse->position, 5)) {
             body->position = corpse->position;
+            refresh_entity_query(slot.entity);
             value->orbit_velocity = {};
             slot.revive_seconds += dt;
             if (slot.revive_seconds + 1e-9 >= activation &&

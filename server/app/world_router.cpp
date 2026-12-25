@@ -9,6 +9,7 @@
 #include <condition_variable>
 #include <deque>
 #include <exception>
+#include <limits>
 #include <mutex>
 #include <stdexcept>
 #include <thread>
@@ -124,16 +125,19 @@ class WorldRouter::Workers {
   }
   void parallel(std::size_t count, const world::TickTasks::Block& visit) {
     std::unique_lock lock(mutex_);
-    const auto lanes = std::min(threads_.size() / remaining_, count / 2);
-    if (lanes < 2) {
+    const auto idle = threads_.size() > remaining_ ? threads_.size() - remaining_ : 0;
+    if (count < 4 || threads_.size() < 2 || (!idle && count < 16)) {
       lock.unlock();
       for (std::size_t i = 0; i < count; ++i) visit(i);
       return;
     }
-    Batch batch(visit, count, lanes - 1);
+    // Keep the batch available while this map drains it. Once queued maps
+    // finish, their workers can join the remaining large batches instead of
+    // leaving the slowest map to finish alone at the barrier.
+    Batch batch(visit, count, std::min(count / 2 - 1, threads_.size() - 1));
     batches_.push_back(&batch);
     lock.unlock();
-    for (std::size_t i = 0; i < batch.helper_limit; ++i) work_ready_.notify_one();
+    for (std::size_t i = 0; i < std::min(idle, batch.helper_limit); ++i) work_ready_.notify_one();
     drain(batch);
     lock.lock();
     std::erase(batches_, &batch);
@@ -141,11 +145,20 @@ class WorldRouter::Workers {
     if (batch.error) std::rethrow_exception(batch.error);
   }
   Batch* available_batch() {
+    Batch* best{};
+    double best_load = std::numeric_limits<double>::infinity();
     for (auto* batch : batches_) {
-      if (batch->helpers < batch->helper_limit &&
-          batch->next.load(std::memory_order_relaxed) < batch->count) return batch;
+      if (batch->helpers >= batch->helper_limit ||
+          batch->next.load(std::memory_order_relaxed) >= batch->count) {
+        continue;
+      }
+      const auto load = static_cast<double>(batch->helpers) / batch->helper_limit;
+      if (load < best_load) {
+        best = batch;
+        best_load = load;
+      }
     }
-    return nullptr;
+    return best;
   }
   struct Job {
     world::WorldInstance* instance{};

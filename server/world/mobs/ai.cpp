@@ -82,11 +82,9 @@ bool WorldInstance::MobTargets::lod_due(core::Vec2 position, std::uint32_t slot,
       return (half_rate_due ? view.half_rate : view.full_rate).contains(point);
     });
   }
-  bool due = false;
-  lod_grid->for_each(point, [&](std::uint32_t index) {
-    due = due || half_rate_due || lod_views[index].full_rate.contains(point);
+  return lod_grid->any(point, [&](std::uint32_t index) {
+    return half_rate_due || lod_views[index].full_rate.contains(point);
   });
-  return due;
 }
 
 void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {

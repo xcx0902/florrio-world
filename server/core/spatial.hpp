@@ -53,6 +53,32 @@ class SnapshotGrid {
       cells.coarsen();
     }
   }
+  template <typename Predicate>
+  [[nodiscard]] bool any(const Aabb& area, Predicate matches) const {
+    if (!area.valid()) throw std::invalid_argument("Invalid grid query");
+    auto cells = range(area);
+    for (unsigned i = 0; i < active_levels_; ++i) {
+      const auto& level = levels_[i];
+      if (level.empty()) {
+        cells.coarsen();
+        continue;
+      }
+      const auto left = cells.left > 0 ? cells.left - 1 : 0;
+      const auto top = cells.top > 0 ? cells.top - 1 : 0;
+      for (auto y = top; y <= cells.bottom; ++y) {
+        for (auto x = left; x <= cells.right; ++x) {
+          auto cursor = level[y * cells.width + x];
+          while (cursor) {
+            const auto& item = items_[cursor - 1];
+            if (item.box.intersects(area) && matches(item.slot)) return true;
+            cursor = item.next;
+          }
+        }
+      }
+      cells.coarsen();
+    }
+    return false;
+  }
 
  private:
   struct Item {

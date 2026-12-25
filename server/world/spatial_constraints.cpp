@@ -26,15 +26,8 @@ WorldInstance::EntityQuery::EntityQuery(WorldInstance& world)
 WorldInstance::EntityQuery::~EntityQuery() { world_.entity_query_ = previous_; }
 
 const core::QuadTree& WorldInstance::EntityQuery::index() {
-  if (index_) return *index_;
-  index_.emplace(world_.map_->bounds(), 16, 8);
-  for (const auto& [entity, value] : world_.profiles_) {
-    const auto* body = world_.store_.find(entity);
-    if (!body || !body->alive) continue;
-    index_->insert(entity.slot, core::aabb_around(body->position, value.radius));
-    maximum_radius_ = std::max(maximum_radius_, value.radius);
-  }
-  return *index_;
+  world_.ensure_entity_query_index();
+  return world_.entity_query_index_;
 }
 
 void WorldInstance::EntityQuery::query(const core::Aabb& area, std::vector<std::size_t>& out) {
@@ -43,24 +36,44 @@ void WorldInstance::EntityQuery::query(const core::Aabb& area, std::vector<std::
 
 double WorldInstance::EntityQuery::maximum_radius() {
   (void)index();
-  return maximum_radius_;
+  return world_.entity_query_maximum_radius_;
 }
 
 void WorldInstance::EntityQuery::refresh(core::EntityId entity) {
-  if (!index_) return;
+  world_.refresh_entity_query_entry(entity);
+}
+
+void WorldInstance::rebuild_entity_query_index() {
+  entity_query_index_.clear();
+  entity_query_maximum_radius_ = 0;
+  for (const auto& [entity, value] : profiles_) {
+    const auto* body = store_.find(entity);
+    if (!body || !body->alive) continue;
+    entity_query_index_.insert(entity.slot, core::aabb_around(body->position, value.radius));
+    entity_query_maximum_radius_ = std::max(entity_query_maximum_radius_, value.radius);
+  }
+  entity_query_index_ready_ = true;
+}
+
+void WorldInstance::ensure_entity_query_index() {
+  if (!entity_query_index_ready_) rebuild_entity_query_index();
+}
+
+void WorldInstance::refresh_entity_query_entry(core::EntityId entity) {
+  if (!entity_query_index_ready_) return;
   // A tracked entity can retire and its slot be reused before the scope ends.
-  const auto* body = world_.store_.find_slot(entity.slot);
-  const auto* value = body ? world_.profile(body->id) : nullptr;
+  const auto* body = store_.find_slot(entity.slot);
+  const auto* value = body ? profile(body->id) : nullptr;
   if (!body || !body->alive || !value) {
-    index_->remove(entity.slot);
+    entity_query_index_.remove(entity.slot);
     return;
   }
-  index_->update(entity.slot, core::aabb_around(body->position, value->radius));
-  maximum_radius_ = std::max(maximum_radius_, value->radius);
+  entity_query_index_.update(entity.slot, core::aabb_around(body->position, value->radius));
+  entity_query_maximum_radius_ = std::max(entity_query_maximum_radius_, value->radius);
 }
 
 void WorldInstance::refresh_entity_query(core::EntityId entity) {
-  if (entity_query_) entity_query_->refresh(entity);
+  refresh_entity_query_entry(entity);
 }
 
 bool WorldInstance::mob_underground(core::EntityId entity) const {
@@ -243,6 +256,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
       value->reachable_position = *point;
       value->reachable_radius = value->radius;
       entity_index_.update(id.slot, core::aabb_around(*point, value->radius));
+      refresh_entity_query_entry(id);
     }
   }
 
@@ -253,6 +267,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
     EntityProfile* profile;
     core::Vec2 velocity;
     InteractionRules::Collider collider;
+    bool spatial_dirty{};
   };
   InteractionRules interactions(*this);
   std::vector<ContactBody> bodies;
@@ -275,7 +290,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
         : value.kind == EntityKind::petal && !value.web_flight ? value.orbit_velocity * 1000
                                                                : value.velocity;
     body_by_slot[id.slot] = bodies.size() + 1;
-    bodies.push_back({body, &value, velocity, *collider});
+    bodies.push_back({body, &value, velocity, *collider, false});
   }
 
   // Freeze candidate lists before any correction in this contact pass.
@@ -298,6 +313,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
     }
     auto& body = *entry.body;
     const auto& value = *entry.profile;
+    const auto before = body.position;
     if (value.kind == EntityKind::mob || value.petal == Petal::moon || value.petal == Petal::wax) {
       body.position = map_->resolve_mob_move(body.position, displacement, value.radius);
     } else if (value.kind == EntityKind::player) {
@@ -305,6 +321,7 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
     } else {
       body.position += displacement;
     }
+    entry.spatial_dirty = entry.spatial_dirty || body.position != before;
   };
   const auto impulse = [](ContactBody& entry, core::Vec2 delta) {
     if (!entry.collider.dynamic) {
@@ -332,10 +349,10 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
     double kick = 200;
     if (other.profile->kind == EntityKind::player ||
         flower.profile->status.undead(elapsed_) || petals_disabled(flower.body->life)) return kick;
-    for (const auto& slot : petal_slots_) {
+    for (const auto index : petal_indices(flower.body->life)) {
+      const auto& slot = petal_slots_[index];
       // Rubber's collision bonus remains active during its reload.
-      if (slot.owner_life != flower.body->life || slot.kind != Petal::rubber ||
-          !petal_enabled(slot)) continue;
+      if (slot.kind != Petal::rubber || !petal_enabled(slot)) continue;
       if (const auto* rules = definition_for_rarity(slot.kind, slot.rarity)) {
         if (const auto attr = rules->attributes.find("flower_knockback");
             attr != rules->attributes.end()) kick += 1000 * attr->second;
@@ -449,6 +466,9 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
                mob.body->id, mob.body->life, mob.body->position);
       }
     }
+  }
+  for (const auto& entry : bodies) {
+    if (entry.spatial_dirty) refresh_entity_query_entry(entry.body->id);
   }
 }
 

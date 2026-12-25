@@ -35,6 +35,7 @@ WorldInstance::WorldInstance(core::WorldInstanceId id, std::shared_ptr<const Gar
       store_(id), authority_(store_, 4096), players_(store_, authority_, id_, lives_), rng_(seed),
       drop_epoch_("replay-" + std::to_string(id.value()) + "-" + std::to_string(seed)),
       entity_index_(map_ ? map_->bounds() : core::Aabb{}, 16, 8),
+      entity_query_index_(map_ ? map_->bounds() : core::Aabb{}, 16, 8),
       snapshot_grid_(entity_index_.bounds()) {
   if (!id_.valid() || !map_ || !catalog_) {
     throw std::invalid_argument("WorldInstance requires an identity, map and content catalog");
@@ -310,6 +311,10 @@ std::function<void()> WorldInstance::step_until_rewards(double dt, const TickTas
     (void)apply_input({player.controller, player.life, held}, dt, true);
   }
   update_knockback(dt);
+  // Inputs and knockback can move players before any phase-local broad phase
+  // is queried. Rebuild the shared index once here; later phases update it
+  // incrementally through EntityQuery::Track and spawn/erase hooks.
+  rebuild_entity_query_index();
   update_statuses(dt);
   update_mana(dt);
   update_petals(dt, tasks);

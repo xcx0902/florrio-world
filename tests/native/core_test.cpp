@@ -336,6 +336,18 @@ void snapshot_grid_contract() {
     boxes.push_back(core::aabb_around({x, y}, i % 5 == 0 ? i * 31.0 : i * 2.0));
   }
   for (std::uint32_t i = 0; i < boxes.size(); ++i) grid.insert(i, boxes[i]);
+  std::size_t visits{};
+  check(grid.any(boxes[80], [&](std::uint32_t slot) {
+          ++visits;
+          return slot == 80;
+        }) && visits > 0,
+        "grid any finds a matching slot");
+  visits = 0;
+  check(!grid.any(boxes[80], [&](std::uint32_t) {
+          ++visits;
+          return false;
+        }) && visits > 0,
+        "grid any exhausts candidates when no predicate matches");
   for (const auto& area : boxes) {
     std::vector<std::size_t> expected;
     for (std::size_t i = 0; i < boxes.size(); ++i) {

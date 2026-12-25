@@ -509,8 +509,9 @@ class WorldInstance {
   void update_mobs(double dt, const TickTasks& tasks);
   void update_projectiles(double dt);
   void update_statuses(double dt);
-  // A lazy, phase-local broad phase. Queries retain EntityStore's slot order;
-  // spawns, erasures and in-phase movement must refresh the affected entry.
+  // A shared broad phase. It is rebuilt once after player/knockback movement
+  // and then updated incrementally by spawns, erasures and tracked movement.
+  // Queries retain EntityStore's slot order.
   class EntityQuery {
    public:
     explicit EntityQuery(WorldInstance& world);
@@ -530,10 +531,11 @@ class WorldInstance {
    private:
     WorldInstance& world_;
     EntityQuery* previous_;
-    std::optional<core::QuadTree> index_;
-    double maximum_radius_{};
   };
   void refresh_entity_query(core::EntityId entity);
+  void rebuild_entity_query_index();
+  void ensure_entity_query_index();
+  void refresh_entity_query_entry(core::EntityId entity);
   // Placement probes in one AI phase share an index of the current solid bodies.
   struct MobPlacementIndex {
     bool ready{};
@@ -807,6 +809,9 @@ class WorldInstance {
     current
   };
   core::QuadTree entity_index_;
+  core::QuadTree entity_query_index_;
+  double entity_query_maximum_radius_{};
+  bool entity_query_index_ready_{};
   core::SnapshotGrid snapshot_grid_;
   // Post-step AOI is read-only until the next mutation. Store each center once,
   // including off-map bodies clamped into the outer cells.

@@ -42,7 +42,7 @@ struct Options {
   std::size_t players = 0, ticks = 1000, warmup = 200;
   std::size_t world_threads = 0;
   std::uint64_t seed = 1;
-  std::uint64_t step_ms = 0;
+  std::uint64_t step_ms = 0, publish_ms = 0;
   double minimum_seconds = 0;
   std::string loadout = "starter", pipeline = "serial";
   bool paced = false;
@@ -105,6 +105,11 @@ Options options(int argc, char** argv) {
         result.step_ms = integer(value);
         if (!result.step_ms || result.step_ms > 1000) {
           throw std::invalid_argument("Step override must be in 1..1000 ms");
+        }
+      } else if (arg == "--publish-ms") {
+        result.publish_ms = integer(value);
+        if (!result.publish_ms || result.publish_ms > 1000) {
+          throw std::invalid_argument("Publish override must be in 1..1000 ms");
         }
       } else if (arg == "--min-seconds") {
         std::size_t end{};
@@ -385,6 +390,8 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
   }
   const auto step_ns = opts.step_ms ? core::milliseconds(static_cast<std::int64_t>(opts.step_ms))
                                     : identity.intervals.simulation_step;
+  const auto publish_ns = opts.publish_ms
+      ? core::milliseconds(static_cast<std::int64_t>(opts.publish_ms)) : identity.intervals.publish;
   const double dt = static_cast<double>(step_ns) / 1e9;
   const double budget_ms = dt * 1000;
   const auto simulate = [&] {
@@ -490,9 +497,9 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
     const auto simulation_end = Clock::now();
     projections.clear();
     publish_elapsed += step_ns;
-    const bool publish = publish_elapsed >= identity.intervals.publish;
+    const bool publish = publish_elapsed >= publish_ns;
     if (publish) {
-      publish_elapsed %= identity.intervals.publish;
+      publish_elapsed %= publish_ns;
       for (auto& client : clients) {
         projections.push_back({&client->session});
       }
@@ -526,7 +533,7 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
       const auto simulation_duration = pipelined
           ? simulated_step.finished - simulated_step.started : simulation_end - simulation_start;
       simulation.add(simulation_duration);
-      freeze.add(sessions.phases.freeze);
+      if (publish) freeze.add(sessions.phases.freeze);
       release.add(sessions.phases.snapshot_release);
       control.add(sessions.phases.publish_control);
       callback_wait.add(simulated_step.callback_wait);
@@ -645,7 +652,7 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
             << ",\"rulesVersion\":" << std::quoted(identity.rules.identity().version)
             << ",\"rulesSha256\":" << std::quoted(identity.rules.identity().sha256)
             << ",\"budgetMs\":" << budget_ms
-            << ",\"publishMs\":" << static_cast<double>(identity.intervals.publish) / 1e6
+            << ",\"publishMs\":" << static_cast<double>(publish_ns) / 1e6
             << ",\"publishes\":" << publishes << ",\"firstStepMs\":" << first_ms
             << ",\"beginEntities\":" << begin_entities << ",\"endEntities\":" << entity_count()
             << ",\"maxEntities\":" << max_entities << ",\"respawns\":" << respawns
@@ -676,7 +683,8 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
   std::cout << ",\"publishedProjection\":";
   if (published_projection.values.empty()) std::cout << "null";
   else published_projection.print(budget_ms);
-  std::cout << ",\"freeze\":"; freeze.print(budget_ms);
+  std::cout << ",\"freeze\":";
+  if (freeze.values.empty()) std::cout << "null"; else freeze.print(budget_ms);
   std::cout << ",\"snapshotRelease\":"; release.print(budget_ms);
   std::cout << ",\"control\":"; control.print(budget_ms);
   std::cout << ",\"callbackWait\":"; callback_wait.print(budget_ms);
@@ -765,7 +773,7 @@ int main(int argc, char** argv) {
     if (argc == 2 && std::string(argv[1]) == "--help") {
       std::cout << "world_benchmark [--map all|MAP] [--players 0..1024] [--ticks N] "
                    "[--warmup N] [--seed N] [--world-threads 0..64] "
-                   "[--step-ms 1..1000] [--min-seconds N] "
+                   "[--step-ms 1..1000] [--publish-ms 1..1000] [--min-seconds N] "
                    "[--all-worlds] [--distribute] [--clustered|--spread] [--loadout starter|mixed] "
                    "[--moving|--random-moving] [--pipeline serial|frozen|overlap] [--paced]\n";
       return 0;

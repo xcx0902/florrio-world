@@ -391,9 +391,11 @@ void WorldInstance::resolve_mimics(core::LifeId life, bool swapped) {
 
 void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool preserve_phase) {
   std::map<std::size_t, std::vector<PetalSlot*>> equipped;
-  for (auto& slot : petal_slots_) {
-    if (slot.owner_life == life &&
-        (slot.loadout_slot < active_loadout_slots || slot.crown_source.valid()) &&
+  std::size_t yin_yangs{};
+  for (const auto i : petal_indices(life)) {
+    auto& slot = petal_slots_[i];
+    if (slot.kind == Petal::yin_yang && slot.copy_index == 0) ++yin_yangs;
+    if ((slot.loadout_slot < active_loadout_slots || slot.crown_source.valid()) &&
         !petal_definition(slot.kind).passive && slot.kind != Petal::moon &&
         slot.kind != Petal::wax &&
         !((slot.kind == Petal::beetle_egg || slot.kind == Petal::ant_egg) &&
@@ -414,11 +416,7 @@ void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool 
         slot.kind, slot.rarity, definition_for_rarity(slot.kind, slot.rarity), attacking);
     orbit_positions += separate ? slots.size() : 1;
   }
-  const auto yin_yangs =
-      std::count_if(petal_slots_.begin(), petal_slots_.end(), [&](const auto& slot) {
-        return slot.owner_life == life && slot.kind == Petal::yin_yang && slot.copy_index == 0;
-      });
-  const auto minimum_layers = static_cast<std::size_t>(yin_yangs / 2 + 1);
+  const auto minimum_layers = yin_yangs / 2 + 1;
   const auto columns = std::max<std::size_t>(1, orbit_positions / minimum_layers);
   const double step = tau / static_cast<double>(columns);
   double initial_phase = preserve_phase ? equipped.begin()->second.front()->phase : phase;
