@@ -78,7 +78,7 @@ struct Client {
       // preceding reliable command sequence and unrelated bootstrap commands.
       const auto start = std::search(body.begin(), body.end(), id.begin(), id.end());
       if (start == body.end()) continue;
-      wire::Reader fields(std::span(body).subspan(static_cast<std::size_t>(start - body.begin())));
+      wire::Reader fields{std::span(body).subspan(static_cast<std::size_t>(start - body.begin()))};
       require(fields.cstring() == id, "Projected profile account ID changed");
       (void)fields.cstring();
       (void)fields.cstring();

@@ -245,11 +245,11 @@ void attraction_eligibility() {
 void non_extending_attack_petals_stay_neutral() {
   w::Loadout magic_support{};
   magic_support[0] = {w::Petal::orb, w::Rarity::ultra};
-  for (const auto kind : {w::Petal::yucca, w::Petal::starfish, w::Petal::yggdrasil,
+  for (const auto kind : {w::Petal::yggdrasil,
                           w::Petal::mark, w::Petal::ankh, w::Petal::magic_cotton,
                           w::Petal::magic_bubble, w::Petal::amulet, w::Petal::basil,
                           w::Petal::lotus, w::Petal::rubber, w::Petal::compass,
-                          w::Petal::beetle_egg, w::Petal::ant_egg, w::Petal::stick,
+                          w::Petal::stick,
                           w::Petal::magic_stick, w::Petal::web, w::Petal::electric_web,
                           w::Petal::honey, w::Petal::monstera, w::Petal::uranium}) {
     auto instance = world(magic_support, {}, 1e6);
@@ -281,6 +281,29 @@ void non_extending_attack_petals_stay_neutral() {
     const auto* attacked = instance->profile(shovel);
     check(attacked && std::abs(attacked->orbit_radius - instance->combat_rules().neutral_radius) < 1e-6,
           "Shovel stays at neutral radius while attacking");
+  }
+}
+
+void extending_support_petals_follow_stance() {
+  for (const auto kind : {w::Petal::yucca, w::Petal::starfish,
+                          w::Petal::beetle_egg, w::Petal::ant_egg}) {
+    auto instance = world();
+    const auto entity = petal(*instance, kind, {3065, 3000}, w::Rarity::ultra);
+    std::uint32_t sequence = 1;
+    const auto verify_radius = [&](std::uint8_t buttons, double radius) {
+      instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                              {sequence++, buttons, 0, 0, 255, 1});
+      instance->step(.001);
+      const auto* value = instance->profile(entity);
+      if (!value || std::abs(value->orbit_radius - radius) >= 1e-6) {
+        throw std::runtime_error(std::string("stance radius mismatch for ") +
+                                 std::string(w::petal_sid(kind)));
+      }
+    };
+    verify_radius(0, instance->combat_rules().neutral_radius);
+    verify_radius(sim::input_attack_bit, instance->combat_rules().attack_radius);
+    verify_radius(sim::input_defend_bit, instance->combat_rules().defend_radius);
+    verify_radius(0, instance->combat_rules().neutral_radius);
   }
 }
 
@@ -1712,6 +1735,7 @@ int main() {
     tomato_damage_grows_after_activation();
     attraction_eligibility();
     non_extending_attack_petals_stay_neutral();
+    extending_support_petals_follow_stance();
     dandelion_copies_follow_the_orbit();
     dust_fans_out_when_attacking();
     honey_attracts_mobs_across_range_and_pursuits();
