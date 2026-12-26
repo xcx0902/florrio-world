@@ -166,7 +166,7 @@ world::WorldInstance* Sessions::squad_scope(world::WorldInstance* instance) cons
 }
 bool Sessions::squad_eligible(const LogicalSession& state) const {
   const auto* world = social_world(state);
-  return world && squads_allowed(read_world(world));
+  return state.playing && world && squads_allowed(read_world(world));
 }
 void Sessions::reconcile_squads() {
   std::vector<std::string> departed;

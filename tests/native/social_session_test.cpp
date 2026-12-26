@@ -2324,13 +2324,14 @@ void dead_join_and_merge_squads(const std::filesystem::path& path) {
   auto world = florr::test::empty_world();
   app::Sessions sessions(guests, &world);
 
-  // 1. Dead and home-screen players can invite and accept squads.
+  // 1. Dead players can invite and accept; home-screen players cannot.
   {
     auto alice = named(sessions, guests, "DeadAlice");
     auto bob = named(sessions, guests, "DeadBobby");
     auto carol = named(sessions, guests, "HomeCarol");
     enter(world, {alice.get(), bob.get()});
     world.enqueue_kill(world.players().find_account(alice->session.account())->life);
+    world.enqueue_kill(world.players().find_account(bob->session.account())->life);
     world.step(0.05);
     clear({alice.get(), bob.get(), carol.get()});
     alice->control(client_command::squad_invite, wire::Writer{}.cstring("DeadBobby").bytes);
@@ -2338,19 +2339,51 @@ void dead_join_and_merge_squads(const std::filesystem::path& path) {
     drain({alice.get(), bob.get()});
     require(sessions.reward_squad(alice->session.account()).size() == 2 &&
                 sessions.reward_squad(bob->session.account()).size() == 2,
-            "A dead player must be able to form a squad with a living player");
-    // Carol is still on the home screen (not playing) and requests to join Alice's squad.
+            "Dead players still in the game must be able to invite and accept squads");
     carol->control(client_command::squad_invite, wire::Writer{}.cstring("DeadAlice").bytes);
     alice->control(client_command::squad_accept);
     drain({alice.get(), bob.get(), carol.get()});
-    carol->control(client_command::ready, {1});
-    world.step(0.05);
+    require(carol->consumer.localized("Chat/CommandError/MustHaveFlower") &&
+                sessions.reward_squad(alice->session.account()).size() == 2,
+            "A home-screen player must not request to join a squad");
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("HomeCarol").bytes);
+    carol->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get()});
+    require(alice->consumer.localized("Chat/CommandError/TargetMustHaveFlower") &&
+                !carol->consumer.localized("UI/Squad/Invited2", {"DeadAlice"}),
+            "An in-game player must not invite a home-screen player");
+    enter(world, {carol.get()});
+    require(sessions.reward_squad(carol->session.account()).empty(),
+            "Rejected home-screen requests must not create membership on entering the game");
+    carol->control(client_command::squad_invite, wire::Writer{}.cstring("DeadAlice").bytes);
+    alice->control(client_command::squad_accept);
     drain({alice.get(), bob.get(), carol.get()});
     require(sessions.reward_squad(carol->session.account()).size() == 3,
-            "A home-screen solo player requesting to join a squad must join upon acceptance");
+            "The same join request must succeed after entering the game");
     alice->control(client_command::squad_leave);
     bob->control(client_command::squad_leave);
     drain({alice.get(), bob.get(), carol.get()});
+  }
+
+  // Returning home cancels pending invitations for either participant.
+  {
+    auto alice = named(sessions, guests, "ReturnAlice");
+    auto bob = named(sessions, guests, "ReturnBobby");
+    enter(world, {alice.get(), bob.get()});
+    for (auto* returning : {alice.get(), bob.get()}) {
+      clear({alice.get(), bob.get()});
+      alice->control(client_command::squad_invite, wire::Writer{}.cstring("ReturnBobby").bytes);
+      returning->control(client_command::leave_run);
+      bob->control(client_command::squad_accept);
+      world.step(0.05);
+      drain({alice.get(), bob.get()});
+      require(!bob->consumer.localized("Chat/Squad/Joined"),
+              "Returning home must prevent accepting a pending squad invitation");
+      enter(world, {returning});
+      require(sessions.reward_squad(alice->session.account()).empty() &&
+                  sessions.reward_squad(bob->session.account()).empty(),
+              "A canceled invitation must not create a squad after reentering the game");
+    }
   }
 
   // 2. Solo player requesting to join an existing squad (and full-squad rejection).
