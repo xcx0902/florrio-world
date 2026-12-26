@@ -709,8 +709,8 @@ void recorded_training_radii() {
     check(observed, "each recorded dummy rarity spawns through the map-only ecology path");
   }
   for (const auto rarity : {w::Rarity::eternal, w::Rarity::unique}) {
-    check(w::map_object_radius_for_rarity(w::MapObjectKind::target_dummy, rarity) == 26.5,
-          "unrecorded map-only rarities use the Common radius");
+    check(w::map_object_radius_for_rarity(w::MapObjectKind::target_dummy, rarity) == 26.5 * 18.0,
+          "Eternal and Unique Target Dummies use the configured 18x radius");
   }
 }
 void ecology_sampling() {

@@ -342,9 +342,9 @@ MOB_MECHANIC_COPY = {
 PETAL_PARAMS = {
     # MEASURED: Factory's straight-flight fits are exactly 600 units/s after
     # launch; the native client keeps the launch-facing direction fixed.
-    "missile": {"count": 1, "speed": 600, "lifetime": 1.5, "aimRange": 340, "aimCone": 0.85,
+    "missile": {"count": 1, "speed": 600, "lifetime": 1.5, "aimRange": 1000, "aimCone": 0.85,
                 "launchImpulse": 2000, "damageMultiplier": 0.2},
-    "magic_missile": {"count": 1, "speed": 520, "lifetime": 1.8, "aimRange": 340,
+    "magic_missile": {"count": 1, "speed": 520, "lifetime": 1.8, "aimRange": 1000,
                       "aimCone": 0.85, "damageMultiplier": 0.2},
     # MEASURED: .004 units/ms^2 thrust with .992/ms retention yields 500
     # units/s at a fixed step. Initial launch impulses remain rounded fits.

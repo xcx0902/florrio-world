@@ -864,6 +864,7 @@ class WorldInstance {
     std::uint64_t blocked_attempts{}, unsupported_spawns{}, rare_spawns{};
     std::array<double, client_rarity(Rarity::super) + 1> rarity_weights{};
   };
+  std::vector<MapSpawnArea> extra_spawn_areas_;
   std::vector<SpawnSlot> spawn_slots_;
   const core::WallClock* wall_clock_{};
   std::optional<std::int64_t> hel_sacrifice_day_;

@@ -55,9 +55,44 @@ WorldInstance::WorldInstance(core::WorldInstanceId id, std::shared_ptr<const Gar
 }
 
 void WorldInstance::rebuild_spawn_slots() {
+  extra_spawn_areas_.clear();
+  if (map_->map_id() == "jungle") {
+    bool has_super_dummy = false;
+    bool has_eternal_dummy = false;
+    for (const auto& area : map_->spawn_areas()) {
+      if (!area.point_spawn || area.mobs.size() != 1 ||
+          area.mobs.front().map_object != MapObjectKind::target_dummy) {
+        continue;
+      }
+      if (area.force_rarity == Rarity::super) has_super_dummy = true;
+      if (area.force_rarity == Rarity::eternal) has_eternal_dummy = true;
+    }
+    if (has_super_dummy && !has_eternal_dummy) {
+      // Place an Eternal Target Dummy above the Jungle Super Target Dummy
+      // matching the Ultra->Super edge spacing (~1990) and left wall clearance (~777).
+      constexpr core::Vec2 eternal_dummy_position{24550.0, 11920.0};
+      MapSpawnArea eternal_dummy;
+      eternal_dummy.bounds = core::aabb_around(eternal_dummy_position, 0);
+      eternal_dummy.points = {eternal_dummy_position};
+      eternal_dummy.mobs = {{Mob::none, 1.0, "dummy", MapObjectKind::target_dummy}};
+      eternal_dummy.area = 0.0;
+      eternal_dummy.density = 0.0;
+      eternal_dummy.difficulty = 0.0;
+      eternal_dummy.team = 0;
+      eternal_dummy.extra_spawn_delay = 0.0;
+      eternal_dummy.id = "jungle/12/eternal_dummy";
+      eternal_dummy.force_rarity = Rarity::eternal;
+      eternal_dummy.shape = {MapShape::Point{eternal_dummy_position}};
+      eternal_dummy.point_spawn = true;
+      extra_spawn_areas_.push_back(std::move(eternal_dummy));
+    }
+  }
   spawn_slots_.clear();
-  spawn_slots_.reserve(map_->spawn_areas().size());
+  spawn_slots_.reserve(map_->spawn_areas().size() + extra_spawn_areas_.size());
   for (const auto& area : map_->spawn_areas()) {
+    spawn_slots_.push_back({&area, area.extra_spawn_delay});
+  }
+  for (const auto& area : extra_spawn_areas_) {
     spawn_slots_.push_back({&area, area.extra_spawn_delay});
   }
   refresh_spawn_capacities();

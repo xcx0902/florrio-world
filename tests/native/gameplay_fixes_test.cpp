@@ -1150,6 +1150,200 @@ void players_do_not_collide_near_portals() {
         "players away from portals still collide and separate normally");
 }
 
+void missile_auto_aim_leads_moving_targets_and_pvp() {
+  const auto find_petal = [](const w::WorldInstance& instance, w::Petal kind) {
+    for (const auto& s : instance.petal_states()) {
+      if (s.owner_life == player(instance).life && s.kind == kind && s.entity.valid()) {
+        return s.entity;
+      }
+    }
+    return core::EntityId{};
+  };
+  for (const auto kind : {w::Petal::missile, w::Petal::magic_missile}) {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::magic_cactus, w::Rarity::common};
+    loadout[1] = {kind, w::Rarity::common};
+    auto instance = world(loadout, {}, 100);
+    // Decoy player south of the beetle so the beetle moves perpendicular (+y) to player 1.
+    instance->enqueue_join(core::AccountId(2), core::ConnectionId(2));
+    instance->step(.05);
+    const auto decoy_body = instance->players().find_account(core::AccountId(2))->body;
+    instance->bodies().find(decoy_body)->position = {3565, 3350};
+    instance->profile(decoy_body)->status.invulnerable_until = 0;
+
+    // Place a moving hostile Beetle at 500 units (beyond the old 340 limit) and a closer side mob.
+    const auto mover = instance->spawn_mob_from_catalog(w::Mob::beetle, w::Rarity::common, {3565, 2980});
+    instance->profile(mover)->health = instance->profile(mover)->max_health = 1e6;
+    const auto side = instance->spawn_mob_from_catalog(w::Mob::rock, w::Rarity::common, {3065, 2920});
+    instance->profile(side)->health = instance->profile(side)->max_health = 1e6;
+
+    steps(*instance, 12);
+    const auto id = find_petal(*instance, kind);
+    check(id.valid(), "Missile variant spawns into its slot");
+    const auto owner_pos = instance->bodies().find(player(*instance).body)->position;
+    const auto launch_point = owner_pos + core::Vec2{65, 0};
+    instance->bodies().find(id)->position = launch_point;
+    instance->profile(id)->orbit_velocity = {};
+    const auto target_before = instance->bodies().find(mover)->position;
+    check(target_before.y > 2990, "moving Beetle actually travels south toward decoy before launch");
+
+    instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                            {1, sim::input_attack_bit, 0.0, 0.0});
+    instance->step(.05);
+    const auto* shot = instance->bodies().find(id);
+    check(shot && instance->profile(id)->kind == w::EntityKind::projectile,
+          "Missile variant launches as a projectile");
+    const auto direct = core::normalized_or(target_before - launch_point, {1, 0}, 1e-9);
+    check(shot->facing.x > 0.5 && shot->facing.y > direct.y + 0.05,
+          "Missile auto-aim locks beyond 340 units and leads moving mob ahead of current position");
+  }
+
+  // Edge distance: a giant Super mob centered beyond 1000 units whose hitbox edge is within 1000.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::missile, w::Rarity::common};
+    auto instance = world(loadout);
+    steps(*instance, 12);
+    const auto id = find_petal(*instance, w::Petal::missile);
+    const auto owner_pos = instance->bodies().find(player(*instance).body)->position;
+    const auto launch_point = owner_pos + core::Vec2{65, 0};
+    instance->bodies().find(id)->position = launch_point;
+    instance->profile(id)->orbit_velocity = {};
+    const auto giant = instance->spawn_mob(w::Mob::rock, launch_point + core::Vec2{1150, 180}, 350, 1e6);
+    instance->profile(giant)->rarity = w::Rarity::super;
+    instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                            {1, sim::input_attack_bit, 0.0, 0.0});
+    instance->step(.05);
+    const auto expected = core::normalized_or(core::Vec2{1150, 180}, {1, 0}, 1e-9);
+    check((instance->bodies().find(id)->facing - expected).length() < 1e-4,
+          "Missile auto-aim measures target edge distance so large Super mobs within range still lock");
+  }
+
+  // PvP enemy flower moving perpendicular in Hel: Missile locks onto and leads the enemy player.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::missile, w::Rarity::common};
+    auto instance = world(loadout, {}, 0, "hel");
+    instance->enqueue_join(core::AccountId(2), core::ConnectionId(2));
+    instance->step(.05);
+    const auto enemy_life = instance->players().find_account(core::AccountId(2))->life;
+    const auto enemy_body = instance->players().find_account(core::AccountId(2))->body;
+    instance->profile(enemy_body)->status.invulnerable_until = 0;
+    const auto owner_pos = instance->bodies().find(player(*instance).body)->position;
+    const auto launch_point = owner_pos + core::Vec2{65, 0};
+    instance->bodies().find(enemy_body)->position = launch_point + core::Vec2{450, 0};
+    steps(*instance, 12);
+    const auto id = find_petal(*instance, w::Petal::missile);
+    check(id.valid(), "Hel Missile spawns into its slot");
+    instance->bodies().find(id)->position = launch_point;
+    instance->profile(id)->orbit_velocity = {};
+    // Enemy moves south (+y) at full speed on the same tick Player 1 fires Missile.
+    instance->enqueue_input(core::ConnectionId(2), enemy_life,
+                            {1, 0, std::numbers::pi * 0.5, 100.0});
+    instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                            {1, sim::input_attack_bit, 0.0, 0.0});
+    instance->step(.05);
+    const auto* shot = instance->bodies().find(id);
+    const auto enemy_pos = instance->bodies().find(enemy_body)->position;
+    const auto direct = core::normalized_or(enemy_pos - launch_point, {1, 0}, 1e-9);
+    check(shot && shot->facing.x > 0.5 && shot->facing.y > direct.y + 0.05,
+          "Missile auto-aim locks onto and leads moving PvP enemy players");
+  }
+}
+
+void compass_ignores_super_and_eternal_target_dummies() {
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::compass, w::Rarity::super};
+  auto instance = world(loadout);
+  const auto owner_pos = instance->bodies().find(player(*instance).body)->position;
+
+  // Spawn closer Super and Eternal Target Dummies (clear of flower radius) plus a farther real Super Rock.
+  const auto super_dummy = instance->spawn_entity(w::EntityKind::mob, "Target Dummy",
+                                                  owner_pos + core::Vec2{600, 0}, 344.5, 1e10);
+  instance->profile(super_dummy)->map_object = w::MapObjectKind::target_dummy;
+  instance->profile(super_dummy)->rarity = w::Rarity::super;
+  const auto eternal_dummy = instance->spawn_entity(w::EntityKind::mob, "Target Dummy",
+                                                    owner_pos + core::Vec2{0, 600}, 477.0, 1e10);
+  instance->profile(eternal_dummy)->map_object = w::MapObjectKind::target_dummy;
+  instance->profile(eternal_dummy)->rarity = w::Rarity::eternal;
+  const auto real_super = instance->spawn_mob(w::Mob::rock, owner_pos + core::Vec2{0, -1500}, 100, 1e6);
+  instance->profile(real_super)->rarity = w::Rarity::super;
+
+  steps(*instance, 45);
+  core::EntityId compass_id{};
+  for (const auto& s : instance->petal_states()) {
+    if (s.owner_life == player(*instance).life && s.kind == w::Petal::compass && s.entity.valid()) {
+      compass_id = s.entity;
+    }
+  }
+  check(compass_id.valid(), "Super Compass spawns");
+  const auto facing_real = instance->bodies().find(compass_id)->facing;
+  check((facing_real - core::Vec2{0, -1}).length() < 1e-4,
+        "Compass ignores closer Super and Eternal Target Dummies and points to real Super mob");
+
+  // Remove the real Super mob; with only Target Dummies left, Compass must spin randomly instead of locking.
+  instance->profile(real_super)->health = 0;
+  steps(*instance, 45);
+  const auto first_idle = instance->bodies().find(compass_id)->facing;
+  steps(*instance, 45);
+  const auto second_idle = instance->bodies().find(compass_id)->facing;
+  check((first_idle - core::Vec2{1, 0}).length() > 1e-3 &&
+            (first_idle - core::Vec2{0, 1}).length() > 1e-3 &&
+            (first_idle - second_idle).length() > 1e-3,
+        "Compass does not lock onto Super or Eternal Target Dummies when no real Super mob exists");
+}
+
+void jungle_spawns_eternal_target_dummy_above_super() {
+  const auto jungle = std::make_shared<const w::GardenMap>(w::GardenMap::load(
+      std::string(WORLD_SOURCE_ROOT) + "/data/maps/world/jungle.compiled.json"));
+  w::WorldInstance instance(core::WorldInstanceId(99), jungle, 42, catalog());
+  for (int i = 0; i < 40; ++i) {
+    instance.step(.05);
+    const auto entities = instance.visible_entities();
+    if (std::ranges::any_of(entities, [](const auto& e) {
+          return e.map_object == w::MapObjectKind::target_dummy && e.rarity == w::Rarity::eternal;
+        })) {
+      break;
+    }
+  }
+  const auto entities = instance.visible_entities();
+  const w::WorldEntityView* super_dummy = nullptr;
+  const w::WorldEntityView* eternal_dummy = nullptr;
+  for (const auto& entity : entities) {
+    if (entity.map_object != w::MapObjectKind::target_dummy) continue;
+    if (entity.rarity == w::Rarity::super) super_dummy = &entity;
+    if (entity.rarity == w::Rarity::eternal) eternal_dummy = &entity;
+  }
+  check(super_dummy != nullptr && eternal_dummy != nullptr,
+        "Jungle spawns both the original Super Target Dummy and the new Eternal Target Dummy");
+  check(eternal_dummy->position.y < super_dummy->position.y &&
+            std::abs(eternal_dummy->position.x - 24550.0) < 1e-6 &&
+            std::abs(eternal_dummy->position.y - 11920.0) < 1e-6,
+        "Eternal Target Dummy spawns directly above Super Target Dummy at the calibrated coordinates");
+  const double edge_gap = (eternal_dummy->position - super_dummy->position).length() -
+                          eternal_dummy->radius - super_dummy->radius;
+  check(edge_gap > 1950.0 && edge_gap < 2050.0,
+        "Eternal-to-Super Target Dummy edge spacing matches the Ultra-to-Super spacing");
+  const auto* eternal_profile = instance.profile(eternal_dummy->id);
+  check(eternal_profile && std::abs(eternal_dummy->radius - 477.0) < 1e-6 &&
+            eternal_profile->armor == 583.0 && eternal_profile->damage == 65610.0 &&
+            eternal_profile->max_health == 10'000'000'000.0 &&
+            w::client_entity_type(eternal_dummy->kind, eternal_dummy->petal, eternal_dummy->mob,
+                                  eternal_dummy->map_object) == 57 &&
+            !jungle->blocked(eternal_dummy->position, eternal_dummy->radius),
+        "Eternal Target Dummy uses 18x radius, Eternal stats, native dummy kind 57, and clear wall bounds");
+  const auto rare = instance.rare_mobs();
+  check(std::ranges::none_of(rare, [&](const auto& entry) {
+          return entry.id == eternal_dummy->id || entry.id == super_dummy->id;
+        }),
+        "Target Dummies are excluded from rare_mobs tracking");
+  const auto chat = instance.take_chat_events();
+  check(std::ranges::none_of(chat, [](const auto& event) {
+          return std::holds_alternative<w::MobSpawnAnnouncement>(event);
+        }),
+        "Spawning Target Dummies never emits a Super/Eternal spawn announcement");
+}
+
 int main() {
   try {
     bean_fixed_damage_and_allied_bonus();
@@ -1177,6 +1371,9 @@ int main() {
     invulnerability_prevents_aggro();
     summon_and_mecha_missile_prioritize_player_nearest();
     players_do_not_collide_near_portals();
+    missile_auto_aim_leads_moving_targets_and_pvp();
+    compass_ignores_super_and_eternal_target_dummies();
+    jungle_spawns_eternal_target_dummy_above_super();
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

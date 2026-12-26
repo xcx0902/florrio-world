@@ -297,6 +297,7 @@ void WorldInstance::apply_ability(PetalAction& action) {
         for (const auto& other : store_.snapshot()) {
           const auto* candidate = profile(other.id);
           if (!candidate || !other.alive || !is_hostile_mob_body(*candidate) ||
+              candidate->map_object != MapObjectKind::none ||
               !(client_rarity(candidate->rarity) >= client_rarity(Rarity::super) ||
                 (client_rarity(slot.rarity) >= client_rarity(Rarity::eternal) &&
                  candidate->mob == Mob::square))) {

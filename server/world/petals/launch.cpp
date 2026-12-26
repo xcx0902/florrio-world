@@ -93,48 +93,101 @@ void WorldInstance::launch_petal(PetalAction& action) {
   auto aim = radial_projectile
                  ? body->facing
                  : core::Vec2{std::cos(player->aimAngle), std::sin(player->aimAngle)};
-  // Missile auto-aim: prefer the hostile mob closest to the owner within the cone.
-  const double aim_range = behavior_value.param("aimRange", 320);
+  const double speed = behavior_value.param("speed", combat_rules_.projectile_speed);
+  const double lifetime = behavior_value.param("lifetime", combat_rules_.projectile_lifetime);
+  const double launch_impulse = behavior_value.param(
+      "launchImpulse", slot.kind == Petal::mecha_missile ? 1000 : 2000);
+  // Missile auto-aim: prefer the closest hostile target inside the forward cone
+  // and lead moving targets with Hornet-style quadratic intercept prediction.
+  const double aim_range = behavior_value.param("aimRange", 1000);
   if (missile && slot.kind != Petal::mecha_missile) {
     double best = std::numeric_limits<double>::max();
-    core::Vec2 best_point{};
+    core::Vec2 best_aim = aim;
     bool found{};
     const double cone = behavior_value.param("aimCone", 0.9);
+    const double prediction_speed =
+        slot.kind == Petal::missile
+            ? std::max(speed, speed + std::max(0.0, launch_impulse - speed) / 7.0)
+            : speed;
     const auto anchor = action.owner && action.owner->alive ? action.owner->position : body->position;
-    action.pass.targets.query(core::aabb_around(body->position, aim_range),
-                              action.pass.nearby_targets);
+    action.pass.targets.query(
+        core::aabb_around(body->position, aim_range + action.pass.targets.maximum_radius()),
+        action.pass.nearby_targets);
     for (const auto candidate : action.pass.nearby_targets) {
       const auto* other = store_.find_slot(candidate);
       if (!other || !other->alive) {
         continue;
       }
-      const auto offset = other->position - body->position;
-      if (offset.length() >= aim_range) {
+      const auto* target_profile = profile(other->id);
+      if (!target_profile || other->id == player->body || other->id == slot.entity ||
+          target_profile->health <= 0 || target_profile->invisible ||
+          target_profile->status.burrow_until > elapsed_ || mob_underground(other->id) ||
+          (target_profile->kind != EntityKind::mob &&
+           target_profile->kind != EntityKind::player)) {
         continue;
       }
-      const double owner_distance = (other->position - anchor).length();
+      const bool hostile_target =
+          is_hostile_mob_body(*target_profile) ||
+          action.pass.interactions.pvp_target(player->account, *target_profile);
+      if (!hostile_target) {
+        continue;
+      }
+      const auto offset = other->position - body->position;
+      const double edge_distance = std::max(0.0, offset.length() - target_profile->radius);
+      if (edge_distance >= aim_range) {
+        continue;
+      }
+      const double owner_distance =
+          std::max(0.0, (other->position - anchor).length() - target_profile->radius);
       if (owner_distance >= best) {
         continue;
       }
-      const auto* target_profile = profile(other->id);
-      if (!target_profile || target_profile->health <= 0 || !is_hostile_mob_body(*target_profile) ||
-          mob_underground(other->id)) {
+      const auto direct = core::normalized_or(offset, aim, 1e-9);
+      if (std::acos(std::clamp(direct.dot(aim), -1.0, 1.0)) > cone) {
         continue;
       }
-      const auto desired = core::normalized_or(offset, aim, 1e-9);
-      if (std::acos(std::clamp(desired.dot(aim), -1.0, 1.0)) > cone) {
-        continue;
+      core::Vec2 target_velocity{};
+      if (target_profile->kind == EntityKind::mob) {
+        if (const auto* brain = mob_brains_.find(other->id)) {
+          target_velocity = brain->movement_velocity + target_profile->knockback;
+        } else {
+          target_velocity = target_profile->velocity + target_profile->knockback;
+        }
+      } else if (action.dt > 1e-9) {
+        target_velocity =
+            (other->position - target_profile->previous_position) * (1.0 / action.dt);
       }
+      auto aim_position = other->position;
+      if (prediction_speed > 1e-9 && target_velocity.squared_length() > 1e-9) {
+        const double a = target_velocity.squared_length() - prediction_speed * prediction_speed;
+        const double b = 2.0 * offset.dot(target_velocity);
+        const double c = offset.squared_length();
+        double intercept = 0;
+        if (std::abs(a) < 1e-9) {
+          if (b < -1e-9) {
+            intercept = -c / b;
+          }
+        } else if (const double discriminant = b * b - 4.0 * a * c; discriminant >= 0) {
+          const double first = (-b - std::sqrt(discriminant)) / (2.0 * a);
+          const double second = (-b + std::sqrt(discriminant)) / (2.0 * a);
+          if (first > 0) {
+            intercept = first;
+          }
+          if (second > 0 && (intercept == 0 || second < intercept)) {
+            intercept = second;
+          }
+        }
+        aim_position += target_velocity * std::min(intercept, lifetime);
+      }
+      const auto desired = core::normalized_or(aim_position - body->position, direct, 1e-9);
       best = owner_distance;
-      best_point = other->position;
+      best_aim = desired.dot(aim) > 0 ? desired : direct;
       found = true;
     }
     if (found) {
-      const auto desired = core::normalized_or(best_point - body->position, aim, 1e-9);
-      aim = desired;
+      aim = best_aim;
     }
   }
-  const double speed = behavior_value.param("speed", combat_rules_.projectile_speed);
   const double poison_dps = rarity_attribute(
       action.rules, "poison_per_second", rarity_attribute(action.rules, "poison", 0));
   const double poison_seconds =
@@ -157,10 +210,7 @@ void WorldInstance::launch_petal(PetalAction& action) {
     value->projectile_heading = aim;
     value->projectile_age = 0;
     if (recorded_flight) {
-      value->velocity =
-          launch_velocity +
-          aim * behavior_value.param("launchImpulse",
-                                     slot.kind == Petal::mecha_missile ? 1000 : 2000);
+      value->velocity = launch_velocity + aim * launch_impulse;
       if (slot.kind == Petal::missile || carrot) {
         value->projectile_cruise_speed = speed;
         value->petal_projectile_inertia = value->velocity - aim * speed;
@@ -168,7 +218,7 @@ void WorldInstance::launch_petal(PetalAction& action) {
         value->petal_projectile_acceleration = behavior_value.param("acceleration", 4000);
       }
     }
-    value->lifetime = behavior_value.param("lifetime", combat_rules_.projectile_lifetime);
+    value->lifetime = lifetime;
     value->damage = slot.damage * action.life_stats.damage_multiplier;
     value->bounces = static_cast<int>(behavior_value.param("bounces", 0));
     value->effect_radius = behavior_value.param("homingRange", 500);
