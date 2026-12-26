@@ -29,9 +29,9 @@ npm start -- --catalog data/catalog/balance.json
 
 `GET /world/accounts/policy` 的 `catalog` 字段返回服务端启动时实际加载并验证的完整 JSON 对象，包括所有花瓣、怪物、稀有度、原始证据及本地配置；Rift 返回自己的完整目录。响应直接复用加载时保留的 JSON，不在请求中重新读盘或解析。管理设置只改变同一响应中的账号策略，不会替换所选目录。
 
-客户端启动前保存完整 policy，显示适配器按 `catalog.petals[].sid` 读取稀疏 `derived` 规则。本次已接通四种召唤花瓣的生命/伤害、Jelly 的回充/击退，以及 Dark Mark 禁足属性，继续由原生 Wasm 属性面板渲染。字节码适配检查客户端 build 和原指令窗口，Rift 不应用主世界补丁。后续属性接入可复用同一目录读取逻辑，不再新增 `summonStats`、`jellyStats` 等专用 policy 字段。
+客户端启动前保存完整 policy，通用显示适配器 [`web/catalog.js`](../web/catalog.js) 按实体 ID 和稀有度读取 `derived`。它沿 `_Util_GetPetals` / `_Util_GetMobs` 的调用结构动态定位工厂、虚函数和属性格式化入口，将规则接入原生面板；不再使用特定花瓣的常量字节窗口或绝对堆地址。默认、summon-buff、balance 和 Rift 共用这一流程。后续修改已有原生属性、回充、激活、数量和召唤 Mana 消耗无需新增花瓣专用代码或 policy 字段。支持复合参数、实体引用和原生属性行的增删；原始 `raw` 仍作为证据保留。原理、字段优先级和覆盖边界见 [catalog-display-hooks.md](protocol/catalog-display-hooks.md)。
 
-`npm run test:catalog-tooltips` 使用三个目录分别启动真实原客户端，通过原生 `_Util_GetPetals` 导出检查各稀有度显示值，并核对目录与 policy；报告位于 `reports/local/catalog-tooltips/`。
+`npm run test:catalog-tooltips` 分别使用四个现有目录和一个自定义逐稀有度目录启动真实原客户端，通过原生 `_Util_GetPetals` / `_Util_GetMobs` 检查全部可导出实体的属性及 getter 值，并核对目录与 policy；报告位于 `reports/local/catalog-tooltips/`。`tests/catalog-adapter.test.mjs` 另外直接调用原生面板虚函数，验证本地化文本和内存增长后的行为，默认目录的原生导出须与存档逐字节一致。
 
 `--catalog` 的相对路径基于启动时的工作目录。启动记录包含所选文件路径，启动及 health 记录均包含所选目录的 SHA-256。此选项只用于主世界，不能与 `--rift` 同用；Rift 仍固定加载现有的 `rift.json`，生成器的 `--rift` 行为不变。
 

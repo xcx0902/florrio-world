@@ -79,6 +79,8 @@ test('CDN pages use the configured prefix while navigation, accounts and discove
         if (/\.(?:js|css|png|json)$/.test(match[1])) assert.ok(match[1].startsWith(cdn), match[1]);
       }
       if (!route) {
+        assert.ok(html.includes(`src="${cdn}catalog.js"`));
+        assert.ok(html.indexOf('catalog.js') < html.indexOf('local.js'));
         assert.ok(html.includes(`src="${cdn}local.js"`));
         assert.ok(html.indexOf('local.js') < html.indexOf('bootstrap.js'));
         const window = {};
@@ -158,6 +160,7 @@ test('CDN export contains the complete public asset set and the same runtime tra
     assert.ok(!html.includes('__worldCdn =') && !html.includes('src="/local.js"'));
     for (const route of [
       '/client.wasm',
+      '/catalog.js',
       '/local.js',
       '/bootstrap.js',
       '/admin-map.js',
