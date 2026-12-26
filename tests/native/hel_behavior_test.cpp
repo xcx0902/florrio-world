@@ -1,3 +1,4 @@
+#include "core/clock.hpp"
 #include "world/world_catalog.hpp"
 #include "world/world_instance.hpp"
 #include "wire/combat_projection.hpp"
@@ -314,6 +315,20 @@ void gambler_equipment_targets_and_corruption() {
   until(*world, world->elapsed() + 1.2);
   check((world->view(flower)->appearance_flags & 512u) == 0,
         "temporary Gambler aura corruption expires after leaving its source");
+  const auto distant_super = world->spawn_mob_from_catalog(
+      w::Mob::gambler, w::Rarity::super, {7100, 6000});
+  world->profile(distant_super)->status.shock_until = 100;
+  world->step(.01);
+  check((world->view(flower)->appearance_flags & 512u) != 0,
+        "Super Gambler aura corrupts flowers well beyond the old 350-unit radius");
+  world->erase_entity(distant_super);
+  until(*world, world->elapsed() + 1.2);
+  const auto far_super = world->spawn_mob_from_catalog(
+      w::Mob::gambler, w::Rarity::super, {8200, 6000});
+  world->profile(far_super)->status.shock_until = 100;
+  world->step(.01);
+  check((world->view(flower)->appearance_flags & 512u) == 0,
+        "Super Gambler aura stops outside its configured edge radius");
 }
 void gambler_rewards_require_player_damage() {
   auto content = std::make_shared<w::WorldCatalog>(*catalog());
@@ -649,6 +664,75 @@ void corruption_disables_bandage() {
           "Corruption prevents Bandage's fatal-damage Undead while an ordinary flower keeps it");
   }
 }
+void hel_daily_eternal_sacrifice_spawn_and_announcement() {
+  auto map = w::GardenMap::load_from_text(R"({
+    "schema":"world.compiled-map/1","mapId":"hel","source":{"sha256":"test"},
+    "grid":{"width":200,"height":200,"tileWidth":64},
+    "bounds":{"minX":0,"minY":0,"maxX":12800,"maxY":12800},
+    "playableRegion":{"minX":0,"minY":0,"maxX":12800,"maxY":12800},
+    "spawn":[6000,6000],"collision":[],"spawnAreas":[],"checkpoints":[],"warps":[],
+    "respawnAreas":[{"x":5900,"y":5900,"width":200,"height":200,"center":[6000,6000],
+                    "shape":{"kind":"rectangle","points":[[5900,5900],[6100,5900],[6100,6100],[5900,6100]]}}]
+  })");
+  // 144000s = 1970-01-03 00:00:00 UTC+8.
+  core::ManualWallClock clock(144'000'000);
+  const auto set_clock = [&](std::int64_t ms) { clock.advance(ms - clock.unix_milliseconds()); };
+  auto world = std::make_unique<w::WorldInstance>(core::WorldInstanceId(99), std::move(map), 42,
+                                                  catalog());
+  world->set_wall_clock(&clock);
+  world->set_pickup_handler([](core::AccountId, const w::DroppedItem&) { return true; });
+  world->enqueue_loadout(core::AccountId(1), {});
+  world->enqueue_join(core::AccountId(1), core::ConnectionId(1));
+  world->step(.05);
+  const auto first_time = world->hel_daily_sacrifice_spawn_at();
+  check(first_time.has_value() && *first_time >= 144'000 && *first_time < 144'000 + 86'400,
+        "Hel schedules a daily Eternal Blood Sacrifice at a random time inside the UTC+8 day");
+  if (!first_time) return;
+  if (*first_time > 144'000) {
+    set_clock((*first_time - 1) * 1000);
+    world->step(.05);
+    check(world->drops().empty(), "No Eternal Blood Sacrifice spawns before its random daily time");
+  }
+  set_clock(*first_time * 1000);
+  world->step(.05);
+  check(world->drops().size() == 1 && world->drops().front().kind == w::Petal::sacrifice &&
+            world->drops().front().rarity == w::Rarity::eternal &&
+            !world->drops().front().owner.valid(),
+        "Hel spawns one public Eternal Blood Sacrifice drop once the scheduled time is reached");
+  if (world->drops().empty()) return;
+  const auto drop = world->drops().front();
+  check(world->profile(drop.entity) && near(world->profile(drop.entity)->lifetime, 0),
+        "Daily Hel Eternal Blood Sacrifice has infinite lifetime until picked up");
+  // Advancing elapsed simulation time must not despawn it, nor spawn a second one on Day 1.
+  set_clock((144'000 + 86'399) * 1000);
+  for (int i = 0; i < 40; ++i) world->step(.05);
+  check(world->drops().size() == 1, "Only one Eternal Blood Sacrifice spawns per UTC+8 day");
+  // Moving player onto the drop collects it and queues PetalFoundAnnouncement.
+  world->bodies().find(player(*world).body)->position = world->drops().front().position;
+  world->step(.05);
+  const auto events = world->take_chat_events();
+  const bool announced = std::ranges::any_of(events, [](const w::ChatEvent& event) {
+    const auto* found = std::get_if<w::PetalFoundAnnouncement>(&event);
+    return found && found->petal == w::Petal::sacrifice && found->rarity == w::Rarity::eternal &&
+           found->finder == core::AccountId(1);
+  });
+  check(world->drops().empty() && announced,
+        "Picking up the Hel Eternal Blood Sacrifice removes the drop and queues a global PetalFound announcement");
+  // Next UTC+8 day schedules a fresh random spawn and produces one more Eternal Blood Sacrifice.
+  set_clock((144'000 + 86'400) * 1000);
+  world->step(.05);
+  const auto second_time = world->hel_daily_sacrifice_spawn_at();
+  check(second_time.has_value() && *second_time >= 144'000 + 86'400 &&
+            *second_time < 144'000 + 2 * 86'400,
+        "Next UTC+8 day schedules a fresh random spawn window for Eternal Blood Sacrifice");
+  if (second_time) {
+    set_clock(*second_time * 1000);
+    world->step(.05);
+    check(world->drops().size() == 1 && world->drops().front().kind == w::Petal::sacrifice &&
+              world->drops().front().rarity == w::Rarity::eternal,
+          "Day 2 spawns a new public Eternal Blood Sacrifice drop");
+  }
+}
 }  // namespace
 int main() {
   player_domino_damage_matches_face_for_every_rarity();
@@ -661,5 +745,6 @@ int main() {
   mobs_retaliate_against_gambler_without_sight_aggro();
   corruption_preserves_egg_stats();
   corruption_disables_bandage();
+  hel_daily_eternal_sacrifice_spawn_and_announcement();
   return failures ? 1 : 0;
 }

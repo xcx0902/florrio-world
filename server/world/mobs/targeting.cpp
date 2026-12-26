@@ -11,8 +11,8 @@ namespace florr::world {
 
 namespace {
 // LOCAL: wiki specifies losing sight and eventual Honey immunity, without
-// durations. Retain a six-second sight grace and cumulative Honey exposure.
-constexpr double local_honey_immunity_exposure_seconds = 6.0;
+// durations. Retain a six-second sight grace and 15s cumulative Honey exposure.
+constexpr double local_honey_immunity_exposure_seconds = 15.0;
 constexpr double fallback_aggro_radius = 550;
 }  // namespace
 
@@ -347,39 +347,52 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
     }
   } else if (!target && friendly && !always_passive) {
     const double radius = aggro_radius();
-    double best = radius;
+    const auto* owner = mob.owner_life.valid() ? players_.find_life(mob.owner_life) : nullptr;
+    const auto* owner_body =
+        owner && owner->phase == sim::PlayerPhase::alive ? store_.find(owner->body) : nullptr;
+    const auto anchor = owner_body && owner_body->alive ? owner_body->position : body->position;
+    double best = std::numeric_limits<double>::max();
     int best_priority = std::numeric_limits<int>::max();
     const bool prioritizes_mobs =
         mob.owner.valid() &&
         (mob.mob == Mob::ant_soldier || mob.mob == Mob::termite_soldier || mob.mob == Mob::beetle);
-    targets.query(core::aabb_around(body->position, radius), candidates.nearby_targets);
-    for (const auto slot : candidates.nearby_targets) {
-      const auto* other = store_.find_slot(slot);
-      if (!other || !other->alive) {
-        continue;
+    const auto consider_summon_candidates = [&](core::Vec2 query_center) {
+      targets.query(core::aabb_around(query_center, radius), candidates.nearby_targets);
+      for (const auto slot : candidates.nearby_targets) {
+        const auto* other = store_.find_slot(slot);
+        if (!other || !other->alive) {
+          continue;
+        }
+        const auto* candidate_profile = profile(other->id);
+        if (!candidate_profile || candidate_profile->health <= 0 ||
+            !interactions.summon_target(mob, *candidate_profile)) {
+          continue;
+        }
+        const double query_distance = (other->position - query_center).length();
+        if (query_distance >= radius) {
+          continue;
+        }
+        const double owner_distance = (other->position - anchor).length();
+        const auto aggression = prioritizes_mobs && candidate_profile->mob != Mob::none
+                                    ? behavior(candidate_profile->mob).aggro
+                                    : MobAggro::passive;
+        const int priority = !prioritizes_mobs                    ? 0
+                             : aggression == MobAggro::aggressive ? 0
+                             : aggression == MobAggro::neutral    ? 1
+                                                                  : 2;
+        if ((priority < best_priority || (priority == best_priority && owner_distance < best)) &&
+            visible_target(*other, *candidate_profile)) {
+          best = owner_distance;
+          best_priority = priority;
+          brain.target = other->id;
+          brain.aggro = true;
+          brain.memory_until = elapsed_ + aggro_memory;
+        }
       }
-      const auto* candidate_profile = profile(other->id);
-      if (!candidate_profile || candidate_profile->health <= 0 ||
-          !interactions.summon_target(mob, *candidate_profile)) {
-        continue;
-      }
-      const double distance = (other->position - body->position).length();
-      const auto aggression = prioritizes_mobs && candidate_profile->mob != Mob::none
-                                  ? behavior(candidate_profile->mob).aggro
-                                  : MobAggro::passive;
-      const int priority = !prioritizes_mobs                    ? 0
-                           : aggression == MobAggro::aggressive ? 0
-                           : aggression == MobAggro::neutral    ? 1
-                                                                : 2;
-      if (distance < radius &&
-          (priority < best_priority || (priority == best_priority && distance < best)) &&
-          visible_target(*other, *candidate_profile)) {
-        best = distance;
-        best_priority = priority;
-        brain.target = other->id;
-        brain.aggro = true;
-        brain.memory_until = elapsed_ + aggro_memory;
-      }
+    };
+    consider_summon_candidates(anchor);
+    if ((anchor - body->position).squared_length() > 1.0) {
+      consider_summon_candidates(body->position);
     }
   }
   if (brain.target.valid()) {

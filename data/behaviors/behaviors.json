@@ -142,6 +142,7 @@
     "holeHomeSurfaceDistance": 500,
     "holeHomeStopDistance": 25,
     "homeReturnSpeed": 300,
+    "chaseSpeed": 300,
     "idleSpeed": 125,
     "movementResponse": 10
    }
@@ -671,6 +672,10 @@
     "the English page title is 'Ladybug (Jungle)'; only the trivia and the zh page use 'Dark Ladybug'"
    ],
    "mechanics": {
+    "chaseSpeed": 300,
+    "idleSpeed": 120,
+    "movementResponse": 10,
+    "faceMovementDrive": 1,
     "retainTargetUntilDeath": 1
    }
   },
@@ -690,7 +695,13 @@
    "unknowns": [
     "aggression radius is not stated",
     "sight-loss / chase-abandon distance is not stated"
-   ]
+   ],
+   "mechanics": {
+    "chaseSpeed": 300,
+    "idleSpeed": 120,
+    "movementResponse": 10,
+    "faceMovementDrive": 1
+   }
   },
   "spider": {
    "aggro": "aggressive",
@@ -2256,7 +2267,7 @@
    "speedClass": "fast",
    "family": "flower",
    "summary": "Hostile flower-like mob that orbits any target, including other Gamblers, attacks with gambling petals, and corrupts nearby flowers at Super+.",
-   "notes": "The current English Gambler page establishes aggression toward all visible entities, including other Gamblers, orbiting its target and a Super+ corruption aura. The same-rarity Dice, Poker Chip, Card, Domino and one Clover are verified by the recording. Complete Hel recording rings verify5,6,7,8,9,10,10 petals at Common through Ultra: begin with one of each, then add Chip,Card,Dice,Domino,Chip. Stable movement is about312 units/s and the base wire radius is25. At Super+ it corrupts nearby players; the configured350-unit radius and1s refresh duration, movement response, aggression and orbit defaults are LOCAL-CHOICE. English Corruption takes priority over the conflicting zh+50% health claim: summoned Hel Beetles retain ordinary Beetle Egg health/damage and gain teleportation. Converting existing Beetles while corrupted is a local reading of the English wording. Corrupted players cannot use the Undead/Bandage effect. Gambler-owned native petal radii stay constant across captured rarities: Clover10, Dice14, Chip13, Card13, Domino13; these NPC-specific observations do not establish player-owned collision radii. Same-tick petal-to-owner center distances minus source radius have medians about105..115units across tiers, supporting an owner-radius plus constant reach model.",
+   "notes": "The current English Gambler page establishes aggression toward all visible entities, including other Gamblers, orbiting its target and a Super+ corruption aura. The same-rarity Dice, Poker Chip, Card, Domino and one Clover are verified by the recording. Complete Hel recording rings verify5,6,7,8,9,10,10 petals at Common through Ultra: begin with one of each, then add Chip,Card,Dice,Domino,Chip. Stable movement is about312 units/s and the base wire radius is25. At Super+ it corrupts nearby players; the configured1200-unit edge radius and1s refresh duration, movement response, aggression and orbit defaults are LOCAL-CHOICE. English Corruption takes priority over the conflicting zh+50% health claim: summoned Hel Beetles retain ordinary Beetle Egg health/damage and gain teleportation. Converting existing Beetles while corrupted is a local reading of the English wording. Corrupted players cannot use the Undead/Bandage effect. Gambler-owned native petal radii stay constant across captured rarities: Clover10, Dice14, Chip13, Card13, Domino13; these NPC-specific observations do not establish player-owned collision radii. Same-tick petal-to-owner center distances minus source radius have medians about105..115units across tiers, supporting an owner-radius plus constant reach model.",
    "evidence": [
     "reference/wiki/en/petals/Gambler.md",
     "reference/wiki/zh/mobs/赌徒.md",
@@ -2266,7 +2277,7 @@
     "reference/52618cae/exports/mobs.jsonl"
    ],
    "unknowns": [
-    "corruption radius and duration are not measured; configured350 units/1s are local choices",
+    "corruption radius and duration are not measured; configured1200-unit edge radius/1s are local choices",
     "exact idle/strafe law, orbit spacing, response and aggression radii remain local choices",
     "live Beetle conversion timing is not distinguished by English wording"
    ],
@@ -2274,7 +2285,7 @@
     "petalCountCommon": 5,
     "petalCountPerRarity": 1,
     "petalCountMax": 10,
-    "corruptionRadius": 350,
+    "corruptionRadius": 1200,
     "corruptionDurationSeconds": 1,
     "aggroRadiusRarityScale": 1.3,
     "chaseSpeed": 312,
@@ -2666,7 +2677,10 @@
    "unknowns": [
     "hitbox radius",
     "whether it spawns at all rarities (page says it rarely replaces a Leafbug spawn)"
-   ]
+   ],
+   "mechanics": {
+    "chaseSpeed": 300
+   }
   },
   "crab_mecha": {
    "aggro": "aggressive",
@@ -2991,7 +3005,11 @@
    "unknowns": [
     "aggression radius",
     "whether it has any Ocean-specific movement (e.g. swimming) not described"
-   ]
+   ],
+   "mechanics": {
+    "chaseSpeed": 300,
+    "idleSpeed": 125
+   }
   },
   "ghost": {
    "aggro": "neutral",
@@ -3019,7 +3037,11 @@
     "Basic petal count per rarity",
     "provocation threshold that flips it to the attacking position",
     "speed in game units; the Move box reads only 'Yes'"
-   ]
+   ],
+   "mechanics": {
+    "chaseSpeed": 300,
+    "idleSpeed": 120
+   }
   },
   "crystal": {
    "aggro": "object",
@@ -3189,12 +3211,11 @@
   },
   "grapes": {
    "ability": "multi_projectile",
-   "activation": "attack",
+   "activation": "attack_or_defend",
    "params": {
     "count": 4,
-    "speed": 420,
-    "lifetime": 1.6,
-    "bounces": 2
+    "speed": 440,
+    "lifetime": 1.4
    },
    "summary": "Shootable four-part petal that splits into four projectile grapes, each dealing poison on impact.",
    "notes": "Grapes behave like Peas but every grape applies poison instead of relying on physical damage, which is why physical damage is low. Triggering the petal fires four grapes, one in each direction, and each carries its own damage, health and poison value (25 total at 35.7/s at Common). The poison is unaffected by the melee projectile damage penalty and does not stack between hits.",
@@ -3375,7 +3396,8 @@
    "ability": "debuff_aura",
    "activation": "attack_or_defend",
    "params": {
-    "radius": 1000
+    "radius": 2200,
+    "launchImpulse": 2200
    },
    "summary": "Ground petal that is thrown down and lures nearby mobs to itself, with mobs gaining immunity over time.",
    "notes": "Activating Honey (either mouse button) drops it to the ground, where it pulls in nearby mobs and makes them prioritise it over flowers. A Honey attracts mobs one rarity below its own, and mobs that stay affected build up immunity to it after a while. It does nothing to other flowers, and mobs such as Hornets, Sandstorms, Bubble mobs and obstacle mobs are not attracted.",
@@ -3664,7 +3686,8 @@
    "activation": "always",
    "params": {
     "radius": 750,
-    "tickScale": 1.0
+    "tickScale": 1.0,
+    "launchImpulse": 2200
    },
    "summary": "Radiation aura affecting its owner's flower and wild mobs.",
    "notes": "While alive, Uranium poisons wild mobs in a large radius, including underground mobs such as Worm and through walls, and the owner's flower. Damage falls off with distance from the petal. The requested server rules exclude every foreign flower and all owned summons, including Hel; the wiki's other-flower multiplier is not used. All neutral mobs in range except Sandstorm, Bubble, Cactus, Bush, Dandelion, Barrel, Rock and Sponge are made aggressive. Dropped Uranium retains its orbit inertia and continues radiating after removal from the loadout. Radius750 is a local fit of Desert-2 first-life health and distance samples, not a decoded server constant.",
@@ -3946,9 +3969,10 @@
    "activation": "attack",
    "params": {
     "count": 1,
-    "speed": 460,
-    "lifetime": 2.0,
-    "bounces": 3
+    "speed": 600,
+    "lifetime": 4.0,
+    "launchImpulse": 2000,
+    "bounces": 20
    },
    "summary": "Can be shot off the orbit once per reload and bounces off walls, mobs and mob projectiles.",
    "notes": "Carrot is fired like Missile when the flower is in attack position (left click), but unlike Missile it keeps bouncing: it rebounds off walls, mobs and even mob projectiles, and it redirects shortly before touching a wall rather than at the wall itself. It trades damage for durability compared with Missile. It is the only petal that bounces off walls.",
@@ -4587,7 +4611,8 @@
    "activation": "passive",
    "params": {
     "radius": 260,
-    "healPerSecond": 6.8
+    "healPerSecond": 6.8,
+    "launchImpulse": 2200
    },
    "summary": "Continuously heals the flower and every nearby player at a steady rate that fades with distance from the petal.",
    "notes": "Monstera applies a steady rate of Healing to its owner and to all players within a certain radius, with the per-second amount fading over distance in the same way Uranium's poison does, so far-away players receive little or no healing. The petal must be alive to heal, and it does not stack with itself: when several Monsteras cover one player only the strongest heal is applied. Being a Healing petal it is increased by Basil's Heal Bonus and by the Medic talent.",

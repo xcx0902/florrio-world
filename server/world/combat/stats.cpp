@@ -30,11 +30,7 @@ double WorldInstance::mana_cost(const PetalSlot& slot) const {
   if (!rules) {
     return 0;
   }
-  double cost = rules->spawn_mana_cost.value_or(0);
-  if (petal_behavior(slot.kind).ability == PetalAbility::multi_projectile) {
-    cost *= petal_copies(slot.owner_life, slot.kind, slot.rarity, slot.loadout_slot);
-  }
-  return cost;
+  return rules->spawn_mana_cost.value_or(0);
 }
 
 bool WorldInstance::spend_mana(const PetalSlot& slot, double cost, ManaUse cause) {

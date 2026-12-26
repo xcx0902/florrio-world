@@ -77,7 +77,9 @@ void WorldInstance::launch_petal(PetalAction& action) {
   }
   const bool missile = slot.kind == Petal::missile || slot.kind == Petal::magic_missile ||
                        slot.kind == Petal::mecha_missile;
-  if (missile) {
+  const bool carrot = slot.kind == Petal::carrot;
+  const bool radial_projectile = missile || carrot;
+  if (radial_projectile) {
     const auto facing_center = slot.kind == Petal::magic_missile
                                    ? action.anchor_body->position
                                    : action.anchor_profile->previous_position;
@@ -88,15 +90,17 @@ void WorldInstance::launch_petal(PetalAction& action) {
     action.advance_orbit();
     return;
   }
-  auto aim =
-      missile ? body->facing : core::Vec2{std::cos(player->aimAngle), std::sin(player->aimAngle)};
-  // Missile auto-aim: angle slightly toward the closest hostile mob.
+  auto aim = radial_projectile
+                 ? body->facing
+                 : core::Vec2{std::cos(player->aimAngle), std::sin(player->aimAngle)};
+  // Missile auto-aim: prefer the hostile mob closest to the owner within the cone.
   const double aim_range = behavior_value.param("aimRange", 320);
-  if (slot.kind != Petal::mecha_missile) {
-    double best = aim_range;
+  if (missile && slot.kind != Petal::mecha_missile) {
+    double best = std::numeric_limits<double>::max();
     core::Vec2 best_point{};
     bool found{};
     const double cone = behavior_value.param("aimCone", 0.9);
+    const auto anchor = action.owner && action.owner->alive ? action.owner->position : body->position;
     action.pass.targets.query(core::aabb_around(body->position, aim_range),
                               action.pass.nearby_targets);
     for (const auto candidate : action.pass.nearby_targets) {
@@ -105,8 +109,11 @@ void WorldInstance::launch_petal(PetalAction& action) {
         continue;
       }
       const auto offset = other->position - body->position;
-      const double distance = offset.length();
-      if (distance >= best) {
+      if (offset.length() >= aim_range) {
+        continue;
+      }
+      const double owner_distance = (other->position - anchor).length();
+      if (owner_distance >= best) {
         continue;
       }
       const auto* target_profile = profile(other->id);
@@ -118,7 +125,7 @@ void WorldInstance::launch_petal(PetalAction& action) {
       if (std::acos(std::clamp(desired.dot(aim), -1.0, 1.0)) > cone) {
         continue;
       }
-      best = distance;
+      best = owner_distance;
       best_point = other->position;
       found = true;
     }
@@ -127,14 +134,15 @@ void WorldInstance::launch_petal(PetalAction& action) {
       aim = desired;
     }
   }
-  const int count = behavior_value.ability == PetalAbility::multi_projectile
-                        ? static_cast<int>(petal_copies(slot.owner_life, slot.kind, slot.rarity,
-                                                        slot.loadout_slot))
-                        : 1;
   const double speed = behavior_value.param("speed", combat_rules_.projectile_speed);
-  if (missile) {
+  const double poison_dps = rarity_attribute(
+      action.rules, "poison_per_second", rarity_attribute(action.rules, "poison", 0));
+  const double poison_seconds =
+      poison_dps > 0 ? rarity_attribute(action.rules, "poison_duration_seconds", 3.0) : 0;
+  if (radial_projectile) {
     const auto launched = slot.entity;
-    const bool recorded_flight = slot.kind == Petal::missile || slot.kind == Petal::mecha_missile;
+    const bool recorded_flight =
+        slot.kind == Petal::missile || slot.kind == Petal::mecha_missile || carrot;
     auto launch_velocity = value->orbit_velocity;
     if (recorded_flight) {
       // The launch interval still applies the orbit spring's force,
@@ -151,8 +159,9 @@ void WorldInstance::launch_petal(PetalAction& action) {
     if (recorded_flight) {
       value->velocity =
           launch_velocity +
-          aim * behavior_value.param("launchImpulse", slot.kind == Petal::missile ? 2000 : 1000);
-      if (slot.kind == Petal::missile) {
+          aim * behavior_value.param("launchImpulse",
+                                     slot.kind == Petal::mecha_missile ? 1000 : 2000);
+      if (slot.kind == Petal::missile || carrot) {
         value->projectile_cruise_speed = speed;
         value->petal_projectile_inertia = value->velocity - aim * speed;
       } else {
@@ -161,6 +170,7 @@ void WorldInstance::launch_petal(PetalAction& action) {
     }
     value->lifetime = behavior_value.param("lifetime", combat_rules_.projectile_lifetime);
     value->damage = slot.damage * action.life_stats.damage_multiplier;
+    value->bounces = static_cast<int>(behavior_value.param("bounces", 0));
     value->effect_radius = behavior_value.param("homingRange", 500);
     value->projectile_source = player->body;
     body->facing = aim;
@@ -170,6 +180,40 @@ void WorldInstance::launch_petal(PetalAction& action) {
     slot.active_seconds = 0;
     return;
   }
+  if (behavior_value.ability == PetalAbility::multi_projectile && slot.copies > 1) {
+    // Each orbiting copy launches outward along its own cluster direction.
+    const auto launched = slot.entity;
+    const double angle =
+        slot.phase + tau * static_cast<double>(slot.copy_index) / static_cast<double>(slot.copies);
+    const core::Vec2 direction{std::cos(angle), std::sin(angle)};
+    value->kind = EntityKind::projectile;
+    value->orbit = false;
+    value->orbit_velocity = {};
+    value->velocity = direction * speed;
+    value->projectile_heading = direction;
+    value->projectile_age = 0;
+    value->lifetime = behavior_value.param("lifetime", combat_rules_.projectile_lifetime);
+    value->damage = slot.damage * action.life_stats.damage_multiplier;
+    value->bounces = static_cast<int>(behavior_value.param("bounces", 0));
+    value->piercing = behavior_value.param("pierce", 0) > 0;
+    value->chain_bounces = static_cast<int>(behavior_value.param("chain", 0));
+    value->chain_damage = value->damage;
+    value->poison_on_hit = poison_dps;
+    value->poison_seconds = poison_seconds;
+    value->homing = behavior_value.param("homing", 0) > 0;
+    value->effect_radius = behavior_value.param("homingRange", 500);
+    value->projectile_source = player->body;
+    body->facing = direction;
+    record(event::ProjectileLaunched{value->damage, {launched, player->account, slot.owner_life}},
+           launched, slot.owner_life, body->position);
+    action.detach();
+    slot.active_seconds = 0;
+    return;
+  }
+  const int count = behavior_value.ability == PetalAbility::multi_projectile
+                        ? static_cast<int>(petal_copies(slot.owner_life, slot.kind, slot.rarity,
+                                                        slot.loadout_slot))
+                        : 1;
   const double spread = count > 1 ? tau / static_cast<double>(count) : 0;
   const double base_angle = std::atan2(aim.y, aim.x);
   for (int index = 0; index < count; ++index) {
@@ -187,8 +231,8 @@ void WorldInstance::launch_petal(PetalAction& action) {
     projectile_profile.piercing = behavior_value.param("pierce", 0) > 0;
     projectile_profile.chain_bounces = static_cast<int>(behavior_value.param("chain", 0));
     projectile_profile.chain_damage = projectile_profile.damage;
-    projectile_profile.poison_on_hit = rarity_attribute(action.rules, "poison", 0);
-    projectile_profile.poison_seconds = projectile_profile.poison_on_hit > 0 ? 3.0 : 0;
+    projectile_profile.poison_on_hit = poison_dps;
+    projectile_profile.poison_seconds = poison_seconds;
     projectile_profile.homing = behavior_value.param("homing", 0) > 0;
     projectile_profile.effect_radius = behavior_value.param("homingRange", 500);
     if (store_.find(projectile)) {

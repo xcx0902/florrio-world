@@ -289,28 +289,44 @@ double WorldInstance::HealthPass::mitigate_player_hit(Hit hit, double amount) {
 
     break;
   }
-  // Nazar absorbs almost all of a hit while it has charges.
-  for (auto& slot : world.petal_slots_) {
-    if (change.kind != DamageKind::physical) break;
-    if (slot.owner_life != body.life || slot.kind != Petal::nazar || !world.petal_enabled(slot)) {
-      continue;
+  // Nazar absorbs 98% of any incoming damage instance (physical, lightning,
+  // poison, radiation, sponge repayment, etc.) while it has charges.
+  // Continuous poison/radiation ticks evaluate Nazar once per tick per flower
+  // even when multiple sources or mid-tick expiry boundaries emit sub-events.
+  const bool poison_tick =
+      change.kind == DamageKind::poison || change.kind == DamageKind::radiation;
+  if (amount > 0 && change.cause != DamageCause::blood_stinger_spawn) {
+    if (poison_tick && nazar_poison_tick.contains(body.life)) {
+      const double kept = amount * 0.02;
+      world.record(event::DamageAbsorbed{event::DamageAbsorbed::Method::nazar, amount - kept,
+                     {change.attacker, change.owner, change.attacker_life}},
+                   nazar_poison_tick.at(body.life), body.life, body.position);
+      amount = kept;
+    } else {
+      for (auto& slot : world.petal_slots_) {
+        if (slot.owner_life != body.life || slot.kind != Petal::nazar ||
+            !world.petal_enabled(slot)) {
+          continue;
+        }
+        if (!slot.entity.valid() || !world.store_.find(slot.entity) || slot.charges <= 0) {
+          continue;
+        }
+        const double kept = amount * 0.02;
+        const auto nazar_entity = slot.entity;
+        world.record(event::DamageAbsorbed{event::DamageAbsorbed::Method::nazar, amount - kept,
+                       {change.attacker, change.owner, change.attacker_life}},
+                     nazar_entity, body.life, body.position);
+        amount = kept;
+        --slot.charges;
+        if (poison_tick) {
+          nazar_poison_tick.emplace(body.life, nazar_entity);
+        }
+        if (slot.charges == 0) {
+          world.break_petal(slot.entity, PetalBreakCause::nazar_charges);
+        }
+        break;
+      }
     }
-    if (!slot.entity.valid() || !world.store_.find(slot.entity) || slot.charges <= 0) {
-      continue;
-    }
-    if (amount <= 0) {
-      break;
-    }
-    const double kept = amount * 0.02;
-    world.record(event::DamageAbsorbed{event::DamageAbsorbed::Method::nazar, amount - kept,
-                   {change.attacker, change.owner, change.attacker_life}},
-                 slot.entity, body.life, body.position);
-    amount = kept;
-    --slot.charges;
-    if (slot.charges == 0) {
-      world.break_petal(slot.entity, PetalBreakCause::nazar_charges);
-    }
-    break;
   }
   return amount;
 }

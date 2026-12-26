@@ -51,7 +51,7 @@ npm start -- --tick-ms 30 --publish-ms 60
 
 管理员页面位于 **`/admin`**，使用游戏同源登录状态。管理员由数据库 `guests.is_admin` 设置，可查看用户在线状态、地图和公会，修改库存、等级、Stars 及全局初始花瓣和每日登录赠送 Stars。设置方式见[管理页面](docs/admin.md)。
 
-原版商店每 20 小时轮换十个花瓣，支持 Stars 购买、锁定和解锁报价。每日登录 Stars 按 UTC+8 自然日发放，默认赠送量为 `0`，可在管理页开启。详见[商店与 Stars](docs/shop.md)。
+原版商店默认每 20 小时随机轮换十个花瓣，稀有度数量和刷新间隔可在管理页配置，也可立即刷新，支持 Stars 购买、锁定和解锁报价。每日登录 Stars 按 UTC+8 自然日发放，默认赠送量为 `0`，可在管理页开启。详见[商店与 Stars](docs/shop.md)。
 
 Bug 报告页面位于 **`/report-bug`**。所有人可查看报告，已登录账号和游戏游客可提交并自动记录用户名；管理员可修改状态或删除报告。详见 [Bug 报告](docs/bugs.md)。
 
@@ -64,7 +64,7 @@ Bug 报告页面位于 **`/report-bug`**。所有人可查看报告，已登录�
 - [内容目录](docs/catalog.md)、[世界地图](docs/world-maps.md)、[经济与配装](docs/economy.md)：主要玩法说明。
 - [Rift 独立模式](docs/rift.md)：独立启动、单局规则、内存状态及主服奖励兑换。
 - [模拟契约](docs/simulation-contract.md)、[怪物与花瓣机理](docs/behaviors.md)：运行时规则及校准证据边界。
-- [商店与 Stars](docs/shop.md)：20 小时轮换、锁定报价、购买与每日登录赠送。
+- [商店与 Stars](docs/shop.md)：可配置轮换、锁定报价、购买与每日登录赠送。
 - [小队、公会与聊天](docs/social.md)：原生社交入口、聊天命令、保存与结算规则。
 - [账号注册与登录](docs/accounts.md)：注册、登录、重设密码与原有登录链接兼容。
 - [管理页面](docs/admin.md)：数据库管理员权限、用户存档及全局初始花瓣。
@@ -83,5 +83,9 @@ npm run test:browser      # 原版浏览器验收
 浏览器验收使用已安装的 Chrome，可通过 `WORLD_BROWSER` 指定路径；报告保存到 `reports/local/`。其余命令见 [package.json](package.json)。
 浏览器用例按功能命名，例如 `--case session-*`、`--case multiplayer`、`--case map-garden`、`--case portals`；使用 `--case '*'` 运行全部用例。
 `npm run verify:standalone` 在不含历史计划、已编译产物和相邻仓库的副本中构建、测试并启动宿主。
+
+GitHub Actions 的 [CI 工作流](.github/workflows/ci.yml) 在推送、Pull Request 和手动触发时运行 CTest、Node.js、Python 工具与数据测试以及浏览器验收，并验证独立构建；仅存放静态资源的 `cdn` 分支除外。浏览器脚本自动发现并分为四组，共用同一次构建的宿主，主浏览器验收使用 `--case '*'`。测试报告、截图和日志可在工作流的 Artifacts 中下载。
+各测试类别独立执行；原生测试失败后，已构建的宿主仍供 Node.js 与浏览器测试使用。同组浏览器脚本也会在失败后继续，最后由 `All test results` 任务汇总所有类别及每个浏览器脚本的结果，任一类别失败都会使最终检查失败。
+CI 不运行 `tests/protocol-spec.test.mjs` 和 `tests/recording/` 下的协议、录像分析测试，也不依赖未纳入版本控制的研究证据或私人录像。
 
 原始游戏资源归其原权利人，仅作为兼容性研究输入；字体许可随快照保存。

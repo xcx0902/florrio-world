@@ -1,0 +1,376 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [cdn]
+  pull_request:
+    branches-ignore: [cdn]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  native:
+    name: Native build and CTest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      build: ${{ steps.build.outcome }}
+      tests: ${{ steps.tests.outcome }}
+      hosts: ${{ steps.hosts.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libsqlite3-dev libssl-dev
+
+      - name: Build hosts and all native tests
+        id: build
+        run: npm run build
+
+      # Share hosts before CTest: failed native tests must not block other suites.
+      # Tar preserves executable permissions when the other jobs download it.
+      - name: Package test hosts
+        run: tar -czf "$RUNNER_TEMP/native-hosts.tar.gz" -C build/world/native world_host world_host_dev
+
+      - name: Share test hosts
+        id: hosts
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-hosts
+          path: ${{ runner.temp }}/native-hosts.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Run all CTest tests
+        id: tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          mkdir -p reports/local/ci
+          ctest --test-dir build/world/native --parallel 2 --timeout 180 --no-tests=error --output-on-failure \
+            --output-junit "$GITHUB_WORKSPACE/reports/local/ci/native-results.xml" \
+            2>&1 | tee reports/local/ci/native-tests.log
+
+      - name: Upload native test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-native
+          path: |
+            reports/local/ci/
+            build/world/native/Testing/Temporary/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  node:
+    name: Node.js tests and data checks
+    needs: native
+    # Explicit status check allows this job to run after a CTest failure.
+    if: ${{ !cancelled() && needs.native.outputs.hosts == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      checks: ${{ steps.checks.outcome }}
+      levels: ${{ steps.levels.outcome }}
+      tests: ${{ steps.tests.outcome }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install Node.js dependencies
+        run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: native-hosts
+          path: ${{ runner.temp }}
+      - name: Restore test hosts
+        id: restore
+        run: |
+          mkdir -p build/world/native reports/local/ci
+          tar -xzf "$RUNNER_TEMP/native-hosts.tar.gz" -C build/world/native
+
+      - name: Verify frozen resources and generated data
+        id: checks
+        run: |
+          failed=0
+          for script in verify:reference protocol:check catalog:check behaviors:check; do
+            echo "::group::$script"
+            if ! npm run "$script" 2>&1 | tee "reports/local/ci/${script//:/-}.log"; then
+              failed=1
+            fi
+            echo '::endgroup::'
+          done
+          exit "$failed"
+
+      - name: Generate temporary level-stat evidence from the frozen client
+        id: levels
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
+        run: |
+          snapshot=$(node -p 'JSON.parse(require("node:fs").readFileSync("reference/client-manifest.json")).snapshotDirectory')
+          mkdir -p "$snapshot/evidence/runtime"
+          node tools/client/extract-level-stats.mjs
+          # Regeneration must not conceal changes to the committed gameplay tables.
+          git diff --exit-code -- server/core/level_stats.hpp server/world/level_stats.hpp
+
+      - name: Run Node.js tests
+        id: tests
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          scripts=(tests/*.test.mjs tests/browser/*.test.mjs tests/recorder/*.test.mjs)
+          tests=()
+          for script in "${scripts[@]}"; do
+            # Historical protocol audits depend on intentionally untracked evidence.
+            if [[ "$script" != tests/protocol-spec.test.mjs ]]; then
+              tests+=("$script")
+            fi
+          done
+          node --test --test-reporter=tap "${tests[@]}" 2>&1 | tee reports/local/ci/node-tests.tap
+
+      - name: Upload Node.js test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-node
+          path: reports/local/ci/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  python:
+    name: Python tool and data tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Run all Python tool and data tests
+        run: |
+          mkdir -p reports/local/ci
+          python3 -m unittest discover -s tests -p '*_test.py' -v \
+            2>&1 | tee reports/local/ci/python-tests.log
+      - name: Upload Python test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-python
+          path: reports/local/ci/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  standalone:
+    name: Standalone build, tests and startup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libsqlite3-dev libssl-dev
+      - name: Verify standalone build, tests and startup
+        run: |
+          mkdir -p reports/local/ci
+          npm run verify:standalone 2>&1 | tee reports/local/ci/standalone.log
+      - name: Upload standalone test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-standalone
+          path: |
+            reports/local/ci/
+            reports/local/standalone/standalone.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  browser:
+    name: Browser tests (${{ matrix.shard }})
+    needs: native
+    if: ${{ !cancelled() && needs.native.outputs.hosts == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Initialize browser result manifest
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          scripts=(tools/client/*-test.mjs tests/recorder/browser.mjs)
+          mkdir -p reports/local/ci
+          results="reports/local/ci/browser-$SHARD.tsv"
+          : > "$results"
+          for index in "${!scripts[@]}"; do
+            if (( index % 4 == SHARD )); then
+              printf '%s\tskipped\t-\n' "${scripts[index]}" >> "$results"
+            fi
+          done
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install dependencies and select Chrome
+        run: |
+          npm ci
+          echo "WORLD_BROWSER=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          google-chrome --version
+      - uses: actions/download-artifact@v8
+        with:
+          name: native-hosts
+          path: ${{ runner.temp }}
+      - name: Restore test hosts
+        run: |
+          mkdir -p build/world/native
+          tar -xzf "$RUNNER_TEMP/native-hosts.tar.gz" -C build/world/native
+
+      - name: Run every browser acceptance script
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          scripts=(tools/client/*-test.mjs tests/recorder/browser.mjs)
+          mkdir -p reports/local/ci
+          results="reports/local/ci/browser-$SHARD.tsv"
+          failed=0
+          for index in "${!scripts[@]}"; do
+            if (( index % 4 != SHARD )); then
+              continue
+            fi
+            script="${scripts[index]}"
+            args=()
+            # The default only selects session-*; CI must select every case.
+            if [[ "$script" == tools/client/browser-test.mjs ]]; then
+              args=(--case '*')
+            fi
+            echo "::group::$script"
+            printf '%s\trunning\t-\n' "$script" >> "$results"
+            code=0
+            status=success
+            if timeout --kill-after=30s 20m node "$script" "${args[@]}" 2>&1 \
+                | tee "reports/local/ci/$(basename "$script").log"; then
+              status=success
+            else
+              code=$?
+              status=failure
+              failed=1
+              echo "::error file=$script::Browser acceptance failed (exit $code)"
+            fi
+            printf '%s\t%s\t%s\n' "$script" "$status" "$code" >> "$results"
+            echo '::endgroup::'
+          done
+          exit "$failed"
+
+      - name: Upload browser result manifest
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-browser-${{ matrix.shard }}
+          path: reports/local/ci/browser-${{ matrix.shard }}.tsv
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload browser reports, screenshots and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-reports-${{ matrix.shard }}
+          path: reports/local/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  summary:
+    name: All test results
+    needs: [native, node, python, standalone, browser]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Collect test result files
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: test-results-*
+          path: results
+          merge-multiple: true
+
+      - name: Report all results and set the final status
+        if: ${{ always() }}
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+          DOWNLOAD_RESULT: ${{ steps.download.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          jobs = json.loads(os.environ['JOB_RESULTS'])
+          rows = [
+              ('原生构建', jobs['native']['outputs'].get('build', 'skipped')),
+              ('C++ / CTest', jobs['native']['outputs'].get('tests', 'skipped')),
+              ('资源与生成数据校验', jobs['node']['outputs'].get('checks', 'skipped')),
+              ('等级数据校验', jobs['node']['outputs'].get('levels', 'skipped')),
+              ('Node.js 测试', jobs['node']['outputs'].get('tests', 'skipped')),
+              ('Python 工具与数据测试', jobs['python']['result']),
+              ('独立构建、测试与启动', jobs['standalone']['result']),
+              ('浏览器验收', jobs['browser']['result']),
+          ]
+          lines = ['## 全部测试结果', '', '| 类别 | 结果 |', '| --- | --- |']
+          lines.extend(f'| {name} | {status or "skipped"} |' for name, status in rows)
+          lines += ['', '### 各任务状态', '', '| 任务 | 结果 |', '| --- | --- |']
+          lines.extend(f'| {name} | {job["result"]} |' for name, job in jobs.items())
+          browser_results = {}
+          for path in sorted(Path('results').rglob('browser-*.tsv')):
+              for line in path.read_text().splitlines():
+                  if line:
+                      name, status, code = line.split('\t')
+                      browser_results[name] = ('cancelled' if status == 'running' else status, code)
+          browser_rows = [(name, *result) for name, result in sorted(browser_results.items())]
+          if browser_rows:
+              passed = sum(status == 'success' for _, status, _ in browser_rows)
+              lines += ['', f'### 浏览器脚本（{passed}/{len(browser_rows)} 通过）', '',
+                        '| 脚本 | 结果 | 退出码 |', '| --- | --- | --- |']
+              lines.extend(f'| `{name}` | {status} | {code} |'
+                           for name, status, code in sorted(browser_rows))
+          lines += ['', '完整测试输出、CTest JUnit 报告、浏览器日志和截图见本次运行的 Artifacts。',
+                    '按约定排除历史协议审计与录像分析测试；未执行的类别会标为 skipped。']
+          if os.environ['DOWNLOAD_RESULT'] != 'success':
+              lines += ['', '部分测试报告未能下载，请查看各任务日志。']
+          summary = '\n'.join(lines) + '\n'
+          Path(os.environ['GITHUB_STEP_SUMMARY']).write_text(summary)
+          print(summary)
+          failed = any(job['result'] != 'success' for job in jobs.values())
+          raise SystemExit(1 if failed or os.environ['DOWNLOAD_RESULT'] != 'success' else 0)
+          PY

@@ -37,6 +37,22 @@ bool InteractionRules::corrupted(core::LifeId life) const {
   return (world_.flower_appearance(life) & 512u) != 0;
 }
 
+bool InteractionRules::status_corrupted(core::LifeId life) const {
+  if (!life.valid()) return false;
+  const auto* player = world_.players_.find_life(life);
+  const auto* flower = player ? world_.profile(player->body) : nullptr;
+  return flower && flower->status.corrupted_until > world_.elapsed_;
+}
+
+bool InteractionRules::status_corrupted_account(core::AccountId account) const {
+  if (!account.valid()) return false;
+  const auto* player = world_.players_.find_account(account);
+  const auto* flower = player && player->phase == sim::PlayerPhase::alive
+                           ? world_.profile(player->body)
+                           : nullptr;
+  return flower && flower->status.corrupted_until > world_.elapsed_;
+}
+
 bool InteractionRules::shares_damage(const EntityProfile& a, const EntityProfile& b) {
   switch (relation(a.owner, b.owner)) {
     case Relation::unowned:
@@ -46,6 +62,9 @@ bool InteractionRules::shares_damage(const EntityProfile& a, const EntityProfile
     case Relation::enemy:
       return false;
     case Relation::ally:
+      if (status_corrupted_account(a.owner) && status_corrupted_account(b.owner)) {
+        return false;
+      }
       return (team_healing_ && !corrupted(a.owner_life) && !corrupted(b.owner_life)) ||
              squadmates(a.owner, b.owner);
   }
@@ -71,12 +90,20 @@ bool InteractionRules::player_side_target(const EntityProfile& target) {
 
 bool InteractionRules::pvp_candidate(const EntityProfile& target) const {
   // Teleport markers, Broccoli pellets and ground webs are not PvP targets.
-  return pvp_ && target.owner.valid() && target.native_projectile_type != 10 &&
+  return (pvp_ || status_corrupted_account(target.owner)) && target.owner.valid() &&
+         target.native_projectile_type != 10 &&
          target.native_projectile_type != 13 && !target.native_web && player_side_target(target);
 }
 
 bool InteractionRules::pvp_target(core::AccountId owner, const EntityProfile& target) const {
-  return pvp_candidate(target) && relation(owner, target.owner) == Relation::enemy;
+  if (!pvp_candidate(target) || !owner.valid() || owner == target.owner) {
+    return false;
+  }
+  if (pvp_) {
+    return relation(owner, target.owner) == Relation::enemy;
+  }
+  // Status-corrupted flowers (e.g. Gambler aura, never Corruption petal alone) can PvP each other.
+  return status_corrupted_account(owner) && status_corrupted_account(target.owner);
 }
 
 bool InteractionRules::can_target(AttackSource source, const EntityProfile& target,
@@ -151,6 +178,9 @@ bool InteractionRules::summon_target(const EntityProfile& source, const EntityPr
       case Relation::enemy:
         return true;
       case Relation::ally:
+        if (status_corrupted_account(source.owner) && status_corrupted_account(target.owner)) {
+          return true;
+        }
         return !squadmates(source.owner, target.owner);
     }
   }

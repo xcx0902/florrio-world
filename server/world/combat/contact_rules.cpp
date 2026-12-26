@@ -133,7 +133,8 @@ InteractionRules::Source InteractionRules::contact_source(const sim::Body& body,
         role = Source::summon_projectile;
       } else if (value.owner_life.valid() &&
                  (value.petal == Petal::missile || value.petal == Petal::magic_missile ||
-                  value.petal == Petal::mecha_missile || value.petal == Petal::blueberries)) {
+                  value.petal == Petal::mecha_missile || value.petal == Petal::carrot ||
+                  value.petal == Petal::blueberries)) {
         role = Source::petal_projectile;
       } else {
         role = Source::projectile;
@@ -314,6 +315,25 @@ InteractionRules::Response InteractionRules::collision(const Collider& left,
   if (left.underground != right.underground || (!left.dynamic && !right.dynamic)) {
     return Response::ignore;
   }
+  if (a.kind == EntityKind::player && b.kind == EntityKind::player && !pvp_target(a.owner, b)) {
+    const auto near_portal = [&](const EntityProfile& player_profile, core::EntityId id) {
+      if (player_profile.portal_charging) return true;
+      const auto* body = world_.bodies().find(id);
+      if (!body) return false;
+      constexpr double portal_nocollide_radius = 260.0;
+      for (const auto& warp : world_.map().warps()) {
+        if ((body->position - warp.position).squared_length() <=
+                portal_nocollide_radius * portal_nocollide_radius ||
+            warp.shape.contains(body->position, portal_nocollide_radius)) {
+          return true;
+        }
+      }
+      return false;
+    };
+    if (near_portal(a, left.id) || near_portal(b, right.id)) {
+      return Response::ignore;
+    }
+  }
   const auto moon_ally = [&](const EntityProfile& moon, const EntityProfile& other) {
     return moon.kind == EntityKind::petal && moon.petal == Petal::moon && is_friendly_body(other) &&
            !pvp_target(moon.owner, other);
@@ -338,7 +358,9 @@ InteractionRules::Response InteractionRules::collision(const Collider& left,
   // Garden-3: siblings separate, but summons from other squad members pass
   // through one another. This is physical, independent of PvP attack rights.
   if (both_mobs) {
-    if (a.owner.valid() && b.owner.valid() && a.owner != b.owner && squadmates(a.owner, b.owner)) {
+    if (a.owner.valid() && b.owner.valid() && a.owner != b.owner &&
+        !(status_corrupted_account(a.owner) && status_corrupted_account(b.owner)) &&
+        squadmates(a.owner, b.owner)) {
       return Response::ignore;
     }
     if ((a.mob == Mob::ant_hole || b.mob == Mob::ant_hole) && a.owner == b.owner) {

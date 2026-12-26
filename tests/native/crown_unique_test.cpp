@@ -107,11 +107,19 @@ void migrate_guide_branch() {
   }
   sqlite3* db{};
   check(sqlite3_open(path.string().c_str(), &db), db);
-  execute(db, "CREATE TABLE protected_uniques(account TEXT,type INTEGER,count INTEGER);"
-              "CREATE TABLE crown_unique_owners(type INTEGER PRIMARY KEY,account TEXT);"
-              "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
-              "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
-              "DELETE FROM schema_migrations WHERE version>=42; PRAGMA user_version=41;");
+  execute(
+      db,
+      "CREATE TABLE protected_uniques(account TEXT,type INTEGER,count INTEGER);"
+      "CREATE TABLE crown_unique_owners(type INTEGER PRIMARY KEY,account TEXT);"
+      "ALTER TABLE world_settings DROP COLUMN shop_super_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_legendary_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_mythic_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
+      "ALTER TABLE shop_rotation DROP COLUMN refreshed_at;"
+      "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
+      "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
+      "DELETE FROM schema_migrations WHERE version>=42; PRAGMA user_version=41;");
   run(db, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,104,9,3)", alice);
   run(db, "INSERT INTO protected_uniques VALUES(?1,104,2)", alice);
   run(db, "INSERT INTO inventory(account,type,rarity,count) VALUES(?1,104,9,1)", bob);

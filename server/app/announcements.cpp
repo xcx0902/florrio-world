@@ -120,6 +120,22 @@ void Sessions::publish_announcements(world::WorldInstance& instance) {
     [&](const world::PlayerMarkedAnnouncement& event) {
       notify_player(event.player, event.marker, "Chat/Marked", "Guest");
     },
+    [&](const world::PetalFoundAnnouncement& event) {
+      const wire::ChatPetal petal{world::client_petal(event.petal),
+                                  world::client_rarity(event.rarity)};
+      std::string finder_name;
+      if (const auto actor = player_for(event.finder)) {
+        finder_name = actor->name;
+      } else if (const auto known = known_accounts_.find(event.finder);
+                 known != known_accounts_.end()) {
+        finder_name = guests_.name(known->second);
+      }
+      const bool named = !finder_name.empty();
+      const std::array<wire::ChatArgument, 2> arguments{petal, finder_name};
+      const auto key = named ? "Chat/PetalFoundNamed" : "Chat/PetalFoundUnnamed";
+      broadcast_chat(wire::localized_notice(key, std::span(arguments).first(named ? 2 : 1),
+                                            rarity_colors[petal.rarity]));
+    },
   };
   for (const auto& event : instance.take_chat_events()) {
     std::visit(project, event);

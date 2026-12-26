@@ -153,10 +153,6 @@ unsigned WorldInstance::petal_copies(core::LifeId life, Petal kind, Rarity rarit
 
 unsigned WorldInstance::orbit_copies(core::LifeId life, Petal kind, Rarity rarity,
                                      std::size_t index) const {
-  // A burst fires several projectiles from one physical orbit slot.
-  if (petal_behavior(kind).ability == PetalAbility::multi_projectile) {
-    return 1;
-  }
   return petal_copies(life, kind, rarity, index);
 }
 

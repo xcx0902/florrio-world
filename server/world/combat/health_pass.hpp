@@ -49,6 +49,8 @@ struct WorldInstance::HealthPass {
   std::vector<const PetalSlot*> absorbers;
   // Different poison sources in the same interval share each Lotus copy's finite DPS budget.
   std::map<std::tuple<core::EntityId, std::size_t, unsigned, double>, double> lotus_budgets;
+  // Continuous poison/radiation ticks consume at most one Nazar charge per flower per tick.
+  std::map<core::LifeId, core::EntityId> nazar_poison_tick;
 };
 
 }  // namespace florr::world

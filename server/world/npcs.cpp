@@ -156,10 +156,8 @@ void WorldInstance::configure_npc_equipment(core::EntityId entity) {
     const unsigned copies =
         definition.passive && !gambler
             ? 0
-            : petal_behavior(item.kind).ability == PetalAbility::multi_projectile
-                ? 1
-                : std::min(limits::maximum_petal_copies,
-                           natural_petal_copies(item.kind, item.rarity, rules));
+            : std::min(limits::maximum_petal_copies,
+                       natural_petal_copies(item.kind, item.rarity, rules));
     state.petals[index].resize(copies);
   }
   state.effective_equipment = effective;
@@ -230,14 +228,15 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
   const bool gambler = owner_profile->mob == Mob::gambler;
   if (gambler && owner_profile->rarity >= Rarity::super && entity_query_) {
     const auto& rules = behavior(Mob::gambler);
-    const double range = rules.mechanic("corruptionRadius", 350);
+    const double range = owner_profile->radius + rules.mechanic("corruptionRadius", 1200);
     std::vector<std::size_t> nearby;
     entity_query_->query(core::aabb_around(owner->position, range), nearby);
     for (const auto slot : nearby) {
       const auto* candidate = store_.find_slot(slot);
       auto* flower = candidate ? profile(candidate->id) : nullptr;
       if (!candidate || !candidate->alive || !flower || flower->kind != EntityKind::player ||
-          flower->health <= 0 || (candidate->position - owner->position).length() > range) continue;
+          flower->health <= 0 ||
+          (candidate->position - owner->position).length() > range + flower->radius) continue;
       const double duration = rules.mechanic("corruptionDurationSeconds", 1);
       flower->status.corrupted_until =
           std::max(flower->status.corrupted_until, elapsed_ + duration);

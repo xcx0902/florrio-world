@@ -6,6 +6,7 @@
 #include "core/shop_rules.hpp"
 #include "store/store_limits.hpp"
 
+#include <array>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -88,11 +89,17 @@ struct ShopOffer {
   bool operator==(const ShopOffer&) const = default;
 };
 
+struct ShopSettings {
+  std::array<std::int64_t, 4> rarity_counts{2, 3, 3, 2};
+  std::int64_t refresh_seconds{20 * 3600};
+};
+
 struct ShopState {
   static constexpr std::int64_t rotation_seconds = 20 * 3600;
   std::int64_t rotation{};
   bool locked{};
   std::vector<ShopOffer> offers;
+  double next_refresh_at{};
 };
 
 [[nodiscard]] std::uint32_t shop_price(const ShopOffer& offer, const core::ShopRules& rules);
@@ -132,6 +139,7 @@ struct WorldSettings {
   std::uint32_t daily_login_stars{};
   bool cancel_mark_confinement{};
   std::map<std::uint32_t, std::uint32_t> unique_fixed_cooldowns;
+  ShopSettings shop;
 };
 
 struct AdminResult {
@@ -440,6 +448,8 @@ class Guests {
   // The date is computed with a fixed UTC+8 offset, independently of host TZ.
   bool claim_daily_stars(const std::string& token, double now);
   [[nodiscard]] ShopState shop(const std::string& token, const core::ShopRules& rules, double now);
+  AdminResult admin_refresh_shop(const std::string& actor, const core::ShopRules& rules,
+                                 double now);
   EconomyResult lock_shop(const std::string& token, const std::string& key, bool locked,
                           const core::ShopRules& rules, double now);
   EconomyResult buy_shop_petal(const std::string& token, const std::string& key,
@@ -513,12 +523,16 @@ class Guests {
       std::optional<std::int64_t> initial_level = std::nullopt,
       std::optional<ForgeCooldown> forge_cooldown = std::nullopt,
       std::optional<std::int64_t> super_spawn_cooldown_seconds = std::nullopt,
-      const std::optional<std::map<std::uint32_t, std::uint32_t>>& super_spawn_cooldowns = std::nullopt,
+      const std::optional<std::map<std::uint32_t, std::uint32_t>>& super_spawn_cooldowns =
+          std::nullopt,
       std::optional<std::int64_t> area_per_mob = std::nullopt,
-      const std::optional<std::map<std::string, std::uint32_t>>& area_per_mob_overrides = std::nullopt,
+      const std::optional<std::map<std::string, std::uint32_t>>& area_per_mob_overrides =
+          std::nullopt,
       std::optional<std::int64_t> daily_login_stars = std::nullopt,
       std::optional<bool> cancel_mark_confinement = std::nullopt,
-      const std::optional<std::map<std::uint32_t, std::uint32_t>>& unique_fixed_cooldowns = std::nullopt);
+      const std::optional<std::map<std::uint32_t, std::uint32_t>>& unique_fixed_cooldowns =
+          std::nullopt,
+      const std::optional<ShopSettings>& shop = std::nullopt);
   [[nodiscard]] std::vector<PublicUnique> public_uniques() const;
   AdminResult admin_update_unique(const std::string& actor, std::int64_t type,
                                   std::uint64_t forge_count, std::int64_t ready_at_ms,

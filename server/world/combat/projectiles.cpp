@@ -91,7 +91,8 @@ void WorldInstance::update_projectiles(double dt) {
     if (!value.owner_life.valid() && !value.hostile) {
       continue;  // display fixture
     }
-    const bool missile_flight = value.petal == Petal::missile &&
+    const bool carrot_flight = value.petal == Petal::carrot && value.owner_life.valid();
+    const bool missile_flight = (value.petal == Petal::missile || carrot_flight) &&
                                 value.projectile_cruise_speed > 0 && value.owner_life.valid();
     const bool mecha_flight = value.native_projectile_type == 11 ||
                               (value.petal == Petal::mecha_missile &&
@@ -143,26 +144,40 @@ void WorldInstance::update_projectiles(double dt) {
       }
     } else if (value.homing) {
       const sim::Body* best{};
-      double best_distance = value.effect_radius > 0 ? value.effect_radius : 500;
-      targets.query(core::aabb_around(body->position, best_distance), nearby);
-      for (const auto slot : nearby) {
-        const auto* other = store_.find_slot(slot);
-        if (!other) {
-          continue;
+      const double search_range = value.effect_radius > 0 ? value.effect_radius : 500;
+      const auto* owner = value.owner_life.valid() ? players_.find_life(value.owner_life) : nullptr;
+      const auto* owner_body =
+          owner && owner->phase == sim::PlayerPhase::alive ? store_.find(owner->body) : nullptr;
+      const auto anchor = owner_body && owner_body->alive ? owner_body->position : body->position;
+      double best_distance = std::numeric_limits<double>::max();
+      const auto search_homing = [&](core::Vec2 query_center) {
+        targets.query(core::aabb_around(query_center, search_range), nearby);
+        for (const auto slot : nearby) {
+          const auto* other = store_.find_slot(slot);
+          if (!other) {
+            continue;
+          }
+          const auto* other_profile = profile(other->id);
+          if (!other_profile || other->id == entity || !other->alive || other_profile->health <= 0 ||
+              mob_underground(other->id)) {
+            continue;
+          }
+          if (!interactions.can_target(AttackSource::effect(value), *other_profile, Attack::direct)) {
+            continue;
+          }
+          if ((other->position - query_center).length() >= search_range) {
+            continue;
+          }
+          const double distance = (other->position - anchor).length();
+          if (distance < best_distance) {
+            best = other;
+            best_distance = distance;
+          }
         }
-        const auto* other_profile = profile(other->id);
-        if (!other_profile || other->id == entity || !other->alive || other_profile->health <= 0 ||
-            mob_underground(other->id)) {
-          continue;
-        }
-        if (!interactions.can_target(AttackSource::effect(value), *other_profile, Attack::direct)) {
-          continue;
-        }
-        const double distance = (other->position - body->position).length();
-        if (distance < best_distance) {
-          best = other;
-          best_distance = distance;
-        }
+      };
+      search_homing(anchor);
+      if (!best && (anchor - body->position).squared_length() > 1.0) {
+        search_homing(body->position);
       }
       if (best) {
         const auto desired = core::normalized_or(best->position - body->position,
@@ -214,10 +229,29 @@ void WorldInstance::update_projectiles(double dt) {
       value.velocity = drive + value.petal_projectile_inertia;
     } else if (missile_flight) {
       const double decay = std::pow(limits::spring_damping_per_ms, dt * 1000);
-      body->position += value.projectile_heading * (value.projectile_cruise_speed * dt) +
-                        value.petal_projectile_inertia *
-                            (limits::spring_integral_ms / 1000.0 * (1 - decay));
+      const auto displacement =
+          value.projectile_heading * (value.projectile_cruise_speed * dt) +
+          value.petal_projectile_inertia * (limits::spring_integral_ms / 1000.0 * (1 - decay));
       value.petal_projectile_inertia = value.petal_projectile_inertia * decay;
+      if (carrot_flight) {
+        // Wiki: Carrot redirects shortly before wall contact; fall back to
+        // tighter clearance when launched right beside a wall.
+        const double padded = value.radius * 1.5;
+        const double bounce_radius = !map_->blocked(body->position, padded)
+                                         ? padded
+                                         : (!map_->blocked(body->position, value.radius)
+                                                ? value.radius
+                                                : 0.0);
+        const auto bounce = map_->resolve_bounce(body->position, displacement, bounce_radius);
+        body->position = bounce.position;
+        if (bounce.bounced) {
+          value.projectile_heading = bounce.direction;
+          value.petal_projectile_inertia =
+              bounce.direction * value.petal_projectile_inertia.length();
+        }
+      } else {
+        body->position += displacement;
+      }
       value.velocity =
           value.projectile_heading * value.projectile_cruise_speed + value.petal_projectile_inertia;
       body->facing = value.projectile_heading;

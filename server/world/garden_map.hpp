@@ -143,6 +143,14 @@ class GardenMap {
   // the surface tangent when possible. A clear starting point remains clear.
   [[nodiscard]] core::Vec2 resolve_move(core::Vec2 from, core::Vec2 delta, double radius) const;
   [[nodiscard]] core::Vec2 resolve_mob_move(core::Vec2 from, core::Vec2 delta, double radius) const;
+  struct BounceResult {
+    core::Vec2 position;
+    core::Vec2 direction;
+    bool bounced{};
+  };
+  // Advances `from` by `delta`, reflecting cleanly off solid map bounds and
+  // collision shapes (used by bouncing projectiles such as Carrot).
+  [[nodiscard]] BounceResult resolve_bounce(core::Vec2 from, core::Vec2 delta, double radius) const;
 
  private:
   GardenMap() = default;
