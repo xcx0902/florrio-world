@@ -41,7 +41,7 @@ core::EntityId EntityStore::insert(core::LifeId life, core::Vec2 position) {
   return entry.body->id;
 }
 
-bool EntityStore::erase(core::EntityId id) {
+bool EntityStore::erase(core::EntityId id, bool notify) {
   if (id.world != world_ || id.slot == reserved_slot || id.slot >= slots_.size()) {
     return false;
   }
@@ -51,13 +51,13 @@ bool EntityStore::erase(core::EntityId id) {
   }
   entry.body.reset();
   --size_;
-  if (entry.generation == maximum_generation) {
-    // A wrapped generation could alias a stale identity, so the slot retires
-    // instead of being reused.
-    return true;
+  if (entry.generation != maximum_generation) {
+    ++entry.generation;
+    free_.push_back(id.slot);
   }
-  ++entry.generation;
-  free_.push_back(id.slot);
+  // A wrapped generation could alias a stale identity, so the slot retires
+  // instead of being reused. Observers still need its last live identity.
+  if (notify && erase_handler_) erase_handler_(id);
   return true;
 }
 

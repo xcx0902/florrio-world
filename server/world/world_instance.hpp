@@ -187,6 +187,9 @@ class WorldInstance {
   [[nodiscard]] sim::EntityStore& bodies() {
     interest_index_state_ = InterestIndex::unavailable;
     pyramid_light_dirty_ = true;
+    // Callers can mutate positions/liveness through this compatibility API.
+    // Conservatively rebuild the query broad phase on its next read.
+    entity_query_index_ready_ = false;
     return store_;
   }
   [[nodiscard]] const sim::PlayerRegistry& players() const { return players_; }
@@ -536,6 +539,7 @@ class WorldInstance {
   void rebuild_entity_query_index();
   void ensure_entity_query_index();
   void refresh_entity_query_entry(core::EntityId entity);
+  void refresh_entity_query_maximum_radius();
   // Placement probes in one AI phase share an index of the current solid bodies.
   struct MobPlacementIndex {
     bool ready{};
@@ -696,6 +700,7 @@ class WorldInstance {
   sim::EntityStore store_;
   sim::LifeAuthority authority_;
   sim::PlayerRegistry players_;
+  std::vector<core::EntityId> orphaned_entities_;
   core::RngStreams rng_;
   CallbackDispatcher callback_dispatcher_;
   CombatRules combat_rules_;
@@ -813,6 +818,8 @@ class WorldInstance {
   core::QuadTree entity_index_;
   core::QuadTree entity_query_index_;
   double entity_query_maximum_radius_{};
+  std::vector<double> entity_query_radii_;
+  bool entity_query_maximum_radius_dirty_{};
   bool entity_query_index_ready_{};
   core::SnapshotGrid snapshot_grid_;
   // Post-step AOI is read-only until the next mutation. Store each center once,

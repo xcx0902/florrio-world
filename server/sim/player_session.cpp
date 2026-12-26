@@ -171,9 +171,7 @@ RespawnResult PlayerRegistry::respawn(core::ConnectionId connection, core::LifeI
   }
   authority_.release(connection);
   connections_.erase(connection);
-  if (record->body.valid()) {
-    store_.erase(record->body);
-  }
+  if (record->body.valid()) store_.erase(record->body);
   (void)spawn_body(*record, spawn);
   bind_controller(*record, connection);
   return {true, record->phase, record->life, record->body, {}};

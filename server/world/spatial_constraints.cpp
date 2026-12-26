@@ -36,6 +36,7 @@ void WorldInstance::EntityQuery::query(const core::Aabb& area, std::vector<std::
 
 double WorldInstance::EntityQuery::maximum_radius() {
   (void)index();
+  world_.refresh_entity_query_maximum_radius();
   return world_.entity_query_maximum_radius_;
 }
 
@@ -46,10 +47,13 @@ void WorldInstance::EntityQuery::refresh(core::EntityId entity) {
 void WorldInstance::rebuild_entity_query_index() {
   entity_query_index_.clear();
   entity_query_maximum_radius_ = 0;
+  entity_query_radii_.assign(profiles_.slot_count(), 0);
+  entity_query_maximum_radius_dirty_ = false;
   for (const auto& [entity, value] : profiles_) {
     const auto* body = store_.find(entity);
     if (!body || !body->alive) continue;
     entity_query_index_.insert(entity.slot, core::aabb_around(body->position, value.radius));
+    entity_query_radii_[entity.slot] = value.radius;
     entity_query_maximum_radius_ = std::max(entity_query_maximum_radius_, value.radius);
   }
   entity_query_index_ready_ = true;
@@ -62,14 +66,37 @@ void WorldInstance::ensure_entity_query_index() {
 void WorldInstance::refresh_entity_query_entry(core::EntityId entity) {
   if (!entity_query_index_ready_) return;
   // A tracked entity can retire and its slot be reused before the scope ends.
+  const auto old_radius = entity.slot < entity_query_radii_.size()
+                              ? entity_query_radii_[entity.slot] : 0;
   const auto* body = store_.find_slot(entity.slot);
   const auto* value = body ? profile(body->id) : nullptr;
   if (!body || !body->alive || !value) {
     entity_query_index_.remove(entity.slot);
+    if (entity.slot < entity_query_radii_.size()) entity_query_radii_[entity.slot] = 0;
+    if (old_radius > 0 && old_radius == entity_query_maximum_radius_) {
+      entity_query_maximum_radius_dirty_ = true;
+    }
     return;
   }
+  if (entity.slot >= entity_query_radii_.size()) {
+    entity_query_radii_.resize(static_cast<std::size_t>(entity.slot) + 1);
+  }
+  if (old_radius > 0 && old_radius == entity_query_maximum_radius_ &&
+      value->radius < old_radius) {
+    entity_query_maximum_radius_dirty_ = true;
+  }
   entity_query_index_.update(entity.slot, core::aabb_around(body->position, value->radius));
+  entity_query_radii_[entity.slot] = value->radius;
   entity_query_maximum_radius_ = std::max(entity_query_maximum_radius_, value->radius);
+}
+
+void WorldInstance::refresh_entity_query_maximum_radius() {
+  if (!entity_query_maximum_radius_dirty_) return;
+  entity_query_maximum_radius_ = 0;
+  for (const auto radius : entity_query_radii_) {
+    entity_query_maximum_radius_ = std::max(entity_query_maximum_radius_, radius);
+  }
+  entity_query_maximum_radius_dirty_ = false;
 }
 
 void WorldInstance::refresh_entity_query(core::EntityId entity) {

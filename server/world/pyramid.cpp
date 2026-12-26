@@ -182,6 +182,8 @@ void WorldInstance::reset_pyramid() {
   entity_query_index_ = core::QuadTree(map_->bounds(), 16, 8);
   entity_query_index_ready_ = false;
   entity_query_maximum_radius_ = 0;
+  entity_query_radii_.clear();
+  entity_query_maximum_radius_dirty_ = false;
   snapshot_grid_ = core::SnapshotGrid(map_->bounds());
   interest_grid_.reset();
   pyramid_light_index_.reset();

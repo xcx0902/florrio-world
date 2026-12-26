@@ -526,6 +526,7 @@ void player_cleanup_preserves_wild_mobs() {
     world.enqueue_join(core::AccountId(2), core::ConnectionId(2));
     world.step(.03);
     const auto life = player(world).life;
+    const auto original_body = player(world).body;
     const auto rescuer_life = player(world, 2).life;
     std::vector<core::EntityId> wild;
     for (const auto& entity : world.visible_entities())
@@ -588,6 +589,10 @@ void player_cleanup_preserves_wild_mobs() {
     check_wild();
     check((world.profile(summon) != nullptr) == (action == "disconnect"),
           action + ": cleanup applies only to the departing life");
+    const bool body_replaced = action == "leave" || action == "expire" || action == "transfer" ||
+                               action == "orphan" || action == "respawn" || action == "rescue";
+    check((world.profile(original_body) == nullptr) == body_replaced,
+          action + ": body profile cleanup matches the PlayerRegistry erase notification");
     if (action == "respawn" || action == "rescue")
       check(player(world).phase == sim::PlayerPhase::alive && player(world).life != life,
             action + ": the requested new life was created");

@@ -40,6 +40,12 @@ WorldInstance::WorldInstance(core::WorldInstanceId id, std::shared_ptr<const Gar
   if (!id_.valid() || !map_ || !catalog_) {
     throw std::invalid_argument("WorldInstance requires an identity, map and content catalog");
   }
+  store_.set_erase_handler([this](core::EntityId entity) {
+    orphaned_entities_.push_back(entity);
+    // PlayerRegistry owns a few direct erase paths. Keep the broad phase in
+    // sync immediately; WorldInstance-owned erases refresh after their cleanup.
+    refresh_entity_query_entry(entity);
+  });
   rebuild_spawn_slots();
   authority_.set_movement_filter([this](core::EntityId body, core::Vec2 from, core::Vec2 target) {
     const auto* profile_value = profile(body);
@@ -311,10 +317,9 @@ std::function<void()> WorldInstance::step_until_rewards(double dt, const TickTas
     (void)apply_input({player.controller, player.life, held}, dt, true);
   }
   update_knockback(dt);
-  // Inputs and knockback can move players before any phase-local broad phase
-  // is queried. Rebuild the shared index once here; later phases update it
-  // incrementally through EntityQuery::Track and spawn/erase hooks.
-  rebuild_entity_query_index();
+  // Inputs and knockback precede phase-local broad phases, so refresh only
+  // bodies moved by these two passes. The shared index is built lazily once and
+  // then kept current by movement tracks plus spawn/erase hooks.
   update_statuses(dt);
   update_mana(dt);
   update_petals(dt, tasks);

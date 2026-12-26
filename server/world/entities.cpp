@@ -83,7 +83,7 @@ bool WorldInstance::erase_entity_impl(core::EntityId entity, bool compact_drops)
     }
   }
   release_petal_effects(entity);
-  if (!store_.erase(entity)) {
+  if (!store_.erase(entity, false)) {
     return false;
   }
   pyramid_light_dirty_ = true;

@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -50,7 +51,10 @@ class EntityStore {
   }
   // Erases only when `id` names the live generation; an old generation is a
   // no-op and cannot delete its successor.
-  bool erase(core::EntityId id);
+  bool erase(core::EntityId id, bool notify = true);
+  void set_erase_handler(std::function<void(core::EntityId)> handler) {
+    erase_handler_ = std::move(handler);
+  }
 
   // Copies every body in slot order. Used by digests and replay comparisons.
   [[nodiscard]] std::vector<Body> snapshot() const;
@@ -78,6 +82,7 @@ class EntityStore {
   std::deque<Slot> slots_;
   std::vector<std::uint32_t> free_;
   std::size_t size_{};
+  std::function<void(core::EntityId)> erase_handler_;
 };
 
 }  // namespace florr::sim

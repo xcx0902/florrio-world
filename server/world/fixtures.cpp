@@ -92,6 +92,7 @@ void WorldInstance::apply_fixture(fixtures::Kind kind) {
                                ? core::Vec2{20736, 22360}
                                : spawn + core::Vec2{offset, 0};
     body->position = fixture_point(preferred);
+    refresh_entity_query(player.body);
     auto* value = profile(player.body);
     value->health = value->max_health;
     value->knockback = {};

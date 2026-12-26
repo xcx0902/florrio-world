@@ -145,6 +145,7 @@ void WorldInstance::apply_join(const JoinQueueEntry& entry) {
   if (!profile(result.body)) {
     loadouts_.try_emplace(entry.account);
     profiles_[result.body] = new_player_profile(entry.account, result.life);
+    refresh_entity_query(result.body);
     start_hel_second_chance_cooldown(entry.account);
     equip_initial_petals(result.life);
     recompute_player_stats(result.life);
@@ -200,17 +201,20 @@ void WorldInstance::remove_orphans() {
   for (const auto life : removed_lives) {
     remove_owned_entities(life);
   }
-  for (const auto& [id, value] : profiles_) {
-    if (store_.find(id)) {
-      continue;
+  // Direct body erasures (including PlayerRegistry leave/expire/respawn) report
+  // their last live ID. Cleanup stays complete without rescanning every mob and
+  // petal profile on every simulation tick.
+  for (const auto id : orphaned_entities_) {
+    const auto* value = profile(id);
+    if (!value || store_.find(id)) continue;
+    if (value->mob == Mob::termite_mound) termite_mound_ids_.erase(id);
+    if (value->kind == EntityKind::mob && value->rarity >= Rarity::super) {
+      remove_rare_mob(id, *value);
     }
-    if (value.mob == Mob::termite_mound) {
-      termite_mound_ids_.erase(id);
-    }
-    if (value.kind == EntityKind::mob && value.rarity >= Rarity::super) remove_rare_mob(id, value);
     mob_brains_.erase(id);
     profiles_.erase(id);
   }
+  orphaned_entities_.clear();
 }
 
 void WorldInstance::apply_leave(const LeaveQueueEntry& entry) {
@@ -390,6 +394,7 @@ void WorldInstance::apply_respawn(const RespawnQueueEntry& entry) {
   auto profile_value = new_player_profile(account, result.life);
   profile_value.status.invulnerable_until = elapsed_ + combat_rules_.respawn_protection;
   profiles_[result.body] = std::move(profile_value);
+  refresh_entity_query(result.body);
   equip_initial_petals(result.life);
   recompute_player_stats(result.life);
   profiles_.at(result.body).health = profiles_.at(result.body).max_health;
@@ -434,6 +439,7 @@ bool WorldInstance::mark_respawn(core::LifeId life, std::optional<core::Vec2> re
   value.previous_position = *spawn;
   value.status.invulnerable_until = elapsed_ + combat_rules_.respawn_protection;
   profiles_[result.body] = std::move(value);
+  refresh_entity_query(result.body);
   equip_initial_petals(result.life);
   recompute_player_stats(result.life);
   profiles_.at(result.body).health = profiles_.at(result.body).max_health;
@@ -527,6 +533,8 @@ bool WorldInstance::apply_input(const InputQueueEntry& entry, double dt, bool co
     }
   }
   const double speed = 312.5 * std::max(0.01, speed_scale);
+  const auto* body_before = current ? store_.find(current->body) : nullptr;
+  const auto previous_position = body_before ? body_before->position : core::Vec2{};
   const auto status =
       continuing
           ? players_.continue_input(entry.connection, entry.life, dt, speed, 100.0, 1e-3)
@@ -538,6 +546,7 @@ bool WorldInstance::apply_input(const InputQueueEntry& entry, double dt, bool co
   const auto* player = players_.find_connection(entry.connection);
   const auto* body = player ? store_.find(player->body) : nullptr;
   if (body) {
+    if (body->position != previous_position) refresh_entity_query(body->id);
     record(status == sim::InputApplyStatus::applied
            ? WorldEventPayload{event::Move{entry.input.distance}}
            : WorldEventPayload{event::Stop{entry.input.distance}},
@@ -628,6 +637,7 @@ void WorldInstance::update_knockback(double dt) {
     if (std::abs(value.knockback.y) < velocity_epsilon_seconds) {
       value.knockback.y = 0;
     }
+    if (body->position != before) refresh_entity_query(entity);
   }
 }
 

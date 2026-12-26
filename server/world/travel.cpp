@@ -326,6 +326,7 @@ bool WorldInstance::accept_transfer(const TransferPlayer& incoming, core::Vec2 p
     unrevivable_duration_.erase(incoming.account);
   }
   profiles_[result.body] = std::move(value);
+  refresh_entity_query(result.body);
   mana_[result.life] = incoming.mana;
   equip_initial_petals(result.life);
   recompute_player_stats(result.life);

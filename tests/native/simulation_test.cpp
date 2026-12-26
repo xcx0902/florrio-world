@@ -37,6 +37,8 @@ void rejects(F&& action, const std::string& message) {
 
 void entity_generations() {
   sim::EntityStore store(core::WorldInstanceId(1));
+  std::vector<core::EntityId> erased;
+  store.set_erase_handler([&](core::EntityId id) { erased.push_back(id); });
   const auto first = store.insert(core::LifeId(1), {10, 20});
   check(first.valid() && first.slot == 1 && first.generation == 1, "first body claims slot 1");
   check(store.size() == 1, "store counts the body");
@@ -54,6 +56,11 @@ void entity_generations() {
   check(store.find(reused) != nullptr, "the successor survives a stale erase");
   check(store.erase(reused) && store.erase(second), "successors erase normally");
   check(store.size() == 0, "store is empty after erasing everything");
+  check(erased == std::vector{first, reused, second},
+        "erase observer reports successful live generations exactly once");
+  const auto silent = store.insert(core::LifeId(4), {60, 70});
+  check(store.erase(silent, false) && erased.size() == 3,
+        "owner-managed erasure can avoid duplicate observer cleanup");
 
   // Identities from another world instance are rejected, not silently resolved.
   sim::EntityStore other(core::WorldInstanceId(2));
