@@ -1006,4 +1006,116 @@ core::Vec2 GardenMap::resolve_movement(core::Vec2 from, core::Vec2 delta, double
   return position;
 }
 
+GardenMap::BounceResult GardenMap::resolve_bounce(core::Vec2 from, core::Vec2 delta,
+                                                  double radius) const {
+  const auto initial_direction = core::normalized_or(delta, {1, 0}, 1e-9);
+  if (delta == core::Vec2{} || !std::isfinite(radius) || radius < 0) {
+    return {from, initial_direction, false};
+  }
+  const double total_length = delta.length();
+  const auto target = from + delta;
+  if (!(total_length > 0) || !std::isfinite(total_length) || !target.finite()) {
+    return {from, initial_direction, false};
+  }
+  const auto path_blocked = [&](core::Vec2 start, core::Vec2 end) {
+    if (!bounds_.contains(core::aabb_around(end, radius))) {
+      return true;
+    }
+    return any_collision(swept_bounds(start, end, radius), [&](const CollisionShape& shape) {
+      return swept_circle_hits(shape, start, end, radius);
+    });
+  };
+  // Fast path: unobstructed open flight requires only a single broad-phase query.
+  if (bounds_.contains(core::aabb_around(target, radius)) &&
+      !any_collision(swept_bounds(from, target, radius), [&](const CollisionShape& shape) {
+        return shape_hits(shape, from, radius) || swept_circle_hits(shape, from, target, radius);
+      })) {
+    return {target, initial_direction, false};
+  }
+  const auto opposing_normal = [&](core::Vec2 pos, double tolerance, core::Vec2 dir) {
+    core::Vec2 sum{};
+    const auto accumulate = [&](core::Vec2 raw) {
+      const double squared = raw.squared_length();
+      if (!(squared > 1e-18)) return;
+      const auto unit = raw * (1.0 / std::sqrt(squared));
+      if (dir.dot(unit) < -1e-9) {
+        sum += unit;
+      }
+    };
+    if (pos.x - radius <= bounds_.min_x + tolerance) accumulate({1, 0});
+    if (pos.x + radius >= bounds_.max_x - tolerance) accumulate({-1, 0});
+    if (pos.y - radius <= bounds_.min_y + tolerance) accumulate({0, 1});
+    if (pos.y + radius >= bounds_.max_y - tolerance) accumulate({0, -1});
+    (void)any_collision(core::aabb_around(pos, radius + tolerance),
+                        [&](const CollisionShape& shape) {
+      for (std::size_t a = 0, b = shape.points.size() - 1; a < shape.points.size(); b = a++) {
+        const auto edge = shape.points[a] - shape.points[b];
+        const double squared = edge.squared_length();
+        const double along =
+            squared > 0 ? std::clamp((pos - shape.points[b]).dot(edge) / squared, 0.0, 1.0) : 0;
+        auto normal = pos - (shape.points[b] + edge * along);
+        if (normal.squared_length() <= (radius + tolerance) * (radius + tolerance)) {
+          if (along > 0 && along < 1) {
+            const auto outward = normal;
+            normal = {-edge.y, edge.x};
+            if (normal.dot(outward) < 0) normal = normal * -1;
+          }
+          accumulate(normal);
+        }
+      }
+      return false;
+    });
+    return core::normalized_or(sum, {}, 1e-9);
+  };
+
+  core::Vec2 position = from;
+  auto current_dir = initial_direction;
+  double remaining = total_length;
+  bool bounced = false;
+  if (blocked(from, radius)) {
+    const auto normal = opposing_normal(from, std::max(1.0, radius), current_dir);
+    if (normal.squared_length() > 1e-12) {
+      const double inward = current_dir.dot(normal);
+      if (inward < 0) {
+        current_dir = core::normalized_or(current_dir - normal * (2.0 * inward), normal, 1e-9);
+        bounced = true;
+      }
+    }
+    return {from + current_dir * remaining, current_dir, bounced};
+  }
+  for (int bounce = 0; bounce < 4 && remaining > 1e-6; ++bounce) {
+    const auto step_delta = current_dir * remaining;
+    if (!path_blocked(position, position + step_delta)) {
+      position += step_delta;
+      break;
+    }
+    double low = 0.0;
+    double high = 1.0;
+    for (int iter = 0; iter < 28; ++iter) {
+      const double mid = (low + high) * 0.5;
+      if (path_blocked(position, position + step_delta * mid)) {
+        high = mid;
+      } else {
+        low = mid;
+      }
+    }
+    const double safe_low = std::max(0.0, low - 1e-5 / remaining);
+    position += step_delta * safe_low;
+    remaining *= (1.0 - safe_low);
+    const double probe = std::max(1e-3, remaining * (high - safe_low) + 1e-3);
+    auto normal = opposing_normal(position, probe, current_dir);
+    if (normal.squared_length() <= 1e-12) {
+      normal = current_dir * -1;
+    }
+    const double inward = current_dir.dot(normal);
+    if (inward < 0) {
+      current_dir = core::normalized_or(current_dir - normal * (2.0 * inward), normal, 1e-9);
+      bounced = true;
+    } else {
+      break;
+    }
+  }
+  return {position, current_dir, bounced};
+}
+
 }  // namespace florr::world
