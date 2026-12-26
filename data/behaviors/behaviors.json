@@ -2256,7 +2256,7 @@
    "speedClass": "fast",
    "family": "flower",
    "summary": "Hostile flower-like mob that orbits any target, including other Gamblers, attacks with gambling petals, and corrupts nearby flowers at Super+.",
-   "notes": "The current English Gambler page establishes aggression toward all visible entities, including other Gamblers, orbiting its target and a Super+ corruption aura. The same-rarity Dice, Poker Chip, Card, Domino and one Clover are verified by the recording. Complete Hel recording rings verify5,6,7,8,9,10,10 petals at Common through Ultra: begin with one of each, then add Chip,Card,Dice,Domino,Chip. Stable movement is about312 units/s and the base wire radius is25. At Super+ it corrupts nearby players; the configured350-unit radius and1s refresh duration, movement response, aggression and orbit defaults are LOCAL-CHOICE. English Corruption takes priority over the conflicting zh+50% health claim: summoned Hel Beetles retain ordinary Beetle Egg health/damage and gain teleportation. Converting existing Beetles while corrupted is a local reading of the English wording. Corrupted players cannot use the Undead/Bandage effect. Gambler-owned native petal radii stay constant across captured rarities: Clover10, Dice14, Chip13, Card13, Domino13; these NPC-specific observations do not establish player-owned collision radii. Same-tick petal-to-owner center distances minus source radius have medians about105..115units across tiers, supporting an owner-radius plus constant reach model.",
+   "notes": "The current English Gambler page establishes aggression toward all visible entities, including other Gamblers, orbiting its target and a Super+ corruption aura. The same-rarity Dice, Poker Chip, Card, Domino and one Clover are verified by the recording. Complete Hel recording rings verify5,6,7,8,9,10,10 petals at Common through Ultra: begin with one of each, then add Chip,Card,Dice,Domino,Chip. Stable movement is about312 units/s and the base wire radius is25. At Super+ it corrupts nearby players; the configured1200-unit edge radius and1s refresh duration, movement response, aggression and orbit defaults are LOCAL-CHOICE. English Corruption takes priority over the conflicting zh+50% health claim: summoned Hel Beetles retain ordinary Beetle Egg health/damage and gain teleportation. Converting existing Beetles while corrupted is a local reading of the English wording. Corrupted players cannot use the Undead/Bandage effect. Gambler-owned native petal radii stay constant across captured rarities: Clover10, Dice14, Chip13, Card13, Domino13; these NPC-specific observations do not establish player-owned collision radii. Same-tick petal-to-owner center distances minus source radius have medians about105..115units across tiers, supporting an owner-radius plus constant reach model.",
    "evidence": [
     "reference/wiki/en/petals/Gambler.md",
     "reference/wiki/zh/mobs/赌徒.md",
@@ -2266,7 +2266,7 @@
     "reference/52618cae/exports/mobs.jsonl"
    ],
    "unknowns": [
-    "corruption radius and duration are not measured; configured350 units/1s are local choices",
+    "corruption radius and duration are not measured; configured1200-unit edge radius/1s are local choices",
     "exact idle/strafe law, orbit spacing, response and aggression radii remain local choices",
     "live Beetle conversion timing is not distinguished by English wording"
    ],
@@ -2274,7 +2274,7 @@
     "petalCountCommon": 5,
     "petalCountPerRarity": 1,
     "petalCountMax": 10,
-    "corruptionRadius": 350,
+    "corruptionRadius": 1200,
     "corruptionDurationSeconds": 1,
     "aggroRadiusRarityScale": 1.3,
     "chaseSpeed": 312,
