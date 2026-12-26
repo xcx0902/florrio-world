@@ -1076,8 +1076,8 @@ void monstera_ground_healing() {
     check(moved_ground_body && displacement < 1.0,
           "a placed Monstera remains at its ground position when its owner moves");
 
-    // Let the single Monstera slot finish reloading (2.5s), then place a second copy immediately.
-    steps(*world, 30);
+    // Let the single Monstera slot finish reloading (2.5s) and activation (0.5s), then place a second copy.
+    steps(*world, 60);
     const auto second = world->petal_states().front().entity;
     check(second.valid() && second != petal,
           "a single Monstera slot recharges a fresh petal while the first copy stays on the ground");
@@ -2001,11 +2001,14 @@ void uranium_ground_lifecycle() {
     auto world = make_world(loadout);
     const auto uranium = world->petal_states().front().entity;
     action(*world, 1, flag);
+    steps(*world, 28);
+    check(world->profile(uranium) && world->profile(uranium)->orbit,
+          "holding an action cannot deploy Uranium before its 1.5-second readiness");
     world->step(.05);
     check(world->profile(uranium) && !world->profile(uranium)->orbit &&
               world->profile(uranium)->lifetime > world->elapsed() &&
               world->profile(uranium)->knockback.length() > 1000,
-          "either attack or defend immediately throws the same native Uranium entity outward");
+          "either attack or defend throws the same native Uranium entity outward once ready");
     if (!world->profile(uranium)) continue;
     const auto drop = world->bodies().find(uranium)->position;
     const double expiry = world->profile(uranium)->lifetime;

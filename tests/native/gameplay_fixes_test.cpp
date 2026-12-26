@@ -823,7 +823,7 @@ void honey_attracts_mobs_across_range_and_pursuits() {
   const auto flower = player(*instance).body;
   // Ground Honey should still lure mobs even while the flower is briefly spawn-invulnerable.
   instance->profile(flower)->status.invulnerable_until = 100;
-  // Verify immediate throw with no extra second cooldown right after spawn.
+  steps(*instance, 12);
   instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
       {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_attack_bit), 0, 0, 255, 1});
   instance->step(.05);
@@ -831,7 +831,7 @@ void honey_attracts_mobs_across_range_and_pursuits() {
   const auto honey = status.petals[0];
   check(honey.valid() && instance->profile(honey) && !instance->profile(honey)->orbit &&
             instance->profile(honey)->knockback.length() > 1000,
-        "Honey throws outward immediately without waiting an extra second cooldown");
+        "activated Honey throws outward radially like Web");
   check(instance->profile(honey)->effect_radius >= 2200,
         "ground Honey has a 2200-unit attraction radius");
   instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
@@ -884,7 +884,7 @@ void honey_attracts_mobs_across_range_and_pursuits() {
         }),
         "Honey immunity develops after 15 seconds of cumulative exposure");
 
-  // Verify Web, Electric Web, Monstera, and Uranium all throw immediately after reload.
+  // Verify Web, Electric Web, Monstera, and Uranium respect A+B activation delay and throw outward.
   for (const auto kind : {w::Petal::web, w::Petal::electric_web, w::Petal::monstera, w::Petal::uranium}) {
     w::Loadout throw_eq{};
     throw_eq[0] = {kind, w::Rarity::common};
@@ -894,12 +894,15 @@ void honey_attracts_mobs_across_range_and_pursuits() {
         core::ConnectionId(1), player(*w_throw).life,
         {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_attack_bit), 0, 0, 255, 1});
     w_throw->step(.05);
+    check(w_throw->profile(entity) && w_throw->profile(entity)->orbit,
+          "throwable petal waits for its A+B activation delay before launching");
+    steps(*w_throw, kind == w::Petal::uranium ? 28 : 8);
     const auto* prof = w_throw->profile(entity);
     check(prof && !prof->orbit &&
               (kind == w::Petal::web || kind == w::Petal::electric_web
                    ? prof->web_flight && prof->velocity.length() > 1000
                    : prof->knockback.length() > 1000),
-          "throwable petal launches outward immediately with no second cooldown");
+          "throwable petal launches radially outward once A+B activation delay finishes");
   }
 }
 
