@@ -784,13 +784,22 @@ void growth_near_walls() {
 void occupied_transfer_landing() {
   auto instance = world();
   const core::Vec2 portal{300, 300};
-  instance->spawn_mob(w::Mob::rock, portal, 30, 1000);
+  const auto rock = instance->spawn_mob(w::Mob::rock, portal, 30, 1000);
   check(!instance->can_receive_transfer(core::AccountId(2), portal),
         "occupied transfer point accepted");
   const auto landing = instance->available_transfer_point(core::AccountId(2), portal);
   check(landing && (*landing - portal).length() >= 55, "transfer has no adjacent free landing");
   check(instance->can_receive_transfer(core::AccountId(2), *landing),
         "adjacent landing is blocked");
+  instance->bodies().find(rock)->position = *landing;
+  check(!instance->can_receive_transfer(core::AccountId(2), *landing),
+        "transfer validation used the index invalidated by a body edit");
+  check(instance->available_transfer_point(core::AccountId(2), portal) == portal &&
+            !instance->can_receive_transfer(core::AccountId(2), *landing),
+        "landing search did not refresh the moved blocker");
+  instance->spawn_mob(w::Mob::rock, portal, 390, 1000);
+  check(!instance->available_transfer_point(core::AccountId(2), portal),
+        "landing search missed a newly spawned blocker covering every ring");
 }
 
 void underground_worm_collision_layer() {

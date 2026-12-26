@@ -164,7 +164,8 @@ std::optional<TransferPlayer> WorldInstance::transfer_snapshot_impl(
 }
 
 bool WorldInstance::can_receive_transfer(core::AccountId account, core::Vec2 position) const {
-  if (!account.valid() || !position_available(position, player_radius) ||
+  const auto* blockers = entity_query_index_ready_ ? &entity_query_index_ : nullptr;
+  if (!account.valid() || !position_available(position, player_radius, {}, blockers) ||
       store_.size() + active_loadout_slots + 1 >= maximum_entities) {
     return false;
   }
@@ -176,8 +177,10 @@ bool WorldInstance::can_receive_transfer(core::AccountId account, core::Vec2 pos
 }
 
 std::optional<core::Vec2> WorldInstance::available_transfer_point(core::AccountId account,
-                                                                  core::Vec2 position) const {
-  const auto point = free_near(position, player_radius);
+                                                                 core::Vec2 position) {
+  // All landing rings run on the router thread before requests can resume.
+  // Rebuild once if needed instead of scanning the entire world at each probe.
+  const auto point = free_near(position, player_radius, {}, &live_index());
   return point && can_receive_transfer(account, *point) ? point : std::nullopt;
 }
 

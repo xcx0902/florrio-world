@@ -181,6 +181,40 @@ test('World tick/publish pipeline options reject invalid values before starting 
   }
 });
 
+test('pipeline serves requests between ticks with and without a publication', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'world-idle-boundary-'));
+  let host;
+  try {
+    host = await startWorldHost({
+      database: path.join(directory, 'guests.sqlite'),
+      nativeBinary: path.join(root, 'build/world/native/world_host_dev'),
+      tickMs: 300,
+      publishMs: 600,
+      tickPublishPipeline: 'on',
+    });
+    const tick = async () => {
+      const response = await fetch(host.url + 'world/test/state');
+      assert.equal(response.status, 200);
+      return (await response.json()).world.tick;
+    };
+    // Compare completed ticks, not wall-clock latency. Allow a pair to
+    // straddle a timer wakeup; both odd and even ticks must have idle time.
+    const observed = new Set();
+    const deadline = Date.now() + 5000;
+    while (observed.size < 2 && Date.now() < deadline) {
+      const before = await tick();
+      if (before > 0 && !observed.has(before % 2) && await tick() === before) {
+        observed.add(before % 2);
+      }
+      if (observed.size < 2) await delay(60);
+    }
+    assert.equal(observed.size, 2, 'idle requests were held until the next simulation completed');
+  } finally {
+    await host?.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test('World runtime cadences reject invalid values before starting a host', async () => {
   for (const option of ['tickMs', 'publishMs']) {
     for (const value of [0, -1, 1.5, 86_400_001, NaN, Infinity, '30', null]) {

@@ -1175,11 +1175,14 @@ for (const tickPublishPipeline of ['on', 'off']) {
       assert.ok(result.cpu.sampleWindowMs > 0 && result.cpu.sampleAgeMs >= 0);
       await clock('mode=realtime');
       const dispatchDeadline = Date.now() + 5000;
+      // Idle requests no longer enter the boundary queue. Keep sampling
+      // until a request arrives during an actual simulation as well.
       while (
-        result.tickInterval.samples <= before.tickInterval.samples &&
+        (result.tickInterval.samples <= before.tickInterval.samples ||
+          (tickPublishPipeline === 'on' && result.boundaryRequestWait.samples === 0)) &&
         Date.now() < dispatchDeadline
       ) {
-        await delay(50);
+        await delay(13);
         result = await performance();
       }
       assert.ok(result.tickInterval.samples > before.tickInterval.samples);

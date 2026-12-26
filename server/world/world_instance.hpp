@@ -231,7 +231,7 @@ class WorldInstance {
   bool mark_respawn(core::LifeId life, std::optional<core::Vec2> reserved = {});
   [[nodiscard]] bool can_receive_transfer(core::AccountId account, core::Vec2 position) const;
   [[nodiscard]] std::optional<core::Vec2> available_transfer_point(core::AccountId account,
-                                                                   core::Vec2 position) const;
+                                                                  core::Vec2 position);
   bool detach_transfer(core::AccountId account, core::LifeId expected_life);
   bool detach_mark_transfer(core::AccountId account, core::LifeId expected_life);
   bool accept_transfer(const TransferPlayer& player, core::Vec2 position);

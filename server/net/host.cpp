@@ -323,6 +323,13 @@ struct Host {
   }
   void launch_simulation(asio::steady_timer::time_point deadline) {
     if (finishing) return;
+    // start_step takes ownership of the worlds immediately, even when its
+    // worker sleeps until a future deadline. Keep that idle time on the I/O
+    // timer so requests can still use the completed simulation boundary.
+    if (deadline > asio::steady_timer::clock_type::now()) {
+      schedule_world(deadline);
+      return;
+    }
     sessions.prepare_squads();
     simulation_deadline = deadline;
     const auto generation = ++simulation_generation;
@@ -363,13 +370,13 @@ struct Host {
       return florr::core::next_step_deadline(completed_deadline, std::chrono::steady_clock::now(),
                                              intervals.simulation_step, startup.max_catch_up_steps);
     };
-    bool launched{};
+    bool scheduled{};
     if (publish_elapsed >= intervals.publish) {
       publish_elapsed %= intervals.publish;
-      publish_world_tick({true, [this, next_deadline, &launched] {
+      publish_world_tick({true, [this, next_deadline, &scheduled] {
         if (!manual_clock && !finishing) {
           launch_simulation(next_deadline());
-          launched = true;
+          scheduled = true;
         }
       }});
     }
@@ -377,7 +384,7 @@ struct Host {
                                         drained, std::chrono::steady_clock::now(),
                                         timing.callback_wait, pending_frames.size()});
     sessions.phases = {};
-    if (!launched) {
+    if (!scheduled) {
       if (manual_clock) schedule_world(std::max(next_deadline(), std::chrono::steady_clock::now()));
       else launch_simulation(next_deadline());
     }
