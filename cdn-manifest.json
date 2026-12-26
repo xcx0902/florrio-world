@@ -1696,6 +1696,12 @@
       "sha256": "5263c2075586bcdef2a4ba951eb5d41027a62ca1b2d4b69578cf13bdf3aab513"
     },
     {
+      "path": "catalog.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 30109,
+      "sha256": "2b8722b6ad4356231430f925abf5797384863fb48f0b56a00e569ded02c0c1fc"
+    },
+    {
       "path": "client.js",
       "contentType": "text/javascript; charset=utf-8",
       "bytes": 133742,
@@ -1734,8 +1740,8 @@
     {
       "path": "local.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 64450,
-      "sha256": "c566093df0dfa9167c7d124aa99ded95f8f095be70c0074cf1577110d61e846c"
+      "bytes": 54032,
+      "sha256": "2154b1c7faac43965d39a3f5bea843a4ebf5662d623c2aba69c863b1c9e7a395"
     },
     {
       "path": "manifest.json",
