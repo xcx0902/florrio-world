@@ -37,7 +37,7 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
     if (store_.size() >= maximum_entities) {
       return core::EntityId{};
     }
-    const double angle = mob.mob == Mob::beetle_pharaoh
+    const double angle = mob.mob == Mob::beetle_pharaoh || mob.mob == Mob::bush
                              ? rng_.unit(core::RngStream::ecology) * tau
                              : tau * static_cast<double>(ordinal) /
                                    static_cast<double>(std::max(1, count));
@@ -379,13 +379,23 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
     return;
   }
 
-  const auto* summon = brain.behavior->ability(MobAbilityKind::summon);
-  if (summon == nullptr || !summon->active_for(mob.rarity)) {
+  std::vector<const MobAbility*> summon_options;
+  for (const auto& candidate : brain.behavior->abilities) {
+    if (candidate.kind == MobAbilityKind::summon && candidate.active_for(mob.rarity) &&
+        candidate.summon_kind != Mob::none) {
+      summon_options.push_back(&candidate);
+    }
+  }
+  if (summon_options.empty()) {
     return;
   }
-  if (summon->summon_kind == Mob::none) {
-    return;
-  }
+  const auto pick_summon = [&]() -> const MobAbility* {
+    if (summon_options.size() == 1) {
+      return summon_options.front();
+    }
+    return summon_options[rng_.uniform_u64(core::RngStream::ecology) % summon_options.size()];
+  };
+  const auto* summon = pick_summon();
   if (has_shooter_specials(mob.mob) &&
       (brain.shooter_special != ShooterSpecial::summon || elapsed_ + 1e-9 < brain.special_started)) {
     return;
@@ -398,7 +408,7 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
                                      : brain.behavior->mechanic("summonIntervalSeconds", 2.5));
   }
   Rarity child_rarity = mob.rarity;
-  if (has_shooter_specials(mob.mob)) {
+  if (has_shooter_specials(mob.mob) || mob.mob == Mob::bush) {
     // Ultra offspring cannot recursively use the Super+ summoning special.
     child_rarity = Rarity::ultra;
   } else if (mob.mob == Mob::ant_queen) {
@@ -420,11 +430,16 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
       : summon->maximum > 0
           ? summon->maximum
           : std::max(1, static_cast<int>(brain.behavior->mechanic("maxSummons", 4)));
+  const auto matches_summon_option = [&](Mob kind) {
+    return std::ranges::any_of(summon_options, [kind](const MobAbility* option) {
+      return option->summon_kind == kind;
+    });
+  };
   int alive = 0;
   for (const auto child_id : brain.summons) {
     const auto* child = profile(child_id);
     if (child && child->health > 0 &&
-        (child->mob == summon->summon_kind ||
+        (matches_summon_option(child->mob) ||
          (mob.mob == Mob::ant_queen && child->mob == Mob::ant_soldier))) {
       ++alive;
     }
@@ -449,7 +464,11 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
   }
   const int count = has_shooter_specials(mob.mob) ? 1 : std::max(1, summon->count);
   for (int index = 0; index < count && alive < maximum; ++index, ++alive) {
-    const auto spawned = spawn_child(summon->summon_kind, child_rarity, index, count);
+    const auto* chosen = index == 0 ? summon : pick_summon();
+    if (!mob_definition(chosen->summon_kind).rarities[child_rarity]) {
+      continue;
+    }
+    const auto spawned = spawn_child(chosen->summon_kind, child_rarity, index, count);
     if (!spawned.valid()) {
       continue;
     }

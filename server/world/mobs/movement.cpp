@@ -202,7 +202,9 @@ void WorldInstance::MobMotion::advance_motion(core::Vec2 desired, double respons
   world.position_mob(candidates, *body, mob.radius,
                      world.map_->resolve_mob_move(body->position, displacement, mob.radius));
   const auto blocked_motion = displacement - (body->position - before);
-  if (behavior.mechanic("reverseAtWall", 0) != 0 && blocked_motion.squared_length() > 1e-9 &&
+  if ((behavior.mechanic("reverseAtWall", 0) != 0 ||
+       (mob.mob == Mob::sandstorm && !mob.owner.valid())) &&
+      blocked_motion.squared_length() > 1e-9 &&
       blocked_motion.dot(desired) > 0) {
     // A diagonal wall hit can still slide sideways. Reverse once when the
     // wall clips the current drive, then let its old inward inertia decay.
@@ -602,11 +604,13 @@ void WorldInstance::MobMotion::idle() {
         }
         brain.wander_direction =
             core::rotate(brain.wander_direction, brain.idle_curve_turn * mob_dt);
-      } else if (behavior.mechanic("idleContinuousSine", 0) == 0 &&
+      } else if ((behavior.mechanic("idleContinuousSine", 0) == 0 ||
+                  mob.mob == Mob::sandstorm) &&
                  world.elapsed_ >= brain.wander_until) {
         const double angle = world.rng_.unit(core::RngStream::ecology) * tau;
-        const bool pause = world.rng_.unit(core::RngStream::ecology) <
-                           behavior.mechanic("wanderPauseChance", 0.35);
+        const bool pause = mob.mob != Mob::sandstorm &&
+                           world.rng_.unit(core::RngStream::ecology) <
+                               behavior.mechanic("wanderPauseChance", 0.35);
         brain.wander_direction =
             pause ? core::Vec2{} : core::Vec2{std::cos(angle), std::sin(angle)};
         const double minimum = behavior.mechanic("wanderMinSeconds", 1.2);

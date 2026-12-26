@@ -47,6 +47,7 @@ struct WorldInstance::MobAttack {
   void summon(const MobAbility& ability, double range);
   void psionic(const MobAbility& ability);
   void swallow(const MobAbility& ability);
+  void sandstorm_pull();
 };
 
 void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
@@ -129,6 +130,9 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
     }
   }
 
+  if (mob.mob == Mob::sandstorm && mob.rarity >= Rarity::super && !mob.owner.valid()) {
+    attack.sandstorm_pull();
+  }
   attack.use_abilities();
 }
 
@@ -800,6 +804,64 @@ void WorldInstance::MobAttack::swallow(const MobAbility& ability) {
   world.apply_damage(event);
   world.record(event::Swallowed{}, brain.target, life, target_position);
   brain.attack_timer = world.elapsed_ + 1.0;
+}
+
+void WorldInstance::MobAttack::sandstorm_pull() {
+  const double pull_reach = mob.radius * 1.5 + 500.0;
+  const double max_center_distance = mob.radius + pull_reach;
+  world.entity_query_->query(core::aabb_around(origin, max_center_distance), nearby);
+  for (const auto slot : nearby) {
+    const auto* other = world.store_.find_slot(slot);
+    if (!other || !other->alive || other->id == entity) {
+      continue;
+    }
+    auto* victim = world.profile(other->id);
+    if (!victim || victim->health <= 0 || victim->map_object != MapObjectKind::none) {
+      continue;
+    }
+    if (victim->kind == EntityKind::player) {
+      if (victim->status.burrow_until > world.elapsed_) {
+        continue;
+      }
+    } else if (victim->kind == EntityKind::mob) {
+      if (victim->mob == Mob::sandstorm || victim->mob == Mob::worm ||
+          victim->mob == Mob::sponge) {
+        continue;
+      }
+      const auto& victim_behavior = world.behavior(victim->mob);
+      if (victim_behavior.idle == MobIdle::stationary ||
+          victim_behavior.mechanic("immovable", 0) != 0) {
+        continue;
+      }
+      if (const auto* victim_brain = world.mob_brains_.find(other->id);
+          victim_brain && victim_brain->underground) {
+        continue;
+      }
+    } else {
+      // Petals, projectiles, drops and NPCs are unaffected by Sandstorm pull.
+      continue;
+    }
+    const auto inward = origin - other->position;
+    const double dist = inward.length();
+    if (dist <= 1e-6) {
+      continue;
+    }
+    const double gap = std::max(0.0, dist - mob.radius - victim->radius);
+    if (gap >= pull_reach) {
+      continue;
+    }
+    const double falloff = 1.0 - gap / pull_reach;
+    const double base_pull_speed = 420.0 * (0.35 + 0.65 * falloff);
+    const double mass_scale =
+        victim->kind == EntityKind::player
+            ? std::clamp((player_radius * player_radius) /
+                             std::max(player_radius * player_radius,
+                                      victim->radius * victim->radius),
+                         0.2, 1.0)
+            : std::clamp(player_radius / std::max(player_radius, victim->radius), 0.35, 1.0);
+    // update_knockback damps velocity at ~8.0/s (0.992/ms, 125ms kernel).
+    victim->knockback += inward * ((base_pull_speed * mass_scale * 8.0 * dt) / dist);
+  }
 }
 
 }  // namespace florr::world

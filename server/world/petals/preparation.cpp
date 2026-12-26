@@ -170,7 +170,7 @@ void WorldInstance::prepare_petals(PetalPass& pass, double dt, const TickTasks& 
         slot.kind == Petal::leaf ||
         (slot.kind == Petal::yucca && player->defend && !player->attack) ||
         (slot.kind == Petal::starfish && owner_profile->health < owner_profile->max_health * 0.75);
-    if (equipment_enabled && equipped_healing && slot.healing_ready && slot.copy_index == 0 &&
+    if (equipment_enabled && equipped_healing && slot.healing_ready &&
         petal_healing_capacity(*owner_profile, life_stats, elapsed_) > 0) {
       const auto* rules = definition_for_rarity(slot.kind, slot.rarity);
       if (rules) {
