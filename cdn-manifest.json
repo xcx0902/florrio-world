@@ -18,14 +18,14 @@
     {
       "path": "admin.css",
       "contentType": "text/css; charset=utf-8",
-      "bytes": 41928,
-      "sha256": "677591fa333f2d41d5cce9f7c24e434ee8470bd43d50921827af653c3430c01e"
+      "bytes": 42873,
+      "sha256": "3c4fd6c526ae59fe8fb41e413905a94426a3c6b24f735a040cacd6a8c77c9d94"
     },
     {
       "path": "admin.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 83691,
-      "sha256": "e48e8c5317d4e06b9feec35d11895dc65fb90b3b152c5c4eb8477b0d3769457b"
+      "bytes": 87934,
+      "sha256": "e529115d54a84bfc8b499ab376b4bee7247f3652aab026350f66c1d5384ab4e5"
     },
     {
       "path": "android-chrome-192x192.png",
