@@ -12,20 +12,20 @@
     {
       "path": "admin-map.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 6825,
-      "sha256": "e06c25a5bdfc269b8235e68bdaddb4c40040c640334f6171f3fce5971a4f7977"
+      "bytes": 12714,
+      "sha256": "0c53765fc91e1f0ec68e0137b8f27f4b021599d1c6b8a425ad5f0fd024d2adba"
     },
     {
       "path": "admin.css",
       "contentType": "text/css; charset=utf-8",
-      "bytes": 18044,
-      "sha256": "3ab5604ece33c3a20fa7166e2c1045d9ec8d2f037f7c147e9b1bd1c53b6c1f7c"
+      "bytes": 41928,
+      "sha256": "677591fa333f2d41d5cce9f7c24e434ee8470bd43d50921827af653c3430c01e"
     },
     {
       "path": "admin.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 41446,
-      "sha256": "425ea5cf0adf178e2c90fdeff95e0649623f42a912197609d44464528f6b45aa"
+      "bytes": 82244,
+      "sha256": "fb431b38e2523a4f9d09f6452264db4c7003c4dce3c7a604d08784d3c3355724"
     },
     {
       "path": "android-chrome-192x192.png",
