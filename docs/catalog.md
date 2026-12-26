@@ -24,6 +24,10 @@ build/world/native/world_host --catalog data/catalog/summon-buff.json
 独立的平衡目录 `balance.json` 包含 Stick / Magic Stick 召唤物生命、伤害 2 倍，Beetle Egg / Ant Egg 召唤物生命、伤害 1.3 倍，Jelly 回充 5 秒、击退 3 倍，以及全稀有度 Dark Mark 禁足 300 秒。该目录直接从原始目录复制后调整 `derived`，保留所有 `raw` 证据；不会叠乘 `summon-buff.json`，也不改变现有两个目录或默认选择。
 
 ```sh
+npm run start:balance
+# 或通过环境变量（设置后可直接运行 npm start，--rift 会自动忽略）：
+WORLD_CATALOG=balance npm start
+# 也可显式传入路径或内置简写（default / catalog / balance / summon-buff）：
 npm start -- --catalog data/catalog/balance.json
 ```
 

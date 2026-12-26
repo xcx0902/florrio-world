@@ -39,6 +39,7 @@
     "test:rotation": "node tools/client/rotation-test.mjs",
     "verify:standalone": "node tools/verification/standalone.mjs",
     "start": "node tools/client/serve.mjs",
+    "start:balance": "node tools/client/serve.mjs --catalog balance",
     "compile:world": "python3 tools/maps/compile_world.py",
     "test:world-maps": "python3 tests/world_maps_test.py",
     "map:import": "python3 tools/maps/import.py",

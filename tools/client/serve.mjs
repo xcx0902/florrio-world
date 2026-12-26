@@ -17,6 +17,30 @@ import {
   contentSecurityPolicy,
 } from './resources.mjs';
 
+const BUILTIN_CATALOGS = Object.freeze({
+  default: 'data/catalog/catalog.json',
+  catalog: 'data/catalog/catalog.json',
+  balance: 'data/catalog/balance.json',
+  'summon-buff': 'data/catalog/summon-buff.json',
+});
+
+export function resolveCatalogPath(value) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new Error('--catalog requires a non-empty path');
+  }
+  const trimmed = value.trim();
+  const builtin = Object.hasOwn(BUILTIN_CATALOGS, trimmed) ? BUILTIN_CATALOGS[trimmed] : null;
+  return builtin ? path.join(root, builtin) : value;
+}
+
+export function resolveCliCatalog(cliValue, { rift = false, env = process.env } = {}) {
+  if (cliValue !== undefined) return cliValue;
+  if (rift) return undefined;
+  const fromEnv = typeof env?.WORLD_CATALOG === 'string' ? env.WORLD_CATALOG.trim() : '';
+  return fromEnv ? fromEnv : undefined;
+}
+
 export async function startWorldHost({
   host = '127.0.0.1',
   port = 0,
@@ -36,8 +60,7 @@ export async function startWorldHost({
 } = {}) {
   cdn = normalizeCdnPrefix(cdn);
   if (catalog !== undefined) {
-    if (typeof catalog !== 'string' || !catalog.trim())
-      throw new Error('--catalog requires a non-empty path');
+    catalog = resolveCatalogPath(catalog);
     if (rift) throw new Error('--catalog cannot be used with --rift');
   }
   if (riftMainUrl !== undefined) {
@@ -415,6 +438,7 @@ export async function startWorldHost({
     port: server.address().port,
     url,
     manifest,
+    catalog,
     cdn,
     adaptation: adapted?.audit,
     transport: networkFixture,
@@ -447,7 +471,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     port: Number(values.port),
     staticOnly: values.static,
     rift: values.rift,
-    catalog: values.catalog,
+    catalog: resolveCliCatalog(values.catalog, { rift: values.rift }),
     riftMainUrl: values['rift-main-url'],
     cdn: values.cdn,
     worldThreads: Number(values['world-threads']),
@@ -456,6 +480,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     tickPublishPipeline: values['tick-publish-pipeline'],
   });
   console.log(`World original client: ${host.url}`);
+  if (host.catalog) console.log(`World catalog: ${host.catalog}`);
   if (host.riftPublicKey) console.log(`Rift reward public key: ${host.riftPublicKey}`);
   if (host.cdn) console.log(`World CDN: ${host.cdn}`);
   const address = net.isIP(host.host) === 6 ? `[${host.host}]` : host.host;

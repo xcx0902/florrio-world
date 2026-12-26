@@ -7,7 +7,7 @@ import { cpus, machine, release, tmpdir, type, version } from 'node:os';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
-import { startWorldHost } from '../tools/client/serve.mjs';
+import { resolveCatalogPath, resolveCliCatalog, startWorldHost } from '../tools/client/serve.mjs';
 import { root } from '../tools/client/verify.mjs';
 
 test('health exposes embedded build source hashes and the current runtime and CPU', async () => {
@@ -167,6 +167,54 @@ test('catalog overrides reject invalid paths and cannot change Rift', async () =
   assert.equal(rejected.status, 1);
   assert.equal(rejected.stdout, '');
   assert.match(rejected.stderr, /--catalog cannot be used with --rift/);
+});
+
+test('catalog shorthand and WORLD_CATALOG CLI environment resolution', async () => {
+  assert.equal(resolveCatalogPath(undefined), undefined);
+  assert.equal(resolveCatalogPath('default'), path.join(root, 'data/catalog/catalog.json'));
+  assert.equal(resolveCatalogPath('catalog'), path.join(root, 'data/catalog/catalog.json'));
+  assert.equal(resolveCatalogPath('balance'), path.join(root, 'data/catalog/balance.json'));
+  assert.equal(resolveCatalogPath('summon-buff'), path.join(root, 'data/catalog/summon-buff.json'));
+  assert.equal(resolveCatalogPath('custom/path.json'), 'custom/path.json');
+  assert.throws(() => resolveCatalogPath('   '), /--catalog requires a non-empty path/);
+
+  assert.equal(resolveCliCatalog(undefined, { env: {} }), undefined);
+  assert.equal(resolveCliCatalog(undefined, { env: { WORLD_CATALOG: '   ' } }), undefined);
+  assert.equal(resolveCliCatalog(undefined, { env: { WORLD_CATALOG: 'balance' } }), 'balance');
+  assert.equal(
+    resolveCliCatalog('summon-buff', { env: { WORLD_CATALOG: 'balance' } }),
+    'summon-buff',
+  );
+  assert.equal(
+    resolveCliCatalog(undefined, { rift: true, env: { WORLD_CATALOG: 'balance' } }),
+    undefined,
+  );
+  assert.equal(
+    resolveCliCatalog('balance', { rift: true, env: {} }),
+    'balance',
+  );
+
+  const directory = await mkdtemp(path.join(tmpdir(), 'world-catalog-balance-'));
+  let host;
+  try {
+    const balanceFile = path.join(root, 'data/catalog/balance.json');
+    host = await startWorldHost({
+      database: path.join(directory, 'guests.sqlite'),
+      catalog: resolveCliCatalog(undefined, { env: { WORLD_CATALOG: 'balance' } }),
+    });
+    assert.equal(host.catalog, balanceFile);
+    const health = await (await fetch(host.url + 'world/health')).json();
+    assert.equal(
+      health.catalog.sha256,
+      createHash('sha256').update(await readFile(balanceFile)).digest('hex'),
+    );
+    const policy = await (await fetch(host.url + 'world/accounts/policy')).json();
+    const mark = policy.catalog.petals.find((p) => p.sid === 'mark');
+    assert.equal(mark.rarities[8].derived.attributes.lock_in_hel, 300);
+  } finally {
+    await host?.close();
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test('World simulation thread limits reject invalid values before starting a host', async () => {
