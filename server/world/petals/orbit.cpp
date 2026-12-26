@@ -195,7 +195,6 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
         slot.kind == Petal::uranium || slot.kind == Petal::wax ||
         slot.kind == Petal::amulet || slot.kind == Petal::basil || slot.kind == Petal::lotus ||
         slot.kind == Petal::shovel || slot.kind == Petal::rubber || slot.kind == Petal::compass ||
-        slot.kind == Petal::beetle_egg || slot.kind == Petal::ant_egg ||
         slot.kind == Petal::stick || slot.kind == Petal::magic_stick ||
         slot.kind == Petal::square || slot.kind == Petal::mimic ||
         behavior_value.ability == PetalAbility::projectile ||
