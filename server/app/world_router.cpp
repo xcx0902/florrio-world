@@ -554,6 +554,9 @@ world::WorldInstance* WorldRouter::ensure_world(const std::string& map) {
   auto instance = std::make_unique<world::WorldInstance>(core::WorldInstanceId(next_instance_++),
       resource->second, seed_source_ ? seed_source_() : 1, catalog_);
   instance->share_spawn_settings(primary_);
+  if (wall_clock_) {
+    instance->set_wall_clock(wall_clock_);
+  }
   if (initializer_) {
     initializer_(*instance);
   }
@@ -704,6 +707,10 @@ void WorldRouter::set_mark_handler(std::function<bool(core::AccountId, double)> 
                                     const core::WallClock* clock) {
   mark_handler_ = std::move(handler);
   wall_clock_ = clock;
+  for (const auto& [route, instance] : worlds_) {
+    (void)route;
+    instance->set_wall_clock(wall_clock_);
+  }
 }
 void WorldRouter::set_cancel_mark_confinement(bool cancel) {
   cancel_mark_confinement_ = cancel;

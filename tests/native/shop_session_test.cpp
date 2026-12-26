@@ -141,7 +141,7 @@ void online_rotation_and_requests(const std::filesystem::path& path) {
   const auto account = guests.identify("").token;
   sqlite3* fixture{};
   require(sqlite3_open(path.string().c_str(), &fixture) == SQLITE_OK, "Cannot open session fixture");
-  require(sqlite3_exec(fixture, "UPDATE world_settings SET daily_login_stars=10000 WHERE id=1",
+  require(sqlite3_exec(fixture, "UPDATE world_settings SET daily_login_stars=1000000 WHERE id=1",
                        nullptr, nullptr, nullptr) == SQLITE_OK, "Cannot configure login gift");
   sqlite3_close(fixture);
   require(guests.pickup(account, "mana-orb", 81, 0, 1).committed, "Cannot seed magic eligibility");
@@ -153,19 +153,19 @@ void online_rotation_and_requests(const std::filesystem::path& path) {
   client.hello(account);
   auto profile = client.profile(account);
   const auto initial = guests.shop(account, catalog->shop_rules(), 143999);
-  require(profile && profile->stars == 10000 && !profile->locked_shop &&
+  require(profile && profile->stars == 1000000 && !profile->locked_shop &&
               client.contains(wire::world_shop_delta(app::region_handle, native_offers(initial), 144000)),
           "Hello must grant daily Stars and install the native shop offers and refresh deadline");
   clock.advance(1000);
   client.tick();
   profile = client.profile(account);
   const auto rotated = guests.shop(account, catalog->shop_rules(), 144000);
-  require(profile && profile->stars == 20000 && guests.stars(account) == 20000 &&
+  require(profile && profile->stars == 2000000 && guests.stars(account) == 2000000 &&
               rotated.rotation == 2 &&
               client.contains(wire::world_shop_delta(app::region_handle, native_offers(rotated), 216000)),
           "An online UTC+8 rollover must grant one gift and project the twenty-hour shop rotation");
   client.tick();
-  require(guests.stars(account) == 20000, "Further publisher ticks must not repeat the login gift");
+  require(guests.stars(account) == 2000000, "Further publisher ticks must not repeat the login gift");
   client.send(request(1, cc::lock_shop, {1}));
   profile = client.profile(account);
   require(profile && profile->locked_shop == native_offers(rotated) &&
@@ -178,11 +178,11 @@ void online_rotation_and_requests(const std::filesystem::path& path) {
                            .varuint(offer.discount).bytes;
   client.send(request(2, cc::buy_shop_petal, payload));
   profile = client.profile(account);
-  require(profile && profile->stars == 20000 - price &&
+  require(profile && profile->stars == 2000000 - price &&
               count(guests, account, offer) == owned + 1 && profile->locked_shop == native_offers(rotated),
           "A native purchase request must charge once, grant inventory and return the authoritative Stars");
   client.send(request(2, cc::buy_shop_petal, payload));
-  require(guests.stars(account) == 20000 - price && count(guests, account, offer) == owned + 1,
+  require(guests.stars(account) == 2000000 - price && count(guests, account, offer) == owned + 1,
           "A duplicate reliable purchase sequence must not be charged again");
   client.send(request(3, cc::lock_shop, {0}));
   profile = client.profile(account);
@@ -191,7 +191,7 @@ void online_rotation_and_requests(const std::filesystem::path& path) {
   client.send(request(4, cc::buy_shop_petal,
       wire::Writer{}.varuint(offer.type).u8(static_cast<std::uint8_t>(offer.rarity))
           .varuint((offer.discount + 1) % 4).bytes));
-  require(guests.stars(account) == 20000 - price && count(guests, account, offer) == owned + 1,
+  require(guests.stars(account) == 2000000 - price && count(guests, account, offer) == owned + 1,
           "An altered discount in a native request cannot spend Stars or grant a petal");
   client.send(request(5, cc::lock_shop, {2}));
   require(!guests.shop(account, catalog->shop_rules(), 144000).locked,

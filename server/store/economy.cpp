@@ -167,14 +167,15 @@ void ensure_shop(sqlite3* db, const core::ShopRules& rules, double now) {
   if (previous && *previous >= rotation) return;
   std::mt19937_64 random(core::random_seed());
   std::vector<ShopOffer> offers;
-  constexpr std::array<int, 4> counts{2, 3, 3, 2};
+  constexpr std::array<int, 4> counts{0, 0, 2, 8};
   for (int rarity = 4; rarity <= 7; ++rarity) {
     const auto tier = static_cast<std::size_t>(rarity - 4);
+    const auto count = counts[tier];
+    if (count <= 0) continue;
     std::vector<std::uint32_t> candidates;
     for (const auto& [type, petal] : rules) {
       if (petal.prices[tier]) candidates.push_back(type);
     }
-    const auto count = counts[tier];
     if (candidates.size() < static_cast<std::size_t>(count)) {
       throw std::runtime_error("Not enough shoppable petals for shop rotation");
     }

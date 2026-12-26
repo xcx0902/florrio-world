@@ -34,6 +34,10 @@
 #include <utility>
 #include <vector>
 
+namespace florr::core {
+class WallClock;
+}
+
 namespace florr::world {
 
 core::Vec2 advance_orbit_spring(core::Vec2 position, core::Vec2 target, core::Vec2& velocity,
@@ -208,6 +212,10 @@ class WorldInstance {
   [[nodiscard]] const std::vector<DroppedItem>& drops() const { return drops_; }
   [[nodiscard]] std::uint64_t event_cursor() const { return event_sequence_; }
   [[nodiscard]] double elapsed() const { return elapsed_; }
+  void set_wall_clock(const core::WallClock* clock) { wall_clock_ = clock; }
+  [[nodiscard]] std::optional<std::int64_t> hel_daily_sacrifice_spawn_at() const {
+    return hel_sacrifice_day_ ? std::optional(hel_sacrifice_spawn_at_) : std::nullopt;
+  }
   void set_rift_elapsed(double elapsed);
   // A dispatcher must complete the call (or rethrow its exception) before
   // returning. The router uses it to keep external handlers on its own thread.
@@ -638,6 +646,7 @@ class WorldInstance {
   void collect_drops();
   void commit_pickups();
   void update_spawn_areas();
+  void update_hel_daily_sacrifice();
   void update_checkpoints();
   void update_pyramid();
   void reset_pyramid();
@@ -856,6 +865,10 @@ class WorldInstance {
     std::array<double, client_rarity(Rarity::super) + 1> rarity_weights{};
   };
   std::vector<SpawnSlot> spawn_slots_;
+  const core::WallClock* wall_clock_{};
+  std::optional<std::int64_t> hel_sacrifice_day_;
+  std::int64_t hel_sacrifice_spawn_at_{};
+  bool hel_sacrifice_spawned_{};
   double super_scale_{};
   struct SpawnAreaSettings {
     std::uint32_t area_per_mob{limits::default_area_per_mob};

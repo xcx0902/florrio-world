@@ -260,6 +260,10 @@ void WorldInstance::commit_pickups() {
         if (i < results->size() && (*results)[i]) {
           record(event::Pickup{{body, account, life}, event::Pickup::Item{drop.count, drop.key}},
                  drop.entity, life, drop.position);
+          if (drop.kind == Petal::sacrifice && drop.rarity >= Rarity::super &&
+              !drop.owner.valid()) {
+            queue_chat(PetalFoundAnnouncement{drop.kind, drop.rarity, account});
+          }
           collected.push_back(drop.entity);
         } else {
           value->next_action_time = elapsed_ + limits::drop_retry_seconds;

@@ -78,8 +78,8 @@ void rotation_and_lock(const std::filesystem::path& path, const world::WorldCata
               "Rotation offers must be eligible, priced and distinct within each rarity");
       ++rarities[offer.rarity - 4];
     }
-    require(rarities == std::array<int, 4>{2, 3, 3, 2},
-            "Each rotation must contain two Legendary, three Mythic, three Ultra and two Super offers");
+    require(rarities == std::array<int, 4>{0, 0, 2, 8},
+            "Each rotation must contain two Ultra and eight Super offers");
     require(guests.shop(account, rules, started + store::ShopState::rotation_seconds - .001).rotation == 10,
             "The rotation must remain valid until immediately before its deadline");
     require(guests.lock_shop(account, "lock", true, rules, started).success,
