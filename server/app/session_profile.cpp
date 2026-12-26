@@ -404,6 +404,58 @@ void Sessions::refresh_admin_ban(const std::string& identity) {
   }
 }
 
+bool Sessions::release_admin_hel(const std::string& identity, bool move_to_garden) {
+  const auto account = account_from_token(identity);
+  const auto found = by_identity_.find(identity);
+  const auto state = found == by_identity_.end() ? nullptr : found->second.lock();
+  bool moved = false;
+  if (router_) {
+    if (state) {
+      const bool was_playing = state->playing;
+      moved = router_->release_from_hel(state->account, move_to_garden,
+                                        core::ConnectionId(state->control_connection), state->life,
+                                        was_playing);
+      auto* destination = router_->world_for(state->account);
+      if (moved && was_playing && destination && destination != state->world &&
+          !destination->players().find_account(state->account)) {
+        // A corpse in Hel returned via select_start_map resumes on the Garden home screen.
+        state->playing = false;
+        state->spawn_pending = false;
+      }
+    } else {
+      moved = router_->release_from_hel(account, move_to_garden);
+    }
+  }
+  if (state) {
+    state->cached_profile.reset();
+    refresh_admin_profile(identity);
+    social_notice(*state, moved ? "[ADMIN] 管理员已解除你的地狱禁足并将你送回花园。"
+                                : "[ADMIN] 管理员已解除你的地狱禁足。");
+  }
+  return moved;
+}
+
+void Sessions::refresh_admin_hel(const std::string& identity) {
+  const auto account = account_from_token(identity);
+  if (router_) {
+    router_->restore_hel_until(account, guests_.hel_until(identity));
+  }
+  if (const auto found = by_identity_.find(identity); found != by_identity_.end()) {
+    if (const auto state = found->second.lock()) {
+      state->cached_profile.reset();
+    }
+  }
+  refresh_admin_profile(identity);
+}
+
+void Sessions::notify_admin_message(const std::string& identity, std::string_view message) {
+  if (const auto found = by_identity_.find(identity); found != by_identity_.end()) {
+    if (const auto state = found->second.lock()) {
+      social_notice(*state, message);
+    }
+  }
+}
+
 bool Session::update_ban() {
   if (!state_->ban_until) return false;
   if (*state_->ban_until <= sessions_.unix_seconds()) {

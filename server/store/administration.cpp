@@ -71,17 +71,27 @@ std::string encode_inv_array(const std::vector<InventoryEntry>& entries) {
   return out;
 }
 
+enum class InventoryUndo { restore, subtract_delta };
+
 std::string encode_user_restore_payload(const std::string& account, bool exp_changed,
                                         std::int64_t prev_exp, bool stars_changed,
                                         std::uint32_t prev_stars,
-                                        const std::vector<InventoryEntry>& prev_inv,
-                                        bool restore_talents, const core::TalentSet& prev_talents) {
-  std::string out = "{\"kind\":\"user_restore\",\"account\":" + core::quote_json(account) +
+                                        const std::vector<InventoryEntry>& undo_inv,
+                                        bool restore_talents, const core::TalentSet& prev_talents,
+                                        InventoryUndo undo = InventoryUndo::restore,
+                                        std::int64_t experience_delta = 0,
+                                        std::int64_t applied_stars_delta = 0) {
+  const auto kind = undo == InventoryUndo::subtract_delta ? "user_delta" : "user_restore";
+  std::string out = "{\"kind\":" + core::quote_json(kind) + ",\"account\":" + core::quote_json(account) +
                     ",\"expChanged\":" + (exp_changed ? "true" : "false") +
                     ",\"prevExp\":" + std::to_string(prev_exp) +
                     ",\"starsChanged\":" + (stars_changed ? "true" : "false") +
                     ",\"prevStars\":" + std::to_string(prev_stars) +
-                    ",\"inv\":" + encode_inv_array(prev_inv) +
+                    ",\"inv\":" + encode_inv_array(undo_inv) +
+                    (undo == InventoryUndo::subtract_delta
+                         ? ",\"experienceDelta\":" + std::to_string(experience_delta) +
+                               ",\"starsDelta\":" + std::to_string(applied_stars_delta)
+                         : std::string{}) +
                     ",\"restoreTalents\":" + (restore_talents ? "true" : "false") +
                     ",\"talents\":[";
   if (restore_talents) {
@@ -279,11 +289,12 @@ std::vector<AdminUser> Guests::admin_users() const {
       db_,
       "SELECT g.token,COALESCE(p.name,''),g.created_at,COALESCE(w.map_id,''),"
       "COALESCE(c.id,''),COALESCE(c.name,''),COALESCE(c.tag,''),p.experience,p.version,g.is_admin,"
-      "COALESCE(b.ban_until,0),COALESCE(b.version,0),p.stars "
+      "COALESCE(b.ban_until,0),COALESCE(b.version,0),p.stars,COALESCE(h.until,0) "
       "FROM guests g JOIN profiles p ON p.account=g.token "
       "LEFT JOIN world_progress w ON w.account=g.token "
       "LEFT JOIN guild_members m ON m.account=g.token "
       "LEFT JOIN account_bans b ON b.account=g.token "
+      "LEFT JOIN hel_confinement h ON h.account=g.token "
       "LEFT JOIN guilds c ON c.id=m.guild_id ORDER BY g.created_at DESC,g.token");
   std::vector<AdminUser> users;
   while (query.step() == SQLITE_ROW) {
@@ -295,7 +306,8 @@ std::vector<AdminUser> Guests::admin_users() const {
                      sqlite3_column_int(query.value, 9) != 0,
                      sqlite3_column_int64(query.value, 10),
                      static_cast<std::uint64_t>(sqlite3_column_int64(query.value, 11)),
-                     static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 12))});
+                     static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 12)),
+                     sqlite3_column_double(query.value, 13)});
   }
   return users;
 }
@@ -306,6 +318,17 @@ std::optional<std::int64_t> Guests::ban_until(const std::string& account, double
   Statement query(db_, "SELECT ban_until FROM account_bans WHERE account=?1 AND ban_until>?2", account, now);
   if (query.step() != SQLITE_ROW) return std::nullopt;
   return sqlite3_column_int64(query.value, 0);
+}
+
+std::optional<std::uint64_t> Guests::ban_version(const std::string& account) const {
+  if (memory_) return {};
+  std::lock_guard lock(mutex_);
+  Statement query(db_,
+                  "SELECT COALESCE(b.version,0) FROM profiles p "
+                  "LEFT JOIN account_bans b ON b.account=p.account WHERE p.account=?1",
+                  account);
+  if (query.step() != SQLITE_ROW) return std::nullopt;
+  return static_cast<std::uint64_t>(sqlite3_column_int64(query.value, 0));
 }
 
 AdminResult Guests::admin_ban_user(const std::string& actor, const std::string& account,
@@ -350,6 +373,64 @@ AdminResult Guests::admin_ban_user(const std::string& actor, const std::string& 
                               ",\"prevBanUntil\":" + std::to_string(prev_until) + "}";
   const auto audit_id = insert_audit_row(db_, actor, action, summary, public_account_id(account),
                                          target_name, true, payload);
+  transaction.commit();
+  return {true, {}, audit_id};
+}
+
+AdminResult Guests::admin_release_hel(const std::string& actor, const std::string& account,
+                                      bool move_to_garden, double now, bool in_hel) {
+  if (memory_) return {false, "unavailable-in-rift"};
+  if (!std::isfinite(now) || now < 0 || now >= 1e12) {
+    return {false, "invalid-request"};
+  }
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) return {false, "admin-required"};
+  Statement find(db_,
+                 "SELECT COALESCE(p.name,''),COALESCE(h.until,0),"
+                 "COALESCE(w.map_id,''),COALESCE(w.selected_map,'') "
+                 "FROM profiles p "
+                 "LEFT JOIN hel_confinement h ON h.account=p.account "
+                 "LEFT JOIN world_progress w ON w.account=p.account "
+                 "WHERE p.account=?1",
+                 account);
+  if (find.step() != SQLITE_ROW) return {false, "unknown-user"};
+  const auto target_name = column_text(find.value, 0);
+  const double prev_until = sqlite3_column_double(find.value, 1);
+  const auto map_id = column_text(find.value, 2);
+  const auto selected_map = column_text(find.value, 3);
+  const bool active_confinement = prev_until > now;
+  const bool target_in_hel = in_hel || map_id == "hel" || selected_map == "hel";
+  if (!active_confinement && (!move_to_garden || !target_in_hel)) {
+    return {false, "not-confined"};
+  }
+  run(db_, "DELETE FROM hel_confinement WHERE account=?1", account);
+  if (move_to_garden && (target_in_hel || active_confinement)) {
+    run(db_,
+        "INSERT INTO world_progress(account,map_id,checkpoint_map,checkpoint_id,tier,"
+        "last_touched,death_count,eligible,selected_map) "
+        "VALUES(?1,'garden','','',0,0,0,1,'garden') ON CONFLICT(account) DO UPDATE SET "
+        "map_id='garden',checkpoint_map='',checkpoint_id='',tier=0,last_touched=0,"
+        "death_count=0,eligible=1,selected_map='garden'",
+        account);
+  }
+  run(db_,
+      "UPDATE profiles SET version=CASE WHEN version<9223372036854775807 THEN version+1 "
+      "ELSE version END WHERE account=?1",
+      account);
+  const std::string summary =
+      move_to_garden
+          ? (active_confinement ? "解除地狱禁足并送回花园" : "将玩家从地狱送回花园")
+          : "解除地狱禁足";
+  const std::string payload =
+      active_confinement
+          ? ("{\"kind\":\"hel_restore\",\"account\":" + core::quote_json(account) +
+             ",\"prevHelUntil\":" + std::to_string(static_cast<std::int64_t>(std::ceil(prev_until))) +
+             "}")
+          : std::string{};
+  const auto audit_id =
+      insert_audit_row(db_, actor, "hel_release", summary, public_account_id(account),
+                       target_name, active_confinement, payload);
   transaction.commit();
   return {true, {}, audit_id};
 }
@@ -732,6 +813,129 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
   return {true, {}, audit_id};
 }
 
+AdminResult Guests::admin_merge_user(const std::string& actor, const std::string& account,
+                                     const std::vector<InventoryDelta>& deltas,
+                                     std::optional<std::uint32_t> level,
+                                     std::optional<std::uint32_t> stars,
+                                     std::optional<std::int64_t> stars_delta) {
+  if (memory_) return {false, "unavailable-in-rift"};
+  if (level && (*level < 1 || *level > core::level_experience_thresholds.size())) {
+    return {false, "invalid-profile"};
+  }
+  constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+  if (stars && stars_delta) {
+    return {false, "invalid-stars"};
+  }
+  if (stars_delta && (*stars_delta == 0 || *stars_delta < -max_u32 || *stars_delta > max_u32)) {
+    return {false, "invalid-stars"};
+  }
+  if (deltas.empty() && !level && !stars && !stars_delta) {
+    return {false, "empty-update"};
+  }
+  std::set<std::pair<std::uint32_t, int>> seen;
+  for (const auto& item : deltas) {
+    if (item.type < 1 || item.type > limits::maximum_petal_type || item.rarity < 0 ||
+        item.rarity > limits::maximum_rarity || item.delta == 0 || item.delta < -max_u32 ||
+        item.delta > max_u32 || !seen.emplace(item.type, item.rarity).second) {
+      return {false, "invalid-profile"};
+    }
+  }
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) {
+    return {false, "admin-required"};
+  }
+  Statement profile(db_,
+                    "SELECT version,experience,stars,COALESCE(name,'') FROM profiles WHERE account=?1",
+                    account);
+  if (profile.step() != SQLITE_ROW) {
+    return {false, "unknown-user"};
+  }
+  const auto current_version = static_cast<std::uint64_t>(sqlite3_column_int64(profile.value, 0));
+  if (current_version >= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+    return {false, "version-conflict"};
+  }
+  const auto previous_exp = sqlite3_column_int64(profile.value, 1);
+  const auto previous_stars = static_cast<std::uint32_t>(sqlite3_column_int64(profile.value, 2));
+  const auto target_name = column_text(profile.value, 3);
+  const auto previous_level = core::level_from_experience(previous_exp);
+  const auto before_talents = read_talents(db_, account);
+  const auto old_slots = read_equipment_slots(db_, account);
+  auto new_slots = core::talent_effects(before_talents).slots;
+  bool talents_wiped = false;
+  if (level && *level < previous_level && !within_talent_budget(before_talents, *level)) {
+    run(db_, "DELETE FROM talents WHERE account=?1", account);
+    new_slots = core::talent_effects({}).slots;
+    talents_wiped = !before_talents.empty();
+  }
+  std::vector<InventoryEntry> inv_deltas;
+  inv_deltas.reserve(deltas.size());
+  for (const auto& item : deltas) {
+    const auto prev_count = owned(db_, account, item.type, item.rarity);
+    const auto forged_bonus = usable_owned(db_, account, item.type, item.rarity) - prev_count;
+    const auto max_ordinary = max_u32 - forged_bonus;
+    const auto next_count =
+        std::clamp<std::int64_t>(prev_count + item.delta, 0, max_ordinary);
+    if (next_count != prev_count) {
+      inv_deltas.push_back({item.type, item.rarity, next_count - prev_count});
+      set_balance(db_, account, item.type, item.rarity, next_count);
+    }
+  }
+  const bool exp_changed = level.has_value() && *level != previous_level;
+  std::optional<std::uint32_t> target_stars = stars;
+  if (stars_delta) {
+    target_stars = static_cast<std::uint32_t>(
+        std::clamp<std::int64_t>(static_cast<std::int64_t>(previous_stars) + *stars_delta, 0, max_u32));
+  }
+  const bool stars_changed = target_stars.has_value() && *target_stars != previous_stars;
+  const bool any_change = !inv_deltas.empty() || exp_changed || stars_changed;
+  if (!any_change) {
+    transaction.commit();
+    return {true, {}, 0};
+  }
+  remap_equipment(db_, account, old_slots, new_slots, InventoryCheck::required);
+  run(db_, "UPDATE profiles SET version=version+1,experience=?2,"
+           "stars=CASE WHEN ?3<0 THEN stars ELSE ?3 END WHERE account=?1",
+      account, exp_changed ? core::level_experience_thresholds.at(*level - 1) : previous_exp,
+      target_stars ? static_cast<std::int64_t>(*target_stars) : -1);
+  std::string summary;
+  if (stars_delta && inv_deltas.empty() && !exp_changed) {
+    const std::int64_t applied =
+        static_cast<std::int64_t>(*target_stars) - static_cast<std::int64_t>(previous_stars);
+    summary = std::string(applied >= 0 ? "发放 Stars：+" : "扣除 Stars：") +
+              std::to_string(applied) + "（" + std::to_string(previous_stars) + "→" +
+              std::to_string(*target_stars) + "）";
+  } else {
+    summary = "实时合并存档";
+    std::vector<std::string> parts;
+    if (!inv_deltas.empty()) parts.push_back("花瓣 " + std::to_string(inv_deltas.size()) + " 项");
+    if (exp_changed) {
+      parts.push_back("等级 " + std::to_string(previous_level) + "→" + std::to_string(*level));
+    }
+    if (stars_changed) {
+      parts.push_back("Stars " + std::to_string(previous_stars) + "→" +
+                      std::to_string(*target_stars));
+    }
+    if (!parts.empty()) {
+      summary += "：";
+      for (std::size_t i = 0; i < parts.size(); ++i) {
+        if (i) summary += "，";
+        summary += parts[i];
+      }
+    }
+  }
+  const auto payload = encode_user_restore_payload(account, exp_changed, previous_exp,
+                                                   stars_changed, previous_stars, inv_deltas,
+                                                   talents_wiped, before_talents,
+                                                   InventoryUndo::subtract_delta,
+                                                   exp_changed ? core::level_experience_thresholds.at(*level - 1) - previous_exp : 0,
+                                                   stars_changed ? static_cast<std::int64_t>(*target_stars) - previous_stars : 0);
+  const auto audit_id = insert_audit_row(db_, actor, "user_edit", summary,
+                                         public_account_id(account), target_name, true, payload);
+  transaction.commit();
+  return {true, {}, audit_id};
+}
+
 std::vector<UserForgedUnique> Guests::user_forged_uniques(const std::string& token) const {
   if (memory_) return {};
   std::lock_guard lock(mutex_);
@@ -749,7 +953,7 @@ std::vector<UserForgedUnique> Guests::user_forged_uniques(const std::string& tok
 }
 
 BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const std::string& account,
-                                              std::uint64_t version,
+                                              std::optional<std::uint64_t> version,
                                               const std::vector<InventoryEntry>& items,
                                               BulkGrantMode mode,
                                               std::optional<std::uint32_t> level,
@@ -773,8 +977,9 @@ BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const st
   if (profile.step() != SQLITE_ROW) {
     return {false, "unknown-user", 0, 0, 0};
   }
-  if (static_cast<std::uint64_t>(sqlite3_column_int64(profile.value, 0)) != version ||
-      version >= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+  const auto current_version = static_cast<std::uint64_t>(sqlite3_column_int64(profile.value, 0));
+  if (current_version >= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()) ||
+      (version && current_version != *version)) {
     return {false, "version-conflict", 0, 0, 0};
   }
   const auto previous_exp = sqlite3_column_int64(profile.value, 1);
@@ -806,9 +1011,11 @@ BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const st
   }
 
   constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+  // Live add/min grants must not undo later pickups or other grants.
+  const bool live_delta = !version && mode != BulkGrantMode::set;
   std::size_t updated{};
-  std::vector<InventoryEntry> prev_inv;
-  prev_inv.reserve(items.size());
+  std::vector<InventoryEntry> undo_inv;
+  undo_inv.reserve(items.size());
   for (const auto& item : items) {
     const auto it = existing.find({item.type, item.rarity});
     const std::int64_t current = it == existing.end() ? 0 : it->second;
@@ -827,7 +1034,7 @@ BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const st
       target = current + item.count;
     }
     if (target != current) {
-      prev_inv.push_back({item.type, item.rarity, current});
+      undo_inv.push_back({item.type, item.rarity, live_delta ? target - current : current});
       set_balance(db_, account, item.type, item.rarity, target);
       ++updated;
     }
@@ -836,7 +1043,7 @@ BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const st
   const bool stars_changed = stars.has_value() && *stars != previous_stars;
   if (updated == 0 && !level_changed && !stars_changed) {
     transaction.commit();
-    return {true, {}, 0, version, 0};
+    return {true, {}, 0, current_version, 0};
   }
   remap_equipment(db_, account, old_slots, new_slots, InventoryCheck::required);
   run(db_, "UPDATE profiles SET version=version+1,experience=?2,"
@@ -857,18 +1064,22 @@ BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const st
     summary += "，Stars " + std::to_string(previous_stars) + "→" + std::to_string(*stars);
   }
   const auto payload = encode_user_restore_payload(account, level_changed, previous_exp,
-                                                   stars_changed, previous_stars, prev_inv,
-                                                   talents_wiped, before_talents);
+                                                   stars_changed, previous_stars, undo_inv,
+                                                   talents_wiped, before_talents,
+                                                   live_delta ? InventoryUndo::subtract_delta : InventoryUndo::restore,
+                                                   live_delta && level_changed ? core::level_experience_thresholds.at(*level - 1) - previous_exp : 0,
+                                                   live_delta && stars_changed ? static_cast<std::int64_t>(*stars) - previous_stars : 0);
   const auto audit_id = insert_audit_row(db_, actor, "bulk_grant", summary,
                                          public_account_id(account), target_name, true, payload);
   transaction.commit();
-  return {true, {}, updated, version + 1, audit_id};
+  return {true, {}, updated, current_version + 1, audit_id};
 }
 
 BroadcastGrantResult Guests::admin_broadcast_grant(
     const std::string& actor, const std::vector<InventoryEntry>& items, std::uint32_t add_stars,
     const std::optional<std::vector<std::string>>& target_accounts, const std::string& summary,
-    const std::string& scope_label) {
+    const std::string& scope_label, std::optional<std::size_t> random_count, bool exclude_banned,
+    double now) {
   if (memory_) return {false, "unavailable-in-rift"};
   if (!valid_admin_inventory(items) ||
       std::any_of(items.begin(), items.end(), [](const auto& item) { return item.count <= 0; })) {
@@ -876,6 +1087,12 @@ BroadcastGrantResult Guests::admin_broadcast_grant(
   }
   if (items.empty() && add_stars == 0) {
     return {false, "empty-update"};
+  }
+  if (random_count && (*random_count == 0 || *random_count > 100000)) {
+    return {false, "invalid-random-count"};
+  }
+  if (exclude_banned && (!std::isfinite(now) || now < 0 || now >= 1e12)) {
+    return {false, "invalid-request"};
   }
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
@@ -886,32 +1103,54 @@ BroadcastGrantResult Guests::admin_broadcast_grant(
   struct ProfileRow {
     std::uint64_t version{};
     std::uint32_t stars{};
+    std::string name;
+    std::int64_t ban_until{};
   };
   std::map<std::string, ProfileRow> profiles;
-  Statement prof_query(db_, "SELECT account,version,stars FROM profiles ORDER BY account");
+  Statement prof_query(db_,
+                       "SELECT p.account,p.version,p.stars,COALESCE(p.name,''),"
+                       "COALESCE(b.ban_until,0) "
+                       "FROM profiles p "
+                       "LEFT JOIN account_bans b ON b.account=p.account "
+                       "ORDER BY p.account");
   while (prof_query.step() == SQLITE_ROW) {
-    profiles.emplace(column_text(prof_query.value, 0),
-                     ProfileRow{static_cast<std::uint64_t>(sqlite3_column_int64(prof_query.value, 1)),
-                                static_cast<std::uint32_t>(sqlite3_column_int64(prof_query.value, 2))});
+    profiles.emplace(
+        column_text(prof_query.value, 0),
+        ProfileRow{static_cast<std::uint64_t>(sqlite3_column_int64(prof_query.value, 1)),
+                   static_cast<std::uint32_t>(sqlite3_column_int64(prof_query.value, 2)),
+                   column_text(prof_query.value, 3),
+                   sqlite3_column_int64(prof_query.value, 4)});
   }
+
+  auto eligible_profile = [&](const ProfileRow& row) {
+    return !exclude_banned || static_cast<double>(row.ban_until) <= now;
+  };
 
   std::vector<std::string> targets;
   if (target_accounts) {
     std::set<std::string> seen;
     for (const auto& token : *target_accounts) {
-      if (profiles.contains(token) && seen.insert(token).second) {
+      const auto it = profiles.find(token);
+      if (it != profiles.end() && eligible_profile(it->second) && seen.insert(token).second) {
         targets.push_back(token);
       }
     }
   } else {
     targets.reserve(profiles.size());
     for (const auto& [token, row] : profiles) {
-      (void)row;
-      targets.push_back(token);
+      if (eligible_profile(row)) {
+        targets.push_back(token);
+      }
     }
   }
   if (targets.empty()) {
     return {false, "no-recipients"};
+  }
+  if (random_count) {
+    std::random_device device;
+    std::seed_seq seed{device(), device(), device(), device()};
+    std::mt19937_64 rng(seed);
+    std::shuffle(targets.begin(), targets.end(), rng);
   }
 
   const bool has_unique_item =
@@ -981,10 +1220,16 @@ BroadcastGrantResult Guests::admin_broadcast_grant(
     run(db_, "UPDATE profiles SET version=version+1,stars=?2 WHERE account=?1", account,
         static_cast<std::int64_t>(prof.stars + star_delta));
     result.affected_tokens.push_back(account);
+    if (random_count && result.recipients.size() < 200) {
+      result.recipients.push_back({public_account_id(account), prof.name});
+    }
     if (all_full) {
       full_accounts.push_back(account);
     } else {
       partial_accounts.push_back({account, star_delta, std::move(deltas)});
+    }
+    if (random_count && result.affected_tokens.size() >= *random_count) {
+      break;
     }
   }
 
@@ -1016,8 +1261,22 @@ BroadcastGrantResult Guests::admin_broadcast_grant(
   }
   payload += "]}";
 
-  const std::string full_summary =
-      summary + "（影响 " + std::to_string(result.affected_accounts) + " 人）";
+  std::string full_summary =
+      summary + "（影响 " + std::to_string(result.affected_accounts) + " 人";
+  if (random_count && !result.recipients.empty()) {
+    full_summary += "：";
+    const std::size_t preview_limit = std::min<std::size_t>(result.recipients.size(), 5);
+    for (std::size_t i = 0; i < preview_limit; ++i) {
+      if (i > 0) full_summary += "、";
+      const auto& rec = result.recipients[i];
+      full_summary += rec.name.empty() ? rec.id.substr(0, std::min<std::size_t>(rec.id.size(), 8))
+                                       : rec.name;
+    }
+    if (result.affected_accounts > preview_limit) {
+      full_summary += " 等";
+    }
+  }
+  full_summary += "）";
   result.audit_id = insert_audit_row(db_, actor, "broadcast_grant", full_summary, scope_label,
                                      scope_label, true, payload);
   transaction.commit();
@@ -1194,26 +1453,34 @@ UndoResult Guests::admin_undo_audit(const std::string& actor, std::int64_t id, d
         rollback_account(partial.at("a").as_string(), deltas,
                          static_cast<std::uint32_t>(partial.at("s").as_integer()));
       }
-    } else if (kind == "user_restore") {
+    } else if (kind == "user_restore" || kind == "user_delta") {
       const auto& account = payload.at("account").as_string();
       Statement prof(db_, "SELECT experience,stars FROM profiles WHERE account=?1", account);
       if (prof.step() != SQLITE_ROW) return {false, "unknown-user"};
       const auto cur_exp = sqlite3_column_int64(prof.value, 0);
       const auto cur_stars = static_cast<std::uint32_t>(sqlite3_column_int64(prof.value, 1));
       const bool exp_changed = payload.at("expChanged").as_bool();
-      const auto target_exp = exp_changed ? payload.at("prevExp").as_integer() : cur_exp;
+      const auto target_exp = exp_changed
+                                 ? (kind == "user_delta" ? cur_exp - payload.at("experienceDelta").as_integer()
+                                                          : payload.at("prevExp").as_integer())
+                                 : cur_exp;
       const bool stars_changed = payload.at("starsChanged").as_bool();
       const auto target_stars =
-          stars_changed ? static_cast<std::uint32_t>(payload.at("prevStars").as_integer()) : cur_stars;
+          stars_changed ? (kind == "user_delta"
+                             ? static_cast<std::uint32_t>(std::clamp<std::int64_t>(
+                                   static_cast<std::int64_t>(cur_stars) - payload.at("starsDelta").as_integer(), 0, max_u32))
+                             : static_cast<std::uint32_t>(payload.at("prevStars").as_integer()))
+                       : cur_stars;
       const auto old_slots = read_equipment_slots(db_, account);
 
       for (const auto& entry : payload.at("inv").items()) {
         const auto type = static_cast<std::uint32_t>(entry.at(0).as_integer());
         const auto rarity = static_cast<int>(entry.at(1).as_integer());
-        const auto prev_count = entry.at(2).as_integer();
+        const auto recorded = entry.at(2).as_integer();
         const auto cur = owned(db_, account, type, rarity);
         const auto forged_bonus = usable_owned(db_, account, type, rarity) - cur;
-        const auto clamped = std::clamp<std::int64_t>(prev_count, 0, max_u32 - forged_bonus);
+        const auto target = kind == "user_delta" ? cur - recorded : recorded;
+        const auto clamped = std::clamp<std::int64_t>(target, 0, max_u32 - forged_bonus);
         set_balance(db_, account, type, rarity, clamped);
       }
 
@@ -1256,6 +1523,25 @@ UndoResult Guests::admin_undo_audit(const std::string& actor, std::int64_t id, d
       result.affected_tokens.push_back(account);
       result.restored_accounts = 1;
       result.ban_changed = true;
+    } else if (kind == "hel_restore") {
+      const auto& account = payload.at("account").as_string();
+      if (!has_profile(db_, account)) return {false, "unknown-user"};
+      const auto prev_until = static_cast<double>(payload.at("prevHelUntil").as_integer());
+      if (prev_until > now) {
+        run(db_,
+            "INSERT INTO hel_confinement(account,until) VALUES(?1,?2) "
+            "ON CONFLICT(account) DO UPDATE SET until=excluded.until",
+            account, prev_until);
+      } else {
+        run(db_, "DELETE FROM hel_confinement WHERE account=?1", account);
+      }
+      run(db_,
+          "UPDATE profiles SET version=CASE WHEN version<9223372036854775807 THEN version+1 "
+          "ELSE version END WHERE account=?1",
+          account);
+      result.affected_tokens.push_back(account);
+      result.restored_accounts = 1;
+      result.hel_changed = true;
     } else if (kind == "starter_restore") {
       run(db_,
           "UPDATE starter_grant_config SET version=CASE WHEN version<9223372036854775807 "

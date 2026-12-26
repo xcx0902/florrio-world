@@ -376,6 +376,7 @@ class WorldInstance {
   [[nodiscard]] AdminSpawnBatch spawn_mobs_at_tracked(Mob kind, Rarity rarity,
                                                       core::Vec2 position, std::size_t count);
   std::size_t despawn_mobs(std::span<const core::EntityId> heads);
+  std::optional<core::Vec2> teleport_player(core::AccountId account, core::Vec2 destination);
   [[nodiscard]] std::optional<WorldEntityView> nearby_npc(
       core::AccountId account, std::optional<MapObjectKind> kind = std::nullopt) const;
   core::EntityId spawn_npc(MapObjectKind kind, Rarity rarity, core::Vec2 position,

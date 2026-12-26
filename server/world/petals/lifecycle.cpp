@@ -375,6 +375,51 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
   }
 }
 
+std::optional<core::Vec2> WorldInstance::teleport_player(core::AccountId account,
+                                                         core::Vec2 destination) {
+  const auto* player = players_.find_account(account);
+  auto* owner = player ? store_.find(player->body) : nullptr;
+  auto* owner_profile = player ? profile(player->body) : nullptr;
+  if (!player || player->phase != sim::PlayerPhase::alive || !owner || !owner->alive ||
+      !owner_profile || owner_profile->health <= 0 || !destination.finite()) {
+    return std::nullopt;
+  }
+  const auto target = map_->blocked(destination, owner_profile->radius)
+                          ? map_->resolve_move(destination, {}, owner_profile->radius)
+                          : destination;
+  if (!target.finite() || map_->blocked(target, owner_profile->radius)) {
+    return std::nullopt;
+  }
+  const core::Vec2 delta = target - owner->position;
+  owner->position = target;
+  refresh_entity_query(owner->id);
+  owner_profile->previous_position = target;
+  owner_profile->velocity = {};
+  owner_profile->knockback = {};
+  owner_profile->knockback_displacement = {};
+  ++owner_profile->teleport_revision;
+
+  for (auto& [mob_id, brain] : mob_brains_) {
+    (void)mob_id;
+    if (brain.attached == player->body) {
+      brain.attached = {};
+    }
+  }
+  for (const auto i : petal_indices(player->life)) {
+    const auto& slot = petal_slots_[i];
+    if (!slot.entity.valid()) continue;
+    auto* petal_body = store_.find(slot.entity);
+    auto* petal_profile = profile(slot.entity);
+    if (!petal_body || !petal_body->alive || !petal_profile || !petal_profile->orbit) continue;
+    const core::Vec2 moved = petal_body->position + delta;
+    petal_body->position = map_->blocked(moved, petal_profile->radius) ? target : moved;
+    refresh_entity_query(petal_body->id);
+    petal_profile->previous_position = petal_body->position;
+    petal_profile->velocity = {};
+  }
+  return target;
+}
+
 core::EntityId WorldInstance::spawn_petal(core::LifeId owner_life, Petal kind, core::Vec2 position,
                                           double radius, double health, double orbit_radius,
                                           double orbit_phase) {

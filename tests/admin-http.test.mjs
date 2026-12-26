@@ -807,12 +807,232 @@ test(
       assert.equal(restoredAfterClear.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, 99);
       assert.equal(restoredAfterClear.inventory.find((i) => i.type === 5 && i.rarity === 9)?.count, 1);
 
+      // Verify conflict-free live-player merge edits & ignoreVersion bulk-grant survive concurrent gameplay version bumps.
+      const beforeMerge = await profile(id);
+      assert.equal(
+        (await request('users/' + id, { method: 'PATCH', body: { merge: true, stars: 777 }, token: '' })).status,
+        401,
+      );
+      assert.equal(
+        (await request('users/' + id, { method: 'PATCH', body: { merge: true, stars: 777 }, token: player.token })).status,
+        403,
+      );
+      sql(database, 'UPDATE profiles SET version=version+5 WHERE account=?', [player.token]);
+      sql(database, 'UPDATE inventory SET count=count+2 WHERE account=? AND type=1 AND rarity=7', [player.token]);
+      const merged = await request('users/' + id, {
+        method: 'PATCH',
+        body: {
+          merge: true,
+          inventoryDeltas: [{ type: 1, rarity: 7, delta: 5 }],
+          level: 60,
+          stars: 888,
+        },
+      });
+      assert.equal(merged.status, 200);
+      const afterMerge = await profile(id);
+      assert.equal(afterMerge.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, 106);
+      assert.equal(afterMerge.level, 60);
+      assert.equal(afterMerge.stars, 888);
+      sql(database, 'UPDATE profiles SET version=version+3 WHERE account=?', [player.token]);
+      const liveBulk = await bulk({
+        ignoreVersion: true,
+        mode: 'add',
+        rarityMin: 7,
+        rarityMax: 7,
+        count: 4,
+        types: [1],
+      });
+      assert.equal(liveBulk.status, 200);
+      const afterLiveBulk = await profile(id);
+      assert.equal(afterLiveBulk.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, 110);
+
+      // Undo live grants by their applied delta; preserve concurrent pickup, XP and Stars.
+      const mergeEntry = (await (await request('audit?limit=50&action=user_edit')).json()).entries
+        .find((entry) => entry.summary.startsWith('实时合并存档'));
+      assert.ok(mergeEntry?.id > 0);
+      const liveBulkEntry = (await (await request('audit?limit=50&action=bulk_grant')).json()).entries
+        .find((entry) => entry.summary.startsWith('单人批量累加'));
+      assert.ok(liveBulkEntry?.id > 0);
+      sql(database, 'UPDATE inventory SET count=count+3 WHERE account=? AND type=1 AND rarity=7', [player.token]);
+      sql(database, 'UPDATE profiles SET experience=experience+5000,stars=stars+25,version=version+1 WHERE account=?', [player.token]);
+      for (const [auditId, expected] of [[mergeEntry.id, 108], [liveBulkEntry.id, 104]]) {
+        const undo = () => request(`audit/${auditId}/undo`, { method: 'POST', body: {} });
+        assert.equal((await undo()).status, 200);
+        const afterUndo = await profile(id);
+        assert.equal(afterUndo.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, expected);
+        if (auditId === mergeEntry.id) {
+          assert.equal(afterUndo.experience, beforeMerge.experience + 5000);
+          assert.equal(afterUndo.stars, beforeMerge.stars + 25);
+        }
+        assert.equal((await undo()).status, 409);
+      }
+
+      // Individual Hel confinement visibility, release, move-to-garden, auth, and undo.
+      assert.equal(afterLiveBulk.helUntil, null);
+      const releaseRoute = 'users/' + id + '/release-hel';
+      for (const token of ['', player.token]) {
+        assert.equal(
+          (await request(releaseRoute, { method: 'POST', token, body: { moveToGarden: true } })).status,
+          token ? 403 : 401,
+        );
+      }
+      assert.equal((await request('users/missing-id/release-hel', { method: 'POST', body: {} })).status, 404);
+      assert.equal(
+        (await request(releaseRoute, { method: 'POST', body: { moveToGarden: 'yes' } })).status,
+        400,
+      );
+      const notConfined = await request(releaseRoute, { method: 'POST', body: { moveToGarden: true } });
+      assert.equal(notConfined.status, 400);
+      assert.equal((await notConfined.json()).error, 'not-confined');
+
+      const helUntil = Math.floor(Date.now() / 1000) + 300;
+      sql(
+        database,
+        'INSERT INTO hel_confinement(account,until) VALUES(?,?) ON CONFLICT(account) DO UPDATE SET until=excluded.until',
+        [player.token, helUntil],
+      );
+      sql(
+        database,
+        "INSERT INTO world_progress(account,map_id,checkpoint_map,checkpoint_id,tier,last_touched,death_count,eligible,selected_map) " +
+          "VALUES(?,'hel','','',0,0,0,1,'hel') ON CONFLICT(account) DO UPDATE SET map_id='hel',selected_map='hel'",
+        [player.token],
+      );
+      const confinedProfile = await profile(id);
+      assert.equal(confinedProfile.helUntil, helUntil);
+      assert.equal(confinedProfile.map, 'hel');
+      const usersWhileConfined = (await (await request('users')).json()).users;
+      assert.equal(usersWhileConfined.find((u) => u.id === id).helUntil, helUntil);
+
+      const releaseStay = await request(releaseRoute, { method: 'POST', body: { moveToGarden: false } });
+      assert.equal(releaseStay.status, 200);
+      const releaseStayBody = await releaseStay.json();
+      assert.equal(releaseStayBody.saved, true);
+      assert.ok(releaseStayBody.auditId > 0);
+      const afterStay = await profile(id);
+      assert.equal(afterStay.helUntil, null);
+      assert.equal(afterStay.map, 'hel');
+
+      const undoHel = await request(`audit/${releaseStayBody.auditId}/undo`, { method: 'POST', body: {} });
+      assert.equal(undoHel.status, 200);
+      assert.equal((await undoHel.json()).action, 'hel_release');
+      assert.equal((await profile(id)).helUntil, helUntil);
+
+      const releaseGarden = await request(releaseRoute, { method: 'POST', body: { moveToGarden: true } });
+      assert.equal(releaseGarden.status, 200);
+      const afterGarden = await profile(id);
+      assert.equal(afterGarden.helUntil, null);
+      assert.equal(afterGarden.map, 'garden');
+      assert.equal(
+        sql(database, 'SELECT selected_map FROM world_progress WHERE account=?', [player.token])[0][0],
+        'garden',
+      );
+
+      // Random N players grant + excludeBanned + Stars-only group grant + single-user addStars.
+      for (const bad of [0, -1, 100001, '2', 1.5]) {
+        assert.equal(
+          (await broadcast({ scope: 'all', randomCount: bad, items: [{ type: 1, rarity: 0, count: 1 }] })).status,
+          400,
+        );
+      }
+      const allUsersBefore = (await (await request('users')).json()).users;
+      const beforeRandCounts = new Map();
+      for (const u of allUsersBefore) {
+        const p = await profile(u.id);
+        beforeRandCounts.set(u.id, p.inventory.find((i) => i.type === 5 && i.rarity === 7)?.count || 0);
+      }
+      const randRes = await broadcast({
+        scope: 'all',
+        randomCount: 1,
+        items: [{ type: 5, rarity: 7, count: 2 }],
+        note: 'raffle',
+      });
+      assert.equal(randRes.status, 200);
+      const randText = await randRes.text();
+      assert.ok(!randText.includes(player.token) && !randText.includes(admin.token));
+      const randBody = JSON.parse(randText);
+      assert.equal(randBody.affectedAccounts, 1);
+      assert.equal(randBody.randomCount, 1);
+      assert.equal(randBody.recipients.length, 1);
+      const winnerId = randBody.recipients[0].id;
+      let totalDelta = 0;
+      for (const u of allUsersBefore) {
+        const afterCount = (await profile(u.id)).inventory.find((i) => i.type === 5 && i.rarity === 7)?.count || 0;
+        const delta = afterCount - beforeRandCounts.get(u.id);
+        assert.equal(delta, u.id === winnerId ? 2 : 0);
+        totalDelta += delta;
+      }
+      assert.equal(totalDelta, 2);
+      assert.equal((await request(`audit/${randBody.auditId}/undo`, { method: 'POST', body: {} })).status, 200);
+      assert.equal(
+        (await profile(winnerId)).inventory.find((i) => i.type === 5 && i.rarity === 7)?.count || 0,
+        beforeRandCounts.get(winnerId),
+      );
+
+      // excludeBanned skips banned accounts in random draw + Stars-only grant works cleanly.
+      const beforeBanProfile = await profile(id);
+      assert.equal(
+        (await request(banRoute, {
+          method: 'PATCH',
+          body: { version: beforeBanProfile.banVersion, durationSeconds: 3600 },
+        })).status,
+        200,
+      );
+      const beforeStarsAdmin = (await profile(adminId)).stars;
+      const beforeStarsPlayer = (await profile(id)).stars;
+      const randExclRes = await broadcast({
+        scope: 'all',
+        randomCount: allUsersBefore.length + 5,
+        excludeBanned: true,
+        items: [],
+        stars: 500,
+      });
+      assert.equal(randExclRes.status, 200);
+      const randExclBody = await randExclRes.json();
+      assert.equal(randExclBody.affectedAccounts, allUsersBefore.length - 1);
+      assert.equal(randExclBody.recipients.length, allUsersBefore.length - 1);
+      assert.ok(randExclBody.recipients.every((r) => r.id !== id));
+      assert.equal((await profile(adminId)).stars, beforeStarsAdmin + 500);
+      assert.equal((await profile(id)).stars, beforeStarsPlayer);
+      assert.equal((await request(`audit/${randExclBody.auditId}/undo`, { method: 'POST', body: {} })).status, 200);
+      assert.equal((await profile(adminId)).stars, beforeStarsAdmin);
+      const afterBanProfile = await profile(id);
+      assert.equal(
+        (await request(banRoute, {
+          method: 'PATCH',
+          body: { version: afterBanProfile.banVersion, durationSeconds: 0 },
+        })).status,
+        200,
+      );
+
+      // Single-user live incremental addStars + validation + undo.
+      for (const badBody of [
+        { merge: true, addStars: 0 },
+        { merge: true, stars: 10, addStars: 10 },
+        { merge: true, addStars: '100' },
+      ]) {
+        assert.equal((await request('users/' + id, { method: 'PATCH', body: badBody })).status, 400);
+      }
+      sql(database, 'UPDATE profiles SET version=version+2 WHERE account=?', [player.token]);
+      const addStarsRes = await request('users/' + id, {
+        method: 'PATCH',
+        body: { merge: true, addStars: 2500 },
+      });
+      assert.equal(addStarsRes.status, 200);
+      const addStarsBody = await addStarsRes.json();
+      assert.ok(addStarsBody.auditId > 0);
+      assert.equal((await profile(id)).stars, beforeStarsPlayer + 2500);
+      assert.equal((await request(`audit/${addStarsBody.auditId}/undo`, { method: 'POST', body: {} })).status, 200);
+      assert.equal((await profile(id)).stars, beforeStarsPlayer);
+
       sql(database, 'UPDATE guests SET is_admin=0 WHERE token=?', [admin.token]);
       assert.equal((await patch(change)).status, 403);
       assert.equal((await request('users')).status, 403);
       assert.equal((await request('audit')).status, 403);
       assert.equal((await broadcast({ scope: 'all', items: [{ type: 1, rarity: 0, count: 1 }] })).status, 403);
       assert.equal((await request(`audit/${bcBody.auditId}/undo`, { method: 'POST', body: {} })).status, 403);
+      assert.equal((await request(releaseRoute, { method: 'POST', body: { moveToGarden: true } })).status, 403);
+      assert.equal((await bulk({ ignoreVersion: true, mode: 'add', rarityMin: 0, rarityMax: 0, count: 1 })).status, 403);
+      assert.equal((await request('users/' + id, { method: 'PATCH', body: { merge: true, stars: 1 } })).status, 403);
       assert.equal((await bulk({ version: afterClear.version, mode: 'min', rarityMin: 0, rarityMax: 0, count: 1 })).status, 403);
       assert.equal((await request('maps/garden/players')).status, 403);
       assert.equal((await request('notices', { method: 'POST', body: notice })).status, 403);

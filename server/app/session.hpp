@@ -345,6 +345,9 @@ class Sessions {
       const world::WorldInstance& instance) const;
   void refresh_admin_profile(const std::string& identity);
   void refresh_admin_ban(const std::string& identity);
+  bool release_admin_hel(const std::string& identity, bool move_to_garden);
+  void refresh_admin_hel(const std::string& identity);
+  void notify_admin_message(const std::string& identity, std::string_view message);
   void invalidate_forge_projection() { forge_projection_dirty_ = true; }
   void refresh_shop_projection(const world::WorldCatalog& catalog);
   [[nodiscard]] double unix_seconds() const {
@@ -441,6 +444,7 @@ class Sessions {
                       std::span<const std::uint8_t> payload);
   void chat_message(LogicalSession& state, std::string message, ChatChannel channel,
                     const std::string& target);
+  bool handle_admin_chat_command(LogicalSession& state, std::string_view message);
   bool invite_squad(LogicalSession& state, const std::string& target);
   void join_squad(Squad& squad, LogicalSession& state);
   void accept_squad(LogicalSession& state);

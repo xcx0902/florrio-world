@@ -2021,6 +2021,304 @@ void chat_sender_color_identities(const std::filesystem::path& path) {
               outsider_local.sender_id != 32770 && outsider_local.sender_id != bob_squad_id,
           "Non-guild player local chat must carry empty guild_tag");
 }
+
+void admin_chat_commands(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  const auto catalog = florr::test::current_catalog();
+  world::WorldInstance garden(core::WorldInstanceId(1), map("garden"), 1, catalog);
+  app::WorldRouter router(garden, catalog);
+  router.register_map(std::make_shared<const world::GardenMap>(map("desert")));
+  router.register_map(std::make_shared<const world::GardenMap>(map("hel")));
+  app::Sessions sessions(guests, &garden, "social-test/1", &router);
+
+  auto alice = named(sessions, guests, "AdminAlice");
+  {
+    sqlite3* db{};
+    require(sqlite3_open(path.string().c_str(), &db) == SQLITE_OK, "Cannot open admin cmd fixture");
+    const auto promoted = sqlite3_exec(db, "UPDATE guests SET is_admin=1", nullptr, nullptr, nullptr);
+    sqlite3_close(db);
+    require(promoted == SQLITE_OK, "Cannot promote admin cmd fixture");
+  }
+  auto bob = named(sessions, guests, "CmdBob");
+  auto eve = named(sessions, guests, "CmdEve");
+
+  // Put AdminAlice and CmdBob alive in garden; put CmdEve alive in desert.
+  require(router.select_start_map(eve->session.account(), "desert"), "Select desert for CmdEve");
+  eve->poll();
+  alice->control(client_command::ready, {1});
+  bob->control(client_command::ready, {1});
+  eve->control(client_command::ready, {1});
+  router.step(0.05);
+  drain({alice.get(), bob.get(), eve.get()});
+  clear({alice.get(), bob.get(), eve.get()});
+
+  // 1. Non-admin cannot execute any admin chat command.
+  const auto count_super_rocks = [&] {
+    std::size_t n{};
+    for (const auto& mob : garden.rare_mobs()) {
+      if (mob.kind == world::Mob::rock && mob.rarity == world::Rarity::super) ++n;
+    }
+    return n;
+  };
+  const auto owned_count = [&](const std::string& token, world::Petal kind, world::Rarity rarity) {
+    const auto type = world::client_petal(kind);
+    const auto rar = world::client_rarity(rarity);
+    for (const auto& item : guests.administrative_inventory(token)) {
+      if (item.type == type && item.rarity == rar) return item.count;
+    }
+    return std::int64_t{0};
+  };
+  bob->chat("!spawn rock super 2");
+  bob->chat("!give CmdBob yinyang ultra 5");
+  bob->chat("!giveall all clover super 3");
+  bob->chat("!giverandom 2 clover super 3");
+  bob->chat("!givestar CmdBob 10k");
+  bob->chat("!giveallstar all 10k");
+  bob->chat("!giverandomstar 2 10k");
+  bob->chat("!ban AdminAlice 1h");
+  bob->chat("!unhel CmdEve");
+  bob->chat("!tp desert");
+  bob->chat("!undo");
+  bob->chat("!help");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(count_super_rocks() == 0 &&
+              owned_count(bob->identity, world::Petal::yin_yang, world::Rarity::ultra) == 0 &&
+              owned_count(alice->identity, world::Petal::clover, world::Rarity::super) == 0 &&
+              !guests.ban_until(alice->identity, sessions.unix_seconds()).has_value() &&
+              guests.admin_audit_logs(20).empty(),
+          "Non-admin chat must never trigger admin commands or create audit logs");
+
+  // 2. !help delivers private instructions only to the admin.
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!help");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(alice->consumer.has("[ADMIN 指令帮助]") && !bob->consumer.has("[ADMIN 指令帮助]"),
+          "!help must deliver private instructions only to the admin");
+
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!help", 5);  // Global channel must not turn a command into an announcement.
+  drain({alice.get(), bob.get(), eve.get()});
+  require(alice->consumer.has("[ADMIN 指令帮助]") && !bob->consumer.has("!help") &&
+              !eve->consumer.has("!help") && guests.admin_audit_logs(20).empty(),
+          "Global admin command must stay private and must not create a notice");
+
+  // 3. !spawn + !undo spawns and despawns surviving mobs.
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!spawn rock super 2");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(count_super_rocks() == 2 && alice->consumer.has("已生成 2 只 Super Rock") &&
+              !bob->consumer.has("已生成 2 只"),
+          "!spawn must spawn tracked mobs and notify only the admin");
+  alice->chat("!undo");
+  drain({alice.get(), bob.get()});
+  require(count_super_rocks() == 0 && alice->consumer.has("共清除 2 只存活怪物"),
+          "!undo must despawn surviving mobs from the admin's latest !spawn");
+
+  // 4. !give (multi-word petal name with quotes or spaces) + !undo.
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!give CmdBob \"Yin Yang\" ultra 5");
+  drain({alice.get(), bob.get()});
+  require(owned_count(bob->identity, world::Petal::yin_yang, world::Rarity::ultra) == 5 &&
+              alice->consumer.has("已向 CmdBob 发放 Ultra Yin Yang"),
+          "!give must add petals to the target player and record audit");
+  alice->chat("!undo");
+  drain({alice.get(), bob.get()});
+  require(owned_count(bob->identity, world::Petal::yin_yang, world::Rarity::ultra) == 0,
+          "!undo must revert !give cleanly");
+
+  // 5. !giveall all & online + !undo (latest and explicit ID).
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!giveall all clover super 3");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(owned_count(alice->identity, world::Petal::clover, world::Rarity::super) == 3 &&
+              owned_count(bob->identity, world::Petal::clover, world::Rarity::super) == 3 &&
+              owned_count(eve->identity, world::Petal::clover, world::Rarity::super) == 3,
+          "!giveall all must grant petals to every account");
+  const auto giveall_id = guests.admin_audit_logs(5).front().id;
+  alice->chat("!undo #" + std::to_string(giveall_id));
+  drain({alice.get(), bob.get(), eve.get()});
+  require(owned_count(alice->identity, world::Petal::clover, world::Rarity::super) == 0 &&
+              owned_count(bob->identity, world::Petal::clover, world::Rarity::super) == 0 &&
+              owned_count(eve->identity, world::Petal::clover, world::Rarity::super) == 0,
+          "!undo #<id> must revert !giveall across every account");
+
+  alice->chat("!giveall online basic mythic 2");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(owned_count(bob->identity, world::Petal::basic, world::Rarity::mythic) == 2 &&
+              owned_count(eve->identity, world::Petal::basic, world::Rarity::mythic) == 2,
+          "!giveall online must grant petals to all online players");
+  alice->chat("!undo");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(owned_count(bob->identity, world::Petal::basic, world::Rarity::mythic) == 0 &&
+              owned_count(eve->identity, world::Petal::basic, world::Rarity::mythic) == 0,
+          "!undo must revert !giveall online");
+
+  // 6. !ban / !unban + self-ban rejection + !undo.
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!ban AdminAlice 1h");
+  drain({alice.get()});
+  require(!guests.ban_until(alice->identity, sessions.unix_seconds()).has_value() &&
+              alice->consumer.has("不能封禁自己"),
+          "!ban must reject banning self");
+  alice->chat("!ban CmdBob 1h");
+  drain({alice.get(), bob.get()});
+  require(guests.ban_until(bob->identity, sessions.unix_seconds()).has_value(),
+          "!ban must ban the target player");
+  alice->chat("!unban CmdBob");
+  drain({alice.get(), bob.get()});
+  require(!guests.ban_until(bob->identity, sessions.unix_seconds()).has_value(),
+          "!unban must lift the ban");
+  alice->chat("!undo");  // Undo unban -> restores active ban
+  drain({alice.get()});
+  require(guests.ban_until(bob->identity, sessions.unix_seconds()).has_value(),
+          "!undo of !unban must restore previous ban");
+  const auto ban_id = [&] {
+    for (const auto& entry : guests.admin_audit_logs(10)) {
+      if (entry.action == "ban" && entry.undone_at.empty()) return entry.id;
+    }
+    return std::int64_t{0};
+  }();
+  require(ban_id > 0, "Active ban audit record must exist");
+  alice->chat("!undo " + std::to_string(ban_id));
+  drain({alice.get()});
+  require(!guests.ban_until(bob->identity, sessions.unix_seconds()).has_value(),
+          "!undo of !ban must restore unbanned state");
+
+  // 7. !tp: same-map coordinates, cross-map player, and Chinese map alias.
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!tp 1500 1600");
+  drain({alice.get()});
+  const auto* alice_in_garden = garden.players().find_account(alice->session.account());
+  const auto* alice_body = alice_in_garden ? garden.bodies().find(alice_in_garden->body) : nullptr;
+  require(alice_body && std::abs(alice_body->position.x - 1500.0) < 1.0 &&
+              std::abs(alice_body->position.y - 1600.0) < 1.0,
+          "!tp x y must relocate the admin in the current map");
+
+  alice->chat("!tp CmdEve");
+  router.step(0.05);
+  drain({alice.get(), eve.get()});
+  alice->receipt();
+  require(alice->session.active_world() &&
+              alice->session.active_world()->map().map_id() == "desert",
+          "!tp <player> must teleport admin across maps to the target player's world");
+
+  alice->chat("!tp 花园");
+  router.step(0.05);
+  drain({alice.get()});
+  alice->receipt();
+  require(alice->session.active_world() &&
+              alice->session.active_world()->map().map_id() == "garden",
+          "!tp <map alias> must teleport admin back to garden");
+
+  // 8. !unhel: release Hel confinement (stay vs move to garden) + !undo restore.
+  clear({alice.get(), bob.get(), eve.get()});
+  {
+    const auto* eve_in_desert =
+        eve->session.active_world()->players().find_account(eve->session.account());
+    require(eve_in_desert && eve_in_desert->life.valid(), "CmdEve must be alive before Hel confinement");
+    const auto op = router.admin_teleport(eve->session.account(), eve_in_desert->controller,
+                                          eve_in_desert->life, "hel", std::nullopt);
+    require(op.committed(), "Move CmdEve into Hel for !unhel test");
+    router.step(0.05);
+    drain({eve.get()});
+    eve->receipt();
+    require(eve->session.active_world() &&
+                eve->session.active_world()->map().map_id() == "hel",
+            "CmdEve must be alive in Hel");
+    const double deadline = sessions.unix_seconds() + 300;
+    guests.mark_in_hel(eve->identity, deadline);
+    router.restore_hel_until(eve->session.account(), deadline);
+    require(router.hel_locked(eve->session.account()), "CmdEve must be locked in Hel");
+  }
+  clear({alice.get(), eve.get()});
+  alice->chat("!unhel CmdEve stay");
+  drain({alice.get(), eve.get()});
+  require(!router.hel_locked(eve->session.account()) && guests.hel_until(eve->identity) == 0 &&
+              eve->session.active_world()->map().map_id() == "hel",
+          "!unhel <player> stay must clear confinement while keeping the player in Hel");
+  alice->chat("!undo");
+  drain({alice.get(), eve.get()});
+  require(router.hel_locked(eve->session.account()) &&
+              guests.hel_until(eve->identity) > sessions.unix_seconds(),
+          "!undo of !unhel must restore active Hel confinement");
+  clear({alice.get(), eve.get()});
+  alice->chat("!unhel CmdEve");
+  router.step(0.05);
+  drain({alice.get(), eve.get()});
+  eve->receipt();
+  require(!router.hel_locked(eve->session.account()) && guests.hel_until(eve->identity) == 0 &&
+              eve->session.active_world() &&
+              eve->session.active_world()->map().map_id() == "garden" &&
+              eve->consumer.has("解除你的地狱禁足并将你送回花园"),
+          "!unhel <player> must clear confinement, move the live player to Garden, and notify them");
+
+  // 9. !giverandom (random N players petal grant) + !undo.
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!giverandom 2 clover super 4");
+  drain({alice.get(), bob.get(), eve.get()});
+  {
+    const auto a = owned_count(alice->identity, world::Petal::clover, world::Rarity::super);
+    const auto b = owned_count(bob->identity, world::Petal::clover, world::Rarity::super);
+    const auto e = owned_count(eve->identity, world::Petal::clover, world::Rarity::super);
+    const int winners = (a == 4 ? 1 : 0) + (b == 4 ? 1 : 0) + (e == 4 ? 1 : 0);
+    require(winners == 2 && (a + b + e) == 8 && alice->consumer.has("影响 2 人"),
+            "!giverandom 2 must grant the petal to exactly two distinct players");
+  }
+  alice->chat("!undo");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(owned_count(alice->identity, world::Petal::clover, world::Rarity::super) == 0 &&
+              owned_count(bob->identity, world::Petal::clover, world::Rarity::super) == 0 &&
+              owned_count(eve->identity, world::Petal::clover, world::Rarity::super) == 0,
+          "!undo must revert !giverandom cleanly");
+
+  // 10. One-click Star commands: !givestar, !giveallstar, !giverandomstar + !undo.
+  const auto stars_of = [&](const std::string& token) {
+    for (const auto& u : guests.admin_users()) {
+      if (u.account == token) return u.stars;
+    }
+    return std::uint32_t{0};
+  };
+  const auto s_alice0 = stars_of(alice->identity);
+  const auto s_bob0 = stars_of(bob->identity);
+  const auto s_eve0 = stars_of(eve->identity);
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!givestar CmdBob 10k");
+  drain({alice.get(), bob.get()});
+  require(stars_of(bob->identity) == s_bob0 + 10000 && bob->consumer.has("10000 Stars"),
+          "!givestar must add Stars to the target player and notify them");
+  alice->chat("!undo");
+  drain({alice.get(), bob.get()});
+  require(stars_of(bob->identity) == s_bob0, "!undo must revert !givestar");
+
+  alice->chat("!giveallstar all 5w");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(stars_of(alice->identity) == s_alice0 + 50000 &&
+              stars_of(bob->identity) == s_bob0 + 50000 &&
+              stars_of(eve->identity) == s_eve0 + 50000,
+          "!giveallstar all must grant Stars to every account");
+  alice->chat("!undo");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(stars_of(alice->identity) == s_alice0 && stars_of(bob->identity) == s_bob0 &&
+              stars_of(eve->identity) == s_eve0,
+          "!undo must revert !giveallstar");
+
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!giverandomstar 2 online 1k");
+  drain({alice.get(), bob.get(), eve.get()});
+  {
+    const auto da = stars_of(alice->identity) - s_alice0;
+    const auto db = stars_of(bob->identity) - s_bob0;
+    const auto de = stars_of(eve->identity) - s_eve0;
+    const int winners = (da == 1000 ? 1 : 0) + (db == 1000 ? 1 : 0) + (de == 1000 ? 1 : 0);
+    require(winners == 2 && (da + db + de) == 2000,
+            "!giverandomstar 2 online must grant 1000 Stars to exactly two online players");
+  }
+  alice->chat("!undo");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(stars_of(alice->identity) == s_alice0 && stars_of(bob->identity) == s_bob0 &&
+              stars_of(eve->identity) == s_eve0,
+          "!undo must revert !giverandomstar");
+}
 }  // namespace
 int main() {
   try {
@@ -2046,6 +2344,7 @@ int main() {
     pending_invites_and_disconnect_presence(temporary.path / "pending-invites-presence.sqlite");
     disconnected_squad_guild_tags(temporary.path / "disconnected-squad-guild-tags.sqlite");
     chat_sender_color_identities(temporary.path / "chat-sender-color-identities.sqlite");
+    admin_chat_commands(temporary.path / "admin-chat-commands.sqlite");
     std::cout << "Social channels, membership, validation, duplicate requests and pooled replay passed\n";
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

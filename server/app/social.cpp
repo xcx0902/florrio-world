@@ -369,14 +369,19 @@ void Sessions::receive_social(LogicalSession& state, std::uint32_t command,
   state.chat_credit = std::min(8.0, state.chat_credit +
       std::chrono::duration<double>(now - state.chat_refilled).count());
   state.chat_refilled = now;
-  if (state.chat_credit < 1) {
-    // At most one feedback per refill; repeated flood requests still advance
-    // the cumulative receipt and never grow another player's output queue.
-    if (state.chat_credit >= 0) queue_social(state, localized_notice("Chat/Spam"));
-    state.chat_credit = -1;
-    return;
+  const auto* chat_post = std::get_if<ChatPost>(&*request);
+  const bool admin_command = chat_post && trim(chat_post->message).starts_with('!') &&
+                             guests_.is_admin(state.identity);
+  if (!admin_command) {
+    if (state.chat_credit < 1) {
+      // At most one feedback per refill; repeated flood requests still advance
+      // the cumulative receipt and never grow another player's output queue.
+      if (state.chat_credit >= 0) queue_social(state, localized_notice("Chat/Spam"));
+      state.chat_credit = -1;
+      return;
+    }
+    state.chat_credit -= 1;
   }
-  state.chat_credit -= 1;
   const auto fail_arguments = [&] {
     queue_social(state, localized_notice("Chat/CommandError/InvalidNumArguments"));
   };
@@ -505,11 +510,20 @@ void Sessions::chat_message(LogicalSession& state, std::string message, ChatChan
     social_notice(state, "Message is empty, too long, or contains invalid text.");
     return;
   }
+  // Recognized commands are private even if the global channel is selected.
+  if (message.starts_with('!') && handle_admin_chat_command(state, message)) {
+    return;
+  }
   const bool broadcast_prefix = message.starts_with("!all ");
   if ((broadcast_prefix || channel == ChatChannel::global) && guests_.is_admin(state.identity)) {
     const auto text = "[ADMIN] " + display_name(state) + ": " +
                       (broadcast_prefix ? message.substr(5) : message);
-    broadcast_notice(text, {255, 0, 0});
+    const auto recipients = broadcast_notice(text, {255, 0, 0});
+    guests_.admin_record_audit(
+        state.identity, "notice",
+        "聊天通告（" + std::to_string(recipients) + " 人在线）：" +
+            (broadcast_prefix ? message.substr(5) : message),
+        "#ff0000", "系统通知", false, "");
     return;
   }
   if (channel == ChatChannel::whisper && !state.social_settings.whispers) {

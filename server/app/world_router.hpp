@@ -99,6 +99,9 @@ class WorldRouter {
                         const core::WallClock* clock = nullptr);
   void set_cancel_mark_confinement(bool cancel);
   void restore_hel_until(core::AccountId account, double until);
+  bool release_from_hel(core::AccountId account, bool move_to_garden,
+                        core::ConnectionId connection = {}, core::LifeId expected_life = {},
+                        bool playing = false);
   [[nodiscard]] double hel_until(core::AccountId account) const;
   [[nodiscard]] bool hel_locked(core::AccountId account) const;
   bool abandon_termite_mound(core::AccountId account);
@@ -127,6 +130,9 @@ class WorldRouter {
   TransferOperation transfer(core::AccountId account, core::ConnectionId connection,
                              core::LifeId expected_life, std::string destination,
                              std::string destination_point, std::string key = {});
+  TransferOperation admin_teleport(core::AccountId account, core::ConnectionId connection,
+                                   core::LifeId expected_life, std::string destination,
+                                   std::optional<core::Vec2> position = std::nullopt);
   // Ownership commits before delivery; only a receipt for the destination
   // baseline closes the operation. Socket replacement keeps the same owner.
   void confirm_projection(core::AccountId account, const world::WorldInstance& destination);
@@ -146,7 +152,8 @@ class WorldRouter {
   TransferOperation transfer_to(core::AccountId account, core::ConnectionId connection,
                                 core::LifeId expected_life, std::string destination,
                                 std::string destination_point, std::string key,
-                                std::optional<core::Vec2> position, bool immediate);
+                                std::optional<core::Vec2> position, bool immediate,
+                                bool bypass_hel_lock = false);
   void update_termite_mounds();
   void update_marks();
   void retain_terminal_transfer(const TransferOperation& operation);

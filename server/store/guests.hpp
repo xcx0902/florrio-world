@@ -63,6 +63,12 @@ struct InventoryEntry {
   std::int64_t count{};
 };
 
+struct InventoryDelta {
+  std::uint32_t type{};
+  int rarity{};
+  std::int64_t delta{};
+};
+
 // Only mutations whose entire effect on the native profile is known can
 // advance a cached version. Other writes leave a gap and force a fresh read.
 struct ProfileChange {
@@ -99,6 +105,7 @@ struct AdminUser {
   std::int64_t ban_until{};
   std::uint64_t ban_version{};
   std::uint32_t stars{};
+  double hel_until{};
 };
 
 struct StarterGrant {
@@ -168,6 +175,11 @@ struct AdminAuditRecord : AdminAuditEntry {
   std::string undo_payload;
 };
 
+struct BroadcastRecipient {
+  std::string id;
+  std::string name;
+};
+
 struct BroadcastGrantResult {
   bool committed{};
   std::string error;
@@ -175,6 +187,7 @@ struct BroadcastGrantResult {
   std::size_t updated_entries{};
   std::int64_t audit_id{};
   std::vector<std::string> affected_tokens;
+  std::vector<BroadcastRecipient> recipients;
 };
 
 struct UndoResult {
@@ -184,6 +197,7 @@ struct UndoResult {
   std::size_t restored_accounts{};
   std::vector<std::string> affected_tokens;
   bool ban_changed{};
+  bool hel_changed{};
 };
 
 struct BugReward {
@@ -448,9 +462,12 @@ class Guests {
                            const std::optional<std::string>& status);
   [[nodiscard]] std::vector<AdminUser> admin_users() const;
   [[nodiscard]] std::optional<std::int64_t> ban_until(const std::string& account, double now) const;
+  [[nodiscard]] std::optional<std::uint64_t> ban_version(const std::string& account) const;
   AdminResult admin_ban_user(const std::string& actor, const std::string& account,
                              std::uint64_t version, std::optional<std::int64_t> duration_seconds,
                              double now);
+  AdminResult admin_release_hel(const std::string& actor, const std::string& account,
+                                bool move_to_garden, double now, bool in_hel = false);
   [[nodiscard]] StarterGrant starter_grant() const;
   [[nodiscard]] WorldSettings world_settings(bool include_lists = false) const;
   [[nodiscard]] std::uint32_t squad_level_limit() const {
@@ -460,8 +477,13 @@ class Guests {
                                 std::uint64_t version, const std::vector<InventoryEntry>& inventory,
                                 std::optional<std::uint32_t> level,
                                 std::optional<std::uint32_t> stars = std::nullopt);
+  AdminResult admin_merge_user(const std::string& actor, const std::string& account,
+                               const std::vector<InventoryDelta>& deltas,
+                               std::optional<std::uint32_t> level,
+                               std::optional<std::uint32_t> stars = std::nullopt,
+                               std::optional<std::int64_t> stars_delta = std::nullopt);
   BulkGrantResult admin_bulk_grant_user(const std::string& actor, const std::string& account,
-                                        std::uint64_t version,
+                                        std::optional<std::uint64_t> version,
                                         const std::vector<InventoryEntry>& items,
                                         BulkGrantMode mode,
                                         std::optional<std::uint32_t> level = std::nullopt,
@@ -469,7 +491,8 @@ class Guests {
   BroadcastGrantResult admin_broadcast_grant(
       const std::string& actor, const std::vector<InventoryEntry>& items, std::uint32_t add_stars,
       const std::optional<std::vector<std::string>>& target_accounts, const std::string& summary,
-      const std::string& scope_label);
+      const std::string& scope_label, std::optional<std::size_t> random_count = std::nullopt,
+      bool exclude_banned = false, double now = 0);
   AdminResult admin_record_audit(const std::string& actor, const std::string& action,
                                  const std::string& summary, const std::string& target_id,
                                  const std::string& target_name, bool undoable,

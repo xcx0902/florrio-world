@@ -144,9 +144,11 @@ std::string truncate_utf8(std::string_view text, std::size_t max_bytes) {
 }
 
 std::string user_json(const store::AdminUser& user, const app::Sessions& sessions) {
+  const auto now = sessions.unix_seconds();
   const auto map = sessions.online_map(user.account);
-  const bool banned = user.ban_until > sessions.unix_seconds();
+  const bool banned = user.ban_until > now;
   const bool permanent = user.ban_until == std::numeric_limits<std::int64_t>::max();
+  const bool hel_confined = user.hel_until > now;
   return "{\"id\":" + core::quote_json(store::public_account_id(user.account)) +
          ",\"name\":" + core::quote_json(user.name) +
          ",\"createdAt\":" + core::quote_json(user.created_at) +
@@ -155,6 +157,9 @@ std::string user_json(const store::AdminUser& user, const app::Sessions& session
              (permanent ? "true" : "false") + ",\"expiresAt\":" +
              (permanent ? "null" : std::to_string(user.ban_until)) + "}" : "null") +
          ",\"banVersion\":" + core::quote_json(std::to_string(user.ban_version)) +
+         ",\"helUntil\":" +
+         (hel_confined ? std::to_string(static_cast<std::int64_t>(std::ceil(user.hel_until)))
+                       : "null") +
          ",\"online\":" + (map ? "true" : "false") +
          ",\"map\":" + core::quote_json(map ? *map : user.map_id) + ",\"guild\":" +
          (user.guild_id.empty() ? "null"
@@ -198,6 +203,30 @@ std::vector<store::InventoryEntry> inventory_of(const core::JsonValue& value,
       throw core::JsonError("Unavailable petal rarity");
     }
     result.push_back({static_cast<std::uint32_t>(type), static_cast<int>(rarity), count});
+  }
+  return result;
+}
+
+std::vector<store::InventoryDelta> inventory_deltas_of(const core::JsonValue& value,
+                                                       const world::WorldCatalog& catalog) {
+  if (!value.is_array() || value.size() > 1180) {
+    throw core::JsonError("Invalid inventory deltas");
+  }
+  constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+  std::vector<store::InventoryDelta> result;
+  for (const auto& item : value.items()) {
+    const auto type = item.at("type").as_integer();
+    const auto rarity = item.at("rarity").as_integer();
+    const auto delta = item.at("delta").as_integer();
+    const auto petal = world::petal_from_client(type);
+    if (!petal || rarity < 0 || rarity > 9 || delta == 0 || delta < -max_u32 || delta > max_u32) {
+      throw core::JsonError("Invalid inventory delta");
+    }
+    const auto* definition = catalog.find_petal(*petal);
+    if (delta > 0 && (!definition || !definition->rarities[static_cast<world::Rarity>(rarity)])) {
+      throw core::JsonError("Unavailable petal rarity");
+    }
+    result.push_back({static_cast<std::uint32_t>(type), static_cast<int>(rarity), delta});
   }
   return result;
 }
@@ -595,7 +624,11 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
   const bool bulk_grant =
       method == "POST" && route.starts_with(user_prefix) && route.ends_with(bulk_suffix) &&
       route.size() > user_prefix.size() + bulk_suffix.size();
-  if (method != "PATCH" && method != "PUT" && !notice && !spawn && !bulk_grant &&
+  constexpr std::string_view release_hel_suffix = "/release-hel";
+  const bool release_hel =
+      method == "POST" && route.starts_with(user_prefix) && route.ends_with(release_hel_suffix) &&
+      route.size() > user_prefix.size() + release_hel_suffix.size();
+  if (method != "PATCH" && method != "PUT" && !notice && !spawn && !bulk_grant && !release_hel &&
       !broadcast_grant && !audit_undo) {
     return error(405, "method-not-allowed");
   }
@@ -657,6 +690,8 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
     for (const auto& token : undone.affected_tokens) {
       if (undone.ban_changed) {
         sessions.refresh_admin_ban(token);
+      } else if (undone.hel_changed) {
+        sessions.refresh_admin_hel(token);
       } else {
         sessions.refresh_admin_profile(token);
       }
@@ -673,6 +708,20 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       const auto& scope = input.at("scope").as_string();
       if (scope != "all" && scope != "online") {
         return error(400, "invalid-request");
+      }
+      std::optional<std::size_t> random_count;
+      if (const auto* raw_random = input.find("randomCount")) {
+        if (!raw_random->is_null()) {
+          const auto value = raw_random->as_integer();
+          if (value < 1 || value > 100000) {
+            return error(400, "invalid-random-count");
+          }
+          random_count = static_cast<std::size_t>(value);
+        }
+      }
+      bool exclude_banned = false;
+      if (const auto* raw_exclude = input.find("excludeBanned")) {
+        exclude_banned = raw_exclude->as_bool();
       }
       std::vector<store::InventoryEntry> items;
       if (const auto* raw_items = input.find("items")) {
@@ -702,8 +751,11 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       if (scope == "online") {
         targets = sessions.online_identities();
       }
-      const std::string scope_label = scope == "online" ? "在线玩家" : "全部玩家";
-      std::string summary = "全服发放（" + scope_label + "）：";
+      const std::string scope_label =
+          random_count
+              ? ((scope == "online" ? "在线随机 " : "全服随机 ") + std::to_string(*random_count) + " 人")
+              : (scope == "online" ? "在线玩家" : "全部玩家");
+      std::string reward_text;
       std::vector<std::string> parts;
       for (std::size_t i = 0; i < std::min<std::size_t>(items.size(), 3); ++i) {
         const auto kind = world::petal_from_client(items[i].type);
@@ -719,24 +771,43 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         parts.push_back("+" + std::to_string(add_stars) + " Stars");
       }
       for (std::size_t i = 0; i < parts.size(); ++i) {
-        if (i) summary += "、";
-        summary += parts[i];
+        if (i) reward_text += "、";
+        reward_text += parts[i];
       }
+      std::string summary =
+          (random_count ? "随机发放（" : "全服发放（") + scope_label +
+          (exclude_banned ? "·不含封禁" : "") + "）：" + reward_text;
       if (!note.empty()) {
         summary += " · " + note;
       }
-      const auto result =
-          guests.admin_broadcast_grant(actor, items, add_stars, targets, summary, scope_label);
+      const auto result = guests.admin_broadcast_grant(
+          actor, items, add_stars, targets, summary, scope_label, random_count, exclude_banned,
+          sessions.unix_seconds());
       if (!result.committed) {
         return mutation_result({false, result.error});
       }
+      const std::string winner_notice =
+          random_count ? "[ADMIN] 恭喜你被随机抽中，获得 " + reward_text + "！" : std::string{};
       for (const auto& token : result.affected_tokens) {
         sessions.refresh_admin_profile(token);
+        if (random_count) {
+          sessions.notify_admin_message(token, winner_notice);
+        }
       }
-      return {200, "{\"saved\":true,\"scope\":" + core::quote_json(scope) +
-                       ",\"affectedAccounts\":" + std::to_string(result.affected_accounts) +
-                       ",\"updatedEntries\":" + std::to_string(result.updated_entries) +
-                       ",\"auditId\":" + std::to_string(result.audit_id) + "}"};
+      std::string response = "{\"saved\":true,\"scope\":" + core::quote_json(scope) +
+                             ",\"affectedAccounts\":" + std::to_string(result.affected_accounts) +
+                             ",\"updatedEntries\":" + std::to_string(result.updated_entries) +
+                             ",\"auditId\":" + std::to_string(result.audit_id);
+      if (random_count) {
+        response += ",\"randomCount\":" + std::to_string(*random_count) + ",\"recipients\":[";
+        for (std::size_t i = 0; i < result.recipients.size(); ++i) {
+          if (i) response += ',';
+          response += "{\"id\":" + core::quote_json(result.recipients[i].id) +
+                      ",\"name\":" + core::quote_json(result.recipients[i].name) + "}";
+        }
+        response += ']';
+      }
+      return {200, response + "}"};
     }
     if (spawn) {
       const auto& map_id = input.at("map").as_string();
@@ -818,8 +889,33 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         return error(400, "invalid-notice");
       }
     }
-    const auto version = version_of(input);
+    if (release_hel) {
+      auto id = route.substr(user_prefix.size());
+      id.remove_suffix(release_hel_suffix.size());
+      const auto account = guests.account_by_public_id(std::string(id));
+      if (!account) {
+        return error(404, "unknown-user");
+      }
+      bool move_to_garden = true;
+      if (const auto* value = input.find("moveToGarden")) {
+        move_to_garden = value->as_bool();
+      }
+      const auto current_map = sessions.online_map(*account);
+      const bool in_hel = current_map && *current_map == "hel";
+      const auto result = guests.admin_release_hel(actor, *account, move_to_garden,
+                                                   sessions.unix_seconds(), in_hel);
+      if (!result.committed) {
+        return mutation_result(result);
+      }
+      const bool moved = sessions.release_admin_hel(*account, move_to_garden);
+      return {200, "{\"saved\":true,\"auditId\":" + std::to_string(result.audit_id) +
+                       ",\"movedToGarden\":" + (moved ? "true" : "false") + "}"};
+    }
     if (bulk_grant) {
+      const bool ignore_version =
+          input.find("ignoreVersion") != nullptr && input.at("ignoreVersion").as_bool();
+      std::optional<std::uint64_t> version;
+      if (!ignore_version) version = version_of(input);
       auto id = route.substr(user_prefix.size());
       id.remove_suffix(bulk_suffix.size());
       const auto account = guests.account_by_public_id(std::string(id));
@@ -909,6 +1005,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
                        ",\"auditId\":" + std::to_string(result.audit_id) + "}"};
     }
     if (route == "/world/admin/unique" && method == "PATCH") {
+      const auto version = version_of(input);
       const auto result = guests.admin_update_unique(
           actor, input.at("type").as_integer(), version, input.at("readyAtMs").as_integer(),
           input.at("remainingSeconds").as_integer(), sessions.unix_seconds());
@@ -916,6 +1013,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       return mutation_result(result);
     }
     if (route == "/world/admin/settings" && method == "PUT") {
+      const auto version = version_of(input);
       const auto* pool = input.find("bugRewardPool");
       const auto* squad_limit = input.find("squadLevelLimit");
       const auto* initial_level = input.find("initialLevel");
@@ -995,6 +1093,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       return mutation_result(result);
     }
     if (route == "/world/admin/starter-grant" && method == "PUT") {
+      const auto version = version_of(input);
       return mutation_result(guests.admin_update_starter(
           actor, version, inventory_of(input.at("inventory"), catalog)));
     }
@@ -1008,6 +1107,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         return error(404, "unknown-user");
       }
       if (ban) {
+        const auto version = version_of(input);
         const auto& duration = input.at("durationSeconds");
         const auto result = guests.admin_ban_user(actor, *account, version,
             duration.is_null() ? std::nullopt : std::optional(duration.as_integer()),
@@ -1024,10 +1124,6 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         }
         level = static_cast<std::uint32_t>(number);
       }
-      std::vector<store::InventoryEntry> inventory;
-      if (const auto* value = input.find("inventory")) {
-        inventory = inventory_of(*value, catalog);
-      }
       std::optional<std::uint32_t> stars;
       if (const auto* value = input.find("stars")) {
         const auto number = value->as_integer();
@@ -1035,6 +1131,42 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           return error(400, "invalid-stars");
         }
         stars = static_cast<std::uint32_t>(number);
+      }
+      const bool merge = input.find("merge") != nullptr && input.at("merge").as_bool();
+      if (merge) {
+        std::optional<std::int64_t> add_stars;
+        if (const auto* value = input.find("addStars")) {
+          constexpr auto max_u32 =
+              static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+          const auto number = value->as_integer();
+          if (stars || number == 0 || number < -max_u32 || number > max_u32) {
+            return error(400, "invalid-stars");
+          }
+          add_stars = number;
+        }
+        std::vector<store::InventoryDelta> deltas;
+        if (const auto* value = input.find("inventoryDeltas")) {
+          deltas = inventory_deltas_of(*value, catalog);
+        }
+        if (!level && !stars && !add_stars && deltas.empty()) {
+          return error(400, "empty-update");
+        }
+        const auto result =
+            guests.admin_merge_user(actor, *account, deltas, level, stars, add_stars);
+        if (!result.committed) {
+          return mutation_result(result);
+        }
+        sessions.refresh_admin_profile(*account);
+        if (add_stars && *add_stars > 0 && deltas.empty() && !level) {
+          sessions.notify_admin_message(
+              *account, "[ADMIN] 管理员向你发放了 " + std::to_string(*add_stars) + " Stars！");
+        }
+        return {200, "{\"saved\":true,\"auditId\":" + std::to_string(result.audit_id) + "}"};
+      }
+      const auto version = version_of(input);
+      std::vector<store::InventoryEntry> inventory;
+      if (const auto* value = input.find("inventory")) {
+        inventory = inventory_of(*value, catalog);
       }
       if (!level && !stars && inventory.empty()) {
         return error(400, "empty-update");
