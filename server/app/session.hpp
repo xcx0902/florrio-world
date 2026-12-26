@@ -286,6 +286,15 @@ struct LogicalSession {
   std::uint64_t resync_count{}, full_resyncs{};
   std::chrono::steady_clock::time_point last_seen;
 };
+struct AdminMapPlayer {
+  std::string id;
+  std::string name;
+  core::Vec2 position;
+  std::uint32_t level{};
+  bool playing{};
+  bool alive{};
+};
+
 class Sessions {
  public:
   explicit Sessions(store::Guests& guests, world::WorldInstance* world,
@@ -331,6 +340,9 @@ class Sessions {
   [[nodiscard]] std::vector<core::AccountId> reward_squad(core::AccountId account) const;
   [[nodiscard]] std::uint32_t drop_multiplier(core::AccountId account) const;
   [[nodiscard]] std::optional<std::string> online_map(const std::string& identity) const;
+  [[nodiscard]] std::vector<std::string> online_identities() const;
+  [[nodiscard]] std::vector<AdminMapPlayer> online_players_in(
+      const world::WorldInstance& instance) const;
   void refresh_admin_profile(const std::string& identity);
   void refresh_admin_ban(const std::string& identity);
   void invalidate_forge_projection() { forge_projection_dirty_ = true; }

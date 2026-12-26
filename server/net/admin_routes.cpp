@@ -11,6 +11,7 @@
 #include <cmath>
 #include <limits>
 #include <map>
+#include <set>
 #include <stdexcept>
 
 namespace florr::net {
@@ -63,6 +64,83 @@ std::string inventory_json(const std::vector<store::InventoryEntry>& inventory) 
               ",\"count\":" + std::to_string(item.count) + "}";
   }
   return result + ']';
+}
+
+std::string forged_uniques_json(const std::vector<store::UserForgedUnique>& uniques) {
+  std::string result = "[";
+  for (const auto& item : uniques) {
+    if (result.size() > 1) result += ',';
+    result += "{\"type\":" + std::to_string(item.type) +
+              ",\"forgedAtMs\":" + std::to_string(item.forged_at_ms) +
+              ",\"readyAtMs\":" + std::to_string(item.ready_at_ms) + "}";
+  }
+  return result + ']';
+}
+
+std::string audit_entries_json(const std::vector<store::AdminAuditEntry>& entries) {
+  std::string result = "{\"entries\":[";
+  for (const auto& entry : entries) {
+    if (result.back() != '[') result += ',';
+    result += "{\"id\":" + std::to_string(entry.id) +
+              ",\"createdAt\":" + core::quote_json(entry.created_at) +
+              ",\"actorId\":" + core::quote_json(entry.actor_id) +
+              ",\"actorName\":" + core::quote_json(entry.actor_name) +
+              ",\"action\":" + core::quote_json(entry.action) +
+              ",\"summary\":" + core::quote_json(entry.summary) +
+              ",\"targetId\":" + core::quote_json(entry.target_id) +
+              ",\"targetName\":" + core::quote_json(entry.target_name) +
+              ",\"undoable\":" + (entry.undoable ? "true" : "false") +
+              ",\"undoneAt\":" +
+              (entry.undone_at.empty() ? "null" : core::quote_json(entry.undone_at)) +
+              ",\"undoneById\":" +
+              (entry.undone_by_id.empty() ? "null" : core::quote_json(entry.undone_by_id)) +
+              ",\"undoneByName\":" +
+              (entry.undone_by_name.empty() ? "null" : core::quote_json(entry.undone_by_name)) +
+              "}";
+  }
+  return result + "]}";
+}
+
+std::optional<std::string_view> query_param(std::string_view target, std::string_view key) {
+  const auto q = target.find('?');
+  if (q == std::string_view::npos) return std::nullopt;
+  auto rest = target.substr(q + 1);
+  while (!rest.empty()) {
+    const auto amp = rest.find('&');
+    const auto pair = amp == std::string_view::npos ? rest : rest.substr(0, amp);
+    const auto eq = pair.find('=');
+    if (eq != std::string_view::npos && pair.substr(0, eq) == key) {
+      return pair.substr(eq + 1);
+    }
+    if (amp == std::string_view::npos) break;
+    rest.remove_prefix(amp + 1);
+  }
+  return std::nullopt;
+}
+
+std::string_view rarity_label(int rarity) {
+  static constexpr std::string_view names[] = {
+      "Common", "Unusual", "Rare", "Epic", "Legendary",
+      "Mythic", "Ultra",   "Super", "Eternal", "Unique",
+  };
+  return rarity >= 0 && rarity < 10 ? names[rarity] : "?";
+}
+
+bool valid_audit_note(const std::string& text) {
+  if (text.size() > 160) return false;
+  for (const unsigned char c : text) {
+    if (c < 32 || c == 127) return false;
+  }
+  return true;
+}
+
+std::string truncate_utf8(std::string_view text, std::size_t max_bytes) {
+  if (text.size() <= max_bytes) return std::string(text);
+  std::size_t end = max_bytes;
+  while (end > 0 && (static_cast<unsigned char>(text[end]) & 0xC0U) == 0x80U) {
+    --end;
+  }
+  return std::string(text.substr(0, end)) + "…";
 }
 
 std::string user_json(const store::AdminUser& user, const app::Sessions& sessions) {
@@ -138,6 +216,23 @@ std::string point_json(core::Vec2 point) {
   append_coordinate(result, point.y);
   result += '}';
   return result;
+}
+
+std::string map_players_json(const world::WorldInstance& instance, const app::Sessions& sessions) {
+  std::string result = "[";
+  for (const auto& player : sessions.online_players_in(instance)) {
+    if (result.size() > 1) result += ',';
+    result += "{\"id\":" + core::quote_json(player.id) +
+              ",\"name\":" + core::quote_json(player.name) +
+              ",\"x\":";
+    append_coordinate(result, player.position.x);
+    result += ",\"y\":";
+    append_coordinate(result, player.position.y);
+    result += ",\"level\":" + std::to_string(player.level) +
+              ",\"playing\":" + (player.playing ? "true" : "false") +
+              ",\"alive\":" + (player.alive ? "true" : "false") + "}";
+  }
+  return result + ']';
 }
 
 bool supports_super_cooldown(const world::MobDefinition& mob) {
@@ -233,7 +328,8 @@ std::string map_background(std::string_view id, const world::WorldInstance* inst
   return result + "]}";
 }
 
-std::string map_json(std::string_view id, const world::WorldInstance& instance) {
+std::string map_json(std::string_view id, const world::WorldInstance& instance,
+                     const app::Sessions& sessions) {
   const auto& map = instance.map();
   auto result = map_background(id, &instance, map);
   result.pop_back();
@@ -269,7 +365,7 @@ std::string map_json(std::string_view id, const world::WorldInstance& instance) 
     result += value + ",\"map\":" + core::quote_json(warp.map) +
               ",\"name\":" + core::quote_json(warp.name) + "}";
   }
-  return result + "]}";
+  return result + "],\"players\":" + map_players_json(instance, sessions) + "}";
 }
 
 }  // namespace
@@ -375,9 +471,19 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
     }
     constexpr std::string_view map_prefix = "/world/admin/maps/";
     if (route.starts_with(map_prefix)) {
-      const std::string id(route.substr(map_prefix.size()));
+      auto tail = route.substr(map_prefix.size());
+      constexpr std::string_view players_suffix = "/players";
+      const bool players_only = tail.ends_with(players_suffix);
+      if (players_only) tail.remove_suffix(players_suffix.size());
+      const std::string id(tail);
       auto* instance = admin_world(sessions, id);
-      return instance ? AccountResponse{200, map_json(id, *instance)} : error(404, "unknown-map");
+      if (!instance) return error(404, "unknown-map");
+      if (players_only) {
+        return {200, "{\"map\":" + core::quote_json(id) + ",\"revision\":" +
+                         core::quote_json(map_revision(*instance)) + ",\"players\":" +
+                         map_players_json(*instance, sessions) + "}"};
+      }
+      return {200, map_json(id, *instance, sessions)};
     }
     if (route == "/world/admin/settings") {
       const auto settings = guests.world_settings(true);
@@ -409,6 +515,21 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         result += user_json(user, sessions);
       }
       return {200, result + "]}"};
+    }
+    if (route == "/world/admin/audit") {
+      std::size_t limit = 100;
+      if (const auto raw = query_param(target, "limit")) {
+        std::size_t parsed{};
+        const auto [end, ec] = std::from_chars(raw->data(), raw->data() + raw->size(), parsed);
+        if (ec == std::errc{} && end == raw->data() + raw->size() && parsed >= 1) {
+          limit = std::min<std::size_t>(parsed, 200);
+        }
+      }
+      std::string action_filter;
+      if (const auto raw = query_param(target, "action")) {
+        if (raw->size() <= 32) action_filter = std::string(*raw);
+      }
+      return {200, audit_entries_json(guests.admin_audit_logs(limit, action_filter))};
     }
     if (route == "/world/admin/starter-grant") {
       const auto grant = guests.starter_grant();
@@ -453,7 +574,8 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           result.pop_back();
           return {200, result + ",\"inventory\":" +
                            inventory_json(guests.administrative_inventory(user.account)) +
-                           "}"};
+                           ",\"forgedUniques\":" +
+                           forged_uniques_json(guests.user_forged_uniques(user.account)) + "}"};
         }
       }
       return error(404, "unknown-user");
@@ -462,14 +584,160 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
   }
   const bool notice = route == "/world/admin/notices" && method == "POST";
   const bool spawn = route == "/world/admin/spawn" && method == "POST";
-  if (method != "PATCH" && method != "PUT" && !notice && !spawn) {
+  const bool broadcast_grant = route == "/world/admin/broadcast-grant" && method == "POST";
+  constexpr std::string_view audit_prefix = "/world/admin/audit/";
+  constexpr std::string_view undo_suffix = "/undo";
+  const bool audit_undo =
+      method == "POST" && route.starts_with(audit_prefix) && route.ends_with(undo_suffix) &&
+      route.size() > audit_prefix.size() + undo_suffix.size();
+  constexpr std::string_view user_prefix = "/world/admin/users/";
+  constexpr std::string_view bulk_suffix = "/bulk-grant";
+  const bool bulk_grant =
+      method == "POST" && route.starts_with(user_prefix) && route.ends_with(bulk_suffix) &&
+      route.size() > user_prefix.size() + bulk_suffix.size();
+  if (method != "PATCH" && method != "PUT" && !notice && !spawn && !bulk_grant &&
+      !broadcast_grant && !audit_undo) {
     return error(405, "method-not-allowed");
+  }
+  if (audit_undo) {
+    auto id_view = route.substr(audit_prefix.size());
+    id_view.remove_suffix(undo_suffix.size());
+    std::int64_t audit_id{};
+    const auto [end, ec] =
+        std::from_chars(id_view.data(), id_view.data() + id_view.size(), audit_id);
+    if (ec != std::errc{} || end != id_view.data() + id_view.size() || audit_id <= 0) {
+      return error(400, "invalid-request");
+    }
+    const auto record = guests.admin_audit_record(audit_id);
+    if (!record) return error(404, "unknown-audit");
+    if (!record->undoable) return error(400, "not-undoable");
+    if (!record->undone_at.empty()) return error(409, "already-undone");
+    if (record->action == "spawn") {
+      try {
+        const auto payload = core::parse_json(record->undo_payload);
+        const auto& map_id = payload.at("map").as_string();
+        const auto& revision = payload.at("revision").as_string();
+        auto* instance = admin_world(sessions, map_id);
+        if (!instance) return error(404, "unknown-map");
+        if (map_revision(*instance) != revision || instance->pyramid_changing()) {
+          return error(409, "map-changed");
+        }
+        std::vector<core::EntityId> entities;
+        const auto& list = payload.at("entities").items();
+        entities.reserve(list.size());
+        for (const auto& entry : list) {
+          entities.push_back(core::EntityId{instance->id(),
+                                            static_cast<std::uint32_t>(entry.at(0).as_integer()),
+                                            static_cast<std::uint32_t>(entry.at(1).as_integer())});
+        }
+        const auto marked = guests.admin_mark_audit_undone(actor, audit_id);
+        if (!marked.committed) {
+          if (marked.error == "admin-required") return error(403, marked.error);
+          if (marked.error == "unknown-audit") return error(404, marked.error);
+          if (marked.error == "already-undone") return error(409, marked.error);
+          return error(400, marked.error);
+        }
+        const auto despawned = instance->despawn_mobs(entities);
+        return {200, "{\"undone\":true,\"action\":\"spawn\",\"despawned\":" +
+                         std::to_string(despawned) + ",\"requested\":" +
+                         std::to_string(entities.size()) + "}"};
+      } catch (const core::JsonError&) {
+        return error(400, "not-undoable");
+      }
+    }
+    const auto undone = guests.admin_undo_audit(actor, audit_id, sessions.unix_seconds());
+    if (!undone.committed) {
+      if (undone.error == "admin-required") return error(403, undone.error);
+      if (undone.error == "unknown-audit" || undone.error == "unknown-user") {
+        return error(404, undone.error);
+      }
+      if (undone.error == "already-undone") return error(409, undone.error);
+      return error(400, undone.error);
+    }
+    for (const auto& token : undone.affected_tokens) {
+      if (undone.ban_changed) {
+        sessions.refresh_admin_ban(token);
+      } else {
+        sessions.refresh_admin_profile(token);
+      }
+    }
+    return {200, "{\"undone\":true,\"action\":" + core::quote_json(undone.action) +
+                     ",\"restoredAccounts\":" + std::to_string(undone.restored_accounts) + "}"};
   }
   if (auto failure = validate_json_body(body, content_type, 131072)) {
     return *failure;
   }
   try {
     const auto input = core::parse_json(body);
+    if (broadcast_grant) {
+      const auto& scope = input.at("scope").as_string();
+      if (scope != "all" && scope != "online") {
+        return error(400, "invalid-request");
+      }
+      std::vector<store::InventoryEntry> items;
+      if (const auto* raw_items = input.find("items")) {
+        items = inventory_of(*raw_items, catalog);
+        if (items.size() > 100 ||
+            std::any_of(items.begin(), items.end(), [](const auto& item) { return item.count <= 0; })) {
+          return error(400, "invalid-profile");
+        }
+      }
+      std::uint32_t add_stars = 0;
+      if (const auto* raw_stars = input.find("stars")) {
+        const auto value = raw_stars->as_integer();
+        if (value < 0 || value > std::numeric_limits<std::uint32_t>::max()) {
+          return error(400, "invalid-stars");
+        }
+        add_stars = static_cast<std::uint32_t>(value);
+      }
+      std::string note;
+      if (const auto* raw_note = input.find("note")) {
+        note = raw_note->as_string();
+        if (!valid_audit_note(note)) return error(400, "invalid-request");
+      }
+      if (items.empty() && add_stars == 0) {
+        return error(400, "empty-update");
+      }
+      std::optional<std::vector<std::string>> targets;
+      if (scope == "online") {
+        targets = sessions.online_identities();
+      }
+      const std::string scope_label = scope == "online" ? "在线玩家" : "全部玩家";
+      std::string summary = "全服发放（" + scope_label + "）：";
+      std::vector<std::string> parts;
+      for (std::size_t i = 0; i < std::min<std::size_t>(items.size(), 3); ++i) {
+        const auto kind = world::petal_from_client(items[i].type);
+        const auto* def = kind ? catalog.find_petal(*kind) : nullptr;
+        parts.push_back(std::string(rarity_label(items[i].rarity)) + " " +
+                        (def ? def->name : "#" + std::to_string(items[i].type)) + " ×" +
+                        std::to_string(items[i].count));
+      }
+      if (items.size() > 3) {
+        parts.push_back("等共 " + std::to_string(items.size()) + " 项花瓣");
+      }
+      if (add_stars > 0) {
+        parts.push_back("+" + std::to_string(add_stars) + " Stars");
+      }
+      for (std::size_t i = 0; i < parts.size(); ++i) {
+        if (i) summary += "、";
+        summary += parts[i];
+      }
+      if (!note.empty()) {
+        summary += " · " + note;
+      }
+      const auto result =
+          guests.admin_broadcast_grant(actor, items, add_stars, targets, summary, scope_label);
+      if (!result.committed) {
+        return mutation_result({false, result.error});
+      }
+      for (const auto& token : result.affected_tokens) {
+        sessions.refresh_admin_profile(token);
+      }
+      return {200, "{\"saved\":true,\"scope\":" + core::quote_json(scope) +
+                       ",\"affectedAccounts\":" + std::to_string(result.affected_accounts) +
+                       ",\"updatedEntries\":" + std::to_string(result.updated_entries) +
+                       ",\"auditId\":" + std::to_string(result.audit_id) + "}"};
+    }
     if (spawn) {
       const auto& map_id = input.at("map").as_string();
       const auto& revision = input.at("revision").as_string();
@@ -494,14 +762,32 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           !instance->map().reachable(position, world::GardenMap::mob_wall_radius(clearance))) {
         return error(400, "invalid-spawn-point");
       }
-      const auto positions = instance->spawn_mobs_at(*kind, *rarity, position, count);
-      if (positions.empty()) return error(409, "spawn-capacity");
-      std::string result = "{\"spawned\":" + std::to_string(positions.size()) +
+      const auto batch = instance->spawn_mobs_at_tracked(*kind, *rarity, position, count);
+      if (batch.positions.empty()) return error(409, "spawn-capacity");
+      const auto current_rev = map_revision(*instance);
+      std::string undo_payload = "{\"kind\":\"spawn\",\"map\":" + core::quote_json(map_id) +
+                                 ",\"revision\":" + core::quote_json(current_rev) +
+                                 ",\"entities\":[";
+      for (std::size_t i = 0; i < batch.entities.size(); ++i) {
+        if (i) undo_payload += ',';
+        undo_payload += '[' + std::to_string(batch.entities[i].slot) + ',' +
+                        std::to_string(batch.entities[i].generation) + ']';
+      }
+      undo_payload += "]}";
+      const std::string summary =
+          "在 " + map_id + " 生成 " + std::to_string(batch.positions.size()) + " 只 " +
+          std::string(rarity_label(world::client_rarity(*rarity))) + " " + definition->name +
+          "（" + std::to_string(std::llround(position.x)) + ", " +
+          std::to_string(std::llround(position.y)) + "）";
+      const auto audit = guests.admin_record_audit(actor, "spawn", summary, map_id, map_id, true,
+                                                   undo_payload);
+      std::string result = "{\"spawned\":" + std::to_string(batch.positions.size()) +
                            ",\"requested\":" + std::to_string(count) +
                            ",\"map\":" + core::quote_json(map_id) +
-                           ",\"revision\":" + core::quote_json(map_revision(*instance)) +
+                           ",\"revision\":" + core::quote_json(current_rev) +
+                           ",\"auditId\":" + std::to_string(audit.audit_id) +
                            ",\"positions\":[";
-      for (const auto point : positions) {
+      for (const auto point : batch.positions) {
         if (result.back() != '[') result += ',';
         result += point_json(point);
       }
@@ -523,12 +809,105 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         const auto recipients = sessions.broadcast_notice(
             message, {static_cast<std::uint8_t>(rgb >> 16), static_cast<std::uint8_t>(rgb >> 8),
                       static_cast<std::uint8_t>(rgb)});
+        const std::string preview = truncate_utf8(message, 80);
+        const std::string summary =
+            "发送系统通知（" + std::to_string(recipients) + " 人在线）：" + preview;
+        guests.admin_record_audit(actor, "notice", summary, color, "系统通知", false, "");
         return {200, "{\"recipients\":" + std::to_string(recipients) + "}"};
       } catch (const std::invalid_argument&) {
         return error(400, "invalid-notice");
       }
     }
     const auto version = version_of(input);
+    if (bulk_grant) {
+      auto id = route.substr(user_prefix.size());
+      id.remove_suffix(bulk_suffix.size());
+      const auto account = guests.account_by_public_id(std::string(id));
+      if (!account) {
+        return error(404, "unknown-user");
+      }
+      const auto& mode_name = input.at("mode").as_string();
+      store::BulkGrantMode mode;
+      if (mode_name == "set") {
+        mode = store::BulkGrantMode::set;
+      } else if (mode_name == "min") {
+        mode = store::BulkGrantMode::min;
+      } else if (mode_name == "add") {
+        mode = store::BulkGrantMode::add;
+      } else {
+        return error(400, "invalid-request");
+      }
+      const auto rarity_min = input.at("rarityMin").as_integer();
+      const auto rarity_max = input.at("rarityMax").as_integer();
+      const auto count = input.at("count").as_integer();
+      if (rarity_min < 0 || rarity_max > 9 || rarity_min > rarity_max || count < 0 ||
+          count > std::numeric_limits<std::uint32_t>::max()) {
+        return error(400, "invalid-profile");
+      }
+      std::vector<const world::PetalDefinition*> selected_petals;
+      if (const auto* types = input.find("types")) {
+        if (!types->is_array() || types->items().empty() ||
+            types->size() > world::petal_registry.size()) {
+          return error(400, "invalid-profile");
+        }
+        std::set<std::uint32_t> seen;
+        for (const auto& entry : types->items()) {
+          const auto raw_type = entry.as_integer();
+          const auto kind = world::petal_from_client(raw_type);
+          const auto* definition = kind ? catalog.find_petal(*kind) : nullptr;
+          if (!definition || !seen.insert(static_cast<std::uint32_t>(raw_type)).second) {
+            return error(400, "invalid-profile");
+          }
+          selected_petals.push_back(definition);
+        }
+      } else {
+        selected_petals.reserve(catalog.petals().size());
+        for (const auto& definition : catalog.petals()) {
+          selected_petals.push_back(&definition);
+        }
+      }
+      std::vector<store::InventoryEntry> items;
+      items.reserve(selected_petals.size() * static_cast<std::size_t>(rarity_max - rarity_min + 1));
+      const bool clearing = mode == store::BulkGrantMode::set && count == 0;
+      for (const auto* definition : selected_petals) {
+        const auto type_id = world::client_petal(definition->kind);
+        for (int r = static_cast<int>(rarity_min); r <= static_cast<int>(rarity_max); ++r) {
+          if (!clearing && !definition->rarities[static_cast<world::Rarity>(r)]) continue;
+          items.push_back({type_id, r, count});
+        }
+      }
+      std::optional<std::uint32_t> level;
+      if (const auto* value = input.find("level")) {
+        const auto number = value->as_integer();
+        if (number < 1 ||
+            number > static_cast<std::int64_t>(core::level_experience_thresholds.size())) {
+          return error(400, "invalid-level");
+        }
+        level = static_cast<std::uint32_t>(number);
+      }
+      std::optional<std::uint32_t> stars;
+      if (const auto* value = input.find("stars")) {
+        const auto number = value->as_integer();
+        if (number < 0 || number > std::numeric_limits<std::uint32_t>::max()) {
+          return error(400, "invalid-stars");
+        }
+        stars = static_cast<std::uint32_t>(number);
+      }
+      if (items.empty() && !level && !stars) {
+        return error(400, "empty-update");
+      }
+      const auto result =
+          guests.admin_bulk_grant_user(actor, *account, version, items, mode, level, stars);
+      if (!result.committed) {
+        return mutation_result({false, result.error});
+      }
+      if (result.updated > 0 || level || stars) {
+        sessions.refresh_admin_profile(*account);
+      }
+      return {200, "{\"saved\":true,\"updated\":" + std::to_string(result.updated) +
+                       ",\"version\":" + core::quote_json(std::to_string(result.version)) +
+                       ",\"auditId\":" + std::to_string(result.audit_id) + "}"};
+    }
     if (route == "/world/admin/unique" && method == "PATCH") {
       const auto result = guests.admin_update_unique(
           actor, input.at("type").as_integer(), version, input.at("readyAtMs").as_integer(),

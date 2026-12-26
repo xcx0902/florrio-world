@@ -89,6 +89,9 @@ test(
       const id = createHash('sha256')
         .update('passkey-user/1:' + player.token)
         .digest('hex');
+      const adminId = createHash('sha256')
+        .update('passkey-user/1:' + admin.token)
+        .digest('hex');
       for (const route of [
         'users',
         'catalog',
@@ -628,9 +631,190 @@ test(
       assert.ok(cleared.uniques[0].readyAtMs <= cleared.nowMs);
       assert.equal(cleared.uniques[0].ownerId, id);
       assert.equal(cleared.uniques[0].forgedAtMs, forgedAtMs);
+
+      // Verify user detail exposes forgedUniques separately from permanent inventory,
+      // and bulk-grant enforces auth, version locking, modes, overflow protection and clearing.
+      const beforeBulk = await profile(id);
+      assert.equal(beforeBulk.forgedUniques.length, 1);
+      assert.equal(beforeBulk.forgedUniques[0].type, 5);
+      const bulk = (body, token) => request('users/' + id + '/bulk-grant', { method: 'POST', body, token });
+      assert.equal((await bulk({ version: beforeBulk.version, mode: 'min', rarityMin: 0, rarityMax: 0, count: 1 }, '')).status, 401);
+      assert.equal((await bulk({ version: beforeBulk.version, mode: 'min', rarityMin: 0, rarityMax: 0, count: 1 }, player.token)).status, 403);
+      for (const bad of [
+        { version: beforeBulk.version, mode: 'unknown', rarityMin: 0, rarityMax: 0, count: 1 },
+        { version: beforeBulk.version, mode: 'min', rarityMin: 5, rarityMax: 3, count: 1 },
+        { version: beforeBulk.version, mode: 'min', rarityMin: 0, rarityMax: 10, count: 1 },
+        { version: beforeBulk.version, mode: 'min', rarityMin: 0, rarityMax: 0, count: -1 },
+        { version: beforeBulk.version, mode: 'min', rarityMin: 0, rarityMax: 0, count: 1, level: 999 },
+        { version: beforeBulk.version, mode: 'min', rarityMin: 0, rarityMax: 0, count: 1, types: [] },
+        { version: beforeBulk.version, mode: 'min', rarityMin: 9, rarityMax: 9, count: 4294967295, types: [5] },
+      ]) {
+        assert.equal((await bulk(bad)).status, 400);
+      }
+      assert.equal((await bulk({ version: '999999', mode: 'min', rarityMin: 0, rarityMax: 0, count: 5 })).status, 409);
+      const grantSuper = await bulk({
+        version: beforeBulk.version,
+        mode: 'min',
+        rarityMin: 6,
+        rarityMax: 7,
+        count: 99,
+        level: 50,
+        stars: 500,
+      });
+      assert.equal(grantSuper.status, 200);
+      const grantSuperBody = await grantSuper.json();
+      assert.equal(grantSuperBody.saved, true);
+      assert.ok(grantSuperBody.updated >= 200);
+      const afterSuper = await profile(id);
+      assert.equal(afterSuper.level, 50);
+      assert.equal(afterSuper.stars, 500);
+      assert.equal(afterSuper.inventory.find((i) => i.type === 1 && i.rarity === 6)?.count, 99);
+      assert.equal(afterSuper.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, 99);
+      // Grant permanent Unique copy (independent of forged_uniques) and verify add mode.
+      const grantUnique = await bulk({
+        version: afterSuper.version,
+        mode: 'add',
+        rarityMin: 9,
+        rarityMax: 9,
+        count: 1,
+        types: [1, 5],
+      });
+      assert.equal(grantUnique.status, 200);
+      const afterUnique = await profile(id);
+      assert.equal(afterUnique.inventory.find((i) => i.type === 5 && i.rarity === 9)?.count, 1);
+      assert.equal(afterUnique.forgedUniques.length, 1);
+      // Clear all petals via set 0.
+      const clearAll = await bulk({
+        version: afterUnique.version,
+        mode: 'set',
+        rarityMin: 0,
+        rarityMax: 9,
+        count: 0,
+      });
+      assert.equal(clearAll.status, 200);
+      const afterClear = await profile(id);
+      assert.deepEqual(afterClear.inventory.filter((i) => i.count > 0), []);
+      assert.equal(afterClear.forgedUniques.length, 1, 'clearing inventory leaves global forged ownership intact');
+
+      // Verify map players endpoint requires admin auth and returns player coordinates.
+      assert.equal((await request('maps/garden/players', { token: '' })).status, 401);
+      assert.equal((await request('maps/garden/players', { token: player.token })).status, 403);
+      const gardenDetail = await (await request('maps/garden')).json();
+      assert.ok(Array.isArray(gardenDetail.players));
+      const gardenPlayers = await (await request('maps/garden/players')).json();
+      assert.equal(gardenPlayers.map, 'garden');
+      assert.ok(Array.isArray(gardenPlayers.players));
+
+      // Verify server-wide broadcast-grant (all / online), audit log & one-click undo.
+      const broadcast = (body, token) => request('broadcast-grant', { method: 'POST', body, token });
+      assert.equal((await broadcast({ scope: 'all', items: [{ type: 1, rarity: 7, count: 2 }] }, '')).status, 401);
+      assert.equal((await broadcast({ scope: 'all', items: [{ type: 1, rarity: 7, count: 2 }] }, player.token)).status, 403);
+      assert.equal((await request('audit', { token: '' })).status, 401);
+      assert.equal((await request('audit', { token: player.token })).status, 403);
+      assert.equal((await broadcast({ scope: 'invalid', items: [{ type: 1, rarity: 0, count: 1 }] })).status, 400);
+      assert.equal((await broadcast({ scope: 'all', items: [], stars: 0 })).status, 400);
+      assert.equal((await broadcast({ scope: 'online', items: [{ type: 1, rarity: 0, count: 1 }] })).status, 400);
+
+      const adminBeforeBc = await profile(adminId);
+      const playerBeforeBc = await profile(id);
+      const bcRes = await broadcast({
+        scope: 'all',
+        items: [
+          { type: 1, rarity: 7, count: 3 },
+          { type: 1, rarity: 9, count: 1 },
+        ],
+        stars: 250,
+        note: '全服补偿测试',
+      });
+      assert.equal(bcRes.status, 200);
+      const bcBody = await bcRes.json();
+      assert.equal(bcBody.saved, true);
+      assert.ok(bcBody.affectedAccounts >= 2);
+      assert.ok(bcBody.auditId > 0);
+      const adminAfterBc = await profile(adminId);
+      const playerAfterBc = await profile(id);
+      assert.equal(
+        (adminAfterBc.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count || 0) -
+          (adminBeforeBc.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count || 0),
+        3,
+      );
+      assert.equal(
+        (playerAfterBc.inventory.find((i) => i.type === 1 && i.rarity === 9)?.count || 0) -
+          (playerBeforeBc.inventory.find((i) => i.type === 1 && i.rarity === 9)?.count || 0),
+        1,
+      );
+      assert.equal(playerAfterBc.stars - playerBeforeBc.stars, 250);
+
+      // Verify audit endpoint lists actions without leaking tokens or internal undo payloads.
+      const auditRes = await request('audit?limit=50');
+      assert.equal(auditRes.status, 200);
+      const auditText = await auditRes.text();
+      assert.ok(!auditText.includes(admin.token), 'audit log must never leak admin bearer token');
+      assert.ok(!auditText.includes(player.token), 'audit log must never leak player bearer token');
+      assert.ok(!auditText.includes('undoPayload') && !auditText.includes('fullChunks'), 'audit log must not expose internal undo payloads');
+      const auditJson = JSON.parse(auditText);
+      const bcAudit = auditJson.entries.find((e) => e.id === bcBody.auditId);
+      assert.ok(bcAudit && bcAudit.action === 'broadcast_grant' && bcAudit.undoable === true && bcAudit.undoneAt === null);
+
+      // Undo broadcast-grant: auth checks, rollback, and double-undo 409.
+      assert.equal((await request(`audit/${bcBody.auditId}/undo`, { method: 'POST', body: {}, token: '' })).status, 401);
+      assert.equal((await request(`audit/${bcBody.auditId}/undo`, { method: 'POST', body: {}, token: player.token })).status, 403);
+      const undoBc = await request(`audit/${bcBody.auditId}/undo`, { method: 'POST', body: {} });
+      assert.equal(undoBc.status, 200);
+      const undoBcBody = await undoBc.json();
+      assert.equal(undoBcBody.undone, true);
+      assert.equal(undoBcBody.action, 'broadcast_grant');
+      assert.equal(undoBcBody.restoredAccounts, bcBody.affectedAccounts);
+      assert.equal((await request(`audit/${bcBody.auditId}/undo`, { method: 'POST', body: {} })).status, 409);
+      const playerAfterUndo = await profile(id);
+      assert.equal(playerAfterUndo.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count || 0,
+        playerBeforeBc.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count || 0);
+      assert.equal(playerAfterUndo.inventory.find((i) => i.type === 1 && i.rarity === 9)?.count || 0,
+        playerBeforeBc.inventory.find((i) => i.type === 1 && i.rarity === 9)?.count || 0);
+      assert.equal(playerAfterUndo.stars, playerBeforeBc.stars);
+
+      // Verify tracked spawn returns auditId and undo despawns surviving live mobs.
+      const spawnRes = await request('spawn', {
+        method: 'POST',
+        body: {
+          map: 'garden',
+          revision: gardenDetail.revision,
+          type: 1,
+          rarity: 7,
+          count: 2,
+          x: gardenDetail.spawn.x,
+          y: gardenDetail.spawn.y,
+        },
+      });
+      assert.equal(spawnRes.status, 200);
+      const spawnBody = await spawnRes.json();
+      assert.equal(spawnBody.spawned, 2);
+      assert.ok(spawnBody.auditId > 0);
+      const undoSpawn = await request(`audit/${spawnBody.auditId}/undo`, { method: 'POST', body: {} });
+      assert.equal(undoSpawn.status, 200);
+      const undoSpawnBody = await undoSpawn.json();
+      assert.equal(undoSpawnBody.undone, true);
+      assert.equal(undoSpawnBody.action, 'spawn');
+      assert.equal(undoSpawnBody.despawned, 2);
+      assert.equal((await request(`audit/${spawnBody.auditId}/undo`, { method: 'POST', body: {} })).status, 409);
+
+      // Verify undo of bulk-grant (clearAll) restores player's pre-clear petals cleanly.
+      const clearAuditId = (await (await request('audit?limit=50&action=bulk_grant')).json()).entries[0]?.id;
+      assert.ok(clearAuditId > 0);
+      const undoClear = await request(`audit/${clearAuditId}/undo`, { method: 'POST', body: {} });
+      assert.equal(undoClear.status, 200);
+      const restoredAfterClear = await profile(id);
+      assert.equal(restoredAfterClear.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, 99);
+      assert.equal(restoredAfterClear.inventory.find((i) => i.type === 5 && i.rarity === 9)?.count, 1);
+
       sql(database, 'UPDATE guests SET is_admin=0 WHERE token=?', [admin.token]);
       assert.equal((await patch(change)).status, 403);
       assert.equal((await request('users')).status, 403);
+      assert.equal((await request('audit')).status, 403);
+      assert.equal((await broadcast({ scope: 'all', items: [{ type: 1, rarity: 0, count: 1 }] })).status, 403);
+      assert.equal((await request(`audit/${bcBody.auditId}/undo`, { method: 'POST', body: {} })).status, 403);
+      assert.equal((await bulk({ version: afterClear.version, mode: 'min', rarityMin: 0, rarityMax: 0, count: 1 })).status, 403);
+      assert.equal((await request('maps/garden/players')).status, 403);
       assert.equal((await request('notices', { method: 'POST', body: notice })).status, 403);
       assert.equal((await request('settings', { method: 'PUT', body: settings })).status, 403);
       assert.deepEqual(await policy(), { allowGuests: false, cancelMarkConfinement: true, catalog: defaultCatalog });

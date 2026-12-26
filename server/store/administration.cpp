@@ -1,6 +1,7 @@
 #include "store/guests.hpp"
 
 #include "core/id.hpp"
+#include "core/json.hpp"
 #include "core/level_stats.hpp"
 #include "core/npc_rules.hpp"
 #include "store/account_queries.hpp"
@@ -39,6 +40,60 @@ bool valid_admin_inventory(const std::vector<InventoryEntry>& inventory) {
     }
   }
   return true;
+}
+
+std::string profile_name(sqlite3* db, const std::string& account) {
+  Statement query(db, "SELECT COALESCE(name,'') FROM profiles WHERE account=?1", account);
+  return query.step() == SQLITE_ROW ? column_text(query.value, 0) : std::string{};
+}
+
+std::int64_t insert_audit_row(sqlite3* db, const std::string& actor, std::string_view action,
+                              std::string_view summary, std::string_view target_id,
+                              std::string_view target_name, bool undoable,
+                              std::string_view undo_payload) {
+  const auto actor_name = profile_name(db, actor);
+  run(db,
+      "INSERT INTO admin_audit_logs(actor,actor_name,action,summary,target_id,target_name,"
+      "undoable,undo_payload) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",
+      actor, actor_name, std::string(action), std::string(summary), std::string(target_id),
+      std::string(target_name), undoable ? 1 : 0, std::string(undo_payload));
+  return sqlite3_last_insert_rowid(db);
+}
+
+std::string encode_inv_array(const std::vector<InventoryEntry>& entries) {
+  std::string out = "[";
+  for (const auto& item : entries) {
+    if (out.size() > 1) out += ',';
+    out += '[' + std::to_string(item.type) + ',' + std::to_string(item.rarity) + ',' +
+           std::to_string(item.count) + ']';
+  }
+  out += ']';
+  return out;
+}
+
+std::string encode_user_restore_payload(const std::string& account, bool exp_changed,
+                                        std::int64_t prev_exp, bool stars_changed,
+                                        std::uint32_t prev_stars,
+                                        const std::vector<InventoryEntry>& prev_inv,
+                                        bool restore_talents, const core::TalentSet& prev_talents) {
+  std::string out = "{\"kind\":\"user_restore\",\"account\":" + core::quote_json(account) +
+                    ",\"expChanged\":" + (exp_changed ? "true" : "false") +
+                    ",\"prevExp\":" + std::to_string(prev_exp) +
+                    ",\"starsChanged\":" + (stars_changed ? "true" : "false") +
+                    ",\"prevStars\":" + std::to_string(prev_stars) +
+                    ",\"inv\":" + encode_inv_array(prev_inv) +
+                    ",\"restoreTalents\":" + (restore_talents ? "true" : "false") +
+                    ",\"talents\":[";
+  if (restore_talents) {
+    bool first = true;
+    for (const auto id : prev_talents) {
+      if (!first) out += ',';
+      first = false;
+      out += std::to_string(id);
+    }
+  }
+  out += "]}";
+  return out;
 }
 
 }  // namespace
@@ -265,20 +320,38 @@ AdminResult Guests::admin_ban_user(const std::string& actor, const std::string& 
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   if (!administrator(db_, actor)) return {false, "admin-required"};
-  Statement profile(db_, "SELECT COALESCE(b.version,0) FROM profiles p "
-                        "LEFT JOIN account_bans b ON b.account=p.account WHERE p.account=?1", account);
+  Statement profile(db_,
+                    "SELECT COALESCE(b.version,0),COALESCE(b.ban_until,0),COALESCE(p.name,'') "
+                    "FROM profiles p LEFT JOIN account_bans b ON b.account=p.account "
+                    "WHERE p.account=?1",
+                    account);
   if (profile.step() != SQLITE_ROW) return {false, "unknown-user"};
   if (version >= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()) ||
       static_cast<std::uint64_t>(sqlite3_column_int64(profile.value, 0)) != version) {
     return {false, "version-conflict"};
   }
+  const auto prev_until = sqlite3_column_int64(profile.value, 1);
+  const auto target_name = column_text(profile.value, 2);
   const auto until = !duration_seconds ? std::numeric_limits<std::int64_t>::max()
       : *duration_seconds == 0 ? 0 : static_cast<std::int64_t>(std::ceil(now)) + *duration_seconds;
   run(db_, "INSERT INTO account_bans(account,ban_until,version) VALUES(?1,?2,?3) "
            "ON CONFLICT(account) DO UPDATE SET ban_until=excluded.ban_until,version=excluded.version",
       account, until, static_cast<std::int64_t>(version + 1));
+  const std::string action = duration_seconds && *duration_seconds == 0 ? "unban" : "ban";
+  std::string summary;
+  if (!duration_seconds) {
+    summary = "永久封禁玩家";
+  } else if (*duration_seconds == 0) {
+    summary = "解除玩家封禁";
+  } else {
+    summary = "限时封禁 " + std::to_string(*duration_seconds) + " 秒";
+  }
+  const std::string payload = "{\"kind\":\"ban_restore\",\"account\":" + core::quote_json(account) +
+                              ",\"prevBanUntil\":" + std::to_string(prev_until) + "}";
+  const auto audit_id = insert_audit_row(db_, actor, action, summary, public_account_id(account),
+                                         target_name, true, payload);
   transaction.commit();
-  return {true, {}};
+  return {true, {}, audit_id};
 }
 
 StarterGrant Guests::starter_grant() const {
@@ -469,12 +542,20 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
       run(db_, "INSERT INTO bug_reward_pool(type,rarity) VALUES(?1,?2)", item.type, item.rarity);
     }
   }
+  std::string summary = "更新全局设置（掉落倍率 ×" + std::to_string(base_drop_multiplier) +
+                        "，游客=" + (allow_guests ? "允许" : "禁止");
+  if (area_per_mob) summary += "，刷怪面积=" + std::to_string(*area_per_mob);
+  if (cancel_mark_confinement) {
+    summary += *cancel_mark_confinement ? "，取消Mark禁足" : "，启用Mark禁足";
+  }
+  summary += "）";
+  const auto audit_id = insert_audit_row(db_, actor, "settings", summary, "", "全局设置", false, "");
   transaction.commit();
   if (squad_level_limit) {
     squad_level_limit_.store(static_cast<std::uint32_t>(*squad_level_limit),
                              std::memory_order_relaxed);
   }
-  return {true, {}};
+  return {true, {}, audit_id};
 }
 
 std::vector<PublicUnique> Guests::public_uniques() const {
@@ -510,8 +591,13 @@ AdminResult Guests::admin_update_unique(const std::string& actor, std::int64_t t
            "AND round(ready_at*1000)=?4 AND forged_at<=?1",
       now + remaining_seconds, type, forge_count, ready_at_ms);
   if (sqlite3_changes(db_) != 1) return {false, "version-conflict"};
+  const auto audit_id = insert_audit_row(
+      db_, actor, "unique_cooldown",
+      "调整 Unique #" + std::to_string(type) + " 剩余冷却为 " +
+          std::to_string(remaining_seconds) + " 秒",
+      std::to_string(type), "#" + std::to_string(type), false, "");
   transaction.commit();
-  return {true, {}};
+  return {true, {}, audit_id};
 }
 
 AdminResult Guests::admin_update_starter(const std::string& actor, std::uint64_t version,
@@ -532,16 +618,30 @@ AdminResult Guests::admin_update_starter(const std::string& actor, std::uint64_t
   if (sqlite3_changes(db_) != 1) {
     return {false, "version-conflict"};
   }
+  std::vector<InventoryEntry> prev_starter;
+  Statement prev_query(db_, "SELECT type,rarity,count FROM starter_grant ORDER BY type,rarity");
+  while (prev_query.step() == SQLITE_ROW) {
+    prev_starter.push_back({static_cast<std::uint32_t>(sqlite3_column_int(prev_query.value, 0)),
+                            sqlite3_column_int(prev_query.value, 1),
+                            sqlite3_column_int64(prev_query.value, 2)});
+  }
   execute(db_, "DELETE FROM starter_grant");
+  std::size_t active_items{};
   for (const auto& item : inventory) {
     if (item.count == 0) {
       continue;
     }
     run(db_, "INSERT INTO starter_grant(type,rarity,count) VALUES(?1,?2,?3)", item.type,
         item.rarity, item.count);
+    ++active_items;
   }
+  const std::string payload =
+      "{\"kind\":\"starter_restore\",\"inv\":" + encode_inv_array(prev_starter) + "}";
+  const auto audit_id = insert_audit_row(
+      db_, actor, "starter_grant",
+      "更新初始花瓣（共 " + std::to_string(active_items) + " 项）", "", "初始花瓣", true, payload);
   transaction.commit();
-  return {true, {}};
+  return {true, {}, audit_id};
 }
 
 AdminResult Guests::admin_update_user(const std::string& actor, const std::string& account,
@@ -559,7 +659,9 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
   if (!administrator(db_, actor)) {
     return {false, "admin-required"};
   }
-  Statement profile(db_, "SELECT version,experience FROM profiles WHERE account=?1", account);
+  Statement profile(db_,
+                    "SELECT version,experience,stars,COALESCE(name,'') FROM profiles WHERE account=?1",
+                    account);
   if (profile.step() != SQLITE_ROW) {
     return {false, "unknown-user"};
   }
@@ -567,31 +669,621 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
       version >= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
     return {false, "version-conflict"};
   }
-  const auto previous_level = core::level_from_experience(sqlite3_column_int64(profile.value, 1));
+  const auto previous_exp = sqlite3_column_int64(profile.value, 1);
+  const auto previous_stars = static_cast<std::uint32_t>(sqlite3_column_int64(profile.value, 2));
+  const auto target_name = column_text(profile.value, 3);
+  const auto previous_level = core::level_from_experience(previous_exp);
   const auto before_talents = read_talents(db_, account);
   const auto old_slots = read_equipment_slots(db_, account);
   auto new_slots = core::talent_effects(before_talents).slots;
+  bool talents_wiped = false;
   if (level && *level < previous_level && !within_talent_budget(before_talents, *level)) {
     run(db_, "DELETE FROM talents WHERE account=?1", account);
     new_slots = core::talent_effects({}).slots;
+    talents_wiped = !before_talents.empty();
   }
+  std::vector<InventoryEntry> prev_inv;
+  prev_inv.reserve(inventory.size());
   for (const auto& item : inventory) {
+    const auto prev_count = owned(db_, account, item.type, item.rarity);
     if (item.count > std::numeric_limits<std::uint32_t>::max() -
-                         (usable_owned(db_, account, item.type, item.rarity) -
-                          owned(db_, account, item.type, item.rarity))) {
+                         (usable_owned(db_, account, item.type, item.rarity) - prev_count)) {
       return {false, "inventory-overflow"};
+    }
+    if (prev_count != item.count) {
+      prev_inv.push_back({item.type, item.rarity, prev_count});
     }
     set_balance(db_, account, item.type, item.rarity, item.count);
   }
   remap_equipment(db_, account, old_slots, new_slots, InventoryCheck::required);
+  const bool exp_changed = level.has_value() && *level != previous_level;
+  const bool stars_changed = stars.has_value() && *stars != previous_stars;
   // Saving inventory alone preserves progress within the current level.
   run(db_, "UPDATE profiles SET version=version+1,experience=?2,"
            "stars=CASE WHEN ?3<0 THEN stars ELSE ?3 END WHERE account=?1", account,
-      level && *level != previous_level ? core::level_experience_thresholds.at(*level - 1)
-                                        : sqlite3_column_int64(profile.value, 1),
+      exp_changed ? core::level_experience_thresholds.at(*level - 1) : previous_exp,
       stars ? static_cast<std::int64_t>(*stars) : -1);
+  std::string summary = "修改存档";
+  std::vector<std::string> parts;
+  if (!prev_inv.empty()) parts.push_back("花瓣 " + std::to_string(prev_inv.size()) + " 项");
+  if (exp_changed) {
+    parts.push_back("等级 " + std::to_string(previous_level) + "→" + std::to_string(*level));
+  }
+  if (stars_changed) {
+    parts.push_back("Stars " + std::to_string(previous_stars) + "→" + std::to_string(*stars));
+  }
+  if (!parts.empty()) {
+    summary += "：";
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+      if (i) summary += "，";
+      summary += parts[i];
+    }
+  }
+  const bool any_change = !prev_inv.empty() || exp_changed || stars_changed;
+  std::int64_t audit_id{};
+  if (any_change) {
+    const auto payload = encode_user_restore_payload(account, exp_changed, previous_exp,
+                                                     stars_changed, previous_stars, prev_inv,
+                                                     talents_wiped, before_talents);
+    audit_id = insert_audit_row(db_, actor, "user_edit", summary, public_account_id(account),
+                                target_name, true, payload);
+  }
   transaction.commit();
-  return {true, {}};
+  return {true, {}, audit_id};
+}
+
+std::vector<UserForgedUnique> Guests::user_forged_uniques(const std::string& token) const {
+  if (memory_) return {};
+  std::lock_guard lock(mutex_);
+  Statement query(db_,
+                  "SELECT type,round(forged_at*1000),round(ready_at*1000) "
+                  "FROM forged_uniques WHERE owner=?1 ORDER BY type",
+                  token);
+  std::vector<UserForgedUnique> result;
+  while (query.step() == SQLITE_ROW) {
+    result.push_back({static_cast<std::uint32_t>(sqlite3_column_int(query.value, 0)),
+                      sqlite3_column_int64(query.value, 1),
+                      sqlite3_column_int64(query.value, 2)});
+  }
+  return result;
+}
+
+BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const std::string& account,
+                                              std::uint64_t version,
+                                              const std::vector<InventoryEntry>& items,
+                                              BulkGrantMode mode,
+                                              std::optional<std::uint32_t> level,
+                                              std::optional<std::uint32_t> stars) {
+  if (memory_) return {false, "unavailable-in-rift", 0, 0, 0};
+  if (!valid_admin_inventory(items) ||
+      (level && (*level < 1 || *level > core::level_experience_thresholds.size()))) {
+    return {false, "invalid-profile", 0, 0, 0};
+  }
+  if (items.empty() && !level && !stars) {
+    return {false, "empty-update", 0, 0, 0};
+  }
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) {
+    return {false, "admin-required", 0, 0, 0};
+  }
+  Statement profile(db_,
+                    "SELECT version,experience,stars,COALESCE(name,'') FROM profiles WHERE account=?1",
+                    account);
+  if (profile.step() != SQLITE_ROW) {
+    return {false, "unknown-user", 0, 0, 0};
+  }
+  if (static_cast<std::uint64_t>(sqlite3_column_int64(profile.value, 0)) != version ||
+      version >= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+    return {false, "version-conflict", 0, 0, 0};
+  }
+  const auto previous_exp = sqlite3_column_int64(profile.value, 1);
+  const auto previous_stars = static_cast<std::uint32_t>(sqlite3_column_int64(profile.value, 2));
+  const auto target_name = column_text(profile.value, 3);
+  const auto previous_level = core::level_from_experience(previous_exp);
+  const auto before_talents = read_talents(db_, account);
+  const auto old_slots = read_equipment_slots(db_, account);
+  auto new_slots = core::talent_effects(before_talents).slots;
+  bool talents_wiped = false;
+  if (level && *level < previous_level && !within_talent_budget(before_talents, *level)) {
+    run(db_, "DELETE FROM talents WHERE account=?1", account);
+    new_slots = core::talent_effects({}).slots;
+    talents_wiped = !before_talents.empty();
+  }
+
+  std::map<std::pair<std::uint32_t, int>, std::int64_t> existing;
+  Statement inv_query(db_, "SELECT type,rarity,count FROM inventory WHERE account=?1", account);
+  while (inv_query.step() == SQLITE_ROW) {
+    existing.emplace(
+        std::pair{static_cast<std::uint32_t>(sqlite3_column_int(inv_query.value, 0)),
+                  sqlite3_column_int(inv_query.value, 1)},
+        sqlite3_column_int64(inv_query.value, 2));
+  }
+  std::set<std::uint32_t> forged_types;
+  Statement forged_query(db_, "SELECT type FROM forged_uniques WHERE owner=?1", account);
+  while (forged_query.step() == SQLITE_ROW) {
+    forged_types.insert(static_cast<std::uint32_t>(sqlite3_column_int(forged_query.value, 0)));
+  }
+
+  constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+  std::size_t updated{};
+  std::vector<InventoryEntry> prev_inv;
+  prev_inv.reserve(items.size());
+  for (const auto& item : items) {
+    const auto it = existing.find({item.type, item.rarity});
+    const std::int64_t current = it == existing.end() ? 0 : it->second;
+    const std::int64_t forged_bonus =
+        (item.rarity == 9 && forged_types.contains(item.type)) ? 1 : 0;
+    const std::int64_t max_ordinary = max_u32 - forged_bonus;
+    std::int64_t target = current;
+    if (mode == BulkGrantMode::set) {
+      if (item.count > max_ordinary) return {false, "inventory-overflow", 0, 0, 0};
+      target = item.count;
+    } else if (mode == BulkGrantMode::min) {
+      if (item.count > max_ordinary) return {false, "inventory-overflow", 0, 0, 0};
+      target = std::max(current, item.count);
+    } else {
+      if (item.count > max_ordinary - current) return {false, "inventory-overflow", 0, 0, 0};
+      target = current + item.count;
+    }
+    if (target != current) {
+      prev_inv.push_back({item.type, item.rarity, current});
+      set_balance(db_, account, item.type, item.rarity, target);
+      ++updated;
+    }
+  }
+  const bool level_changed = level.has_value() && *level != previous_level;
+  const bool stars_changed = stars.has_value() && *stars != previous_stars;
+  if (updated == 0 && !level_changed && !stars_changed) {
+    transaction.commit();
+    return {true, {}, 0, version, 0};
+  }
+  remap_equipment(db_, account, old_slots, new_slots, InventoryCheck::required);
+  run(db_, "UPDATE profiles SET version=version+1,experience=?2,"
+           "stars=CASE WHEN ?3<0 THEN stars ELSE ?3 END WHERE account=?1",
+      account,
+      level_changed ? core::level_experience_thresholds.at(*level - 1) : previous_exp,
+      stars ? static_cast<std::int64_t>(*stars) : -1);
+  const bool clearing = mode == BulkGrantMode::set && !items.empty() && items.front().count == 0;
+  std::string summary = clearing ? "单人批量清空"
+                        : mode == BulkGrantMode::min ? "单人批量补足"
+                        : mode == BulkGrantMode::set ? "单人批量设为"
+                                                     : "单人批量累加";
+  summary += "：更新 " + std::to_string(updated) + " 项花瓣";
+  if (level_changed) {
+    summary += "，等级 " + std::to_string(previous_level) + "→" + std::to_string(*level);
+  }
+  if (stars_changed) {
+    summary += "，Stars " + std::to_string(previous_stars) + "→" + std::to_string(*stars);
+  }
+  const auto payload = encode_user_restore_payload(account, level_changed, previous_exp,
+                                                   stars_changed, previous_stars, prev_inv,
+                                                   talents_wiped, before_talents);
+  const auto audit_id = insert_audit_row(db_, actor, "bulk_grant", summary,
+                                         public_account_id(account), target_name, true, payload);
+  transaction.commit();
+  return {true, {}, updated, version + 1, audit_id};
+}
+
+BroadcastGrantResult Guests::admin_broadcast_grant(
+    const std::string& actor, const std::vector<InventoryEntry>& items, std::uint32_t add_stars,
+    const std::optional<std::vector<std::string>>& target_accounts, const std::string& summary,
+    const std::string& scope_label) {
+  if (memory_) return {false, "unavailable-in-rift"};
+  if (!valid_admin_inventory(items) ||
+      std::any_of(items.begin(), items.end(), [](const auto& item) { return item.count <= 0; })) {
+    return {false, "invalid-profile"};
+  }
+  if (items.empty() && add_stars == 0) {
+    return {false, "empty-update"};
+  }
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) {
+    return {false, "admin-required"};
+  }
+
+  struct ProfileRow {
+    std::uint64_t version{};
+    std::uint32_t stars{};
+  };
+  std::map<std::string, ProfileRow> profiles;
+  Statement prof_query(db_, "SELECT account,version,stars FROM profiles ORDER BY account");
+  while (prof_query.step() == SQLITE_ROW) {
+    profiles.emplace(column_text(prof_query.value, 0),
+                     ProfileRow{static_cast<std::uint64_t>(sqlite3_column_int64(prof_query.value, 1)),
+                                static_cast<std::uint32_t>(sqlite3_column_int64(prof_query.value, 2))});
+  }
+
+  std::vector<std::string> targets;
+  if (target_accounts) {
+    std::set<std::string> seen;
+    for (const auto& token : *target_accounts) {
+      if (profiles.contains(token) && seen.insert(token).second) {
+        targets.push_back(token);
+      }
+    }
+  } else {
+    targets.reserve(profiles.size());
+    for (const auto& [token, row] : profiles) {
+      (void)row;
+      targets.push_back(token);
+    }
+  }
+  if (targets.empty()) {
+    return {false, "no-recipients"};
+  }
+
+  const bool has_unique_item =
+      std::any_of(items.begin(), items.end(), [](const auto& item) { return item.rarity == 9; });
+  std::set<std::pair<std::string, std::uint32_t>> forged_owners;
+  if (has_unique_item) {
+    Statement forged_query(db_, "SELECT owner,type FROM forged_uniques");
+    while (forged_query.step() == SQLITE_ROW) {
+      forged_owners.emplace(column_text(forged_query.value, 0),
+                            static_cast<std::uint32_t>(sqlite3_column_int(forged_query.value, 1)));
+    }
+  }
+
+  // Load existing balances once per requested (type, rarity) rather than per account.
+  std::vector<std::map<std::string, std::int64_t>> balances(items.size());
+  for (std::size_t idx = 0; idx < items.size(); ++idx) {
+    Statement bal_query(db_, "SELECT account,count FROM inventory WHERE type=?1 AND rarity=?2",
+                        items[idx].type, items[idx].rarity);
+    while (bal_query.step() == SQLITE_ROW) {
+      balances[idx].emplace(column_text(bal_query.value, 0),
+                            sqlite3_column_int64(bal_query.value, 1));
+    }
+  }
+
+  constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+  constexpr auto max_ver = static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max());
+  BroadcastGrantResult result;
+  std::vector<std::string> full_accounts;
+  struct PartialAccount {
+    std::string token;
+    std::uint32_t stars{};
+    std::vector<InventoryEntry> deltas;
+  };
+  std::vector<PartialAccount> partial_accounts;
+
+  for (const auto& account : targets) {
+    const auto& prof = profiles.at(account);
+    if (prof.version >= max_ver) continue;
+    bool all_full = true;
+    bool any_delta = false;
+    std::vector<InventoryEntry> deltas;
+    deltas.reserve(items.size());
+    for (std::size_t idx = 0; idx < items.size(); ++idx) {
+      const auto& item = items[idx];
+      const auto bit = balances[idx].find(account);
+      const std::int64_t current = bit == balances[idx].end() ? 0 : bit->second;
+      const std::int64_t forged_bonus =
+          (item.rarity == 9 && forged_owners.contains({account, item.type})) ? 1 : 0;
+      const std::int64_t headroom = std::max<std::int64_t>(0, (max_u32 - forged_bonus) - current);
+      const std::int64_t delta = std::min(item.count, headroom);
+      if (delta != item.count) all_full = false;
+      if (delta > 0) {
+        set_balance(db_, account, item.type, item.rarity, current + delta);
+        deltas.push_back({item.type, item.rarity, delta});
+        ++result.updated_entries;
+        any_delta = true;
+      }
+    }
+    const std::int64_t star_headroom =
+        std::max<std::int64_t>(0, max_u32 - static_cast<std::int64_t>(prof.stars));
+    const auto star_delta =
+        static_cast<std::uint32_t>(std::min<std::int64_t>(add_stars, star_headroom));
+    if (star_delta != add_stars) all_full = false;
+    if (star_delta > 0) any_delta = true;
+    if (!any_delta) continue;
+
+    run(db_, "UPDATE profiles SET version=version+1,stars=?2 WHERE account=?1", account,
+        static_cast<std::int64_t>(prof.stars + star_delta));
+    result.affected_tokens.push_back(account);
+    if (all_full) {
+      full_accounts.push_back(account);
+    } else {
+      partial_accounts.push_back({account, star_delta, std::move(deltas)});
+    }
+  }
+
+  result.affected_accounts = result.affected_tokens.size();
+  if (result.affected_accounts == 0) {
+    return {false, "inventory-overflow"};
+  }
+
+  // Chunk full account arrays so core::parse_json stays comfortably below array item limits.
+  std::string payload = "{\"kind\":\"broadcast_delta\",\"items\":" + encode_inv_array(items) +
+                        ",\"stars\":" + std::to_string(add_stars) + ",\"fullChunks\":[";
+  constexpr std::size_t chunk_size = 4096;
+  for (std::size_t i = 0; i < full_accounts.size(); i += chunk_size) {
+    if (i > 0) payload += ',';
+    payload += '[';
+    const std::size_t end = std::min(full_accounts.size(), i + chunk_size);
+    for (std::size_t j = i; j < end; ++j) {
+      if (j > i) payload += ',';
+      payload += core::quote_json(full_accounts[j]);
+    }
+    payload += ']';
+  }
+  payload += "],\"partial\":[";
+  for (std::size_t i = 0; i < partial_accounts.size(); ++i) {
+    if (i > 0) payload += ',';
+    const auto& entry = partial_accounts[i];
+    payload += "{\"a\":" + core::quote_json(entry.token) + ",\"s\":" + std::to_string(entry.stars) +
+               ",\"i\":" + encode_inv_array(entry.deltas) + "}";
+  }
+  payload += "]}";
+
+  const std::string full_summary =
+      summary + "（影响 " + std::to_string(result.affected_accounts) + " 人）";
+  result.audit_id = insert_audit_row(db_, actor, "broadcast_grant", full_summary, scope_label,
+                                     scope_label, true, payload);
+  transaction.commit();
+  result.committed = true;
+  return result;
+}
+
+AdminResult Guests::admin_record_audit(const std::string& actor, const std::string& action,
+                                       const std::string& summary, const std::string& target_id,
+                                       const std::string& target_name, bool undoable,
+                                       const std::string& undo_payload) {
+  if (memory_) return {false, "unavailable-in-rift"};
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) {
+    return {false, "admin-required"};
+  }
+  const auto id =
+      insert_audit_row(db_, actor, action, summary, target_id, target_name, undoable, undo_payload);
+  transaction.commit();
+  return {true, {}, id};
+}
+
+std::vector<AdminAuditEntry> Guests::admin_audit_logs(std::size_t limit,
+                                                      const std::string& action_filter) const {
+  if (memory_) return {};
+  const auto bounded = std::clamp<std::size_t>(limit, 1, 200);
+  std::lock_guard lock(mutex_);
+  Statement query(db_,
+                  "SELECT id,created_at,actor,actor_name,action,summary,target_id,target_name,"
+                  "undoable,COALESCE(undone_at,''),undone_by,undone_by_name "
+                  "FROM admin_audit_logs "
+                  "WHERE (?1='' OR action=?1) ORDER BY id DESC LIMIT ?2",
+                  action_filter, static_cast<std::int64_t>(bounded));
+  std::vector<AdminAuditEntry> entries;
+  while (query.step() == SQLITE_ROW) {
+    const auto actor = column_text(query.value, 2);
+    const auto undone_by = column_text(query.value, 10);
+    entries.push_back({sqlite3_column_int64(query.value, 0),
+                       column_text(query.value, 1),
+                       public_account_id(actor),
+                       column_text(query.value, 3),
+                       column_text(query.value, 4),
+                       column_text(query.value, 5),
+                       column_text(query.value, 6),
+                       column_text(query.value, 7),
+                       sqlite3_column_int(query.value, 8) != 0,
+                       column_text(query.value, 9),
+                       undone_by.empty() ? std::string{} : public_account_id(undone_by),
+                       column_text(query.value, 11)});
+  }
+  return entries;
+}
+
+std::optional<AdminAuditRecord> Guests::admin_audit_record(std::int64_t id) const {
+  if (memory_ || id <= 0) return std::nullopt;
+  std::lock_guard lock(mutex_);
+  Statement query(db_,
+                  "SELECT id,created_at,actor,actor_name,action,summary,target_id,target_name,"
+                  "undoable,COALESCE(undone_at,''),undone_by,undone_by_name,undo_payload "
+                  "FROM admin_audit_logs WHERE id=?1",
+                  id);
+  if (query.step() != SQLITE_ROW) return std::nullopt;
+  const auto actor = column_text(query.value, 2);
+  const auto undone_by = column_text(query.value, 10);
+  AdminAuditRecord record;
+  record.id = sqlite3_column_int64(query.value, 0);
+  record.created_at = column_text(query.value, 1);
+  record.actor_id = public_account_id(actor);
+  record.actor_name = column_text(query.value, 3);
+  record.action = column_text(query.value, 4);
+  record.summary = column_text(query.value, 5);
+  record.target_id = column_text(query.value, 6);
+  record.target_name = column_text(query.value, 7);
+  record.undoable = sqlite3_column_int(query.value, 8) != 0;
+  record.undone_at = column_text(query.value, 9);
+  record.undone_by_id = undone_by.empty() ? std::string{} : public_account_id(undone_by);
+  record.undone_by_name = column_text(query.value, 11);
+  record.undo_payload = column_text(query.value, 12);
+  return record;
+}
+
+AdminResult Guests::admin_mark_audit_undone(const std::string& actor, std::int64_t id) {
+  if (memory_) return {false, "unavailable-in-rift"};
+  if (id <= 0) return {false, "unknown-audit"};
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) return {false, "admin-required"};
+  Statement find(db_, "SELECT undoable,undone_at FROM admin_audit_logs WHERE id=?1", id);
+  if (find.step() != SQLITE_ROW) return {false, "unknown-audit"};
+  if (sqlite3_column_int(find.value, 0) == 0) return {false, "not-undoable"};
+  if (sqlite3_column_type(find.value, 1) != SQLITE_NULL) return {false, "already-undone"};
+  const auto actor_name = profile_name(db_, actor);
+  run(db_,
+      "UPDATE admin_audit_logs SET undone_at=CURRENT_TIMESTAMP,undone_by=?2,undone_by_name=?3 "
+      "WHERE id=?1 AND undone_at IS NULL",
+      id, actor, actor_name);
+  if (sqlite3_changes(db_) != 1) return {false, "already-undone"};
+  transaction.commit();
+  return {true, {}, id};
+}
+
+UndoResult Guests::admin_undo_audit(const std::string& actor, std::int64_t id, double now) {
+  (void)now;
+  if (memory_) return {false, "unavailable-in-rift"};
+  if (id <= 0) return {false, "unknown-audit"};
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) return {false, "admin-required"};
+  Statement find(db_,
+                 "SELECT action,undoable,undo_payload,undone_at FROM admin_audit_logs WHERE id=?1",
+                 id);
+  if (find.step() != SQLITE_ROW) return {false, "unknown-audit"};
+  const auto action = column_text(find.value, 0);
+  if (sqlite3_column_int(find.value, 1) == 0) return {false, "not-undoable"};
+  if (sqlite3_column_type(find.value, 3) != SQLITE_NULL) return {false, "already-undone"};
+  const auto raw_payload = column_text(find.value, 2);
+
+  UndoResult result;
+  result.action = action;
+  constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+
+  try {
+    const auto payload = core::parse_json(raw_payload);
+    const auto& kind = payload.at("kind").as_string();
+
+    if (kind == "broadcast_delta") {
+      std::vector<InventoryEntry> base_items;
+      for (const auto& entry : payload.at("items").items()) {
+        base_items.push_back({static_cast<std::uint32_t>(entry.at(0).as_integer()),
+                              static_cast<int>(entry.at(1).as_integer()),
+                              entry.at(2).as_integer()});
+      }
+      const auto base_stars = static_cast<std::uint32_t>(payload.at("stars").as_integer());
+      auto rollback_account = [&](const std::string& account,
+                                  const std::vector<InventoryEntry>& deltas,
+                                  std::uint32_t stars_delta) {
+        Statement prof(db_, "SELECT stars FROM profiles WHERE account=?1", account);
+        if (prof.step() != SQLITE_ROW) return;
+        const auto cur_stars = static_cast<std::uint32_t>(sqlite3_column_int64(prof.value, 0));
+        bool inv_reduced = false;
+        for (const auto& item : deltas) {
+          const auto cur = owned(db_, account, item.type, item.rarity);
+          const auto next = std::max<std::int64_t>(0, cur - item.count);
+          if (next != cur) {
+            set_balance(db_, account, item.type, item.rarity, next);
+            inv_reduced = true;
+          }
+        }
+        if (inv_reduced) {
+          const auto slots = read_equipment_slots(db_, account);
+          remap_equipment(db_, account, slots, slots, InventoryCheck::required);
+        }
+        const auto next_stars = cur_stars > stars_delta ? cur_stars - stars_delta : 0U;
+        run(db_,
+            "UPDATE profiles SET version=CASE WHEN version<9223372036854775807 THEN version+1 "
+            "ELSE version END,stars=?2 WHERE account=?1",
+            account, static_cast<std::int64_t>(next_stars));
+        result.affected_tokens.push_back(account);
+        ++result.restored_accounts;
+      };
+      for (const auto& chunk : payload.at("fullChunks").items()) {
+        for (const auto& token_val : chunk.items()) {
+          rollback_account(token_val.as_string(), base_items, base_stars);
+        }
+      }
+      for (const auto& partial : payload.at("partial").items()) {
+        std::vector<InventoryEntry> deltas;
+        for (const auto& entry : partial.at("i").items()) {
+          deltas.push_back({static_cast<std::uint32_t>(entry.at(0).as_integer()),
+                            static_cast<int>(entry.at(1).as_integer()),
+                            entry.at(2).as_integer()});
+        }
+        rollback_account(partial.at("a").as_string(), deltas,
+                         static_cast<std::uint32_t>(partial.at("s").as_integer()));
+      }
+    } else if (kind == "user_restore") {
+      const auto& account = payload.at("account").as_string();
+      Statement prof(db_, "SELECT experience,stars FROM profiles WHERE account=?1", account);
+      if (prof.step() != SQLITE_ROW) return {false, "unknown-user"};
+      const auto cur_exp = sqlite3_column_int64(prof.value, 0);
+      const auto cur_stars = static_cast<std::uint32_t>(sqlite3_column_int64(prof.value, 1));
+      const bool exp_changed = payload.at("expChanged").as_bool();
+      const auto target_exp = exp_changed ? payload.at("prevExp").as_integer() : cur_exp;
+      const bool stars_changed = payload.at("starsChanged").as_bool();
+      const auto target_stars =
+          stars_changed ? static_cast<std::uint32_t>(payload.at("prevStars").as_integer()) : cur_stars;
+      const auto old_slots = read_equipment_slots(db_, account);
+
+      for (const auto& entry : payload.at("inv").items()) {
+        const auto type = static_cast<std::uint32_t>(entry.at(0).as_integer());
+        const auto rarity = static_cast<int>(entry.at(1).as_integer());
+        const auto prev_count = entry.at(2).as_integer();
+        const auto cur = owned(db_, account, type, rarity);
+        const auto forged_bonus = usable_owned(db_, account, type, rarity) - cur;
+        const auto clamped = std::clamp<std::int64_t>(prev_count, 0, max_u32 - forged_bonus);
+        set_balance(db_, account, type, rarity, clamped);
+      }
+
+      auto target_talents = read_talents(db_, account);
+      const auto target_level = core::level_from_experience(target_exp);
+      if (payload.at("restoreTalents").as_bool()) {
+        core::TalentSet saved;
+        for (const auto& tid : payload.at("talents").items()) {
+          saved.insert(static_cast<std::uint32_t>(tid.as_integer()));
+        }
+        if (within_talent_budget(saved, target_level)) {
+          run(db_, "DELETE FROM talents WHERE account=?1", account);
+          for (const auto tid : saved) {
+            run(db_, "INSERT INTO talents(account,id) VALUES(?1,?2)", account, tid);
+          }
+          target_talents = std::move(saved);
+        }
+      } else if (!within_talent_budget(target_talents, target_level)) {
+        run(db_, "DELETE FROM talents WHERE account=?1", account);
+        target_talents.clear();
+      }
+      const auto new_slots = core::talent_effects(target_talents).slots;
+      remap_equipment(db_, account, old_slots, new_slots, InventoryCheck::required);
+      run(db_,
+          "UPDATE profiles SET version=CASE WHEN version<9223372036854775807 THEN version+1 "
+          "ELSE version END,experience=?2,stars=?3 WHERE account=?1",
+          account, target_exp, static_cast<std::int64_t>(target_stars));
+      result.affected_tokens.push_back(account);
+      result.restored_accounts = 1;
+    } else if (kind == "ban_restore") {
+      const auto& account = payload.at("account").as_string();
+      if (!has_profile(db_, account)) return {false, "unknown-user"};
+      const auto prev_until = payload.at("prevBanUntil").as_integer();
+      run(db_,
+          "INSERT INTO account_bans(account,ban_until,version) VALUES(?1,?2,1) "
+          "ON CONFLICT(account) DO UPDATE SET ban_until=excluded.ban_until,"
+          "version=CASE WHEN account_bans.version<9223372036854775807 THEN account_bans.version+1 "
+          "ELSE account_bans.version END",
+          account, prev_until);
+      result.affected_tokens.push_back(account);
+      result.restored_accounts = 1;
+      result.ban_changed = true;
+    } else if (kind == "starter_restore") {
+      run(db_,
+          "UPDATE starter_grant_config SET version=CASE WHEN version<9223372036854775807 "
+          "THEN version+1 ELSE version END WHERE id=1");
+      execute(db_, "DELETE FROM starter_grant");
+      for (const auto& entry : payload.at("inv").items()) {
+        const auto count = entry.at(2).as_integer();
+        if (count <= 0) continue;
+        run(db_, "INSERT INTO starter_grant(type,rarity,count) VALUES(?1,?2,?3)",
+            static_cast<std::uint32_t>(entry.at(0).as_integer()),
+            static_cast<int>(entry.at(1).as_integer()), count);
+      }
+    } else {
+      return {false, "not-undoable"};
+    }
+  } catch (const core::JsonError&) {
+    return {false, "not-undoable"};
+  }
+
+  const auto actor_name = profile_name(db_, actor);
+  run(db_,
+      "UPDATE admin_audit_logs SET undone_at=CURRENT_TIMESTAMP,undone_by=?2,undone_by_name=?3 "
+      "WHERE id=?1 AND undone_at IS NULL",
+      id, actor, actor_name);
+  if (sqlite3_changes(db_) != 1) return {false, "already-undone"};
+  transaction.commit();
+  result.committed = true;
+  return result;
 }
 
 }  // namespace florr::store

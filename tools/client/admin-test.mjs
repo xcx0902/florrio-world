@@ -46,6 +46,10 @@ async function clickNative(text) {
   await observed.page.mouse.click(target.x, target.y, { delay: 80 });
 }
 async function editCount(kind, index, value) {
+  if (kind === 'user') {
+    const toggle = adminPage.locator('#toggle-user-inventory');
+    if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+  }
   await adminPage.locator(`#${kind}-inventory .inventory-row`).nth(index).click();
   await adminPage.locator('#item-count').fill(String(value));
   await adminPage.locator('#item-save').click();

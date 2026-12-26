@@ -130,6 +130,60 @@ struct WorldSettings {
 struct AdminResult {
   bool committed{};
   std::string error;
+  std::int64_t audit_id{};
+};
+
+enum class BulkGrantMode { set, min, add };
+
+struct BulkGrantResult {
+  bool committed{};
+  std::string error;
+  std::size_t updated{};
+  std::uint64_t version{};
+  std::int64_t audit_id{};
+};
+
+struct UserForgedUnique {
+  std::uint32_t type{};
+  std::int64_t forged_at_ms{};
+  std::int64_t ready_at_ms{};
+};
+
+struct AdminAuditEntry {
+  std::int64_t id{};
+  std::string created_at;
+  std::string actor_id;
+  std::string actor_name;
+  std::string action;
+  std::string summary;
+  std::string target_id;
+  std::string target_name;
+  bool undoable{};
+  std::string undone_at;
+  std::string undone_by_id;
+  std::string undone_by_name;
+};
+
+struct AdminAuditRecord : AdminAuditEntry {
+  std::string undo_payload;
+};
+
+struct BroadcastGrantResult {
+  bool committed{};
+  std::string error;
+  std::size_t affected_accounts{};
+  std::size_t updated_entries{};
+  std::int64_t audit_id{};
+  std::vector<std::string> affected_tokens;
+};
+
+struct UndoResult {
+  bool committed{};
+  std::string error;
+  std::string action;
+  std::size_t restored_accounts{};
+  std::vector<std::string> affected_tokens;
+  bool ban_changed{};
 };
 
 struct BugReward {
@@ -406,6 +460,26 @@ class Guests {
                                 std::uint64_t version, const std::vector<InventoryEntry>& inventory,
                                 std::optional<std::uint32_t> level,
                                 std::optional<std::uint32_t> stars = std::nullopt);
+  BulkGrantResult admin_bulk_grant_user(const std::string& actor, const std::string& account,
+                                        std::uint64_t version,
+                                        const std::vector<InventoryEntry>& items,
+                                        BulkGrantMode mode,
+                                        std::optional<std::uint32_t> level = std::nullopt,
+                                        std::optional<std::uint32_t> stars = std::nullopt);
+  BroadcastGrantResult admin_broadcast_grant(
+      const std::string& actor, const std::vector<InventoryEntry>& items, std::uint32_t add_stars,
+      const std::optional<std::vector<std::string>>& target_accounts, const std::string& summary,
+      const std::string& scope_label);
+  AdminResult admin_record_audit(const std::string& actor, const std::string& action,
+                                 const std::string& summary, const std::string& target_id,
+                                 const std::string& target_name, bool undoable,
+                                 const std::string& undo_payload);
+  [[nodiscard]] std::vector<AdminAuditEntry> admin_audit_logs(
+      std::size_t limit = 100, const std::string& action_filter = {}) const;
+  [[nodiscard]] std::optional<AdminAuditRecord> admin_audit_record(std::int64_t id) const;
+  UndoResult admin_undo_audit(const std::string& actor, std::int64_t id, double now);
+  AdminResult admin_mark_audit_undone(const std::string& actor, std::int64_t id);
+  [[nodiscard]] std::vector<UserForgedUnique> user_forged_uniques(const std::string& token) const;
   AdminResult admin_update_starter(const std::string& actor, std::uint64_t version,
                                    const std::vector<InventoryEntry>& inventory);
   AdminResult admin_update_settings(

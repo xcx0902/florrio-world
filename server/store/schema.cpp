@@ -412,6 +412,23 @@ constexpr const char* migrations[] = {
     // Version 43: allow players to opt out of Super craft chat broadcasts.
     "ALTER TABLE social_settings ADD COLUMN super_craft_chat INTEGER NOT NULL DEFAULT 1 "
     "CHECK(super_craft_chat IN(0,1));",
+
+    // Version 44: persist administrative audit logs and undo snapshots.
+    "CREATE TABLE IF NOT EXISTS admin_audit_logs("
+    "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+    "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+    "actor TEXT NOT NULL REFERENCES profiles(account),"
+    "actor_name TEXT NOT NULL DEFAULT '',"
+    "action TEXT NOT NULL,"
+    "summary TEXT NOT NULL,"
+    "target_id TEXT NOT NULL DEFAULT '',"
+    "target_name TEXT NOT NULL DEFAULT '',"
+    "undoable INTEGER NOT NULL DEFAULT 0 CHECK(undoable IN(0,1)),"
+    "undo_payload TEXT NOT NULL DEFAULT '',"
+    "undone_at TEXT,"
+    "undone_by TEXT NOT NULL DEFAULT '',"
+    "undone_by_name TEXT NOT NULL DEFAULT '');"
+    "CREATE INDEX IF NOT EXISTS admin_audit_logs_created ON admin_audit_logs(id DESC);",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 
