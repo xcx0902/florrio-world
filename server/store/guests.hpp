@@ -105,6 +105,7 @@ struct AdminUser {
   std::int64_t ban_until{};
   std::uint64_t ban_version{};
   std::uint32_t stars{};
+  double hel_until{};
 };
 
 struct StarterGrant {
@@ -190,6 +191,7 @@ struct UndoResult {
   std::size_t restored_accounts{};
   std::vector<std::string> affected_tokens;
   bool ban_changed{};
+  bool hel_changed{};
 };
 
 struct BugReward {
@@ -458,6 +460,8 @@ class Guests {
   AdminResult admin_ban_user(const std::string& actor, const std::string& account,
                              std::uint64_t version, std::optional<std::int64_t> duration_seconds,
                              double now);
+  AdminResult admin_release_hel(const std::string& actor, const std::string& account,
+                                bool move_to_garden, double now, bool in_hel = false);
   [[nodiscard]] StarterGrant starter_grant() const;
   [[nodiscard]] WorldSettings world_settings(bool include_lists = false) const;
   [[nodiscard]] std::uint32_t squad_level_limit() const {

@@ -716,6 +716,30 @@ void WorldRouter::restore_hel_until(core::AccountId account, double until) {
   if (until > 0 && !cancel_mark_confinement_) hel_deadlines_[account] = until;
   else hel_deadlines_.erase(account);
 }
+bool WorldRouter::release_from_hel(core::AccountId account, bool move_to_garden,
+                                   core::ConnectionId connection, core::LifeId expected_life,
+                                   bool playing) {
+  if (!account.valid()) return false;
+  restore_hel_until(account, 0);
+  pending_marks_.erase(account);
+  if (!move_to_garden) return false;
+  if (const auto selected = selected_maps_.find(account);
+      selected != selected_maps_.end() && selected->second == "hel") {
+    selected->second = "garden";
+  }
+  auto* current = world_for(account);
+  if (!current || current->map().map_id() != "hel") return false;
+  if (playing && connection.valid() && expected_life.valid()) {
+    const auto op = admin_teleport(account, connection, expected_life, "garden", std::nullopt);
+    if (op.committed()) return true;
+    const auto* player = current->players().find_account(account);
+    if (player && player->phase == sim::PlayerPhase::dead) {
+      return select_start_map(account, "garden");
+    }
+    return false;
+  }
+  return select_start_map(account, "garden");
+}
 double WorldRouter::hel_until(core::AccountId account) const {
   const auto found = hel_deadlines_.find(account);
   return found == hel_deadlines_.end() ? 0 : found->second;

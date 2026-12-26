@@ -59,6 +59,7 @@ const errors = {
   'unknown-audit': '操作记录不存在。',
   'not-undoable': '该操作不支持撤销。',
   'already-undone': '该操作已被撤销。',
+  'not-confined': '该玩家当前未被禁足，也不在地狱中。',
 };
 
 /* ==================== THEME & TOAST ==================== */
@@ -149,6 +150,20 @@ function activeBan(user) {
   return user?.ban && (user.ban.permanent || user.ban.expiresAt * 1000 > Date.now());
 }
 
+function activeHel(user) {
+  return Number.isFinite(user?.helUntil) && user.helUntil * 1000 > Date.now();
+}
+
+function formatRemainingDuration(untilSeconds) {
+  const remaining = Math.max(0, Math.ceil(untilSeconds - Date.now() / 1000));
+  if (remaining < 60) return `${remaining} 秒`;
+  const hours = Math.floor(remaining / 3600);
+  const minutes = Math.floor((remaining % 3600) / 60);
+  const seconds = remaining % 60;
+  if (hours > 0) return `${hours} 小时 ${minutes} 分`;
+  return seconds > 0 ? `${minutes} 分 ${seconds} 秒` : `${minutes} 分钟`;
+}
+
 /* ==================== USERS ROSTER ==================== */
 function syncQuickFilterCards() {
   const onlineOnly = $('online-only').checked;
@@ -170,6 +185,7 @@ function renderUsers() {
   const filtered = state.users.filter((user) => {
     if (onlineOnly && !user.online) return false;
     if (roleFilter === 'banned' && !activeBan(user)) return false;
+    if (roleFilter === 'hel' && !activeHel(user)) return false;
     if (roleFilter === 'admin' && !user.isAdmin) return false;
     return [user.name, user.id, user.map, user.guild?.name || '', user.guild?.tag || ''].some((value) =>
       value.toLowerCase().includes(query),
@@ -197,11 +213,15 @@ function renderUsers() {
 
   const onlineTotal = state.users.filter((user) => user.online).length;
   const bannedTotal = state.users.filter((user) => activeBan(user)).length;
+  const helTotal = state.users.filter((user) => activeHel(user)).length;
   const adminTotal = state.users.filter((user) => user.isAdmin).length;
   $('total-count').textContent = state.users.length;
   $('online-count').textContent = onlineTotal;
   if ($('banned-count')) $('banned-count').textContent = bannedTotal;
   if ($('admin-count')) $('admin-count').textContent = adminTotal;
+  if ($('users-filter-hel')) {
+    $('users-filter-hel').textContent = helTotal > 0 ? `仅地狱禁足 (${helTotal})` : '仅地狱禁足';
+  }
   const badge = $('tab-online-badge');
   if (badge) {
     badge.textContent = String(onlineTotal);
@@ -235,6 +255,13 @@ function renderUsers() {
       mark.textContent = user.ban.permanent ? '永久封禁' : '已封禁';
       title.append(mark);
     }
+    if (activeHel(user)) {
+      const mark = document.createElement('span');
+      mark.className = 'hel-mark';
+      mark.textContent = '地狱禁足';
+      mark.title = `剩余 ${formatRemainingDuration(user.helUntil)}`;
+      title.append(mark);
+    }
     const id = document.createElement('span');
     id.className = 'user-id';
     id.textContent = user.id.slice(0, 12);
@@ -262,7 +289,10 @@ function renderUsers() {
   $('users-page-info').textContent = `第 ${state.usersPage + 1} / ${pages} 页`;
   $('users-previous-page').disabled = state.usersPage === 0;
   $('users-next-page').disabled = state.usersPage === pages - 1;
-  if (state.user) renderBan();
+  if (state.user) {
+    renderBan();
+    renderHel();
+  }
 }
 
 for (const card of document.querySelectorAll('[data-quick-filter]')) {
@@ -943,9 +973,81 @@ function renderBan() {
       m.textContent = state.user.ban.permanent ? '永久封禁' : '已封禁';
       items.push(m);
     }
+    if (activeHel(state.user)) {
+      const m = document.createElement('span');
+      m.className = 'hel-mark';
+      m.textContent = '地狱禁足';
+      items.push(m);
+    }
     badges.replaceChildren(...items);
   }
 }
+function renderHel() {
+  const panel = $('hel-panel');
+  if (!panel) return;
+  const user = state.user;
+  const confined = activeHel(user);
+  const inHel = user?.map === 'hel';
+  panel.hidden = !user || (!confined && !inHel);
+  if (panel.hidden) return;
+  panel.classList.toggle('is-confined', confined);
+  $('hel-current').textContent = confined
+    ? `禁足至 ${new Date(user.helUntil * 1000).toLocaleString('zh-CN', { hour12: false })}（剩余 ${formatRemainingDuration(user.helUntil)}）`
+    : '当前位于地狱（无禁足）';
+  $('hel-hint').textContent = confined
+    ? '解除禁足会立即清除该玩家的客户端地狱倒计时并解锁地图选择；「送回花园」会同步将在线玩家传送或切回花园（可在操作记录中撤销禁足解除）。'
+    : '该玩家当前位于地狱，但未处于禁足倒计时，可直接将其送回花园。';
+  $('release-hel-only').hidden = !confined;
+  $('release-hel-only').disabled = state.saving;
+  $('release-hel-garden').textContent = confined ? '解除禁足并送回花园' : '送回花园';
+  $('release-hel-garden').disabled = state.saving;
+}
+async function releaseHel(moveToGarden) {
+  const user = state.user;
+  if (!user || state.saving) return;
+  state.saving = true;
+  $('ban-fields').disabled = true;
+  $('user-fields').disabled = true;
+  $('close-editor').disabled = true;
+  renderHel();
+  renderUsers();
+  message('hel-status', '');
+  try {
+    const result = await api('users/' + user.id + '/release-hel', {
+      method: 'POST',
+      body: JSON.stringify({ moveToGarden }),
+    });
+    const current = await api('users/' + user.id);
+    state.user = {
+      ...user,
+      helUntil: current.helUntil,
+      map: current.map,
+      online: current.online,
+      version: current.version,
+    };
+    $('editor-meta').textContent =
+      `${state.user.online ? '在线' : '离线'} · ${state.user.map ? mapName(state.user.map) : '无地图'} · ${state.user.guild?.name || '无公会'}`;
+    renderBan();
+    renderHel();
+    const note = moveToGarden
+      ? (result.movedToGarden ? '已解除地狱禁足并将玩家送回花园。' : '已解除地狱禁足并重置目标地图为花园。')
+      : '已解除地狱禁足（保留当前位置）。';
+    message($('hel-panel')?.hidden ? 'user-status' : 'hel-status', note);
+    toast(note);
+    await refreshUsers();
+  } catch (error) {
+    message('hel-status', error.message, true);
+  } finally {
+    state.saving = false;
+    $('ban-fields').disabled = false;
+    $('user-fields').disabled = false;
+    $('close-editor').disabled = false;
+    renderHel();
+    renderUsers();
+  }
+}
+$('release-hel-only')?.addEventListener('click', () => releaseHel(false));
+$('release-hel-garden')?.addEventListener('click', () => releaseHel(true));
 function renderForgedUniques(forgedUniques) {
   const panel = $('user-forged-uniques-panel');
   const list = $('user-forged-uniques');
@@ -1040,6 +1142,7 @@ async function loadUser(id) {
   $('user-fields').disabled = true;
   $('ban-fields').disabled = true;
   message('ban-status', '');
+  message('hel-status', '');
   message('user-status', '');
   try {
     const user = await api('users/' + id);
@@ -1052,6 +1155,7 @@ async function loadUser(id) {
       setUserInventoryOpen(false);
     }
     renderBan();
+    renderHel();
     renderForgedUniques(user.forgedUniques);
     $('editor-placeholder').hidden = true;
     $('editor-content').hidden = false;
@@ -1842,6 +1946,7 @@ const auditActionLabels = {
   user_edit: '存档修改',
   ban: '账号封禁',
   unban: '解除封禁',
+  hel_release: '解除地狱禁足',
   starter_grant: '初始花瓣',
   notice: '系统通知',
   settings: '全局设置',

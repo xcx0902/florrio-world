@@ -332,7 +332,8 @@ bool Sessions::handle_admin_chat_command(LogicalSession& state, std::string_view
   if (tokens.empty()) return false;
   const auto verb = to_lower_ascii(tokens[0]);
   if (verb != "!help" && verb != "!spawn" && verb != "!give" && verb != "!giveall" &&
-      verb != "!undo" && verb != "!ban" && verb != "!unban" && verb != "!tp") {
+      verb != "!undo" && verb != "!ban" && verb != "!unban" && verb != "!unhel" &&
+      verb != "!release" && verb != "!tp") {
     return false;
   }
 
@@ -348,6 +349,7 @@ bool Sessions::handle_admin_chat_command(LogicalSession& state, std::string_view
     reply("!giveall <all|online> <花瓣> <稀有度> [数量] — 全服/在线发花瓣（支持 !undo）");
     reply("!undo [记录ID] — 撤销最近一次或指定 ID 的可撤销操作");
     reply("!ban <玩家> <1h/7d/perm> / !unban <玩家> — 封禁或解封（支持 !undo）");
+    reply("!unhel <玩家> [stay] — 解除地狱禁足并送回花园（加 stay 仅解除禁足，支持 !undo）");
     reply("!tp <玩家|地图|x y> — 传送到指定玩家、地图或坐标");
     return true;
   }
@@ -668,6 +670,8 @@ bool Sessions::handle_admin_chat_command(LogicalSession& state, std::string_view
     for (const auto& token : undone.affected_tokens) {
       if (undone.ban_changed) {
         refresh_admin_ban(token);
+      } else if (undone.hel_changed) {
+        refresh_admin_hel(token);
       } else {
         refresh_admin_profile(token);
       }
@@ -721,6 +725,53 @@ bool Sessions::handle_admin_chat_command(LogicalSession& state, std::string_view
           (target_name.empty() ? tokens[1] : target_name) +
           (is_ban ? "（时长：" + duration_label + "）" : "") + "（#" +
           std::to_string(result.audit_id) + "，可用 !undo 撤回）");
+    return true;
+  }
+
+  if (verb == "!unhel" || verb == "!release") {
+    if (tokens.size() < 2 || tokens.size() > 3) {
+      reply("[ADMIN] 用法：!unhel <玩家名|self> [stay]");
+      return true;
+    }
+    bool move_to_garden = true;
+    if (tokens.size() == 3) {
+      const auto flag = to_lower_ascii(tokens[2]);
+      if (flag == "stay" || flag == "keep" || tokens[2] == "留守" || tokens[2] == "不传送") {
+        move_to_garden = false;
+      } else if (flag != "garden" && flag != "move" && tokens[2] != "花园") {
+        reply("[ADMIN] 无效选项：" + tokens[2] + "（留空默认送回花园，填 stay 仅解除禁足）");
+        return true;
+      }
+    }
+    const auto target_account = resolve_account(tokens[1]);
+    if (!target_account) {
+      reply("[ADMIN] 未找到玩家：" + tokens[1]);
+      return true;
+    }
+    const auto now = unix_seconds();
+    const bool was_confined = guests_.hel_until(*target_account) > now;
+    const auto current_map = online_map(*target_account);
+    const bool in_hel = current_map && *current_map == "hel";
+    const auto result =
+        guests_.admin_release_hel(state.identity, *target_account, move_to_garden, now, in_hel);
+    if (!result.committed) {
+      reply(result.error == "not-confined"
+                ? "[ADMIN] 该玩家当前未被禁足，也不在地狱中。"
+                : "[ADMIN] 操作失败：" + result.error);
+      return true;
+    }
+    const bool moved = release_admin_hel(*target_account, move_to_garden);
+    const auto target_name = guests_.name(*target_account);
+    const std::string who = target_name.empty() ? tokens[1] : target_name;
+    const std::string undo_hint =
+        was_confined ? "（#" + std::to_string(result.audit_id) + "，可用 !undo 恢复禁足）"
+                     : "（#" + std::to_string(result.audit_id) + "）";
+    if (move_to_garden) {
+      reply("[ADMIN] 已解除 " + who + " 的地狱禁足" +
+            (moved ? "并将其送回花园" : "并重置目标地图为花园") + undo_hint);
+    } else {
+      reply("[ADMIN] 已解除 " + who + " 的地狱禁足（保留当前位置）" + undo_hint);
+    }
     return true;
   }
 

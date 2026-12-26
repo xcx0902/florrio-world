@@ -845,12 +845,73 @@ test(
       const afterLiveBulk = await profile(id);
       assert.equal(afterLiveBulk.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, 110);
 
+      // Individual Hel confinement visibility, release, move-to-garden, auth, and undo.
+      assert.equal(afterLiveBulk.helUntil, null);
+      const releaseRoute = 'users/' + id + '/release-hel';
+      for (const token of ['', player.token]) {
+        assert.equal(
+          (await request(releaseRoute, { method: 'POST', token, body: { moveToGarden: true } })).status,
+          token ? 403 : 401,
+        );
+      }
+      assert.equal((await request('users/missing-id/release-hel', { method: 'POST', body: {} })).status, 404);
+      assert.equal(
+        (await request(releaseRoute, { method: 'POST', body: { moveToGarden: 'yes' } })).status,
+        400,
+      );
+      const notConfined = await request(releaseRoute, { method: 'POST', body: { moveToGarden: true } });
+      assert.equal(notConfined.status, 400);
+      assert.equal((await notConfined.json()).error, 'not-confined');
+
+      const helUntil = Math.floor(Date.now() / 1000) + 300;
+      sql(
+        database,
+        'INSERT INTO hel_confinement(account,until) VALUES(?,?) ON CONFLICT(account) DO UPDATE SET until=excluded.until',
+        [player.token, helUntil],
+      );
+      sql(
+        database,
+        "INSERT INTO world_progress(account,map_id,checkpoint_map,checkpoint_id,tier,last_touched,death_count,eligible,selected_map) " +
+          "VALUES(?,'hel','','',0,0,0,1,'hel') ON CONFLICT(account) DO UPDATE SET map_id='hel',selected_map='hel'",
+        [player.token],
+      );
+      const confinedProfile = await profile(id);
+      assert.equal(confinedProfile.helUntil, helUntil);
+      assert.equal(confinedProfile.map, 'hel');
+      const usersWhileConfined = (await (await request('users')).json()).users;
+      assert.equal(usersWhileConfined.find((u) => u.id === id).helUntil, helUntil);
+
+      const releaseStay = await request(releaseRoute, { method: 'POST', body: { moveToGarden: false } });
+      assert.equal(releaseStay.status, 200);
+      const releaseStayBody = await releaseStay.json();
+      assert.equal(releaseStayBody.saved, true);
+      assert.ok(releaseStayBody.auditId > 0);
+      const afterStay = await profile(id);
+      assert.equal(afterStay.helUntil, null);
+      assert.equal(afterStay.map, 'hel');
+
+      const undoHel = await request(`audit/${releaseStayBody.auditId}/undo`, { method: 'POST', body: {} });
+      assert.equal(undoHel.status, 200);
+      assert.equal((await undoHel.json()).action, 'hel_release');
+      assert.equal((await profile(id)).helUntil, helUntil);
+
+      const releaseGarden = await request(releaseRoute, { method: 'POST', body: { moveToGarden: true } });
+      assert.equal(releaseGarden.status, 200);
+      const afterGarden = await profile(id);
+      assert.equal(afterGarden.helUntil, null);
+      assert.equal(afterGarden.map, 'garden');
+      assert.equal(
+        sql(database, 'SELECT selected_map FROM world_progress WHERE account=?', [player.token])[0][0],
+        'garden',
+      );
+
       sql(database, 'UPDATE guests SET is_admin=0 WHERE token=?', [admin.token]);
       assert.equal((await patch(change)).status, 403);
       assert.equal((await request('users')).status, 403);
       assert.equal((await request('audit')).status, 403);
       assert.equal((await broadcast({ scope: 'all', items: [{ type: 1, rarity: 0, count: 1 }] })).status, 403);
       assert.equal((await request(`audit/${bcBody.auditId}/undo`, { method: 'POST', body: {} })).status, 403);
+      assert.equal((await request(releaseRoute, { method: 'POST', body: { moveToGarden: true } })).status, 403);
       assert.equal((await bulk({ ignoreVersion: true, mode: 'add', rarityMin: 0, rarityMax: 0, count: 1 })).status, 403);
       assert.equal((await request('users/' + id, { method: 'PATCH', body: { merge: true, stars: 1 } })).status, 403);
       assert.equal((await bulk({ version: afterClear.version, mode: 'min', rarityMin: 0, rarityMax: 0, count: 1 })).status, 403);

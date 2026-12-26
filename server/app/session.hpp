@@ -345,6 +345,8 @@ class Sessions {
       const world::WorldInstance& instance) const;
   void refresh_admin_profile(const std::string& identity);
   void refresh_admin_ban(const std::string& identity);
+  bool release_admin_hel(const std::string& identity, bool move_to_garden);
+  void refresh_admin_hel(const std::string& identity);
   void invalidate_forge_projection() { forge_projection_dirty_ = true; }
   void refresh_shop_projection(const world::WorldCatalog& catalog);
   [[nodiscard]] double unix_seconds() const {

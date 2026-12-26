@@ -279,11 +279,12 @@ std::vector<AdminUser> Guests::admin_users() const {
       db_,
       "SELECT g.token,COALESCE(p.name,''),g.created_at,COALESCE(w.map_id,''),"
       "COALESCE(c.id,''),COALESCE(c.name,''),COALESCE(c.tag,''),p.experience,p.version,g.is_admin,"
-      "COALESCE(b.ban_until,0),COALESCE(b.version,0),p.stars "
+      "COALESCE(b.ban_until,0),COALESCE(b.version,0),p.stars,COALESCE(h.until,0) "
       "FROM guests g JOIN profiles p ON p.account=g.token "
       "LEFT JOIN world_progress w ON w.account=g.token "
       "LEFT JOIN guild_members m ON m.account=g.token "
       "LEFT JOIN account_bans b ON b.account=g.token "
+      "LEFT JOIN hel_confinement h ON h.account=g.token "
       "LEFT JOIN guilds c ON c.id=m.guild_id ORDER BY g.created_at DESC,g.token");
   std::vector<AdminUser> users;
   while (query.step() == SQLITE_ROW) {
@@ -295,7 +296,8 @@ std::vector<AdminUser> Guests::admin_users() const {
                      sqlite3_column_int(query.value, 9) != 0,
                      sqlite3_column_int64(query.value, 10),
                      static_cast<std::uint64_t>(sqlite3_column_int64(query.value, 11)),
-                     static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 12))});
+                     static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 12)),
+                     sqlite3_column_double(query.value, 13)});
   }
   return users;
 }
@@ -361,6 +363,64 @@ AdminResult Guests::admin_ban_user(const std::string& actor, const std::string& 
                               ",\"prevBanUntil\":" + std::to_string(prev_until) + "}";
   const auto audit_id = insert_audit_row(db_, actor, action, summary, public_account_id(account),
                                          target_name, true, payload);
+  transaction.commit();
+  return {true, {}, audit_id};
+}
+
+AdminResult Guests::admin_release_hel(const std::string& actor, const std::string& account,
+                                      bool move_to_garden, double now, bool in_hel) {
+  if (memory_) return {false, "unavailable-in-rift"};
+  if (!std::isfinite(now) || now < 0 || now >= 1e12) {
+    return {false, "invalid-request"};
+  }
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) return {false, "admin-required"};
+  Statement find(db_,
+                 "SELECT COALESCE(p.name,''),COALESCE(h.until,0),"
+                 "COALESCE(w.map_id,''),COALESCE(w.selected_map,'') "
+                 "FROM profiles p "
+                 "LEFT JOIN hel_confinement h ON h.account=p.account "
+                 "LEFT JOIN world_progress w ON w.account=p.account "
+                 "WHERE p.account=?1",
+                 account);
+  if (find.step() != SQLITE_ROW) return {false, "unknown-user"};
+  const auto target_name = column_text(find.value, 0);
+  const double prev_until = sqlite3_column_double(find.value, 1);
+  const auto map_id = column_text(find.value, 2);
+  const auto selected_map = column_text(find.value, 3);
+  const bool active_confinement = prev_until > now;
+  const bool target_in_hel = in_hel || map_id == "hel" || selected_map == "hel";
+  if (!active_confinement && (!move_to_garden || !target_in_hel)) {
+    return {false, "not-confined"};
+  }
+  run(db_, "DELETE FROM hel_confinement WHERE account=?1", account);
+  if (move_to_garden && (target_in_hel || active_confinement)) {
+    run(db_,
+        "INSERT INTO world_progress(account,map_id,checkpoint_map,checkpoint_id,tier,"
+        "last_touched,death_count,eligible,selected_map) "
+        "VALUES(?1,'garden','','',0,0,0,1,'garden') ON CONFLICT(account) DO UPDATE SET "
+        "map_id='garden',checkpoint_map='',checkpoint_id='',tier=0,last_touched=0,"
+        "death_count=0,eligible=1,selected_map='garden'",
+        account);
+  }
+  run(db_,
+      "UPDATE profiles SET version=CASE WHEN version<9223372036854775807 THEN version+1 "
+      "ELSE version END WHERE account=?1",
+      account);
+  const std::string summary =
+      move_to_garden
+          ? (active_confinement ? "解除地狱禁足并送回花园" : "将玩家从地狱送回花园")
+          : "解除地狱禁足";
+  const std::string payload =
+      active_confinement
+          ? ("{\"kind\":\"hel_restore\",\"account\":" + core::quote_json(account) +
+             ",\"prevHelUntil\":" + std::to_string(static_cast<std::int64_t>(std::ceil(prev_until))) +
+             "}")
+          : std::string{};
+  const auto audit_id =
+      insert_audit_row(db_, actor, "hel_release", summary, public_account_id(account),
+                       target_name, active_confinement, payload);
   transaction.commit();
   return {true, {}, audit_id};
 }
@@ -1366,6 +1426,25 @@ UndoResult Guests::admin_undo_audit(const std::string& actor, std::int64_t id, d
       result.affected_tokens.push_back(account);
       result.restored_accounts = 1;
       result.ban_changed = true;
+    } else if (kind == "hel_restore") {
+      const auto& account = payload.at("account").as_string();
+      if (!has_profile(db_, account)) return {false, "unknown-user"};
+      const auto prev_until = static_cast<double>(payload.at("prevHelUntil").as_integer());
+      if (prev_until > now) {
+        run(db_,
+            "INSERT INTO hel_confinement(account,until) VALUES(?1,?2) "
+            "ON CONFLICT(account) DO UPDATE SET until=excluded.until",
+            account, prev_until);
+      } else {
+        run(db_, "DELETE FROM hel_confinement WHERE account=?1", account);
+      }
+      run(db_,
+          "UPDATE profiles SET version=CASE WHEN version<9223372036854775807 THEN version+1 "
+          "ELSE version END WHERE account=?1",
+          account);
+      result.affected_tokens.push_back(account);
+      result.restored_accounts = 1;
+      result.hel_changed = true;
     } else if (kind == "starter_restore") {
       run(db_,
           "UPDATE starter_grant_config SET version=CASE WHEN version<9223372036854775807 "

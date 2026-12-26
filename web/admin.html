@@ -117,6 +117,7 @@
                 <select id="users-role-filter" aria-label="用户筛选">
                   <option value="all">全部状态</option>
                   <option value="banned">仅已封禁</option>
+                  <option id="users-filter-hel" value="hel">仅地狱禁足</option>
                   <option value="admin">仅管理员</option>
                 </select>
                 <select id="users-sort" aria-label="用户排序">
@@ -202,6 +203,19 @@
                   </div>
                   <p id="editor-meta" class="muted"></p>
                 </div>
+
+                <section id="hel-panel" class="hel-panel editor-card" hidden>
+                  <div class="section-heading">
+                    <h3>地狱禁足</h3>
+                    <p id="hel-current" class="hel-status-pill" role="status"></p>
+                  </div>
+                  <p id="hel-hint" class="muted hel-hint"></p>
+                  <div class="save-row compact-save">
+                    <button id="release-hel-only" type="button">仅解除禁足</button>
+                    <button id="release-hel-garden" class="primary" type="button">解除禁足并送回花园</button>
+                  </div>
+                  <p id="hel-status" class="message" role="status" hidden></p>
+                </section>
 
                 <form id="ban-form" class="ban-panel editor-card">
                   <fieldset id="ban-fields">
@@ -474,7 +488,7 @@
                 <div class="chat-sample muted">[Local] Player: hi!</div>
                 <div id="notice-preview">通知预览</div>
               </div>
-              <p class="muted">注：管理员在游戏聊天框输入 <code>!all 内容</code> 可发送红色全服通告，输入 <code>!help</code> 可查看全部管理员聊天指令（<code>!spawn</code> / <code>!give</code> / <code>!giveall</code> / <code>!undo</code> / <code>!ban</code> / <code>!tp</code>）。</p>
+              <p class="muted">注：管理员在游戏聊天框输入 <code>!all 内容</code> 可发送红色全服通告，输入 <code>!help</code> 可查看全部管理员聊天指令（<code>!spawn</code> / <code>!give</code> / <code>!giveall</code> / <code>!undo</code> / <code>!ban</code> / <code>!unhel</code> / <code>!tp</code>）。</p>
             </div>
           </div>
           <p id="notice-status" class="message" role="status" hidden></p>
@@ -752,6 +766,7 @@
                 <option value="user_edit">单人存档修改</option>
                 <option value="ban">账号封禁</option>
                 <option value="unban">解除封禁</option>
+                <option value="hel_release">解除地狱禁足</option>
                 <option value="starter_grant">初始花瓣</option>
                 <option value="notice">系统通知</option>
                 <option value="settings">全局设置</option>

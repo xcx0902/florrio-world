@@ -99,6 +99,9 @@ class WorldRouter {
                         const core::WallClock* clock = nullptr);
   void set_cancel_mark_confinement(bool cancel);
   void restore_hel_until(core::AccountId account, double until);
+  bool release_from_hel(core::AccountId account, bool move_to_garden,
+                        core::ConnectionId connection = {}, core::LifeId expected_life = {},
+                        bool playing = false);
   [[nodiscard]] double hel_until(core::AccountId account) const;
   [[nodiscard]] bool hel_locked(core::AccountId account) const;
   bool abandon_termite_mound(core::AccountId account);

@@ -144,9 +144,11 @@ std::string truncate_utf8(std::string_view text, std::size_t max_bytes) {
 }
 
 std::string user_json(const store::AdminUser& user, const app::Sessions& sessions) {
+  const auto now = sessions.unix_seconds();
   const auto map = sessions.online_map(user.account);
-  const bool banned = user.ban_until > sessions.unix_seconds();
+  const bool banned = user.ban_until > now;
   const bool permanent = user.ban_until == std::numeric_limits<std::int64_t>::max();
+  const bool hel_confined = user.hel_until > now;
   return "{\"id\":" + core::quote_json(store::public_account_id(user.account)) +
          ",\"name\":" + core::quote_json(user.name) +
          ",\"createdAt\":" + core::quote_json(user.created_at) +
@@ -155,6 +157,9 @@ std::string user_json(const store::AdminUser& user, const app::Sessions& session
              (permanent ? "true" : "false") + ",\"expiresAt\":" +
              (permanent ? "null" : std::to_string(user.ban_until)) + "}" : "null") +
          ",\"banVersion\":" + core::quote_json(std::to_string(user.ban_version)) +
+         ",\"helUntil\":" +
+         (hel_confined ? std::to_string(static_cast<std::int64_t>(std::ceil(user.hel_until)))
+                       : "null") +
          ",\"online\":" + (map ? "true" : "false") +
          ",\"map\":" + core::quote_json(map ? *map : user.map_id) + ",\"guild\":" +
          (user.guild_id.empty() ? "null"
@@ -619,7 +624,11 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
   const bool bulk_grant =
       method == "POST" && route.starts_with(user_prefix) && route.ends_with(bulk_suffix) &&
       route.size() > user_prefix.size() + bulk_suffix.size();
-  if (method != "PATCH" && method != "PUT" && !notice && !spawn && !bulk_grant &&
+  constexpr std::string_view release_hel_suffix = "/release-hel";
+  const bool release_hel =
+      method == "POST" && route.starts_with(user_prefix) && route.ends_with(release_hel_suffix) &&
+      route.size() > user_prefix.size() + release_hel_suffix.size();
+  if (method != "PATCH" && method != "PUT" && !notice && !spawn && !bulk_grant && !release_hel &&
       !broadcast_grant && !audit_undo) {
     return error(405, "method-not-allowed");
   }
@@ -681,6 +690,8 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
     for (const auto& token : undone.affected_tokens) {
       if (undone.ban_changed) {
         sessions.refresh_admin_ban(token);
+      } else if (undone.hel_changed) {
+        sessions.refresh_admin_hel(token);
       } else {
         sessions.refresh_admin_profile(token);
       }
@@ -841,6 +852,28 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       } catch (const std::invalid_argument&) {
         return error(400, "invalid-notice");
       }
+    }
+    if (release_hel) {
+      auto id = route.substr(user_prefix.size());
+      id.remove_suffix(release_hel_suffix.size());
+      const auto account = guests.account_by_public_id(std::string(id));
+      if (!account) {
+        return error(404, "unknown-user");
+      }
+      bool move_to_garden = true;
+      if (const auto* value = input.find("moveToGarden")) {
+        move_to_garden = value->as_bool();
+      }
+      const auto current_map = sessions.online_map(*account);
+      const bool in_hel = current_map && *current_map == "hel";
+      const auto result = guests.admin_release_hel(actor, *account, move_to_garden,
+                                                   sessions.unix_seconds(), in_hel);
+      if (!result.committed) {
+        return mutation_result(result);
+      }
+      const bool moved = sessions.release_admin_hel(*account, move_to_garden);
+      return {200, "{\"saved\":true,\"auditId\":" + std::to_string(result.audit_id) +
+                       ",\"movedToGarden\":" + (moved ? "true" : "false") + "}"};
     }
     if (bulk_grant) {
       const bool ignore_version =

@@ -847,7 +847,8 @@ tr.selected:hover {
 }
 
 .admin-mark,
-.ban-mark {
+.ban-mark,
+.hel-mark {
   display: inline-flex;
   align-items: center;
   padding: 1px 6px;
@@ -865,6 +866,15 @@ tr.selected:hover {
 .ban-mark {
   color: var(--danger);
   background: var(--danger-bg);
+}
+
+.hel-mark {
+  color: #c2410c;
+  background: color-mix(in srgb, #f97316 15%, transparent);
+}
+
+[data-theme='dark'] .hel-mark {
+  color: #fdba74;
 }
 
 .offline {
@@ -973,6 +983,36 @@ tr.selected:hover {
 
 #editor-meta {
   margin: 2px 0 0;
+}
+
+.hel-panel {
+  border-color: var(--border);
+}
+
+.hel-panel.is-confined {
+  border-color: color-mix(in srgb, #f97316 42%, var(--border));
+  background: color-mix(in srgb, #f97316 8%, var(--surface));
+}
+
+.hel-status-pill {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.hel-panel.is-confined .hel-status-pill {
+  color: #c2410c;
+}
+
+[data-theme='dark'] .hel-panel.is-confined .hel-status-pill {
+  color: #fdba74;
+}
+
+.hel-hint {
+  margin: 8px 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .ban-panel {
@@ -2173,6 +2213,12 @@ dialog::backdrop {
   border-color: color-mix(in srgb, #22c55e 32%, transparent);
 }
 
+.audit-badge[data-action='hel_release'] {
+  color: #c2410c;
+  background: color-mix(in srgb, #f97316 14%, transparent);
+  border-color: color-mix(in srgb, #f97316 34%, transparent);
+}
+
 [data-theme='dark'] .audit-badge[data-action='spawn'] {
   color: #fbbf24;
 }
@@ -2184,6 +2230,10 @@ dialog::backdrop {
 
 [data-theme='dark'] .audit-badge[data-action='unban'] {
   color: #4ade80;
+}
+
+[data-theme='dark'] .audit-badge[data-action='hel_release'] {
+  color: #fdba74;
 }
 
 .audit-undone-tag {

@@ -2028,6 +2028,7 @@ void admin_chat_commands(const std::filesystem::path& path) {
   world::WorldInstance garden(core::WorldInstanceId(1), map("garden"), 1, catalog);
   app::WorldRouter router(garden, catalog);
   router.register_map(std::make_shared<const world::GardenMap>(map("desert")));
+  router.register_map(std::make_shared<const world::GardenMap>(map("hel")));
   app::Sessions sessions(guests, &garden, "social-test/1", &router);
 
   auto alice = named(sessions, guests, "AdminAlice");
@@ -2071,6 +2072,7 @@ void admin_chat_commands(const std::filesystem::path& path) {
   bob->chat("!give CmdBob yinyang ultra 5");
   bob->chat("!giveall all clover super 3");
   bob->chat("!ban AdminAlice 1h");
+  bob->chat("!unhel CmdEve");
   bob->chat("!tp desert");
   bob->chat("!undo");
   bob->chat("!help");
@@ -2196,6 +2198,48 @@ void admin_chat_commands(const std::filesystem::path& path) {
   require(alice->session.active_world() &&
               alice->session.active_world()->map().map_id() == "garden",
           "!tp <map alias> must teleport admin back to garden");
+
+  // 8. !unhel: release Hel confinement (stay vs move to garden) + !undo restore.
+  clear({alice.get(), bob.get(), eve.get()});
+  {
+    const auto* eve_in_desert =
+        eve->session.active_world()->players().find_account(eve->session.account());
+    require(eve_in_desert && eve_in_desert->life.valid(), "CmdEve must be alive before Hel confinement");
+    const auto op = router.admin_teleport(eve->session.account(), eve_in_desert->controller,
+                                          eve_in_desert->life, "hel", std::nullopt);
+    require(op.committed(), "Move CmdEve into Hel for !unhel test");
+    router.step(0.05);
+    drain({eve.get()});
+    eve->receipt();
+    require(eve->session.active_world() &&
+                eve->session.active_world()->map().map_id() == "hel",
+            "CmdEve must be alive in Hel");
+    const double deadline = sessions.unix_seconds() + 300;
+    guests.mark_in_hel(eve->identity, deadline);
+    router.restore_hel_until(eve->session.account(), deadline);
+    require(router.hel_locked(eve->session.account()), "CmdEve must be locked in Hel");
+  }
+  clear({alice.get(), eve.get()});
+  alice->chat("!unhel CmdEve stay");
+  drain({alice.get(), eve.get()});
+  require(!router.hel_locked(eve->session.account()) && guests.hel_until(eve->identity) == 0 &&
+              eve->session.active_world()->map().map_id() == "hel",
+          "!unhel <player> stay must clear confinement while keeping the player in Hel");
+  alice->chat("!undo");
+  drain({alice.get(), eve.get()});
+  require(router.hel_locked(eve->session.account()) &&
+              guests.hel_until(eve->identity) > sessions.unix_seconds(),
+          "!undo of !unhel must restore active Hel confinement");
+  clear({alice.get(), eve.get()});
+  alice->chat("!unhel CmdEve");
+  router.step(0.05);
+  drain({alice.get(), eve.get()});
+  eve->receipt();
+  require(!router.hel_locked(eve->session.account()) && guests.hel_until(eve->identity) == 0 &&
+              eve->session.active_world() &&
+              eve->session.active_world()->map().map_id() == "garden" &&
+              eve->consumer.has("解除你的地狱禁足并将你送回花园"),
+          "!unhel <player> must clear confinement, move the live player to Garden, and notify them");
 }
 }  // namespace
 int main() {
