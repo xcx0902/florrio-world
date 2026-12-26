@@ -98,6 +98,7 @@ export async function createResources(manifest) {
     for (const route of [`/${file}`, `/${file}/`, `/${file}.html`]) resources.set(route, resource);
   }
   for (const file of [
+    'catalog.js',
     'local.js',
     'bootstrap.js',
     'register.js',
@@ -191,7 +192,7 @@ export function renderPage(body, { route, adapted, cdn, resources }) {
   if (homeRoute && adapted) {
     html = html.replace(
       '<script src="/bootstrap.js">',
-      '<script src="/local.js"></script>\n  <script src="/bootstrap.js">',
+      '<script src="/catalog.js"></script>\n  <script src="/local.js"></script>\n  <script src="/bootstrap.js">',
     );
   }
   if (homeRoute) {
