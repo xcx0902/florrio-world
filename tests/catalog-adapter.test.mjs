@@ -46,7 +46,8 @@ async function client(policy, { growable = false, hooks = {} } = {}) {
     const bytes = growable ? growableFixture() : new Uint8Array(wasm);
     return { ok: true, arrayBuffer: async () => bytes.buffer };
   } };
-  vm.runInNewContext(source, { window, WebAssembly, TextEncoder, TextDecoder, performance });
+  const testSource = source.replace('      captures.clear();', '      window.__worldCatalogAnalysis = analysis;\n      captures.clear();');
+  vm.runInNewContext(testSource, { window, WebAssembly, TextEncoder, TextDecoder, performance });
   window.__worldInstallCatalog(runtime);
   const imports = { a: {} };
   const module = new WebAssembly.Module(wasm);
@@ -108,9 +109,18 @@ async function client(policy, { growable = false, hooks = {} } = {}) {
     native.Pf(output);
     return lines;
   };
-  return { native, runtime, window, heap, view, text, resolved,
-    panel,
+  return { native, runtime, window, heap, view, text, resolved, panel,
     petals: () => rows(text(native.dg)), mobs: () => rows(text(native.cg)),
+    petalNumCopies(id, rarity) {
+      const binding = window.__worldCatalog.bindings.find((b) => b.kind === 1 && b.id === id && b.rarities.includes(rarity));
+      const descriptor = native.Qf(32); heap().fill(0, descriptor, descriptor + 32);
+      heap()[descriptor] = id; heap()[descriptor + 1] = rarity;
+      const object = native.yg.get(binding.factory)(descriptor);
+      const offset = window.__worldCatalogAnalysis.plans[0].getters.find((g) => g.field === 'numCopies').offset;
+      const value = native.yg.get(view().getUint32(binding.vtable + offset, true))(object);
+      native.yg.get(view().getUint32(binding.vtable + 4, true))(object); native.Pf(descriptor);
+      return value;
+    },
   };
 }
 
@@ -306,4 +316,24 @@ test('malformed attribute arguments and getter values fail during initialization
     else d[field] = -1;
     await assert.rejects(client({ catalog: selected }), /catalog (attribute arity changed|getter)/);
   }
+});
+
+
+test('Unique Mjolnir retains its rarity-specific one-copy native default in every catalog', async () => {
+  for (const name of ['catalog', 'summon-buff', 'balance', 'rift']) {
+    const c = await client({ catalog: catalog(name), rift: name === 'rift' });
+    const mjolnir = c.petals().find((p) => p.id === 94);
+    assert.equal(c.petalNumCopies(94, 9), 1, `${name} Unique Mjolnir`);
+    assert.equal(mjolnir.rarities[9].numCopies ?? 1, 1, `${name} Unique Mjolnir export`);
+    assert.equal(c.petalNumCopies(94, 7), 3, `${name} Fragment (Mjolnir Super) regression`);
+  }
+});
+
+test('explicit Unique Mjolnir copies are adjustable while an omitted count retains its native default', async () => {
+  const selected = catalog('summon-buff');
+  const mjolnir = selected.petals.find((p) => p.id === 94);
+  mjolnir.rarities[9].derived.numCopies = 2;
+  const explicit = await client({ catalog: selected });
+  assert.equal(explicit.petalNumCopies(94, 9), 2);
+  assert.equal(explicit.petalNumCopies(94, 8), 3);
 });

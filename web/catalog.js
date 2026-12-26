@@ -289,6 +289,10 @@
         const row = entry.rarities.find((r) => r.rarity === rarity);
         Object.assign(raw, row?.raw);
         Object.assign(derived, row?.derived);
+        // Rare-tier native petal classes may have different defaults than the
+        // common-tier class. Do not carry an omitted numCopies across classes.
+        if (rarity === 9 && entry.id === 94 && row?.derived?.numCopies === undefined)
+          delete derived.numCopies;
         result.push({ raw: { ...raw }, derived: { ...derived } });
       }
       return result;
