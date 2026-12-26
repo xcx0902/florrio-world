@@ -1062,6 +1062,94 @@ void grapes_and_peas_cluster_defend_and_poison() {
 }
 }  // namespace
 
+void summon_and_mecha_missile_prioritize_player_nearest() {
+  // 1. Summon prefers a mob closer to the owner flower over one closer to the summon itself.
+  {
+    auto instance = world();
+    const auto owner = player(*instance);
+    const auto center = instance->bodies().find(owner.body)->position;
+    const auto summon = instance->spawn_mob_from_catalog(w::Mob::ant_soldier, w::Rarity::common,
+                                                         center + core::Vec2{300, 0});
+    instance->profile(summon)->owner = owner.account;
+    instance->profile(summon)->owner_life = owner.life;
+    instance->profile(summon)->damage = 0;
+    const auto near_owner = instance->spawn_mob_from_catalog(
+        w::Mob::fire_ant_soldier, w::Rarity::common, center + core::Vec2{-150, 0});
+    const auto near_summon = instance->spawn_mob_from_catalog(
+        w::Mob::fire_ant_soldier, w::Rarity::common, center + core::Vec2{380, 0});
+    instance->profile(near_owner)->damage = instance->profile(near_summon)->damage = 0;
+    const double before_x = instance->bodies().find(summon)->position.x;
+    instance->step(.05);
+    instance->step(.05);
+    check(instance->bodies().find(summon)->position.x < before_x,
+          "summon moves left toward the hostile mob closer to its owner instead of the mob closer to itself");
+  }
+
+  // 2. Guided Mecha Missile steers toward the mob closest to its owner flower,
+  //    not a distant mob closer to the missile body.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::mecha_missile, w::Rarity::rare};
+    loadout[1] = {w::Petal::mecha_antennae, w::Rarity::rare};
+    auto instance = world(loadout);
+    steps(*instance, 12);
+    const auto owner = player(*instance);
+    const auto center = instance->bodies().find(owner.body)->position;
+    const auto missile_id = instance->petal_states().front().entity;
+    instance->bodies().find(missile_id)->position = center + core::Vec2{260, 0};
+    instance->profile(missile_id)->orbit_velocity = {};
+    const auto near_owner = instance->spawn_mob(w::Mob::rock, center + core::Vec2{-120, 0}, 20, 1e6);
+    const auto near_missile = instance->spawn_mob(w::Mob::rock, center + core::Vec2{360, 0}, 20, 1e6);
+    instance->profile(near_owner)->damage = instance->profile(near_missile)->damage = 0;
+    instance->enqueue_input(core::ConnectionId(1), owner.life,
+                            {1, sim::input_attack_bit, 0, 0, 255, 1});
+    instance->step(.05);
+    instance->step(.05);
+    // Missile started at +260 moving right; steering toward near_owner (-120) must pull velocity leftward.
+    const auto* launched = instance->profile(missile_id);
+    check(launched && launched->homing && launched->velocity.x < 1000,
+          "Mecha Missile prioritizes steering toward the mob closest to the player");
+  }
+}
+
+void players_do_not_collide_near_portals() {
+  auto map = w::GardenMap::load_from_text(R"({
+    "schema":"world.compiled-map/1","mapId":"garden","source":{"sha256":"test"},
+    "grid":{"width":100,"height":100,"tileWidth":64},
+    "bounds":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
+    "playableRegion":{"minX":0,"minY":0,"maxX":6400,"maxY":6400},
+    "spawn":[3000,3000],"collision":[],"spawnAreas":[],"checkpoints":[],
+    "warps":[{"id":"w1","name":"to_desert","kind":"warp","x":1500,"y":1500,"map":"desert","warpPoint":"from_garden",
+              "shape":{"kind":"point","points":[[1500,1500]]}}],
+    "respawnAreas":[]
+  })");
+  auto instance = std::make_unique<w::WorldInstance>(core::WorldInstanceId(95), std::move(map), 7, catalog());
+  instance->enqueue_loadout(core::AccountId(1), {});
+  instance->enqueue_loadout(core::AccountId(2), {});
+  instance->enqueue_join(core::AccountId(1), core::ConnectionId(1));
+  instance->enqueue_join(core::AccountId(2), core::ConnectionId(2));
+  instance->enqueue_fixture("empty");
+  instance->step(.05);
+  const auto p1 = instance->players().find_account(core::AccountId(1))->body;
+  const auto p2 = instance->players().find_account(core::AccountId(2))->body;
+
+  // Near the portal (within 260 units of {1500, 1500}), overlapping players do not push each other.
+  instance->bodies().find(p1)->position = {1520, 1500};
+  instance->bodies().find(p2)->position = {1530, 1500};
+  instance->profile(p1)->knockback = instance->profile(p2)->knockback = {};
+  instance->step(.05);
+  check(std::abs((instance->bodies().find(p2)->position - instance->bodies().find(p1)->position).x - 10) < 1e-6,
+        "players near a portal pass through each other without collision separation");
+
+  // Away from portals, overlapping players still collide and separate normally.
+  instance->bodies().find(p1)->position = {3000, 3000};
+  instance->bodies().find(p2)->position = {3010, 3000};
+  instance->profile(p1)->knockback = instance->profile(p2)->knockback = {};
+  instance->step(.05);
+  check((instance->bodies().find(p2)->position - instance->bodies().find(p1)->position).length() > 15,
+        "players away from portals still collide and separate normally");
+}
+
 int main() {
   try {
     bean_fixed_damage_and_allied_bonus();
@@ -1087,6 +1175,8 @@ int main() {
     crown_summon_and_mummy_totem_exclusion();
     defeated_summons_transfer_aggro_to_their_living_owner();
     invulnerability_prevents_aggro();
+    summon_and_mecha_missile_prioritize_player_nearest();
+    players_do_not_collide_near_portals();
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

@@ -93,13 +93,14 @@ void WorldInstance::launch_petal(PetalAction& action) {
   auto aim = radial_projectile
                  ? body->facing
                  : core::Vec2{std::cos(player->aimAngle), std::sin(player->aimAngle)};
-  // Missile auto-aim: angle slightly toward the closest hostile mob.
+  // Missile auto-aim: prefer the hostile mob closest to the owner within the cone.
   const double aim_range = behavior_value.param("aimRange", 320);
   if (missile && slot.kind != Petal::mecha_missile) {
-    double best = aim_range;
+    double best = std::numeric_limits<double>::max();
     core::Vec2 best_point{};
     bool found{};
     const double cone = behavior_value.param("aimCone", 0.9);
+    const auto anchor = action.owner && action.owner->alive ? action.owner->position : body->position;
     action.pass.targets.query(core::aabb_around(body->position, aim_range),
                               action.pass.nearby_targets);
     for (const auto candidate : action.pass.nearby_targets) {
@@ -108,8 +109,11 @@ void WorldInstance::launch_petal(PetalAction& action) {
         continue;
       }
       const auto offset = other->position - body->position;
-      const double distance = offset.length();
-      if (distance >= best) {
+      if (offset.length() >= aim_range) {
+        continue;
+      }
+      const double owner_distance = (other->position - anchor).length();
+      if (owner_distance >= best) {
         continue;
       }
       const auto* target_profile = profile(other->id);
@@ -121,7 +125,7 @@ void WorldInstance::launch_petal(PetalAction& action) {
       if (std::acos(std::clamp(desired.dot(aim), -1.0, 1.0)) > cone) {
         continue;
       }
-      best = distance;
+      best = owner_distance;
       best_point = other->position;
       found = true;
     }

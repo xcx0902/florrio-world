@@ -198,7 +198,13 @@ void migrate_leases() {
   florr::store::check(sqlite3_open(database.string().c_str(), &db), db);
   {
     using namespace florr::store;
-    execute(db, "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
+    execute(db, "ALTER TABLE world_settings DROP COLUMN shop_super_count;"
+                "ALTER TABLE world_settings DROP COLUMN shop_legendary_count;"
+                "ALTER TABLE world_settings DROP COLUMN shop_mythic_count;"
+                "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
+                "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
+                "ALTER TABLE shop_rotation DROP COLUMN refreshed_at;"
+                "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
                 "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
                 "DELETE FROM schema_migrations WHERE version>=38; PRAGMA user_version=37;"
                 "CREATE TABLE rift_crown_leases(receipt TEXT PRIMARY KEY,account TEXT,expires_at REAL);");
