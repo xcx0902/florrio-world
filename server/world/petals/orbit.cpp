@@ -178,18 +178,30 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
     if (player->attack) {
       value->orbit_radius += behavior_value.param("attackRangeBonus", 0.0);
     }
-    // Defensive petals and unlaunched projectiles keep their neutral target
-    // when attacking; they still retract normally in the defensive stance.
-    if ((slot.kind == Petal::magnet || slot.kind == Petal::rose || slot.kind == Petal::dahlia ||
-         slot.kind == Petal::poo || slot.kind == Petal::plank || slot.kind == Petal::root ||
-         slot.kind == Petal::bubble || slot.kind == Petal::orb || slot.kind == Petal::shell ||
-         slot.kind == Petal::cotton || slot.kind == Petal::sponge || slot.kind == Petal::powder ||
-         slot.kind == Petal::totem || slot.kind == Petal::battery || slot.kind == Petal::nazar ||
-         slot.kind == Petal::bulb ||
-         behavior_value.ability == PetalAbility::projectile ||
-         behavior_value.ability == PetalAbility::multi_projectile ||
-         behavior_value.ability == PetalAbility::bouncing_projectile) &&
-        !defending_stance) {
+    // Defensive, healing, utility, summon, and throwable/projectile petals keep
+    // their neutral target when attacking; they still retract normally when defending.
+    const bool non_extending =
+        slot.kind == Petal::magnet || slot.kind == Petal::rose || slot.kind == Petal::dahlia ||
+        slot.kind == Petal::poo || slot.kind == Petal::plank || slot.kind == Petal::root ||
+        slot.kind == Petal::bubble || slot.kind == Petal::magic_bubble ||
+        slot.kind == Petal::orb || slot.kind == Petal::shell ||
+        slot.kind == Petal::cotton || slot.kind == Petal::magic_cotton ||
+        slot.kind == Petal::sponge || slot.kind == Petal::powder || slot.kind == Petal::totem ||
+        slot.kind == Petal::battery || slot.kind == Petal::nazar || slot.kind == Petal::bulb ||
+        slot.kind == Petal::yucca || slot.kind == Petal::starfish ||
+        slot.kind == Petal::yggdrasil || slot.kind == Petal::mark || slot.kind == Petal::ankh ||
+        slot.kind == Petal::web || slot.kind == Petal::electric_web ||
+        slot.kind == Petal::honey || slot.kind == Petal::monstera ||
+        slot.kind == Petal::uranium || slot.kind == Petal::wax ||
+        slot.kind == Petal::amulet || slot.kind == Petal::basil || slot.kind == Petal::lotus ||
+        slot.kind == Petal::shovel || slot.kind == Petal::rubber || slot.kind == Petal::compass ||
+        slot.kind == Petal::beetle_egg || slot.kind == Petal::ant_egg ||
+        slot.kind == Petal::stick || slot.kind == Petal::magic_stick ||
+        slot.kind == Petal::square || slot.kind == Petal::mimic ||
+        behavior_value.ability == PetalAbility::projectile ||
+        behavior_value.ability == PetalAbility::multi_projectile ||
+        behavior_value.ability == PetalAbility::bouncing_projectile;
+    if (non_extending && !defending_stance) {
       value->orbit_radius = combat_rules_.neutral_radius;
     }
     if (slot.kind == Petal::orb) {
@@ -320,11 +332,10 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
     // projectiles. Its exported bonus is already a
     // distance; multiplying it by eight inflated Ultra Lentils' reach.
     const bool attracted =
-        (slot.damage > 0 || slot.kind == Petal::lightning) && !wearable &&
-        slot.kind != Petal::magnet && slot.kind != Petal::moon &&
-        slot.kind != Petal::pollen && behavior_value.ability != PetalAbility::projectile &&
-        behavior_value.ability != PetalAbility::multi_projectile &&
-        behavior_value.ability != PetalAbility::bouncing_projectile &&
+        (slot.damage > 0 || slot.kind == Petal::lightning || slot.kind == Petal::triangle ||
+         slot.kind == Petal::domino || slot.kind == Petal::privet) &&
+        !wearable && !non_extending &&
+        slot.kind != Petal::moon && slot.kind != Petal::pollen && slot.kind != Petal::laser &&
         behavior_value.ability != PetalAbility::web &&
         behavior_value.ability != PetalAbility::radiation &&
         (behavior_value.ability != PetalAbility::heal_burst || slot.kind == Petal::fang) &&

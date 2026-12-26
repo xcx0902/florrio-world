@@ -210,18 +210,76 @@ void tomato_damage_grows_after_activation() {
 
 void attraction_eligibility() {
   for (const auto kind : {w::Petal::wing, w::Petal::lightning, w::Petal::heavy,
-                          w::Petal::bean, w::Petal::magnet}) {
+                          w::Petal::bean, w::Petal::triangle, w::Petal::domino,
+                          w::Petal::privet, w::Petal::golden_leaf, w::Petal::lentil}) {
     auto instance = world();
     auto rules = instance->combat_rules();
     rules.orbit_speed = .001;
     instance->set_combat_rules(rules);
-    const auto source = petal(*instance, kind, {3065, 3000});
+    const auto source = petal(*instance, kind, {3065, 3000}, w::Rarity::ultra);
     const auto target = instance->spawn_mob(w::Mob::rock, {3140, 3000}, 50, 1e9);
     instance->profile(target)->damage = 0;
     instance->step(.001);
     const auto* value = instance->profile(source);
-    check(value && (value->attraction_target == target) == (kind != w::Petal::magnet),
-          "Wing, Lightning, Heavy and Bean acquire petal attraction; Magnet keeps its orbit");
+    check(value && value->attraction_target == target,
+          "offensive orbiting petals (including Triangle, Domino and Privet) acquire petal attraction");
+  }
+  for (const auto kind : {w::Petal::magnet, w::Petal::shell, w::Petal::plank,
+                          w::Petal::yucca, w::Petal::starfish, w::Petal::compass,
+                          w::Petal::laser, w::Petal::rubber, w::Petal::jelly}) {
+    auto instance = world();
+    auto rules = instance->combat_rules();
+    rules.orbit_speed = .001;
+    instance->set_combat_rules(rules);
+    const auto source = petal(*instance, kind, {3065, 3000}, w::Rarity::ultra);
+    const auto target = instance->spawn_mob(w::Mob::rock, {3140, 3000}, 50, 1e9);
+    instance->profile(target)->damage = 0;
+    instance->step(.001);
+    const auto* value = instance->profile(source);
+    check(value && !value->attraction_target.valid(),
+          "defensive, utility, Laser and Jelly petals do not acquire petal attraction");
+  }
+}
+
+void non_extending_attack_petals_stay_neutral() {
+  w::Loadout magic_support{};
+  magic_support[0] = {w::Petal::orb, w::Rarity::ultra};
+  for (const auto kind : {w::Petal::yucca, w::Petal::starfish, w::Petal::yggdrasil,
+                          w::Petal::mark, w::Petal::ankh, w::Petal::magic_cotton,
+                          w::Petal::magic_bubble, w::Petal::amulet, w::Petal::basil,
+                          w::Petal::lotus, w::Petal::rubber, w::Petal::compass,
+                          w::Petal::beetle_egg, w::Petal::ant_egg, w::Petal::stick,
+                          w::Petal::magic_stick, w::Petal::web, w::Petal::electric_web,
+                          w::Petal::honey, w::Petal::monstera, w::Petal::uranium}) {
+    auto instance = world(magic_support, {}, 1e6);
+    const auto entity = petal(*instance, kind, {3065, 3000}, w::Rarity::ultra);
+    instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                            {1, sim::input_attack_bit, 0, 0, 255, 1});
+    instance->step(.001);
+    const auto* attacked = instance->profile(entity);
+    if (!attacked || std::abs(attacked->orbit_radius - instance->combat_rules().neutral_radius) >= 1e-6) {
+      throw std::runtime_error(std::string("attack radius mismatch for ") + std::string(w::petal_sid(kind)) +
+                               " entity=" + std::to_string(entity.valid()) +
+                               " radius=" + std::to_string(attacked ? attacked->orbit_radius : -1.0));
+    }
+    instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                            {2, sim::input_defend_bit, 0, 0, 255, 1});
+    instance->step(.001);
+    const auto* defended = instance->profile(entity);
+    if (!defended || std::abs(defended->orbit_radius - instance->combat_rules().defend_radius) >= 1e-6) {
+      throw std::runtime_error(std::string("defend radius mismatch for ") + std::string(w::petal_sid(kind)) +
+                               " radius=" + std::to_string(defended ? defended->orbit_radius : -1.0));
+    }
+  }
+  {
+    auto instance = world();
+    const auto shovel = petal(*instance, w::Petal::shovel, {3065, 3000}, w::Rarity::ultra);
+    instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                            {1, sim::input_attack_bit, 0, 0, 255, 1});
+    instance->step(.001);
+    const auto* attacked = instance->profile(shovel);
+    check(attacked && std::abs(attacked->orbit_radius - instance->combat_rules().neutral_radius) < 1e-6,
+          "Shovel stays at neutral radius while attacking");
   }
 }
 
@@ -1009,6 +1067,7 @@ int main() {
     bean_fixed_damage_and_allied_bonus();
     tomato_damage_grows_after_activation();
     attraction_eligibility();
+    non_extending_attack_petals_stay_neutral();
     dandelion_copies_follow_the_orbit();
     dust_fans_out_when_attacking();
     honey_attracts_mobs_across_range_and_pursuits();
