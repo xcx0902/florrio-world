@@ -2,6 +2,7 @@
 #include "app/session_profile.hpp"
 #include "app/world_projection.hpp"
 #include "app/world_router.hpp"
+#include "core/level_stats.hpp"
 #include "core/rng.hpp"
 #include "wire/passkey.hpp"
 #include "wire/projection.hpp"
@@ -142,6 +143,45 @@ std::optional<std::string> Sessions::online_map(const std::string& identity) con
     return std::nullopt;
   }
   return state->world ? state->world->map().map_id() : std::string{};
+}
+
+std::vector<std::string> Sessions::online_identities() const {
+  std::vector<std::string> result;
+  for (const auto& [identity, weak] : by_identity_) {
+    const auto state = weak.lock();
+    if (state && !state->connections.empty()) {
+      result.push_back(identity);
+    }
+  }
+  return result;
+}
+
+std::vector<AdminMapPlayer> Sessions::online_players_in(
+    const world::WorldInstance& instance) const {
+  std::vector<AdminMapPlayer> players;
+  for (const auto& [identity, weak] : by_identity_) {
+    const auto state = weak.lock();
+    if (!state || state->connections.empty() || state->world != &instance) continue;
+    core::Vec2 position{state->entity_x, state->entity_y};
+    bool alive = false;
+    bool playing = state->playing;
+    if (const auto* record = instance.players().find_account(state->account)) {
+      if (const auto* body = instance.bodies().find(record->body)) {
+        position = body->position;
+        alive = record->phase == sim::PlayerPhase::alive && body->alive;
+      }
+    } else {
+      playing = false;
+    }
+    players.push_back({store::public_account_id(identity), state->name, position,
+                       core::level_from_experience(guests_.experience(identity)), playing, alive});
+  }
+  std::sort(players.begin(), players.end(), [](const AdminMapPlayer& a, const AdminMapPlayer& b) {
+    if (a.playing != b.playing) return a.playing > b.playing;
+    if (a.name != b.name) return a.name < b.name;
+    return a.id < b.id;
+  });
+  return players;
 }
 
 Result Session::receive(std::span<const std::uint8_t> bytes) {

@@ -601,6 +601,11 @@ core::EntityId WorldInstance::spawn_mob_from_catalog(Mob kind, Rarity rarity, co
 
 std::vector<core::Vec2> WorldInstance::spawn_mobs_at(Mob kind, Rarity rarity,
                                                    core::Vec2 position, std::size_t count) {
+  return spawn_mobs_at_tracked(kind, rarity, position, count).positions;
+}
+
+WorldInstance::AdminSpawnBatch WorldInstance::spawn_mobs_at_tracked(
+    Mob kind, Rarity rarity, core::Vec2 position, std::size_t count) {
   if (count < 1 || count > 100 || !position.finite()) {
     throw std::invalid_argument("Invalid administrative spawn");
   }
@@ -616,8 +621,9 @@ std::vector<core::Vec2> WorldInstance::spawn_mobs_at(Mob kind, Rarity rarity,
   interest_index_state_ = InterestIndex::unavailable;
   MobPlacementIndex placement;
   auto* index = prepare_mob_placement(&placement);
-  std::vector<core::Vec2> positions;
-  positions.reserve(count);
+  AdminSpawnBatch batch;
+  batch.positions.reserve(count);
+  batch.entities.reserve(count);
   for (std::size_t i = 0; i < count; ++i) {
     const auto required = static_cast<std::size_t>(
         std::max(1, catalog_->mob_behavior(kind).segment_count));
@@ -625,9 +631,44 @@ std::vector<core::Vec2> WorldInstance::spawn_mobs_at(Mob kind, Rarity rarity,
     const auto entity = spawn_mob_near(kind, rarity, position, 1, index);
     if (!entity.valid()) break;
     announce_spawn(kind, rarity);
-    positions.push_back(store_.find(entity)->position);
+    batch.positions.push_back(store_.find(entity)->position);
+    batch.entities.push_back(entity);
   }
-  return positions;
+  return batch;
+}
+
+std::size_t WorldInstance::despawn_mobs(std::span<const core::EntityId> heads) {
+  std::set<core::EntityId> targets;
+  for (const auto head : heads) {
+    if (head.valid() && store_.find(head) != nullptr) {
+      targets.insert(head);
+    }
+  }
+  if (targets.empty()) return 0;
+  // Also collect all attached body segments (Centipede / Leech / Worm chains).
+  bool added = true;
+  while (added) {
+    added = false;
+    for (const auto& [id, brain] : mob_brains_) {
+      if (targets.contains(id)) continue;
+      const auto* value = profile(id);
+      const bool linked_leader = brain.leader.valid() && targets.contains(brain.leader);
+      const bool linked_health = value && value->health_owner.valid() && targets.contains(value->health_owner);
+      if ((linked_leader || linked_health) && store_.find(id) != nullptr) {
+        targets.insert(id);
+        added = true;
+      }
+    }
+  }
+  std::size_t removed_heads{};
+  for (const auto head : heads) {
+    if (targets.contains(head)) ++removed_heads;
+  }
+  interest_index_state_ = InterestIndex::unavailable;
+  for (const auto entity : targets) {
+    erase_entity(entity);
+  }
+  return removed_heads;
 }
 
 double WorldInstance::sample_mob_radius(Mob kind, Rarity rarity, double scale) {

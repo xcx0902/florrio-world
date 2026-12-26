@@ -364,8 +364,15 @@ class WorldInstance {
                                                                   double radius) const;
   [[nodiscard]] const EntityProfile* profile(core::EntityId id) const;
   [[nodiscard]] EntityProfile* profile(core::EntityId id);
+  struct AdminSpawnBatch {
+    std::vector<core::Vec2> positions;
+    std::vector<core::EntityId> entities;
+  };
   [[nodiscard]] std::vector<core::Vec2> spawn_mobs_at(Mob kind, Rarity rarity,
                                                     core::Vec2 position, std::size_t count);
+  [[nodiscard]] AdminSpawnBatch spawn_mobs_at_tracked(Mob kind, Rarity rarity,
+                                                      core::Vec2 position, std::size_t count);
+  std::size_t despawn_mobs(std::span<const core::EntityId> heads);
   [[nodiscard]] std::optional<WorldEntityView> nearby_npc(
       core::AccountId account, std::optional<MapObjectKind> kind = std::nullopt) const;
   core::EntityId spawn_npc(MapObjectKind kind, Rarity rarity, core::Vec2 position,
