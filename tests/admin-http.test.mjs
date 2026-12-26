@@ -808,6 +808,7 @@ test(
       assert.equal(restoredAfterClear.inventory.find((i) => i.type === 5 && i.rarity === 9)?.count, 1);
 
       // Verify conflict-free live-player merge edits & ignoreVersion bulk-grant survive concurrent gameplay version bumps.
+      const beforeMerge = await profile(id);
       assert.equal(
         (await request('users/' + id, { method: 'PATCH', body: { merge: true, stars: 777 }, token: '' })).status,
         401,
@@ -844,6 +845,27 @@ test(
       assert.equal(liveBulk.status, 200);
       const afterLiveBulk = await profile(id);
       assert.equal(afterLiveBulk.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, 110);
+
+      // Undo live grants by their applied delta; preserve concurrent pickup, XP and Stars.
+      const mergeEntry = (await (await request('audit?limit=50&action=user_edit')).json()).entries
+        .find((entry) => entry.summary.startsWith('实时合并存档'));
+      assert.ok(mergeEntry?.id > 0);
+      const liveBulkEntry = (await (await request('audit?limit=50&action=bulk_grant')).json()).entries
+        .find((entry) => entry.summary.startsWith('单人批量累加'));
+      assert.ok(liveBulkEntry?.id > 0);
+      sql(database, 'UPDATE inventory SET count=count+3 WHERE account=? AND type=1 AND rarity=7', [player.token]);
+      sql(database, 'UPDATE profiles SET experience=experience+5000,stars=stars+25,version=version+1 WHERE account=?', [player.token]);
+      for (const [auditId, expected] of [[mergeEntry.id, 108], [liveBulkEntry.id, 104]]) {
+        const undo = () => request(`audit/${auditId}/undo`, { method: 'POST', body: {} });
+        assert.equal((await undo()).status, 200);
+        const afterUndo = await profile(id);
+        assert.equal(afterUndo.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, expected);
+        if (auditId === mergeEntry.id) {
+          assert.equal(afterUndo.experience, beforeMerge.experience + 5000);
+          assert.equal(afterUndo.stars, beforeMerge.stars + 25);
+        }
+        assert.equal((await undo()).status, 409);
+      }
 
       // Individual Hel confinement visibility, release, move-to-garden, auth, and undo.
       assert.equal(afterLiveBulk.helUntil, null);

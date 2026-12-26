@@ -510,6 +510,10 @@ void Sessions::chat_message(LogicalSession& state, std::string message, ChatChan
     social_notice(state, "Message is empty, too long, or contains invalid text.");
     return;
   }
+  // Recognized commands are private even if the global channel is selected.
+  if (message.starts_with('!') && handle_admin_chat_command(state, message)) {
+    return;
+  }
   const bool broadcast_prefix = message.starts_with("!all ");
   if ((broadcast_prefix || channel == ChatChannel::global) && guests_.is_admin(state.identity)) {
     const auto text = "[ADMIN] " + display_name(state) + ": " +
@@ -520,9 +524,6 @@ void Sessions::chat_message(LogicalSession& state, std::string message, ChatChan
         "聊天通告（" + std::to_string(recipients) + " 人在线）：" +
             (broadcast_prefix ? message.substr(5) : message),
         "#ff0000", "系统通知", false, "");
-    return;
-  }
-  if (message.starts_with('!') && handle_admin_chat_command(state, message)) {
     return;
   }
   if (channel == ChatChannel::whisper && !state.social_settings.whispers) {

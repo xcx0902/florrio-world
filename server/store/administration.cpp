@@ -71,17 +71,27 @@ std::string encode_inv_array(const std::vector<InventoryEntry>& entries) {
   return out;
 }
 
+enum class InventoryUndo { restore, subtract_delta };
+
 std::string encode_user_restore_payload(const std::string& account, bool exp_changed,
                                         std::int64_t prev_exp, bool stars_changed,
                                         std::uint32_t prev_stars,
-                                        const std::vector<InventoryEntry>& prev_inv,
-                                        bool restore_talents, const core::TalentSet& prev_talents) {
-  std::string out = "{\"kind\":\"user_restore\",\"account\":" + core::quote_json(account) +
+                                        const std::vector<InventoryEntry>& undo_inv,
+                                        bool restore_talents, const core::TalentSet& prev_talents,
+                                        InventoryUndo undo = InventoryUndo::restore,
+                                        std::int64_t experience_delta = 0,
+                                        std::int64_t applied_stars_delta = 0) {
+  const auto kind = undo == InventoryUndo::subtract_delta ? "user_delta" : "user_restore";
+  std::string out = "{\"kind\":" + core::quote_json(kind) + ",\"account\":" + core::quote_json(account) +
                     ",\"expChanged\":" + (exp_changed ? "true" : "false") +
                     ",\"prevExp\":" + std::to_string(prev_exp) +
                     ",\"starsChanged\":" + (stars_changed ? "true" : "false") +
                     ",\"prevStars\":" + std::to_string(prev_stars) +
-                    ",\"inv\":" + encode_inv_array(prev_inv) +
+                    ",\"inv\":" + encode_inv_array(undo_inv) +
+                    (undo == InventoryUndo::subtract_delta
+                         ? ",\"experienceDelta\":" + std::to_string(experience_delta) +
+                               ",\"starsDelta\":" + std::to_string(applied_stars_delta)
+                         : std::string{}) +
                     ",\"restoreTalents\":" + (restore_talents ? "true" : "false") +
                     ",\"talents\":[";
   if (restore_talents) {
@@ -858,8 +868,8 @@ AdminResult Guests::admin_merge_user(const std::string& actor, const std::string
     new_slots = core::talent_effects({}).slots;
     talents_wiped = !before_talents.empty();
   }
-  std::vector<InventoryEntry> prev_inv;
-  prev_inv.reserve(deltas.size());
+  std::vector<InventoryEntry> inv_deltas;
+  inv_deltas.reserve(deltas.size());
   for (const auto& item : deltas) {
     const auto prev_count = owned(db_, account, item.type, item.rarity);
     const auto forged_bonus = usable_owned(db_, account, item.type, item.rarity) - prev_count;
@@ -867,7 +877,7 @@ AdminResult Guests::admin_merge_user(const std::string& actor, const std::string
     const auto next_count =
         std::clamp<std::int64_t>(prev_count + item.delta, 0, max_ordinary);
     if (next_count != prev_count) {
-      prev_inv.push_back({item.type, item.rarity, prev_count});
+      inv_deltas.push_back({item.type, item.rarity, next_count - prev_count});
       set_balance(db_, account, item.type, item.rarity, next_count);
     }
   }
@@ -878,7 +888,7 @@ AdminResult Guests::admin_merge_user(const std::string& actor, const std::string
         std::clamp<std::int64_t>(static_cast<std::int64_t>(previous_stars) + *stars_delta, 0, max_u32));
   }
   const bool stars_changed = target_stars.has_value() && *target_stars != previous_stars;
-  const bool any_change = !prev_inv.empty() || exp_changed || stars_changed;
+  const bool any_change = !inv_deltas.empty() || exp_changed || stars_changed;
   if (!any_change) {
     transaction.commit();
     return {true, {}, 0};
@@ -889,7 +899,7 @@ AdminResult Guests::admin_merge_user(const std::string& actor, const std::string
       account, exp_changed ? core::level_experience_thresholds.at(*level - 1) : previous_exp,
       target_stars ? static_cast<std::int64_t>(*target_stars) : -1);
   std::string summary;
-  if (stars_delta && prev_inv.empty() && !exp_changed) {
+  if (stars_delta && inv_deltas.empty() && !exp_changed) {
     const std::int64_t applied =
         static_cast<std::int64_t>(*target_stars) - static_cast<std::int64_t>(previous_stars);
     summary = std::string(applied >= 0 ? "发放 Stars：+" : "扣除 Stars：") +
@@ -898,7 +908,7 @@ AdminResult Guests::admin_merge_user(const std::string& actor, const std::string
   } else {
     summary = "实时合并存档";
     std::vector<std::string> parts;
-    if (!prev_inv.empty()) parts.push_back("花瓣 " + std::to_string(prev_inv.size()) + " 项");
+    if (!inv_deltas.empty()) parts.push_back("花瓣 " + std::to_string(inv_deltas.size()) + " 项");
     if (exp_changed) {
       parts.push_back("等级 " + std::to_string(previous_level) + "→" + std::to_string(*level));
     }
@@ -915,8 +925,11 @@ AdminResult Guests::admin_merge_user(const std::string& actor, const std::string
     }
   }
   const auto payload = encode_user_restore_payload(account, exp_changed, previous_exp,
-                                                   stars_changed, previous_stars, prev_inv,
-                                                   talents_wiped, before_talents);
+                                                   stars_changed, previous_stars, inv_deltas,
+                                                   talents_wiped, before_talents,
+                                                   InventoryUndo::subtract_delta,
+                                                   exp_changed ? core::level_experience_thresholds.at(*level - 1) - previous_exp : 0,
+                                                   stars_changed ? static_cast<std::int64_t>(*target_stars) - previous_stars : 0);
   const auto audit_id = insert_audit_row(db_, actor, "user_edit", summary,
                                          public_account_id(account), target_name, true, payload);
   transaction.commit();
@@ -998,9 +1011,11 @@ BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const st
   }
 
   constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+  // Live add/min grants must not undo later pickups or other grants.
+  const bool live_delta = !version && mode != BulkGrantMode::set;
   std::size_t updated{};
-  std::vector<InventoryEntry> prev_inv;
-  prev_inv.reserve(items.size());
+  std::vector<InventoryEntry> undo_inv;
+  undo_inv.reserve(items.size());
   for (const auto& item : items) {
     const auto it = existing.find({item.type, item.rarity});
     const std::int64_t current = it == existing.end() ? 0 : it->second;
@@ -1019,7 +1034,7 @@ BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const st
       target = current + item.count;
     }
     if (target != current) {
-      prev_inv.push_back({item.type, item.rarity, current});
+      undo_inv.push_back({item.type, item.rarity, live_delta ? target - current : current});
       set_balance(db_, account, item.type, item.rarity, target);
       ++updated;
     }
@@ -1049,8 +1064,11 @@ BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const st
     summary += "，Stars " + std::to_string(previous_stars) + "→" + std::to_string(*stars);
   }
   const auto payload = encode_user_restore_payload(account, level_changed, previous_exp,
-                                                   stars_changed, previous_stars, prev_inv,
-                                                   talents_wiped, before_talents);
+                                                   stars_changed, previous_stars, undo_inv,
+                                                   talents_wiped, before_talents,
+                                                   live_delta ? InventoryUndo::subtract_delta : InventoryUndo::restore,
+                                                   live_delta && level_changed ? core::level_experience_thresholds.at(*level - 1) - previous_exp : 0,
+                                                   live_delta && stars_changed ? static_cast<std::int64_t>(*stars) - previous_stars : 0);
   const auto audit_id = insert_audit_row(db_, actor, "bulk_grant", summary,
                                          public_account_id(account), target_name, true, payload);
   transaction.commit();
@@ -1435,26 +1453,34 @@ UndoResult Guests::admin_undo_audit(const std::string& actor, std::int64_t id, d
         rollback_account(partial.at("a").as_string(), deltas,
                          static_cast<std::uint32_t>(partial.at("s").as_integer()));
       }
-    } else if (kind == "user_restore") {
+    } else if (kind == "user_restore" || kind == "user_delta") {
       const auto& account = payload.at("account").as_string();
       Statement prof(db_, "SELECT experience,stars FROM profiles WHERE account=?1", account);
       if (prof.step() != SQLITE_ROW) return {false, "unknown-user"};
       const auto cur_exp = sqlite3_column_int64(prof.value, 0);
       const auto cur_stars = static_cast<std::uint32_t>(sqlite3_column_int64(prof.value, 1));
       const bool exp_changed = payload.at("expChanged").as_bool();
-      const auto target_exp = exp_changed ? payload.at("prevExp").as_integer() : cur_exp;
+      const auto target_exp = exp_changed
+                                 ? (kind == "user_delta" ? cur_exp - payload.at("experienceDelta").as_integer()
+                                                          : payload.at("prevExp").as_integer())
+                                 : cur_exp;
       const bool stars_changed = payload.at("starsChanged").as_bool();
       const auto target_stars =
-          stars_changed ? static_cast<std::uint32_t>(payload.at("prevStars").as_integer()) : cur_stars;
+          stars_changed ? (kind == "user_delta"
+                             ? static_cast<std::uint32_t>(std::clamp<std::int64_t>(
+                                   static_cast<std::int64_t>(cur_stars) - payload.at("starsDelta").as_integer(), 0, max_u32))
+                             : static_cast<std::uint32_t>(payload.at("prevStars").as_integer()))
+                       : cur_stars;
       const auto old_slots = read_equipment_slots(db_, account);
 
       for (const auto& entry : payload.at("inv").items()) {
         const auto type = static_cast<std::uint32_t>(entry.at(0).as_integer());
         const auto rarity = static_cast<int>(entry.at(1).as_integer());
-        const auto prev_count = entry.at(2).as_integer();
+        const auto recorded = entry.at(2).as_integer();
         const auto cur = owned(db_, account, type, rarity);
         const auto forged_bonus = usable_owned(db_, account, type, rarity) - cur;
-        const auto clamped = std::clamp<std::int64_t>(prev_count, 0, max_u32 - forged_bonus);
+        const auto target = kind == "user_delta" ? cur - recorded : recorded;
+        const auto clamped = std::clamp<std::int64_t>(target, 0, max_u32 - forged_bonus);
         set_balance(db_, account, type, rarity, clamped);
       }
 

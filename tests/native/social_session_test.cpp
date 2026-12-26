@@ -2095,6 +2095,13 @@ void admin_chat_commands(const std::filesystem::path& path) {
   require(alice->consumer.has("[ADMIN 指令帮助]") && !bob->consumer.has("[ADMIN 指令帮助]"),
           "!help must deliver private instructions only to the admin");
 
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!help", 5);  // Global channel must not turn a command into an announcement.
+  drain({alice.get(), bob.get(), eve.get()});
+  require(alice->consumer.has("[ADMIN 指令帮助]") && !bob->consumer.has("!help") &&
+              !eve->consumer.has("!help") && guests.admin_audit_logs(20).empty(),
+          "Global admin command must stay private and must not create a notice");
+
   // 3. !spawn + !undo spawns and despawns surviving mobs.
   clear({alice.get(), bob.get(), eve.get()});
   alice->chat("!spawn rock super 2");
