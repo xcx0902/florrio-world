@@ -1,0 +1,5248 @@
+{
+  "manifest": {
+    "started": "2026-12-26T12:47:25.374713+08:00",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "cpus": 10,
+    "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+    "buildFlags": "-O3 -g -DNDEBUG",
+    "repeats": 3,
+    "commits": {
+      "before": "5f1326f541f338b9a46cc8457ea928106116ff4e",
+      "after": "e94d3c937eb144340da0d1706dd78df634f48cfa"
+    },
+    "binaries": {
+      "before": "5b7df5c45b94e344db02c716cf5233e08d50d2d3feda720871af988089c0f831",
+      "after": "5c346c183337d7ca948e3297f1632797b8c1727f8d1e1663d13e9ed0ad3d70d5"
+    },
+    "commands": [
+      {
+        "scenario": "idle-all-maps",
+        "version": "before",
+        "repeat": 1,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "all",
+          "--players",
+          "0",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 7.998034666990861
+      },
+      {
+        "scenario": "idle-all-maps",
+        "version": "after",
+        "repeat": 1,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "all",
+          "--players",
+          "0",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 7.108691208064556
+      },
+      {
+        "scenario": "idle-all-maps",
+        "version": "after",
+        "repeat": 2,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "all",
+          "--players",
+          "0",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 6.418771874974482
+      },
+      {
+        "scenario": "idle-all-maps",
+        "version": "before",
+        "repeat": 2,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "all",
+          "--players",
+          "0",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 7.46147454099264
+      },
+      {
+        "scenario": "idle-all-maps",
+        "version": "before",
+        "repeat": 3,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "all",
+          "--players",
+          "0",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 7.617908332962543
+      },
+      {
+        "scenario": "idle-all-maps",
+        "version": "after",
+        "repeat": 3,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "all",
+          "--players",
+          "0",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 6.528327084030025
+      },
+      {
+        "scenario": "garden-32-serial",
+        "version": "before",
+        "repeat": 1,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "32",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 1.547333416994661
+      },
+      {
+        "scenario": "garden-32-serial",
+        "version": "after",
+        "repeat": 1,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "32",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 1.41206666699145
+      },
+      {
+        "scenario": "garden-32-serial",
+        "version": "after",
+        "repeat": 2,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "32",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 1.3829681250499561
+      },
+      {
+        "scenario": "garden-32-serial",
+        "version": "before",
+        "repeat": 2,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "32",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 1.5370339999208227
+      },
+      {
+        "scenario": "garden-32-serial",
+        "version": "before",
+        "repeat": 3,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "32",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 1.5321059160633013
+      },
+      {
+        "scenario": "garden-32-serial",
+        "version": "after",
+        "repeat": 3,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "32",
+          "--world-threads",
+          "1",
+          "--warmup",
+          "100",
+          "--ticks",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 1.3930886659072712
+      },
+      {
+        "scenario": "garden-200-clustered",
+        "version": "before",
+        "repeat": 1,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "200",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 20.260727207991295
+      },
+      {
+        "scenario": "garden-200-clustered",
+        "version": "after",
+        "repeat": 1,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "200",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 20.26677808398381
+      },
+      {
+        "scenario": "garden-200-clustered",
+        "version": "after",
+        "repeat": 2,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "200",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 20.261043834034353
+      },
+      {
+        "scenario": "garden-200-clustered",
+        "version": "before",
+        "repeat": 2,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "200",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 20.272896457929164
+      },
+      {
+        "scenario": "garden-200-clustered",
+        "version": "before",
+        "repeat": 3,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "200",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 20.27000391704496
+      },
+      {
+        "scenario": "garden-200-clustered",
+        "version": "after",
+        "repeat": 3,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "200",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 20.26325995894149
+      },
+      {
+        "scenario": "garden-500-clustered",
+        "version": "before",
+        "repeat": 1,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "500",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 21.878490374889225
+      },
+      {
+        "scenario": "garden-500-clustered",
+        "version": "after",
+        "repeat": 1,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "500",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 21.84216004202608
+      },
+      {
+        "scenario": "garden-500-clustered",
+        "version": "after",
+        "repeat": 2,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "500",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 21.760307332966477
+      },
+      {
+        "scenario": "garden-500-clustered",
+        "version": "before",
+        "repeat": 2,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "500",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 22.23394904192537
+      },
+      {
+        "scenario": "garden-500-clustered",
+        "version": "before",
+        "repeat": 3,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "500",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 21.835842958069406
+      },
+      {
+        "scenario": "garden-500-clustered",
+        "version": "after",
+        "repeat": 3,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--players",
+          "500",
+          "--clustered",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 21.912318582995795
+      },
+      {
+        "scenario": "all-worlds-500-spread",
+        "version": "before",
+        "repeat": 1,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--all-worlds",
+          "--distribute",
+          "--spread",
+          "--players",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 20.996810792014003
+      },
+      {
+        "scenario": "all-worlds-500-spread",
+        "version": "after",
+        "repeat": 1,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--all-worlds",
+          "--distribute",
+          "--spread",
+          "--players",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 20.970560124958865
+      },
+      {
+        "scenario": "all-worlds-500-spread",
+        "version": "after",
+        "repeat": 2,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--all-worlds",
+          "--distribute",
+          "--spread",
+          "--players",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 20.959002499934286
+      },
+      {
+        "scenario": "all-worlds-500-spread",
+        "version": "before",
+        "repeat": 2,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--all-worlds",
+          "--distribute",
+          "--spread",
+          "--players",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 21.016771416994743
+      },
+      {
+        "scenario": "all-worlds-500-spread",
+        "version": "before",
+        "repeat": 3,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/before/world_benchmark",
+          "--map",
+          "garden",
+          "--all-worlds",
+          "--distribute",
+          "--spread",
+          "--players",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 20.972561832983047
+      },
+      {
+        "scenario": "all-worlds-500-spread",
+        "version": "after",
+        "repeat": 3,
+        "command": [
+          "/Users/xcx0902/Documents/Github/florrio-world/build/perf-loop-20261226/after/world_benchmark",
+          "--map",
+          "garden",
+          "--all-worlds",
+          "--distribute",
+          "--spread",
+          "--players",
+          "500",
+          "--random-moving",
+          "--loadout",
+          "mixed",
+          "--pipeline",
+          "overlap",
+          "--paced",
+          "--world-threads",
+          "10",
+          "--warmup",
+          "100",
+          "--ticks",
+          "300",
+          "--seed",
+          "1",
+          "--step-ms",
+          "50",
+          "--publish-ms",
+          "100"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 21.04855745797977
+      }
+    ]
+  },
+  "aggregation": "Median of three per-run statistics; not pooled tick percentiles.",
+  "results": [
+    {
+      "scenario": "idle-all-maps",
+      "map": "ant_hell",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            3187,
+            3187,
+            3187
+          ],
+          "endEntities": [
+            3221,
+            3221,
+            3221
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.098695,
+            "p95Ms": 1.463917,
+            "p99Ms": 1.669958,
+            "maxMs": 1.836667,
+            "runMeanMs": [
+              1.098695,
+              1.099274,
+              1.086149
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 1.09937,
+            "p95Ms": 1.466334,
+            "p99Ms": 1.6715,
+            "maxMs": 1.838541,
+            "runMeanMs": [
+              1.09937,
+              1.099955,
+              1.086807
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 1.098028,
+            "p95Ms": 1.456,
+            "p99Ms": 1.655,
+            "maxMs": 1.838,
+            "runMeanMs": [
+              1.098028,
+              1.098632,
+              1.085574
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.095952,
+            "p95Ms": 1.451,
+            "p99Ms": 1.653,
+            "maxMs": 1.835,
+            "runMeanMs": [
+              1.095952,
+              1.096584,
+              1.082278
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000907,
+            "p95Ms": 0.001709,
+            "p99Ms": 0.002459,
+            "maxMs": 0.003958,
+            "runMeanMs": [
+              0.000912,
+              0.000907,
+              0.000878
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 1.098131,
+            "p95Ms": 1.491084,
+            "p99Ms": 1.675083,
+            "maxMs": 1.780834,
+            "runMeanMs": [
+              1.098131,
+              1.098767,
+              1.089221
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            3187,
+            3187,
+            3187
+          ],
+          "endEntities": [
+            3221,
+            3221,
+            3221
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 0.904642,
+            "p95Ms": 1.20125,
+            "p99Ms": 1.398625,
+            "maxMs": 1.526333,
+            "runMeanMs": [
+              0.898393,
+              0.905992,
+              0.904642
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 0.905287,
+            "p95Ms": 1.201625,
+            "p99Ms": 1.400167,
+            "maxMs": 1.528291,
+            "runMeanMs": [
+              0.898951,
+              0.906637,
+              0.905287
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 0.904236,
+            "p95Ms": 1.202,
+            "p99Ms": 1.397,
+            "maxMs": 1.514,
+            "runMeanMs": [
+              0.89773,
+              0.90512,
+              0.904236
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 0.90196,
+            "p95Ms": 1.198,
+            "p99Ms": 1.393,
+            "maxMs": 1.509,
+            "runMeanMs": [
+              0.895516,
+              0.90311,
+              0.90196
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000863,
+            "p95Ms": 0.00175,
+            "p99Ms": 0.002875,
+            "maxMs": 0.003917,
+            "runMeanMs": [
+              0.000702,
+              0.000863,
+              0.00087
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 0.901394,
+            "p95Ms": 1.16425,
+            "p99Ms": 1.33775,
+            "maxMs": 1.4825,
+            "runMeanMs": [
+              0.892052,
+              0.903272,
+              0.901394
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -17.66213553351932,
+        "total": -17.65402002965335,
+        "cpu": -17.649094558608702,
+        "simulationCpu": -17.70077521643284,
+        "publishedProjection": -4.851157662624028,
+        "snapshotAge": -17.915622088803605
+      },
+      "allDigestsEqual": true,
+      "rulesEqual": true
+    },
+    {
+      "scenario": "idle-all-maps",
+      "map": "crystal_room",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            1,
+            1,
+            1
+          ],
+          "endEntities": [
+            1,
+            1,
+            1
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 0.00472,
+            "p95Ms": 0.004875,
+            "p99Ms": 0.006083,
+            "maxMs": 0.009042,
+            "runMeanMs": [
+              0.004752,
+              0.004708,
+              0.00472
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 0.005103,
+            "p95Ms": 0.005333,
+            "p99Ms": 0.006584,
+            "maxMs": 0.009417,
+            "runMeanMs": [
+              0.005137,
+              0.005089,
+              0.005103
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 0.005354,
+            "p95Ms": 0.006,
+            "p99Ms": 0.007,
+            "maxMs": 0.011,
+            "runMeanMs": [
+              0.005384,
+              0.005328,
+              0.005354
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 0.00441,
+            "p95Ms": 0.005,
+            "p99Ms": 0.006,
+            "maxMs": 0.009,
+            "runMeanMs": [
+              0.004496,
+              0.00441,
+              0.004384
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000403,
+            "p95Ms": 0.000458,
+            "p99Ms": 0.0005,
+            "maxMs": 0.000625,
+            "runMeanMs": [
+              0.000403,
+              0.000404,
+              0.000401
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 0.001335,
+            "p95Ms": 0.001458,
+            "p99Ms": 0.001666,
+            "maxMs": 0.00325,
+            "runMeanMs": [
+              0.001335,
+              0.001316,
+              0.001436
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            1,
+            1,
+            1
+          ],
+          "endEntities": [
+            1,
+            1,
+            1
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 0.004625,
+            "p95Ms": 0.00475,
+            "p99Ms": 0.005,
+            "maxMs": 0.007542,
+            "runMeanMs": [
+              0.004814,
+              0.004624,
+              0.004625
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 0.005008,
+            "p95Ms": 0.005166,
+            "p99Ms": 0.0055,
+            "maxMs": 0.007875,
+            "runMeanMs": [
+              0.005215,
+              0.005008,
+              0.005008
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 0.005266,
+            "p95Ms": 0.006,
+            "p99Ms": 0.006,
+            "maxMs": 0.007,
+            "runMeanMs": [
+              0.00547,
+              0.005266,
+              0.00526
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 0.004362,
+            "p95Ms": 0.005,
+            "p99Ms": 0.006,
+            "maxMs": 0.007,
+            "runMeanMs": [
+              0.004516,
+              0.004362,
+              0.004356
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000404,
+            "p95Ms": 0.000417,
+            "p99Ms": 0.0005,
+            "maxMs": 0.000583,
+            "runMeanMs": [
+              0.000421,
+              0.000404,
+              0.000402
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 0.001282,
+            "p95Ms": 0.001333,
+            "p99Ms": 0.001541,
+            "maxMs": 0.001625,
+            "runMeanMs": [
+              0.001329,
+              0.001282,
+              0.00128
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -2.012711864406791,
+        "total": -1.8616500097981548,
+        "cpu": -1.6436309301456897,
+        "simulationCpu": -1.0884353741496433,
+        "publishedProjection": 0.24813895781639062,
+        "snapshotAge": -3.970037453183528
+      },
+      "allDigestsEqual": true,
+      "rulesEqual": true
+    },
+    {
+      "scenario": "idle-all-maps",
+      "map": "desert",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            4498,
+            4498,
+            4498
+          ],
+          "endEntities": [
+            4618,
+            4618,
+            4618
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 2.284003,
+            "p95Ms": 2.929375,
+            "p99Ms": 3.364042,
+            "maxMs": 3.56775,
+            "runMeanMs": [
+              2.284351,
+              2.283321,
+              2.284003
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 2.284875,
+            "p95Ms": 2.931292,
+            "p99Ms": 3.364542,
+            "maxMs": 3.569416,
+            "runMeanMs": [
+              2.285233,
+              2.284221,
+              2.284875
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 2.281958,
+            "p95Ms": 2.921,
+            "p99Ms": 3.365,
+            "maxMs": 3.563,
+            "runMeanMs": [
+              2.282104,
+              2.28167,
+              2.281958
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 2.278386,
+            "p95Ms": 2.915,
+            "p99Ms": 3.363,
+            "maxMs": 3.556,
+            "runMeanMs": [
+              2.279424,
+              2.278386,
+              2.27795
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.001248,
+            "p95Ms": 0.001833,
+            "p99Ms": 0.002083,
+            "maxMs": 0.002167,
+            "runMeanMs": [
+              0.001248,
+              0.001287,
+              0.001219
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 2.301589,
+            "p95Ms": 2.9365,
+            "p99Ms": 3.448542,
+            "maxMs": 3.558959,
+            "runMeanMs": [
+              2.292212,
+              2.301589,
+              2.305807
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            4498,
+            4498,
+            4498
+          ],
+          "endEntities": [
+            4618,
+            4618,
+            4618
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 2.041696,
+            "p95Ms": 2.712666,
+            "p99Ms": 3.005917,
+            "maxMs": 3.43175,
+            "runMeanMs": [
+              2.056219,
+              2.041696,
+              2.00305
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 2.042554,
+            "p95Ms": 2.713791,
+            "p99Ms": 3.00725,
+            "maxMs": 3.433792,
+            "runMeanMs": [
+              2.057072,
+              2.042554,
+              2.003963
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 2.038516,
+            "p95Ms": 2.672,
+            "p99Ms": 3.007,
+            "maxMs": 3.424,
+            "runMeanMs": [
+              2.054652,
+              2.038516,
+              2.00113
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 2.035918,
+            "p95Ms": 2.667,
+            "p99Ms": 3.005,
+            "maxMs": 3.418,
+            "runMeanMs": [
+              2.05158,
+              2.035918,
+              1.99788
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.001211,
+            "p95Ms": 0.001792,
+            "p99Ms": 0.002292,
+            "maxMs": 0.003292,
+            "runMeanMs": [
+              0.001212,
+              0.001211,
+              0.001202
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 2.061677,
+            "p95Ms": 2.774708,
+            "p99Ms": 3.101917,
+            "maxMs": 3.422459,
+            "runMeanMs": [
+              2.072204,
+              2.061677,
+              2.022606
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -10.608873981338895,
+        "total": -10.605437934241479,
+        "cpu": -10.668119220423867,
+        "simulationCpu": -10.642094886467868,
+        "publishedProjection": -2.964743589743579,
+        "snapshotAge": -10.423755066608331
+      },
+      "allDigestsEqual": true,
+      "rulesEqual": true
+    },
+    {
+      "scenario": "idle-all-maps",
+      "map": "factory",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            2905,
+            2905,
+            2905
+          ],
+          "endEntities": [
+            2955,
+            2955,
+            2955
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.048567,
+            "p95Ms": 1.327417,
+            "p99Ms": 1.522792,
+            "maxMs": 1.728292,
+            "runMeanMs": [
+              1.048567,
+              1.026771,
+              1.050989
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 1.049176,
+            "p95Ms": 1.328209,
+            "p99Ms": 1.524291,
+            "maxMs": 1.73025,
+            "runMeanMs": [
+              1.049176,
+              1.027369,
+              1.051625
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 1.047824,
+            "p95Ms": 1.32,
+            "p99Ms": 1.516,
+            "maxMs": 1.731,
+            "runMeanMs": [
+              1.047824,
+              1.026116,
+              1.05002
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.045744,
+            "p95Ms": 1.317,
+            "p99Ms": 1.513,
+            "maxMs": 1.727,
+            "runMeanMs": [
+              1.045744,
+              1.023616,
+              1.04735
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000798,
+            "p95Ms": 0.001417,
+            "p99Ms": 0.001959,
+            "maxMs": 0.0035,
+            "runMeanMs": [
+              0.000798,
+              0.000782,
+              0.000833
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 1.036336,
+            "p95Ms": 1.276416,
+            "p99Ms": 1.498583,
+            "maxMs": 1.70875,
+            "runMeanMs": [
+              1.036336,
+              1.018099,
+              1.038767
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            2905,
+            2905,
+            2905
+          ],
+          "endEntities": [
+            2955,
+            2955,
+            2955
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 0.915041,
+            "p95Ms": 1.173583,
+            "p99Ms": 1.291667,
+            "maxMs": 1.396917,
+            "runMeanMs": [
+              0.915041,
+              0.882006,
+              0.960944
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 0.915649,
+            "p95Ms": 1.177917,
+            "p99Ms": 1.292083,
+            "maxMs": 1.397375,
+            "runMeanMs": [
+              0.915649,
+              0.882574,
+              0.961631
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 0.91483,
+            "p95Ms": 1.175,
+            "p99Ms": 1.289,
+            "maxMs": 1.398,
+            "runMeanMs": [
+              0.91483,
+              0.881456,
+              0.95771
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 0.912666,
+            "p95Ms": 1.173,
+            "p99Ms": 1.288,
+            "maxMs": 1.395,
+            "runMeanMs": [
+              0.912666,
+              0.879594,
+              0.955328
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000775,
+            "p95Ms": 0.001459,
+            "p99Ms": 0.001875,
+            "maxMs": 0.002917,
+            "runMeanMs": [
+              0.000775,
+              0.000718,
+              0.000923
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 0.903265,
+            "p95Ms": 1.1415,
+            "p99Ms": 1.302333,
+            "maxMs": 1.337125,
+            "runMeanMs": [
+              0.903265,
+              0.870595,
+              0.947179
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -12.734140975254803,
+        "total": -12.726844685734328,
+        "cpu": -12.692398723449749,
+        "simulationCpu": -12.725676647439531,
+        "publishedProjection": -2.8822055137844638,
+        "snapshotAge": -12.840526624569637
+      },
+      "allDigestsEqual": true,
+      "rulesEqual": true
+    },
+    {
+      "scenario": "idle-all-maps",
+      "map": "garden",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            3861,
+            3861,
+            3861
+          ],
+          "endEntities": [
+            3906,
+            3906,
+            3906
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.260395,
+            "p95Ms": 1.678792,
+            "p99Ms": 1.929542,
+            "maxMs": 2.193667,
+            "runMeanMs": [
+              1.302293,
+              1.260395,
+              1.248274
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 1.261043,
+            "p95Ms": 1.6805,
+            "p99Ms": 1.93,
+            "maxMs": 2.194166,
+            "runMeanMs": [
+              1.303033,
+              1.261043,
+              1.248962
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 1.259836,
+            "p95Ms": 1.665,
+            "p99Ms": 1.93,
+            "maxMs": 2.195,
+            "runMeanMs": [
+              1.301604,
+              1.259836,
+              1.247688
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.256704,
+            "p95Ms": 1.662,
+            "p99Ms": 1.928,
+            "maxMs": 2.191,
+            "runMeanMs": [
+              1.299266,
+              1.256704,
+              1.244392
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000943,
+            "p95Ms": 0.001584,
+            "p99Ms": 0.002917,
+            "maxMs": 0.005625,
+            "runMeanMs": [
+              0.001026,
+              0.00087,
+              0.000943
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 1.25338,
+            "p95Ms": 1.682625,
+            "p99Ms": 1.9435,
+            "maxMs": 2.097708,
+            "runMeanMs": [
+              1.284268,
+              1.25338,
+              1.234816
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            3861,
+            3861,
+            3861
+          ],
+          "endEntities": [
+            3906,
+            3906,
+            3906
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.009505,
+            "p95Ms": 1.355541,
+            "p99Ms": 1.646792,
+            "maxMs": 1.827958,
+            "runMeanMs": [
+              1.006236,
+              1.009505,
+              1.019277
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 1.010118,
+            "p95Ms": 1.356541,
+            "p99Ms": 1.647292,
+            "maxMs": 1.828375,
+            "runMeanMs": [
+              1.006861,
+              1.010118,
+              1.01992
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 1.008744,
+            "p95Ms": 1.354,
+            "p99Ms": 1.63,
+            "maxMs": 1.828,
+            "runMeanMs": [
+              1.005738,
+              1.008744,
+              1.018566
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.005902,
+            "p95Ms": 1.352,
+            "p99Ms": 1.625,
+            "maxMs": 1.826,
+            "runMeanMs": [
+              1.003456,
+              1.005902,
+              1.015906
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000832,
+            "p95Ms": 0.001417,
+            "p99Ms": 0.002375,
+            "maxMs": 0.0045,
+            "runMeanMs": [
+              0.000832,
+              0.000798,
+              0.000857
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 0.996208,
+            "p95Ms": 1.334959,
+            "p99Ms": 1.596125,
+            "maxMs": 1.681542,
+            "runMeanMs": [
+              0.993239,
+              0.996208,
+              0.999247
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -19.90566449406732,
+        "total": -19.898211242598375,
+        "cpu": -19.93053064049606,
+        "simulationCpu": -19.95712594214707,
+        "publishedProjection": -11.770943796394494,
+        "snapshotAge": -20.518278574733916
+      },
+      "allDigestsEqual": true,
+      "rulesEqual": true
+    },
+    {
+      "scenario": "idle-all-maps",
+      "map": "hel",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            2148,
+            2148,
+            2148
+          ],
+          "endEntities": [
+            2158,
+            2158,
+            2158
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 0.683607,
+            "p95Ms": 0.873084,
+            "p99Ms": 1.014709,
+            "maxMs": 1.205333,
+            "runMeanMs": [
+              0.680144,
+              0.689229,
+              0.683607
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 0.684134,
+            "p95Ms": 0.874208,
+            "p99Ms": 1.016291,
+            "maxMs": 1.205666,
+            "runMeanMs": [
+              0.680664,
+              0.689783,
+              0.684134
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 0.683606,
+            "p95Ms": 0.864,
+            "p99Ms": 1.006,
+            "maxMs": 1.196,
+            "runMeanMs": [
+              0.679914,
+              0.688598,
+              0.683606
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 0.68139,
+            "p95Ms": 0.859,
+            "p99Ms": 1.001,
+            "maxMs": 1.191,
+            "runMeanMs": [
+              0.678252,
+              0.686388,
+              0.68139
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000626,
+            "p95Ms": 0.001083,
+            "p99Ms": 0.001459,
+            "maxMs": 0.001667,
+            "runMeanMs": [
+              0.000626,
+              0.000606,
+              0.000658
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 0.682056,
+            "p95Ms": 0.875125,
+            "p99Ms": 1.040458,
+            "maxMs": 1.130167,
+            "runMeanMs": [
+              0.677217,
+              0.686723,
+              0.682056
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            2148,
+            2148,
+            2148
+          ],
+          "endEntities": [
+            2158,
+            2158,
+            2158
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 0.566307,
+            "p95Ms": 0.715125,
+            "p99Ms": 0.830167,
+            "maxMs": 0.99625,
+            "runMeanMs": [
+              0.569127,
+              0.565662,
+              0.566307
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 0.566815,
+            "p95Ms": 0.716,
+            "p99Ms": 0.830625,
+            "maxMs": 0.99725,
+            "runMeanMs": [
+              0.569635,
+              0.566156,
+              0.566815
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 0.566342,
+            "p95Ms": 0.716,
+            "p99Ms": 0.821,
+            "maxMs": 0.997,
+            "runMeanMs": [
+              0.569196,
+              0.56567,
+              0.566342
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 0.564478,
+            "p95Ms": 0.713,
+            "p99Ms": 0.818,
+            "maxMs": 0.993,
+            "runMeanMs": [
+              0.567582,
+              0.563644,
+              0.564478
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000613,
+            "p95Ms": 0.001166,
+            "p99Ms": 0.001417,
+            "maxMs": 0.002875,
+            "runMeanMs": [
+              0.000616,
+              0.000594,
+              0.000613
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 0.564888,
+            "p95Ms": 0.716459,
+            "p99Ms": 0.843375,
+            "maxMs": 0.94375,
+            "runMeanMs": [
+              0.567042,
+              0.564888,
+              0.563936
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -17.158981695623353,
+        "total": -17.148541075286428,
+        "cpu": -17.15374060496836,
+        "simulationCpu": -17.157868474735473,
+        "publishedProjection": -2.076677316293929,
+        "snapshotAge": -17.178648087547067
+      },
+      "allDigestsEqual": true,
+      "rulesEqual": true
+    },
+    {
+      "scenario": "idle-all-maps",
+      "map": "jungle",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            4329,
+            4329,
+            4329
+          ],
+          "endEntities": [
+            4328,
+            4328,
+            4328
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.484879,
+            "p95Ms": 2.049583,
+            "p99Ms": 2.263709,
+            "maxMs": 2.814334,
+            "runMeanMs": [
+              1.484879,
+              1.466229,
+              1.497922
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 1.485635,
+            "p95Ms": 2.051375,
+            "p99Ms": 2.264166,
+            "maxMs": 2.814917,
+            "runMeanMs": [
+              1.485635,
+              1.466927,
+              1.498694
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 1.483918,
+            "p95Ms": 2.032,
+            "p99Ms": 2.265,
+            "maxMs": 2.754,
+            "runMeanMs": [
+              1.483918,
+              1.465306,
+              1.496856
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.481364,
+            "p95Ms": 2.026,
+            "p99Ms": 2.262,
+            "maxMs": 2.752,
+            "runMeanMs": [
+              1.481364,
+              1.462094,
+              1.493696
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.001041,
+            "p95Ms": 0.001625,
+            "p99Ms": 0.002833,
+            "maxMs": 0.005125,
+            "runMeanMs": [
+              0.001041,
+              0.00096,
+              0.001083
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 1.479886,
+            "p95Ms": 2.051125,
+            "p99Ms": 2.3465,
+            "maxMs": 2.43325,
+            "runMeanMs": [
+              1.479886,
+              1.460744,
+              1.48763
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            4329,
+            4329,
+            4329
+          ],
+          "endEntities": [
+            4328,
+            4328,
+            4328
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.201247,
+            "p95Ms": 1.617334,
+            "p99Ms": 1.890083,
+            "maxMs": 2.159583,
+            "runMeanMs": [
+              1.201247,
+              1.189917,
+              1.226529
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 1.201871,
+            "p95Ms": 1.618625,
+            "p99Ms": 1.891292,
+            "maxMs": 2.159916,
+            "runMeanMs": [
+              1.201871,
+              1.190565,
+              1.227238
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 1.20015,
+            "p95Ms": 1.603,
+            "p99Ms": 1.88,
+            "maxMs": 2.16,
+            "runMeanMs": [
+              1.20015,
+              1.189672,
+              1.22585
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.19811,
+            "p95Ms": 1.6,
+            "p99Ms": 1.878,
+            "maxMs": 2.158,
+            "runMeanMs": [
+              1.19811,
+              1.186908,
+              1.222736
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000831,
+            "p95Ms": 0.001292,
+            "p99Ms": 0.002708,
+            "maxMs": 0.003125,
+            "runMeanMs": [
+              0.000787,
+              0.000831,
+              0.00099
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 1.190335,
+            "p95Ms": 1.605292,
+            "p99Ms": 1.887333,
+            "maxMs": 2.083667,
+            "runMeanMs": [
+              1.190335,
+              1.177511,
+              1.221022
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -19.101354386451696,
+        "total": -19.10051930655916,
+        "cpu": -19.1228895397185,
+        "simulationCpu": -19.12116130809173,
+        "publishedProjection": -20.172910662824208,
+        "snapshotAge": -19.565763849377593
+      },
+      "allDigestsEqual": true,
+      "rulesEqual": true
+    },
+    {
+      "scenario": "idle-all-maps",
+      "map": "ocean",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            4458,
+            4458,
+            4458
+          ],
+          "endEntities": [
+            4502,
+            4502,
+            4502
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 2.09974,
+            "p95Ms": 2.821834,
+            "p99Ms": 3.176625,
+            "maxMs": 3.472917,
+            "runMeanMs": [
+              2.09974,
+              2.060412,
+              2.360672
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 2.100619,
+            "p95Ms": 2.823375,
+            "p99Ms": 3.178167,
+            "maxMs": 3.473459,
+            "runMeanMs": [
+              2.100619,
+              2.061241,
+              2.361724
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 2.098286,
+            "p95Ms": 2.823,
+            "p99Ms": 3.167,
+            "maxMs": 3.474,
+            "runMeanMs": [
+              2.098286,
+              2.058716,
+              2.323946
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 2.095388,
+            "p95Ms": 2.82,
+            "p99Ms": 3.165,
+            "maxMs": 3.467,
+            "runMeanMs": [
+              2.095388,
+              2.05543,
+              2.32012
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.001226,
+            "p95Ms": 0.001917,
+            "p99Ms": 0.003833,
+            "maxMs": 0.006083,
+            "runMeanMs": [
+              0.001226,
+              0.001173,
+              0.001523
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 2.088664,
+            "p95Ms": 2.832042,
+            "p99Ms": 3.166,
+            "maxMs": 3.28575,
+            "runMeanMs": [
+              2.088664,
+              2.047259,
+              2.363626
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            4458,
+            4458,
+            4458
+          ],
+          "endEntities": [
+            4502,
+            4502,
+            4502
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.741205,
+            "p95Ms": 2.356917,
+            "p99Ms": 2.642,
+            "maxMs": 2.949708,
+            "runMeanMs": [
+              1.729578,
+              1.751853,
+              1.741205
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 1.742008,
+            "p95Ms": 2.358417,
+            "p99Ms": 2.642375,
+            "maxMs": 2.951625,
+            "runMeanMs": [
+              1.730299,
+              1.752618,
+              1.742008
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 1.739716,
+            "p95Ms": 2.332,
+            "p99Ms": 2.642,
+            "maxMs": 2.943,
+            "runMeanMs": [
+              1.727394,
+              1.750602,
+              1.739716
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.736272,
+            "p95Ms": 2.329,
+            "p99Ms": 2.637,
+            "maxMs": 2.935,
+            "runMeanMs": [
+              1.724982,
+              1.747214,
+              1.736272
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.00105,
+            "p95Ms": 0.001625,
+            "p99Ms": 0.001959,
+            "maxMs": 0.003583,
+            "runMeanMs": [
+              0.000981,
+              0.00105,
+              0.001133
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 1.728745,
+            "p95Ms": 2.391083,
+            "p99Ms": 2.645417,
+            "maxMs": 2.827042,
+            "runMeanMs": [
+              1.720809,
+              1.743552,
+              1.728745
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -17.07520931162907,
+        "total": -17.071682204150296,
+        "cpu": -17.08870954674434,
+        "simulationCpu": -17.13840109803052,
+        "publishedProjection": -14.355628058727577,
+        "snapshotAge": -17.232020085566667
+      },
+      "allDigestsEqual": true,
+      "rulesEqual": true
+    },
+    {
+      "scenario": "idle-all-maps",
+      "map": "sewers",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            2243,
+            2243,
+            2243
+          ],
+          "endEntities": [
+            3893,
+            3893,
+            3893
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.827565,
+            "p95Ms": 2.809,
+            "p99Ms": 4.821917,
+            "maxMs": 8.529666,
+            "runMeanMs": [
+              1.83813,
+              1.809554,
+              1.827565
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 1.828342,
+            "p95Ms": 2.810084,
+            "p99Ms": 4.825834,
+            "maxMs": 8.5315,
+            "runMeanMs": [
+              1.838893,
+              1.810277,
+              1.828342
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 1.825666,
+            "p95Ms": 2.812,
+            "p99Ms": 4.826,
+            "maxMs": 8.509,
+            "runMeanMs": [
+              1.834912,
+              1.808474,
+              1.825666
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.822192,
+            "p95Ms": 2.807,
+            "p99Ms": 4.822,
+            "maxMs": 8.502,
+            "runMeanMs": [
+              1.832304,
+              1.804946,
+              1.822192
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.001042,
+            "p95Ms": 0.001666,
+            "p99Ms": 0.002416,
+            "maxMs": 0.005625,
+            "runMeanMs": [
+              0.001042,
+              0.000988,
+              0.001086
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 1.828826,
+            "p95Ms": 2.811708,
+            "p99Ms": 4.955542,
+            "maxMs": 8.51075,
+            "runMeanMs": [
+              1.841872,
+              1.81229,
+              1.828826
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            2243,
+            2243,
+            2243
+          ],
+          "endEntities": [
+            3893,
+            3893,
+            3893
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.621553,
+            "p95Ms": 2.65575,
+            "p99Ms": 4.656708,
+            "maxMs": 8.006958,
+            "runMeanMs": [
+              1.585108,
+              1.668304,
+              1.621553
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 1.622253,
+            "p95Ms": 2.656167,
+            "p99Ms": 4.657875,
+            "maxMs": 8.008291,
+            "runMeanMs": [
+              1.585774,
+              1.669108,
+              1.622253
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 1.619926,
+            "p95Ms": 2.652,
+            "p99Ms": 4.658,
+            "maxMs": 7.898,
+            "runMeanMs": [
+              1.58489,
+              1.66428,
+              1.619926
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.616658,
+            "p95Ms": 2.645,
+            "p99Ms": 4.656,
+            "maxMs": 7.889,
+            "runMeanMs": [
+              1.582692,
+              1.661128,
+              1.616658
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000938,
+            "p95Ms": 0.001583,
+            "p99Ms": 0.002125,
+            "maxMs": 0.003833,
+            "runMeanMs": [
+              0.000884,
+              0.001128,
+              0.000938
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 1.62254,
+            "p95Ms": 2.645542,
+            "p99Ms": 4.716,
+            "maxMs": 7.9135,
+            "runMeanMs": [
+              1.583745,
+              1.656736,
+              1.62254
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -11.27248552035085,
+        "total": -11.271906459513591,
+        "cpu": -11.269312130477315,
+        "simulationCpu": -11.279491952549458,
+        "publishedProjection": -9.980806142034538,
+        "snapshotAge": -11.279695279922741
+      },
+      "allDigestsEqual": true,
+      "rulesEqual": true
+    },
+    {
+      "scenario": "idle-all-maps",
+      "map": "training_grounds",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            753,
+            753,
+            753
+          ],
+          "endEntities": [
+            769,
+            769,
+            769
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 0.16155,
+            "p95Ms": 0.184833,
+            "p99Ms": 0.275791,
+            "maxMs": 0.34275,
+            "runMeanMs": [
+              0.167321,
+              0.16155,
+              0.161026
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 0.161971,
+            "p95Ms": 0.185458,
+            "p99Ms": 0.276208,
+            "maxMs": 0.343709,
+            "runMeanMs": [
+              0.167762,
+              0.161971,
+              0.161458
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 0.161996,
+            "p95Ms": 0.186,
+            "p99Ms": 0.259,
+            "maxMs": 0.318,
+            "runMeanMs": [
+              0.167612,
+              0.161996,
+              0.161474
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 0.160728,
+            "p95Ms": 0.184,
+            "p99Ms": 0.256,
+            "maxMs": 0.315,
+            "runMeanMs": [
+              0.166086,
+              0.160728,
+              0.160108
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000487,
+            "p95Ms": 0.000625,
+            "p99Ms": 0.001208,
+            "maxMs": 0.00175,
+            "runMeanMs": [
+              0.000487,
+              0.000465,
+              0.000487
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 0.15946,
+            "p95Ms": 0.18525,
+            "p99Ms": 0.279833,
+            "maxMs": 0.327834,
+            "runMeanMs": [
+              0.165303,
+              0.15946,
+              0.158382
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            753,
+            753,
+            753
+          ],
+          "endEntities": [
+            769,
+            769,
+            769
+          ],
+          "aliveFraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "movedClients": [
+            0,
+            0,
+            0
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 0.125646,
+            "p95Ms": 0.143958,
+            "p99Ms": 0.216042,
+            "maxMs": 0.334625,
+            "runMeanMs": [
+              0.12527,
+              0.126551,
+              0.125646
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 0.12607,
+            "p95Ms": 0.14425,
+            "p99Ms": 0.216709,
+            "maxMs": 0.335958,
+            "runMeanMs": [
+              0.125681,
+              0.126971,
+              0.12607
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 0.126098,
+            "p95Ms": 0.144,
+            "p99Ms": 0.217,
+            "maxMs": 0.312,
+            "runMeanMs": [
+              0.125904,
+              0.12709,
+              0.126098
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 0.124874,
+            "p95Ms": 0.144,
+            "p99Ms": 0.216,
+            "maxMs": 0.309,
+            "runMeanMs": [
+              0.124738,
+              0.125816,
+              0.124874
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.000461,
+            "p95Ms": 0.000584,
+            "p99Ms": 0.001083,
+            "maxMs": 0.002459,
+            "runMeanMs": [
+              0.000446,
+              0.000461,
+              0.00047
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 0.123395,
+            "p95Ms": 0.142666,
+            "p99Ms": 0.232542,
+            "maxMs": 0.259041,
+            "runMeanMs": [
+              0.123206,
+              0.12471,
+              0.123395
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -22.22469823584029,
+        "total": -22.16507893388323,
+        "cpu": -22.159806414973215,
+        "simulationCpu": -22.307252003384605,
+        "publishedProjection": -5.3388090349076105,
+        "snapshotAge": -22.616957230653444
+      },
+      "allDigestsEqual": true,
+      "rulesEqual": true
+    },
+    {
+      "scenario": "garden-32-serial",
+      "map": "garden",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            4083,
+            4083,
+            4083
+          ],
+          "endEntities": [
+            4078,
+            4077,
+            4078
+          ],
+          "aliveFraction": [
+            0.999625,
+            0.999625,
+            0.999625
+          ],
+          "movedClients": [
+            32,
+            32,
+            32
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.783997,
+            "p95Ms": 2.336333,
+            "p99Ms": 2.579625,
+            "maxMs": 2.894417,
+            "runMeanMs": [
+              1.793888,
+              1.775949,
+              1.783997
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 2.318434,
+            "p95Ms": 3.429958,
+            "p99Ms": 3.901625,
+            "maxMs": 4.957541,
+            "runMeanMs": [
+              2.34243,
+              2.316835,
+              2.318434
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 2.315008,
+            "p95Ms": 3.425,
+            "p99Ms": 3.9,
+            "maxMs": 4.952,
+            "runMeanMs": [
+              2.339238,
+              2.313772,
+              2.315008
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.778532,
+            "p95Ms": 2.321,
+            "p99Ms": 2.578,
+            "maxMs": 2.889,
+            "runMeanMs": [
+              1.789352,
+              1.77113,
+              1.778532
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.970238,
+            "p95Ms": 1.500708,
+            "p99Ms": 2.18625,
+            "maxMs": 2.295667,
+            "runMeanMs": [
+              0.983751,
+              0.970238,
+              0.956301
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 2.721746,
+            "p95Ms": 3.638417,
+            "p99Ms": 4.091917,
+            "maxMs": 4.796125,
+            "runMeanMs": [
+              2.748767,
+              2.721746,
+              2.720277
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            500,
+            500,
+            500
+          ],
+          "beginEntities": [
+            4083,
+            4083,
+            4083
+          ],
+          "endEntities": [
+            4076,
+            4078,
+            4077
+          ],
+          "aliveFraction": [
+            0.999625,
+            0.999625,
+            0.999625
+          ],
+          "movedClients": [
+            32,
+            32,
+            32
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 1.535116,
+            "p95Ms": 2.030291,
+            "p99Ms": 2.278125,
+            "maxMs": 2.737791,
+            "runMeanMs": [
+              1.557441,
+              1.528024,
+              1.535116
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 2.067501,
+            "p95Ms": 3.142292,
+            "p99Ms": 3.631708,
+            "maxMs": 4.26175,
+            "runMeanMs": [
+              2.092276,
+              2.063844,
+              2.067501
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "cpu": {
+            "meanMs": 2.06501,
+            "p95Ms": 3.142,
+            "p99Ms": 3.631,
+            "maxMs": 4.262,
+            "runMeanMs": [
+              2.089912,
+              2.0614,
+              2.06501
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "simulationCpu": {
+            "meanMs": 1.530724,
+            "p95Ms": 2.02,
+            "p99Ms": 2.262,
+            "maxMs": 2.724,
+            "runMeanMs": [
+              1.55291,
+              1.523864,
+              1.530724
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 0.958586,
+            "p95Ms": 1.477792,
+            "p99Ms": 2.004542,
+            "maxMs": 2.421416,
+            "runMeanMs": [
+              0.958586,
+              0.960953,
+              0.953723
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "runMeanMs": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 2.462476,
+            "p95Ms": 3.298875,
+            "p99Ms": 3.84775,
+            "maxMs": 4.076625,
+            "runMeanMs": [
+              2.487091,
+              2.456043,
+              2.462476
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "changesPercent": {
+        "simulation": -13.950752159336599,
+        "total": -10.82338336998163,
+        "cpu": -10.799012357624694,
+        "simulationCpu": -13.933288802225652,
+        "publishedProjection": -1.2009424491722598,
+        "snapshotAge": -9.525870525758096
+      },
+      "rulesEqual": true
+    },
+    {
+      "scenario": "garden-200-clustered",
+      "map": "garden",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            300,
+            300,
+            300
+          ],
+          "beginEntities": [
+            5273,
+            5273,
+            5273
+          ],
+          "endEntities": [
+            5308,
+            5282,
+            5306
+          ],
+          "aliveFraction": [
+            0.999933,
+            0.99995,
+            0.999933
+          ],
+          "movedClients": [
+            200,
+            200,
+            200
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 5.543781,
+            "p95Ms": 9.5925,
+            "p99Ms": 11.523583,
+            "maxMs": 12.614042,
+            "runMeanMs": [
+              5.543781,
+              5.540621,
+              5.547144
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 49.932202,
+            "p95Ms": 58.529292,
+            "p99Ms": 62.550708,
+            "maxMs": 63.985167,
+            "runMeanMs": [
+              49.9288,
+              49.932202,
+              49.97579
+            ],
+            "overBudget": [
+              145,
+              140,
+              151
+            ]
+          },
+          "cpu": {
+            "meanMs": 50.970337,
+            "p95Ms": 117.612,
+            "p99Ms": 165.245,
+            "maxMs": 210.496,
+            "runMeanMs": [
+              50.970337,
+              50.413787,
+              51.07467
+            ],
+            "overBudget": [
+              150,
+              150,
+              150
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 13.78942,
+            "p95Ms": 20.277375,
+            "p99Ms": 29.1545,
+            "maxMs": 30.637875,
+            "runMeanMs": [
+              13.78942,
+              13.717752,
+              13.899345
+            ],
+            "overBudget": [
+              0,
+              0,
+              1
+            ]
+          },
+          "freeze": {
+            "meanMs": 2.936806,
+            "p95Ms": 3.650334,
+            "p99Ms": 4.137084,
+            "maxMs": 6.598625,
+            "runMeanMs": [
+              2.936806,
+              2.967228,
+              2.928521
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "dispatchInterval": {
+            "meanMs": 49.989395,
+            "p95Ms": 57.887667,
+            "p99Ms": 59.927292,
+            "maxMs": 59.964125,
+            "runMeanMs": [
+              49.968776,
+              49.989395,
+              50.019538
+            ],
+            "overBudget": [
+              150,
+              164,
+              153
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 20.25918,
+            "p95Ms": 27.719333,
+            "p99Ms": 35.180875,
+            "maxMs": 41.070833,
+            "runMeanMs": [
+              20.247833,
+              20.25918,
+              20.439971
+            ],
+            "overBudget": [
+              0,
+              0,
+              1
+            ]
+          },
+          "dispatchHz": 20.004243
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            300,
+            300,
+            300
+          ],
+          "beginEntities": [
+            5273,
+            5273,
+            5273
+          ],
+          "endEntities": [
+            5282,
+            5283,
+            5303
+          ],
+          "aliveFraction": [
+            0.99995,
+            0.99995,
+            0.999933
+          ],
+          "movedClients": [
+            200,
+            200,
+            200
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 5.283103,
+            "p95Ms": 9.937084,
+            "p99Ms": 11.055333,
+            "maxMs": 11.881625,
+            "runMeanMs": [
+              5.283103,
+              5.297232,
+              5.16261
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 49.951239,
+            "p95Ms": 59.605083,
+            "p99Ms": 61.962459,
+            "maxMs": 64.99875,
+            "runMeanMs": [
+              49.964696,
+              49.951239,
+              49.931742
+            ],
+            "overBudget": [
+              145,
+              151,
+              154
+            ]
+          },
+          "cpu": {
+            "meanMs": 50.634443,
+            "p95Ms": 117.708,
+            "p99Ms": 163.239,
+            "maxMs": 212.153,
+            "runMeanMs": [
+              51.254227,
+              50.634443,
+              50.458593
+            ],
+            "overBudget": [
+              150,
+              150,
+              150
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 13.592903,
+            "p95Ms": 20.019333,
+            "p99Ms": 28.465542,
+            "maxMs": 29.980208,
+            "runMeanMs": [
+              13.697206,
+              13.592903,
+              13.463534
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 2.990319,
+            "p95Ms": 3.726875,
+            "p99Ms": 4.175375,
+            "maxMs": 4.782125,
+            "runMeanMs": [
+              3.011021,
+              2.990319,
+              2.835009
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "dispatchInterval": {
+            "meanMs": 49.992341,
+            "p95Ms": 58.048625,
+            "p99Ms": 59.831417,
+            "maxMs": 59.935584,
+            "runMeanMs": [
+              50.000005,
+              49.992341,
+              49.991226
+            ],
+            "overBudget": [
+              146,
+              148,
+              154
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 19.954524,
+            "p95Ms": 27.414834,
+            "p99Ms": 33.85375,
+            "maxMs": 35.802167,
+            "runMeanMs": [
+              20.026193,
+              19.954524,
+              19.585415
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "dispatchHz": 20.003064
+        }
+      },
+      "changesPercent": {
+        "simulation": -4.7021698728719645,
+        "total": 0.038125696920010554,
+        "cpu": -0.6589989781703887,
+        "publishedProjection": -1.425128830654232,
+        "freeze": 1.8221496414812632,
+        "dispatchInterval": 0.005893249958321967,
+        "snapshotAge": -1.5037923548732013
+      },
+      "rulesEqual": true
+    },
+    {
+      "scenario": "garden-500-clustered",
+      "map": "garden",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            300,
+            300,
+            300
+          ],
+          "beginEntities": [
+            7333,
+            7343,
+            7344
+          ],
+          "endEntities": [
+            7392,
+            7361,
+            7311
+          ],
+          "aliveFraction": [
+            0.99996,
+            0.999953,
+            0.999813
+          ],
+          "movedClients": [
+            500,
+            500,
+            500
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 25.554502,
+            "p95Ms": 58.49,
+            "p99Ms": 70.644375,
+            "maxMs": 94.013917,
+            "runMeanMs": [
+              25.554502,
+              24.349421,
+              26.577776
+            ],
+            "overBudget": [
+              43,
+              38,
+              39
+            ]
+          },
+          "total": {
+            "meanMs": 53.316072,
+            "p95Ms": 117.840792,
+            "p99Ms": 167.902291,
+            "maxMs": 210.440333,
+            "runMeanMs": [
+              53.316072,
+              53.998913,
+              53.167905
+            ],
+            "overBudget": [
+              150,
+              151,
+              150
+            ]
+          },
+          "cpu": {
+            "meanMs": 263.26409,
+            "p95Ms": 617.56,
+            "p99Ms": 968.591,
+            "maxMs": 1139.265,
+            "runMeanMs": [
+              263.26409,
+              264.65629,
+              263.067087
+            ],
+            "overBudget": [
+              150,
+              150,
+              150
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 77.468254,
+            "p95Ms": 127.276916,
+            "p99Ms": 163.533917,
+            "maxMs": 181.560541,
+            "runMeanMs": [
+              77.741394,
+              76.715053,
+              77.468254
+            ],
+            "overBudget": [
+              147,
+              145,
+              148
+            ]
+          },
+          "freeze": {
+            "meanMs": 14.550068,
+            "p95Ms": 18.251917,
+            "p99Ms": 21.932833,
+            "maxMs": 31.1925,
+            "runMeanMs": [
+              14.747108,
+              14.550068,
+              14.06691
+            ],
+            "overBudget": [
+              1,
+              0,
+              0
+            ]
+          },
+          "dispatchInterval": {
+            "meanMs": 53.487247,
+            "p95Ms": 94.14375,
+            "p99Ms": 141.325375,
+            "maxMs": 190.84075,
+            "runMeanMs": [
+              53.487247,
+              54.174951,
+              53.392871
+            ],
+            "overBudget": [
+              156,
+              154,
+              149
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 89.752791,
+            "p95Ms": 140.591625,
+            "p99Ms": 183.233042,
+            "maxMs": 195.894041,
+            "runMeanMs": [
+              89.871137,
+              89.301371,
+              89.752791
+            ],
+            "overBudget": [
+              150,
+              150,
+              150
+            ]
+          },
+          "dispatchHz": 18.696045
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            300,
+            300,
+            300
+          ],
+          "beginEntities": [
+            7331,
+            7331,
+            7332
+          ],
+          "endEntities": [
+            7261,
+            7304,
+            7352
+          ],
+          "aliveFraction": [
+            0.999733,
+            0.99982,
+            0.999947
+          ],
+          "movedClients": [
+            500,
+            500,
+            500
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 24.021296,
+            "p95Ms": 58.35075,
+            "p99Ms": 66.452292,
+            "maxMs": 80.125166,
+            "runMeanMs": [
+              24.021296,
+              24.640737,
+              22.209057
+            ],
+            "overBudget": [
+              27,
+              36,
+              34
+            ]
+          },
+          "total": {
+            "meanMs": 53.303543,
+            "p95Ms": 110.117833,
+            "p99Ms": 174.459333,
+            "maxMs": 209.267292,
+            "runMeanMs": [
+              53.303543,
+              53.008847,
+              53.628357
+            ],
+            "overBudget": [
+              150,
+              150,
+              150
+            ]
+          },
+          "cpu": {
+            "meanMs": 266.36294,
+            "p95Ms": 629.711,
+            "p99Ms": 982.62,
+            "maxMs": 1158.67,
+            "runMeanMs": [
+              266.36294,
+              268.270083,
+              262.04476
+            ],
+            "overBudget": [
+              150,
+              150,
+              150
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 76.988072,
+            "p95Ms": 123.041792,
+            "p99Ms": 169.803833,
+            "maxMs": 175.428,
+            "runMeanMs": [
+              76.988072,
+              77.332616,
+              74.512937
+            ],
+            "overBudget": [
+              149,
+              147,
+              141
+            ]
+          },
+          "freeze": {
+            "meanMs": 14.547077,
+            "p95Ms": 18.356125,
+            "p99Ms": 19.549583,
+            "maxMs": 20.430125,
+            "runMeanMs": [
+              14.547077,
+              14.715971,
+              14.170849
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "dispatchInterval": {
+            "meanMs": 53.488714,
+            "p95Ms": 91.101,
+            "p99Ms": 159.284583,
+            "maxMs": 190.491709,
+            "runMeanMs": [
+              53.488714,
+              53.20696,
+              53.838608
+            ],
+            "overBudget": [
+              151,
+              150,
+              149
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 88.72985,
+            "p95Ms": 134.50725,
+            "p99Ms": 183.497375,
+            "maxMs": 188.213542,
+            "runMeanMs": [
+              88.72985,
+              89.182852,
+              86.126442
+            ],
+            "overBudget": [
+              150,
+              150,
+              150
+            ]
+          },
+          "dispatchHz": 18.695533
+        }
+      },
+      "changesPercent": {
+        "simulation": -5.999749085307937,
+        "total": -0.023499480606903322,
+        "cpu": 1.177087995556092,
+        "publishedProjection": -0.6198435813462355,
+        "freeze": -0.02055660495882128,
+        "dispatchInterval": 0.0027427098650223414,
+        "snapshotAge": -1.139731688120993
+      },
+      "rulesEqual": true
+    },
+    {
+      "scenario": "all-worlds-500-spread",
+      "map": "garden",
+      "versions": {
+        "before": {
+          "runs": 3,
+          "ticks": [
+            300,
+            300,
+            300
+          ],
+          "beginEntities": [
+            33101,
+            33101,
+            33101
+          ],
+          "endEntities": [
+            35993,
+            35971,
+            35990
+          ],
+          "aliveFraction": [
+            0.988973,
+            0.98896,
+            0.988973
+          ],
+          "movedClients": [
+            500,
+            500,
+            500
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 9.536598,
+            "p95Ms": 13.852917,
+            "p99Ms": 15.2725,
+            "maxMs": 16.109208,
+            "runMeanMs": [
+              9.536598,
+              9.460854,
+              9.660164
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 49.906854,
+            "p95Ms": 57.097375,
+            "p99Ms": 59.439792,
+            "maxMs": 60.733958,
+            "runMeanMs": [
+              49.912267,
+              49.906854,
+              49.90233
+            ],
+            "overBudget": [
+              158,
+              160,
+              145
+            ]
+          },
+          "cpu": {
+            "meanMs": 70.09331,
+            "p95Ms": 92.889,
+            "p99Ms": 96.089,
+            "maxMs": 97.92,
+            "runMeanMs": [
+              70.09331,
+              71.198497,
+              69.17373
+            ],
+            "overBudget": [
+              278,
+              280,
+              272
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 4.960184,
+            "p95Ms": 6.581959,
+            "p99Ms": 6.841125,
+            "maxMs": 7.034083,
+            "runMeanMs": [
+              4.885739,
+              4.960184,
+              5.004579
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 1.72031,
+            "p95Ms": 2.044875,
+            "p99Ms": 2.238708,
+            "maxMs": 2.440334,
+            "runMeanMs": [
+              1.709747,
+              1.72031,
+              1.814874
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "dispatchInterval": {
+            "meanMs": 49.999991,
+            "p95Ms": 56.609667,
+            "p99Ms": 58.406584,
+            "maxMs": 59.830291,
+            "runMeanMs": [
+              49.999991,
+              49.999998,
+              49.985134
+            ],
+            "overBudget": [
+              153,
+              139,
+              144
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 15.799893,
+            "p95Ms": 20.959916,
+            "p99Ms": 21.363333,
+            "maxMs": 21.752167,
+            "runMeanMs": [
+              15.664177,
+              15.799893,
+              15.990566
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "dispatchHz": 20.000004
+        },
+        "after": {
+          "runs": 3,
+          "ticks": [
+            300,
+            300,
+            300
+          ],
+          "beginEntities": [
+            33101,
+            33101,
+            33101
+          ],
+          "endEntities": [
+            35993,
+            35989,
+            36037
+          ],
+          "aliveFraction": [
+            0.988973,
+            0.988953,
+            0.988967
+          ],
+          "movedClients": [
+            500,
+            500,
+            500
+          ],
+          "admissionRetries": [
+            0,
+            0,
+            0
+          ],
+          "simulation": {
+            "meanMs": 9.409035,
+            "p95Ms": 13.872375,
+            "p99Ms": 15.138042,
+            "maxMs": 16.115875,
+            "runMeanMs": [
+              9.502197,
+              9.409035,
+              9.193531
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "total": {
+            "meanMs": 49.926054,
+            "p95Ms": 56.85975,
+            "p99Ms": 60.570334,
+            "maxMs": 64.682292,
+            "runMeanMs": [
+              49.926054,
+              49.960604,
+              49.916076
+            ],
+            "overBudget": [
+              150,
+              154,
+              147
+            ]
+          },
+          "cpu": {
+            "meanMs": 67.819507,
+            "p95Ms": 89.091,
+            "p99Ms": 94.058,
+            "maxMs": 97.551,
+            "runMeanMs": [
+              67.959857,
+              67.819507,
+              65.951563
+            ],
+            "overBudget": [
+              265,
+              275,
+              252
+            ]
+          },
+          "publishedProjection": {
+            "meanMs": 4.915021,
+            "p95Ms": 6.181917,
+            "p99Ms": 6.7335,
+            "maxMs": 6.803292,
+            "runMeanMs": [
+              4.934936,
+              4.778592,
+              4.915021
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "freeze": {
+            "meanMs": 1.738936,
+            "p95Ms": 2.081125,
+            "p99Ms": 2.363,
+            "maxMs": 2.563041,
+            "runMeanMs": [
+              1.756003,
+              1.71048,
+              1.738936
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "dispatchInterval": {
+            "meanMs": 50.006979,
+            "p95Ms": 56.541708,
+            "p99Ms": 58.897959,
+            "maxMs": 59.874,
+            "runMeanMs": [
+              50.006979,
+              50.032732,
+              50.003108
+            ],
+            "overBudget": [
+              142,
+              141,
+              141
+            ]
+          },
+          "snapshotAge": {
+            "meanMs": 15.533384,
+            "p95Ms": 20.580333,
+            "p99Ms": 21.839541,
+            "maxMs": 22.253166,
+            "runMeanMs": [
+              15.82325,
+              15.533384,
+              15.257026
+            ],
+            "overBudget": [
+              0,
+              0,
+              0
+            ]
+          },
+          "dispatchHz": 19.997209
+        }
+      },
+      "changesPercent": {
+        "simulation": -1.3376153634660937,
+        "total": 0.038471669642814454,
+        "cpu": -3.2439657935971367,
+        "publishedProjection": -0.91051057783339,
+        "freeze": 1.082711836820116,
+        "dispatchInterval": 0.013976002515669883,
+        "snapshotAge": -1.6867772458965424
+      },
+      "rulesEqual": true
+    }
+  ]
+}

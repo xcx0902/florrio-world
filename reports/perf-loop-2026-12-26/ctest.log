@@ -1,0 +1,35 @@
+Test project /Users/xcx0902/Documents/Github/florrio-world/build/performance
+      Start 70: world_transfer
+      Start 37: world_world_session_frozen
+      Start 36: world_world_session
+      Start 75: world_route_session_frozen
+ 1/15 Test #75: world_route_session_frozen .......   Passed    5.10 sec
+      Start 71: world_route_session
+ 2/15 Test #37: world_world_session_frozen .......   Passed    8.18 sec
+      Start 40: world_combat
+ 3/15 Test #36: world_world_session ..............   Passed    8.23 sec
+      Start 58: world_termite_mound
+ 4/15 Test #71: world_route_session ..............   Passed    3.26 sec
+      Start  7: world_simulation
+ 5/15 Test  #7: world_simulation .................   Passed    1.27 sec
+      Start 67: world_pyramid_lifecycle
+ 6/15 Test #67: world_pyramid_lifecycle ..........   Passed    0.47 sec
+      Start 69: world_continuity
+ 7/15 Test #40: world_combat .....................   Passed    2.67 sec
+      Start 44: world_behavior
+ 8/15 Test #69: world_continuity .................   Passed    0.82 sec
+      Start  5: world_publish_pipeline
+ 9/15 Test #58: world_termite_mound ..............   Passed    2.89 sec
+      Start 39: world_ecology
+10/15 Test  #5: world_publish_pipeline ...........   Passed    0.84 sec
+      Start 74: world_parallel
+11/15 Test #39: world_ecology ....................   Passed    1.14 sec
+      Start 73: world_spatial_constraints
+12/15 Test #74: world_parallel ...................   Passed    1.29 sec
+13/15 Test #73: world_spatial_constraints ........   Passed    0.84 sec
+14/15 Test #44: world_behavior ...................   Passed    5.79 sec
+15/15 Test #70: world_transfer ...................   Passed   29.77 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) =  29.77 sec
