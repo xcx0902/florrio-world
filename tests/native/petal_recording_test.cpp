@@ -1397,6 +1397,35 @@ void blood_stinger_spawn_cost() {
   check(near(world->profile(body)->health, 10), "Immunity blocks Blood Stinger's spawn damage");
 }
 
+void starfish_faces_outward() {
+  for (const bool with_moon : {false, true}) {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::starfish, w::Rarity::unusual};
+    if (with_moon) loadout[1] = {w::Petal::moon, w::Rarity::legendary};
+    auto world = make_world(loadout);
+    steps(*world, 5);
+    core::EntityId starfish, center = player(*world).body;
+    for (const auto& slot : world->petal_states()) {
+      if (slot.kind == w::Petal::starfish) starfish = slot.entity;
+      if (slot.kind == w::Petal::moon) center = slot.entity;
+    }
+    check(starfish.valid() && center.valid() && (!with_moon || center != player(*world).body),
+          "Starfish and its orbit center materialize");
+    if (!starfish.valid() || !center.valid()) continue;
+    if (with_moon) world->bodies().find(center)->position = {3400, 3000};
+    for (unsigned i = 0; i < 60; ++i) {
+      if (i == 15) action(*world, 1, sim::input_attack_bit);
+      if (i == 35) action(*world, 2, sim::input_defend_bit);
+      world->step(.05);
+      const auto* body = world->bodies().find(starfish);
+      const auto radial = body->position - world->bodies().find(center)->position;
+      check(near(body->facing.length(), 1) &&
+                near((body->facing * radial.length() - radial).length(), 0),
+            "Starfish points away from its current orbit center as the radius changes");
+    }
+  }
+}
+
 void starfish_threshold_and_recharge() {
   auto world = make_world();
   const auto flower = player(*world).body;
@@ -3152,6 +3181,7 @@ int main() {
   disc_collision_damage_resistance();
   yucca_stance_and_cooldown();
   blood_stinger_spawn_cost();
+  starfish_faces_outward();
   starfish_threshold_and_recharge();
   fang_waits_for_a_hit();
   unstackable_selection_and_recharge();
