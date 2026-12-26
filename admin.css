@@ -847,8 +847,7 @@ tr.selected:hover {
 }
 
 .admin-mark,
-.ban-mark,
-.hel-mark {
+.ban-mark {
   display: inline-flex;
   align-items: center;
   padding: 1px 6px;
@@ -866,15 +865,6 @@ tr.selected:hover {
 .ban-mark {
   color: var(--danger);
   background: var(--danger-bg);
-}
-
-.hel-mark {
-  color: #c2410c;
-  background: color-mix(in srgb, #f97316 15%, transparent);
-}
-
-[data-theme='dark'] .hel-mark {
-  color: #fdba74;
 }
 
 .offline {
@@ -985,36 +975,6 @@ tr.selected:hover {
   margin: 2px 0 0;
 }
 
-.hel-panel {
-  border-color: var(--border);
-}
-
-.hel-panel.is-confined {
-  border-color: color-mix(in srgb, #f97316 42%, var(--border));
-  background: color-mix(in srgb, #f97316 8%, var(--surface));
-}
-
-.hel-status-pill {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.hel-panel.is-confined .hel-status-pill {
-  color: #c2410c;
-}
-
-[data-theme='dark'] .hel-panel.is-confined .hel-status-pill {
-  color: #fdba74;
-}
-
-.hel-hint {
-  margin: 8px 0 10px;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
 .ban-panel {
   border-color: var(--border);
 }
@@ -1066,27 +1026,6 @@ tr.selected:hover {
 .profile-grid {
   display: grid;
   gap: 12px;
-}
-
-.quick-star-grant {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--border);
-  font-size: 12px;
-}
-
-.quick-star-custom {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.quick-star-custom input[type='number'] {
-  width: 124px;
-  height: 30px;
 }
 
 .level-row {
@@ -2107,49 +2046,6 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-.broadcast-random-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 10px 12px;
-  margin-bottom: 14px;
-  border-radius: 10px;
-  border: 1px solid var(--accent-border);
-  background: var(--accent-soft);
-}
-
-.broadcast-random-row label {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.broadcast-random-row input[type='number'] {
-  width: 96px;
-  height: 32px;
-}
-
-.winner-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 10px;
-  max-height: 160px;
-  overflow-y: auto;
-}
-
-.winner-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 550;
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-}
-
 .broadcast-section {
   padding-bottom: 14px;
   margin-bottom: 14px;
@@ -2277,12 +2173,6 @@ dialog::backdrop {
   border-color: color-mix(in srgb, #22c55e 32%, transparent);
 }
 
-.audit-badge[data-action='hel_release'] {
-  color: #c2410c;
-  background: color-mix(in srgb, #f97316 14%, transparent);
-  border-color: color-mix(in srgb, #f97316 34%, transparent);
-}
-
 [data-theme='dark'] .audit-badge[data-action='spawn'] {
   color: #fbbf24;
 }
@@ -2294,10 +2184,6 @@ dialog::backdrop {
 
 [data-theme='dark'] .audit-badge[data-action='unban'] {
   color: #4ade80;
-}
-
-[data-theme='dark'] .audit-badge[data-action='hel_release'] {
-  color: #fdba74;
 }
 
 .audit-undone-tag {
