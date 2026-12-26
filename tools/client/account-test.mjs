@@ -66,6 +66,8 @@ async function assertLayout() {
   );
 }
 async function loginTitle() {
+  const guideClose = observed.page.locator('#server-guide-close');
+  if (await guideClose.isVisible()) await guideClose.click();
   await until(
     () => observed.page.evaluate(() => Boolean(window.Module?.calledRun)),
     Boolean,
@@ -91,7 +93,7 @@ try {
   await observed.context.addInitScript(() => {
     window.__accountAtStartup = localStorage.getItem('cp6_player_id');
   });
-  const originalToken = await until(
+  let originalToken = await until(
     () => page.evaluate(() => localStorage.getItem('cp6_player_id')),
     (value) => /^[0-9a-f]{64}$/.test(value ?? ''),
     'Existing guest identity',
@@ -114,12 +116,17 @@ try {
   await page.getByText('密码已设置').waitFor();
   assert.equal(await page.locator('#result-name').textContent(), 'GuestPetal');
   assert.equal(await page.evaluate(() => localStorage.getItem('cp6_player_id')), originalToken);
+  const guestLoginToken = withDatabase(
+    (db) => db.prepare('SELECT token FROM account_tokens WHERE account=?').get(originalToken).token,
+  );
+  assert.notEqual(guestLoginToken, originalToken);
   await page.locator('#login-after-reset').click();
   assert.equal(await page.locator('#username').inputValue(), 'GuestPetal');
   assert.equal(await page.locator('#password').getAttribute('autocomplete'), 'current-password');
   await page.locator('#password').fill(password);
   await page.locator('#submit').click();
   await page.waitForURL(host.url);
+  originalToken = guestLoginToken;
   assert.equal(await page.evaluate(() => window.__accountAtStartup), originalToken);
   assert.equal(await page.evaluate(() => localStorage.getItem('cp6_player_id')), originalToken);
   checks.push('unnamed guest sets a permanent name and logs into the same account by password');
@@ -135,10 +142,11 @@ try {
   await page.locator('#username').fill(username);
   await page.locator('#submit').click();
   await page.waitForURL(host.url);
-  const token = withDatabase(
+  let token = withDatabase(
     (db) => db.prepare('SELECT account FROM profiles WHERE name=?').get(username).account,
   );
-  const loginLink = host.url + '?token=' + token;
+  const accountId = token;
+  let loginLink = host.url + '?token=' + token;
   assert.notEqual(token, originalToken);
   assert.equal(await page.evaluate(() => window.__accountAtStartup), token);
   assert.equal(await page.evaluate(() => localStorage.getItem('cp6_player_id')), token);
@@ -198,6 +206,16 @@ try {
   await page.locator('#password').fill('replacement-password');
   await page.locator('#submit').click();
   await page.getByText('密码已设置').waitFor();
+  const retiredToken = token;
+  token = withDatabase(
+    (db) => db.prepare('SELECT token FROM account_tokens WHERE account=?').get(accountId).token,
+  );
+  assert.notEqual(token, retiredToken);
+  const retired = await page.request.post(host.url + 'world/accounts/verify', {
+    data: { token: retiredToken },
+  });
+  assert.equal(retired.status(), 401);
+  loginLink = host.url + '?token=' + token;
   assert.equal(await page.locator('#result-name').textContent(), username);
   await assertLayout();
   await page.screenshot({ path: path.join(output, 'reset-mobile.png'), fullPage: true });
@@ -221,7 +239,7 @@ try {
   checks.push('all registration and password login navigations omit token query parameters');
 
   withDatabase((db) =>
-    db.prepare('UPDATE profiles SET experience=1234 WHERE account=?').run(token),
+    db.prepare('UPDATE profiles SET experience=1234 WHERE account=?').run(accountId),
   );
   await page.goto(host.url + '?token=' + originalToken);
   await page.waitForURL(host.url);
@@ -252,7 +270,7 @@ try {
   );
   assert.equal(
     withDatabase(
-      (db) => db.prepare('SELECT experience FROM profiles WHERE account=?').get(token).experience,
+      (db) => db.prepare('SELECT experience FROM profiles WHERE account=?').get(accountId).experience,
     ),
     1234,
   );

@@ -444,6 +444,11 @@ constexpr const char* migrations[] = {
     "CHECK(typeof(shop_refresh_seconds)='integer' AND shop_refresh_seconds BETWEEN 1 AND 4294967295);"
     "ALTER TABLE shop_rotation ADD COLUMN refreshed_at REAL NOT NULL DEFAULT 0 CHECK(refreshed_at>=0);"
     "UPDATE shop_rotation SET refreshed_at=rotation*72000;",
+
+    // Version 46: rotate credentials without rewriting profile and audit identities.
+    "CREATE TABLE IF NOT EXISTS account_tokens("
+    "account TEXT PRIMARY KEY REFERENCES profiles(account),"
+    "token TEXT NOT NULL UNIQUE CHECK(length(token)=64));",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 

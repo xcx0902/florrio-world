@@ -34,6 +34,7 @@ struct OperationCache {
   std::set<std::string> defeats;
   EconomyLog economy;
   std::atomic<std::uint64_t> bonus_revision{};
+  std::map<std::string, std::weak_ptr<std::atomic<bool>>> account_access;
   // Allocate on first profile read, never after a writer has committed. The
   // ring is independent of pickup acknowledgements and shared by WAL writers.
   std::map<std::string, std::array<ProfileChange, 32>> profile_history;

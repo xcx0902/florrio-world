@@ -28,10 +28,7 @@ inline std::string authenticated_account(std::string_view authorization, store::
     return {};
   }
   std::string token(authorization.substr(prefix.size()));
-  if (!guests.has_account(token)) {
-    return {};
-  }
-  return token;
+  return guests.account_for_token(token);
 }
 
 inline std::optional<AccountResponse>

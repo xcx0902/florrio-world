@@ -72,7 +72,7 @@ std::shared_ptr<LogicalSession> Sessions::create(const std::string& account_toke
 
 bool Sessions::current(const std::shared_ptr<LogicalSession>& state) const {
   const auto found = by_identity_.find(state->identity);
-  return found != by_identity_.end() && found->second.lock() == state;
+  return found != by_identity_.end() && found->second.lock() == state && !state->access.revoked();
 }
 
 std::shared_ptr<LogicalSession> Sessions::resume(const std::string& connection_token) {
@@ -93,7 +93,8 @@ std::shared_ptr<LogicalSession> Sessions::resume(const std::string& connection_t
 void Session::disconnect() {
   if (state_ && connection_) {
     const auto connection = connection_;
-    const bool current = sessions_.current(state_);
+    const auto owner = sessions_.by_identity_.find(state_->identity);
+    const bool current = owner != sessions_.by_identity_.end() && owner->second.lock() == state_;
     state_->connections.erase(connection_);
     state_->last_seen = std::chrono::steady_clock::now();
     if (state_->connections.empty()) {
@@ -104,7 +105,7 @@ void Session::disconnect() {
       auto* world = sessions_.router_ ? sessions_.router_->world_for(state_->account) : state_->world;
       if (world) {
         world->enqueue_leave(core::ConnectionId(connection), sim::LeaveKind::disconnected);
-        if (state_->playing && !state_->connections.empty()) {
+        if (state_->playing && !state_->connections.empty() && !state_->access.revoked()) {
           if (state_->control_connection == connection) {
             state_->control_connection = *state_->connections.begin();
             world->enqueue_join(state_->account, core::ConnectionId(state_->control_connection));
@@ -211,6 +212,9 @@ Result Session::receive(std::span<const std::uint8_t> bytes) {
       return identify(frame);
     }
     state_->last_seen = std::chrono::steady_clock::now();
+    if (state_->access.revoked()) {
+      throw std::runtime_error("Account token was reset");
+    }
     if (!sessions_.current(state_)) {
       // A replaced document keeps its socket open in a read-only state. Closing
       // it here makes the original client's transport recovery immediately
@@ -289,9 +293,10 @@ Result Session::identify(const Bytes& frame) {
     state_->track_profile(1);
   }
   std::vector<wire::ReliableCommand> commands{
-      {1, wire::identity_command(state_->identity)},
+      {1, wire::identity_command(state_->access.token)},
       {2, wire::profile_command(stored_profile(sessions_.guests_, *state_,
-          *sessions_.world_->catalog(), sessions_.router_, sessions_.unix_seconds()))},
+                                               *sessions_.world_->catalog(), sessions_.router_,
+                                               sessions_.unix_seconds()))},
       {++state_->reliable_sequence,
        wire::Writer{}.varuint(server_command::initialize).varuint(0).bytes},
       {++state_->reliable_sequence,

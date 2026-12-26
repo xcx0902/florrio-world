@@ -7,6 +7,7 @@
 #include "core/level_stats.hpp"
 #include "core/rng.hpp"
 #include "store/password.hpp"
+#include "store/operations.hpp"
 #include "store/transient.hpp"
 
 #include <limits>
@@ -206,18 +207,23 @@ static std::int64_t initial_experience(sqlite3* db) {
   return level == thresholds.size() ? thresholds.back() : thresholds.at(level) - 1;
 }
 
+static std::string login_account(sqlite3* db, const std::string& token) {
+  Statement query(db,
+                  "SELECT account FROM account_tokens WHERE token=?1 UNION ALL "
+                  "SELECT account FROM profiles WHERE account=?1 AND NOT EXISTS "
+                  "(SELECT 1 FROM account_tokens WHERE account=?1)",
+                  token);
+  return query.step() == SQLITE_ROW ? column_text(query.value, 0) : std::string{};
+}
+
 Guest Guests::identify(const std::string& token) {
   std::lock_guard lock(mutex_);
   if (memory_) return memory_->identify(token);
   if (bounded_text(token, limits::token_bytes)) {
-    bool restored{};
-    {
-      Statement find(db_, "SELECT token FROM guests WHERE token=?1", token);
-      restored = find.step() == SQLITE_ROW;
-    }
-    if (restored) {
-      ensure_starter_locked(token);
-      return {token, true};
+    const auto account = login_account(db_, token);
+    if (!account.empty()) {
+      ensure_starter_locked(account);
+      return {account, true};
     }
   }
   Guest guest{core::random_token(), false};
@@ -273,10 +279,11 @@ AccountResult Guests::reset_password(const std::string& token, const std::string
   if (!bounded_text(token, limits::token_bytes)) {
     return {false, {}, {}, "invalid-token"};
   }
-  std::string current;
+  std::string current, account;
   {
     std::lock_guard lock(mutex_);
-    Statement profile(db_, "SELECT name FROM profiles WHERE account=?1", token);
+    account = login_account(db_, token);
+    Statement profile(db_, "SELECT name FROM profiles WHERE account=?1", account);
     if (profile.step() != SQLITE_ROW) {
       return {false, {}, {}, "invalid-token"};
     }
@@ -295,8 +302,12 @@ AccountResult Guests::reset_password(const std::string& token, const std::string
   auto admission = background_write_access();
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
+  // Hashing runs outside the lock; another reset may already have retired this token.
+  if (login_account(db_, token) != account) {
+    return {false, {}, {}, "invalid-token"};
+  }
   if (current.empty()) {
-    const auto result = set_name_locked(token, name);
+    const auto result = set_name_locked(account, name);
     if (!result.committed) {
       return {false, {}, {}, result.error};
     }
@@ -306,9 +317,34 @@ AccountResult Guests::reset_password(const std::string& token, const std::string
       "INSERT INTO account_passwords(account,scheme,salt,digest) VALUES(?1,'scrypt/1',?2,?3) "
       "ON CONFLICT(account) DO UPDATE SET scheme=excluded.scheme,salt=excluded.salt,"
       "digest=excluded.digest",
-      token, verifier.salt, verifier.digest);
-  transaction.commit();
-  return {true, token, current, {}};
+      account, verifier.salt, verifier.digest);
+  std::string replacement;
+  do {
+    replacement = core::random_token();
+    Statement taken(db_,
+                    "SELECT 1 FROM guests WHERE token=?1 UNION ALL "
+                    "SELECT 1 FROM account_tokens WHERE token=?1",
+                    replacement);
+    if (taken.step() != SQLITE_ROW) {
+      break;
+    }
+  } while (true);
+  run(db_,
+      "INSERT INTO account_tokens(account,token) VALUES(?1,?2) "
+      "ON CONFLICT(account) DO UPDATE SET token=excluded.token",
+      account, replacement);
+  {
+    std::lock_guard cache_lock(operations_->mutex);
+    transaction.commit();
+    const auto found = operations_->account_access.find(account);
+    if (found != operations_->account_access.end()) {
+      if (auto valid = found->second.lock()) {
+        valid->store(false);
+      }
+      operations_->account_access.erase(found);
+    }
+  }
+  return {true, replacement, current, {}};
 }
 
 AccountResult Guests::account_token(const std::string& value, const std::string& password) const {
@@ -323,8 +359,9 @@ AccountResult Guests::account_token(const std::string& value, const std::string&
   {
     std::lock_guard lock(mutex_);
     Statement query(db_,
-                    "SELECT p.account,p.name,a.salt,a.digest FROM profiles p "
+                    "SELECT COALESCE(t.token,p.account),p.name,a.salt,a.digest FROM profiles p "
                     "JOIN account_passwords a ON a.account=p.account "
+                    "LEFT JOIN account_tokens t ON t.account=p.account "
                     "WHERE p.name=?1 COLLATE NOCASE AND a.scheme='scrypt/1'",
                     value);
     if (query.step() == SQLITE_ROW) {
@@ -333,7 +370,8 @@ AccountResult Guests::account_token(const std::string& value, const std::string&
       verifier = {column_text(query.value, 2), column_text(query.value, 3)};
     }
   }
-  if (!verify_password(password, verifier) || result.token.empty()) {
+  if (!verify_password(password, verifier) || result.token.empty() ||
+      account_for_token(result.token).empty()) {
     return {false, {}, {}, "invalid-credentials"};
   }
   result.success = true;
@@ -341,13 +379,37 @@ AccountResult Guests::account_token(const std::string& value, const std::string&
 }
 
 bool Guests::has_account(const std::string& token) const {
-  if (memory_) return false;
-  if (!bounded_text(token, limits::token_bytes)) {
-    return false;
+  return !account_for_token(token).empty();
+}
+
+std::string Guests::account_for_token(const std::string& token) const {
+  if (memory_ || !bounded_text(token, limits::token_bytes)) {
+    return {};
   }
   std::lock_guard lock(mutex_);
-  Statement query(db_, "SELECT 1 FROM profiles WHERE account=?1", token);
-  return query.step() == SQLITE_ROW;
+  return login_account(db_, token);
+}
+
+AccountAccess Guests::account_access(const std::string& account) {
+  std::lock_guard lock(mutex_);
+  if (memory_) {
+    return {account, {}};
+  }
+  std::lock_guard cache_lock(operations_->mutex);
+  Statement query(db_,
+                  "SELECT COALESCE(t.token,p.account) FROM profiles p "
+                  "LEFT JOIN account_tokens t ON t.account=p.account WHERE p.account=?1",
+                  account);
+  if (query.step() != SQLITE_ROW) {
+    throw std::runtime_error("Unknown account");
+  }
+  auto& entry = operations_->account_access[account];
+  auto valid = entry.lock();
+  if (!valid) {
+    valid = std::make_shared<std::atomic<bool>>(true);
+    entry = valid;
+  }
+  return {column_text(query.value, 0), std::move(valid)};
 }
 
 bool Guests::has_passkey(const std::string& token) const {

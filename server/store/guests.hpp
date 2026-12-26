@@ -36,6 +36,7 @@ inline constexpr std::uint32_t unequip_to_inventory = 23;
 [[nodiscard]] std::string public_account_id(std::string_view token);
 
 struct Guest {
+  // Stable storage identity, which can differ from the current login token.
   std::string token;
   bool restored;
 };
@@ -43,6 +44,13 @@ struct Guest {
 struct AccountResult {
   bool success{};
   std::string token, name, error;
+};
+
+struct AccountAccess {
+  std::string token;
+  // Shared by all documents and WAL connections for this login generation.
+  std::shared_ptr<const std::atomic<bool>> valid;
+  [[nodiscard]] bool revoked() const { return valid && !valid->load(); }
 };
 
 struct Passkey {
@@ -460,6 +468,9 @@ class Guests {
   [[nodiscard]] AccountResult account_token(const std::string& name,
                                             const std::string& password) const;
   [[nodiscard]] bool has_account(const std::string& token) const;
+  // Login credentials can rotate while the account's storage keys stay stable.
+  [[nodiscard]] std::string account_for_token(const std::string& token) const;
+  [[nodiscard]] AccountAccess account_access(const std::string& account);
   [[nodiscard]] bool is_admin(const std::string& token) const;
   [[nodiscard]] std::vector<BugReport> bug_reports(std::int64_t before,
                                                    const std::string& status) const;

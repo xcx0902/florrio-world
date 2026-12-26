@@ -125,6 +125,9 @@ Result Session::receive_reliable(const Bytes& frame) {
     admission = sessions_.guests_.try_write_access();
     if (!admission) return {.retry = true};
   }
+  if (state_->access.revoked()) {
+    throw std::runtime_error("Account token was reset");
+  }
   Feedback feedback(*state_);
   for (const auto& request : batch.records) {
     if (!request.sequence) {
@@ -502,7 +505,7 @@ void Session::handle_passkey(const wire::ClientRequest& request, Feedback& feedb
           state_->world_baseline = false;
           state_->receipt_floor = state_->world_tick + 1;
         }
-        feedback.send(wire::identity_command(state_->identity));
+        feedback.send(wire::identity_command(state_->access.token));
         feedback.send(wire::player_settings_command(stored_settings(sessions_.guests_, *state_)));
       }
       authenticated = true;

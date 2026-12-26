@@ -51,8 +51,8 @@ AccountResponse handle_account_request(std::string_view method, std::string_view
     if (!token || !token->is_string()) {
       return error(400, "invalid-request");
     }
-    return guests.has_account(token->as_string()) ? AccountResponse{204, {}}
-                                                  : error(401, "invalid-token");
+    return !guests.account_for_token(token->as_string()).empty() ? AccountResponse{204, {}}
+                                                                 : error(401, "invalid-token");
   }
   const auto* name = input.find("username");
   const auto* password = input.find("password");

@@ -144,7 +144,7 @@ void migrate_rotation(const std::filesystem::path& path, const world::WorldCatal
                   "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
                   "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
                   "ALTER TABLE shop_rotation DROP COLUMN refreshed_at;"
-                  "DELETE FROM schema_migrations WHERE version=45; PRAGMA user_version=44;");
+                  "DELETE FROM schema_migrations WHERE version>=45; PRAGMA user_version=44;");
   store::Guests migrated(path);
   const auto current = migrated.shop({}, catalog.shop_rules(), 720001);
   require(current.rotation == original.rotation && current.offers == original.offers &&

@@ -130,6 +130,42 @@ struct Client {
     return snapshot.varuint();
   }
 };
+void password_reset_sessions(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  auto worker = guests.open_account_store();
+  auto world = florr::test::empty_world();
+  florr::app::Sessions sessions(guests, &world);
+  const auto token = guests.register_account("ResetPetal", "old-password").token;
+  Client older(sessions), active(sessions), pool(sessions), unrelated(sessions);
+  older.identify(token);
+  active.identify(token);
+  const auto account = active.session.account();
+  unrelated.identify();
+  pool.consume(
+      pool.send(wire::Writer{}.u8(transport::resume_hello).cstring(active.connection_token).bytes));
+  const auto reset = worker->reset_password(token, "new-password");
+  require(reset.success && reset.token != token && older.session.publishes() &&
+              active.session.publishes() && pool.session.publishes(),
+          "Reset must schedule every old physical socket for disconnection");
+  require(older.session.tick().close && active.session.tick().close &&
+              pool.send(batch(0, {{1, client_command::ready, {1}}})).close &&
+              !unrelated.session.tick().close,
+          "Revoked documents and pooled sockets must close without affecting other accounts");
+  Client resume(sessions);
+  require(
+      resume.send(wire::Writer{}.u8(transport::resume_hello).cstring(active.connection_token).bytes)
+          .close,
+      "A connection token must not resume a revoked login");
+  Client fresh(sessions);
+  require(fresh.identify(reset.token) == reset.token && fresh.session.account() == account,
+          "Native identity must persist the new bearer while keeping the same account");
+  Client stale(sessions);
+  require(stale.identify(token) != token && stale.session.account() != account,
+          "Old login tokens must not restore or take over the reset account");
+  const auto second = worker->reset_password(reset.token, "next-password");
+  require(second.success && fresh.session.tick().close,
+          "Sessions authenticated after a reset must be revoked by the next reset too");
+}
 void request_boundaries() {
   // Craft-All's five real Air selections; counts are not rounded to groups of five.
   for (const auto selected : {25u, 56u, 36u, 23u, 14u, 137u}) {
@@ -964,6 +1000,7 @@ int main() {
     world_receipts(sessions);
     rejected_identification(sessions);
     banned_session(temporary.path / "bans.sqlite");
+    password_reset_sessions(temporary.path / "password-reset.sqlite");
     std::cout
         << "Reliable requests, ACK boundaries, pooled physical recovery and protocol rejection passed\n";
   } catch (const std::exception& error) {

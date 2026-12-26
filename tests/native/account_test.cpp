@@ -7,6 +7,7 @@
 #include "legacy_pickups.hpp"
 #include "store/password.hpp"
 
+#include <algorithm>
 #include <barrier>
 #include <chrono>
 #include <exception>
@@ -105,8 +106,11 @@ void registration(const std::filesystem::path& path) {
                          "AND length(salt)=32 AND length(digest)=64") == 2 &&
                 scalar(path, "SELECT count(DISTINCT salt) FROM account_passwords") == 2,
             "Only salted password verifiers may be persisted");
-    require(guests.reset_password(guest, "guest-password").name == "GuestName" &&
-                guests.account_token("guestname", "guest-password").token == guest,
+    const auto guest_password = guests.reset_password(guest, "guest-password");
+    require(guest_password.name == "GuestName" && guest_password.token != guest &&
+                guests.account_for_token(guest).empty() &&
+                guests.account_for_token(guest_password.token) == guest &&
+                guests.account_token("guestname", "guest-password").token == guest_password.token,
             "A named guest can add a password to their existing account");
     guests.record_mob_defeat(token, "registered-progress", 1, 0, 1234);
   }
@@ -142,6 +146,114 @@ void registration(const std::filesystem::path& path) {
     require(guests.register_account("Rollback", "example-password").success,
             "A failed transaction must not reserve the nickname");
   }
+}
+void token_migration(const std::filesystem::path& path) {
+  std::string original, replacement;
+  {
+    florr::store::Guests guests(path);
+    original = guests.register_account("MigratePetal", "old-password").token;
+  }
+  execute(path, "DROP TABLE account_tokens; DELETE FROM schema_migrations WHERE version=46; "
+                "PRAGMA user_version=45;");
+  {
+    florr::store::Guests guests(path);
+    require(guests.account_for_token(original) == original &&
+                guests.account_token("MigratePetal", "old-password").token == original &&
+                scalar(path, "PRAGMA user_version") == 46,
+            "Schema 45 upgrade must preserve existing credentials");
+    replacement = guests.reset_password(original, "new-password").token;
+  }
+  florr::store::Guests reopened(path);
+  require(!replacement.empty() && reopened.account_for_token(original).empty() &&
+              reopened.account_for_token(replacement) == original &&
+              scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=46") == 1,
+          "Token migration and rotation must remain durable on an idempotent reopen");
+}
+void password_rotation(const std::filesystem::path& path) {
+  std::string account, token;
+  {
+    florr::store::Guests guests(path);
+    account = guests.register_account("RotatePetal", "old-password").token;
+    guests.record_mob_defeat(account, "saved-progress", 1, 0, 1234);
+    require(guests.create_guild(account, "SavedGuild", "SG").committed &&
+                guests.add_passkey({"saved-key", account, "public-key", "user-handle", -7, 0}),
+            "Cannot prepare rotation fixture");
+    execute(path, "UPDATE guests SET is_admin=1");
+    const auto access = guests.account_access(account);
+    const auto inventory = guests.inventory(account);
+    const auto equipment = guests.equipment(account);
+    const auto reset = guests.reset_password(account, "new-password");
+    token = reset.token;
+    require(reset.success && token.size() == 64 && token != account && access.revoked() &&
+                !guests.has_account(account) && guests.has_account(token) &&
+                guests.account_for_token(account).empty() &&
+                guests.account_for_token(token) == account && guests.identify(token).restored &&
+                guests.identify(token).token == account &&
+                guests.account_token("RotatePetal", "new-password").token == token &&
+                !guests.account_token("RotatePetal", "old-password").success &&
+                guests.reset_password(account, "stale-password").error == "invalid-token",
+            "Reset must rotate the bearer, revoke access and reject both old credentials");
+    require(
+        guests.experience(account) == 1234 &&
+            std::ranges::equal(guests.inventory(account), inventory,
+                               [](const auto& a, const auto& b) {
+                                 return a.type == b.type && a.rarity == b.rarity &&
+                                        a.count == b.count;
+                               }) &&
+            guests.equipment(account) == equipment && guests.is_admin(account) &&
+            guests.guild(account)->leader == account &&
+            guests.passkey("saved-key")->account == account &&
+            scalar(path, "SELECT count(*) FROM guests") == 1 &&
+            scalar(path, "SELECT count(*) FROM pragma_foreign_key_check") == 0,
+        "Rotation must preserve progress, inventory, guild leadership, Passkeys and privileges");
+    const auto current_access = guests.account_access(account);
+    execute(path, "CREATE TRIGGER fail_rotation BEFORE UPDATE ON account_tokens "
+                  "BEGIN SELECT RAISE(ABORT,'injected rotation failure'); END;");
+    bool failed{};
+    try {
+      (void)guests.reset_password(token, "failed-password");
+    } catch (const std::runtime_error&) {
+      failed = true;
+    }
+    require(failed && !current_access.revoked() && guests.account_for_token(token) == account &&
+                guests.account_token("RotatePetal", "new-password").token == token &&
+                !guests.account_token("RotatePetal", "failed-password").success,
+            "Token write failure must roll back the password and leave active access valid");
+    execute(path, "DROP TRIGGER fail_rotation");
+  }
+  florr::store::Guests first(path), second(path);
+  require(first.account_token("RotatePetal", "new-password").token == token &&
+              first.account_for_token(account).empty(),
+          "Rotated credentials and revoked tokens must survive restart");
+  const auto access = first.account_access(account);
+  florr::store::AccountResult a, b;
+  std::exception_ptr failure_a, failure_b;
+  std::barrier gate(2);
+  const auto reset = [&](florr::store::Guests& guests, const char* password,
+                         florr::store::AccountResult& result, std::exception_ptr& failure) {
+    gate.arrive_and_wait();
+    try {
+      result = guests.reset_password(token, password);
+    } catch (...) {
+      failure = std::current_exception();
+    }
+  };
+  std::thread left([&] { reset(first, "password-one", a, failure_a); });
+  std::thread right([&] { reset(second, "password-two", b, failure_b); });
+  left.join();
+  right.join();
+  if (failure_a) {
+    std::rethrow_exception(failure_a);
+  }
+  if (failure_b) {
+    std::rethrow_exception(failure_b);
+  }
+  require(
+      a.success != b.success && (a.success ? b.error : a.error) == "invalid-token" &&
+          first.account_for_token(token).empty() && access.revoked() &&
+          first.account_token("RotatePetal", a.success ? "password-one" : "password-two").token ==
+              (a.success ? a.token : b.token),
+      "Concurrent resets must consume one token once and revoke access across store connections");
 }
 void concurrent_registration(const std::filesystem::path& path) {
   florr::store::Guests first(path), second(path);
@@ -213,7 +325,7 @@ void migration(const std::filesystem::path& path) {
                 guests.register_account("NewAccount", "example-password").success &&
                 guests.world_settings().allow_guests &&
                 guests.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 45 &&
+                scalar(path, "PRAGMA user_version") == 46 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=15") == 1,
             "Schema 14 migration must preserve existing accounts without inventing passwords");
   }
@@ -285,7 +397,7 @@ void drop_settings_migration(const std::filesystem::path& path) {
     require(migrated.has_account(account) && migrated.is_admin(account) &&
                 migrated.world_settings().version == 1 && !migrated.world_settings().allow_guests &&
                 migrated.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 45 &&
+                scalar(path, "PRAGMA user_version") == 46 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=18") == 1,
             "Schema 17 upgrades must default to 1x and preserve policy, version and accounts");
     require(migrated.admin_update_settings(account, 1, false, 4294967295LL).committed &&
@@ -465,7 +577,7 @@ void squad_settings_migration(const std::filesystem::path& path) {
             migrated.world_settings().squad_level_limit == 20 &&
             migrated.world_settings().version == 3 && !migrated.world_settings().allow_guests &&
             migrated.world_settings().base_drop_multiplier == 5 &&
-            scalar(path, "PRAGMA user_version") == 45 &&
+            scalar(path, "PRAGMA user_version") == 46 &&
             scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=26") == 1 &&
             migrated.admin_update_settings(account, 3, false, 5, std::nullopt, 199).committed,
         "Schema 25 migration must seed the old limit and preserve policy, version and accounts");
@@ -551,6 +663,8 @@ int main() {
     passwords();
     registration(temporary.path / "registration.sqlite");
     concurrent_registration(temporary.path / "race.sqlite");
+    password_rotation(temporary.path / "rotation.sqlite");
+    token_migration(temporary.path / "tokens-migration.sqlite");
     migration(temporary.path / "migration.sqlite");
     drop_settings_migration(temporary.path / "drop-settings.sqlite");
     spawn_area_settings_migration(temporary.path / "spawn-area-settings.sqlite");

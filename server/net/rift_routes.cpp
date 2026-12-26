@@ -28,7 +28,10 @@ AccountResponse handle_rift_reward_request(std::string_view method, std::string_
   }
   if (path != "/world/rift/redeem") return error(404, "unknown-route");
   if (method != "POST") return error(405, "method-not-allowed");
-  if (!guests.has_account(token)) return error(401, "invalid-token");
+  const auto account = guests.account_for_token(token);
+  if (account.empty()) {
+    return error(401, "invalid-token");
+  }
   if (auto failure = validate_json_body(body, content_type, 1024)) return *failure;
   core::JsonValue input;
   try { input = core::parse_json(body); }
@@ -39,10 +42,10 @@ AccountResponse handle_rift_reward_request(std::string_view method, std::string_
   if (!reward) return error(403, "untrusted-rift-reward");
   if (!reward->valid_at(static_cast<std::int64_t>(sessions.unix_seconds() * 1000)))
     return error(403, "expired-rift-reward");
-  const auto result = guests.redeem_rift_reward(token, reward->id, reward->type, reward->rarity,
-                                               sessions.unix_seconds());
+  const auto result = guests.redeem_rift_reward(account, reward->id, reward->type, reward->rarity,
+                                                sessions.unix_seconds());
   if (!result.committed) return error(409, result.error);
-  sessions.refresh_admin_profile(token);
+  sessions.refresh_admin_profile(account);
   if (reward->type == 118) sessions.invalidate_forge_projection();
   if (!result.displaced_account.empty())
     sessions.refresh_admin_profile(result.displaced_account);

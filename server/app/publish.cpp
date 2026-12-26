@@ -512,7 +512,7 @@ Result Session::resume_world() {
 
 bool Session::publishes() const {
   return identified_ && !closed_ && !state_->connections.empty() &&
-         *state_->connections.begin() == connection_;
+         (state_->access.revoked() || *state_->connections.begin() == connection_);
 }
 
 Result Session::tick_projection(const store::PublishProfiles& profiles, bool& needs_world) {
@@ -520,6 +520,11 @@ Result Session::tick_projection(const store::PublishProfiles& profiles, bool& ne
   // sockets still accept the client's round-robin reliable requests.
   if (!publishes()) {
     return {};
+  }
+  if (state_->access.revoked()) {
+    disconnect();
+    ++sent_;
+    return {{codec_.encode_server(wire::rejection_frame())}, true, "Account token was reset"};
   }
   if (!sessions_.current(state_)) {
     // A replaced document stays connected but read-only. It still receives
@@ -674,6 +679,9 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
   if (!forge_attempts.empty()) {
     if (auto admission = guests_.try_write_access()) {
       for (auto* item : forge_attempts) {
+        if (!current(item->session->state_)) {
+          continue;
+        }
         try {
           item->session->finish_forge();
         } catch (...) {

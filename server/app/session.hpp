@@ -71,6 +71,7 @@ struct LogicalSession {
   // several physical World sockets that all resume into this one world state.
   std::uint64_t group{};
   std::string identity, connection_token, name;
+  store::AccountAccess access;
   std::string public_id;
   mutable std::shared_ptr<const CachedProfile> cached_profile;
   [[nodiscard]] std::string operation_key(std::uint32_t sequence) const {

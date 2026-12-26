@@ -59,7 +59,14 @@ test(
       assert.equal((await post('reset-password', { ...reset, token: 'f'.repeat(64) })).status, 401);
       assert.equal((await post('reset-password', { ...reset, password: 'short' })).status, 400);
       assert.deepEqual(await (await post('token', input)).json(), account);
-      assert.deepEqual(await (await post('reset-password', reset)).json(), account);
+      const rotated = await (await post('reset-password', reset)).json();
+      assert.equal(rotated.username, account.username);
+      assert.match(rotated.token, /^[0-9a-f]{64}$/);
+      assert.notEqual(rotated.token, account.token);
+      assert.equal(rotated.url, '/?token=' + rotated.token);
+      assert.equal((await post('verify', { token: account.token })).status, 401);
+      assert.equal((await post('reset-password', reset)).status, 401);
+      assert.equal((await post('verify', { token: rotated.token })).status, 204);
       assert.equal((await post('token', input)).status, 401);
       const concurrent = await Promise.all([
         post('register', { ...input, username: 'RacePetal' }),
@@ -67,7 +74,13 @@ test(
       ]);
       assert.deepEqual(concurrent.map((response) => response.status).sort(), [201, 409]);
       assert.equal((await fetch(host.url + 'world/health')).status, 200);
-      const authHeaders = { Authorization: 'Bearer ' + account.token };
+      const authHeaders = { Authorization: 'Bearer ' + rotated.token };
+      assert.equal(
+        (await fetch(host.url + 'world/accounts/chat-preferences', {
+          headers: { Authorization: 'Bearer ' + account.token },
+        })).status,
+        401,
+      );
       assert.equal((await fetch(host.url + 'world/accounts/chat-preferences')).status, 401);
       assert.deepEqual(
         await (await fetch(host.url + 'world/accounts/chat-preferences', { headers: authHeaders })).json(),
@@ -80,8 +93,9 @@ test(
       await host.close();
       host = await startWorldHost({ database });
       const updated = { ...input, password: reset.password };
-      assert.deepEqual(await (await post('token', updated)).json(), account);
-      assert.equal((await post('verify', { token: account.token })).status, 204);
+      assert.deepEqual(await (await post('token', updated)).json(), rotated);
+      assert.equal((await post('verify', { token: rotated.token })).status, 204);
+      assert.equal((await post('verify', { token: account.token })).status, 401);
       assert.deepEqual(
         await (await fetch(host.url + 'world/accounts/chat-preferences', { headers: authHeaders })).json(),
         { superCraft: false },
