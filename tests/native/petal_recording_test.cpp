@@ -1025,7 +1025,20 @@ void monstera_ground_healing() {
   ally_profile->health = 10;
   action(*world, 1, sim::input_attack_bit);
   world->step(.05);
+  const auto launched_pos = world->bodies().find(petal)->position;
+  check(world->profile(petal) && !world->profile(petal)->orbit &&
+            world->profile(petal)->knockback.length() > 1000,
+        "throwing Monstera launches it radially outward like Web");
+  action(*world, 2, 0);
+  steps(*world, 25);
   const auto ground = world->bodies().find(petal)->position;
+  check((ground - launched_pos).length() > 150,
+        "thrown Monstera glides outward before settling on the ground");
+  owner_profile->health = 10;
+  ally_profile->health = 10;
+  world->bodies().find(owner)->position = ground + core::Vec2{-80, 0};
+  world->bodies().find(ally)->position = ground + core::Vec2{100, 0};
+  world->step(.05);
   const double owner_heal = owner_profile->health - 10;
   const double near_ally_heal = ally_profile->health - 10;
   check(owner_heal > 0 && near_ally_heal > 0,
@@ -1043,7 +1056,6 @@ void monstera_ground_healing() {
             world->petal_states().front().reload_remaining > 0,
         "placing Monstera frees its slot immediately to reload another copy");
 
-  action(*world, 2, 0);
   owner_profile->health = owner_profile->max_health;
   ally_profile->health = 10;
   world->bodies().find(ally)->position = ground + core::Vec2{230, 0};
@@ -1994,8 +2006,9 @@ void uranium_ground_lifecycle() {
           "holding an action cannot deploy Uranium before its 1.5-second readiness");
     world->step(.05);
     check(world->profile(uranium) && !world->profile(uranium)->orbit &&
-              world->profile(uranium)->lifetime > world->elapsed(),
-          "either attack or defend deploys the same native Uranium entity");
+              world->profile(uranium)->lifetime > world->elapsed() &&
+              world->profile(uranium)->knockback.length() > 1000,
+          "either attack or defend throws the same native Uranium entity outward once ready");
     if (!world->profile(uranium)) continue;
     const auto drop = world->bodies().find(uranium)->position;
     const double expiry = world->profile(uranium)->lifetime;
@@ -2976,21 +2989,27 @@ void honey_ground_lure() {
         "Honey remains in orbit until either action button is held");
   action(*world, 1, sim::input_attack_bit);
   world->step(.05);
-  check(world->profile(honey) && !world->profile(honey)->orbit,
-        "activated Honey becomes the native ground petal entity");
+  check(world->profile(honey) && !world->profile(honey)->orbit &&
+            world->profile(honey)->knockback.length() > 1000,
+        "activated Honey throws radially outward as the native ground petal entity");
   if (!world->bodies().find(honey)) return;
+  const auto launch = world->bodies().find(honey)->position;
+  action(*world, 2, 0);
+  steps(*world, 30);
   const auto ground = world->bodies().find(honey)->position;
+  check((ground - launch).length() > 150,
+        "thrown Honey glides outward like Web before settling");
   world->bodies().find(player(*world).body)->position = ground + core::Vec2{600, 0};
   const auto ant = world->spawn_mob_from_catalog(w::Mob::ant_worker, w::Rarity::common,
                                                   ground + core::Vec2{0, 180});
   world->profile(ant)->damage = 0;
   steps(*world, 15);
-  check((world->bodies().find(honey)->position - ground).length() < 1e-6,
-        "dropped Honey stays on the ground when the flower moves away");
+  check((world->bodies().find(honey)->position - ground).length() < 1.0,
+        "settled Honey stays on the ground when the flower moves away");
   check((world->bodies().find(ant)->position - ground).length() < 170,
         "an eligible mob approaches the ground Honey rather than its distant owner");
   world->profile(ant)->damage = 100000;
-  world->bodies().find(ant)->position = ground;
+  world->bodies().find(ant)->position = world->bodies().find(honey)->position;
   world->step(.05);
   check(!world->bodies().find(honey),
         "an attracted mob consumes ground Honey through normal contact damage");

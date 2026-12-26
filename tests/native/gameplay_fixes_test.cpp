@@ -908,39 +908,81 @@ void honey_attracts_mobs_across_range_and_pursuits() {
   instance->step(.05);
   const auto status = instance->petal_slot_status(player(*instance).life)[0];
   const auto honey = status.petals[0];
-  check(honey.valid() && instance->profile(honey) && !instance->profile(honey)->orbit,
-        "activated Honey deploys onto the ground");
-  check(instance->profile(honey)->effect_radius >= 900,
-        "ground Honey has a large attraction radius");
+  check(honey.valid() && instance->profile(honey) && !instance->profile(honey)->orbit &&
+            instance->profile(honey)->knockback.length() > 1000,
+        "activated Honey throws outward radially like Web");
+  check(instance->profile(honey)->effect_radius >= 2200,
+        "ground Honey has a 2200-unit attraction radius");
+  instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+      {2, sim::input_baseline_bit, 0, 0, 255, 1});
+  steps(*instance, 25);
   const auto ground = instance->bodies().find(honey)->position;
   instance->bodies().find(flower)->position = ground + core::Vec2{1500, 0};
 
-  // Mobs far beyond the old 220-unit radius, including standoff/strafe and stationary-idle
-  // pursuers, must approach ground Honey and retain the lock past aggroRadius / zero memory.
+  // Mobs far beyond the old 1000-unit radius, including standoff/strafe, stationary-idle,
+  // and previously uncalibrated mobs (ant_baby, ladybug_shiny), must approach Honey at full speed.
   const auto scorpion = instance->spawn_mob_from_catalog(
-      w::Mob::scorpion, w::Rarity::common, ground + core::Vec2{0, 750});
+      w::Mob::scorpion, w::Rarity::common, ground + core::Vec2{0, 1500});
   const auto starfish = instance->spawn_mob_from_catalog(
       w::Mob::starfish, w::Rarity::common, ground + core::Vec2{750, 0});
   const auto crab = instance->spawn_mob_from_catalog(
       w::Mob::crab, w::Rarity::common, ground + core::Vec2{-400, 0});
+  const auto baby_ant = instance->spawn_mob_from_catalog(
+      w::Mob::ant_baby, w::Rarity::common, ground + core::Vec2{420, -420});
+  const auto shiny_bug = instance->spawn_mob_from_catalog(
+      w::Mob::ladybug_shiny, w::Rarity::common, ground + core::Vec2{-420, -420});
   const auto jellyfish = instance->spawn_mob_from_catalog(
       w::Mob::jellyfish, w::Rarity::common, ground + core::Vec2{0, -400});
   const auto square = instance->spawn_mob_from_catalog(
       w::Mob::square, w::Rarity::common, ground + core::Vec2{0, 200});
-  for (const auto mob : {scorpion, starfish, crab, jellyfish, square}) {
+  for (const auto mob : {scorpion, starfish, crab, baby_ant, shiny_bug, jellyfish, square}) {
     instance->profile(mob)->damage = 0;
   }
   steps(*instance, 40);
-  check((instance->bodies().find(scorpion)->position - ground).length() < 450,
-        "Scorpion is lured across long range and approaches inside its normal 500 standoff");
+  check((instance->bodies().find(scorpion)->position - ground).length() < 1100,
+        "Scorpion is lured across the expanded 2200-unit radius");
   check((instance->bodies().find(starfish)->position - ground).length() < 550,
         "Starfish is attracted by Honey despite stationary idle behavior");
   check((instance->bodies().find(crab)->position - ground).length() < 200,
         "Crab walks directly to Honey instead of holding standoff");
+  check((instance->bodies().find(baby_ant)->position - ground).length() < 150 &&
+            (instance->bodies().find(shiny_bug)->position - ground).length() < 150,
+        "Baby Ant and Shiny Ladybug chase Honey at full ~300 speed instead of 65");
   check((instance->view(jellyfish)->mob_state & 1) == 0,
         "Jellyfish remains immune to Honey");
   check((instance->view(square)->mob_state & 1) == 0,
         "Square remains immune to Honey");
+
+  // Confirm 15s Honey immunity cadence: still attracted past 6s, immune after 15s.
+  steps(*instance, 120);  // +6s (total 8s)
+  check((instance->view(baby_ant)->mob_state & 1) != 0,
+        "Honey lure persists past the old 6-second immunity cutoff");
+  steps(*instance, 160);  // +8s (total 16s > 15s)
+  check(std::any_of(instance->events().begin(), instance->events().end(), [&](const auto& event) {
+          return event.template is<w::event::MobHoneyImmune>() && event.entity == baby_ant;
+        }),
+        "Honey immunity develops after 15 seconds of cumulative exposure");
+
+  // Verify Web, Electric Web, Monstera, and Uranium respect A+B activation delay and throw outward.
+  for (const auto kind : {w::Petal::web, w::Petal::electric_web, w::Petal::monstera, w::Petal::uranium}) {
+    w::Loadout throw_eq{};
+    throw_eq[0] = {kind, w::Rarity::common};
+    auto w_throw = world(throw_eq);
+    const auto entity = w_throw->petal_states().front().entity;
+    w_throw->enqueue_input(
+        core::ConnectionId(1), player(*w_throw).life,
+        {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_attack_bit), 0, 0, 255, 1});
+    w_throw->step(.05);
+    check(w_throw->profile(entity) && w_throw->profile(entity)->orbit,
+          "throwable petal waits for its A+B activation delay before launching");
+    steps(*w_throw, kind == w::Petal::uranium ? 28 : 8);
+    const auto* prof = w_throw->profile(entity);
+    check(prof && !prof->orbit &&
+              (kind == w::Petal::web || kind == w::Petal::electric_web
+                   ? prof->web_flight && prof->velocity.length() > 1000
+                   : prof->knockback.length() > 1000),
+          "throwable petal launches radially outward once A+B activation delay finishes");
+  }
 }
 
 void carrot_radial_launch_range_and_bounces() {

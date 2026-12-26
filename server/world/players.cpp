@@ -565,9 +565,13 @@ void WorldInstance::update_knockback(double dt) {
     value.knockback_displacement = {};
     const bool ground_uranium = value.kind == EntityKind::petal &&
                                 value.petal == Petal::uranium && !value.orbit;
+    const bool ground_throwable =
+        ground_uranium ||
+        (value.kind == EntityKind::petal && !value.orbit &&
+         (value.petal == Petal::honey || value.petal == Petal::monstera));
     if (value.kind != EntityKind::player && value.kind != EntityKind::mob &&
         value.kind != EntityKind::npc &&
-        value.petal != Petal::moon && value.petal != Petal::wax && !ground_uranium) {
+        value.petal != Petal::moon && value.petal != Petal::wax && !ground_throwable) {
       continue;
     }
     const bool charging = value.kind == EntityKind::player && value.portal_charging &&

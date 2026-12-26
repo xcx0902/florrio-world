@@ -215,7 +215,8 @@
       "movementResponse": 10,
       "holeHomeSurfaceDistance": 500,
       "holeHomeStopDistance": 25,
-      "homeReturnSpeed": 300
+      "homeReturnSpeed": 300,
+      "chaseSpeed": 300
     },
     "segments": null,
     "family": "ant"
@@ -964,7 +965,11 @@
     "defenseKinds": [],
     "spawns": [],
     "mechanics": {
-      "retainTargetUntilDeath": true
+      "retainTargetUntilDeath": true,
+      "chaseSpeed": 300,
+      "idleSpeed": 120,
+      "movementResponse": 10,
+      "faceMovementDrive": 1
     },
     "segments": null,
     "family": "ladybug"
@@ -1007,7 +1012,11 @@
     "spawns": [],
     "mechanics": {
       "desertSpawnChancePercent": 0.1,
-      "shinyZoneSpawnChancePercent": 1.23
+      "shinyZoneSpawnChancePercent": 1.23,
+      "chaseSpeed": 300,
+      "idleSpeed": 120,
+      "movementResponse": 10,
+      "faceMovementDrive": 1
     },
     "segments": null,
     "family": "ladybug"
@@ -4027,7 +4036,8 @@
     ],
     "spawns": [],
     "mechanics": {
-      "replacesLeafbugSpawn": true
+      "replacesLeafbugSpawn": true,
+      "chaseSpeed": 300
     },
     "segments": null,
     "family": "leafbug"
@@ -4500,7 +4510,9 @@
     "defenseKinds": [],
     "spawns": [],
     "mechanics": {
-      "statsEqualToSoldierAnt": true
+      "statsEqualToSoldierAnt": true,
+      "chaseSpeed": 300,
+      "idleSpeed": 125
     },
     "segments": null,
     "family": "ant"
@@ -4547,7 +4559,9 @@
       "basicCountScalesWithRarity": true,
       "attacksOnlyWhenProvoked": true,
       "phasesThroughMobsAndPlayers": true,
-      "spawnChancePercent": 0.1
+      "spawnChancePercent": 0.1,
+      "chaseSpeed": 300,
+      "idleSpeed": 120
     },
     "segments": null,
     "family": "ghost"

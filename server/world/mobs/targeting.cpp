@@ -11,8 +11,8 @@ namespace florr::world {
 
 namespace {
 // LOCAL: wiki specifies losing sight and eventual Honey immunity, without
-// durations. Retain a six-second sight grace and cumulative Honey exposure.
-constexpr double local_honey_immunity_exposure_seconds = 6.0;
+// durations. Retain a six-second sight grace and 15s cumulative Honey exposure.
+constexpr double local_honey_immunity_exposure_seconds = 15.0;
 constexpr double fallback_aggro_radius = 550;
 }  // namespace
 

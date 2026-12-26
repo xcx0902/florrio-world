@@ -142,6 +142,7 @@
     "holeHomeSurfaceDistance": 500,
     "holeHomeStopDistance": 25,
     "homeReturnSpeed": 300,
+    "chaseSpeed": 300,
     "idleSpeed": 125,
     "movementResponse": 10
    }
@@ -671,6 +672,10 @@
     "the English page title is 'Ladybug (Jungle)'; only the trivia and the zh page use 'Dark Ladybug'"
    ],
    "mechanics": {
+    "chaseSpeed": 300,
+    "idleSpeed": 120,
+    "movementResponse": 10,
+    "faceMovementDrive": 1,
     "retainTargetUntilDeath": 1
    }
   },
@@ -690,7 +695,13 @@
    "unknowns": [
     "aggression radius is not stated",
     "sight-loss / chase-abandon distance is not stated"
-   ]
+   ],
+   "mechanics": {
+    "chaseSpeed": 300,
+    "idleSpeed": 120,
+    "movementResponse": 10,
+    "faceMovementDrive": 1
+   }
   },
   "spider": {
    "aggro": "aggressive",
@@ -2666,7 +2677,10 @@
    "unknowns": [
     "hitbox radius",
     "whether it spawns at all rarities (page says it rarely replaces a Leafbug spawn)"
-   ]
+   ],
+   "mechanics": {
+    "chaseSpeed": 300
+   }
   },
   "crab_mecha": {
    "aggro": "aggressive",
@@ -2991,7 +3005,11 @@
    "unknowns": [
     "aggression radius",
     "whether it has any Ocean-specific movement (e.g. swimming) not described"
-   ]
+   ],
+   "mechanics": {
+    "chaseSpeed": 300,
+    "idleSpeed": 125
+   }
   },
   "ghost": {
    "aggro": "neutral",
@@ -3019,7 +3037,11 @@
     "Basic petal count per rarity",
     "provocation threshold that flips it to the attacking position",
     "speed in game units; the Move box reads only 'Yes'"
-   ]
+   ],
+   "mechanics": {
+    "chaseSpeed": 300,
+    "idleSpeed": 120
+   }
   },
   "crystal": {
    "aggro": "object",
@@ -3374,7 +3396,8 @@
    "ability": "debuff_aura",
    "activation": "attack_or_defend",
    "params": {
-    "radius": 1000
+    "radius": 2200,
+    "launchImpulse": 2200
    },
    "summary": "Ground petal that is thrown down and lures nearby mobs to itself, with mobs gaining immunity over time.",
    "notes": "Activating Honey (either mouse button) drops it to the ground, where it pulls in nearby mobs and makes them prioritise it over flowers. A Honey attracts mobs one rarity below its own, and mobs that stay affected build up immunity to it after a while. It does nothing to other flowers, and mobs such as Hornets, Sandstorms, Bubble mobs and obstacle mobs are not attracted.",
@@ -3663,7 +3686,8 @@
    "activation": "always",
    "params": {
     "radius": 750,
-    "tickScale": 1.0
+    "tickScale": 1.0,
+    "launchImpulse": 2200
    },
    "summary": "Radiation aura affecting its owner's flower and wild mobs.",
    "notes": "While alive, Uranium poisons wild mobs in a large radius, including underground mobs such as Worm and through walls, and the owner's flower. Damage falls off with distance from the petal. The requested server rules exclude every foreign flower and all owned summons, including Hel; the wiki's other-flower multiplier is not used. All neutral mobs in range except Sandstorm, Bubble, Cactus, Bush, Dandelion, Barrel, Rock and Sponge are made aggressive. Dropped Uranium retains its orbit inertia and continues radiating after removal from the loadout. Radius750 is a local fit of Desert-2 first-life health and distance samples, not a decoded server constant.",
@@ -4587,7 +4611,8 @@
    "activation": "passive",
    "params": {
     "radius": 260,
-    "healPerSecond": 6.8
+    "healPerSecond": 6.8,
+    "launchImpulse": 2200
    },
    "summary": "Continuously heals the flower and every nearby player at a steady rate that fades with distance from the petal.",
    "notes": "Monstera applies a steady rate of Healing to its owner and to all players within a certain radius, with the per-second amount fading over distance in the same way Uranium's poison does, so far-away players receive little or no healing. The petal must be alive to heal, and it does not stack with itself: when several Monsteras cover one player only the strongest heal is applied. Being a Healing petal it is increased by Basil's Heal Bonus and by the Medic talent.",
