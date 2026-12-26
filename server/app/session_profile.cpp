@@ -448,6 +448,14 @@ void Sessions::refresh_admin_hel(const std::string& identity) {
   refresh_admin_profile(identity);
 }
 
+void Sessions::notify_admin_message(const std::string& identity, std::string_view message) {
+  if (const auto found = by_identity_.find(identity); found != by_identity_.end()) {
+    if (const auto state = found->second.lock()) {
+      social_notice(*state, message);
+    }
+  }
+}
+
 bool Session::update_ban() {
   if (!state_->ban_until) return false;
   if (*state_->ban_until <= sessions_.unix_seconds()) {

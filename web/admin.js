@@ -60,6 +60,7 @@ const errors = {
   'not-undoable': '该操作不支持撤销。',
   'already-undone': '该操作已被撤销。',
   'not-confined': '该玩家当前未被禁足，也不在地狱中。',
+  'invalid-random-count': '随机抽取人数须为 1 至 100000 之间的整数。',
 };
 
 /* ==================== THEME & TOAST ==================== */
@@ -1198,6 +1199,70 @@ $('add-stars-10k')?.addEventListener('click', () => {
   dirty('user');
 });
 
+async function quickGrantUserStars(amount) {
+  const user = state.user;
+  if (!user || state.saving) return;
+  if (!Number.isInteger(amount) || amount < 1 || amount > 4294967295) {
+    message('user-status', errors['invalid-stars'], true);
+    return;
+  }
+  state.saving = true;
+  $('user-fields').disabled = true;
+  $('ban-fields').disabled = true;
+  $('close-editor').disabled = true;
+  message('user-status', '');
+  try {
+    const previousDraftStars = $('stars').valueAsNumber;
+    const starsEdited = previousDraftStars !== user.stars;
+    const result = await api('users/' + user.id, {
+      method: 'PATCH',
+      body: JSON.stringify({ merge: true, addStars: amount }),
+    });
+    const current = await api('users/' + user.id);
+    const delta = current.stars - user.stars;
+    state.user = { ...user, stars: current.stars, version: current.version };
+    if (!starsEdited) {
+      $('stars').value = String(current.stars);
+    } else if (Number.isFinite(previousDraftStars)) {
+      $('stars').value = String(Math.min(4294967295, Math.max(0, previousDraftStars + delta)));
+    }
+    const text = result.auditId
+      ? `已向 ${user.name || user.id.slice(0, 12)} 发放 +${amount.toLocaleString('zh-CN')} Stars（当前 ${current.stars.toLocaleString('zh-CN')}，#${result.auditId}），在线玩家已同步。`
+      : '该玩家 Stars 已达上限，未产生变动。';
+    dirty('user');
+    message('user-status', text);
+    toast(text);
+    await refreshUsers();
+  } catch (error) {
+    message('user-status', error.message, true);
+  } finally {
+    state.saving = false;
+    $('user-fields').disabled = false;
+    $('ban-fields').disabled = false;
+    $('close-editor').disabled = false;
+    renderHel();
+    renderUsers();
+  }
+}
+
+for (const button of document.querySelectorAll('[data-quick-grant-stars]')) {
+  button.addEventListener('click', () => {
+    quickGrantUserStars(Number(button.dataset.quickGrantStars));
+  });
+}
+$('quick-grant-stars-btn')?.addEventListener('click', () => {
+  const input = $('quick-grant-stars-input');
+  const amount = Number(input?.value);
+  if (!Number.isInteger(amount) || amount < 1 || amount > 4294967295) {
+    message('user-status', '请输入 1 至 4294967295 之间的整数 Stars 数量。', true);
+    input?.focus();
+    return;
+  }
+  quickGrantUserStars(amount).then(() => {
+    if (input) input.value = '';
+  });
+});
+
 /* ==================== SETTINGS & STARTER ==================== */
 async function loadStarter() {
   $('starter-fields').disabled = true;
@@ -1835,16 +1900,29 @@ updateNotice();
 function updateBroadcastSummary() {
   const scopeEl = $('broadcast-scope');
   if (!scopeEl) return;
-  const scope = scopeEl.value;
+  const mode = scopeEl.value;
+  const isRandom = mode === 'random-all' || mode === 'random-online';
+  const onlineOnly = mode === 'online' || mode === 'random-online';
+  const excludeBanned = Boolean(isRandom && $('broadcast-exclude-banned')?.checked);
+  if ($('broadcast-random-row')) $('broadcast-random-row').hidden = !isRandom;
   const items = state.inventories.broadcast;
   const stars = Number($('broadcast-stars')?.value) || 0;
-  const totalUsers = state.users.length;
-  const onlineUsers = state.users.filter((u) => u.online).length;
-  const targetCount = scope === 'online' ? onlineUsers : totalUsers;
+  const randomCount = Number($('broadcast-random-count')?.value) || 0;
+  const eligibleUsers = state.users.filter((u) => {
+    if (onlineOnly && !u.online) return false;
+    if (excludeBanned && activeBan(u)) return false;
+    return true;
+  }).length;
+  const targetCount = isRandom ? Math.min(Math.max(0, randomCount), eligibleUsers) : eligibleUsers;
   if ($('broadcast-scope-hint')) {
-    $('broadcast-scope-hint').textContent = scope === 'online'
-      ? `当前约 ${onlineUsers} 位在线玩家`
-      : `当前共 ${totalUsers} 位注册用户`;
+    if (isRandom) {
+      $('broadcast-scope-hint').textContent =
+        `候选池约 ${eligibleUsers} 人（最多实发 ${targetCount} 人）`;
+    } else {
+      $('broadcast-scope-hint').textContent = onlineOnly
+        ? `当前约 ${eligibleUsers} 位在线玩家`
+        : `当前共 ${eligibleUsers} 位注册用户`;
+    }
   }
   const parts = [];
   if (items.length) {
@@ -1856,11 +1934,22 @@ function updateBroadcastSummary() {
   }
   if (stars > 0) parts.push(`+${stars.toLocaleString('zh-CN')} Stars`);
   const validStars = Number.isInteger(stars) && stars >= 0 && stars <= 4294967295;
-  const ready = validStars && (items.length > 0 || stars > 0);
-  const scopeName = scope === 'online' ? '当前在线玩家' : '全部注册用户';
-  $('broadcast-summary').textContent = ready
-    ? `将向「${scopeName}」（约 ${targetCount} 人）发放：${parts.join('，')}`
-    : '请选择至少一项花瓣或填写 Stars。';
+  const validRandom = !isRandom || (Number.isInteger(randomCount) && randomCount >= 1 && randomCount <= 100000);
+  const ready = validStars && validRandom && (items.length > 0 || stars > 0);
+  if (!validRandom) {
+    $('broadcast-summary').textContent = errors['invalid-random-count'];
+  } else if (!ready) {
+    $('broadcast-summary').textContent = '请选择至少一项花瓣或填写 Stars。';
+  } else if (isRandom) {
+    const poolName = onlineOnly ? '在线玩家' : '全服玩家';
+    $('broadcast-summary').textContent =
+      `将从「${poolName}${excludeBanned ? '（不含封禁）' : ''}」（约 ${eligibleUsers} 人）中随机抽取 ${randomCount} 人发放：${parts.join('，')}`;
+  } else {
+    const scopeName = onlineOnly ? '当前在线玩家' : '全部注册用户';
+    $('broadcast-summary').textContent =
+      `将向「${scopeName}」（约 ${targetCount} 人）发放：${parts.join('，')}`;
+  }
+  $('broadcast-submit').textContent = isRandom ? '执行随机发放' : '执行全服发放';
   $('broadcast-submit').disabled = state.broadcastSending || !ready;
 }
 
@@ -1871,7 +1960,17 @@ $('clear-broadcast-items')?.addEventListener('click', () => {
   message('broadcast-status', '');
 });
 $('broadcast-scope')?.addEventListener('change', updateBroadcastSummary);
+$('broadcast-random-count')?.addEventListener('input', updateBroadcastSummary);
+$('broadcast-exclude-banned')?.addEventListener('change', updateBroadcastSummary);
 $('broadcast-stars')?.addEventListener('input', updateBroadcastSummary);
+for (const button of document.querySelectorAll('[data-broadcast-random]')) {
+  button.addEventListener('click', () => {
+    const input = $('broadcast-random-count');
+    if (!input) return;
+    input.value = button.dataset.broadcastRandom;
+    updateBroadcastSummary();
+  });
+}
 for (const button of document.querySelectorAll('[data-broadcast-stars]')) {
   button.addEventListener('click', () => {
     const delta = Number(button.dataset.broadcastStars);
@@ -1886,11 +1985,19 @@ for (const button of document.querySelectorAll('[data-broadcast-stars]')) {
 $('broadcast-form')?.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (state.broadcastSending) return;
-  const scope = $('broadcast-scope').value;
+  const mode = $('broadcast-scope').value;
+  const isRandom = mode === 'random-all' || mode === 'random-online';
+  const scope = mode === 'online' || mode === 'random-online' ? 'online' : 'all';
+  const randomCount = Number($('broadcast-random-count')?.value) || 0;
+  const excludeBanned = Boolean(isRandom && $('broadcast-exclude-banned')?.checked);
   const items = inventoryInput('broadcast');
   const stars = Number($('broadcast-stars').value) || 0;
   const note = ($('broadcast-note')?.value || '').trim();
   if (!items.length && stars <= 0) return;
+  if (isRandom && (!Number.isInteger(randomCount) || randomCount < 1 || randomCount > 100000)) {
+    message('broadcast-status', errors['invalid-random-count'], true);
+    return;
+  }
   const summaryText = $('broadcast-summary').textContent;
   if (!window.confirm(`${summaryText}\n\n确认立即执行吗？（完成后可一键撤销）`)) return;
   state.broadcastSending = true;
@@ -1899,21 +2006,43 @@ $('broadcast-form')?.addEventListener('submit', async (event) => {
   message('broadcast-status', '');
   try {
     const body = { scope, items, stars };
+    if (isRandom) {
+      body.randomCount = randomCount;
+      body.excludeBanned = excludeBanned;
+    }
     if (note) body.note = note;
     const result = await api('broadcast-grant', {
       method: 'POST',
       body: JSON.stringify(body),
     });
-    const text = `全服发放完成：共发放给 ${result.affectedAccounts} 位玩家（更新 ${result.updatedEntries} 项花瓣），在线玩家已即时同步。`;
+    const winners = Array.isArray(result.recipients) ? result.recipients : [];
+    const winnerPreview = winners.length
+      ? ` 中奖玩家：${winners.slice(0, 6).map((w) => w.name || w.id.slice(0, 8)).join('、')}${result.affectedAccounts > 6 ? ' 等' : ''}。`
+      : '';
+    const text = `${isRandom ? '随机发放' : '全服发放'}完成：共发放给 ${result.affectedAccounts} 位玩家（更新 ${result.updatedEntries} 项花瓣），在线玩家已即时同步。${winnerPreview}`;
     message('broadcast-status', text);
     toast(text);
     state.lastBroadcast = {
       auditId: Number(result.auditId) || 0,
       text: `${summaryText} · 实际影响 ${result.affectedAccounts} 人`,
+      recipients: winners,
     };
     if ($('broadcast-last-card') && state.lastBroadcast.auditId) {
       $('broadcast-last-id').textContent = `#${state.lastBroadcast.auditId}`;
       $('broadcast-last-text').textContent = state.lastBroadcast.text;
+      const listEl = $('broadcast-last-recipients');
+      if (listEl) {
+        listEl.hidden = winners.length === 0;
+        listEl.replaceChildren(
+          ...winners.map((w) => {
+            const chip = document.createElement('span');
+            chip.className = 'winner-chip';
+            chip.textContent = `${w.name || '未命名'} (${w.id.slice(0, 8)})`;
+            chip.title = w.id;
+            return chip;
+          }),
+        );
+      }
       $('broadcast-last-card').hidden = false;
       $('undo-last-broadcast').disabled = false;
     }

@@ -806,15 +806,22 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
 AdminResult Guests::admin_merge_user(const std::string& actor, const std::string& account,
                                      const std::vector<InventoryDelta>& deltas,
                                      std::optional<std::uint32_t> level,
-                                     std::optional<std::uint32_t> stars) {
+                                     std::optional<std::uint32_t> stars,
+                                     std::optional<std::int64_t> stars_delta) {
   if (memory_) return {false, "unavailable-in-rift"};
   if (level && (*level < 1 || *level > core::level_experience_thresholds.size())) {
     return {false, "invalid-profile"};
   }
-  if (deltas.empty() && !level && !stars) {
+  constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+  if (stars && stars_delta) {
+    return {false, "invalid-stars"};
+  }
+  if (stars_delta && (*stars_delta == 0 || *stars_delta < -max_u32 || *stars_delta > max_u32)) {
+    return {false, "invalid-stars"};
+  }
+  if (deltas.empty() && !level && !stars && !stars_delta) {
     return {false, "empty-update"};
   }
-  constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
   std::set<std::pair<std::uint32_t, int>> seen;
   for (const auto& item : deltas) {
     if (item.type < 1 || item.type > limits::maximum_petal_type || item.rarity < 0 ||
@@ -865,7 +872,12 @@ AdminResult Guests::admin_merge_user(const std::string& actor, const std::string
     }
   }
   const bool exp_changed = level.has_value() && *level != previous_level;
-  const bool stars_changed = stars.has_value() && *stars != previous_stars;
+  std::optional<std::uint32_t> target_stars = stars;
+  if (stars_delta) {
+    target_stars = static_cast<std::uint32_t>(
+        std::clamp<std::int64_t>(static_cast<std::int64_t>(previous_stars) + *stars_delta, 0, max_u32));
+  }
+  const bool stars_changed = target_stars.has_value() && *target_stars != previous_stars;
   const bool any_change = !prev_inv.empty() || exp_changed || stars_changed;
   if (!any_change) {
     transaction.commit();
@@ -875,21 +887,31 @@ AdminResult Guests::admin_merge_user(const std::string& actor, const std::string
   run(db_, "UPDATE profiles SET version=version+1,experience=?2,"
            "stars=CASE WHEN ?3<0 THEN stars ELSE ?3 END WHERE account=?1",
       account, exp_changed ? core::level_experience_thresholds.at(*level - 1) : previous_exp,
-      stars ? static_cast<std::int64_t>(*stars) : -1);
-  std::string summary = "实时合并存档";
-  std::vector<std::string> parts;
-  if (!prev_inv.empty()) parts.push_back("花瓣 " + std::to_string(prev_inv.size()) + " 项");
-  if (exp_changed) {
-    parts.push_back("等级 " + std::to_string(previous_level) + "→" + std::to_string(*level));
-  }
-  if (stars_changed) {
-    parts.push_back("Stars " + std::to_string(previous_stars) + "→" + std::to_string(*stars));
-  }
-  if (!parts.empty()) {
-    summary += "：";
-    for (std::size_t i = 0; i < parts.size(); ++i) {
-      if (i) summary += "，";
-      summary += parts[i];
+      target_stars ? static_cast<std::int64_t>(*target_stars) : -1);
+  std::string summary;
+  if (stars_delta && prev_inv.empty() && !exp_changed) {
+    const std::int64_t applied =
+        static_cast<std::int64_t>(*target_stars) - static_cast<std::int64_t>(previous_stars);
+    summary = std::string(applied >= 0 ? "发放 Stars：+" : "扣除 Stars：") +
+              std::to_string(applied) + "（" + std::to_string(previous_stars) + "→" +
+              std::to_string(*target_stars) + "）";
+  } else {
+    summary = "实时合并存档";
+    std::vector<std::string> parts;
+    if (!prev_inv.empty()) parts.push_back("花瓣 " + std::to_string(prev_inv.size()) + " 项");
+    if (exp_changed) {
+      parts.push_back("等级 " + std::to_string(previous_level) + "→" + std::to_string(*level));
+    }
+    if (stars_changed) {
+      parts.push_back("Stars " + std::to_string(previous_stars) + "→" +
+                      std::to_string(*target_stars));
+    }
+    if (!parts.empty()) {
+      summary += "：";
+      for (std::size_t i = 0; i < parts.size(); ++i) {
+        if (i) summary += "，";
+        summary += parts[i];
+      }
     }
   }
   const auto payload = encode_user_restore_payload(account, exp_changed, previous_exp,
@@ -1038,7 +1060,8 @@ BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const st
 BroadcastGrantResult Guests::admin_broadcast_grant(
     const std::string& actor, const std::vector<InventoryEntry>& items, std::uint32_t add_stars,
     const std::optional<std::vector<std::string>>& target_accounts, const std::string& summary,
-    const std::string& scope_label) {
+    const std::string& scope_label, std::optional<std::size_t> random_count, bool exclude_banned,
+    double now) {
   if (memory_) return {false, "unavailable-in-rift"};
   if (!valid_admin_inventory(items) ||
       std::any_of(items.begin(), items.end(), [](const auto& item) { return item.count <= 0; })) {
@@ -1046,6 +1069,12 @@ BroadcastGrantResult Guests::admin_broadcast_grant(
   }
   if (items.empty() && add_stars == 0) {
     return {false, "empty-update"};
+  }
+  if (random_count && (*random_count == 0 || *random_count > 100000)) {
+    return {false, "invalid-random-count"};
+  }
+  if (exclude_banned && (!std::isfinite(now) || now < 0 || now >= 1e12)) {
+    return {false, "invalid-request"};
   }
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
@@ -1056,32 +1085,54 @@ BroadcastGrantResult Guests::admin_broadcast_grant(
   struct ProfileRow {
     std::uint64_t version{};
     std::uint32_t stars{};
+    std::string name;
+    std::int64_t ban_until{};
   };
   std::map<std::string, ProfileRow> profiles;
-  Statement prof_query(db_, "SELECT account,version,stars FROM profiles ORDER BY account");
+  Statement prof_query(db_,
+                       "SELECT p.account,p.version,p.stars,COALESCE(p.name,''),"
+                       "COALESCE(b.ban_until,0) "
+                       "FROM profiles p "
+                       "LEFT JOIN account_bans b ON b.account=p.account "
+                       "ORDER BY p.account");
   while (prof_query.step() == SQLITE_ROW) {
-    profiles.emplace(column_text(prof_query.value, 0),
-                     ProfileRow{static_cast<std::uint64_t>(sqlite3_column_int64(prof_query.value, 1)),
-                                static_cast<std::uint32_t>(sqlite3_column_int64(prof_query.value, 2))});
+    profiles.emplace(
+        column_text(prof_query.value, 0),
+        ProfileRow{static_cast<std::uint64_t>(sqlite3_column_int64(prof_query.value, 1)),
+                   static_cast<std::uint32_t>(sqlite3_column_int64(prof_query.value, 2)),
+                   column_text(prof_query.value, 3),
+                   sqlite3_column_int64(prof_query.value, 4)});
   }
+
+  auto eligible_profile = [&](const ProfileRow& row) {
+    return !exclude_banned || static_cast<double>(row.ban_until) <= now;
+  };
 
   std::vector<std::string> targets;
   if (target_accounts) {
     std::set<std::string> seen;
     for (const auto& token : *target_accounts) {
-      if (profiles.contains(token) && seen.insert(token).second) {
+      const auto it = profiles.find(token);
+      if (it != profiles.end() && eligible_profile(it->second) && seen.insert(token).second) {
         targets.push_back(token);
       }
     }
   } else {
     targets.reserve(profiles.size());
     for (const auto& [token, row] : profiles) {
-      (void)row;
-      targets.push_back(token);
+      if (eligible_profile(row)) {
+        targets.push_back(token);
+      }
     }
   }
   if (targets.empty()) {
     return {false, "no-recipients"};
+  }
+  if (random_count) {
+    std::random_device device;
+    std::seed_seq seed{device(), device(), device(), device()};
+    std::mt19937_64 rng(seed);
+    std::shuffle(targets.begin(), targets.end(), rng);
   }
 
   const bool has_unique_item =
@@ -1151,10 +1202,16 @@ BroadcastGrantResult Guests::admin_broadcast_grant(
     run(db_, "UPDATE profiles SET version=version+1,stars=?2 WHERE account=?1", account,
         static_cast<std::int64_t>(prof.stars + star_delta));
     result.affected_tokens.push_back(account);
+    if (random_count && result.recipients.size() < 200) {
+      result.recipients.push_back({public_account_id(account), prof.name});
+    }
     if (all_full) {
       full_accounts.push_back(account);
     } else {
       partial_accounts.push_back({account, star_delta, std::move(deltas)});
+    }
+    if (random_count && result.affected_tokens.size() >= *random_count) {
+      break;
     }
   }
 
@@ -1186,8 +1243,22 @@ BroadcastGrantResult Guests::admin_broadcast_grant(
   }
   payload += "]}";
 
-  const std::string full_summary =
-      summary + "（影响 " + std::to_string(result.affected_accounts) + " 人）";
+  std::string full_summary =
+      summary + "（影响 " + std::to_string(result.affected_accounts) + " 人";
+  if (random_count && !result.recipients.empty()) {
+    full_summary += "：";
+    const std::size_t preview_limit = std::min<std::size_t>(result.recipients.size(), 5);
+    for (std::size_t i = 0; i < preview_limit; ++i) {
+      if (i > 0) full_summary += "、";
+      const auto& rec = result.recipients[i];
+      full_summary += rec.name.empty() ? rec.id.substr(0, std::min<std::size_t>(rec.id.size(), 8))
+                                       : rec.name;
+    }
+    if (result.affected_accounts > preview_limit) {
+      full_summary += " 等";
+    }
+  }
+  full_summary += "）";
   result.audit_id = insert_audit_row(db_, actor, "broadcast_grant", full_summary, scope_label,
                                      scope_label, true, payload);
   transaction.commit();

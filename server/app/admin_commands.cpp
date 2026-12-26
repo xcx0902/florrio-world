@@ -241,6 +241,30 @@ ParsedDuration parse_ban_duration(std::string_view raw) {
   return {true, total, std::string(raw)};
 }
 
+std::optional<std::int64_t> parse_star_amount(std::string_view raw) {
+  if (raw.empty()) return std::nullopt;
+  const auto low = to_lower_ascii(raw);
+  std::int64_t multiplier = 1;
+  std::string_view number = low;
+  if (low.ends_with('k')) {
+    multiplier = 1000;
+    number.remove_suffix(1);
+  } else if (low.ends_with('w')) {
+    multiplier = 10000;
+    number.remove_suffix(1);
+  } else if (low.ends_with('m')) {
+    multiplier = 1000000;
+    number.remove_suffix(1);
+  } else if (raw.ends_with("万")) {
+    multiplier = 10000;
+    number = raw.substr(0, raw.size() - 3);
+  }
+  const auto base = parse_i64(number);
+  constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+  if (!base || *base < 1 || *base > max_u32 / multiplier) return std::nullopt;
+  return *base * multiplier;
+}
+
 std::string join_tokens(const std::vector<std::string>& tokens, std::size_t begin, std::size_t end) {
   std::string out;
   for (std::size_t i = begin; i < end; ++i) {
@@ -332,8 +356,10 @@ bool Sessions::handle_admin_chat_command(LogicalSession& state, std::string_view
   if (tokens.empty()) return false;
   const auto verb = to_lower_ascii(tokens[0]);
   if (verb != "!help" && verb != "!spawn" && verb != "!give" && verb != "!giveall" &&
-      verb != "!undo" && verb != "!ban" && verb != "!unban" && verb != "!unhel" &&
-      verb != "!release" && verb != "!tp") {
+      verb != "!giverandom" && verb != "!givestar" && verb != "!star" && verb != "!stars" &&
+      verb != "!giveallstar" && verb != "!starall" && verb != "!starsall" &&
+      verb != "!giverandomstar" && verb != "!starrandom" && verb != "!undo" && verb != "!ban" &&
+      verb != "!unban" && verb != "!unhel" && verb != "!release" && verb != "!tp") {
     return false;
   }
 
@@ -347,6 +373,9 @@ bool Sessions::handle_admin_chat_command(LogicalSession& state, std::string_view
     reply("!spawn <怪物> <稀有度> [数量] — 在当前位置刷怪（支持 !undo）");
     reply("!give <玩家> <花瓣> <稀有度> [数量] — 给玩家发花瓣（支持 !undo）");
     reply("!giveall <all|online> <花瓣> <稀有度> [数量] — 全服/在线发花瓣（支持 !undo）");
+    reply("!giverandom <人数N> [all|online] <花瓣> <稀有度> [数量] — 随机抽 N 人发花瓣（支持 !undo）");
+    reply("!givestar <玩家> <数量如 10000/10k/5w> — 给单人发 Stars（支持 !undo）");
+    reply("!giveallstar <all|online|random N> <数量> / !giverandomstar <人数N> [all|online] <数量> — 群体/随机发 Stars");
     reply("!undo [记录ID] — 撤销最近一次或指定 ID 的可撤销操作");
     reply("!ban <玩家> <1h/7d/perm> / !unban <玩家> — 封禁或解封（支持 !undo）");
     reply("!unhel <玩家> [stay] — 解除地狱禁足并送回花园（加 stay 仅解除禁足，支持 !undo）");
@@ -509,31 +538,78 @@ bool Sessions::handle_admin_chat_command(LogicalSession& state, std::string_view
     return true;
   }
 
-  if (verb == "!giveall") {
-    if (tokens.size() < 4) {
-      reply("[ADMIN] 用法：!giveall <all|online> <花瓣> <稀有度> [数量]");
-      return true;
-    }
+  if (verb == "!giveall" || verb == "!giverandom") {
     const auto* catalog = world_ ? world_->catalog() : nullptr;
     if (!catalog) {
       reply("[ADMIN] 目录尚未就绪。");
       return true;
     }
-    const auto scope_arg = to_lower_ascii(tokens[1]);
-    std::optional<std::vector<std::string>> targets;
-    std::string scope_label;
-    if (scope_arg == "all" || tokens[1] == "全部") {
-      scope_label = "全部玩家";
-    } else if (scope_arg == "online" || tokens[1] == "在线") {
-      scope_label = "在线玩家";
-      targets = online_identities();
+    std::optional<std::size_t> random_count;
+    bool online_only = false;
+    std::size_t petal_start = 2;
+    if (verb == "!giverandom") {
+      if (tokens.size() < 4) {
+        reply("[ADMIN] 用法：!giverandom <人数N> [all|online] <花瓣> <稀有度> [数量]");
+        return true;
+      }
+      const auto n = parse_i64(tokens[1]);
+      if (!n || *n < 1 || *n > 100000) {
+        reply("[ADMIN] 随机抽取人数须为 1 ~ 100000 的整数。");
+        return true;
+      }
+      random_count = static_cast<std::size_t>(*n);
+      const auto maybe_scope = to_lower_ascii(tokens[2]);
+      if (maybe_scope == "all" || tokens[2] == "全部") {
+        petal_start = 3;
+      } else if (maybe_scope == "online" || tokens[2] == "在线") {
+        online_only = true;
+        petal_start = 3;
+      }
     } else {
-      reply("[ADMIN] 范围请填 all（全部）或 online（在线）。");
+      if (tokens.size() < 4) {
+        reply("[ADMIN] 用法：!giveall <all|online|random N> <花瓣> <稀有度> [数量]");
+        return true;
+      }
+      const auto scope_arg = to_lower_ascii(tokens[1]);
+      if (scope_arg == "all" || tokens[1] == "全部") {
+        petal_start = 2;
+      } else if (scope_arg == "online" || tokens[1] == "在线") {
+        online_only = true;
+        petal_start = 2;
+      } else if (scope_arg == "random" || scope_arg == "onlinerandom" || tokens[1] == "随机") {
+        if (tokens.size() < 5) {
+          reply("[ADMIN] 用法：!giveall random <人数N> <花瓣> <稀有度> [数量]");
+          return true;
+        }
+        const auto n = parse_i64(tokens[2]);
+        if (!n || *n < 1 || *n > 100000) {
+          reply("[ADMIN] 随机抽取人数须为 1 ~ 100000 的整数。");
+          return true;
+        }
+        random_count = static_cast<std::size_t>(*n);
+        online_only = scope_arg == "onlinerandom";
+        petal_start = 3;
+      } else {
+        reply("[ADMIN] 范围请填 all（全部）、online（在线）或 random <人数>。");
+        return true;
+      }
+    }
+    if (tokens.size() < petal_start + 2) {
+      reply(random_count ? "[ADMIN] 用法：!giverandom <人数N> [all|online] <花瓣> <稀有度> [数量]"
+                         : "[ADMIN] 用法：!giveall <all|online> <花瓣> <稀有度> [数量]");
       return true;
     }
+    std::optional<std::vector<std::string>> targets;
+    if (online_only) {
+      targets = online_identities();
+    }
+    const std::string scope_label =
+        random_count
+            ? ((online_only ? "在线随机 " : "全服随机 ") + std::to_string(*random_count) + " 人")
+            : (online_only ? "在线玩家" : "全部玩家");
     std::size_t end = tokens.size();
     std::int64_t count = 1;
-    if (tokens.size() >= 5) {
+    if (tokens.size() >= petal_start + 3) {
       if (const auto parsed = parse_i64(tokens.back())) {
         if (*parsed < 1 || *parsed > std::numeric_limits<std::uint32_t>::max()) {
           reply("[ADMIN] 数量须为 1 ~ 4294967295 的整数。");
@@ -548,7 +624,7 @@ bool Sessions::handle_admin_chat_command(LogicalSession& state, std::string_view
       reply("[ADMIN] 未知稀有度：" + tokens[end - 1]);
       return true;
     }
-    const auto petal_query = join_tokens(tokens, 2, end - 1);
+    const auto petal_query = join_tokens(tokens, petal_start, end - 1);
     const auto found = find_petal_definition(*catalog, petal_query);
     if (!found.match) {
       if (!found.ambiguous.empty()) {
@@ -569,19 +645,202 @@ bool Sessions::handle_admin_chat_command(LogicalSession& state, std::string_view
     const std::string item_desc =
         std::string(rarity_display(world::client_rarity(*rarity))) + " " + found.match->name +
         " ×" + std::to_string(count);
-    const std::string summary = "全服发放（" + scope_label + "）：" + item_desc;
-    const auto result =
-        guests_.admin_broadcast_grant(state.identity, items, 0, targets, summary, scope_label);
+    const bool exclude_banned = random_count.has_value();
+    const std::string summary =
+        (random_count ? "随机发放（" : "全服发放（") + scope_label +
+        (exclude_banned ? "·不含封禁" : "") + "）：" + item_desc;
+    const auto result = guests_.admin_broadcast_grant(state.identity, items, 0, targets, summary,
+                                                      scope_label, random_count, exclude_banned,
+                                                      unix_seconds());
     if (!result.committed) {
-      reply("[ADMIN] 全服发放失败：" + result.error);
+      reply(result.error == "no-recipients" ? "[ADMIN] 当前范围内没有符合条件的目标玩家。"
+                                            : "[ADMIN] 发放失败：" + result.error);
       return true;
     }
+    const std::string winner_notice =
+        random_count ? "[ADMIN] 恭喜你被随机抽中，获得 " + item_desc + "！" : std::string{};
     for (const auto& token : result.affected_tokens) {
       refresh_admin_profile(token);
+      if (random_count) {
+        notify_admin_message(token, winner_notice);
+      }
+    }
+    std::string winners_text;
+    if (random_count && !result.recipients.empty()) {
+      winners_text = "；中奖：";
+      const std::size_t preview = std::min<std::size_t>(result.recipients.size(), 8);
+      for (std::size_t i = 0; i < preview; ++i) {
+        if (i) winners_text += "、";
+        const auto& rec = result.recipients[i];
+        winners_text += rec.name.empty() ? rec.id.substr(0, std::min<std::size_t>(rec.id.size(), 8))
+                                         : rec.name;
+      }
+      if (result.affected_accounts > preview) {
+        winners_text += " 等";
+      }
     }
     reply("[ADMIN] 已向" + scope_label + "发放 " + item_desc + "（影响 " +
-          std::to_string(result.affected_accounts) + " 人，#" + std::to_string(result.audit_id) +
+          std::to_string(result.affected_accounts) + " 人" + winners_text + "，#" +
+          std::to_string(result.audit_id) + "，可用 !undo 撤回）");
+    return true;
+  }
+
+  if (verb == "!givestar" || verb == "!star" || verb == "!stars") {
+    if (tokens.size() != 3) {
+      reply("[ADMIN] 用法：!givestar <玩家名|self> <数量如 10000/10k/5w>");
+      return true;
+    }
+    const auto target_account = resolve_account(tokens[1]);
+    if (!target_account) {
+      reply("[ADMIN] 未找到玩家：" + tokens[1]);
+      return true;
+    }
+    const auto amount = parse_star_amount(tokens[2]);
+    if (!amount) {
+      reply("[ADMIN] Stars 数量须为 1 ~ 4294967295（支持 k / w / 万 / m 简写）。");
+      return true;
+    }
+    const auto result = guests_.admin_merge_user(state.identity, *target_account, {}, std::nullopt,
+                                                 std::nullopt, *amount);
+    if (!result.committed) {
+      reply("[ADMIN] 发放失败：" + result.error);
+      return true;
+    }
+    if (result.audit_id == 0) {
+      reply("[ADMIN] 该玩家 Stars 已达上限，未产生变动。");
+      return true;
+    }
+    refresh_admin_profile(*target_account);
+    if (*target_account != state.identity) {
+      notify_admin_message(*target_account,
+                           "[ADMIN] 管理员向你发放了 " + std::to_string(*amount) + " Stars！");
+    }
+    const auto target_name = guests_.name(*target_account);
+    reply("[ADMIN] 已向 " + (target_name.empty() ? tokens[1] : target_name) + " 发放 +" +
+          std::to_string(*amount) + " Stars（#" + std::to_string(result.audit_id) +
           "，可用 !undo 撤回）");
+    return true;
+  }
+
+  if (verb == "!giveallstar" || verb == "!starall" || verb == "!starsall" ||
+      verb == "!giverandomstar" || verb == "!starrandom") {
+    const bool is_random_verb = verb == "!giverandomstar" || verb == "!starrandom";
+    std::optional<std::size_t> random_count;
+    bool online_only = false;
+    std::size_t amount_idx = 2;
+    if (is_random_verb) {
+      if (tokens.size() < 3 || tokens.size() > 4) {
+        reply("[ADMIN] 用法：!giverandomstar <人数N> [all|online] <数量如 10000/10k/5w>");
+        return true;
+      }
+      const auto n = parse_i64(tokens[1]);
+      if (!n || *n < 1 || *n > 100000) {
+        reply("[ADMIN] 随机抽取人数须为 1 ~ 100000 的整数。");
+        return true;
+      }
+      random_count = static_cast<std::size_t>(*n);
+      if (tokens.size() == 4) {
+        const auto scope_arg = to_lower_ascii(tokens[2]);
+        if (scope_arg == "all" || tokens[2] == "全部") {
+          online_only = false;
+        } else if (scope_arg == "online" || tokens[2] == "在线") {
+          online_only = true;
+        } else {
+          reply("[ADMIN] 范围请填 all（全部）或 online（在线）。");
+          return true;
+        }
+        amount_idx = 3;
+      } else {
+        amount_idx = 2;
+      }
+    } else {
+      if (tokens.size() < 3 || tokens.size() > 4) {
+        reply("[ADMIN] 用法：!giveallstar <all|online|random N> <数量如 10000/10k/5w>");
+        return true;
+      }
+      const auto scope_arg = to_lower_ascii(tokens[1]);
+      if (scope_arg == "all" || tokens[1] == "全部") {
+        if (tokens.size() != 3) {
+          reply("[ADMIN] 用法：!giveallstar all <数量>");
+          return true;
+        }
+        amount_idx = 2;
+      } else if (scope_arg == "online" || tokens[1] == "在线") {
+        if (tokens.size() != 3) {
+          reply("[ADMIN] 用法：!giveallstar online <数量>");
+          return true;
+        }
+        online_only = true;
+        amount_idx = 2;
+      } else if (scope_arg == "random" || scope_arg == "onlinerandom" || tokens[1] == "随机") {
+        if (tokens.size() != 4) {
+          reply("[ADMIN] 用法：!giveallstar random <人数N> <数量>");
+          return true;
+        }
+        const auto n = parse_i64(tokens[2]);
+        if (!n || *n < 1 || *n > 100000) {
+          reply("[ADMIN] 随机抽取人数须为 1 ~ 100000 的整数。");
+          return true;
+        }
+        random_count = static_cast<std::size_t>(*n);
+        online_only = scope_arg == "onlinerandom";
+        amount_idx = 3;
+      } else {
+        reply("[ADMIN] 范围请填 all（全部）、online（在线）或 random <人数>。");
+        return true;
+      }
+    }
+    const auto amount = parse_star_amount(tokens[amount_idx]);
+    if (!amount) {
+      reply("[ADMIN] Stars 数量须为 1 ~ 4294967295（支持 k / w / 万 / m 简写）。");
+      return true;
+    }
+    std::optional<std::vector<std::string>> targets;
+    if (online_only) {
+      targets = online_identities();
+    }
+    const std::string scope_label =
+        random_count
+            ? ((online_only ? "在线随机 " : "全服随机 ") + std::to_string(*random_count) + " 人")
+            : (online_only ? "在线玩家" : "全部玩家");
+    const std::string reward_desc = "+" + std::to_string(*amount) + " Stars";
+    const bool exclude_banned = random_count.has_value();
+    const std::string summary =
+        (random_count ? "随机发放（" : "全服发放（") + scope_label +
+        (exclude_banned ? "·不含封禁" : "") + "）：" + reward_desc;
+    const auto result = guests_.admin_broadcast_grant(
+        state.identity, {}, static_cast<std::uint32_t>(*amount), targets, summary, scope_label,
+        random_count, exclude_banned, unix_seconds());
+    if (!result.committed) {
+      reply(result.error == "no-recipients" ? "[ADMIN] 当前范围内没有符合条件的目标玩家。"
+                                            : "[ADMIN] 发放失败：" + result.error);
+      return true;
+    }
+    const std::string winner_notice =
+        random_count ? "[ADMIN] 恭喜你被随机抽中，获得 " + reward_desc + "！" : std::string{};
+    for (const auto& token : result.affected_tokens) {
+      refresh_admin_profile(token);
+      if (random_count) {
+        notify_admin_message(token, winner_notice);
+      }
+    }
+    std::string winners_text;
+    if (random_count && !result.recipients.empty()) {
+      winners_text = "；中奖：";
+      const std::size_t preview = std::min<std::size_t>(result.recipients.size(), 8);
+      for (std::size_t i = 0; i < preview; ++i) {
+        if (i) winners_text += "、";
+        const auto& rec = result.recipients[i];
+        winners_text += rec.name.empty() ? rec.id.substr(0, std::min<std::size_t>(rec.id.size(), 8))
+                                         : rec.name;
+      }
+      if (result.affected_accounts > preview) {
+        winners_text += " 等";
+      }
+    }
+    reply("[ADMIN] 已向" + scope_label + "发放 " + reward_desc + "（影响 " +
+          std::to_string(result.affected_accounts) + " 人" + winners_text + "，#" +
+          std::to_string(result.audit_id) + "，可用 !undo 撤回）");
     return true;
   }
 

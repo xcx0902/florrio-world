@@ -1068,6 +1068,27 @@ tr.selected:hover {
   gap: 12px;
 }
 
+.quick-star-grant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+}
+
+.quick-star-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quick-star-custom input[type='number'] {
+  width: 124px;
+  height: 30px;
+}
+
 .level-row {
   display: flex;
   align-items: center;
@@ -2084,6 +2105,49 @@ dialog::backdrop {
 .broadcast-scope-row label {
   font-size: 13px;
   font-weight: 600;
+}
+
+.broadcast-random-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.broadcast-random-row label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.broadcast-random-row input[type='number'] {
+  width: 96px;
+  height: 32px;
+}
+
+.winner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.winner-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
 }
 
 .broadcast-section {

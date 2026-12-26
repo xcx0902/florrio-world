@@ -175,6 +175,11 @@ struct AdminAuditRecord : AdminAuditEntry {
   std::string undo_payload;
 };
 
+struct BroadcastRecipient {
+  std::string id;
+  std::string name;
+};
+
 struct BroadcastGrantResult {
   bool committed{};
   std::string error;
@@ -182,6 +187,7 @@ struct BroadcastGrantResult {
   std::size_t updated_entries{};
   std::int64_t audit_id{};
   std::vector<std::string> affected_tokens;
+  std::vector<BroadcastRecipient> recipients;
 };
 
 struct UndoResult {
@@ -474,7 +480,8 @@ class Guests {
   AdminResult admin_merge_user(const std::string& actor, const std::string& account,
                                const std::vector<InventoryDelta>& deltas,
                                std::optional<std::uint32_t> level,
-                               std::optional<std::uint32_t> stars = std::nullopt);
+                               std::optional<std::uint32_t> stars = std::nullopt,
+                               std::optional<std::int64_t> stars_delta = std::nullopt);
   BulkGrantResult admin_bulk_grant_user(const std::string& actor, const std::string& account,
                                         std::optional<std::uint64_t> version,
                                         const std::vector<InventoryEntry>& items,
@@ -484,7 +491,8 @@ class Guests {
   BroadcastGrantResult admin_broadcast_grant(
       const std::string& actor, const std::vector<InventoryEntry>& items, std::uint32_t add_stars,
       const std::optional<std::vector<std::string>>& target_accounts, const std::string& summary,
-      const std::string& scope_label);
+      const std::string& scope_label, std::optional<std::size_t> random_count = std::nullopt,
+      bool exclude_banned = false, double now = 0);
   AdminResult admin_record_audit(const std::string& actor, const std::string& action,
                                  const std::string& summary, const std::string& target_id,
                                  const std::string& target_name, bool undoable,

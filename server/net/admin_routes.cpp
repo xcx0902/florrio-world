@@ -709,6 +709,20 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       if (scope != "all" && scope != "online") {
         return error(400, "invalid-request");
       }
+      std::optional<std::size_t> random_count;
+      if (const auto* raw_random = input.find("randomCount")) {
+        if (!raw_random->is_null()) {
+          const auto value = raw_random->as_integer();
+          if (value < 1 || value > 100000) {
+            return error(400, "invalid-random-count");
+          }
+          random_count = static_cast<std::size_t>(value);
+        }
+      }
+      bool exclude_banned = false;
+      if (const auto* raw_exclude = input.find("excludeBanned")) {
+        exclude_banned = raw_exclude->as_bool();
+      }
       std::vector<store::InventoryEntry> items;
       if (const auto* raw_items = input.find("items")) {
         items = inventory_of(*raw_items, catalog);
@@ -737,8 +751,11 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       if (scope == "online") {
         targets = sessions.online_identities();
       }
-      const std::string scope_label = scope == "online" ? "在线玩家" : "全部玩家";
-      std::string summary = "全服发放（" + scope_label + "）：";
+      const std::string scope_label =
+          random_count
+              ? ((scope == "online" ? "在线随机 " : "全服随机 ") + std::to_string(*random_count) + " 人")
+              : (scope == "online" ? "在线玩家" : "全部玩家");
+      std::string reward_text;
       std::vector<std::string> parts;
       for (std::size_t i = 0; i < std::min<std::size_t>(items.size(), 3); ++i) {
         const auto kind = world::petal_from_client(items[i].type);
@@ -754,24 +771,43 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         parts.push_back("+" + std::to_string(add_stars) + " Stars");
       }
       for (std::size_t i = 0; i < parts.size(); ++i) {
-        if (i) summary += "、";
-        summary += parts[i];
+        if (i) reward_text += "、";
+        reward_text += parts[i];
       }
+      std::string summary =
+          (random_count ? "随机发放（" : "全服发放（") + scope_label +
+          (exclude_banned ? "·不含封禁" : "") + "）：" + reward_text;
       if (!note.empty()) {
         summary += " · " + note;
       }
-      const auto result =
-          guests.admin_broadcast_grant(actor, items, add_stars, targets, summary, scope_label);
+      const auto result = guests.admin_broadcast_grant(
+          actor, items, add_stars, targets, summary, scope_label, random_count, exclude_banned,
+          sessions.unix_seconds());
       if (!result.committed) {
         return mutation_result({false, result.error});
       }
+      const std::string winner_notice =
+          random_count ? "[ADMIN] 恭喜你被随机抽中，获得 " + reward_text + "！" : std::string{};
       for (const auto& token : result.affected_tokens) {
         sessions.refresh_admin_profile(token);
+        if (random_count) {
+          sessions.notify_admin_message(token, winner_notice);
+        }
       }
-      return {200, "{\"saved\":true,\"scope\":" + core::quote_json(scope) +
-                       ",\"affectedAccounts\":" + std::to_string(result.affected_accounts) +
-                       ",\"updatedEntries\":" + std::to_string(result.updated_entries) +
-                       ",\"auditId\":" + std::to_string(result.audit_id) + "}"};
+      std::string response = "{\"saved\":true,\"scope\":" + core::quote_json(scope) +
+                             ",\"affectedAccounts\":" + std::to_string(result.affected_accounts) +
+                             ",\"updatedEntries\":" + std::to_string(result.updated_entries) +
+                             ",\"auditId\":" + std::to_string(result.audit_id);
+      if (random_count) {
+        response += ",\"randomCount\":" + std::to_string(*random_count) + ",\"recipients\":[";
+        for (std::size_t i = 0; i < result.recipients.size(); ++i) {
+          if (i) response += ',';
+          response += "{\"id\":" + core::quote_json(result.recipients[i].id) +
+                      ",\"name\":" + core::quote_json(result.recipients[i].name) + "}";
+        }
+        response += ']';
+      }
+      return {200, response + "}"};
     }
     if (spawn) {
       const auto& map_id = input.at("map").as_string();
@@ -1098,18 +1134,34 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       }
       const bool merge = input.find("merge") != nullptr && input.at("merge").as_bool();
       if (merge) {
+        std::optional<std::int64_t> add_stars;
+        if (const auto* value = input.find("addStars")) {
+          constexpr auto max_u32 =
+              static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+          const auto number = value->as_integer();
+          if (stars || number == 0 || number < -max_u32 || number > max_u32) {
+            return error(400, "invalid-stars");
+          }
+          add_stars = number;
+        }
         std::vector<store::InventoryDelta> deltas;
         if (const auto* value = input.find("inventoryDeltas")) {
           deltas = inventory_deltas_of(*value, catalog);
         }
-        if (!level && !stars && deltas.empty()) {
+        if (!level && !stars && !add_stars && deltas.empty()) {
           return error(400, "empty-update");
         }
-        const auto result = guests.admin_merge_user(actor, *account, deltas, level, stars);
-        if (result.committed) {
-          sessions.refresh_admin_profile(*account);
+        const auto result =
+            guests.admin_merge_user(actor, *account, deltas, level, stars, add_stars);
+        if (!result.committed) {
+          return mutation_result(result);
         }
-        return mutation_result(result);
+        sessions.refresh_admin_profile(*account);
+        if (add_stars && *add_stars > 0 && deltas.empty() && !level) {
+          sessions.notify_admin_message(
+              *account, "[ADMIN] 管理员向你发放了 " + std::to_string(*add_stars) + " Stars！");
+        }
+        return {200, "{\"saved\":true,\"auditId\":" + std::to_string(result.audit_id) + "}"};
       }
       const auto version = version_of(input);
       std::vector<store::InventoryEntry> inventory;

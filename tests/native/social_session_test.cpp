@@ -2071,6 +2071,10 @@ void admin_chat_commands(const std::filesystem::path& path) {
   bob->chat("!spawn rock super 2");
   bob->chat("!give CmdBob yinyang ultra 5");
   bob->chat("!giveall all clover super 3");
+  bob->chat("!giverandom 2 clover super 3");
+  bob->chat("!givestar CmdBob 10k");
+  bob->chat("!giveallstar all 10k");
+  bob->chat("!giverandomstar 2 10k");
   bob->chat("!ban AdminAlice 1h");
   bob->chat("!unhel CmdEve");
   bob->chat("!tp desert");
@@ -2240,6 +2244,73 @@ void admin_chat_commands(const std::filesystem::path& path) {
               eve->session.active_world()->map().map_id() == "garden" &&
               eve->consumer.has("解除你的地狱禁足并将你送回花园"),
           "!unhel <player> must clear confinement, move the live player to Garden, and notify them");
+
+  // 9. !giverandom (random N players petal grant) + !undo.
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!giverandom 2 clover super 4");
+  drain({alice.get(), bob.get(), eve.get()});
+  {
+    const auto a = owned_count(alice->identity, world::Petal::clover, world::Rarity::super);
+    const auto b = owned_count(bob->identity, world::Petal::clover, world::Rarity::super);
+    const auto e = owned_count(eve->identity, world::Petal::clover, world::Rarity::super);
+    const int winners = (a == 4 ? 1 : 0) + (b == 4 ? 1 : 0) + (e == 4 ? 1 : 0);
+    require(winners == 2 && (a + b + e) == 8 && alice->consumer.has("影响 2 人"),
+            "!giverandom 2 must grant the petal to exactly two distinct players");
+  }
+  alice->chat("!undo");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(owned_count(alice->identity, world::Petal::clover, world::Rarity::super) == 0 &&
+              owned_count(bob->identity, world::Petal::clover, world::Rarity::super) == 0 &&
+              owned_count(eve->identity, world::Petal::clover, world::Rarity::super) == 0,
+          "!undo must revert !giverandom cleanly");
+
+  // 10. One-click Star commands: !givestar, !giveallstar, !giverandomstar + !undo.
+  const auto stars_of = [&](const std::string& token) {
+    for (const auto& u : guests.admin_users()) {
+      if (u.account == token) return u.stars;
+    }
+    return std::uint32_t{0};
+  };
+  const auto s_alice0 = stars_of(alice->identity);
+  const auto s_bob0 = stars_of(bob->identity);
+  const auto s_eve0 = stars_of(eve->identity);
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!givestar CmdBob 10k");
+  drain({alice.get(), bob.get()});
+  require(stars_of(bob->identity) == s_bob0 + 10000 && bob->consumer.has("10000 Stars"),
+          "!givestar must add Stars to the target player and notify them");
+  alice->chat("!undo");
+  drain({alice.get(), bob.get()});
+  require(stars_of(bob->identity) == s_bob0, "!undo must revert !givestar");
+
+  alice->chat("!giveallstar all 5w");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(stars_of(alice->identity) == s_alice0 + 50000 &&
+              stars_of(bob->identity) == s_bob0 + 50000 &&
+              stars_of(eve->identity) == s_eve0 + 50000,
+          "!giveallstar all must grant Stars to every account");
+  alice->chat("!undo");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(stars_of(alice->identity) == s_alice0 && stars_of(bob->identity) == s_bob0 &&
+              stars_of(eve->identity) == s_eve0,
+          "!undo must revert !giveallstar");
+
+  clear({alice.get(), bob.get(), eve.get()});
+  alice->chat("!giverandomstar 2 online 1k");
+  drain({alice.get(), bob.get(), eve.get()});
+  {
+    const auto da = stars_of(alice->identity) - s_alice0;
+    const auto db = stars_of(bob->identity) - s_bob0;
+    const auto de = stars_of(eve->identity) - s_eve0;
+    const int winners = (da == 1000 ? 1 : 0) + (db == 1000 ? 1 : 0) + (de == 1000 ? 1 : 0);
+    require(winners == 2 && (da + db + de) == 2000,
+            "!giverandomstar 2 online must grant 1000 Stars to exactly two online players");
+  }
+  alice->chat("!undo");
+  drain({alice.get(), bob.get(), eve.get()});
+  require(stars_of(alice->identity) == s_alice0 && stars_of(bob->identity) == s_bob0 &&
+              stars_of(eve->identity) == s_eve0,
+          "!undo must revert !giverandomstar");
 }
 }  // namespace
 int main() {

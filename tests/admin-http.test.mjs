@@ -905,6 +905,103 @@ test(
         'garden',
       );
 
+      // Random N players grant + excludeBanned + Stars-only group grant + single-user addStars.
+      for (const bad of [0, -1, 100001, '2', 1.5]) {
+        assert.equal(
+          (await broadcast({ scope: 'all', randomCount: bad, items: [{ type: 1, rarity: 0, count: 1 }] })).status,
+          400,
+        );
+      }
+      const allUsersBefore = (await (await request('users')).json()).users;
+      const beforeRandCounts = new Map();
+      for (const u of allUsersBefore) {
+        const p = await profile(u.id);
+        beforeRandCounts.set(u.id, p.inventory.find((i) => i.type === 5 && i.rarity === 7)?.count || 0);
+      }
+      const randRes = await broadcast({
+        scope: 'all',
+        randomCount: 1,
+        items: [{ type: 5, rarity: 7, count: 2 }],
+        note: 'raffle',
+      });
+      assert.equal(randRes.status, 200);
+      const randText = await randRes.text();
+      assert.ok(!randText.includes(player.token) && !randText.includes(admin.token));
+      const randBody = JSON.parse(randText);
+      assert.equal(randBody.affectedAccounts, 1);
+      assert.equal(randBody.randomCount, 1);
+      assert.equal(randBody.recipients.length, 1);
+      const winnerId = randBody.recipients[0].id;
+      let totalDelta = 0;
+      for (const u of allUsersBefore) {
+        const afterCount = (await profile(u.id)).inventory.find((i) => i.type === 5 && i.rarity === 7)?.count || 0;
+        const delta = afterCount - beforeRandCounts.get(u.id);
+        assert.equal(delta, u.id === winnerId ? 2 : 0);
+        totalDelta += delta;
+      }
+      assert.equal(totalDelta, 2);
+      assert.equal((await request(`audit/${randBody.auditId}/undo`, { method: 'POST', body: {} })).status, 200);
+      assert.equal(
+        (await profile(winnerId)).inventory.find((i) => i.type === 5 && i.rarity === 7)?.count || 0,
+        beforeRandCounts.get(winnerId),
+      );
+
+      // excludeBanned skips banned accounts in random draw + Stars-only grant works cleanly.
+      const beforeBanProfile = await profile(id);
+      assert.equal(
+        (await request(banRoute, {
+          method: 'PATCH',
+          body: { version: beforeBanProfile.banVersion, durationSeconds: 3600 },
+        })).status,
+        200,
+      );
+      const beforeStarsAdmin = (await profile(adminId)).stars;
+      const beforeStarsPlayer = (await profile(id)).stars;
+      const randExclRes = await broadcast({
+        scope: 'all',
+        randomCount: allUsersBefore.length + 5,
+        excludeBanned: true,
+        items: [],
+        stars: 500,
+      });
+      assert.equal(randExclRes.status, 200);
+      const randExclBody = await randExclRes.json();
+      assert.equal(randExclBody.affectedAccounts, allUsersBefore.length - 1);
+      assert.equal(randExclBody.recipients.length, allUsersBefore.length - 1);
+      assert.ok(randExclBody.recipients.every((r) => r.id !== id));
+      assert.equal((await profile(adminId)).stars, beforeStarsAdmin + 500);
+      assert.equal((await profile(id)).stars, beforeStarsPlayer);
+      assert.equal((await request(`audit/${randExclBody.auditId}/undo`, { method: 'POST', body: {} })).status, 200);
+      assert.equal((await profile(adminId)).stars, beforeStarsAdmin);
+      const afterBanProfile = await profile(id);
+      assert.equal(
+        (await request(banRoute, {
+          method: 'PATCH',
+          body: { version: afterBanProfile.banVersion, durationSeconds: 0 },
+        })).status,
+        200,
+      );
+
+      // Single-user live incremental addStars + validation + undo.
+      for (const badBody of [
+        { merge: true, addStars: 0 },
+        { merge: true, stars: 10, addStars: 10 },
+        { merge: true, addStars: '100' },
+      ]) {
+        assert.equal((await request('users/' + id, { method: 'PATCH', body: badBody })).status, 400);
+      }
+      sql(database, 'UPDATE profiles SET version=version+2 WHERE account=?', [player.token]);
+      const addStarsRes = await request('users/' + id, {
+        method: 'PATCH',
+        body: { merge: true, addStars: 2500 },
+      });
+      assert.equal(addStarsRes.status, 200);
+      const addStarsBody = await addStarsRes.json();
+      assert.ok(addStarsBody.auditId > 0);
+      assert.equal((await profile(id)).stars, beforeStarsPlayer + 2500);
+      assert.equal((await request(`audit/${addStarsBody.auditId}/undo`, { method: 'POST', body: {} })).status, 200);
+      assert.equal((await profile(id)).stars, beforeStarsPlayer);
+
       sql(database, 'UPDATE guests SET is_admin=0 WHERE token=?', [admin.token]);
       assert.equal((await patch(change)).status, 403);
       assert.equal((await request('users')).status, 403);

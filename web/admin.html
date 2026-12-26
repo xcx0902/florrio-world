@@ -264,7 +264,28 @@
                       <div class="level-row">
                         <label for="stars">Stars</label>
                         <input id="stars" type="number" min="0" max="4294967295" step="1" required />
-                        <button id="add-stars-10k" class="chip-btn" type="button" title="增加 10,000 Stars">+1万</button>
+                        <button id="add-stars-10k" class="chip-btn" type="button" title="草稿增加 10,000 Stars">+1万</button>
+                      </div>
+                      <div class="quick-star-grant">
+                        <span class="muted">一键加发 Stars（立即生效）：</span>
+                        <div class="quick-chips">
+                          <button type="button" class="chip-btn" data-quick-grant-stars="1000">+1,000</button>
+                          <button type="button" class="chip-btn" data-quick-grant-stars="10000">+1万</button>
+                          <button type="button" class="chip-btn" data-quick-grant-stars="100000">+10万</button>
+                          <button type="button" class="chip-btn" data-quick-grant-stars="1000000">+100万</button>
+                        </div>
+                        <div class="quick-star-custom">
+                          <input
+                            id="quick-grant-stars-input"
+                            type="number"
+                            min="1"
+                            max="4294967295"
+                            step="1"
+                            placeholder="自定义 Stars"
+                            aria-label="自定义一键发放 Stars 数量"
+                          />
+                          <button id="quick-grant-stars-btn" class="accent" type="button">立即发放</button>
+                        </div>
                       </div>
                     </div>
 
@@ -345,7 +366,7 @@
           <div class="section-heading view-heading">
             <div>
               <h2>全服发放</h2>
-              <p class="muted">向全部注册用户或当前在线玩家统一发放指定花瓣与 Stars，支持在操作记录中一键撤回。</p>
+              <p class="muted">向全部注册用户、当前在线玩家或随机抽取的 N 名玩家统一发放指定花瓣与 Stars，支持在操作记录中一键撤回。</p>
             </div>
           </div>
           <div class="broadcast-layout">
@@ -356,8 +377,23 @@
                   <select id="broadcast-scope">
                     <option value="all">全部注册用户</option>
                     <option value="online">仅当前在线玩家</option>
+                    <option value="random-all">全服随机抽取 N 名玩家</option>
+                    <option value="random-online">在线随机抽取 N 名玩家</option>
                   </select>
                   <span id="broadcast-scope-hint" class="muted"></span>
+                </div>
+
+                <div id="broadcast-random-row" class="broadcast-random-row" hidden>
+                  <label for="broadcast-random-count">随机抽取人数</label>
+                  <input id="broadcast-random-count" type="number" min="1" max="100000" step="1" value="1" />
+                  <div class="quick-chips" aria-label="快捷抽取人数">
+                    <button type="button" class="chip-btn" data-broadcast-random="1">1 人</button>
+                    <button type="button" class="chip-btn" data-broadcast-random="3">3 人</button>
+                    <button type="button" class="chip-btn" data-broadcast-random="5">5 人</button>
+                    <button type="button" class="chip-btn" data-broadcast-random="10">10 人</button>
+                    <button type="button" class="chip-btn" data-broadcast-random="20">20 人</button>
+                  </div>
+                  <label class="checkbox"><input id="broadcast-exclude-banned" type="checkbox" checked />排除已封禁账号</label>
                 </div>
 
                 <div class="broadcast-section">
@@ -377,13 +413,14 @@
 
                 <div class="broadcast-section">
                   <div class="level-row">
-                    <label for="broadcast-stars">附赠 Stars</label>
+                    <label for="broadcast-stars">发放 Stars（可单独发放）</label>
                     <input id="broadcast-stars" type="number" min="0" max="4294967295" step="1" value="0" required />
                     <div class="quick-chips" aria-label="快捷 Stars 数量">
                       <button type="button" class="chip-btn" data-broadcast-stars="0">清零</button>
                       <button type="button" class="chip-btn" data-broadcast-stars="1000">+1,000</button>
-                      <button type="button" class="chip-btn" data-broadcast-stars="10000">+10,000</button>
-                      <button type="button" class="chip-btn" data-broadcast-stars="100000">+100,000</button>
+                      <button type="button" class="chip-btn" data-broadcast-stars="10000">+1万</button>
+                      <button type="button" class="chip-btn" data-broadcast-stars="100000">+10万</button>
+                      <button type="button" class="chip-btn" data-broadcast-stars="1000000">+100万</button>
                     </div>
                   </div>
                 </div>
@@ -413,10 +450,11 @@
               </div>
               <div id="broadcast-last-card" class="card broadcast-last-card" hidden>
                 <div class="section-heading">
-                  <h3>最近一次全服发放</h3>
+                  <h3>最近一次发放</h3>
                   <span id="broadcast-last-id" class="count-pill"></span>
                 </div>
                 <p id="broadcast-last-text" class="muted"></p>
+                <div id="broadcast-last-recipients" class="winner-chips" hidden></div>
                 <div class="save-row compact-save">
                   <button id="undo-last-broadcast" class="danger" type="button">撤销本次发放</button>
                 </div>
@@ -488,7 +526,7 @@
                 <div class="chat-sample muted">[Local] Player: hi!</div>
                 <div id="notice-preview">通知预览</div>
               </div>
-              <p class="muted">注：管理员在游戏聊天框输入 <code>!all 内容</code> 可发送红色全服通告，输入 <code>!help</code> 可查看全部管理员聊天指令（<code>!spawn</code> / <code>!give</code> / <code>!giveall</code> / <code>!undo</code> / <code>!ban</code> / <code>!unhel</code> / <code>!tp</code>）。</p>
+              <p class="muted">注：管理员在游戏聊天框输入 <code>!all 内容</code> 可发送红色全服通告，输入 <code>!help</code> 可查看全部管理员聊天指令（<code>!spawn</code> / <code>!give</code> / <code>!giveall</code> / <code>!giverandom</code> / <code>!givestar</code> / <code>!giveallstar</code> / <code>!undo</code> / <code>!ban</code> / <code>!unhel</code> / <code>!tp</code>）。</p>
             </div>
           </div>
           <p id="notice-status" class="message" role="status" hidden></p>
