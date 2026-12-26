@@ -275,9 +275,17 @@ void WorldInstance::update_spawn_areas() {
   for (const auto& slot : spawn_slots_) {
     population += slot.population;
   }
-  for (std::size_t index = 0; index < spawn_slots_.size(); ++index) {
-    auto& slot = spawn_slots_[index];
-    const auto& area = *slot.area;
+  const auto fixed_dummy_area = [](const MapSpawnArea& area) {
+    return area.point_spawn && area.mobs.size() == 1 &&
+           area.mobs.front().map_object == MapObjectKind::target_dummy;
+  };
+  for (const bool dummy_pass : {true, false}) {
+    for (std::size_t index = 0; index < spawn_slots_.size(); ++index) {
+      auto& slot = spawn_slots_[index];
+      const auto& area = *slot.area;
+      if (fixed_dummy_area(area) != dummy_pass) {
+        continue;
+      }
     const double difficulty = area.difficulty + (catalog_->rift_mode()
         ? std::clamp(rift_elapsed_ / 60, 0.0, 60.0) : 0);
     if (slot.population >= slot.capacity || slot.next_spawn > elapsed_) {
@@ -430,6 +438,7 @@ void WorldInstance::update_spawn_areas() {
     }
     if (slot.population >= slot.capacity) {
       slot.next_spawn = elapsed_ + area.extra_spawn_delay;
+    }
     }
   }
 }

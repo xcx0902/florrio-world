@@ -70,12 +70,9 @@ inline constexpr std::array<double, 10> target_dummy_armor{1,   2,   7,   22,  6
 
 [[nodiscard]] inline double map_object_radius_for_rarity(MapObjectKind kind, Rarity rarity) {
   const double common_radius = map_object_definition(kind).radius;
-  const auto tier = client_rarity(rarity);
   if (kind == MapObjectKind::trader || kind == MapObjectKind::oracle ||
       kind == MapObjectKind::titan) return common_radius;
-  return tier < recorded_radius_multipliers.size()
-             ? common_radius * recorded_radius_multipliers[tier]
-             : common_radius;
+  return radius_for_rarity(common_radius, rarity);
 }
 
 }  // namespace florr::world

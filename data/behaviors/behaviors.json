@@ -3193,7 +3193,7 @@
     "count": 1,
     "speed": 600,
     "lifetime": 1.5,
-    "aimRange": 340,
+    "aimRange": 1000,
     "aimCone": 0.85,
     "launchImpulse": 2000,
     "damageMultiplier": 0.2
@@ -4430,7 +4430,7 @@
     "count": 1,
     "speed": 520,
     "lifetime": 1.8,
-    "aimRange": 340,
+    "aimRange": 1000,
     "aimCone": 0.85,
     "damageMultiplier": 0.2
    },
