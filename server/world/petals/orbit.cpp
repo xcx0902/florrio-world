@@ -188,7 +188,6 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
         slot.kind == Petal::cotton || slot.kind == Petal::magic_cotton ||
         slot.kind == Petal::sponge || slot.kind == Petal::powder || slot.kind == Petal::totem ||
         slot.kind == Petal::battery || slot.kind == Petal::nazar || slot.kind == Petal::bulb ||
-        slot.kind == Petal::yucca || slot.kind == Petal::starfish ||
         slot.kind == Petal::yggdrasil || slot.kind == Petal::mark || slot.kind == Petal::ankh ||
         slot.kind == Petal::web || slot.kind == Petal::electric_web ||
         slot.kind == Petal::honey || slot.kind == Petal::monstera ||
