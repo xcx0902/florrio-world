@@ -314,6 +314,25 @@ InteractionRules::Response InteractionRules::collision(const Collider& left,
   if (left.underground != right.underground || (!left.dynamic && !right.dynamic)) {
     return Response::ignore;
   }
+  if (a.kind == EntityKind::player && b.kind == EntityKind::player && !pvp_target(a.owner, b)) {
+    const auto near_portal = [&](const EntityProfile& player_profile, core::EntityId id) {
+      if (player_profile.portal_charging) return true;
+      const auto* body = world_.bodies().find(id);
+      if (!body) return false;
+      constexpr double portal_nocollide_radius = 260.0;
+      for (const auto& warp : world_.map().warps()) {
+        if ((body->position - warp.position).squared_length() <=
+                portal_nocollide_radius * portal_nocollide_radius ||
+            warp.shape.contains(body->position, portal_nocollide_radius)) {
+          return true;
+        }
+      }
+      return false;
+    };
+    if (near_portal(a, left.id) || near_portal(b, right.id)) {
+      return Response::ignore;
+    }
+  }
   const auto moon_ally = [&](const EntityProfile& moon, const EntityProfile& other) {
     return moon.kind == EntityKind::petal && moon.petal == Petal::moon && is_friendly_body(other) &&
            !pvp_target(moon.owner, other);
