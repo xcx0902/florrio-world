@@ -166,9 +166,7 @@ world::WorldInstance* Sessions::squad_scope(world::WorldInstance* instance) cons
 }
 bool Sessions::squad_eligible(const LogicalSession& state) const {
   const auto* world = social_world(state);
-  if (!squads_allowed(read_world(world))) return false;
-  const auto* player = read_world(world)->players().find_account(state.account);
-  return state.playing && player && player->phase == sim::PlayerPhase::alive;
+  return state.playing && world && squads_allowed(read_world(world));
 }
 void Sessions::reconcile_squads() {
   std::vector<std::string> departed;
@@ -651,16 +649,35 @@ bool Sessions::invite_squad(LogicalSession& state, const std::string& target) {
     queue_social(state, localized_notice("Chat/CommandError/SquadIncompatibleLevels"));
     return false;
   }
-  if (squad_members_.contains(target)) {
-    queue_social(state, localized_notice(squad_members_.contains(state.identity)
-        ? "Chat/CommandError/BothInSquadsAlready" : "Chat/Squad/Error/AlreadyHasSquad"));
+  if (target == state.identity) {
+    queue_social(state, localized_notice("Chat/Squad/Error/CannotJoin"));
     return false;
   }
   const auto membership = squad_members_.find(state.identity);
-  if (membership != squad_members_.end() &&
-      squads_.at(membership->second).members.size() >= wire::limits::squad_capacity) {
-    queue_social(state, localized_notice("Chat/CommandError/SquadFull"));
-    return false;
+  const auto target_membership = squad_members_.find(target);
+  if (membership != squad_members_.end() && target_membership != squad_members_.end()) {
+    if (membership->second == target_membership->second) {
+      queue_social(state, localized_notice("Chat/Squad/Error/AlreadyHasSquad"));
+      return false;
+    }
+    const auto sender_size = squads_.at(membership->second).members.size();
+    const auto target_size = squads_.at(target_membership->second).members.size();
+    if (sender_size + target_size > wire::limits::squad_capacity) {
+      queue_social(state, localized_notice(target_size >= wire::limits::squad_capacity
+                                               ? "Chat/CommandError/OtherPlayerSquadFull"
+                                               : "Chat/CommandError/SquadFull"));
+      return false;
+    }
+  } else if (membership != squad_members_.end()) {
+    if (squads_.at(membership->second).members.size() >= wire::limits::squad_capacity) {
+      queue_social(state, localized_notice("Chat/CommandError/SquadFull"));
+      return false;
+    }
+  } else if (target_membership != squad_members_.end()) {
+    if (squads_.at(target_membership->second).members.size() >= wire::limits::squad_capacity) {
+      queue_social(state, localized_notice("Chat/CommandError/OtherPlayerSquadFull"));
+      return false;
+    }
   }
   const auto existing = squad_invites_.find(target);
   if (existing != squad_invites_.end() && existing->second.expires > std::chrono::steady_clock::now()) {
@@ -700,10 +717,6 @@ void Sessions::accept_squad(LogicalSession& state) {
     queue_social(state, localized_notice("Chat/Squad/Error/InviteExpired"));
     return;
   }
-  if (squad_members_.contains(state.identity)) {
-    queue_social(state, localized_notice("Chat/Squad/Error/CannotJoin"));
-    return;
-  }
   const auto inviter = present(invite->second.inviter);
   if (!inviter) {
     squad_invites_.erase(invite);
@@ -711,11 +724,11 @@ void Sessions::accept_squad(LogicalSession& state) {
     return;
   }
   const auto inviter_membership = squad_members_.find(invite->second.inviter);
-  const auto target_squad_id = invite->second.squad
-                                   ? invite->second.squad
-                                   : (inviter_membership != squad_members_.end()
-                                          ? inviter_membership->second
-                                          : std::uint64_t{0});
+  const auto inviter_squad_id = invite->second.squad
+                                    ? invite->second.squad
+                                    : (inviter_membership != squad_members_.end()
+                                           ? inviter_membership->second
+                                           : std::uint64_t{0});
   if (invite->second.squad &&
       (inviter_membership == squad_members_.end() ||
        inviter_membership->second != invite->second.squad)) {
@@ -723,15 +736,37 @@ void Sessions::accept_squad(LogicalSession& state) {
     queue_social(state, localized_notice("Chat/Squad/Error/CannotJoin"));
     return;
   }
-  if (target_squad_id &&
-      squads_.at(target_squad_id).members.size() >= wire::limits::squad_capacity) {
-    queue_social(state, localized_notice("Chat/Squad/Error/Full"));
+  const auto recipient_membership = squad_members_.find(state.identity);
+  const auto recipient_squad_id =
+      recipient_membership != squad_members_.end() ? recipient_membership->second : std::uint64_t{0};
+  if (inviter_squad_id && recipient_squad_id && inviter_squad_id == recipient_squad_id) {
+    squad_invites_.erase(invite);
+    queue_social(state, localized_notice("Chat/Squad/Error/CannotJoin"));
     return;
+  }
+  if (inviter_squad_id && recipient_squad_id) {
+    if (squads_.at(inviter_squad_id).members.size() +
+            squads_.at(recipient_squad_id).members.size() >
+        wire::limits::squad_capacity) {
+      queue_social(state, localized_notice("Chat/Squad/Error/Full"));
+      return;
+    }
+  } else if (inviter_squad_id) {
+    if (squads_.at(inviter_squad_id).members.size() >= wire::limits::squad_capacity) {
+      queue_social(state, localized_notice("Chat/Squad/Error/Full"));
+      return;
+    }
+  } else if (recipient_squad_id) {
+    if (squads_.at(recipient_squad_id).members.size() >= wire::limits::squad_capacity) {
+      queue_social(state, localized_notice("Chat/Squad/Error/Full"));
+      return;
+    }
   }
   if (!squad_eligible(state) || !squad_eligible(*inviter) ||
       squad_scope(social_world(state)) != invite->second.scope ||
       social_world(*inviter) != social_world(state) ||
-      (target_squad_id && squads_.at(target_squad_id).scope != invite->second.scope)) {
+      (inviter_squad_id && squads_.at(inviter_squad_id).scope != invite->second.scope) ||
+      (recipient_squad_id && squads_.at(recipient_squad_id).scope != invite->second.scope)) {
     squad_invites_.erase(invite);
     queue_social(state, localized_notice("Chat/Squad/Error/CannotJoin"));
     return;
@@ -745,7 +780,36 @@ void Sessions::accept_squad(LogicalSession& state) {
   }
   const auto scope = invite->second.scope;
   squad_invites_.erase(invite);
-  auto squad_id = target_squad_id;
+  if (inviter_squad_id && recipient_squad_id) {
+    auto moved = squads_.at(recipient_squad_id).members;
+    squads_.erase(recipient_squad_id);
+    std::erase_if(squad_invites_, [&](const auto& entry) {
+      return entry.second.squad == recipient_squad_id;
+    });
+    auto& merged = squads_.at(inviter_squad_id);
+    for (const auto& member_id : moved) {
+      squad_invites_.erase(member_id);
+      std::erase_if(squad_invites_, [&](const auto& entry) {
+        return entry.second.inviter == member_id && entry.second.squad == 0;
+      });
+      auto member_session = present(member_id);
+      auto name = member_session ? display_name(*member_session) : guests_.name(member_id);
+      if (name.empty()) name = "Guest";
+      const auto joined = localized_notice("Chat/Squad/MemberJoined", {name});
+      for (const auto& existing_member : merged.members) {
+        if (auto recipient = present(existing_member)) queue_social(*recipient, joined);
+      }
+      merged.members.push_back(member_id);
+      squad_members_[member_id] = merged.id;
+      if (member_session) queue_social(*member_session, localized_notice("Chat/Squad/Joined"));
+    }
+    return;
+  }
+  if (!inviter_squad_id && recipient_squad_id) {
+    join_squad(squads_.at(recipient_squad_id), *inviter);
+    return;
+  }
+  auto squad_id = inviter_squad_id;
   if (!squad_id) {
     squad_id = next_squad_++;
     squads_.emplace(squad_id, Squad{squad_id, {inviter->identity}, scope});
@@ -762,7 +826,13 @@ void Sessions::accept_squad(LogicalSession& state) {
   join_squad(squads_.at(squad_id), state);
 }
 void Sessions::match_squad(LogicalSession& state) {
-  if (!state.playing || !state.social_settings.auto_join_squads || !squad_eligible(state) ||
+  const auto alive_in_world = [&](const LogicalSession& session) {
+    if (!session.playing) return false;
+    const auto* world = social_world(session);
+    const auto* player = world ? read_world(world)->players().find_account(session.account) : nullptr;
+    return player && player->phase == sim::PlayerPhase::alive;
+  };
+  if (!alive_in_world(state) || !state.social_settings.auto_join_squads || !squad_eligible(state) ||
       state.squad_auto_after > std::chrono::steady_clock::now() ||
       squad_members_.contains(state.identity) || squad_invites_.contains(state.identity)) return;
   const auto level = world::level_from_experience(guests_.experience(state.identity));
@@ -770,7 +840,8 @@ void Sessions::match_squad(LogicalSession& state) {
   const auto blocked = guests_.blocked_accounts(state.identity);
   for (const auto& [identity, weak] : by_identity_) {
     auto candidate = weak.lock();
-    if (!candidate || identity == state.identity || candidate->connections.empty() || !candidate->playing ||
+    if (!candidate || identity == state.identity || candidate->connections.empty() ||
+        !alive_in_world(*candidate) ||
         !candidate->social_settings.auto_join_squads || !squad_eligible(*candidate) ||
         social_world(*candidate) != social_world(state) ||
         candidate->squad_auto_after > std::chrono::steady_clock::now() ||

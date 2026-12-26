@@ -34,6 +34,17 @@ std::string spawn_areas_json(const store::WorldSettings& settings) {
   return result + "]";
 }
 
+std::string shop_counts_json(const store::ShopSettings& settings) {
+  std::string result = "[";
+  for (const auto count : settings.rarity_counts) {
+    if (result.size() > 1) {
+      result += ',';
+    }
+    result += std::to_string(count);
+  }
+  return result + ']';
+}
+
 std::string spawn_setting_maps_json(const app::Sessions& sessions) {
   std::string result = "[";
   for (const auto& [id, map] : spawn_setting_maps(sessions)) {
@@ -516,24 +527,27 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
     }
     if (route == "/world/admin/settings") {
       const auto settings = guests.world_settings(true);
-      return {200, "{\"version\":" + core::quote_json(std::to_string(settings.version)) +
-                       ",\"allowGuests\":" + (settings.allow_guests ? "true" : "false") +
-                       ",\"cancelMarkConfinement\":" +
-                           (settings.cancel_mark_confinement ? "true" : "false") +
-                       ",\"baseDropMultiplier\":" + std::to_string(settings.base_drop_multiplier) +
-                       ",\"superSpawnCooldownSeconds\":" +
-                           std::to_string(settings.super_spawn_cooldown_seconds) +
-                       ",\"superSpawnCooldowns\":" + cooldowns_json(settings.super_spawn_cooldowns) +
-                       ",\"areaPerMob\":" + std::to_string(settings.area_per_mob) +
-                       ",\"areaPerMobOverrides\":" + spawn_areas_json(settings) +
-                       ",\"areaPerMobMaps\":" + spawn_setting_maps_json(sessions) +
-                       ",\"squadLevelLimit\":" + std::to_string(settings.squad_level_limit) +
-                       ",\"initialLevel\":" + std::to_string(settings.initial_level) +
-                       ",\"dailyLoginStars\":" + std::to_string(settings.daily_login_stars) +
-                       ",\"forgeMinSeconds\":" + std::to_string(settings.forge_cooldown.min_seconds) +
-                       ",\"forgeMaxSeconds\":" + std::to_string(settings.forge_cooldown.max_seconds) +
-                       ",\"uniqueFixedCooldowns\":" + cooldowns_json(settings.unique_fixed_cooldowns) +
-                       ",\"bugRewardPool\":" + inventory_json(settings.bug_reward_pool) + "}"};
+      return {200,
+              "{\"version\":" + core::quote_json(std::to_string(settings.version)) +
+                  ",\"allowGuests\":" + (settings.allow_guests ? "true" : "false") +
+                  ",\"cancelMarkConfinement\":" +
+                  (settings.cancel_mark_confinement ? "true" : "false") +
+                  ",\"baseDropMultiplier\":" + std::to_string(settings.base_drop_multiplier) +
+                  ",\"superSpawnCooldownSeconds\":" +
+                  std::to_string(settings.super_spawn_cooldown_seconds) +
+                  ",\"superSpawnCooldowns\":" + cooldowns_json(settings.super_spawn_cooldowns) +
+                  ",\"areaPerMob\":" + std::to_string(settings.area_per_mob) +
+                  ",\"areaPerMobOverrides\":" + spawn_areas_json(settings) +
+                  ",\"areaPerMobMaps\":" + spawn_setting_maps_json(sessions) +
+                  ",\"squadLevelLimit\":" + std::to_string(settings.squad_level_limit) +
+                  ",\"initialLevel\":" + std::to_string(settings.initial_level) +
+                  ",\"dailyLoginStars\":" + std::to_string(settings.daily_login_stars) +
+                  ",\"shopRarityCounts\":" + shop_counts_json(settings.shop) +
+                  ",\"shopRefreshSeconds\":" + std::to_string(settings.shop.refresh_seconds) +
+                  ",\"forgeMinSeconds\":" + std::to_string(settings.forge_cooldown.min_seconds) +
+                  ",\"forgeMaxSeconds\":" + std::to_string(settings.forge_cooldown.max_seconds) +
+                  ",\"uniqueFixedCooldowns\":" + cooldowns_json(settings.unique_fixed_cooldowns) +
+                  ",\"bugRewardPool\":" + inventory_json(settings.bug_reward_pool) + "}"};
     }
     if (route == "/world/admin/users") {
       std::string result = "{\"users\":[";
@@ -613,6 +627,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
   }
   const bool notice = route == "/world/admin/notices" && method == "POST";
   const bool spawn = route == "/world/admin/spawn" && method == "POST";
+  const bool refresh_shop = route == "/world/admin/shop/refresh" && method == "POST";
   const bool broadcast_grant = route == "/world/admin/broadcast-grant" && method == "POST";
   constexpr std::string_view audit_prefix = "/world/admin/audit/";
   constexpr std::string_view undo_suffix = "/undo";
@@ -629,7 +644,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       method == "POST" && route.starts_with(user_prefix) && route.ends_with(release_hel_suffix) &&
       route.size() > user_prefix.size() + release_hel_suffix.size();
   if (method != "PATCH" && method != "PUT" && !notice && !spawn && !bulk_grant && !release_hel &&
-      !broadcast_grant && !audit_undo) {
+      !broadcast_grant && !audit_undo && !refresh_shop) {
     return error(405, "method-not-allowed");
   }
   if (audit_undo) {
@@ -704,6 +719,15 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
   }
   try {
     const auto input = core::parse_json(body);
+    if (refresh_shop) {
+      const auto result =
+          guests.admin_refresh_shop(actor, catalog.shop_rules(), sessions.unix_seconds());
+      if (result.committed) {
+        sessions.invalidate_shop_projection();
+        sessions.refresh_shop_projection(catalog);
+      }
+      return mutation_result(result);
+    }
     if (broadcast_grant) {
       const auto& scope = input.at("scope").as_string();
       if (scope != "all" && scope != "online") {
@@ -1018,6 +1042,18 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       const auto* squad_limit = input.find("squadLevelLimit");
       const auto* initial_level = input.find("initialLevel");
       const auto* daily_login_stars = input.find("dailyLoginStars");
+      std::optional<store::ShopSettings> shop;
+      if (input.find("shopRarityCounts") || input.find("shopRefreshSeconds")) {
+        const auto& counts = input.at("shopRarityCounts");
+        if (!counts.is_array() || counts.size() != 4) {
+          return error(400, "invalid-shop-settings");
+        }
+        shop.emplace();
+        for (std::size_t i = 0; i < shop->rarity_counts.size(); ++i) {
+          shop->rarity_counts[i] = counts.at(i).as_integer();
+        }
+        shop->refresh_seconds = input.at("shopRefreshSeconds").as_integer();
+      }
       const auto* cancel_mark_confinement = input.find("cancelMarkConfinement");
       const auto* super_seconds = input.find("superSpawnCooldownSeconds");
       const auto* area_per_mob = input.find("areaPerMob");
@@ -1085,11 +1121,15 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           super_seconds ? std::optional(super_seconds->as_integer()) : std::nullopt, overrides,
           area_per_mob ? std::optional(area_per_mob->as_integer()) : std::nullopt, area_overrides,
           daily_login_stars ? std::optional(daily_login_stars->as_integer()) : std::nullopt,
-          cancel_mark_confinement ? std::optional(cancel_mark_confinement->as_bool()) : std::nullopt,
-          fixed_cooldowns);
+          cancel_mark_confinement ? std::optional(cancel_mark_confinement->as_bool())
+                                  : std::nullopt,
+          fixed_cooldowns, shop);
       if (result.committed && (super_seconds || overrides)) sessions.reload_super_spawn_cooldowns();
       if (result.committed && (area_per_mob || area_overrides)) sessions.reload_spawn_area_settings();
       if (result.committed && cancel_mark_confinement) sessions.configure_marks();
+      if (result.committed && shop) {
+        sessions.invalidate_shop_projection();
+      }
       return mutation_result(result);
     }
     if (route == "/world/admin/starter-grant" && method == "PUT") {

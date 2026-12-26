@@ -133,7 +133,8 @@ InteractionRules::Source InteractionRules::contact_source(const sim::Body& body,
         role = Source::summon_projectile;
       } else if (value.owner_life.valid() &&
                  (value.petal == Petal::missile || value.petal == Petal::magic_missile ||
-                  value.petal == Petal::mecha_missile || value.petal == Petal::blueberries)) {
+                  value.petal == Petal::mecha_missile || value.petal == Petal::carrot ||
+                  value.petal == Petal::blueberries)) {
         role = Source::petal_projectile;
       } else {
         role = Source::projectile;

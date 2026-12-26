@@ -350,7 +350,7 @@
       "reference/wiki/zh/petals/葡萄.md"
     ],
     "ability": "multi_projectile",
-    "activation": "attack",
+    "activation": "attack_or_defend",
     "params": {
       "count": 4,
       "spreadDegrees": 360,

@@ -210,18 +210,76 @@ void tomato_damage_grows_after_activation() {
 
 void attraction_eligibility() {
   for (const auto kind : {w::Petal::wing, w::Petal::lightning, w::Petal::heavy,
-                          w::Petal::bean, w::Petal::magnet}) {
+                          w::Petal::bean, w::Petal::triangle, w::Petal::domino,
+                          w::Petal::privet, w::Petal::golden_leaf, w::Petal::lentil}) {
     auto instance = world();
     auto rules = instance->combat_rules();
     rules.orbit_speed = .001;
     instance->set_combat_rules(rules);
-    const auto source = petal(*instance, kind, {3065, 3000});
+    const auto source = petal(*instance, kind, {3065, 3000}, w::Rarity::ultra);
     const auto target = instance->spawn_mob(w::Mob::rock, {3140, 3000}, 50, 1e9);
     instance->profile(target)->damage = 0;
     instance->step(.001);
     const auto* value = instance->profile(source);
-    check(value && (value->attraction_target == target) == (kind != w::Petal::magnet),
-          "Wing, Lightning, Heavy and Bean acquire petal attraction; Magnet keeps its orbit");
+    check(value && value->attraction_target == target,
+          "offensive orbiting petals (including Triangle, Domino and Privet) acquire petal attraction");
+  }
+  for (const auto kind : {w::Petal::magnet, w::Petal::shell, w::Petal::plank,
+                          w::Petal::yucca, w::Petal::starfish, w::Petal::compass,
+                          w::Petal::laser, w::Petal::rubber, w::Petal::jelly}) {
+    auto instance = world();
+    auto rules = instance->combat_rules();
+    rules.orbit_speed = .001;
+    instance->set_combat_rules(rules);
+    const auto source = petal(*instance, kind, {3065, 3000}, w::Rarity::ultra);
+    const auto target = instance->spawn_mob(w::Mob::rock, {3140, 3000}, 50, 1e9);
+    instance->profile(target)->damage = 0;
+    instance->step(.001);
+    const auto* value = instance->profile(source);
+    check(value && !value->attraction_target.valid(),
+          "defensive, utility, Laser and Jelly petals do not acquire petal attraction");
+  }
+}
+
+void non_extending_attack_petals_stay_neutral() {
+  w::Loadout magic_support{};
+  magic_support[0] = {w::Petal::orb, w::Rarity::ultra};
+  for (const auto kind : {w::Petal::yucca, w::Petal::starfish, w::Petal::yggdrasil,
+                          w::Petal::mark, w::Petal::ankh, w::Petal::magic_cotton,
+                          w::Petal::magic_bubble, w::Petal::amulet, w::Petal::basil,
+                          w::Petal::lotus, w::Petal::rubber, w::Petal::compass,
+                          w::Petal::beetle_egg, w::Petal::ant_egg, w::Petal::stick,
+                          w::Petal::magic_stick, w::Petal::web, w::Petal::electric_web,
+                          w::Petal::honey, w::Petal::monstera, w::Petal::uranium}) {
+    auto instance = world(magic_support, {}, 1e6);
+    const auto entity = petal(*instance, kind, {3065, 3000}, w::Rarity::ultra);
+    instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                            {1, sim::input_attack_bit, 0, 0, 255, 1});
+    instance->step(.001);
+    const auto* attacked = instance->profile(entity);
+    if (!attacked || std::abs(attacked->orbit_radius - instance->combat_rules().neutral_radius) >= 1e-6) {
+      throw std::runtime_error(std::string("attack radius mismatch for ") + std::string(w::petal_sid(kind)) +
+                               " entity=" + std::to_string(entity.valid()) +
+                               " radius=" + std::to_string(attacked ? attacked->orbit_radius : -1.0));
+    }
+    instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                            {2, sim::input_defend_bit, 0, 0, 255, 1});
+    instance->step(.001);
+    const auto* defended = instance->profile(entity);
+    if (!defended || std::abs(defended->orbit_radius - instance->combat_rules().defend_radius) >= 1e-6) {
+      throw std::runtime_error(std::string("defend radius mismatch for ") + std::string(w::petal_sid(kind)) +
+                               " radius=" + std::to_string(defended ? defended->orbit_radius : -1.0));
+    }
+  }
+  {
+    auto instance = world();
+    const auto shovel = petal(*instance, w::Petal::shovel, {3065, 3000}, w::Rarity::ultra);
+    instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                            {1, sim::input_attack_bit, 0, 0, 255, 1});
+    instance->step(.001);
+    const auto* attacked = instance->profile(shovel);
+    check(attacked && std::abs(attacked->orbit_radius - instance->combat_rules().neutral_radius) < 1e-6,
+          "Shovel stays at neutral radius while attacking");
   }
 }
 
@@ -863,6 +921,145 @@ void honey_attracts_mobs_across_range_and_pursuits() {
   check((instance->view(square)->mob_state & 1) == 0,
         "Square remains immune to Honey");
 }
+
+void carrot_radial_launch_range_and_bounces() {
+  w::Loadout equipment{};
+  equipment[0] = {w::Petal::carrot, w::Rarity::common};
+  auto instance = world(equipment);
+  const auto flower = player(*instance).body;
+  steps(*instance, 12);
+  const auto carrot = instance->petal_slot_status(player(*instance).life)[0].petals[0];
+  check(carrot.valid() && instance->bodies().find(carrot) != nullptr, "Carrot materializes in orbit");
+  const auto radial =
+      core::normalized_or(instance->bodies().find(carrot)->position -
+                              instance->bodies().find(flower)->position,
+                          {1, 0}, 1e-9);
+  const auto orbit_facing = instance->bodies().find(carrot)->facing;
+  check(orbit_facing.dot(radial) > 0.9,
+        "orbiting Carrot faces radially outward from the flower");
+
+  // Aim mouse opposite to radial facing; Carrot must launch along its radial facing like Missile.
+  const double opposite_angle = std::atan2(-radial.y, -radial.x);
+  instance->enqueue_input(
+      core::ConnectionId(1), player(*instance).life,
+      {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_attack_bit),
+       opposite_angle, 0, 255, 1});
+  instance->step(.05);
+  check(instance->profile(carrot) && instance->profile(carrot)->kind == w::EntityKind::projectile,
+        "Carrot launches its native body into a projectile");
+  const auto launch_dir = core::normalized_or(instance->profile(carrot)->velocity, {1, 0}, 1e-9);
+  check(launch_dir.dot(radial) > 0.9,
+        "launched Carrot flies radially outward instead of turning toward mouse aim");
+  const auto start_pos = instance->bodies().find(carrot)->position;
+  // Place Carrot flying east in open space to confirm extended range > 1500 units.
+  const auto center = instance->bodies().find(flower)->position;
+  instance->bodies().find(carrot)->position = center;
+  instance->profile(carrot)->projectile_heading = {1, 0};
+  instance->profile(carrot)->velocity = {600, 0};
+  instance->profile(carrot)->petal_projectile_inertia = {};
+  steps(*instance, 50);
+  check(instance->bodies().find(carrot) != nullptr &&
+            (instance->bodies().find(carrot)->position.x - center.x) > 1400,
+        "Carrot travels well past the old short range during its extended lifetime");
+  (void)start_pos;
+
+  // Test bouncing off a map boundary wall cleanly.
+  const auto bounds = instance->map().bounds();
+  const auto near_right = core::Vec2{bounds.max_x - 50, center.y};
+  instance->bodies().find(carrot)->position = near_right;
+  instance->profile(carrot)->previous_position = near_right;
+  instance->profile(carrot)->projectile_heading = {1, 0};
+  instance->profile(carrot)->velocity = {600, 0};
+  instance->profile(carrot)->petal_projectile_inertia = {};
+  instance->profile(carrot)->lifetime = 2.0;
+  steps(*instance, 3);
+  check(instance->profile(carrot) && instance->profile(carrot)->projectile_heading.x < -0.9 &&
+            instance->bodies().find(carrot)->facing.x < -0.9,
+        "Carrot bounces off walls and flips its velocity and facing");
+
+  // Test bouncing off a mob without instantly dying to 10x multihit.
+  const auto mob = instance->spawn_mob_from_catalog(w::Mob::ladybug, w::Rarity::common,
+                                                    center + core::Vec2{300, 0});
+  instance->profile(mob)->damage = 10;
+  instance->profile(mob)->health = 200;
+  instance->profile(mob)->max_health = 200;
+  const auto carrot_start = center + core::Vec2{260, 0};
+  instance->bodies().find(carrot)->position = carrot_start;
+  instance->profile(carrot)->previous_position = carrot_start;
+  instance->profile(carrot)->projectile_heading = {1, 0};
+  instance->profile(carrot)->velocity = {600, 0};
+  instance->profile(carrot)->petal_projectile_inertia = {};
+  instance->profile(carrot)->health = 18;
+  instance->profile(carrot)->max_health = 18;
+  instance->profile(carrot)->lifetime = 2.0;
+  instance->step(.05);
+  check(instance->profile(carrot) && instance->profile(carrot)->health > 0 &&
+            instance->profile(carrot)->projectile_heading.x < -0.5,
+        "Carrot survives single contact hit and bounces off a mob");
+}
+
+void grapes_and_peas_cluster_defend_and_poison() {
+  // Normal orbit must show all 4 clustered copies spread around the slot orbit point.
+  for (const auto kind : {w::Petal::peas, w::Petal::grapes}) {
+    w::Loadout equipment{};
+    equipment[0] = {kind, w::Rarity::common};
+    auto instance = world(equipment);
+    steps(*instance, 12);
+    const auto status = instance->petal_slot_status(player(*instance).life)[0];
+    std::vector<core::Vec2> positions;
+    for (std::size_t i = 0; i < 4; ++i) {
+      check(status.petals[i].valid() && instance->bodies().find(status.petals[i]) != nullptr,
+            "Peas/Grapes materialize all four orbiting copies in normal state");
+      positions.push_back(instance->bodies().find(status.petals[i])->position);
+    }
+    double min_gap = 1e9;
+    for (std::size_t i = 0; i < positions.size(); ++i) {
+      for (std::size_t j = i + 1; j < positions.size(); ++j) {
+        min_gap = std::min(min_gap, (positions[i] - positions[j]).length());
+      }
+    }
+    check(min_gap > 5.0, "Peas/Grapes orbiting copies are spread into a cluster instead of stacked");
+  }
+
+  // Grapes must fire on defend AND inflict poison damage on hit.
+  w::Loadout equipment{};
+  equipment[0] = {w::Petal::grapes, w::Rarity::common};
+  auto instance = world(equipment);
+  steps(*instance, 12);
+  instance->enqueue_input(
+      core::ConnectionId(1), player(*instance).life,
+      {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_defend_bit), 0, 0, 255, 1});
+  instance->step(.05);
+  std::vector<core::EntityId> shots;
+  for (const auto& entity : instance->visible_entities()) {
+    if (entity.kind == w::EntityKind::projectile && entity.petal == w::Petal::grapes) {
+      shots.push_back(entity.id);
+    }
+  }
+  check(shots.size() == 4, "Grapes launches four projectiles when defending");
+  check(instance->profile(shots.front())->poison_on_hit > 30.0 &&
+            instance->profile(shots.front())->poison_seconds > 0.5,
+        "launched Grapes carries exported poison_per_second and poison_duration_seconds");
+
+  const auto target = instance->spawn_mob_from_catalog(w::Mob::rock, w::Rarity::common,
+                                                       instance->bodies().find(player(*instance).body)->position +
+                                                           core::Vec2{400, 0});
+  instance->profile(target)->damage = 0;
+  instance->profile(target)->armor = 0;
+  instance->profile(target)->health = 1000;
+  instance->profile(target)->max_health = 1000;
+  const auto hit_pos = instance->bodies().find(target)->position;
+  instance->bodies().find(shots.front())->position = hit_pos;
+  instance->profile(shots.front())->previous_position = hit_pos;
+  instance->profile(shots.front())->velocity = {};
+  instance->step(.05);
+  check(instance->profile(target)->status.poisoned(instance->elapsed()),
+        "Grapes projectile inflicts poison status on hit");
+  const double after_hit_hp = instance->profile(target)->health;
+  steps(*instance, 15);
+  check(instance->profile(target)->health < after_hit_hp - 15.0,
+        "Grapes poison deals sustained poison damage over its duration");
+}
 }  // namespace
 
 void summon_and_mecha_missile_prioritize_player_nearest() {
@@ -958,9 +1155,12 @@ int main() {
     bean_fixed_damage_and_allied_bonus();
     tomato_damage_grows_after_activation();
     attraction_eligibility();
+    non_extending_attack_petals_stay_neutral();
     dandelion_copies_follow_the_orbit();
     dust_fans_out_when_attacking();
     honey_attracts_mobs_across_range_and_pursuits();
+    carrot_radial_launch_range_and_bounces();
+    grapes_and_peas_cluster_defend_and_poison();
     poo_changes_acquisition_only();
     moon_orbit_and_bubble_recipient();
     moon_anchor_petal_reload_and_radial_direction();

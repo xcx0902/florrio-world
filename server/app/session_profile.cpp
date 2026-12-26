@@ -352,7 +352,7 @@ void Sessions::refresh_shop_projection(const world::WorldCatalog& catalog) {
     return;
   }
   const auto now = unix_seconds();
-  if (shop_projection_ && shop_rotation_ >= static_cast<std::int64_t>(now) / store::ShopState::rotation_seconds) {
+  if (shop_projection_ && now < shop_next_refresh_) {
     return;
   }
   const auto shop = guests_.shop({}, catalog.shop_rules(), now);
@@ -361,9 +361,9 @@ void Sessions::refresh_shop_projection(const world::WorldCatalog& catalog) {
     const auto& offer = shop.offers[i];
     offers.at(i) = {offer.type, static_cast<std::uint8_t>(offer.rarity), offer.discount};
   }
-  shop_projection_ = std::make_shared<const Bytes>(wire::world_shop_delta(
-      region_handle, offers, static_cast<double>((shop.rotation + 1) * store::ShopState::rotation_seconds)));
-  shop_rotation_ = shop.rotation;
+  shop_projection_ = std::make_shared<const Bytes>(
+      wire::world_shop_delta(region_handle, offers, shop.next_refresh_at));
+  shop_next_refresh_ = shop.next_refresh_at;
 }
 
 void Session::refresh_equipment() {

@@ -54,6 +54,7 @@
     "test:name": "node tools/client/name-test.mjs",
     "test:accounts": "node tools/client/account-test.mjs",
     "test:admin": "node tools/client/admin-test.mjs",
+    "test:admin-shop": "node tools/client/admin-shop-test.mjs",
     "test:ban": "node tools/client/ban-test.mjs",
     "test:bugs": "node tools/client/bug-test.mjs",
     "test:passkey": "node tools/client/passkey-test.mjs",
