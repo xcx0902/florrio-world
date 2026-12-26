@@ -31,8 +31,14 @@ struct PlayerMarkedAnnouncement {
   core::AccountId player;
   core::AccountId marker;
 };
+struct PetalFoundAnnouncement {
+  Petal petal;
+  Rarity rarity;
+  core::AccountId finder;
+};
 using ChatEvent = std::variant<MobSpawnAnnouncement, MobSacrificeAnnouncement,
                                MobDefeatAnnouncement, MobDamageAnnouncement,
-                               PlayerRevivedAnnouncement, PlayerMarkedAnnouncement>;
+                               PlayerRevivedAnnouncement, PlayerMarkedAnnouncement,
+                               PetalFoundAnnouncement>;
 
 }  // namespace florr::world

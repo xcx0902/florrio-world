@@ -1,5 +1,6 @@
 #include "world/world_instance.hpp"
 
+#include "core/clock.hpp"
 #include "core/npc_rules.hpp"
 #include "world/combat_math.hpp"
 #include "world/natural_spawn_rarity.hpp"
@@ -168,6 +169,69 @@ void WorldInstance::set_rift_elapsed(double elapsed) {
   if (std::floor(elapsed / 60) != previous_minute) balance_super_spawns();
 }
 
+void WorldInstance::update_hel_daily_sacrifice() {
+  if (map_->map_id() != "hel" || catalog_->rift_mode()) {
+    return;
+  }
+  const core::SystemWallClock system_clock;
+  const auto now_s = (wall_clock_ ? wall_clock_ : &system_clock)->unix_milliseconds() / 1000;
+  constexpr std::int64_t utc8_offset_seconds = 8 * 3600;
+  constexpr std::int64_t day_seconds = 86400;
+  const std::int64_t shifted = now_s + utc8_offset_seconds;
+  const std::int64_t day =
+      shifted >= 0 ? shifted / day_seconds : (shifted - day_seconds + 1) / day_seconds;
+  const std::int64_t day_start = day * day_seconds - utc8_offset_seconds;
+  if (!hel_sacrifice_day_ || *hel_sacrifice_day_ < day) {
+    const bool rollover = hel_sacrifice_day_.has_value();
+    hel_sacrifice_day_ = day;
+    hel_sacrifice_spawned_ = false;
+    const std::int64_t window_start = rollover ? day_start : std::clamp(now_s, day_start, day_start + day_seconds - 1);
+    const std::int64_t window_span = std::max<std::int64_t>(1, day_start + day_seconds - window_start);
+    hel_sacrifice_spawn_at_ =
+        window_start + static_cast<std::int64_t>(rng_.unit(core::RngStream::ecology) *
+                                                 static_cast<double>(window_span));
+  }
+  if (hel_sacrifice_spawned_ || now_s < hel_sacrifice_spawn_at_) {
+    return;
+  }
+  hel_sacrifice_spawned_ = true;
+  const auto active_daily = std::ranges::count_if(drops_, [](const DroppedItem& drop) {
+    return drop.kind == Petal::sacrifice && drop.rarity == Rarity::eternal && !drop.owner.valid();
+  });
+  if (active_daily >= 7 || drops_.size() >= maximum_drops) {
+    return;
+  }
+  std::optional<core::Vec2> chosen;
+  if (!map_->spawn_areas().empty()) {
+    for (int attempt = 0; attempt < 64 && !chosen; ++attempt) {
+      const auto index = static_cast<std::size_t>(
+          rng_.unit(core::RngStream::ecology) * static_cast<double>(map_->spawn_areas().size()));
+      const auto& area = map_->spawn_areas()[std::min(index, map_->spawn_areas().size() - 1)];
+      const auto candidate = area.sample_position(rng_.unit(core::RngStream::ecology),
+                                                  rng_.unit(core::RngStream::ecology));
+      if (!map_->blocked(candidate, 35) && map_->reachable(candidate, 35)) {
+        chosen = candidate;
+      }
+    }
+  }
+  if (!chosen) {
+    const auto region = map_->playable_region();
+    for (int attempt = 0; attempt < 64 && !chosen; ++attempt) {
+      const core::Vec2 candidate{
+          std::lerp(region.min_x, region.max_x, rng_.unit(core::RngStream::ecology)),
+          std::lerp(region.min_y, region.max_y, rng_.unit(core::RngStream::ecology))};
+      if (!map_->blocked(candidate, 35)) {
+        chosen = candidate;
+      }
+    }
+  }
+  const auto position = chosen.value_or(map_->spawn_point());
+  const auto entity = spawn_drop(Petal::sacrifice, Rarity::eternal, position, {}, 1);
+  if (auto* value = profile(entity)) {
+    value->lifetime = 0;
+  }
+}
+
 void WorldInstance::update_spawn_areas() {
   constexpr double player_spawn_exclusion_radius = 500.0;
   constexpr double player_spawn_exclusion_radius_squared =
@@ -178,6 +242,7 @@ void WorldInstance::update_spawn_areas() {
   if (!ecology_started_) {
     ecology_started_ = true;
   }
+  update_hel_daily_sacrifice();
 
   if (std::ranges::none_of(spawn_slots_, [this](const auto& slot) {
         return slot.population < slot.capacity && slot.next_spawn <= elapsed_;

@@ -604,6 +604,35 @@
                 </div>
 
                 <div class="card settings-card settings-card-wide">
+                  <h3>商店</h3>
+                  <p class="muted">各稀有度数量总和必须为 10。保存后用于后续刷新，每次随机选取商品；已锁定的个人报价继续保留。</p>
+                  <div class="level-row">
+                    <label for="shop-legendary-count">Legendary 数量</label>
+                    <input id="shop-legendary-count" type="number" min="0" max="10" step="1" required />
+                  </div>
+                  <div class="level-row">
+                    <label for="shop-mythic-count">Mythic 数量</label>
+                    <input id="shop-mythic-count" type="number" min="0" max="10" step="1" required />
+                  </div>
+                  <div class="level-row">
+                    <label for="shop-ultra-count">Ultra 数量</label>
+                    <input id="shop-ultra-count" type="number" min="0" max="10" step="1" required />
+                  </div>
+                  <div class="level-row">
+                    <label for="shop-super-count">Super 数量</label>
+                    <input id="shop-super-count" type="number" min="0" max="10" step="1" required />
+                  </div>
+                  <p id="shop-count-total" class="muted" role="status"></p>
+                  <div class="level-row">
+                    <label for="shop-refresh-seconds">刷新间隔（秒）</label>
+                    <input id="shop-refresh-seconds" type="number" min="1" max="4294967295" step="1" required />
+                  </div>
+                  <p class="muted">默认 72000 秒（20 小时），从上次刷新时间计算。立即刷新使用已保存的设置，并重新开始倒计时。</p>
+                  <button id="refresh-shop-now" type="button">立即刷新商店</button>
+                  <p id="shop-refresh-status" class="message" role="status" hidden></p>
+                </div>
+
+                <div class="card settings-card settings-card-wide">
                   <h3>刷怪密度与 Super 冷却</h3>
                   <div class="level-row">
                     <label for="area-per-mob">每只怪物的默认面积基准</label>
@@ -808,6 +837,7 @@
                 <option value="starter_grant">初始花瓣</option>
                 <option value="notice">系统通知</option>
                 <option value="settings">全局设置</option>
+                <option value="shop_refresh">商店刷新</option>
                 <option value="unique_cooldown">Unique 冷却</option>
               </select>
               <label class="checkbox"><input id="audit-undoable-only" type="checkbox" />仅看可撤销</label>

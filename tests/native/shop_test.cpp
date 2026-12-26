@@ -3,6 +3,7 @@
 
 #include <sqlite3.h>
 
+#include <algorithm>
 #include <barrier>
 #include <array>
 #include <chrono>
@@ -78,8 +79,9 @@ void rotation_and_lock(const std::filesystem::path& path, const world::WorldCata
               "Rotation offers must be eligible, priced and distinct within each rarity");
       ++rarities[offer.rarity - 4];
     }
-    require(rarities == std::array<int, 4>{2, 3, 3, 2},
-            "Each rotation must contain two Legendary, three Mythic, three Ultra and two Super offers");
+    require(
+        rarities == std::array<int, 4>{2, 3, 3, 2},
+        "The default mix must remain two Legendary, three Mythic, three Ultra and two Super offers");
     require(guests.shop(account, rules, started + store::ShopState::rotation_seconds - .001).rotation == 10,
             "The rotation must remain valid until immediately before its deadline");
     require(guests.lock_shop(account, "lock", true, rules, started).success,
@@ -123,6 +125,102 @@ void rotation_and_lock(const std::filesystem::path& path, const world::WorldCata
                 unlocked.offers == reopened.shop("", rules, started + 3 * 72000).offers,
             "Unlock must immediately expose the current global offer");
   }
+}
+
+void migrate_rotation(const std::filesystem::path& path, const world::WorldCatalog& catalog) {
+  std::string account;
+  store::ShopState original;
+  {
+    store::Guests guests(path);
+    account = guests.identify("").token;
+    original = guests.shop(account, catalog.shop_rules(), 720000);
+    require(guests.lock_shop(account, "migration-lock", true, catalog.shop_rules(), 720000).success,
+            "Cannot prepare a locked shop for migration");
+  }
+  Database fixture(path);
+  fixture.execute("ALTER TABLE world_settings DROP COLUMN shop_super_count;"
+                  "ALTER TABLE world_settings DROP COLUMN shop_legendary_count;"
+                  "ALTER TABLE world_settings DROP COLUMN shop_mythic_count;"
+                  "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
+                  "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
+                  "ALTER TABLE shop_rotation DROP COLUMN refreshed_at;"
+                  "DELETE FROM schema_migrations WHERE version=45; PRAGMA user_version=44;");
+  store::Guests migrated(path);
+  const auto current = migrated.shop({}, catalog.shop_rules(), 720001);
+  require(current.rotation == original.rotation && current.offers == original.offers &&
+              current.next_refresh_at == 792000 &&
+              migrated.shop(account, catalog.shop_rules(), 792000).offers == original.offers,
+          "Migrating the old schedule must preserve current offers, deadline and locked quotes");
+}
+
+void configurable_rotation(const std::filesystem::path& path, const world::WorldCatalog& catalog) {
+  store::Guests guests(path);
+  const auto account = guests.identify("").token;
+  const auto& rules = catalog.shop_rules();
+  Database fixture(path);
+  fixture.execute("UPDATE guests SET is_admin=1;"
+                  "UPDATE world_settings SET shop_legendary_count=0,shop_mythic_count=0,"
+                  "shop_ultra_count=2,shop_super_count=8,shop_refresh_seconds=60;");
+  const auto first = guests.shop(account, rules, 600);
+  require(first.offers.size() == 10 && first.next_refresh_at == 660 &&
+              std::count_if(first.offers.begin(), first.offers.end(),
+                            [](const auto& offer) { return offer.rarity == 6; }) == 2 &&
+              std::count_if(first.offers.begin(), first.offers.end(),
+                            [](const auto& offer) { return offer.rarity == 7; }) == 8,
+          "Configured rarity counts and interval must determine the native ten-offer shop");
+  require(guests.lock_shop(account, "custom-lock", true, rules, 600).success,
+          "Cannot lock the configured shop");
+  require(guests.shop({}, rules, 659.999).rotation == first.rotation,
+          "Custom rotation must not refresh before its deadline");
+  const auto second = guests.shop({}, rules, 660);
+  require(second.rotation == first.rotation + 1 && second.next_refresh_at == 720,
+          "Custom rotation must refresh exactly at its deadline");
+  require(!guests.admin_refresh_shop("unknown", rules, 665).committed &&
+              guests.shop({}, rules, 665).rotation == second.rotation,
+          "Manual refresh must require an administrator without changing the rotation");
+  require(guests.admin_refresh_shop(account, rules, 665).committed,
+          "Administrator must be able to refresh the shop immediately");
+  const auto manual = guests.shop({}, rules, 665);
+  require(manual.rotation == second.rotation + 1 && manual.next_refresh_at == 725 &&
+              guests.shop(account, rules, 665).offers == first.offers &&
+              guests.shop(account, rules, 665).locked,
+          "Manual refresh must restart the custom countdown and preserve locked quotes");
+  fixture.execute("UPDATE world_settings SET shop_legendary_count=10,shop_mythic_count=0,"
+                  "shop_ultra_count=0,shop_super_count=0,shop_refresh_seconds=120;");
+  require(guests.shop({}, rules, 725).rotation == manual.rotation &&
+              guests.shop({}, rules, 725).next_refresh_at == 785,
+          "Changing the interval must recalculate the deadline from the last refresh");
+  require(guests.admin_refresh_shop(account, rules, 726).committed,
+          "Cannot refresh after changing the rarity mix");
+  const auto legendary = guests.shop({}, rules, 726);
+  require(legendary.offers.size() == 10 && legendary.next_refresh_at == 846 &&
+              std::all_of(legendary.offers.begin(), legendary.offers.end(),
+                          [](const auto& offer) { return offer.rarity == 4; }),
+          "A configured zero tier must be skipped and all ten offers may share one rarity");
+  fixture.execute("CREATE TRIGGER fail_refresh BEFORE INSERT ON admin_audit_logs "
+                  "BEGIN SELECT RAISE(ABORT,'injected audit failure'); END");
+  bool failed{};
+  try {
+    (void)guests.admin_refresh_shop(account, rules, 727);
+  } catch (const std::runtime_error&) {
+    failed = true;
+  }
+  const auto rolled_back = guests.shop({}, rules, 727);
+  require(failed && rolled_back.rotation == legendary.rotation &&
+              rolled_back.offers == legendary.offers && rolled_back.next_refresh_at == 846,
+          "A failed manual refresh must roll back the offers, deadline and rotation together");
+  fixture.execute("DROP TRIGGER fail_refresh");
+  store::Guests reopened(path);
+  require(reopened.world_settings().shop.refresh_seconds == 120 &&
+              reopened.world_settings().shop.rarity_counts ==
+                  std::array<std::int64_t, 4>{10, 0, 0, 0} &&
+              reopened.shop({}, rules, 845.999).offers == legendary.offers &&
+              reopened.shop(account, rules, 846).offers == first.offers,
+          "Settings, deadline and locked offers must survive restarting the store");
+  const auto skipped = reopened.shop({}, rules, 1086);
+  require(skipped.rotation == legendary.rotation + 3 && skipped.next_refresh_at == 1206 &&
+              reopened.shop({}, rules, 600).rotation == skipped.rotation,
+          "Missed custom periods must be skipped without rolling back on a backwards clock");
 }
 
 void prices_and_atomic_purchase(const std::filesystem::path& path, const world::WorldCatalog& catalog) {
@@ -354,6 +452,8 @@ int main() {
     const auto catalog = world::WorldCatalog::load(std::filesystem::path(WORLD_SOURCE_ROOT) /
                                                   "data/catalog/catalog.json");
     rotation_and_lock(temporary.path / "rotation.sqlite", catalog);
+    configurable_rotation(temporary.path / "configured.sqlite", catalog);
+    migrate_rotation(temporary.path / "migration.sqlite", catalog);
     prices_and_atomic_purchase(temporary.path / "purchase.sqlite", catalog);
     concurrent_purchases(temporary.path / "purchase-concurrent.sqlite", catalog);
     std::cout << "shop tests passed\n";

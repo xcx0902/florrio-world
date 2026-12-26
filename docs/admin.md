@@ -63,3 +63,5 @@ bootstrap 使用公开的 `GET /world/accounts/policy` 获取 `{"allowGuests":tr
 `npm run test:unit` 包含管理 HTTP 回归：权限、无 token 泄露、库存与等级校验、冲突、装备和天赋一致性、全局初始花瓣、空发放、持久化、通知正文与颜色校验及权限撤销。`ctest --test-dir build/world/native --output-on-failure` 覆盖现有经济、会话和历史 schema 的迁移兼容性，以及系统通知跨地图投递、RGB、连接池去重和离线排除。
 
 `npm run test:admin` 使用临时数据库和原版客户端验收页面权限、在线地图与公会、实时等级同步、冲突草稿、初始花瓣配置、系统通知的实际文字颜色及 360/390/1280/1440 宽度布局，截图与报告保存在 `reports/local/admin/`。
+
+商店配置位于「全局设置 → 商店」：Legendary、Mythic、Ultra、Super 各档数量必须合计为 10，刷新间隔以秒为单位（默认 72000）。保存后数量用于下次刷新，间隔从上次刷新时间重新计算；「立即刷新商店」使用已保存的配置重新选取商品并重置倒计时。锁定的个人报价继续保留，刷新操作写入管理日志。

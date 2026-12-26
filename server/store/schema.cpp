@@ -429,6 +429,21 @@ constexpr const char* migrations[] = {
     "undone_by TEXT NOT NULL DEFAULT '',"
     "undone_by_name TEXT NOT NULL DEFAULT '');"
     "CREATE INDEX IF NOT EXISTS admin_audit_logs_created ON admin_audit_logs(id DESC);",
+
+    // Version 45: configurable native shop mix and refresh schedule.
+    "ALTER TABLE world_settings ADD COLUMN shop_legendary_count INTEGER NOT NULL DEFAULT 2 "
+    "CHECK(typeof(shop_legendary_count)='integer' AND shop_legendary_count BETWEEN 0 AND 10);"
+    "ALTER TABLE world_settings ADD COLUMN shop_mythic_count INTEGER NOT NULL DEFAULT 3 "
+    "CHECK(typeof(shop_mythic_count)='integer' AND shop_mythic_count BETWEEN 0 AND 10);"
+    "ALTER TABLE world_settings ADD COLUMN shop_ultra_count INTEGER NOT NULL DEFAULT 3 "
+    "CHECK(typeof(shop_ultra_count)='integer' AND shop_ultra_count BETWEEN 0 AND 10);"
+    "ALTER TABLE world_settings ADD COLUMN shop_super_count INTEGER NOT NULL DEFAULT 2 "
+    "CHECK(typeof(shop_super_count)='integer' AND shop_super_count BETWEEN 0 AND 10 "
+    "AND shop_legendary_count+shop_mythic_count+shop_ultra_count+shop_super_count=10);"
+    "ALTER TABLE world_settings ADD COLUMN shop_refresh_seconds INTEGER NOT NULL DEFAULT 72000 "
+    "CHECK(typeof(shop_refresh_seconds)='integer' AND shop_refresh_seconds BETWEEN 1 AND 4294967295);"
+    "ALTER TABLE shop_rotation ADD COLUMN refreshed_at REAL NOT NULL DEFAULT 0 CHECK(refreshed_at>=0);"
+    "UPDATE shop_rotation SET refreshed_at=rotation*72000;",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 

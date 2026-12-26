@@ -76,6 +76,8 @@ inline constexpr ChatKey chat_keys[] = {
     {"Chat/Oracle/Prediction", 656},
     {"Chat/PetalCraftedNamed", 474},
     {"Chat/PetalCraftedUnnamed", 473},
+    {"Chat/PetalFoundNamed", 480},
+    {"Chat/PetalFoundUnnamed", 479},
     {"Chat/Revived", 500},
     {"Chat/Spam", 504},
     {"Chat/Squad/Created", 522},

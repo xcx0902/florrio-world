@@ -350,6 +350,7 @@ class Sessions {
   void notify_admin_message(const std::string& identity, std::string_view message);
   void invalidate_forge_projection() { forge_projection_dirty_ = true; }
   void refresh_shop_projection(const world::WorldCatalog& catalog);
+  void invalidate_shop_projection() { shop_projection_.reset(); }
   [[nodiscard]] double unix_seconds() const {
     const core::SystemWallClock system;
     return static_cast<double>((clock_ ? clock_ : &system)->unix_milliseconds()) / 1000;
@@ -402,7 +403,7 @@ class Sessions {
   void rift_death(world::WorldInstance& instance, const world::WorldEvent& event);
   std::shared_ptr<const Bytes> forge_projection_;
   std::shared_ptr<const Bytes> shop_projection_;
-  std::int64_t shop_rotation_{-1};
+  double shop_next_refresh_{};
   std::vector<std::uint32_t> forged_unique_types_;
   bool forge_projection_dirty_{true};
   std::map<std::string, std::shared_ptr<LogicalSession>> sessions_;

@@ -109,6 +109,8 @@ test(
       }
       assert.equal((await request('starter-grant', { method: 'PUT', body: {} })).status, 403);
       assert.equal((await request('spawn', { method: 'POST', body: {} })).status, 403);
+      assert.equal((await request('shop/refresh', { method: 'POST', body: {} })).status, 403);
+      assert.equal((await request('shop/refresh', { method: 'POST', body: {}, token: '' })).status, 401);
       assert.equal(
         (await request('settings', { method: 'PUT', body: { version: '0', allowGuests: false } }))
           .status,
@@ -185,6 +187,8 @@ test(
         squadLevelLimit: 20,
         initialLevel: 0,
         dailyLoginStars: 0,
+        shopRarityCounts: [2, 3, 3, 2],
+        shopRefreshSeconds: 72000,
         forgeMinSeconds: 3600,
         forgeMaxSeconds: 1209600,
         uniqueFixedCooldowns: [],
@@ -206,6 +210,8 @@ test(
               squadLevelLimit: 7,
               initialLevel: 2,
               dailyLoginStars: 777,
+              shopRarityCounts: [0, 0, 2, 8],
+              shopRefreshSeconds: 600,
               forgeMinSeconds: 0,
               forgeMaxSeconds: 120,
               uniqueFixedCooldowns: [{ type: 94, seconds: 10800 }, { type: 5, seconds: 0 }],
@@ -219,6 +225,8 @@ test(
         ...initialSettings,
         version: '1', allowGuests: false, baseDropMultiplier: 5, squadLevelLimit: 7, initialLevel: 2,
         dailyLoginStars: 777,
+        shopRarityCounts: [0, 0, 2, 8],
+        shopRefreshSeconds: 600,
         cancelMarkConfinement: true,
         superSpawnCooldownSeconds: 600,
         areaPerMob: 2000000,
@@ -235,6 +243,14 @@ test(
       for (const body of [
         '{',
         {},
+        ...[null, {}, [], [0, 0, 10], [0, 0, 2, 8, 0], [0, 0, 2, 7],
+          [-1, 0, 3, 8], [0, 0, 0, 11], [0, 0, 1.5, 8.5], ['0', 0, 2, 8],
+        ].map((shopRarityCounts) => ({ ...settings, shopRarityCounts })),
+        ...[null, 0, -1, 1.5, '60', 4294967296].map((shopRefreshSeconds) => ({
+          ...settings, shopRefreshSeconds,
+        })),
+        { ...settings, shopRarityCounts: undefined },
+        { ...settings, shopRefreshSeconds: undefined },
         ...[0, -1, 4294967296, 1.5, '1000000', null].map((areaPerMob) => ({ ...settings, areaPerMob })),
         ...[null, {}, [{ map: 'garden', areaPerMob: 0 }],
           [{ map: 'garden', areaPerMob: 4294967296 }], [{ map: 'garden', areaPerMob: 1.5 }],
@@ -290,6 +306,15 @@ test(
         415,
       );
       assert.deepEqual(await (await request('settings')).json(), settings);
+      assert.equal((await request('shop/refresh', { method: 'GET' })).status, 404);
+      assert.equal((await request('shop/refresh', { method: 'POST', body: {} })).status, 200);
+      assert.deepEqual(sql(database, 'SELECT rarity,count(*) FROM shop_offers GROUP BY rarity ORDER BY rarity'), [[6, 2], [7, 8]]);
+      const firstShop = sql(database, 'SELECT rotation,refreshed_at FROM shop_rotation')[0];
+      assert.equal((await request('shop/refresh', { method: 'POST', body: {} })).status, 200);
+      const secondShop = sql(database, 'SELECT rotation,refreshed_at FROM shop_rotation')[0];
+      assert.equal(secondShop[0], firstShop[0] + 1);
+      assert.ok(secondShop[1] >= firstShop[1]);
+      assert.equal(sql(database, "SELECT count(*) FROM admin_audit_logs WHERE action='shop_refresh'")[0][0], 2);
       sql(database, 'INSERT INTO guilds(id,name,tag,leader) VALUES(?,?,?,?)', [
         'test-guild',
         'Flowers',

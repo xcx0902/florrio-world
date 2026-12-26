@@ -454,10 +454,13 @@ StarterGrant Guests::starter_grant() const {
 WorldSettings Guests::world_settings(bool include_lists) const {
   if (memory_) return {};
   std::lock_guard lock(mutex_);
-  Statement query(db_, "SELECT version,allow_guests,base_drop_multiplier,squad_level_limit,"
-                       "initial_level,forge_min_seconds,forge_max_seconds,super_spawn_cooldown_seconds,area_per_mob,daily_login_stars,"
-                       "cancel_mark_confinement "
-                       "FROM world_settings WHERE id=1");
+  Statement query(
+      db_,
+      "SELECT version,allow_guests,base_drop_multiplier,squad_level_limit,"
+      "initial_level,forge_min_seconds,forge_max_seconds,super_spawn_cooldown_seconds,area_per_mob,daily_login_stars,"
+      "cancel_mark_confinement,shop_legendary_count,shop_mythic_count,"
+      "shop_ultra_count,shop_super_count,shop_refresh_seconds "
+      "FROM world_settings WHERE id=1");
   if (query.step() != SQLITE_ROW) {
     throw std::runtime_error("Missing world settings");
   }
@@ -468,10 +471,18 @@ WorldSettings Guests::world_settings(bool include_lists) const {
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 3)),
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 4)),
                        {sqlite3_column_int64(query.value, 5), sqlite3_column_int64(query.value, 6)},
-                       static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 7)), {},
-                       static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 8)), {},
+                       static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 7)),
+                       {},
+                       static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 8)),
+                       {},
                        static_cast<std::uint32_t>(sqlite3_column_int64(query.value, 9)),
-                       sqlite3_column_int(query.value, 10) != 0, {}};
+                       sqlite3_column_int(query.value, 10) != 0,
+                       {},
+                       {}};
+  for (std::size_t i = 0; i < result.shop.rarity_counts.size(); ++i) {
+    result.shop.rarity_counts[i] = sqlite3_column_int64(query.value, 11 + static_cast<int>(i));
+  }
+  result.shop.refresh_seconds = sqlite3_column_int64(query.value, 15);
   if (include_lists) {
     result.unique_fixed_cooldowns = unique_fixed_cooldowns(db_);
     Statement areas(db_, "SELECT map_id,area_per_mob FROM spawn_area_overrides");
@@ -495,28 +506,37 @@ WorldSettings Guests::world_settings(bool include_lists) const {
   return result;
 }
 
-AdminResult
-Guests::admin_update_settings(const std::string& actor, std::uint64_t version, bool allow_guests,
-                              std::int64_t base_drop_multiplier,
-                              const std::optional<std::vector<InventoryEntry>>& reward_pool,
-                              std::optional<std::int64_t> squad_level_limit,
-                              std::optional<std::int64_t> initial_level,
-                              std::optional<ForgeCooldown> forge_cooldown,
-                              std::optional<std::int64_t> super_spawn_cooldown_seconds,
-                              const std::optional<std::map<std::uint32_t, std::uint32_t>>&
-                                  super_spawn_cooldowns,
-                              std::optional<std::int64_t> area_per_mob,
-                              const std::optional<std::map<std::string, std::uint32_t>>&
-                                  area_per_mob_overrides,
-                              std::optional<std::int64_t> daily_login_stars,
-                              std::optional<bool> cancel_mark_confinement,
-                              const std::optional<std::map<std::uint32_t, std::uint32_t>>&
-                                  fixed_cooldowns) {
+AdminResult Guests::admin_update_settings(
+    const std::string& actor, std::uint64_t version, bool allow_guests,
+    std::int64_t base_drop_multiplier,
+    const std::optional<std::vector<InventoryEntry>>& reward_pool,
+    std::optional<std::int64_t> squad_level_limit, std::optional<std::int64_t> initial_level,
+    std::optional<ForgeCooldown> forge_cooldown,
+    std::optional<std::int64_t> super_spawn_cooldown_seconds,
+    const std::optional<std::map<std::uint32_t, std::uint32_t>>& super_spawn_cooldowns,
+    std::optional<std::int64_t> area_per_mob,
+    const std::optional<std::map<std::string, std::uint32_t>>& area_per_mob_overrides,
+    std::optional<std::int64_t> daily_login_stars, std::optional<bool> cancel_mark_confinement,
+    const std::optional<std::map<std::uint32_t, std::uint32_t>>& fixed_cooldowns,
+    const std::optional<ShopSettings>& shop) {
   if (memory_) return {false, "unavailable-in-rift"};
   std::lock_guard lock(mutex_);
   Transaction transaction(db_);
   if (!administrator(db_, actor)) {
     return {false, "admin-required"};
+  }
+  if (shop) {
+    std::int64_t total{};
+    for (const auto count : shop->rarity_counts) {
+      if (count < 0 || count > 10) {
+        return {false, "invalid-shop-settings"};
+      }
+      total += count;
+    }
+    if (total != 10 || shop->refresh_seconds < 1 ||
+        shop->refresh_seconds > std::numeric_limits<std::uint32_t>::max()) {
+      return {false, "invalid-shop-settings"};
+    }
   }
   if (base_drop_multiplier < 1 ||
       base_drop_multiplier > std::numeric_limits<std::uint32_t>::max()) {
@@ -595,6 +615,13 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
                  "AND account IN (SELECT account FROM hel_confinement);"
                  "DELETE FROM hel_confinement;");
   }
+  if (shop) {
+    run(db_,
+        "UPDATE world_settings SET shop_legendary_count=?1,shop_mythic_count=?2,"
+        "shop_ultra_count=?3,shop_super_count=?4,shop_refresh_seconds=?5 WHERE id=1",
+        shop->rarity_counts[0], shop->rarity_counts[1], shop->rarity_counts[2],
+        shop->rarity_counts[3], shop->refresh_seconds);
+  }
   if (fixed_cooldowns) {
     std::string encoded = "[";
     for (const auto& [type, seconds] : *fixed_cooldowns) {
@@ -626,6 +653,13 @@ Guests::admin_update_settings(const std::string& actor, std::uint64_t version, b
   std::string summary = "更新全局设置（掉落倍率 ×" + std::to_string(base_drop_multiplier) +
                         "，游客=" + (allow_guests ? "允许" : "禁止");
   if (area_per_mob) summary += "，刷怪面积=" + std::to_string(*area_per_mob);
+  if (shop) {
+    summary += "，商店L/M/U/S=" + std::to_string(shop->rarity_counts[0]) + "/" +
+               std::to_string(shop->rarity_counts[1]) + "/" +
+               std::to_string(shop->rarity_counts[2]) + "/" +
+               std::to_string(shop->rarity_counts[3]) +
+               "，刷新间隔=" + std::to_string(shop->refresh_seconds) + "秒";
+  }
   if (cancel_mark_confinement) {
     summary += *cancel_mark_confinement ? "，取消Mark禁足" : "，启用Mark禁足";
   }
