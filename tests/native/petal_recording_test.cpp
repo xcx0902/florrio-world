@@ -1418,10 +1418,10 @@ void starfish_faces_outward() {
       if (i == 35) action(*world, 2, sim::input_defend_bit);
       world->step(.05);
       const auto* body = world->bodies().find(starfish);
-      const auto radial = body->position - world->bodies().find(center)->position;
-      check(near(body->facing.length(), 1) &&
-                near((body->facing * radial.length() - radial).length(), 0),
-            "Starfish points away from its current orbit center as the radius changes");
+      const auto phase = world->profile(starfish)->orbit_phase;
+      const core::Vec2 outward{std::cos(phase), std::sin(phase)};
+      check(near((body->facing - outward).length(), 0),
+            "Starfish follows the flower or Moon orbit phase as the radius changes");
     }
   }
 }

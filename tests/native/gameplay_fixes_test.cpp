@@ -266,8 +266,9 @@ void starfish_and_yucca_attract_to_dummy() {
     const auto radial = body->position - center;
     check(radial.length() > radius, "attraction pulls the petal beyond its attack orbit");
     if (kind == w::Petal::starfish) {
-      check((body->facing * radial.length() - radial).length() < 1e-6,
-            "Starfish keeps its narrow end pointing outward during attraction");
+      const auto phase = value->orbit_phase;
+      check((body->facing - core::Vec2{std::cos(phase), std::sin(phase)}).length() < 1e-6,
+            "Starfish follows its orbit phase during attraction without Lentil");
     }
     bool hit = false;
     for (int i = 0; i < 10 && !hit; ++i) {
@@ -280,6 +281,48 @@ void starfish_and_yucca_attract_to_dummy() {
     }
     check(hit, "the attracted petal reaches and damages the dummy");
   }
+}
+
+void starfish_facing_with_lentil() {
+  w::Loadout loadout{};
+  loadout[0] = {w::Petal::starfish, w::Rarity::ultra};
+  loadout[1] = {w::Petal::lentil, w::Rarity::ultra};
+  auto instance = world(loadout);
+  instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                          {1, sim::input_defend_bit, 0, 0, 255, 1});
+  steps(*instance, 10);
+  core::EntityId starfish, lentil;
+  for (const auto& slot : instance->petal_states()) {
+    if (slot.kind == w::Petal::starfish) starfish = slot.entity;
+    if (slot.kind == w::Petal::lentil) lentil = slot.entity;
+  }
+  check(starfish.valid() && lentil.valid(), "Starfish and Lentil materialize");
+  // Jungle: only Starfish is pulled off the defense orbit. Lentil gives an
+  // independent reference for the direction the narrow end should face.
+  const auto center = instance->bodies().find(player(*instance).body)->position;
+  const auto angle = instance->profile(starfish)->orbit_phase + std::numbers::pi / 3;
+  const auto radius =
+      w::map_object_radius_for_rarity(w::MapObjectKind::target_dummy, w::Rarity::super);
+  // The edge is outside natural reach but within one Ultra Lentil's bonus.
+  const auto dummy = instance->spawn_entity(w::EntityKind::mob, "Target Dummy",
+      center + core::Vec2{std::cos(angle), std::sin(angle)} * (radius + 94), radius, 1e10);
+  instance->profile(dummy)->map_object = w::MapObjectKind::target_dummy;
+  instance->profile(dummy)->rarity = w::Rarity::super;
+  bool pulled_off_axis = false;
+  for (int i = 0; i < 4; ++i) {
+    instance->step(.015);
+    const auto* body = instance->bodies().find(starfish);
+    const auto* opposite = instance->profile(lentil);
+    check(body && opposite && instance->profile(starfish)->attraction_target == dummy &&
+              !opposite->attraction_target.valid(), "only Starfish is drawn to the dummy");
+    const auto phase = opposite->orbit_phase;
+    const core::Vec2 expected{-std::cos(phase), -std::sin(phase)};
+    const auto radial = core::normalized_or(body->position - center, expected, 1e-9);
+    pulled_off_axis |= radial.dot(expected) < .98;
+    check((body->facing - expected).length() < 1e-6,
+          "the displaced Starfish keeps turning opposite Lentil's orbit phase");
+  }
+  check(pulled_off_axis, "the pull separates Starfish's actual bearing from its orbit phase");
 }
 
 void non_extending_attack_petals_stay_neutral() {
@@ -1773,6 +1816,7 @@ int main() {
   try {
     bean_fixed_damage_and_allied_bonus();
     tomato_damage_grows_after_activation();
+    starfish_facing_with_lentil();
     starfish_and_yucca_attract_to_dummy();
     attraction_eligibility();
     non_extending_attack_petals_stay_neutral();
