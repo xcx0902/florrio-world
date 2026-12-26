@@ -561,26 +561,47 @@ void card_keeps_type_and_uses_suit_stats() {
         "Card can reroll all four suits after death");
 }
 
-void nazar_preserves_charges_for_physical_damage() {
+void nazar_absorbs_physical_lightning_and_poison_per_tick() {
   auto instance = world();
-  petal(*instance, w::Petal::nazar, {3065, 3000});
+  const auto nazar = petal(*instance, w::Petal::nazar, {3065, 3000});
   const auto flower = player(*instance).body;
   auto* value = instance->profile(flower);
-  value->status.poison_dps = 100;
-  value->status.poison_until = instance->elapsed() + .001;
-  instance->step(.001);
+
+  // Charge 1: lightning damage is reduced by 98%.
   const auto before_lightning = value->health;
   projectile_hit(*instance, flower, 10, true, w::Petal::blueberries);
   instance->step(.001);
-  check(std::abs(before_lightning - value->health - 10) < 1e-6,
-        "Nazar does not mitigate lightning damage");
-  for (unsigned hit = 0; hit < 4; ++hit) {
-    const auto before = value->health;
-    projectile_hit(*instance, flower, 10, true);
-    instance->step(.001);
-    check(std::abs(before - value->health - (hit < 3 ? .2 : 10)) < 1e-6,
-          "non-physical damage leaves all three Nazar charges available for contact damage");
-  }
+  check(std::abs(before_lightning - value->health - .2) < 1e-6 &&
+            instance->absorb_charges(player(*instance).life) == 2,
+        "Nazar mitigates lightning damage by 98% and consumes one charge");
+
+  // Charge 2: multiple poison sources and a mid-tick expiry boundary in the same tick
+  // must be reduced by 98% while consuming only ONE Nazar charge for that tick.
+  const double before_poison = value->health;
+  value->status.poison_effects.push_back(
+      w::PoisonEffect{.dps = 100.0, .until = instance->elapsed() + .025, .mob = w::Mob::spider});
+  value->status.poison_effects.push_back(
+      w::PoisonEffect{.dps = 100.0, .until = instance->elapsed() + .10, .mob = w::Mob::scorpion});
+  instance->step(.05);
+  // Raw poison in this tick: spider 100*0.025=2.5 + scorpion 100*0.05=5.0 -> 7.5 total; 2% = 0.15.
+  check(std::abs(before_poison - value->health - .15) < 1e-6 &&
+            instance->absorb_charges(player(*instance).life) == 1,
+        "Nazar absorbs all poison sub-events in one tick using a single charge");
+
+  // Charge 3: next tick's poison consumes the third charge and breaks Nazar.
+  const double before_last_charge = value->health;
+  instance->step(.05);
+  // Raw poison in tick 2: scorpion 100*0.05=5.0 -> 2% = 0.10.
+  check(std::abs(before_last_charge - value->health - .10) < 1e-6 &&
+            !instance->profile(nazar) && instance->absorb_charges(player(*instance).life) == 0,
+        "third charge absorbs the next poison tick and breaks Nazar into reload");
+
+  // Unmitigated hit after Nazar breaks.
+  const double before_full = value->health;
+  projectile_hit(*instance, flower, 10, true);
+  instance->step(.001);
+  check(std::abs(before_full - value->health - 10) < 1e-6,
+        "after Nazar breaks, subsequent damage is no longer mitigated");
 }
 
 void lightning_chain_measures_body_edges() {
@@ -881,7 +902,7 @@ int main() {
     privet_bursts_existing_poison_once();
     chip_evades_damage_except_lightning();
     card_keeps_type_and_uses_suit_stats();
-    nazar_preserves_charges_for_physical_damage();
+    nazar_absorbs_physical_lightning_and_poison_per_tick();
     lightning_chain_measures_body_edges();
     egg_hatch_probability_position_and_target();
     crown_summon_and_mummy_totem_exclusion();
