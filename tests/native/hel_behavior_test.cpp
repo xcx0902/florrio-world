@@ -315,6 +315,20 @@ void gambler_equipment_targets_and_corruption() {
   until(*world, world->elapsed() + 1.2);
   check((world->view(flower)->appearance_flags & 512u) == 0,
         "temporary Gambler aura corruption expires after leaving its source");
+  const auto distant_super = world->spawn_mob_from_catalog(
+      w::Mob::gambler, w::Rarity::super, {7100, 6000});
+  world->profile(distant_super)->status.shock_until = 100;
+  world->step(.01);
+  check((world->view(flower)->appearance_flags & 512u) != 0,
+        "Super Gambler aura corrupts flowers well beyond the old 350-unit radius");
+  world->erase_entity(distant_super);
+  until(*world, world->elapsed() + 1.2);
+  const auto far_super = world->spawn_mob_from_catalog(
+      w::Mob::gambler, w::Rarity::super, {8200, 6000});
+  world->profile(far_super)->status.shock_until = 100;
+  world->step(.01);
+  check((world->view(flower)->appearance_flags & 512u) == 0,
+        "Super Gambler aura stops outside its configured edge radius");
 }
 void gambler_rewards_require_player_damage() {
   auto content = std::make_shared<w::WorldCatalog>(*catalog());

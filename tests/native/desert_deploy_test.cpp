@@ -266,7 +266,7 @@ void uranium_coasts_and_detaches() {
   steps(*world, 29);
   require(world->profile(uranium) && !world->profile(uranium)->orbit &&
               near(world->profile(uranium)->effect_radius, 750),
-          "ready Uranium detaches as the same native entity with the fitted aura range");
+          "ready Uranium throws as the same native entity with the fitted aura range");
   action(*world, 2, 0);
   const auto dropped = world->bodies().find(uranium)->position;
   const auto velocity = world->profile(uranium)->knockback;

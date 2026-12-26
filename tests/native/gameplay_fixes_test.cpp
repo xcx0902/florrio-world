@@ -619,26 +619,47 @@ void card_keeps_type_and_uses_suit_stats() {
         "Card can reroll all four suits after death");
 }
 
-void nazar_preserves_charges_for_physical_damage() {
+void nazar_absorbs_physical_lightning_and_poison_per_tick() {
   auto instance = world();
-  petal(*instance, w::Petal::nazar, {3065, 3000});
+  const auto nazar = petal(*instance, w::Petal::nazar, {3065, 3000});
   const auto flower = player(*instance).body;
   auto* value = instance->profile(flower);
-  value->status.poison_dps = 100;
-  value->status.poison_until = instance->elapsed() + .001;
-  instance->step(.001);
+
+  // Charge 1: lightning damage is reduced by 98%.
   const auto before_lightning = value->health;
   projectile_hit(*instance, flower, 10, true, w::Petal::blueberries);
   instance->step(.001);
-  check(std::abs(before_lightning - value->health - 10) < 1e-6,
-        "Nazar does not mitigate lightning damage");
-  for (unsigned hit = 0; hit < 4; ++hit) {
-    const auto before = value->health;
-    projectile_hit(*instance, flower, 10, true);
-    instance->step(.001);
-    check(std::abs(before - value->health - (hit < 3 ? .2 : 10)) < 1e-6,
-          "non-physical damage leaves all three Nazar charges available for contact damage");
-  }
+  check(std::abs(before_lightning - value->health - .2) < 1e-6 &&
+            instance->absorb_charges(player(*instance).life) == 2,
+        "Nazar mitigates lightning damage by 98% and consumes one charge");
+
+  // Charge 2: multiple poison sources and a mid-tick expiry boundary in the same tick
+  // must be reduced by 98% while consuming only ONE Nazar charge for that tick.
+  const double before_poison = value->health;
+  value->status.poison_effects.push_back(
+      w::PoisonEffect{.dps = 100.0, .until = instance->elapsed() + .025, .mob = w::Mob::spider});
+  value->status.poison_effects.push_back(
+      w::PoisonEffect{.dps = 100.0, .until = instance->elapsed() + .10, .mob = w::Mob::scorpion});
+  instance->step(.05);
+  // Raw poison in this tick: spider 100*0.025=2.5 + scorpion 100*0.05=5.0 -> 7.5 total; 2% = 0.15.
+  check(std::abs(before_poison - value->health - .15) < 1e-6 &&
+            instance->absorb_charges(player(*instance).life) == 1,
+        "Nazar absorbs all poison sub-events in one tick using a single charge");
+
+  // Charge 3: next tick's poison consumes the third charge and breaks Nazar.
+  const double before_last_charge = value->health;
+  instance->step(.05);
+  // Raw poison in tick 2: scorpion 100*0.05=5.0 -> 2% = 0.10.
+  check(std::abs(before_last_charge - value->health - .10) < 1e-6 &&
+            !instance->profile(nazar) && instance->absorb_charges(player(*instance).life) == 0,
+        "third charge absorbs the next poison tick and breaks Nazar into reload");
+
+  // Unmitigated hit after Nazar breaks.
+  const double before_full = value->health;
+  projectile_hit(*instance, flower, 10, true);
+  instance->step(.001);
+  check(std::abs(before_full - value->health - 10) < 1e-6,
+        "after Nazar breaks, subsequent damage is no longer mitigated");
 }
 
 void lightning_chain_measures_body_edges() {
@@ -887,39 +908,81 @@ void honey_attracts_mobs_across_range_and_pursuits() {
   instance->step(.05);
   const auto status = instance->petal_slot_status(player(*instance).life)[0];
   const auto honey = status.petals[0];
-  check(honey.valid() && instance->profile(honey) && !instance->profile(honey)->orbit,
-        "activated Honey deploys onto the ground");
-  check(instance->profile(honey)->effect_radius >= 900,
-        "ground Honey has a large attraction radius");
+  check(honey.valid() && instance->profile(honey) && !instance->profile(honey)->orbit &&
+            instance->profile(honey)->knockback.length() > 1000,
+        "activated Honey throws outward radially like Web");
+  check(instance->profile(honey)->effect_radius >= 2200,
+        "ground Honey has a 2200-unit attraction radius");
+  instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+      {2, sim::input_baseline_bit, 0, 0, 255, 1});
+  steps(*instance, 25);
   const auto ground = instance->bodies().find(honey)->position;
   instance->bodies().find(flower)->position = ground + core::Vec2{1500, 0};
 
-  // Mobs far beyond the old 220-unit radius, including standoff/strafe and stationary-idle
-  // pursuers, must approach ground Honey and retain the lock past aggroRadius / zero memory.
+  // Mobs far beyond the old 1000-unit radius, including standoff/strafe, stationary-idle,
+  // and previously uncalibrated mobs (ant_baby, ladybug_shiny), must approach Honey at full speed.
   const auto scorpion = instance->spawn_mob_from_catalog(
-      w::Mob::scorpion, w::Rarity::common, ground + core::Vec2{0, 750});
+      w::Mob::scorpion, w::Rarity::common, ground + core::Vec2{0, 1500});
   const auto starfish = instance->spawn_mob_from_catalog(
       w::Mob::starfish, w::Rarity::common, ground + core::Vec2{750, 0});
   const auto crab = instance->spawn_mob_from_catalog(
       w::Mob::crab, w::Rarity::common, ground + core::Vec2{-400, 0});
+  const auto baby_ant = instance->spawn_mob_from_catalog(
+      w::Mob::ant_baby, w::Rarity::common, ground + core::Vec2{420, -420});
+  const auto shiny_bug = instance->spawn_mob_from_catalog(
+      w::Mob::ladybug_shiny, w::Rarity::common, ground + core::Vec2{-420, -420});
   const auto jellyfish = instance->spawn_mob_from_catalog(
       w::Mob::jellyfish, w::Rarity::common, ground + core::Vec2{0, -400});
   const auto square = instance->spawn_mob_from_catalog(
       w::Mob::square, w::Rarity::common, ground + core::Vec2{0, 200});
-  for (const auto mob : {scorpion, starfish, crab, jellyfish, square}) {
+  for (const auto mob : {scorpion, starfish, crab, baby_ant, shiny_bug, jellyfish, square}) {
     instance->profile(mob)->damage = 0;
   }
   steps(*instance, 40);
-  check((instance->bodies().find(scorpion)->position - ground).length() < 450,
-        "Scorpion is lured across long range and approaches inside its normal 500 standoff");
+  check((instance->bodies().find(scorpion)->position - ground).length() < 1100,
+        "Scorpion is lured across the expanded 2200-unit radius");
   check((instance->bodies().find(starfish)->position - ground).length() < 550,
         "Starfish is attracted by Honey despite stationary idle behavior");
   check((instance->bodies().find(crab)->position - ground).length() < 200,
         "Crab walks directly to Honey instead of holding standoff");
+  check((instance->bodies().find(baby_ant)->position - ground).length() < 150 &&
+            (instance->bodies().find(shiny_bug)->position - ground).length() < 150,
+        "Baby Ant and Shiny Ladybug chase Honey at full ~300 speed instead of 65");
   check((instance->view(jellyfish)->mob_state & 1) == 0,
         "Jellyfish remains immune to Honey");
   check((instance->view(square)->mob_state & 1) == 0,
         "Square remains immune to Honey");
+
+  // Confirm 15s Honey immunity cadence: still attracted past 6s, immune after 15s.
+  steps(*instance, 120);  // +6s (total 8s)
+  check((instance->view(baby_ant)->mob_state & 1) != 0,
+        "Honey lure persists past the old 6-second immunity cutoff");
+  steps(*instance, 160);  // +8s (total 16s > 15s)
+  check(std::any_of(instance->events().begin(), instance->events().end(), [&](const auto& event) {
+          return event.template is<w::event::MobHoneyImmune>() && event.entity == baby_ant;
+        }),
+        "Honey immunity develops after 15 seconds of cumulative exposure");
+
+  // Verify Web, Electric Web, Monstera, and Uranium respect A+B activation delay and throw outward.
+  for (const auto kind : {w::Petal::web, w::Petal::electric_web, w::Petal::monstera, w::Petal::uranium}) {
+    w::Loadout throw_eq{};
+    throw_eq[0] = {kind, w::Rarity::common};
+    auto w_throw = world(throw_eq);
+    const auto entity = w_throw->petal_states().front().entity;
+    w_throw->enqueue_input(
+        core::ConnectionId(1), player(*w_throw).life,
+        {1, static_cast<std::uint8_t>(sim::input_baseline_bit | sim::input_attack_bit), 0, 0, 255, 1});
+    w_throw->step(.05);
+    check(w_throw->profile(entity) && w_throw->profile(entity)->orbit,
+          "throwable petal waits for its A+B activation delay before launching");
+    steps(*w_throw, kind == w::Petal::uranium ? 28 : 8);
+    const auto* prof = w_throw->profile(entity);
+    check(prof && !prof->orbit &&
+              (kind == w::Petal::web || kind == w::Petal::electric_web
+                   ? prof->web_flight && prof->velocity.length() > 1000
+                   : prof->knockback.length() > 1000),
+          "throwable petal launches radially outward once A+B activation delay finishes");
+  }
 }
 
 void carrot_radial_launch_range_and_bounces() {
@@ -1060,6 +1123,78 @@ void grapes_and_peas_cluster_defend_and_poison() {
   check(instance->profile(target)->health < after_hit_hp - 15.0,
         "Grapes poison deals sustained poison damage over its duration");
 }
+
+void status_corrupted_players_pvp_without_corruption_petal() {
+  auto make_coop = [](w::Loadout first_eq = {}, w::Loadout second_eq = {}) {
+    auto instance = world(first_eq, {}, 0, "garden");
+    instance->set_squad_handler([](core::AccountId) {
+      return std::vector{core::AccountId(1), core::AccountId(2)};
+    });
+    instance->enqueue_loadout(core::AccountId(2), second_eq);
+    instance->enqueue_join(core::AccountId(2), core::ConnectionId(2));
+    instance->step(.05);
+    const auto p1 = instance->players().find_account(core::AccountId(1))->body;
+    const auto p2 = instance->players().find_account(core::AccountId(2))->body;
+    for (const auto body : {p1, p2}) {
+      instance->profile(body)->status.invulnerable_until = 0;
+      instance->profile(body)->armor = 0;
+    }
+    return instance;
+  };
+  auto collide_and_damage = [](w::WorldInstance& instance) {
+    const auto p1 = instance.players().find_account(core::AccountId(1))->body;
+    const auto p2 = instance.players().find_account(core::AccountId(2))->body;
+    instance.bodies().find(p1)->position = {3000, 3000};
+    instance.profile(p1)->previous_position = {3000, 3000};
+    instance.bodies().find(p2)->position = {3025, 3000};
+    instance.profile(p2)->previous_position = {3025, 3000};
+    const double hp1 = instance.profile(p1)->health;
+    const double hp2 = instance.profile(p2)->health;
+    instance.step(.05);
+    return std::pair{hp1 - instance.profile(p1)->health, hp2 - instance.profile(p2)->health};
+  };
+
+  // 1. Two status-corrupted players (e.g. Gambler aura) PvP each other on cooperative maps.
+  {
+    auto instance = make_coop();
+    const auto p1 = instance->players().find_account(core::AccountId(1))->body;
+    const auto p2 = instance->players().find_account(core::AccountId(2))->body;
+    instance->profile(p1)->status.corrupted_until = instance->elapsed() + 10;
+    instance->profile(p2)->status.corrupted_until = instance->elapsed() + 10;
+    const auto [d1, d2] = collide_and_damage(*instance);
+    check(d1 > 0 && d2 > 0,
+          "two status-corrupted players can PvP each other even on cooperative maps");
+  }
+  // 2. One status-corrupted player and one normal player cannot PvP.
+  {
+    auto instance = make_coop();
+    const auto p1 = instance->players().find_account(core::AccountId(1))->body;
+    instance->profile(p1)->status.corrupted_until = instance->elapsed() + 10;
+    const auto [d1, d2] = collide_and_damage(*instance);
+    check(d1 == 0 && d2 == 0,
+          "a status-corrupted player cannot PvP a non-corrupted player");
+  }
+  // 3. Two players with Corruption petal equipped (no Gambler status) must NOT PvP.
+  {
+    w::Loadout corr{};
+    corr[0] = {w::Petal::corruption, w::Rarity::ultra};
+    auto instance = make_coop(corr, corr);
+    const auto [d1, d2] = collide_and_damage(*instance);
+    check(d1 == 0 && d2 == 0,
+          "players corrupted only by the Corruption petal cannot PvP each other");
+  }
+  // 4. One status-corrupted player and one Corruption-petal player must NOT PvP.
+  {
+    w::Loadout corr{};
+    corr[0] = {w::Petal::corruption, w::Rarity::ultra};
+    auto instance = make_coop({}, corr);
+    const auto p1 = instance->players().find_account(core::AccountId(1))->body;
+    instance->profile(p1)->status.corrupted_until = instance->elapsed() + 10;
+    const auto [d1, d2] = collide_and_damage(*instance);
+    check(d1 == 0 && d2 == 0,
+          "Corruption petal does not opt a player into status-corrupted PvP");
+  }
+}
 }  // namespace
 
 void summon_and_mecha_missile_prioritize_player_nearest() {
@@ -1161,6 +1296,7 @@ int main() {
     honey_attracts_mobs_across_range_and_pursuits();
     carrot_radial_launch_range_and_bounces();
     grapes_and_peas_cluster_defend_and_poison();
+    status_corrupted_players_pvp_without_corruption_petal();
     poo_changes_acquisition_only();
     moon_orbit_and_bubble_recipient();
     moon_anchor_petal_reload_and_radial_direction();
@@ -1169,7 +1305,7 @@ int main() {
     privet_bursts_existing_poison_once();
     chip_evades_damage_except_lightning();
     card_keeps_type_and_uses_suit_stats();
-    nazar_preserves_charges_for_physical_damage();
+    nazar_absorbs_physical_lightning_and_poison_per_tick();
     lightning_chain_measures_body_edges();
     egg_hatch_probability_position_and_target();
     crown_summon_and_mummy_totem_exclusion();

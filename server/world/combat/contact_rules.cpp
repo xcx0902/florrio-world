@@ -358,7 +358,9 @@ InteractionRules::Response InteractionRules::collision(const Collider& left,
   // Garden-3: siblings separate, but summons from other squad members pass
   // through one another. This is physical, independent of PvP attack rights.
   if (both_mobs) {
-    if (a.owner.valid() && b.owner.valid() && a.owner != b.owner && squadmates(a.owner, b.owner)) {
+    if (a.owner.valid() && b.owner.valid() && a.owner != b.owner &&
+        !(status_corrupted_account(a.owner) && status_corrupted_account(b.owner)) &&
+        squadmates(a.owner, b.owner)) {
       return Response::ignore;
     }
     if ((a.mob == Mob::ant_hole || b.mob == Mob::ant_hole) && a.owner == b.owner) {

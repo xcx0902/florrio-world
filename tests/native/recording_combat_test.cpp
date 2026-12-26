@@ -1264,11 +1264,15 @@ void sewers_nazar_three_charges() {
   const double start = poisoned->profile(target)->health;
   poisoned->profile(target)->status.poison_dps = 60;
   poisoned->profile(target)->status.poison_until = poisoned->elapsed() + .2;
-  for (int tick = 0; tick < 4; ++tick) poisoned->step(.05);
-  check(near(poisoned->profile(target)->health, start - 12) &&
-            equipped(*poisoned, 0).valid() &&
-            near(poisoned->petal_slot_status(player(*poisoned).life)[0].health_fraction, 1),
-        "poison deals full damage without consuming Nazar's contact-damage charges");
+  for (int tick = 0; tick < 3; ++tick) poisoned->step(.05);
+  // Each 0.05s tick deals 3.0 raw poison; Nazar reduces each of the first 3 ticks by 98% (0.06 each).
+  check(near(poisoned->profile(target)->health, start - 0.18) &&
+            !equipped(*poisoned, 0).valid() &&
+            near(poisoned->petal_slot_status(player(*poisoned).life)[0].health_fraction, 0),
+        "poison ticks consume one Nazar charge per tick and mitigate 98 percent per tick");
+  poisoned->step(.05);
+  check(near(poisoned->profile(target)->health, start - 3.18),
+        "after Nazar charges expire, subsequent poison ticks deal full damage");
 }
 
 void sewers_bulb_exported_radius_and_activation() {
