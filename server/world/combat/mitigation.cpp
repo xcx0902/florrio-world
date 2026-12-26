@@ -358,7 +358,7 @@ double WorldInstance::HealthPass::absorb_with_petals(Hit hit, double amount) {
     if (slot.owner_life == body.life && world.petal_enabled(slot) &&
         (slot.kind == Petal::cotton || slot.kind == Petal::magic_cotton ||
          (slot.kind == Petal::rubber && change.kind == DamageKind::lightning) ||
-         (slot.kind == Petal::lotus && slot.copy_index == 0))) {
+         slot.kind == Petal::lotus)) {
       absorbers.push_back(&slot);
     }
   }
@@ -381,7 +381,8 @@ double WorldInstance::HealthPass::absorb_with_petals(Hit hit, double amount) {
       const double start = change.interval_start > 0 ? change.interval_start
                                                      : world.elapsed_ - change.interval_seconds;
       auto [budget, inserted] = lotus_budgets.try_emplace(
-          std::tuple{body.id, slot->loadout_slot, start}, attr->second * change.interval_seconds);
+          std::tuple{body.id, slot->loadout_slot, slot->copy_index, start},
+          attr->second * change.interval_seconds);
       (void)inserted;
       const double negated = std::min(amount, budget->second);
       amount -= negated;

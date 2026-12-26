@@ -155,9 +155,9 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       if (const auto* tomato_rules = definition_for_rarity(slot.kind, slot.rarity);
           tomato_rules && tomato_rules->damage_range) {
         // Activation is the catalog's one-second delay. Growth then takes one
-        // second; the local radius choice is a modest 1.5x visual/collision scale.
+        // second, inflating the hitbox and display radius up to 2.5x.
         constexpr double growth_seconds = 1.0;
-        constexpr double maximum_radius_scale = 1.5;
+        constexpr double maximum_radius_scale = 2.5;
         const double progress = std::clamp(
             (slot.active_seconds - slot.activation_seconds) / growth_seconds, 0.0, 1.0);
         const auto& damage_range = *tomato_rules->damage_range;

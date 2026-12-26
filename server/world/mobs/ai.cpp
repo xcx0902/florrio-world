@@ -218,6 +218,8 @@ void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {
                            brain.flee_until > elapsed_ || brain.leader.valid() ||
                            (mob.mob == Mob::centipede_desert && brain.underground) ||
                            (mob.mob == Mob::worm && (brain.surface_at > 0 || !brain.underground)) ||
+                           (mob.mob == Mob::sandstorm && mob.rarity >= Rarity::super &&
+                            !mob.owner.valid()) ||
                            mob.status.undead(elapsed_) || mob.mob == Mob::beetle_pharaoh;
     if (!full_rate && !due(*body)) {
       brain.lod_pending_dt += dt;

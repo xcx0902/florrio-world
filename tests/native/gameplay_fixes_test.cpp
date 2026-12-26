@@ -6,6 +6,7 @@
 #include <iostream>
 #include <memory>
 #include <numbers>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -181,17 +182,17 @@ void tomato_damage_grows_after_activation() {
     for (int i = 0; i < 10; ++i) instance->step(.05);
     const double middle = (low + high) / 2;
     check(std::abs(value->damage - middle) < 1e-5 &&
-              std::abs(value->radius - base_radius * 1.25) < 1e-6 &&
+              std::abs(value->radius - base_radius * 1.75) < 1e-6 &&
               std::abs(value->display_radius - value->radius) < 1e-9,
           "Tomato damage and collision/display radius grow together halfway through");
     for (int i = 0; i < 10; ++i) instance->step(.05);
     check(std::abs(value->damage - high) < 1e-5 &&
-              std::abs(value->radius - base_radius * 1.5) < 1e-6 &&
+              std::abs(value->radius - base_radius * 2.5) < 1e-6 &&
               std::abs(value->display_radius - value->radius) < 1e-9,
           "Tomato reaches and clamps at maximum damage and radius after one growth second");
     for (int i = 0; i < 20; ++i) instance->step(.05);
     check(std::abs(value->damage - high) < 1e-5 &&
-              std::abs(value->radius - base_radius * 1.5) < 1e-6,
+              std::abs(value->radius - base_radius * 2.5) < 1e-6,
           "A fully grown Tomato keeps its maximum values");
 
     const auto target = instance->spawn_mob(w::Mob::rock,
@@ -863,6 +864,232 @@ void honey_attracts_mobs_across_range_and_pursuits() {
   check((instance->view(square)->mob_state & 1) == 0,
         "Square remains immune to Honey");
 }
+
+void duplicator_split_petals_apply_effects() {
+  const w::TalentSet super_dup{85, 90, 91};
+  // 1. Lentil split 1 -> 2 doubles petal attraction range.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::lentil, w::Rarity::ultra};
+    auto single = world(loadout);
+    auto duplicated = world(loadout, super_dup);
+    const double one = single->player_stats(player(*single).life).petal_attraction;
+    const double two = duplicated->player_stats(player(*duplicated).life).petal_attraction;
+    check(one > 0 && std::abs(two - one * 2.0) < 1e-6,
+          "Duplicated Lentil doubles petal attraction range");
+  }
+  // 2. Faster split 1 -> 2 doubles orbit speed bonus.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::faster, w::Rarity::ultra};
+    auto single = world(loadout);
+    auto duplicated = world(loadout, super_dup);
+    const double one = single->player_stats(player(*single).life).orbit_speed_multiplier - 1.0;
+    const double two =
+        duplicated->player_stats(player(*duplicated).life).orbit_speed_multiplier - 1.0;
+    check(one > 0 && std::abs(two - one * 2.0) < 1e-6,
+          "Duplicated Faster doubles orbit speed bonus");
+  }
+  // 3. Leaf split 1 -> 2 doubles equipped healing rate.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::leaf, w::Rarity::common};
+    auto single = world(loadout);
+    auto duplicated = world(loadout, super_dup);
+    steps(*single, 40);
+    steps(*duplicated, 40);
+    const auto single_body = player(*single).body;
+    const auto dup_body = player(*duplicated).body;
+    single->profile(single_body)->health = 50;
+    duplicated->profile(dup_body)->health = 50;
+    single->step(.05);
+    duplicated->step(.05);
+    const double healed_one = single->profile(single_body)->health - 50;
+    const double healed_two = duplicated->profile(dup_body)->health - 50;
+    check(healed_one > 0 && std::abs(healed_two - healed_one * 2.0) < 1e-4,
+          "Duplicated Leaf heals at twice the single-copy rate");
+  }
+  // 4. Lotus split 1 -> 2 doubles poison negation budget.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::lotus, w::Rarity::common};
+    auto single = world(loadout);
+    auto duplicated = world(loadout, super_dup);
+    steps(*single, 60);
+    steps(*duplicated, 60);
+    const auto one_neg = single->player_stats(player(*single).life).poison_negation_per_second;
+    const auto two_neg =
+        duplicated->player_stats(player(*duplicated).life).poison_negation_per_second;
+    check(one_neg > 0 && std::abs(two_neg - one_neg * 2.0) < 1e-6,
+          "Duplicated Lotus doubles poison negation stat");
+    const auto sb = player(*single).body;
+    const auto db = player(*duplicated).body;
+    const double start_hp = single->profile(sb)->max_health;
+    single->profile(sb)->health = start_hp;
+    duplicated->profile(db)->health = start_hp;
+    single->profile(sb)->status.poison_dps = one_neg * 2.5;
+    single->profile(sb)->status.poison_until = single->elapsed() + 2.0;
+    duplicated->profile(db)->status.poison_dps = one_neg * 2.5;
+    duplicated->profile(db)->status.poison_until = duplicated->elapsed() + 2.0;
+    single->step(.05);
+    duplicated->step(.05);
+    const double lost_one = start_hp - single->profile(sb)->health;
+    const double lost_two = start_hp - duplicated->profile(db)->health;
+    check(lost_one > lost_two && std::abs((lost_one - lost_two) - one_neg * 0.05) < 1e-4,
+          "Duplicated Lotus copies each absorb their own poison DPS budget");
+  }
+  // 5. Triangle split 1 -> 2 grants the second Triangle bonus damage.
+  {
+    w::Loadout loadout{};
+    loadout[0] = {w::Petal::triangle, w::Rarity::common};
+    auto duplicated = world(loadout, super_dup);
+    steps(*duplicated, 60);
+    auto rules = duplicated->combat_rules();
+    rules.orbit_speed = .001;
+    duplicated->set_combat_rules(rules);
+    const auto tri = duplicated->petal_states().front().entity;
+    check(tri.valid(), "Duplicated Triangle finishes recharging");
+    const auto pos = duplicated->bodies().find(tri)->position;
+    const auto target = duplicated->spawn_mob(w::Mob::rock, pos, 50, 1e6);
+    duplicated->profile(target)->armor = 0;
+    duplicated->profile(target)->damage = 0;
+    const auto& row = *catalog()->petal(w::Petal::triangle).rarities[w::Rarity::common];
+    const double expected =
+        row.attributes.at("triangle_base_damage") + row.attributes.at("triangle_bonus_damage");
+    duplicated->step(.05);
+    double dealt = 0;
+    for (const auto& event : duplicated->events()) {
+      const auto* change = event.get<w::event::HealthChange>();
+      if (event.entity == target && change && change->hit.source.entity == tri &&
+          change->delta < 0) {
+        dealt = -change->delta;
+        break;
+      }
+    }
+    check(std::abs(dealt - expected) < 1e-4,
+          "Duplicated Triangle counts its split copy toward bonus damage");
+  }
+}
+
+void wild_sandstorm_wanders_randomly_and_super_pulls() {
+  // 1. Wild Sandstorm periodically changes heading instead of flying straight forever.
+  {
+    auto instance = world();
+    const auto storm = instance->spawn_mob_from_catalog(
+        w::Mob::sandstorm, w::Rarity::common, {4500, 4500});
+    instance->profile(storm)->max_health = instance->profile(storm)->health = 1e6;
+    instance->profile(storm)->damage = 0;
+    unsigned heading_changes = 0;
+    core::Vec2 last_window_dir{};
+    core::Vec2 window_start = instance->bodies().find(storm)->position;
+    for (int window = 0; window < 8; ++window) {
+      steps(*instance, 20);  // 1.0s
+      const auto* body = instance->bodies().find(storm);
+      check(body != nullptr, "Wild Sandstorm remains alive while wandering");
+      const auto now = body->position;
+      const auto dir = core::normalized_or(now - window_start, {1, 0}, 1e-9);
+      if (window > 0 && dir.dot(last_window_dir) < 0.85) {
+        ++heading_changes;
+      }
+      last_window_dir = dir;
+      window_start = now;
+    }
+    check(heading_changes >= 2,
+          "Wild Sandstorm periodically changes its wandering heading");
+  }
+  // 2. Super+ wild Sandstorm pulls nearby players and movable mobs, not petals or stationary mobs;
+  //    Soil increases mass to resist the pull; Ultra Sandstorm does not pull.
+  {
+    auto instance = world();
+    const auto flower = player(*instance).body;
+    instance->profile(flower)->status.invulnerable_until = 100;
+    instance->bodies().find(flower)->position = {3400, 3000};
+    const auto petal_id = petal(*instance, w::Petal::basic, {3465, 3000});
+    const auto beetle = instance->spawn_mob_from_catalog(
+        w::Mob::beetle, w::Rarity::common, {3000, 3400});
+    const auto rock = instance->spawn_mob_from_catalog(
+        w::Mob::rock, w::Rarity::common, {3000, 2600});
+    const auto storm = instance->spawn_mob(w::Mob::sandstorm, {3000, 3000}, 100, 1e9);
+    instance->profile(storm)->rarity = w::Rarity::super;
+    instance->profile(storm)->damage = 0;
+    instance->profile(beetle)->damage = 0;
+    instance->profile(beetle)->max_health = instance->profile(beetle)->health = 1e6;
+    const auto rock_start = instance->bodies().find(rock)->position;
+    steps(*instance, 6);
+    check(instance->bodies().find(flower)->position.x < 3380,
+          "Super Sandstorm pulls nearby player inward");
+    check(instance->profile(beetle) && instance->profile(beetle)->knockback.y < -10,
+          "Super Sandstorm pulls nearby movable mob inward");
+    check(instance->bodies().find(rock)->position == rock_start &&
+              instance->profile(rock)->knockback == core::Vec2{},
+          "Super Sandstorm does not pull stationary immovable mobs");
+    check(instance->profile(petal_id) && instance->profile(petal_id)->knockback == core::Vec2{},
+          "Super Sandstorm does not pull petals");
+  }
+  {
+    w::Loadout soil_loadout{};
+    soil_loadout[0] = {w::Petal::soil, w::Rarity::ultra};
+    auto bare = world();
+    auto heavy = world(soil_loadout);
+    bare->bodies().find(player(*bare).body)->position = {3400, 3000};
+    heavy->bodies().find(player(*heavy).body)->position = {3400, 3000};
+    const auto s1 = bare->spawn_mob(w::Mob::sandstorm, {3000, 3000}, 100, 1e9);
+    const auto s2 = heavy->spawn_mob(w::Mob::sandstorm, {3000, 3000}, 100, 1e9);
+    bare->profile(s1)->rarity = w::Rarity::super;
+    heavy->profile(s2)->rarity = w::Rarity::super;
+    bare->step(.05);
+    heavy->step(.05);
+    const double bare_pull = -bare->profile(player(*bare).body)->knockback.x;
+    const double heavy_pull = -heavy->profile(player(*heavy).body)->knockback.x;
+    check(bare_pull > 50 && heavy_pull > 0 && heavy_pull < bare_pull * 0.6,
+          "Soil reduces Super Sandstorm pull acceleration on heavier flowers");
+  }
+  {
+    auto instance = world();
+    const auto flower = player(*instance).body;
+    instance->bodies().find(flower)->position = {3400, 3000};
+    const auto storm = instance->spawn_mob(w::Mob::sandstorm, {3000, 3000}, 100, 1e9);
+    instance->profile(storm)->rarity = w::Rarity::ultra;
+    instance->step(.05);
+    check(instance->profile(flower)->knockback == core::Vec2{},
+          "Ultra Sandstorm does not pull nearby players");
+  }
+}
+
+void super_bush_summons_diverse_ultra_jungle_mobs() {
+  auto instance = world();
+  instance->profile(player(*instance).body)->status.invulnerable_until = 1000;
+  const auto bush = instance->spawn_mob(w::Mob::bush, {3200, 3200}, 80, 1e9);
+  instance->profile(bush)->rarity = w::Rarity::super;
+  instance->profile(bush)->armor = 0;
+  std::set<w::Mob> seen_species;
+  for (int wave = 0; wave < 25; ++wave) {
+    // Keep damaging the Bush and clearing earlier summons so multiple summon rolls occur.
+    for (const auto& entity : instance->visible_entities()) {
+      if (entity.kind == w::EntityKind::mob && entity.id != bush) {
+        check(entity.rarity == w::Rarity::ultra,
+              "Super Bush summons Ultra jungle mobs");
+        seen_species.insert(entity.mob);
+        instance->erase_entity(entity.id);
+      }
+    }
+    projectile_hit(*instance, bush, 100);
+    steps(*instance, 22);
+  }
+  for (const auto& entity : instance->visible_entities()) {
+    if (entity.kind == w::EntityKind::mob && entity.id != bush) {
+      check(entity.rarity == w::Rarity::ultra, "Super Bush summons Ultra jungle mobs");
+      seen_species.insert(entity.mob);
+    }
+  }
+  check(seen_species.size() >= 3,
+        "Super Bush summons multiple Jungle mob species instead of only Firefly");
+  for (const auto kind : seen_species) {
+    check(kind == w::Mob::firefly || kind == w::Mob::leafbug || kind == w::Mob::mantis ||
+              kind == w::Mob::termite_soldier || kind == w::Mob::wasp,
+          "Super Bush only summons its configured Jungle species");
+  }
+}
 }  // namespace
 
 int main() {
@@ -873,6 +1100,9 @@ int main() {
     dandelion_copies_follow_the_orbit();
     dust_fans_out_when_attacking();
     honey_attracts_mobs_across_range_and_pursuits();
+    duplicator_split_petals_apply_effects();
+    wild_sandstorm_wanders_randomly_and_super_pulls();
+    super_bush_summons_diverse_ultra_jungle_mobs();
     poo_changes_acquisition_only();
     moon_orbit_and_bubble_recipient();
     moon_anchor_petal_reload_and_radial_direction();

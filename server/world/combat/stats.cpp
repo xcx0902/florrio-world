@@ -135,7 +135,7 @@ void WorldInstance::recompute_player_stats(core::LifeId life) {
   const auto* root = active_root(life);
   for (const auto i : petal_indices(life)) {
     auto& slot = petal_slots_[i];
-    if (slot.kind == Petal::none || slot.copy_index > 0 ||
+    if (slot.kind == Petal::none ||
         !equipment_enabled || !petal_enabled(slot)) {
       continue;
     }

@@ -47,8 +47,8 @@ struct WorldInstance::HealthPass {
   std::vector<std::size_t> psionic_candidates;
   std::vector<core::EntityId> psionic_neighbors;
   std::vector<const PetalSlot*> absorbers;
-  // Different poison sources in the same interval share each Lotus's finite DPS budget.
-  std::map<std::tuple<core::EntityId, std::size_t, double>, double> lotus_budgets;
+  // Different poison sources in the same interval share each Lotus copy's finite DPS budget.
+  std::map<std::tuple<core::EntityId, std::size_t, unsigned, double>, double> lotus_budgets;
 };
 
 }  // namespace florr::world

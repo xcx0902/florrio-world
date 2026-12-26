@@ -125,7 +125,7 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
         int count = 0;
         for (const auto& slot : petal_slots_) {
           if (slot.owner_life == value.owner_life && petal_enabled(slot) &&
-              slot.kind == Petal::triangle && slot.copy_index == 0 &&
+              slot.kind == Petal::triangle &&
               client_rarity(slot.rarity) == boost_rarity) {
             ++count;
           }
