@@ -29,7 +29,7 @@ const state = {
 const errors = {
   'invalid-token': '当前账号未登录或已失效，请先在同一地址登录游戏。',
   'admin-required': '当前账号没有管理员权限。',
-  'version-conflict': '数据已发生变化（若玩家正在游玩，可点击「实时合并保存」直接生效，或重新载入后再修改）。',
+  'version-conflict': '数据已发生变化。请重新载入后再修改，当前草稿尚未保存。',
   'invalid-request': '输入无效，请检查后重试。',
   'invalid-profile': '库存包含重复花瓣或无效数量。',
   'invalid-inventory': '初始花瓣包含重复项或无效数量。',
@@ -59,7 +59,6 @@ const errors = {
   'unknown-audit': '操作记录不存在。',
   'not-undoable': '该操作不支持撤销。',
   'already-undone': '该操作已被撤销。',
-  'not-confined': '该玩家当前未被禁足，也不在地狱中。',
 };
 
 /* ==================== THEME & TOAST ==================== */
@@ -150,20 +149,6 @@ function activeBan(user) {
   return user?.ban && (user.ban.permanent || user.ban.expiresAt * 1000 > Date.now());
 }
 
-function activeHel(user) {
-  return Number.isFinite(user?.helUntil) && user.helUntil * 1000 > Date.now();
-}
-
-function formatRemainingDuration(untilSeconds) {
-  const remaining = Math.max(0, Math.ceil(untilSeconds - Date.now() / 1000));
-  if (remaining < 60) return `${remaining} 秒`;
-  const hours = Math.floor(remaining / 3600);
-  const minutes = Math.floor((remaining % 3600) / 60);
-  const seconds = remaining % 60;
-  if (hours > 0) return `${hours} 小时 ${minutes} 分`;
-  return seconds > 0 ? `${minutes} 分 ${seconds} 秒` : `${minutes} 分钟`;
-}
-
 /* ==================== USERS ROSTER ==================== */
 function syncQuickFilterCards() {
   const onlineOnly = $('online-only').checked;
@@ -185,7 +170,6 @@ function renderUsers() {
   const filtered = state.users.filter((user) => {
     if (onlineOnly && !user.online) return false;
     if (roleFilter === 'banned' && !activeBan(user)) return false;
-    if (roleFilter === 'hel' && !activeHel(user)) return false;
     if (roleFilter === 'admin' && !user.isAdmin) return false;
     return [user.name, user.id, user.map, user.guild?.name || '', user.guild?.tag || ''].some((value) =>
       value.toLowerCase().includes(query),
@@ -213,15 +197,11 @@ function renderUsers() {
 
   const onlineTotal = state.users.filter((user) => user.online).length;
   const bannedTotal = state.users.filter((user) => activeBan(user)).length;
-  const helTotal = state.users.filter((user) => activeHel(user)).length;
   const adminTotal = state.users.filter((user) => user.isAdmin).length;
   $('total-count').textContent = state.users.length;
   $('online-count').textContent = onlineTotal;
   if ($('banned-count')) $('banned-count').textContent = bannedTotal;
   if ($('admin-count')) $('admin-count').textContent = adminTotal;
-  if ($('users-filter-hel')) {
-    $('users-filter-hel').textContent = helTotal > 0 ? `仅地狱禁足 (${helTotal})` : '仅地狱禁足';
-  }
   const badge = $('tab-online-badge');
   if (badge) {
     badge.textContent = String(onlineTotal);
@@ -255,13 +235,6 @@ function renderUsers() {
       mark.textContent = user.ban.permanent ? '永久封禁' : '已封禁';
       title.append(mark);
     }
-    if (activeHel(user)) {
-      const mark = document.createElement('span');
-      mark.className = 'hel-mark';
-      mark.textContent = '地狱禁足';
-      mark.title = `剩余 ${formatRemainingDuration(user.helUntil)}`;
-      title.append(mark);
-    }
     const id = document.createElement('span');
     id.className = 'user-id';
     id.textContent = user.id.slice(0, 12);
@@ -289,10 +262,7 @@ function renderUsers() {
   $('users-page-info').textContent = `第 ${state.usersPage + 1} / ${pages} 页`;
   $('users-previous-page').disabled = state.usersPage === 0;
   $('users-next-page').disabled = state.usersPage === pages - 1;
-  if (state.user) {
-    renderBan();
-    renderHel();
-  }
+  if (state.user) renderBan();
 }
 
 for (const card of document.querySelectorAll('[data-quick-filter]')) {
@@ -896,10 +866,7 @@ $('bulk-grant-form')?.addEventListener('submit', async (event) => {
   if (clearing && !window.confirm(`确定清空 ${user.name || user.id.slice(0, 12)} 选定稀有度的全部花瓣吗？`)) {
     return;
   }
-  const useLiveMerge = mode === 'add' || mode === 'min';
-  const body = useLiveMerge
-    ? { ignoreVersion: true, mode, rarityMin, rarityMax, count }
-    : { version: user.version, mode, rarityMin, rarityMax, count };
+  const body = { version: user.version, mode, rarityMin, rarityMax, count };
   if ($('bulk-level').value !== '') body.level = Number($('bulk-level').value);
   if ($('bulk-stars').value !== '') body.stars = Number($('bulk-stars').value);
 
@@ -910,23 +877,10 @@ $('bulk-grant-form')?.addEventListener('submit', async (event) => {
   $('close-editor').disabled = true;
   message('bulk-status', '');
   try {
-    let result;
-    try {
-      result = await api('users/' + user.id + '/bulk-grant', {
-        method: 'POST',
-        body: JSON.stringify(body),
-      });
-    } catch (error) {
-      if (!useLiveMerge && String(error.message || '').includes('数据已发生变化') &&
-          window.confirm('该玩家正在游玩导致存档版本已变化，是否忽略版本冲突并直接执行？')) {
-        result = await api('users/' + user.id + '/bulk-grant', {
-          method: 'POST',
-          body: JSON.stringify({ ...body, ignoreVersion: true }),
-        });
-      } else {
-        throw error;
-      }
-    }
+    const result = await api('users/' + user.id + '/bulk-grant', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
     $('bulk-grant-dialog').close();
     await loadUser(user.id);
     const doneText = clearing
@@ -973,81 +927,9 @@ function renderBan() {
       m.textContent = state.user.ban.permanent ? '永久封禁' : '已封禁';
       items.push(m);
     }
-    if (activeHel(state.user)) {
-      const m = document.createElement('span');
-      m.className = 'hel-mark';
-      m.textContent = '地狱禁足';
-      items.push(m);
-    }
     badges.replaceChildren(...items);
   }
 }
-function renderHel() {
-  const panel = $('hel-panel');
-  if (!panel) return;
-  const user = state.user;
-  const confined = activeHel(user);
-  const inHel = user?.map === 'hel';
-  panel.hidden = !user || (!confined && !inHel);
-  if (panel.hidden) return;
-  panel.classList.toggle('is-confined', confined);
-  $('hel-current').textContent = confined
-    ? `禁足至 ${new Date(user.helUntil * 1000).toLocaleString('zh-CN', { hour12: false })}（剩余 ${formatRemainingDuration(user.helUntil)}）`
-    : '当前位于地狱（无禁足）';
-  $('hel-hint').textContent = confined
-    ? '解除禁足会立即清除该玩家的客户端地狱倒计时并解锁地图选择；「送回花园」会同步将在线玩家传送或切回花园（可在操作记录中撤销禁足解除）。'
-    : '该玩家当前位于地狱，但未处于禁足倒计时，可直接将其送回花园。';
-  $('release-hel-only').hidden = !confined;
-  $('release-hel-only').disabled = state.saving;
-  $('release-hel-garden').textContent = confined ? '解除禁足并送回花园' : '送回花园';
-  $('release-hel-garden').disabled = state.saving;
-}
-async function releaseHel(moveToGarden) {
-  const user = state.user;
-  if (!user || state.saving) return;
-  state.saving = true;
-  $('ban-fields').disabled = true;
-  $('user-fields').disabled = true;
-  $('close-editor').disabled = true;
-  renderHel();
-  renderUsers();
-  message('hel-status', '');
-  try {
-    const result = await api('users/' + user.id + '/release-hel', {
-      method: 'POST',
-      body: JSON.stringify({ moveToGarden }),
-    });
-    const current = await api('users/' + user.id);
-    state.user = {
-      ...user,
-      helUntil: current.helUntil,
-      map: current.map,
-      online: current.online,
-      version: current.version,
-    };
-    $('editor-meta').textContent =
-      `${state.user.online ? '在线' : '离线'} · ${state.user.map ? mapName(state.user.map) : '无地图'} · ${state.user.guild?.name || '无公会'}`;
-    renderBan();
-    renderHel();
-    const note = moveToGarden
-      ? (result.movedToGarden ? '已解除地狱禁足并将玩家送回花园。' : '已解除地狱禁足并重置目标地图为花园。')
-      : '已解除地狱禁足（保留当前位置）。';
-    message($('hel-panel')?.hidden ? 'user-status' : 'hel-status', note);
-    toast(note);
-    await refreshUsers();
-  } catch (error) {
-    message('hel-status', error.message, true);
-  } finally {
-    state.saving = false;
-    $('ban-fields').disabled = false;
-    $('user-fields').disabled = false;
-    $('close-editor').disabled = false;
-    renderHel();
-    renderUsers();
-  }
-}
-$('release-hel-only')?.addEventListener('click', () => releaseHel(false));
-$('release-hel-garden')?.addEventListener('click', () => releaseHel(true));
 function renderForgedUniques(forgedUniques) {
   const panel = $('user-forged-uniques-panel');
   const list = $('user-forged-uniques');
@@ -1142,7 +1024,6 @@ async function loadUser(id) {
   $('user-fields').disabled = true;
   $('ban-fields').disabled = true;
   message('ban-status', '');
-  message('hel-status', '');
   message('user-status', '');
   try {
     const user = await api('users/' + id);
@@ -1155,7 +1036,6 @@ async function loadUser(id) {
       setUserInventoryOpen(false);
     }
     renderBan();
-    renderHel();
     renderForgedUniques(user.forgedUniques);
     $('editor-placeholder').hidden = true;
     $('editor-content').hidden = false;
@@ -1166,7 +1046,6 @@ async function loadUser(id) {
     $('level').value = user.level;
     $('stars').value = user.stars;
     $('experience').textContent = `${user.experience.toLocaleString()} XP`;
-    if ($('merge-save-user')) $('merge-save-user').hidden = !user.online;
     renderInventory('user', user.inventory);
     renderUsers();
   } catch (error) {
@@ -1617,9 +1496,10 @@ async function refreshPerformance() {
 }
 
 /* ==================== FORM SUBMISSIONS ==================== */
-async function submitUserEdit(merge = false) {
+$('user-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
   const user = state.user;
-  if (!user || state.saving) return;
+  if (!user) return;
   state.saving = true;
   $('close-editor').disabled = true;
   renderUsers();
@@ -1642,28 +1522,15 @@ async function submitUserEdit(merge = false) {
       message('user-status', '没有需要保存的修改。');
       return;
     }
-    const body = merge
-      ? {
-          merge: true,
-          inventoryDeltas: changes.map((item) => ({
-            type: item.type,
-            rarity: item.rarity,
-            delta: item.count - (before.get(`${item.type}:${item.rarity}`)?.count || 0),
-          })),
-        }
-      : { version: user.version, inventory: changes };
+    const body = { version: user.version, inventory: changes };
     if (level !== user.level) body.level = level;
     if (stars !== user.stars) body.stars = stars;
     await api('users/' + user.id, { method: 'PATCH', body: JSON.stringify(body) });
     await loadUser(user.id);
-    const doneText = merge ? '已实时合并保存，在线玩家已同步。' : '已保存，在线玩家已同步。';
-    message('user-status', doneText);
-    toast(doneText);
+    message('user-status', '已保存，在线玩家已同步。');
+    toast('用户存档已保存，在线玩家已同步。');
     await refreshUsers();
   } catch (error) {
-    if (!merge && String(error.message || '').includes('数据已发生变化') && $('merge-save-user')) {
-      $('merge-save-user').hidden = false;
-    }
     message('user-status', error.message, true);
   } finally {
     state.saving = false;
@@ -1672,15 +1539,6 @@ async function submitUserEdit(merge = false) {
     $('ban-fields').disabled = false;
     renderUsers();
   }
-}
-
-$('user-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  submitUserEdit(false);
-});
-$('merge-save-user')?.addEventListener('click', () => {
-  if (!$('user-form').reportValidity()) return;
-  submitUserEdit(true);
 });
 
 $('starter-form').addEventListener('submit', async (event) => {
@@ -1946,7 +1804,6 @@ const auditActionLabels = {
   user_edit: '存档修改',
   ban: '账号封禁',
   unban: '解除封禁',
-  hel_release: '解除地狱禁足',
   starter_grant: '初始花瓣',
   notice: '系统通知',
   settings: '全局设置',
