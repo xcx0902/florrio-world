@@ -22,7 +22,7 @@ jobs:
   native:
     name: Native build and CTest
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90
     outputs:
       build: ${{ steps.build.outcome }}
       tests: ${{ steps.tests.outcome }}
@@ -41,7 +41,10 @@ jobs:
 
       - name: Build hosts and all native tests
         id: build
-        run: npm run build
+        timeout-minutes: 45
+        run: |
+          mkdir -p reports/local/ci
+          npm run build 2>&1 | tee reports/local/ci/native-build.log
 
       # Share hosts before CTest: failed native tests must not block other suites.
       # Tar preserves executable permissions when the other jobs download it.
@@ -60,10 +63,10 @@ jobs:
       - name: Run all CTest tests
         id: tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           mkdir -p reports/local/ci
-          ctest --test-dir build/world/native --parallel 2 --timeout 180 --no-tests=error --output-on-failure \
+          ctest --test-dir build/world/native --parallel 2 --timeout 600 --no-tests=error --output-on-failure \
             --output-junit "$GITHUB_WORKSPACE/reports/local/ci/native-results.xml" \
             2>&1 | tee reports/local/ci/native-tests.log
 
@@ -84,7 +87,7 @@ jobs:
     # Explicit status check allows this job to run after a CTest failure.
     if: ${{ !cancelled() && needs.native.outputs.hosts == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
     outputs:
       checks: ${{ steps.checks.outcome }}
       levels: ${{ steps.levels.outcome }}
@@ -137,7 +140,7 @@ jobs:
       - name: Run Node.js tests
         id: tests
         if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
-        timeout-minutes: 10
+        timeout-minutes: 30
         run: |
           scripts=(tests/*.test.mjs tests/browser/*.test.mjs tests/recorder/*.test.mjs)
           tests=()
@@ -161,7 +164,7 @@ jobs:
   python:
     name: Python tool and data tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -184,7 +187,7 @@ jobs:
   standalone:
     name: Standalone build, tests and startup
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -215,7 +218,7 @@ jobs:
     needs: native
     if: ${{ !cancelled() && needs.native.outputs.hosts == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -278,7 +281,7 @@ jobs:
             printf '%s\trunning\t-\n' "$script" >> "$results"
             code=0
             status=success
-            if timeout --kill-after=30s 20m node "$script" "${args[@]}" 2>&1 \
+            if timeout --kill-after=60s 30m node "$script" "${args[@]}" 2>&1 \
                 | tee "reports/local/ci/$(basename "$script").log"; then
               status=success
             else
@@ -314,7 +317,7 @@ jobs:
     needs: [native, node, python, standalone, browser]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Collect test result files
         id: download

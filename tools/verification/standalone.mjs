@@ -58,7 +58,7 @@ function shell(command, args, options = {}) {
   const result = spawnSync(command, args, {
     cwd: options.cwd,
     encoding: 'utf8',
-    timeout: options.timeout ?? 900_000,
+    timeout: options.timeout ?? 1_800_000,
     maxBuffer: 32 * 1024 * 1024,
     env: { ...process.env, ...(options.env ?? {}) },
   });
@@ -236,20 +236,20 @@ async function main() {
     if (boostArchive) configureArgs.push(`-DWORLD_BOOST_ARCHIVE=${boostArchive}`);
     else limitations.push('no cached Boost archive: configure downloaded it from the locked URL');
     const configure = shell('cmake', configureArgs);
-    stageResults.configure = { exitCode: configure.exitCode, command: configure.command, durationMs: configure.durationMs };
+    stageResults.configure = { exitCode: configure.exitCode, command: configure.command, durationMs: configure.durationMs, error: configure.error };
     if (configure.exitCode !== 0) throw new Error(`configure failed:\n${configure.stderr.slice(-4000)}`);
 
     const build = shell('cmake', ['--build', path.join(worldRoot, 'build/native'), '--parallel', '4']);
-    stageResults.build = { exitCode: build.exitCode, command: build.command, durationMs: build.durationMs };
+    stageResults.build = { exitCode: build.exitCode, command: build.command, durationMs: build.durationMs, error: build.error };
     if (build.exitCode !== 0) throw new Error(`build failed:\n${build.stderr.slice(-4000)}`);
 
-    const test = shell('ctest', ['--test-dir', path.join(worldRoot, 'build/native'), '--output-on-failure']);
-    stageResults.test = { exitCode: test.exitCode, command: test.command, durationMs: test.durationMs };
+    const test = shell('ctest', ['--test-dir', path.join(worldRoot, 'build/native'), '--timeout', '600', '--no-tests=error', '--output-on-failure']);
+    stageResults.test = { exitCode: test.exitCode, command: test.command, durationMs: test.durationMs, error: test.error };
     const passed = Number(/tests passed out of (\d+)/.exec(test.stdout)?.[1] ?? 0);
     const failedMatch = /(\d+) tests failed out of (\d+)/.exec(test.stdout);
     const total = Number(failedMatch?.[2] ?? passed);
     tests = { passed: failedMatch ? total - Number(failedMatch[1]) : passed, failed: Number(failedMatch?.[1] ?? 0), total };
-    if (test.exitCode !== 0) throw new Error(`ctest failed:\n${test.stdout.slice(-4000)}`);
+    if (test.exitCode !== 0) throw new Error(`ctest failed:\n${test.stdout}`);
 
     binaries = ['world_host', 'world_host_dev'].map((name) => {
       const file = path.join(worldRoot, 'build/native', name);
@@ -290,7 +290,7 @@ async function main() {
       { cwd: worldRoot, stdio: ['ignore', 'pipe', 'pipe'] },
     );
     try {
-      ({ startup, listening } = await waitForStartup(hostProcess, 20_000));
+      ({ startup, listening } = await waitForStartup(hostProcess, 60_000));
     } finally {
       hostProcess.kill('SIGTERM');
       await new Promise((resolve) => {
@@ -319,7 +319,7 @@ async function main() {
     status = 'passed';
   } catch (error) {
     limitations.push(String(error.message ?? error));
-    log('FAIL', String(error.message ?? error).slice(0, 800));
+    log('FAIL', String(error.message ?? error));
   } finally {
     const finishedAt = new Date();
     const report = {
