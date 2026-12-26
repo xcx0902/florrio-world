@@ -91,7 +91,8 @@ void WorldInstance::update_projectiles(double dt) {
     if (!value.owner_life.valid() && !value.hostile) {
       continue;  // display fixture
     }
-    const bool missile_flight = value.petal == Petal::missile &&
+    const bool carrot_flight = value.petal == Petal::carrot && value.owner_life.valid();
+    const bool missile_flight = (value.petal == Petal::missile || carrot_flight) &&
                                 value.projectile_cruise_speed > 0 && value.owner_life.valid();
     const bool mecha_flight = value.native_projectile_type == 11 ||
                               (value.petal == Petal::mecha_missile &&
@@ -214,10 +215,29 @@ void WorldInstance::update_projectiles(double dt) {
       value.velocity = drive + value.petal_projectile_inertia;
     } else if (missile_flight) {
       const double decay = std::pow(limits::spring_damping_per_ms, dt * 1000);
-      body->position += value.projectile_heading * (value.projectile_cruise_speed * dt) +
-                        value.petal_projectile_inertia *
-                            (limits::spring_integral_ms / 1000.0 * (1 - decay));
+      const auto displacement =
+          value.projectile_heading * (value.projectile_cruise_speed * dt) +
+          value.petal_projectile_inertia * (limits::spring_integral_ms / 1000.0 * (1 - decay));
       value.petal_projectile_inertia = value.petal_projectile_inertia * decay;
+      if (carrot_flight) {
+        // Wiki: Carrot redirects shortly before wall contact; fall back to
+        // tighter clearance when launched right beside a wall.
+        const double padded = value.radius * 1.5;
+        const double bounce_radius = !map_->blocked(body->position, padded)
+                                         ? padded
+                                         : (!map_->blocked(body->position, value.radius)
+                                                ? value.radius
+                                                : 0.0);
+        const auto bounce = map_->resolve_bounce(body->position, displacement, bounce_radius);
+        body->position = bounce.position;
+        if (bounce.bounced) {
+          value.projectile_heading = bounce.direction;
+          value.petal_projectile_inertia =
+              bounce.direction * value.petal_projectile_inertia.length();
+        }
+      } else {
+        body->position += displacement;
+      }
       value.velocity =
           value.projectile_heading * value.projectile_cruise_speed + value.petal_projectile_inertia;
       body->facing = value.projectile_heading;

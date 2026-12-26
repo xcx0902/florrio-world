@@ -253,7 +253,9 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
         (slot.kind == Petal::coral ||
          !separate_orbit_copies(slot.kind, slot.rarity, rules ? &*rules : nullptr,
                                 player->attack))) {
-      const double angle = tau * static_cast<double>(slot.copy_index) / slot.copies;
+      const double base_angle =
+          behavior_value.ability == PetalAbility::multi_projectile ? slot.phase : 0.0;
+      const double angle = base_angle + tau * static_cast<double>(slot.copy_index) / slot.copies;
       const double radius = slot.copies == 2 ? slot.radius : slot.radius * 1.35;
       orbit_target += core::Vec2{std::cos(angle), std::sin(angle)} * radius;
     }

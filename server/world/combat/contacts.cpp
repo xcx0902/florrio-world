@@ -237,12 +237,12 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
           enemy_player && (((first_profile->kind == EntityKind::petal || petal_projectile) &&
                             second_profile->kind == EntityKind::player) ||
                            (player && second_profile->kind == EntityKind::petal));
-      // Wax, Jelly and PvP flower/petal pairs exchange only once per tick.
+      // Wax, Jelly, Carrot and PvP flower/petal pairs exchange only once per tick.
       // Keep ordered, current-health durability even for a single exchange.
       const bool multihit =
           petal_exchange && !pvp_body_petal && first_profile->petal != Petal::wax &&
-          first_profile->petal != Petal::jelly && second_profile->petal != Petal::wax &&
-          second_profile->petal != Petal::jelly;
+          first_profile->petal != Petal::jelly && first_profile->petal != Petal::carrot &&
+          second_profile->petal != Petal::wax && second_profile->petal != Petal::jelly;
       const bool target_projectile = second_profile->kind == EntityKind::projectile &&
                                      second_profile->native_projectile_type != 0;
       const bool durability_exchange =
@@ -403,6 +403,24 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
       }
       if (projectile) {
         if (durable_projectile) {
+          if (first_profile->petal == Petal::carrot) {
+            const auto normal = core::normalized_or(
+                first->position - second->position, first_profile->velocity * -1, 1e-9);
+            const double inward = first_profile->velocity.dot(normal);
+            if (inward < 0) {
+              first_profile->velocity = first_profile->velocity - normal * (2.0 * inward);
+              first_profile->projectile_heading =
+                  core::normalized_or(first_profile->velocity, normal, 1e-9);
+              const double inertia_inward = first_profile->petal_projectile_inertia.dot(normal);
+              if (inertia_inward < 0) {
+                first_profile->petal_projectile_inertia =
+                    first_profile->petal_projectile_inertia - normal * (2.0 * inertia_inward);
+              }
+              if (auto* mutable_first = store_.find(first->id)) {
+                mutable_first->facing = first_profile->projectile_heading;
+              }
+            }
+          }
           record(event::ProjectileHit{}, first->id, first->life, first->position);
           continue;
         }
