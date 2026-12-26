@@ -138,8 +138,8 @@ void identities_and_restart(const std::filesystem::path& path) {
             "A restart restores the full inventory without old pickup animations or claims");
   }
   Database inspect(path);
-  require(inspect.scalar("PRAGMA user_version") == 44 &&
-              inspect.scalar("SELECT count(*) FROM schema_migrations") == 44 &&
+  require(inspect.scalar("PRAGMA user_version") == 45 &&
+              inspect.scalar("SELECT count(*) FROM schema_migrations") == 45 &&
               inspect.scalar(operation_tables) == 0,
           "Pickup claims and notices must stay out of the save");
 }
@@ -159,6 +159,11 @@ void retire_operation_tables(const std::filesystem::path& path) {
       "PRAGMA foreign_keys=OFF;"
       "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
       "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
+      "ALTER TABLE world_settings DROP COLUMN shop_super_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_legendary_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_mythic_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
       "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
       "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
       "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
@@ -179,8 +184,8 @@ void retire_operation_tables(const std::filesystem::path& path) {
       "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=31; PRAGMA user_version=30;");
   for (int attempt = 0; attempt < 2; ++attempt) {
     Guests migrated(path);
-    require(control.scalar("PRAGMA user_version") == 44 &&
-                control.scalar("SELECT count(*) FROM schema_migrations") == 44 &&
+    require(control.scalar("PRAGMA user_version") == 45 &&
+                control.scalar("SELECT count(*) FROM schema_migrations") == 45 &&
                 control.scalar(operation_tables) == 0 &&
                 control.scalar("SELECT count(*) FROM pragma_foreign_key_check") == 0,
             "Migration retires all five tables, their indexes and triggers exactly once");
@@ -206,23 +211,29 @@ void pickup_migration_and_batches(const std::filesystem::path& path) {
   }
   Database control(path);
   control.execute(legacy_pickups);
-  control.execute("INSERT INTO pickup_operations(account,profile_version) "
-                  "SELECT account,version FROM profiles WHERE version=3;"
-                  "INSERT INTO pickup_outbox(operation_id) SELECT id FROM pickup_operations;"
-                  "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
-                  "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
-                  "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
-                  "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
-                  "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
-                  "ALTER TABLE profiles DROP COLUMN equipment_slots;"
-                  "ALTER TABLE world_progress DROP COLUMN selected_map;"
-                  "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"
-                  "ALTER TABLE world_settings DROP COLUMN area_per_mob; ALTER TABLE world_settings DROP COLUMN super_spawn_cooldown_seconds;"
-                  "ALTER TABLE world_settings DROP COLUMN forge_max_seconds;"
-                  "ALTER TABLE world_settings DROP COLUMN forge_min_seconds;"
-                  "ALTER TABLE world_settings DROP COLUMN initial_level;"
-                  "ALTER TABLE world_settings DROP COLUMN squad_level_limit;"
-                  "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=22; PRAGMA user_version=21;");
+  control.execute(
+      "INSERT INTO pickup_operations(account,profile_version) "
+      "SELECT account,version FROM profiles WHERE version=3;"
+      "INSERT INTO pickup_outbox(operation_id) SELECT id FROM pickup_operations;"
+      "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
+      "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
+      "ALTER TABLE world_settings DROP COLUMN shop_super_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_legendary_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_mythic_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
+      "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
+      "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+      "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
+      "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
+      "ALTER TABLE profiles DROP COLUMN equipment_slots;"
+      "ALTER TABLE world_progress DROP COLUMN selected_map;"
+      "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"
+      "ALTER TABLE world_settings DROP COLUMN area_per_mob; ALTER TABLE world_settings DROP COLUMN super_spawn_cooldown_seconds;"
+      "ALTER TABLE world_settings DROP COLUMN forge_max_seconds;"
+      "ALTER TABLE world_settings DROP COLUMN forge_min_seconds;"
+      "ALTER TABLE world_settings DROP COLUMN initial_level;"
+      "ALTER TABLE world_settings DROP COLUMN squad_level_limit;"
+      "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=22; PRAGMA user_version=21;");
   Guests guests(path);
   require(guests.pending_pickups(first).empty() && guests.pending_pickups(second).empty() &&
               guests.pickup_count() == 0 && guests.profile_version(first) == 3,
@@ -839,20 +850,26 @@ void selected_map_migration(const std::filesystem::path& path) {
   }
   {
     Database old(path);
-    old.execute("ALTER TABLE world_progress DROP COLUMN selected_map;"
-                "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
-                "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
-                "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
-                "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
-                "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
-                "ALTER TABLE profiles DROP COLUMN equipment_slots;"
-                "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"
-                "ALTER TABLE world_settings DROP COLUMN area_per_mob; ALTER TABLE world_settings DROP COLUMN super_spawn_cooldown_seconds;"
-                "ALTER TABLE world_settings DROP COLUMN forge_max_seconds;"
-                "ALTER TABLE world_settings DROP COLUMN forge_min_seconds;"
-                "ALTER TABLE world_settings DROP COLUMN initial_level;"
-                "ALTER TABLE world_settings DROP COLUMN squad_level_limit;"
-                "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=24; PRAGMA user_version=23;");
+    old.execute(
+        "ALTER TABLE world_progress DROP COLUMN selected_map;"
+        "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
+        "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
+        "ALTER TABLE world_settings DROP COLUMN shop_super_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_legendary_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_mythic_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+        "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
+        "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
+        "ALTER TABLE profiles DROP COLUMN equipment_slots;"
+        "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"
+        "ALTER TABLE world_settings DROP COLUMN area_per_mob; ALTER TABLE world_settings DROP COLUMN super_spawn_cooldown_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN forge_max_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN forge_min_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN initial_level;"
+        "ALTER TABLE world_settings DROP COLUMN squad_level_limit;"
+        "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=24; PRAGMA user_version=23;");
   }
   florr::store::Guests migrated(path);
   require(migrated.world_progress(token)->selected_map == "desert" &&
@@ -1072,21 +1089,27 @@ void native_preferences_migration(const std::filesystem::path& path) {
   }
   {
     Database old(path);
-    old.execute("DROP TABLE player_setting_fields;"
-                "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
-                "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
-                "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
-                "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
-                "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
-                "ALTER TABLE profiles DROP COLUMN equipment_slots;"
-                "ALTER TABLE world_progress DROP COLUMN selected_map;"
-                "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"
-                "ALTER TABLE world_settings DROP COLUMN area_per_mob; ALTER TABLE world_settings DROP COLUMN super_spawn_cooldown_seconds;"
-                "ALTER TABLE world_settings DROP COLUMN forge_max_seconds;"
-                "ALTER TABLE world_settings DROP COLUMN forge_min_seconds;"
-                "ALTER TABLE world_settings DROP COLUMN initial_level;"
-                "ALTER TABLE world_settings DROP COLUMN squad_level_limit;"
-                "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=23; PRAGMA user_version=22;");
+    old.execute(
+        "DROP TABLE player_setting_fields;"
+        "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
+        "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
+        "ALTER TABLE world_settings DROP COLUMN shop_super_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_legendary_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_mythic_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+        "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
+        "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
+        "ALTER TABLE profiles DROP COLUMN equipment_slots;"
+        "ALTER TABLE world_progress DROP COLUMN selected_map;"
+        "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"
+        "ALTER TABLE world_settings DROP COLUMN area_per_mob; ALTER TABLE world_settings DROP COLUMN super_spawn_cooldown_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN forge_max_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN forge_min_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN initial_level;"
+        "ALTER TABLE world_settings DROP COLUMN squad_level_limit;"
+        "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=23; PRAGMA user_version=22;");
   }
   florr::store::Guests migrated(path);
   const auto settings = migrated.settings(token);
@@ -1100,7 +1123,7 @@ void native_preferences_migration(const std::filesystem::path& path) {
               migrated.settings(token).hide_other_petals,
           "Schema 22 upgrades preserve old preferences and enable raw native settings");
   Database inspect(path);
-  require(inspect.scalar("PRAGMA user_version") == 44 &&
+  require(inspect.scalar("PRAGMA user_version") == 45 &&
               inspect.scalar("SELECT count(*) FROM schema_migrations WHERE version=23") == 1,
           "Native settings migration commits its version and checksum once");
 }
@@ -1118,6 +1141,11 @@ void visited_maps_migration(const std::filesystem::path& path) {
     old.execute(
         "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
         "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
+        "ALTER TABLE world_settings DROP COLUMN shop_super_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_legendary_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_mythic_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
         "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
         "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
         "ALTER TABLE profiles DROP COLUMN equipment_slots;"
@@ -1141,7 +1169,7 @@ void visited_maps_migration(const std::filesystem::path& path) {
               migrated.settings(token).loadouts.empty(),
           "Schema 9 migration restores Garden and the current/checkpoint maps without inventing presets");
   Database inspect(path);
-  require(inspect.scalar("PRAGMA user_version") == 44 &&
+  require(inspect.scalar("PRAGMA user_version") == 45 &&
               inspect.scalar("SELECT count(*) FROM schema_migrations WHERE version=10") == 1,
           "Map and saved-loadout migration commits its schema version and checksum once");
 }
@@ -1269,19 +1297,25 @@ void equipment_slots_migration(const std::filesystem::path& path) {
                 guests.change_equipment(token, "reserve",
                                         equipment_operation::assign_secondary, {{6, 5, 0}}).committed,
             "Cannot prepare pre-layout migration");
-    control.execute("ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
-                    "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
-                    "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
-                    "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
-                    "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
-                    "ALTER TABLE profiles DROP COLUMN equipment_slots;"
-                    "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"
-                    "ALTER TABLE world_settings DROP COLUMN area_per_mob; ALTER TABLE world_settings DROP COLUMN super_spawn_cooldown_seconds;"
-                    "ALTER TABLE world_settings DROP COLUMN forge_max_seconds;"
-                    "ALTER TABLE world_settings DROP COLUMN forge_min_seconds;"
-                    "ALTER TABLE world_settings DROP COLUMN initial_level;"
-                    "ALTER TABLE world_settings DROP COLUMN squad_level_limit;"
-                    "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=25; PRAGMA user_version=24;");
+    control.execute(
+        "ALTER TABLE profiles DROP COLUMN stars; ALTER TABLE profiles DROP COLUMN last_stars_day;"
+        "ALTER TABLE world_settings DROP COLUMN daily_login_stars;"
+        "ALTER TABLE world_settings DROP COLUMN shop_super_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_legendary_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_mythic_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;ALTER TABLE world_settings DROP COLUMN cancel_mark_confinement;"
+        "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
+        "DROP TABLE locked_shop_offers; DROP TABLE locked_shops; DROP TABLE shop_offers; DROP TABLE shop_rotation;"
+        "ALTER TABLE profiles DROP COLUMN equipment_slots;"
+        "DROP TABLE spawn_area_overrides; DROP TABLE super_spawn_cooldowns;"
+        "ALTER TABLE world_settings DROP COLUMN area_per_mob; ALTER TABLE world_settings DROP COLUMN super_spawn_cooldown_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN forge_max_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN forge_min_seconds;"
+        "ALTER TABLE world_settings DROP COLUMN initial_level;"
+        "ALTER TABLE world_settings DROP COLUMN squad_level_limit;"
+        "DROP TABLE hel_confinement; DELETE FROM schema_migrations WHERE version>=25; PRAGMA user_version=24;");
   }
   Guests migrated(path);
   require(migrated.equipment_slots(token) == 6 &&

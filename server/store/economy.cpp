@@ -153,24 +153,50 @@ std::string equipment_fingerprint(const EquipmentEntry& item) {
   return ":" + std::to_string(item.slot) + "," + std::to_string(item.type) + "," +
          std::to_string(item.rarity);
 }
-std::optional<std::int64_t> current_shop_rotation(sqlite3* db) {
-  Statement query(db, "SELECT rotation FROM shop_rotation WHERE id=1");
+struct ShopRotation {
+  std::int64_t rotation{};
+  double refreshed_at{}, next_refresh_at{};
+};
+
+std::optional<ShopRotation> current_shop_rotation(sqlite3* db) {
+  Statement query(db, "SELECT rotation,refreshed_at,refreshed_at+shop_refresh_seconds "
+                      "FROM shop_rotation JOIN world_settings USING(id) WHERE id=1");
   if (query.step() != SQLITE_ROW) return std::nullopt;
-  return sqlite3_column_int64(query.value, 0);
+  return ShopRotation{sqlite3_column_int64(query.value, 0), sqlite3_column_double(query.value, 1),
+                      sqlite3_column_double(query.value, 2)};
 }
 
 // Caller holds a write transaction. Recheck after acquiring SQLite's writer
 // lock so simultaneous logins cannot generate different shops for one period.
-void ensure_shop(sqlite3* db, const core::ShopRules& rules, double now) {
-  const auto rotation = static_cast<std::int64_t>(now) / ShopState::rotation_seconds;
+void ensure_shop(sqlite3* db, const core::ShopRules& rules, double now, bool force = false) {
   const auto previous = current_shop_rotation(db);
-  if (previous && *previous >= rotation) return;
+  if (!force && previous && now < previous->next_refresh_at) {
+    return;
+  }
+  Statement settings(db, "SELECT shop_legendary_count,shop_mythic_count,shop_ultra_count,"
+                         "shop_super_count,shop_refresh_seconds FROM world_settings WHERE id=1");
+  if (settings.step() != SQLITE_ROW) {
+    throw std::runtime_error("Missing shop settings");
+  }
+  const auto seconds = sqlite3_column_int64(settings.value, 4);
+  std::int64_t rotation = static_cast<std::int64_t>(now) / seconds;
+  double refreshed_at = static_cast<double>(rotation * seconds);
+  if (previous) {
+    const auto periods =
+        force ? std::int64_t{1}
+              : std::max<std::int64_t>(
+                    1, static_cast<std::int64_t>((now - previous->refreshed_at) / seconds));
+    rotation = previous->rotation + periods;
+    refreshed_at = force ? now : previous->refreshed_at + static_cast<double>(periods * seconds);
+  } else if (force) {
+    refreshed_at = now;
+  }
   std::mt19937_64 random(core::random_seed());
   std::vector<ShopOffer> offers;
-  constexpr std::array<int, 4> counts{0, 0, 2, 8};
+  offers.reserve(10);
   for (int rarity = 4; rarity <= 7; ++rarity) {
     const auto tier = static_cast<std::size_t>(rarity - 4);
-    const auto count = counts[tier];
+    const auto count = sqlite3_column_int(settings.value, static_cast<int>(tier));
     if (count <= 0) continue;
     std::vector<std::uint32_t> candidates;
     for (const auto& [type, petal] : rules) {
@@ -194,13 +220,18 @@ void ensure_shop(sqlite3* db, const core::ShopRules& rules, double now) {
     run(db, "INSERT INTO shop_offers(slot,type,rarity,discount) VALUES(?1,?2,?3,?4)",
         slot, offer.type, offer.rarity, offer.discount);
   }
-  run(db, "INSERT INTO shop_rotation(id,rotation) VALUES(1,?1) "
-          "ON CONFLICT(id) DO UPDATE SET rotation=excluded.rotation", rotation);
+  run(db,
+      "INSERT INTO shop_rotation(id,rotation,refreshed_at) VALUES(1,?1,?2) "
+      "ON CONFLICT(id) DO UPDATE SET rotation=excluded.rotation,refreshed_at=excluded.refreshed_at",
+      rotation, refreshed_at);
 }
 
 ShopState read_shop(sqlite3* db, const std::string& token) {
   ShopState result;
-  result.rotation = current_shop_rotation(db).value_or(0);
+  if (const auto rotation = current_shop_rotation(db)) {
+    result.rotation = rotation->rotation;
+    result.next_refresh_at = rotation->next_refresh_at;
+  }
   Statement locked(db, "SELECT rotation FROM locked_shops WHERE account=?1", token);
   result.locked = locked.step() == SQLITE_ROW;
   if (result.locked) result.rotation = sqlite3_column_int64(locked.value, 0);
@@ -603,7 +634,7 @@ ShopState Guests::shop(const std::string& token, const core::ShopRules& rules, d
   }
   std::lock_guard lock(mutex_);
   const auto rotation = current_shop_rotation(db_);
-  if (!rotation || *rotation < static_cast<std::int64_t>(now) / ShopState::rotation_seconds) {
+  if (!rotation || now >= rotation->next_refresh_at) {
     try {
       Transaction write(db_);
       ensure_shop(db_, rules, now);
@@ -618,6 +649,30 @@ ShopState Guests::shop(const std::string& token, const core::ShopRules& rules, d
   auto result = read_shop(db_, token);
   snapshot.commit();
   return result;
+}
+
+AdminResult Guests::admin_refresh_shop(const std::string& actor, const core::ShopRules& rules,
+                                       double now) {
+  if (memory_) {
+    return {false, "unavailable-in-rift"};
+  }
+  if (!std::isfinite(now) || now < 0 || now >= limits::maximum_npc_time) {
+    return {false, "invalid-shop-clock"};
+  }
+  std::lock_guard lock(mutex_);
+  Transaction write(db_);
+  if (!administrator(db_, actor)) {
+    return {false, "admin-required"};
+  }
+  ensure_shop(db_, rules, now, true);
+  run(db_,
+      "INSERT INTO admin_audit_logs(actor,actor_name,action,summary,target_name) "
+      "SELECT ?1,COALESCE(name,''),'shop_refresh','立即刷新商店','商店' "
+      "FROM profiles WHERE account=?1",
+      actor);
+  const auto audit_id = sqlite3_last_insert_rowid(db_);
+  write.commit();
+  return {true, {}, audit_id};
 }
 
 EconomyResult Guests::lock_shop(const std::string& token, const std::string& key, bool locked,

@@ -308,10 +308,17 @@ void migrate_main_cooldown(const std::filesystem::path& path) {
   }
   {
     Database fixture(path);
-    fixture.execute("ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
-                    "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
-                    "UPDATE forged_uniques SET ready_at=12345 WHERE type=94;"
-                    "DELETE FROM schema_migrations WHERE version>=39; PRAGMA user_version=38;");
+    fixture.execute(
+        "ALTER TABLE world_settings DROP COLUMN shop_super_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_legendary_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_mythic_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_ultra_count;"
+        "ALTER TABLE world_settings DROP COLUMN shop_refresh_seconds;"
+        "ALTER TABLE shop_rotation DROP COLUMN refreshed_at;"
+        "ALTER TABLE world_settings DROP COLUMN unique_fixed_cooldowns;"
+        "ALTER TABLE social_settings DROP COLUMN super_craft_chat;"
+        "UPDATE forged_uniques SET ready_at=12345 WHERE type=94;"
+        "DELETE FROM schema_migrations WHERE version>=39; PRAGMA user_version=38;");
   }
   store::Guests migrated(path);
   require(migrated.forge_states().front().ready_at == 12345 &&

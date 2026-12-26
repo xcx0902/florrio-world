@@ -1,6 +1,7 @@
 #include "app/session.hpp"
 #include "app/world_projection.hpp"
 #include "store/guests.hpp"
+#include "net/admin_routes.hpp"
 #include "wire/identity.hpp"
 #include "wire/requests.hpp"
 #include "wire/shop.hpp"
@@ -141,8 +142,9 @@ void online_rotation_and_requests(const std::filesystem::path& path) {
   const auto account = guests.identify("").token;
   sqlite3* fixture{};
   require(sqlite3_open(path.string().c_str(), &fixture) == SQLITE_OK, "Cannot open session fixture");
-  require(sqlite3_exec(fixture, "UPDATE world_settings SET daily_login_stars=1000000 WHERE id=1",
-                       nullptr, nullptr, nullptr) == SQLITE_OK, "Cannot configure login gift");
+  require(sqlite3_exec(fixture, "UPDATE world_settings SET daily_login_stars=10000 WHERE id=1",
+                       nullptr, nullptr, nullptr) == SQLITE_OK,
+          "Cannot configure login gift");
   sqlite3_close(fixture);
   require(guests.pickup(account, "mana-orb", 81, 0, 1).committed, "Cannot seed magic eligibility");
   // 144000 is both a twenty-hour boundary and UTC+8 midnight.
@@ -153,19 +155,21 @@ void online_rotation_and_requests(const std::filesystem::path& path) {
   client.hello(account);
   auto profile = client.profile(account);
   const auto initial = guests.shop(account, catalog->shop_rules(), 143999);
-  require(profile && profile->stars == 1000000 && !profile->locked_shop &&
-              client.contains(wire::world_shop_delta(app::region_handle, native_offers(initial), 144000)),
+  require(profile && profile->stars == 10000 && !profile->locked_shop &&
+              client.contains(
+                  wire::world_shop_delta(app::region_handle, native_offers(initial), 144000)),
           "Hello must grant daily Stars and install the native shop offers and refresh deadline");
   clock.advance(1000);
   client.tick();
   profile = client.profile(account);
   const auto rotated = guests.shop(account, catalog->shop_rules(), 144000);
-  require(profile && profile->stars == 2000000 && guests.stars(account) == 2000000 &&
+  require(profile && profile->stars == 20000 && guests.stars(account) == 20000 &&
               rotated.rotation == 2 &&
-              client.contains(wire::world_shop_delta(app::region_handle, native_offers(rotated), 216000)),
+              client.contains(
+                  wire::world_shop_delta(app::region_handle, native_offers(rotated), 216000)),
           "An online UTC+8 rollover must grant one gift and project the twenty-hour shop rotation");
   client.tick();
-  require(guests.stars(account) == 2000000, "Further publisher ticks must not repeat the login gift");
+  require(guests.stars(account) == 20000, "Further publisher ticks must not repeat the login gift");
   client.send(request(1, cc::lock_shop, {1}));
   profile = client.profile(account);
   require(profile && profile->locked_shop == native_offers(rotated) &&
@@ -178,11 +182,12 @@ void online_rotation_and_requests(const std::filesystem::path& path) {
                            .varuint(offer.discount).bytes;
   client.send(request(2, cc::buy_shop_petal, payload));
   profile = client.profile(account);
-  require(profile && profile->stars == 2000000 - price &&
-              count(guests, account, offer) == owned + 1 && profile->locked_shop == native_offers(rotated),
-          "A native purchase request must charge once, grant inventory and return the authoritative Stars");
+  require(
+      profile && profile->stars == 20000 - price && count(guests, account, offer) == owned + 1 &&
+          profile->locked_shop == native_offers(rotated),
+      "A native purchase request must charge once, grant inventory and return the authoritative Stars");
   client.send(request(2, cc::buy_shop_petal, payload));
-  require(guests.stars(account) == 2000000 - price && count(guests, account, offer) == owned + 1,
+  require(guests.stars(account) == 20000 - price && count(guests, account, offer) == owned + 1,
           "A duplicate reliable purchase sequence must not be charged again");
   client.send(request(3, cc::lock_shop, {0}));
   profile = client.profile(account);
@@ -191,11 +196,42 @@ void online_rotation_and_requests(const std::filesystem::path& path) {
   client.send(request(4, cc::buy_shop_petal,
       wire::Writer{}.varuint(offer.type).u8(static_cast<std::uint8_t>(offer.rarity))
           .varuint((offer.discount + 1) % 4).bytes));
-  require(guests.stars(account) == 2000000 - price && count(guests, account, offer) == owned + 1,
+  require(guests.stars(account) == 20000 - price && count(guests, account, offer) == owned + 1,
           "An altered discount in a native request cannot spend Stars or grant a petal");
   client.send(request(5, cc::lock_shop, {2}));
   require(!guests.shop(account, catalog->shop_rules(), 144000).locked,
           "A malformed native lock request must not mutate the lock state");
+  require(sqlite3_open(path.string().c_str(), &fixture) == SQLITE_OK, "Cannot reopen shop fixture");
+  require(sqlite3_exec(fixture, "UPDATE guests SET is_admin=1", nullptr, nullptr, nullptr) ==
+              SQLITE_OK,
+          "Cannot promote shop administrator");
+  sqlite3_close(fixture);
+  const auto settings = guests.world_settings();
+  const auto update = net::handle_admin_request(
+      "PUT", "/world/admin/settings", "Bearer " + account, "application/json",
+      "{\"version\":\"" + std::to_string(settings.version) +
+          "\",\"allowGuests\":true,\"baseDropMultiplier\":1,"
+          "\"shopRarityCounts\":[0,0,2,8],\"shopRefreshSeconds\":60}",
+      guests, sessions, *catalog, [] { return "{}"; });
+  require(update.status == 200, "Cannot configure shop through the admin route");
+  clock.advance(5000);
+  const auto refreshed = net::handle_admin_request("POST", "/world/admin/shop/refresh",
+                                                   "Bearer " + account, "application/json", "{}",
+                                                   guests, sessions, *catalog, [] { return "{}"; });
+  require(refreshed.status == 200, "Cannot immediately refresh shop through the admin route");
+  client.tick();
+  const auto manual = guests.shop({}, catalog->shop_rules(), 144005);
+  require(manual.next_refresh_at == 144065 &&
+              client.contains(
+                  wire::world_shop_delta(app::region_handle, native_offers(manual), 144065)),
+          "Manual refresh must replace cached native offers and restart the client countdown");
+  clock.advance(60000);
+  client.tick();
+  const auto scheduled = guests.shop({}, catalog->shop_rules(), 144065);
+  require(scheduled.rotation == manual.rotation + 1 &&
+              client.contains(
+                  wire::world_shop_delta(app::region_handle, native_offers(scheduled), 144125)),
+          "Online sessions must automatically receive the configured next shop rotation");
 }
 }  // namespace
 
