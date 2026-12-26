@@ -227,7 +227,6 @@ void WorldInstance::launch_petal(PetalAction& action) {
     record(event::ProjectileLaunched{value->damage, {launched, player->account, slot.owner_life}},
            launched, slot.owner_life, body->position);
     action.detach();
-    slot.active_seconds = 0;
     return;
   }
   if (behavior_value.ability == PetalAbility::multi_projectile && slot.copies > 1) {
@@ -257,7 +256,6 @@ void WorldInstance::launch_petal(PetalAction& action) {
     record(event::ProjectileLaunched{value->damage, {launched, player->account, slot.owner_life}},
            launched, slot.owner_life, body->position);
     action.detach();
-    slot.active_seconds = 0;
     return;
   }
   const int count = behavior_value.ability == PetalAbility::multi_projectile

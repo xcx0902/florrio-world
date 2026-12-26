@@ -288,6 +288,24 @@ void gambler_equipment_targets_and_corruption() {
     }
     check(counts[w::Petal::clover] == 1 && counts.size() == 5,
           "Gambler carries all five recorded gambling kinds and exactly one Clover");
+    if (rarity != w::Rarity::common) continue;
+    world->profile(gambler)->status.shock_until = 100;
+    const auto& rules = *catalog()->petal(w::Petal::card).rarities[rarity];
+    const auto card = std::ranges::find(petals, w::Petal::card, &w::WorldEntityView::petal);
+    if (card == petals.end()) continue;
+    world->erase_entity(card->id);
+    world->step(.01);
+    until(*world, world->elapsed() + *rules.reload_seconds - .01);
+    check(owned_petals(*world, gambler).size() == expected - 1,
+          "A broken Gambler Card leaves its place empty during reload");
+    world->step(.02);
+    const auto reloaded = owned_petals(*world, gambler);
+    const auto next = std::ranges::find(reloaded, w::Petal::card, &w::WorldEntityView::petal);
+    check(next != reloaded.end() && next->id != card->id && next->card_suit < 4 &&
+              world->profile(next->id)->hostile &&
+              near(world->profile(next->id)->max_health, rules.health4->at(next->card_suit)) &&
+              near(world->profile(next->id)->damage, rules.damage4->at(next->card_suit)),
+          "Gambler Card reloads with the health and damage of its displayed suit");
   }
   auto world = make_world();
   const auto flower = player(*world).body;

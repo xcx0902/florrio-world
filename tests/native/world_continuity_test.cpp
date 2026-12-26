@@ -203,6 +203,15 @@ void original_npc_spawners_and_authority() {
             world.profile(trader)->health == 1,
         "Trader can be displaced by a body impulse without taking damage");
 }
+core::EntityId spawn_titan_with(w::WorldInstance& world, w::Petal kind) {
+  std::vector<std::uint32_t> forbidden;
+  for (const auto& item : w::petal_registry) {
+    if (item.kind != kind) forbidden.push_back(item.client_id);
+  }
+  world.set_forged_unique_types(forbidden);
+  return world.spawn_npc(w::MapObjectKind::titan, w::Rarity::unique, {2048, 2048});
+}
+
 void titan_equipment_scale() {
   struct Case {
     w::Petal kind;
@@ -213,12 +222,7 @@ void titan_equipment_scale() {
                             Case{w::Petal::stinger, 315, 1455, 425.25},
                             Case{w::Petal::light, 315, 1455, 0}}) {
     w::WorldInstance world(core::WorldInstanceId(891), fixture(), 2026, catalog());
-    std::vector<std::uint32_t> forbidden;
-    for (const auto& item : w::petal_registry) {
-      if (item.kind != sample.kind) forbidden.push_back(item.client_id);
-    }
-    world.set_forged_unique_types(forbidden);
-    const auto titan = world.spawn_npc(w::MapObjectKind::titan, w::Rarity::unique, {2048, 2048});
+    const auto titan = spawn_titan_with(world, sample.kind);
     world.profile(titan)->next_action_time = 1000;
     world.profile(titan)->velocity = {25, 0};
     world.step(.05);
@@ -264,6 +268,49 @@ void titan_equipment_scale() {
       if (entity.projectile_source != titan || entity.kind != w::EntityKind::petal) continue;
       check(world.profile(entity.id)->orbit_radius == sample.orbit + 120,
             "Titan orbit follows changes to its actual radius and normal combat radii");
+    }
+  }
+}
+
+void titan_support_petals() {
+  for (const auto kind : {w::Petal::fang, w::Petal::rose, w::Petal::shell, w::Petal::monstera}) {
+    w::WorldInstance world(core::WorldInstanceId(892), fixture(), 2026, catalog());
+    const auto titan = spawn_titan_with(world, kind);
+    world.profile(titan)->next_action_time = 1000;
+    world.enqueue_join(core::AccountId(1), core::ConnectionId(1));
+    // Put every copy in contact on the same tick that Rose and Shell activate.
+    for (int tick = 0; tick < 29; ++tick) world.step(.05);
+    const auto point = world.bodies().find(titan)->position + core::Vec2{1400, 0};
+    move_to(world, point);
+    auto* flower = world.profile(player(world).body);
+    flower->health = 1;
+    if (kind == w::Petal::rose) {
+      const auto heal = *catalog()->petal(kind).rarities[w::Rarity::unique]->heal;
+      const double received = .6 * (flower->max_health - flower->health) / heal;
+      flower->status.healing_debuffs.emplace_back(1 - received, world.elapsed() + 10);
+    }
+    const auto equipped = [&](const auto& petal) {
+      return petal.projectile_source == titan && petal.petal == kind;
+    };
+    for (const auto& petal : world.visible_entities()) {
+      if (!equipped(petal)) continue;
+      world.bodies().find(petal.id)->position = point;
+      world.profile(petal.id)->orbit_velocity = {};
+    }
+    world.step(.05);
+    const auto remaining = std::ranges::count_if(world.visible_entities(), equipped);
+    if (kind == w::Petal::fang) {
+      check(events(world, "petal-heal") == 0 && remaining == 10,
+            "Titan's on-hit Fang never consumes itself as a Rose");
+    } else if (kind == w::Petal::rose) {
+      check(events(world, "petal-heal") == 2 && remaining == 8 && flower->health == flower->max_health,
+            "Titan counts reduced pending heals and consumes only the two necessary Roses");
+    } else if (kind == w::Petal::shell) {
+      check(events(world, "petal-shield") == 10 && remaining == 0 && flower->status.shield > 0,
+            "Titan's Shell shields a nearby player and starts reloading");
+    } else {
+      check(remaining == 1 && flower->health > 1 && flower->status.monstera_heal_until > world.elapsed(),
+            "Non-stackable Monstera retains one active healing aura on Titan");
     }
   }
 }
@@ -1307,6 +1354,7 @@ int main() {
     all_original_maps_load();
     original_npc_spawners_and_authority();
     titan_equipment_scale();
+    titan_support_petals();
     npc_equipment_and_allied_effects();
     oracle_periodic_reposition();
     ecology_is_continuous();

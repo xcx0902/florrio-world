@@ -1,6 +1,7 @@
 #include "world/world_instance.hpp"
 
 #include "world/interactions.hpp"
+#include "world/petals/action.hpp"
 #include "world/rarity_radius.hpp"
 
 #include <algorithm>
@@ -9,6 +10,40 @@
 #include <utility>
 
 namespace florr::world {
+
+void WorldInstance::roll_card_suit(PetalInstance& slot) {
+  slot.card_suit = static_cast<std::uint8_t>(rng_.unit(core::RngStream::effects) * 4);
+}
+
+EntityProfile& WorldInstance::spawn_equipped_petal(PetalInstance& slot, LoadoutPetal item,
+                                                    const PetalSpawn& spawn) {
+  const auto& definition = petal_definition(item.kind);
+  slot.entity = spawn_entity(EntityKind::petal, definition.name, spawn.position, spawn.radius,
+                             spawn.health, spawn.account, spawn.life);
+  slot.reset_activation();
+  auto& value = profiles_.at(slot.entity);
+  value.petal = item.kind;
+  value.rarity = item.rarity;
+  value.orbit = spawn.hostile || !definition.passive;
+  value.projectile_source = spawn.parent;
+  value.hostile = spawn.hostile;
+  value.card_suit = slot.card_suit;
+  value.damage = spawn.damage;
+  // Trader and Titan equipment is never an offensive contact source.
+  if (!spawn.hostile && !spawn.account.valid()) return value;
+  const auto& rules = definition.rarities[item.rarity];
+  if (item.kind == Petal::domino && rules && rules->damage_range) {
+    // Roll once: the native double-six face and its damage must use the same pips.
+    const auto tile = static_cast<std::uint8_t>(rng_.unit(core::RngStream::effects) * 28);
+    value.domino_tile = tile;
+    unsigned first = 0, second = tile;
+    while (second > first) second -= ++first;
+    value.damage = rules->damage_range->at(1) * static_cast<double>(first * second) / 36;
+  } else if (item.kind == Petal::chip) {
+    value.evasion = rarity_attribute(rules, "evasion", 0);
+  }
+  return value;
+}
 
 core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
   const auto* player = players_.find_life(slot.owner_life);
@@ -42,56 +77,25 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
   const auto* credited = slot.crown_life.valid() ? players_.find_life(slot.crown_life) : player;
   if (!credited || credited->phase != sim::PlayerPhase::alive) return {};
   const double health = slot.health * talent_stats(credited->account).petal_health;
-  const auto entity = spawn_entity(EntityKind::petal, slot.name, position, slot.radius, health,
-                                   credited->account, credited->life);
-  auto& value = profiles_.at(entity);
-  value.orbit = !petal_definition(slot.kind).passive;
+  auto& value = spawn_equipped_petal(slot, {slot.kind, slot.rarity},
+                                    {position, slot.radius, health, slot.damage,
+                                     credited->life, credited->account});
+  const auto entity = slot.entity;
   value.orbit_radius = value.orbit ? combat_rules_.neutral_radius : 0;
   value.orbit_phase = slot.phase;
-  value.petal = slot.kind;
-  value.card_suit = slot.card_suit;
-  value.rarity = slot.rarity;
-  value.damage = slot.damage;
-  value.previous_position = position;
   if (slot.behavior == nullptr) {
     slot.behavior = &petal_behavior(slot.kind);
   }
   const auto& behavior_value = *slot.behavior;
   const auto& rules = definition_for_rarity(slot.kind, slot.rarity);
-  if (slot.kind == Petal::clay && rules && rules->damage_range) {
-    // Every materialized Clay begins at its rarity's exported low end, including
-    // the first entity after a depleted Clay finishes recharging.
-    slot.damage = rules->damage_range->front();
-    value.damage = slot.damage;
+  if ((slot.kind == Petal::clay || slot.kind == Petal::tomato) && rules && rules->damage_range) {
+    // Growth resets on every recharge. Domino instead keeps its newly rolled damage.
+    value.damage = rules->damage_range->front();
   }
-  if (slot.kind == Petal::tomato && rules && rules->damage_range) {
-    // Tomato begins at its rarity's exported low damage and grows after its
-    // activation delay; orbit.cpp keeps the slot and entity values synchronized.
-    slot.damage = rules->damage_range->front();
-    value.damage = slot.damage;
-  }
+  slot.damage = value.damage;
   if (rules && !rules->health && slot.kind != Petal::privet) {
     value.orbit = false;
     value.orbit_radius = 0;
-  }
-  if (slot.kind == Petal::domino && rules && rules->damage_range) {
-    // The displayed native face is derived from this tile, so roll it once and
-    // use the same pips for both the entity and the orbit slot's damage.
-    const auto tile = static_cast<std::uint8_t>(rng_.unit(core::RngStream::effects) * 28);
-    value.domino_tile = tile;
-    unsigned remainder = tile, first{}, second{};
-    for (; first <= 6; ++first) {
-      if (remainder <= first) {
-        second = remainder;
-        break;
-      }
-      remainder -= first + 1;
-    }
-    slot.damage = rules->damage_range->at(1) * static_cast<double>(first * second) / 36;
-    value.damage = slot.damage;
-  }
-  if (slot.kind == Petal::chip) {
-    value.evasion = rarity_attribute(rules, "evasion", 0);
   }
   if (slot.kind == Petal::nazar || slot.kind == Petal::battery) {
     slot.charges = static_cast<int>(rarity_attribute(rules, "charges", 3));
@@ -152,7 +156,6 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     value.slow_on_hit = behavior_value.param("slowFactor", 1.0);
     value.slow_seconds = behavior_value.param("slowSeconds", 1.0);
   }
-  slot.entity = entity;
   if (slot.kind == Petal::wax) {
     // Wax materializes under its flower and keeps this slot until destroyed.
     value.orbit = false;
@@ -167,7 +170,6 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
   }
   slot.reload_remaining = 0;
   slot.healing_ready = true;
-  slot.active_seconds = 0;
   slot.travel_distance = 0;
   slot.travel_origin_known = false;
   return entity;
@@ -195,20 +197,14 @@ void WorldInstance::configure_petal(PetalSlot& slot, Petal kind, Rarity rarity) 
     // Match recorded single-piece Peas radius (7) for multi-part burst petals.
     slot.radius = 7;
   }
-  slot.health = rules.health.value_or(1.0);
-  slot.damage = rules.damage.value_or(kind == Petal::blueberries ||
-                                              (kind == Petal::mjolnir && rarity == Rarity::unique)
-                                          ? rules.attributes.at("damage_lightning")
-                                          : 0.0);
-  if (kind == Petal::clay && rules.damage_range) {
-    slot.damage = rules.damage_range->front();
+  slot.health = petal_health(rules, slot.card_suit);
+  slot.damage = petal_damage(rules, slot.card_suit);
+  if (!rules.damage && (kind == Petal::blueberries ||
+                        (kind == Petal::mjolnir && rarity == Rarity::unique))) {
+    slot.damage = rules.attributes.at("damage_lightning");
   }
-  if (kind == Petal::tomato && rules.damage_range) {
+  if ((kind == Petal::clay || kind == Petal::tomato) && rules.damage_range) {
     slot.damage = rules.damage_range->front();
-  }
-  if (kind == Petal::card) {
-    if (rules.health4) slot.health = rules.health4->at(slot.card_suit);
-    if (rules.damage4) slot.damage = rules.damage4->at(slot.card_suit);
   }
   slot.heal = rules.heal.value_or(0);
   slot.activation_seconds = rules.activation_seconds.value_or(0);
@@ -274,7 +270,6 @@ void WorldInstance::teleport_to_ankh(core::LifeId life, core::Vec2 destination) 
       slot.entity = {};
       erase_entity(removed);
       slot.start_reload(slot.reload_seconds * reload);
-      slot.active_seconds = 0;
     }
   }
 }
@@ -388,7 +383,7 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause) {
     if (slot.entity == entity) slot.entity = {};
     if (slot.placed == entity) slot.placed = {};
     if (slot.kind == Petal::card && value->health <= 0) {
-      slot.card_suit = static_cast<std::uint8_t>(rng_.unit(core::RngStream::effects) * 4);
+      roll_card_suit(slot);
       configure_petal(slot, slot.kind, slot.rarity);
     }
     if (summoned.valid()) slot.summons.push_back(summoned);
@@ -396,7 +391,6 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause) {
     const double reload = player ? player_stats(player->life).reload_multiplier : 1;
     const bool coral_pieces = slot.kind == Petal::coral && !slot.summons.empty();
     slot.start_reload(summoned.valid() || coral_pieces ? 0 : slot.reload_seconds * reload);
-    slot.active_seconds = 0;
   }
   erase_entity(entity);
   if (ankh_teleport) {

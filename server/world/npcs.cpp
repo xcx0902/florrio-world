@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <limits>
 
 namespace florr::world {
 namespace {
@@ -120,54 +119,47 @@ void WorldInstance::configure_npc_equipment(core::EntityId entity) {
   for (std::size_t index = 0; index < effective.size(); ++index) {
     if (equipment[index].kind != Petal::mimic) continue;
     const auto source = equipment[(index + equipment.size() - 1) % equipment.size()].kind;
-    effective[index].kind = source == Petal::mimic || source == Petal::corruption
-                                ? Petal::none : source;
-    if (effective[index].kind != Petal::none &&
-        !definition_for_rarity(effective[index].kind, effective[index].rarity)) {
-      effective[index] = {};
-    }
+    effective[index].kind = mimic_target(source, effective[index].rarity);
   }
   for (std::size_t index = 0; index < effective.size(); ++index) {
     const auto item = effective[index];
     if (item.kind == Petal::none || petal_definition(item.kind).stackable) continue;
     for (std::size_t other = 0; other < effective.size(); ++other) {
       if (other == index || effective[other].kind != item.kind) continue;
-      const bool mimic = equipment[index].kind == Petal::mimic;
-      const bool other_mimic = equipment[other].kind == Petal::mimic;
-      if (effective[other].rarity > item.rarity ||
-          (effective[other].rarity == item.rarity &&
-           ((!other_mimic && mimic) || (other_mimic == mimic && other < index)))) {
+      if (PetalPriority{effective[other].rarity, equipment[other].kind == Petal::mimic, other}
+              .beats({item.rarity, equipment[index].kind == Petal::mimic, index})) {
         effective[index] = {};
         break;
       }
     }
   }
-  for (std::size_t index = 0; index < equipment.size(); ++index) {
-    if (value->npc_equipment && effective[index] == state.effective_equipment[index]) continue;
-    for (const auto& petal : state.petals[index]) {
-      if (petal.entity.valid()) erase_entity(petal.entity);
-    }
-    state.petals[index].clear();
-    const auto& item = effective[index];
-    if (item.kind == Petal::none) continue;
-    const auto& definition = petal_definition(item.kind);
-    const auto* rules = definition_for_rarity(item.kind, item.rarity);
-    if (!rules) continue;
-    const unsigned copies =
-        definition.passive && !gambler
-            ? 0
-            : std::min(limits::maximum_petal_copies,
-                       natural_petal_copies(item.kind, item.rarity, rules));
-    state.petals[index].resize(copies);
-  }
-  state.effective_equipment = effective;
-  state.rotation_speed = combat_rules_.orbit_speed;
   state.speed_multiplier = 1;
   double rotation_bonus{};
   unsigned yin_yang{};
-  for (const auto& item : effective) {
+  // NPCs never switch stance. Breaks and reloads keep their place in the ring.
+  std::size_t positions{};
+  std::array<bool, std::tuple_size_v<NpcEquipment>> separate{};
+  for (std::size_t index = 0; index < effective.size(); ++index) {
+    const auto& item = effective[index];
+    auto& copies = state.petals[index];
+    const bool changed = item != state.effective_equipment[index];
+    if (changed) {
+      for (const auto& petal : copies) {
+        if (petal.entity.valid()) erase_entity(petal.entity);
+      }
+      copies.clear();
+    }
     if (item.kind == Petal::none) continue;
     const auto* rules = definition_for_rarity(item.kind, item.rarity);
+    if (!rules) continue;
+    if (changed && (gambler || !petal_definition(item.kind).passive)) {
+      copies.resize(std::min(limits::maximum_petal_copies,
+                             natural_petal_copies(item.kind, item.rarity, rules)));
+    }
+    if (!copies.empty()) {
+      separate[index] = separate_orbit_copies(item.kind, item.rarity, rules);
+      positions += separate[index] ? copies.size() : 1;
+    }
     if (item.kind == Petal::faster) {
       rotation_bonus += rarity_attribute(rules, "rotation_speed", 0);
     }
@@ -177,7 +169,19 @@ void WorldInstance::configure_npc_equipment(core::EntityId entity) {
     }
     if (item.kind == Petal::yin_yang) ++yin_yang;
   }
-  state.rotation_speed = (state.rotation_speed + rotation_bonus) * (yin_yang % 2 ? -1 : 1);
+  const OrbitLayout layout(positions);
+  std::size_t ordinal{};
+  for (std::size_t index = 0; index < effective.size(); ++index) {
+    auto& copies = state.petals[index];
+    if (copies.empty()) continue;
+    for (auto& copy : copies) {
+      copy.phase_offset = layout.offset(ordinal);
+      if (separate[index]) ++ordinal;
+    }
+    if (!separate[index]) ++ordinal;
+  }
+  state.effective_equipment = effective;
+  state.rotation_speed = (combat_rules_.orbit_speed + rotation_bonus) * (yin_yang % 2 ? -1 : 1);
   value->npc_equipment = std::make_shared<const NpcEquipment>(equipment);
 }
 
@@ -249,223 +253,68 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
     }
   }
   state->phase = std::fmod(state->phase + state->rotation_speed * dt, tau);
-  std::size_t layout{};
-  for (std::size_t index = 0; index < equipment.size(); ++index) {
-    if (equipment[index].kind == Petal::none) continue;
-    const auto* rules = definition_for_rarity(equipment[index].kind, equipment[index].rarity);
-    if (gambler || !petal_definition(equipment[index].kind).passive) {
-      layout += separate_orbit_copies(equipment[index].kind, equipment[index].rarity, rules)
-                    ? state->petals[index].size() : 1;
-    }
-  }
-  layout = std::max(std::size_t{1}, layout);
-  std::size_t ordinal{};
-  std::map<core::EntityId, double> aura_healing;
+  const PetalOwnerContext context{*owner, interactions, size_multiplier};
+  std::map<core::EntityId, DamageEvent> aura_healing;
   bool uranium{};
   for (std::size_t index = 0; index < equipment.size(); ++index) {
     const auto& item = equipment[index];
     if (item.kind == Petal::none) continue;
-    const auto& definition = petal_definition(item.kind);
-    const auto* rules = definition_for_rarity(item.kind, item.rarity);
-    const auto& behavior_value = petal_behavior(item.kind);
     uranium = uranium || item.kind == Petal::uranium;
-    if (!rules || (definition.passive && !gambler)) continue;
-    const bool separate = separate_orbit_copies(item.kind, item.rarity, rules);
     auto& copies = state->petals[index];
+    if (copies.empty()) continue;
+    const auto& definition = petal_definition(item.kind);
+    const auto* rules = &*definition.rarities[item.rarity];
+    const auto& behavior_value = petal_behavior(item.kind);
+    const bool support = support_petal(item.kind, behavior_value);
+    const bool cluster = copies.size() > 1 && !separate_orbit_copies(item.kind, item.rarity, rules);
+    const double radius = ((titan || gambler) && !support ? combat_rules_.attack_radius
+                                                         : combat_rules_.neutral_radius) +
+                          (owner_profile->radius - player_radius);
+    const double reload = rules->reload_seconds.value_or(0);
     for (std::size_t copy = 0; copy < copies.size(); ++copy) {
       auto& slot = copies[copy];
-      const double phase =
-          state->phase + tau * static_cast<double>(ordinal) / static_cast<double>(layout);
-      if (separate) ++ordinal;
-      double radius = titan || gambler ? combat_rules_.attack_radius : combat_rules_.neutral_radius;
-      if (behavior_value.ability == PetalAbility::heal_burst ||
-          behavior_value.ability == PetalAbility::revive || item.kind == Petal::shell) {
-        radius = combat_rules_.neutral_radius;
+      auto* body = store_.find(slot.entity);
+      if (!body && slot.entity.valid()) {
+        slot.start_reload(elapsed_, reload);
+        if (item.kind == Petal::card) roll_card_suit(slot);
       }
-      radius += owner_profile->radius - player_radius;
-      auto target = owner_profile->previous_position +
-                    core::Vec2{std::cos(phase), std::sin(phase)} *
-                        radius * behavior_value.param("orbitScale", 1);
-      if (!separate && copies.size() > 1) {
-        const double angle =
-            tau * static_cast<double>(copy) / static_cast<double>(copies.size());
-        target += core::Vec2{std::cos(angle), std::sin(angle)} * definition.simulation_radius *
-                  size_multiplier * (copies.size() == 2 ? 1 : 1.35);
+      if (!body && (elapsed_ < slot.ready_at || store_.size() >= maximum_entities - maximum_drops)) {
+        continue;
       }
-      if (!store_.find(slot.entity)) {
-        if (slot.entity.valid()) {
-          slot.ready_at = elapsed_ + rules->reload_seconds.value_or(0);
-          if (item.kind == Petal::card) {
-            slot.card_suit = static_cast<std::uint8_t>(rng_.unit(core::RngStream::effects) * 4);
-          }
-        }
-        slot.entity = {};
-        if (elapsed_ < slot.ready_at || store_.size() >= maximum_entities - maximum_drops) continue;
-        const auto suit = slot.card_suit;
-        const auto health = rules->health4 ? rules->health4->at(suit) : rules->health.value_or(1);
+      const double phase = state->phase + slot.phase_offset;
+      auto target = orbit_point(owner_profile->previous_position, phase, radius, behavior_value);
+      if (cluster) {
+        target += cluster_offset(copy, copies.size(), definition.simulation_radius * size_multiplier);
+      }
+      if (!body) {
         const auto petal_radius = gambler
                                       ? gambler_petal_radius(item.kind, definition.simulation_radius)
                                       : definition.simulation_radius * size_multiplier;
-        const auto petal = spawn_entity(EntityKind::petal, definition.name, target,
-                                         petal_radius,
-                                         std::max(1.0, health), {}, owner->life);
-        auto& value = profiles_.at(petal);
-        value.petal = item.kind;
-        value.rarity = item.rarity;
-        value.orbit = true;
-        value.projectile_source = entity;
-        value.card_suit = suit;
-        if (gambler) {
-          value.hostile = true;
-          value.damage = rules->damage4 ? rules->damage4->at(suit) : rules->damage.value_or(0);
-          if (item.kind == Petal::domino && rules->damage_range) {
-            // Native f2727 selects this triangular double-six table from the
-            // entity handle. Projection keeps that visible tile and damage equal.
-            const auto tile = static_cast<std::uint8_t>(rng_.unit(core::RngStream::effects) * 28);
-            value.domino_tile = tile;
-            unsigned remainder = tile, first{}, second{};
-            for (; first <= 6; ++first) {
-              if (remainder <= first) {
-                second = remainder;
-                break;
-              }
-              remainder -= first + 1;
-            }
-            value.damage = rules->damage_range->at(1) * static_cast<double>(first * second) / 36;
-          }
-          if (item.kind == Petal::chip) value.evasion = rarity_attribute(rules, "evasion", 0);
-        }
-        slot.entity = petal;
-        slot.active_seconds = 0;
+        spawn_equipped_petal(slot, item,
+                             {target, petal_radius, std::max(1.0, petal_health(*rules, slot.card_suit)),
+                              gambler ? petal_damage(*rules, slot.card_suit) : 0,
+                              owner->life, {}, entity, gambler});
+        body = store_.find(slot.entity);
       }
-      auto* body = store_.find(slot.entity);
       auto* value = profile(slot.entity);
       if (!body || !value) continue;
       value->orbit_radius = radius;
       value->orbit_phase = phase;
       value->previous_position = body->position;
       slot.active_seconds += dt;
-      const auto advance = [&](core::Vec2 point) {
-        if (!titan) {
-          return advance_orbit_spring(body->position, point, value->orbit_velocity, dt);
+      if (titan && support) {
+        if (update_support_petal({context, slot, *body, *value, behavior_value, rules, target, dt})) {
+          erase_entity(slot.entity);
+          slot.start_reload(elapsed_, reload);
+        } else {
+          refresh_entity_query(slot.entity);
         }
-        // Keep the native spring in unscaled units so the enlarged ring can
-        // follow the same angular speed and still reach healing recipients.
-        auto velocity = value->orbit_velocity * (1 / size_multiplier);
-        const auto offset = advance_orbit_spring(
-            {}, (point - body->position) * (1 / size_multiplier), velocity, dt);
-        value->orbit_velocity = velocity * size_multiplier;
-        return body->position + offset * size_multiplier;
-      };
-      const auto approach = [&](core::Vec2 point, double contact_radius) {
-        const auto before = body->position;
-        body->position = advance(point);
-        const auto travel = body->position - before;
-        const double fraction = travel.squared_length() > 1e-9
-                                    ? std::clamp((point - before).dot(travel) /
-                                                     travel.squared_length(), 0.0, 1.0) : 0;
-        refresh_entity_query(slot.entity);
-        return (point - (before + travel * fraction)).length() <= contact_radius;
-      };
-      const auto consume = [&] {
-        erase_entity(slot.entity);
-        slot.entity = {};
-        slot.ready_at = elapsed_ + rules->reload_seconds.value_or(0);
-        slot.active_seconds = 0;
-        slot.revive_target = {};
-        slot.revive_seconds = 0;
-      };
-      const double activation = rules->activation_seconds.value_or(0);
-      if (titan && slot.active_seconds + 1e-9 >= activation &&
-          (behavior_value.ability == PetalAbility::heal_burst || item.kind == Petal::shell)) {
-        core::EntityId recipient;
-        double best = item.kind == Petal::shell ? std::numeric_limits<double>::max() : 0;
-        if (interactions.allows_team_healing()) {
-          const double search = behavior_value.param("searchRadius", 220) * size_multiplier;
-          for (const auto& [account, player] : players_.records()) {
-            (void)account;
-            const auto* candidate = store_.find(player.body);
-            const auto* candidate_profile = profile(player.body);
-            if (player.phase != sim::PlayerPhase::alive || !candidate || !candidate_profile ||
-                candidate_profile->status.burrow_until > elapsed_ ||
-                candidate_profile->status.undead(elapsed_) ||
-                (candidate->position - owner->position).squared_length() > search * search ||
-                interactions.corrupted(player.life)) continue;
-            double missing = petal_healing_capacity(*candidate_profile, stats(player.life), elapsed_);
-            for (const auto& change : pending_health_) {
-              if (change.target == player.body && change.amount > 0) missing -= change.amount;
-            }
-            if ((item.kind == Petal::shell && candidate_profile->status.shield < best) ||
-                (item.kind != Petal::shell && missing > best)) {
-              best = item.kind == Petal::shell ? candidate_profile->status.shield : missing;
-              recipient = player.body;
-            }
-          }
-        }
-        const auto* recipient_body = store_.find(recipient);
-        auto* recipient_profile = profile(recipient);
-        if (recipient_body && recipient_profile) {
-          if (approach(recipient_body->position, recipient_profile->radius + value->radius + 2)) {
-            if (item.kind == Petal::shell) {
-              const double shield = rarity_attribute(rules, "shield", 0);
-              recipient_profile->status.shield += shield;
-              recipient_profile->status.shield_max =
-                  std::max(recipient_profile->status.shield_max, recipient_profile->status.shield);
-              record(event::PetalShield{shield, recipient},
-                     slot.entity, owner->life, body->position);
-            } else {
-              const double heal = rules->heal.value_or(0);
-              pending_health_.push_back({recipient, slot.entity, {}, owner->life, heal,
-                                         DamageKind::true_damage, DamageCause::petal_heal});
-              record(event::PetalHeal{heal}, slot.entity, owner->life, body->position);
-            }
-            consume();
-          }
-          continue;
-        }
+        continue;
       }
-      if (titan && behavior_value.ability == PetalAbility::revive && interactions.allows_revival()) {
-        const auto eligible = [&](const sim::PlayerRecord* player) {
-          return player && player->phase == sim::PlayerPhase::dead && player->controller.valid() &&
-                 store_.find(player->body) && !interactions.corrupted(player->life) &&
-                 (!unrevivable_until_.contains(player->account) ||
-                  unrevivable_until_.at(player->account) <= elapsed_);
-        };
-        const auto* fallen = players_.find_life(slot.revive_target);
-        if (!eligible(fallen)) {
-          fallen = nullptr;
-          slot.revive_target = {};
-          slot.revive_seconds = 0;
-          double nearest = behavior_value.param("searchRadius", 220) * size_multiplier;
-          for (const auto& [account, player] : players_.records()) {
-            (void)account;
-            if (!eligible(&player)) continue;
-            const double distance = (store_.find(player.body)->position - owner->position).length();
-            if (distance < nearest) {
-              nearest = distance;
-              fallen = &player;
-            }
-          }
-          if (fallen) slot.revive_target = fallen->life;
-        }
-        const auto* corpse = fallen ? store_.find(fallen->body) : nullptr;
-        if (corpse) {
-          if (approach(corpse->position, 5)) {
-            body->position = corpse->position;
-            refresh_entity_query(slot.entity);
-            value->orbit_velocity = {};
-            slot.revive_seconds += dt;
-            if (slot.revive_seconds + 1e-9 >= activation &&
-                rescue_player(owner->life, fallen->life, 5,
-                               rarity_attribute(rules, "unrevivable_duration", 600), true)) {
-              consume();
-            }
-          }
-          continue;
-        }
-      }
-      body->position = advance(target);
+      body->position = advance_scaled_orbit(body->position, target, value->orbit_velocity, dt,
+                                            size_multiplier);
       body->facing = core::normalized_or(body->position - owner->position, {1, 0}, 1e-9);
+      const double activation = rules->activation_seconds.value_or(0);
       if (titan && item.kind == Petal::monstera &&
           slot.active_seconds + 1e-9 >= activation) {
         const double seconds = std::clamp(slot.active_seconds - activation, 0.0, dt);
@@ -473,31 +322,18 @@ void WorldInstance::update_npc_equipment(core::EntityId entity, double dt) {
                                              rules->heal_per_second.value_or(
                                                  behavior_value.param("healPerSecond", 0))) * seconds;
         const double range = behavior_value.param("radius", 260) * size_multiplier;
-        for (const auto& [account, player] : players_.records()) {
-          (void)account;
-          const auto* recipient = store_.find(player.body);
-          auto* recipient_profile = profile(player.body);
-          if (player.phase == sim::PlayerPhase::alive && recipient && recipient_profile &&
-              (recipient->position - owner->position).squared_length() <= range * range) {
-            recipient_profile->status.monstera_heal_until =
-                std::max(recipient_profile->status.monstera_heal_until,
-                         elapsed_ + std::max(dt * 3.0, 0.25));
-            if (petal_healing_capacity(*recipient_profile, stats(player.life), elapsed_) > 0) {
-              aura_healing[player.body] = std::max(aura_healing[player.body], heal);
-            }
-          }
-        }
+        collect_monstera_heals({entity, {}, owner->life, owner->position, range, heal,
+                                interactions, 1, 1, false}, dt, aura_healing);
       }
       refresh_entity_query(slot.entity);
     }
-    if (!separate) ++ordinal;
   }
   if (uranium) {
     owner_profile->status.poison_until = elapsed_ + 1;
   }
-  for (const auto& [recipient, heal] : aura_healing) {
-    pending_health_.push_back({recipient, entity, {}, owner->life, heal, DamageKind::true_damage,
-                               DamageCause::petal_heal_aura});
+  for (auto& [recipient, heal] : aura_healing) {
+    (void)recipient;
+    pending_health_.push_back(std::move(heal));
   }
 }
 }  // namespace florr::world

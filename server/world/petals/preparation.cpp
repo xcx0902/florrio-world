@@ -26,12 +26,8 @@ bool WorldInstance::petal_enabled(const PetalSlot& slot) const {
     if (other.kind != slot.kind || &other == &slot) {
       continue;
     }
-    if (other.rarity > slot.rarity ||
-        (other.rarity == slot.rarity &&
-         ((!other.mimic && slot.mimic) ||
-          (other.mimic == slot.mimic &&
-           (other.loadout_slot < slot.loadout_slot ||
-            (other.loadout_slot == slot.loadout_slot && &other < &slot)))))) {
+    const PetalPriority priority{other.rarity, other.mimic, other.loadout_slot};
+    if (priority.beats({slot.rarity, slot.mimic, slot.loadout_slot}, &other < &slot)) {
       return false;
     }
   }
@@ -81,7 +77,6 @@ void WorldInstance::disable_slot(PetalSlot& slot, bool retain_healing) {
     erase_entity(slot.placed);
     slot.placed = {};
   }
-  slot.active_seconds = 0;
   slot.attack_timer = 0;
   slot.ability_timer = 0;
   if (slot.kind == Petal::root) {

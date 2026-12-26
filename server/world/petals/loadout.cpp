@@ -294,12 +294,17 @@ void WorldInstance::recharge_petals(core::LifeId life) {
     slot.placed = {};
     slot.start_reload(slot.reload_seconds * reload);
     slot.healing_ready = false;
-    slot.active_seconds = 0;
     slot.attack_timer = 0;
     slot.ability_timer = 0;
     slot.charges = 0;
     slot.entering_orbit = true;
   }
+}
+
+Petal WorldInstance::mimic_target(Petal preceding, Rarity rarity) const {
+  if (preceding == Petal::none || preceding == Petal::mimic || preceding == Petal::corruption ||
+      !definition_for_rarity(preceding, rarity)) return Petal::none;
+  return preceding;
 }
 
 void WorldInstance::resolve_mimics(core::LifeId life, bool swapped) {
@@ -310,33 +315,32 @@ void WorldInstance::resolve_mimics(core::LifeId life, bool swapped) {
   const auto count = talent_stats(player->account).slots;
   std::vector<std::size_t> mimics;
   bool changed = false;
-  for (const auto& slot : petal_slots_) {
-    if (slot.owner_life == life && slot.mimic && slot.copy_index == 0) {
+  for (const auto i : petal_indices(life)) {
+    const auto& slot = petal_slots_[i];
+    if (slot.mimic && slot.copy_index == 0) {
       mimics.push_back(slot.loadout_slot);
     }
   }
   for (const auto index : mimics) {
     const auto preceding = (index + count - 1) % count;
-    const auto source = std::ranges::find_if(petal_slots_, [&](const auto& slot) {
-      return slot.owner_life == life && slot.loadout_slot == preceding && slot.copy_index == 0;
-    });
-    Petal kind = source == petal_slots_.end() || source->mimic || source->kind == Petal::corruption
-                     ? Petal::mimic
-                     : source->kind;
-    const auto original = std::ranges::find_if(petal_slots_, [&](const auto& slot) {
-      return slot.owner_life == life && slot.loadout_slot == index && slot.copy_index == 0;
-    });
-    if (original == petal_slots_.end()) {
-      continue;
+    const PetalSlot* original = nullptr;
+    Petal source = Petal::none;
+    unsigned present{};
+    for (const auto i : petal_indices(life)) {
+      const auto& slot = petal_slots_[i];
+      if (slot.loadout_slot == index) {
+        ++present;
+        if (slot.copy_index == 0) original = &slot;
+      }
+      if (slot.loadout_slot == preceding && !slot.mimic && slot.copy_index == 0) {
+        source = slot.kind;
+      }
     }
+    if (!original) continue;
     const auto rarity = original->rarity;
-    if (!petal_definition(kind).rarities[rarity]) {
-      kind = Petal::mimic;
-    }
+    auto kind = mimic_target(source, rarity);
+    if (kind == Petal::none) kind = Petal::mimic;
     const unsigned copies = orbit_copies(life, kind, rarity, index);
-    const auto present = std::ranges::count_if(petal_slots_, [&](const auto& slot) {
-      return slot.owner_life == life && slot.loadout_slot == index;
-    });
     if (original->kind == kind && present == copies) {
       continue;
     }
@@ -412,9 +416,7 @@ void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool 
         slot.kind, slot.rarity, definition_for_rarity(slot.kind, slot.rarity), attacking);
     orbit_positions += separate ? slots.size() : 1;
   }
-  const auto minimum_layers = yin_yangs / 2 + 1;
-  const auto columns = std::max<std::size_t>(1, orbit_positions / minimum_layers);
-  const double step = tau / static_cast<double>(columns);
+  const OrbitLayout layout(orbit_positions, yin_yangs / 2 + 1);
   double initial_phase = preserve_phase ? equipped.begin()->second.front()->phase : phase;
   if (preserve_phase) {
     bool anchored = false;
@@ -429,7 +431,7 @@ void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool 
             first.kind, first.rarity, definition_for_rarity(first.kind, first.rarity), attacking);
         for (const auto* slot : slots) {
           if (!slot->entering_orbit && (!require_body || store_.find(slot->entity))) {
-            initial_phase = slot->phase - step * static_cast<double>(orbit_index % columns);
+            initial_phase = slot->phase - layout.offset(orbit_index);
             anchored = true;
             break;
           }
@@ -456,8 +458,7 @@ void WorldInstance::space_equipped_petals(core::LifeId life, double phase, bool 
     const bool separate = separate_orbit_copies(
         first.kind, first.rarity, definition_for_rarity(first.kind, first.rarity), attacking);
     for (auto* slot : slots) {
-      slot->phase =
-          std::fmod(initial_phase + step * static_cast<double>(orbit_index % columns), tau);
+      slot->phase = std::fmod(initial_phase + layout.offset(orbit_index), tau);
       if (auto* value = profile(slot->entity)) {
         value->orbit_phase = slot->phase;
       }

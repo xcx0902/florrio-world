@@ -101,7 +101,6 @@ bool WorldInstance::erase_entity_impl(core::EntityId entity, bool compact_drops)
       const auto* player = players_.find_life(slot.owner_life);
       const double reload = player ? player_stats(player->life).reload_multiplier : 1;
       slot.start_reload(slot.reload_seconds * reload);
-      slot.active_seconds = 0;
     }
   }
   // A Silverfish can die during this tick's contact pass. Release its Garbage

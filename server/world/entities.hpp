@@ -73,11 +73,12 @@ struct SpongeDamage {
   bool lightning{};
 };
 
-struct NpcEquipmentPetal {
+struct LoadoutPetal {
   Petal kind{Petal::none};
   Rarity rarity{Rarity::common};
-  bool operator==(const NpcEquipmentPetal&) const = default;
+  bool operator==(const LoadoutPetal&) const = default;
 };
+using NpcEquipmentPetal = LoadoutPetal;
 using NpcEquipment = std::array<NpcEquipmentPetal, 10>;
 
 struct EntityProfile {

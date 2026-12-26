@@ -62,11 +62,6 @@ struct RespawnQueueEntry {
   core::LifeId life;
 };
 
-struct LoadoutPetal {
-  Petal kind{Petal::none};
-  Rarity rarity{Rarity::common};
-  bool operator==(const LoadoutPetal&) const = default;
-};
 using Loadout = std::array<LoadoutPetal, 20>;
 using limits::active_loadout_slots;
 struct PetalSlotStatus {
@@ -438,12 +433,26 @@ class WorldInstance {
   const MobDefinition& mob_definition(Mob kind) const;
   [[nodiscard]] const PetalRarityRules* definition_for_rarity(Petal kind, Rarity rarity) const;
 
-  struct PetalSlot {
+  // Per-copy state shared by player slots and the smaller NPC equipment rings.
+  struct PetalInstance {
+    core::EntityId entity;
+    double active_seconds{};
+    core::LifeId revive_target;
+    double revive_seconds{};
+    std::uint8_t card_suit{};
+
+    void reset_activation() {
+      active_seconds = 0;
+      revive_target = {};
+      revive_seconds = 0;
+    }
+  };
+
+  struct PetalSlot : PetalInstance {
     core::LifeId owner_life;
     // Virtual Crown petals orbit this life, but belong to the granting Crown.
     core::EntityId crown_source;
     core::LifeId crown_life;
-    core::EntityId entity;
     std::size_t loadout_slot{20};
     unsigned copy_index{};
     unsigned copies{1};
@@ -463,11 +472,8 @@ class WorldInstance {
     bool pending_swap_reload{};
     // Swaps/forced suppression pause healing; breakage and Shovel preserve it.
     bool healing_ready{};
-    double active_seconds{};
     double attack_timer{};
     double ability_timer{};
-    core::LifeId revive_target;
-    double revive_seconds{};
     double travel_distance{};
     core::Vec2 travel_origin;
     bool travel_origin_known{};
@@ -478,14 +484,12 @@ class WorldInstance {
     bool entering_orbit{};
     bool disabled{};
     bool mimic{};
-    std::uint8_t card_suit{};
 
     void start_reload(double duration) {
       reload_duration = duration;
       reload_remaining = duration;
       pending_swap_reload = false;
-      revive_target = {};
-      revive_seconds = 0;
+      reset_activation();
     }
   };
 
@@ -518,6 +522,10 @@ class WorldInstance {
   [[nodiscard]] unsigned petal_copies(core::LifeId life, Petal kind, Rarity rarity,
                                       std::size_t slot) const;
   void space_equipped_petals(core::LifeId life, double phase, bool preserve_phase = false);
+  struct PetalSpawn;
+  EntityProfile& spawn_equipped_petal(PetalInstance& slot, LoadoutPetal item,
+                                      const PetalSpawn& spawn);
+  void roll_card_suit(PetalInstance& slot);
   core::EntityId materialize_petal(PetalSlot& slot);
   void break_petal(core::EntityId entity, PetalBreakCause cause);
   void remove_petal_summons(PetalSlot& slot);
@@ -585,24 +593,29 @@ class WorldInstance {
                                     core::AccountId owner);
   void recompute_player_stats(core::LifeId life);
   void update_mana(double dt);
+  [[nodiscard]] Petal mimic_target(Petal preceding, Rarity rarity) const;
   void resolve_mimics(core::LifeId life, bool swapped = false);
   [[nodiscard]] double mana_cost(const PetalSlot& slot) const;
   bool spend_mana(const PetalSlot& slot, double cost, ManaUse cause);
   void configure_petal(PetalSlot& slot, Petal kind, Rarity rarity);
   struct PetalPass;
   struct PetalAction;
+  struct SupportAction;
   void disable_slot(PetalSlot& slot, bool retain_healing = false);
   void prepare_petals(PetalPass& pass, double dt, const TickTasks& tasks);
   void consume_petal(PetalAction& action, PetalBreakCause cause);
   void apply_ability(PetalAction& action);
-  void approach_corpse(PetalAction& action);
-  void heal_burst(PetalAction& action);
+  std::optional<PetalBreakCause> approach_corpse(SupportAction& action);
+  std::optional<PetalBreakCause> update_support_petal(SupportAction action);
   void launch_petal(PetalAction& action);
   void summon_from_petal(PetalAction& action);
   void corrupt_summoned_beetles(core::LifeId life);
   void update_contact_petal(PetalAction& action);
   void apply_lasers(const std::vector<core::EntityId>& laser_sources, double dt);
   void apply_monstera_healing(std::vector<core::EntityId>& monstera_sources, double dt);
+  struct MonsteraAura;
+  void collect_monstera_heals(const MonsteraAura& aura, double dt,
+                              std::map<core::EntityId, DamageEvent>& best_heals);
   void apply_radiation(std::vector<core::EntityId>& radiation_sources, double dt);
   void teleport_to_ankh(core::LifeId life, core::Vec2 destination);
   void apply_petal_on_death(core::LifeId life);
@@ -892,12 +905,14 @@ class WorldInstance {
     unsigned next_line{};
   };
   std::map<core::EntityId, DummyChat> dummy_chat_;
-  struct NpcPetal {
-    core::EntityId entity;
-    double ready_at{}, active_seconds{};
-    core::LifeId revive_target;
-    double revive_seconds{};
-    std::uint8_t card_suit{};
+  struct NpcPetal : PetalInstance {
+    double ready_at{}, phase_offset{};
+
+    void start_reload(double now, double duration) {
+      entity = {};
+      ready_at = now + duration;
+      reset_activation();
+    }
   };
   struct NpcState {
     NpcEquipment effective_equipment{};

@@ -180,14 +180,14 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
     // Defensive, healing, utility, summon, and throwable/projectile petals keep
     // their neutral target when attacking; they still retract normally when defending.
     const bool non_extending =
-        slot.kind == Petal::magnet || slot.kind == Petal::rose || slot.kind == Petal::dahlia ||
+        support_petal(slot.kind, behavior_value) || slot.kind == Petal::magnet ||
         slot.kind == Petal::poo || slot.kind == Petal::plank || slot.kind == Petal::root ||
         slot.kind == Petal::bubble || slot.kind == Petal::magic_bubble ||
-        slot.kind == Petal::orb || slot.kind == Petal::shell ||
+        slot.kind == Petal::orb ||
         slot.kind == Petal::cotton || slot.kind == Petal::magic_cotton ||
         slot.kind == Petal::sponge || slot.kind == Petal::powder || slot.kind == Petal::totem ||
         slot.kind == Petal::battery || slot.kind == Petal::nazar || slot.kind == Petal::bulb ||
-        slot.kind == Petal::yggdrasil || slot.kind == Petal::mark || slot.kind == Petal::ankh ||
+        slot.kind == Petal::mark || slot.kind == Petal::ankh ||
         slot.kind == Petal::web || slot.kind == Petal::electric_web ||
         slot.kind == Petal::honey || slot.kind == Petal::monstera ||
         slot.kind == Petal::uranium || slot.kind == Petal::wax ||
@@ -236,8 +236,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
     // (median radius residual .00265), while the new endpoint misses by 6.65.
     // Control and knockback already advanced the flower earlier in this tick.
     const auto center = moon ? moon->position : owner_profile->previous_position;
-    auto orbit_target = center + core::Vec2{std::cos(slot.phase), std::sin(slot.phase)} *
-                                     value->orbit_radius * behavior_value.param("orbitScale", 1.0);
+    auto orbit_target = orbit_point(center, slot.phase, value->orbit_radius, behavior_value);
     if (slot.kind == Petal::faster) {
       // LOCAL-CHOICE: Faster makes small irregular movements within its orbit.
       // Randomize only a bounded target offset; the orbit spring keeps motion
@@ -264,9 +263,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
                                 player->attack))) {
       const double base_angle =
           behavior_value.ability == PetalAbility::multi_projectile ? slot.phase : 0.0;
-      const double angle = base_angle + tau * static_cast<double>(slot.copy_index) / slot.copies;
-      const double radius = slot.copies == 2 ? slot.radius : slot.radius * 1.35;
-      orbit_target += core::Vec2{std::cos(angle), std::sin(angle)} * radius;
+      orbit_target += cluster_offset(slot.copy_index, slot.copies, slot.radius, base_angle);
     }
     if (slot.kind == Petal::orange) {
       // LOCAL-FIT: the three recorded parts are about 50 units from their
@@ -333,10 +330,10 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
          slot.kind == Petal::domino || slot.kind == Petal::privet) &&
         !wearable && !non_extending &&
         slot.kind != Petal::moon && slot.kind != Petal::pollen && slot.kind != Petal::laser &&
-        slot.kind != Petal::yucca &&
+        // Both extend with the flower's stance but never seek an enemy.
+        slot.kind != Petal::yucca && slot.kind != Petal::starfish &&
         behavior_value.ability != PetalAbility::web &&
         behavior_value.ability != PetalAbility::radiation &&
-        (behavior_value.ability != PetalAbility::heal_burst || slot.kind == Petal::fang) &&
         (behavior_value.ability != PetalAbility::knockback || slot.kind == Petal::heavy) &&
         (behavior_value.ability != PetalAbility::debuff_aura || slot.kind == Petal::bur);
     if (attracted) {

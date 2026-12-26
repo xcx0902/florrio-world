@@ -119,44 +119,40 @@ void WorldInstance::apply_monstera_healing(std::vector<core::EntityId>& monstera
         owner_player ? stats(value->owner_life).heal_multiplier : 1.0;
     const double ally_heal_multiplier =
         value->owner.valid() ? talent_stats(value->owner).medic : 1.0;
-    for (const auto& [account, other] : players_.records()) {
-      if (other.phase != sim::PlayerPhase::alive) {
-        continue;
-      }
-      if (other.life != value->owner_life && value->owner.valid() &&
-          interactions.relation(value->owner, account) == InteractionRules::Relation::enemy) {
-        continue;
-      }
-      const auto* other_body = store_.find(other.body);
-      auto* other_profile = profile(other.body);
-      if (!other_body || !other_profile) {
-        continue;
-      }
-      const double distance = (other_body->position - center).length();
-      if (distance > radius) {
-        continue;
-      }
-      other_profile->status.monstera_heal_until =
-          std::max(other_profile->status.monstera_heal_until,
-                   elapsed_ + std::max(dt * 3.0, 0.25));
-      if (petal_healing_capacity(*other_profile, stats(other.life), elapsed_) <= 0) {
-        continue;
-      }
-      const double heal_multiplier =
-          other.life == value->owner_life ? owner_heal_multiplier : ally_heal_multiplier;
-      const double falloff = std::max(0.0, 1.0 - distance / radius);
-      DamageEvent change{other.body, source, value->owner, value->owner_life,
-                         heal * heal_multiplier * falloff, DamageKind::true_damage,
-                         DamageCause::petal_heal_aura};
-      const auto found = best_heals.find(other.body);
-      if (found == best_heals.end() || change.amount > found->second.amount) {
-        best_heals.insert_or_assign(other.body, std::move(change));
-      }
-    }
+    collect_monstera_heals({source, value->owner, value->owner_life, center, radius, heal,
+                            interactions, owner_heal_multiplier, ally_heal_multiplier},
+                           dt, best_heals);
   }
   for (auto& [target, change] : best_heals) {
     (void)target;
     pending_health_.push_back(std::move(change));
+  }
+}
+
+void WorldInstance::collect_monstera_heals(const MonsteraAura& aura, double dt,
+                                           std::map<core::EntityId, DamageEvent>& best_heals) {
+  for (const auto& [account, other] : players_.records()) {
+    if (other.phase != sim::PlayerPhase::alive) continue;
+    if (other.life != aura.life && aura.account.valid() &&
+        aura.interactions.relation(aura.account, account) == InteractionRules::Relation::enemy) {
+      continue;
+    }
+    const auto* body = store_.find(other.body);
+    auto* recipient = profile(other.body);
+    if (!body || !recipient) continue;
+    const double distance_sq = (body->position - aura.center).squared_length();
+    if (distance_sq > aura.radius * aura.radius) continue;
+    recipient->status.monstera_heal_until =
+        std::max(recipient->status.monstera_heal_until, elapsed_ + std::max(dt * 3.0, 0.25));
+    if (petal_healing_capacity(*recipient, stats(other.life), elapsed_) <= 0) continue;
+    const double multiplier = other.life == aura.life ? aura.self_multiplier : aura.ally_multiplier;
+    const double falloff = aura.falloff ? std::max(0.0, 1.0 - std::sqrt(distance_sq) / aura.radius) : 1;
+    const double amount = aura.heal * multiplier * falloff;
+    const auto found = best_heals.find(other.body);
+    if (found == best_heals.end() || amount > found->second.amount) {
+      best_heals.insert_or_assign(other.body, DamageEvent{other.body, aura.source, aura.account,
+          aura.life, amount, DamageKind::true_damage, DamageCause::petal_heal_aura});
+    }
   }
 }
 

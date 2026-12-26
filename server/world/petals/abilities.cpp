@@ -29,10 +29,20 @@ void WorldInstance::apply_ability(PetalAction& action) {
   auto* value = action.value;
   const auto* player = action.player;
   auto* owner = action.owner;
-  switch (behavior_value.ability) {
-    case PetalAbility::heal_burst: {
-      return heal_burst(action);
+  if (slot.kind == Petal::mark || support_petal(slot.kind, behavior_value)) {
+    const PetalOwnerContext context{*owner, action.pass.interactions, 1, player,
+                                    action.life_stats.heal_multiplier, action.talents.medic};
+    if (const auto cause = update_support_petal({context, slot, *body, *value, behavior_value,
+                                                action.rules, action.orbit_target, action.dt})) {
+      consume_petal(action, *cause);
     }
+    return;
+  }
+  switch (behavior_value.ability) {
+    case PetalAbility::revive:
+    case PetalAbility::heal_burst:
+      // Only on-hit healing (Fang) stays in the ordinary attacking orbit.
+      return action.advance_orbit();
     case PetalAbility::projectile:
     case PetalAbility::bouncing_projectile:
     case PetalAbility::multi_projectile: {
@@ -60,7 +70,6 @@ void WorldInstance::apply_ability(PetalAction& action) {
       return summon_from_petal(action);
     }
     case PetalAbility::teleport: {
-      if (slot.kind == Petal::mark) return approach_corpse(action);
       if ((!player->attack && !player->defend) ||
           slot.active_seconds + 1e-9 < slot.activation_seconds) {
         action.advance_orbit();
@@ -101,7 +110,6 @@ void WorldInstance::apply_ability(PetalAction& action) {
                  slot.entity, slot.owner_life, body->position);
           slot.placed = {};
           action.detach();
-          slot.active_seconds = 0;
         } else {
           action.pass.radiation_sources.push_back(slot.entity);
         }
@@ -130,7 +138,6 @@ void WorldInstance::apply_ability(PetalAction& action) {
                  slot.owner_life, body->position);
           slot.placed = {};
           action.detach();
-          slot.active_seconds = 0;
         } else {
           action.pass.monstera_sources.push_back(slot.entity);
         }
@@ -248,8 +255,6 @@ void WorldInstance::apply_ability(PetalAction& action) {
       }
       break;
     }
-    case PetalAbility::revive:
-      return approach_corpse(action);
     case PetalAbility::contact:
     case PetalAbility::lightning:
     case PetalAbility::poison:
@@ -338,14 +343,15 @@ void WorldInstance::apply_ability(PetalAction& action) {
   }
 }
 
-void WorldInstance::approach_corpse(PetalAction& action) {
+std::optional<PetalBreakCause> WorldInstance::approach_corpse(SupportAction& action) {
   auto& slot = action.slot;
-  const bool mark = slot.kind == Petal::mark;
+  const auto* player = action.owner.player;
+  const bool mark = player && action.value.petal == Petal::mark;
   // Pyramid: acquire immediately after recharge, then charge on the corpse.
   // An acquired leaf stays there when its flower moves out of search range.
-  if (!mark && !action.pass.interactions.allows_revival()) {
+  if (!mark && !action.owner.interactions.allows_revival()) {
     action.advance_orbit();
-    return;
+    return {};
   }
   const auto eligible = [&](const sim::PlayerRecord* candidate) {
     if (!candidate || candidate->phase != sim::PlayerPhase::dead ||
@@ -358,7 +364,7 @@ void WorldInstance::approach_corpse(PetalAction& action) {
       const auto* mob = summoned == sacrifice_mobs_.end() ? nullptr : profile(summoned->second);
       return !mob || mob->health <= 0;
     }
-    if (action.pass.interactions.corrupted(candidate->life)) {
+    if (action.owner.interactions.corrupted(candidate->life)) {
       return false;
     }
     const auto cooldown = unrevivable_until_.find(candidate->account);
@@ -369,14 +375,14 @@ void WorldInstance::approach_corpse(PetalAction& action) {
     fallen = nullptr;
     slot.revive_target = {};
     slot.revive_seconds = 0;
-    double nearest = action.behavior.param("searchRadius", 220);
+    double nearest = action.search_radius();
     for (const auto& [account, other] : players_.records()) {
       (void)account;
       if (!eligible(&other)) {
         continue;
       }
       const auto* corpse = store_.find(other.body);
-      const double distance = (corpse->position - action.owner->position).length();
+      const double distance = (corpse->position - action.owner.body.position).length();
       if (distance < nearest) {
         nearest = distance;
         fallen = &other;
@@ -389,31 +395,34 @@ void WorldInstance::approach_corpse(PetalAction& action) {
   const auto* corpse = fallen ? store_.find(fallen->body) : nullptr;
   if (!corpse) {
     action.advance_orbit();
-    return;
+    return {};
   }
   const bool reached = action.approach_recipient(corpse->position, 5);
-  action.body->facing = {1, 0};
-  if (!reached) {
-    return;
-  }
-  action.body->position = corpse->position;
-  action.value->orbit_velocity = {};
+  if (player) action.body.facing = {1, 0};
+  if (!reached) return {};
+  action.body.position = corpse->position;
+  action.value.orbit_velocity = {};
   slot.revive_seconds += action.dt;
-  if (slot.revive_seconds + 1e-9 < slot.activation_seconds) {
-    return;
-  }
+  if (slot.revive_seconds + 1e-9 < action.activation_seconds()) return {};
   if (mark) {
-    if (catalog_->rift_mode() || map_->map_id() == "rift") return;
+    if (catalog_->rift_mode() || map_->map_id() == "rift") return {};
     marked_lives_.insert(fallen->life);
     mark_requests_.push_back({fallen->account, fallen->controller, fallen->life,
-                              action.player->account, slot.rarity,
+                              player->account, action.value.rarity,
                               rarity_attribute(action.rules, "lock_in_hel",
-                                               slot.rarity >= Rarity::eternal ? 3600 : 300)});
-    queue_chat(PlayerMarkedAnnouncement{fallen->account, action.player->account});
-    consume_petal(action, PetalBreakCause::dark_mark);
-    return;
+                                               action.value.rarity >= Rarity::eternal ? 3600 : 300)});
+    queue_chat(PlayerMarkedAnnouncement{fallen->account, player->account});
+    return PetalBreakCause::dark_mark;
   }
   const double my_cooldown = rarity_attribute(action.rules, "unrevivable_duration", 600);
+  if (!player) {
+    // Titan runs after the player rescue queue and has no controller.
+    refresh_entity_query(slot.entity);
+    if (rescue_player(action.owner.body.life, fallen->life, 5, my_cooldown, true)) {
+      return PetalBreakCause::yggdrasil_rescue;
+    }
+    return {};
+  }
   // If another active Yggdrasil (player or Titan NPC) with strictly shorter
   // unrevivable lockout (higher rarity) is also reviving this corpse, hold
   // ready without triggering or consuming so the higher-rarity petal takes
@@ -467,101 +476,99 @@ void WorldInstance::approach_corpse(PetalAction& action) {
     }
   }
   if (better_reviver) {
-    slot.revive_seconds = slot.activation_seconds;
-    return;
+    slot.revive_seconds = action.activation_seconds();
+    return {};
   }
   // Consumption happens only if rescue_player() succeeds when draining rescue_queue_.
-  rescue_queue_.push_back({action.player->controller, action.player->life, fallen->life,
+  rescue_queue_.push_back({player->controller, player->life, fallen->life,
                            my_cooldown, true, slot.entity});
+  return {};
 }
 
-void WorldInstance::heal_burst(PetalAction& action) {
-  auto& slot = action.slot;
-  const auto& behavior_value = action.behavior;
-  auto* body = action.body;
-  auto* value = action.value;
-  const auto* player = action.player;
-  auto* owner = action.owner;
-  if (slot.kind == Petal::fang) {
-    // Fang heals from successful enemy damage in the contact pipeline;
-    // it never leaves its orbit to chase an injured flower.
-    action.advance_orbit();
-    return;
+std::optional<PetalBreakCause> WorldInstance::update_support_petal(SupportAction action) {
+  if (action.behavior.ability == PetalAbility::revive || action.value.petal == Petal::mark) {
+    return approach_corpse(action);
   }
+  if (action.slot.active_seconds + 1e-9 < action.activation_seconds()) {
+    action.advance_orbit();
+    return {};
+  }
+  const auto& owner = action.owner;
+  const auto* player = owner.player;
+  const bool shell = action.value.petal == Petal::shell;
   // Account for heals already queued this tick so surplus Roses return
   // to orbit instead of all being consumed by the same small wound.
-  const auto healing_capacity = [&](core::EntityId target, const EntityProfile& target_profile,
-                                    core::LifeId life) {
-    double capacity = petal_healing_capacity(target_profile, stats(life), elapsed_);
+  const auto healing_capacity = [&](const sim::PlayerRecord& target, const EntityProfile& flower) {
+    double capacity = petal_healing_capacity(flower, stats(target.life), elapsed_);
+    if (capacity <= 0) return 0.0;
+    const double received = std::clamp(1.0 - flower.status.heal_reduction, 0.0, 1.0);
     for (const auto& change : pending_health_) {
-      if (change.target == target && change.amount > 0) {
-        capacity -= change.amount * std::clamp(1.0 - target_profile.status.heal_reduction, 0.0, 1.0);
+      if (change.target == target.body && change.amount > 0) {
+        capacity -= change.amount * received;
       }
     }
     return std::max(0.0, capacity);
   };
-  const double windup = slot.activation_seconds;
-  if (slot.active_seconds + 1e-9 < windup) {
-    action.advance_orbit();
-    return;
-  }
-  core::EntityId heal_target;
-  double missing = healing_capacity(player->body, *action.owner_profile, player->life);
-  if (missing > 0) {
-    heal_target = player->body;
-  }
-  const double radius = behavior_value.param("searchRadius", 220);
-  if (!heal_target.valid() && action.pass.interactions.allows_team_healing() &&
-      !action.pass.interactions.corrupted(slot.owner_life)) {
-    for (const auto& [account, other] : players_.records()) {
-      (void)account;
-      if (other.phase != sim::PlayerPhase::alive || other.life == slot.owner_life) {
-        continue;
-      }
-      const auto* other_body = store_.find(other.body);
-      if (!other_body || (other_body->position - owner->position).length() > radius) {
-        continue;
-      }
-      const auto* other_profile = profile(other.body);
-      if (!other_profile) {
-        continue;
-      }
-      const double current_missing = healing_capacity(other.body, *other_profile, other.life);
-      // Appearance scans equipped slots. Only a better candidate needs
-      // the Corruption check, after range and pending heals are known.
-      if (current_missing > missing && !action.pass.interactions.corrupted(other.life)) {
-        missing = current_missing;
-        heal_target = other.body;
-      }
+  // Rose/Dahlia prefer their own flower, then the largest wound. Shell
+  // compares the owner's shield against allies and keeps the owner on ties.
+  core::EntityId recipient;
+  double best = shell ? std::numeric_limits<double>::max() : 0;
+  if (player) {
+    const auto& flower = profiles_.at(player->body);
+    if (!flower.status.undead(elapsed_)) {
+      best = shell ? flower.status.shield : healing_capacity(*player, flower);
+      if (shell || best > 0) recipient = player->body;
     }
   }
-  if (!heal_target.valid()) {
+  const bool player_shell = player && shell;
+  if (player_shell || ((shell || !recipient.valid()) && owner.interactions.allows_team_healing() &&
+                       (!player || !owner.interactions.corrupted(player->life)))) {
+    const double radius = action.search_radius();
+    for (const auto& [account, other] : players_.records()) {
+      (void)account;
+      if (other.phase != sim::PlayerPhase::alive || other.life == owner.body.life) continue;
+      const auto* other_body = store_.find(other.body);
+      if (!other_body) continue;
+      const double distance_sq = (other_body->position - owner.body.position).squared_length();
+      if (player_shell ? distance_sq >= radius * radius : distance_sq > radius * radius) continue;
+      const auto* flower = profile(other.body);
+      if (!flower || flower->status.undead(elapsed_) ||
+          ((shell || !player) && flower->status.burrow_until > elapsed_)) continue;
+      const double score = shell ? flower->status.shield : healing_capacity(other, *flower);
+      if (shell ? score >= best : score <= best) continue;
+      if (player_shell ? owner.interactions.pvp_target(player->account, *flower)
+                       : owner.interactions.corrupted(other.life)) continue;
+      best = score;
+      recipient = other.body;
+    }
+  }
+  const auto* target = store_.find(recipient);
+  auto* flower = profile(recipient);
+  if (!target || !flower) {
     action.advance_orbit();
-    return;
+    return {};
   }
-  const auto* target_body = store_.find(heal_target);
-  const auto* target_profile_value = profile(heal_target);
-  if (!target_body || !target_profile_value) {
-    return;
+  if (!action.approach_recipient(target->position, flower->radius + action.value.radius + 2)) {
+    return {};
   }
-  const double contact_radius = target_profile_value->radius + value->radius + 2;
-  if (!action.approach_recipient(target_body->position, contact_radius)) {
-    return;
-  }
-  auto* target_profile = profile(heal_target);
-  if (!target_profile) {
-    return;
+  const auto entity = action.slot.entity;
+  const auto life = owner.body.life;
+  if (shell) {
+    const double shield = rarity_attribute(action.rules, "shield", 0);
+    flower->status.shield += shield;
+    flower->status.shield_max = std::max(flower->status.shield_max, flower->status.shield);
+    record(event::PetalShield{shield, recipient}, entity, life, action.body.position);
+    return PetalBreakCause::shell_shield;
   }
   // Basil only boosts its own flower's healing received. Medic still
   // applies when an equipped Rose/Dahlia heals another flower.
-  const double heal = slot.heal * (heal_target == player->body ? action.life_stats.heal_multiplier
-                                                               : action.talents.medic);
-  if (heal > 0) {
-    pending_health_.push_back({heal_target, slot.entity, player->account, slot.owner_life, heal,
-                               DamageKind::true_damage, DamageCause::petal_heal});
-    record(event::PetalHeal{heal}, slot.entity, slot.owner_life, body->position);
-  }
-  consume_petal(action, PetalBreakCause::petal_heal);
+  const double heal = (action.rules ? action.rules->heal.value_or(0) : 0) *
+                      (recipient == owner.body.id ? owner.self_healing : owner.ally_healing);
+  if (heal <= 0) return {};
+  pending_health_.push_back({recipient, entity, player ? player->account : core::AccountId{}, life,
+                             heal, DamageKind::true_damage, DamageCause::petal_heal});
+  record(event::PetalHeal{heal}, entity, life, action.body.position);
+  return PetalBreakCause::petal_heal;
 }
 
 void WorldInstance::update_contact_petal(PetalAction& action) {
@@ -591,7 +598,6 @@ void WorldInstance::update_contact_petal(PetalAction& action) {
              slot.entity, slot.owner_life, body->position);
       slot.placed = {};
       action.detach();
-      slot.active_seconds = 0;
     } else {
       action.advance_orbit();
     }
@@ -610,50 +616,6 @@ void WorldInstance::update_contact_petal(PetalAction& action) {
         slot.ability_timer = elapsed_ + slot.activation_seconds;
       }
     }
-    return;
-  }
-  if (slot.kind == Petal::shell) {
-    if (slot.active_seconds + 1e-9 < slot.activation_seconds) {
-      action.advance_orbit();
-      return;
-    }
-    core::EntityId recipient =
-        action.owner_profile->status.undead(elapsed_) ? core::EntityId{} : player->body;
-    double lowest_shield = recipient.valid() ? action.owner_profile->status.shield
-                                             : std::numeric_limits<double>::max();
-    // LOCAL-CHOICE: select an ally with less shield within the existing
-    // healing search range; the wiki does not specify recipient priority.
-    const double search_radius = behavior_value.param("searchRadius", 220.0);
-    for (const auto& [account, ally] : players_.records()) {
-      (void)account;
-      const auto* ally_body = store_.find(ally.body);
-      const auto* ally_profile = profile(ally.body);
-      if (ally.phase == sim::PlayerPhase::alive && ally_body && ally_profile &&
-          !action.pass.interactions.pvp_target(player->account, *ally_profile) &&
-          !ally_profile->status.undead(elapsed_) &&
-          ally_profile->status.burrow_until <= elapsed_ &&
-          (ally_body->position - owner->position).length() < search_radius &&
-          ally_profile->status.shield < lowest_shield) {
-        lowest_shield = ally_profile->status.shield;
-        recipient = ally.body;
-      }
-    }
-    const auto* recipient_body = store_.find(recipient);
-    auto* recipient_profile = profile(recipient);
-    if (!recipient_body || !recipient_profile) {
-      action.advance_orbit();
-      return;
-    }
-    if (!action.approach_recipient(recipient_body->position,
-                                   recipient_profile->radius + value->radius + 2)) {
-      return;
-    }
-    const double shield = rarity_attribute(action.rules, "shield", 0);
-    recipient_profile->status.shield += shield;
-    recipient_profile->status.shield_max =
-        std::max(recipient_profile->status.shield_max, recipient_profile->status.shield);
-    record(event::PetalShield{shield, recipient}, slot.entity, slot.owner_life, body->position);
-    consume_petal(action, PetalBreakCause::shell_shield);
     return;
   }
   if (slot.kind != Petal::orb) {
