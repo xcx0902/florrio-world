@@ -2319,6 +2319,157 @@ void admin_chat_commands(const std::filesystem::path& path) {
               stars_of(eve->identity) == s_eve0,
           "!undo must revert !giverandomstar");
 }
+void dead_join_and_merge_squads(const std::filesystem::path& path) {
+  florr::store::Guests guests(path);
+  auto world = florr::test::empty_world();
+  app::Sessions sessions(guests, &world);
+
+  // 1. Dead players can invite and accept; home-screen players cannot.
+  {
+    auto alice = named(sessions, guests, "DeadAlice");
+    auto bob = named(sessions, guests, "DeadBobby");
+    auto carol = named(sessions, guests, "HomeCarol");
+    enter(world, {alice.get(), bob.get()});
+    world.enqueue_kill(world.players().find_account(alice->session.account())->life);
+    world.enqueue_kill(world.players().find_account(bob->session.account())->life);
+    world.step(0.05);
+    clear({alice.get(), bob.get(), carol.get()});
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("DeadBobby").bytes);
+    bob->control(client_command::squad_accept);
+    drain({alice.get(), bob.get()});
+    require(sessions.reward_squad(alice->session.account()).size() == 2 &&
+                sessions.reward_squad(bob->session.account()).size() == 2,
+            "Dead players still in the game must be able to invite and accept squads");
+    carol->control(client_command::squad_invite, wire::Writer{}.cstring("DeadAlice").bytes);
+    alice->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get()});
+    require(carol->consumer.localized("Chat/CommandError/MustHaveFlower") &&
+                sessions.reward_squad(alice->session.account()).size() == 2,
+            "A home-screen player must not request to join a squad");
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("HomeCarol").bytes);
+    carol->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get()});
+    require(alice->consumer.localized("Chat/CommandError/TargetMustHaveFlower") &&
+                !carol->consumer.localized("UI/Squad/Invited2", {"DeadAlice"}),
+            "An in-game player must not invite a home-screen player");
+    enter(world, {carol.get()});
+    require(sessions.reward_squad(carol->session.account()).empty(),
+            "Rejected home-screen requests must not create membership on entering the game");
+    carol->control(client_command::squad_invite, wire::Writer{}.cstring("DeadAlice").bytes);
+    alice->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get()});
+    require(sessions.reward_squad(carol->session.account()).size() == 3,
+            "The same join request must succeed after entering the game");
+    alice->control(client_command::squad_leave);
+    bob->control(client_command::squad_leave);
+    drain({alice.get(), bob.get(), carol.get()});
+  }
+
+  // Returning home cancels pending invitations for either participant.
+  {
+    auto alice = named(sessions, guests, "ReturnAlice");
+    auto bob = named(sessions, guests, "ReturnBobby");
+    enter(world, {alice.get(), bob.get()});
+    for (auto* returning : {alice.get(), bob.get()}) {
+      clear({alice.get(), bob.get()});
+      alice->control(client_command::squad_invite, wire::Writer{}.cstring("ReturnBobby").bytes);
+      returning->control(client_command::leave_run);
+      bob->control(client_command::squad_accept);
+      world.step(0.05);
+      drain({alice.get(), bob.get()});
+      require(!bob->consumer.localized("Chat/Squad/Joined"),
+              "Returning home must prevent accepting a pending squad invitation");
+      enter(world, {returning});
+      require(sessions.reward_squad(alice->session.account()).empty() &&
+                  sessions.reward_squad(bob->session.account()).empty(),
+              "A canceled invitation must not create a squad after reentering the game");
+    }
+  }
+
+  // 2. Solo player requesting to join an existing squad (and full-squad rejection).
+  {
+    auto alice = named(sessions, guests, "ReqAlice");
+    auto bob = named(sessions, guests, "ReqBobby");
+    auto carol = named(sessions, guests, "ReqCarol");
+    auto dana = named(sessions, guests, "ReqDana");
+    auto fifth = named(sessions, guests, "ReqFifth");
+    enter(world, {alice.get(), bob.get(), carol.get(), dana.get(), fifth.get()});
+    alice->control(client_command::squad_invite, wire::Writer{}.cstring("ReqBobby").bytes);
+    bob->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get(), dana.get(), fifth.get()});
+    clear({alice.get(), bob.get(), carol.get(), dana.get(), fifth.get()});
+    // Carol (solo) requests to join Alice+Bob's 2-person squad.
+    carol->control(client_command::squad_invite, wire::Writer{}.cstring("ReqBobby").bytes);
+    bob->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get()});
+    require(sessions.reward_squad(carol->session.account()).size() == 3 &&
+                carol->consumer.localized("Chat/Squad/Joined") &&
+                alice->consumer.localized("Chat/Squad/MemberJoined", {"ReqCarol"}),
+            "Solo player requesting to join a non-full squad must join when accepted");
+    // Same-squad invite is rejected.
+    clear({alice.get(), carol.get()});
+    carol->control(client_command::squad_invite, wire::Writer{}.cstring("ReqAlice").bytes);
+    drain({alice.get(), carol.get()});
+    require(carol->consumer.localized("Chat/Squad/Error/AlreadyHasSquad"),
+            "Inviting an existing squadmate must be rejected");
+    // Fill to 4, then Fifth's join request must report OtherPlayerSquadFull.
+    dana->control(client_command::squad_invite, wire::Writer{}.cstring("ReqAlice").bytes);
+    alice->control(client_command::squad_accept);
+    drain({alice.get(), bob.get(), carol.get(), dana.get(), fifth.get()});
+    require(sessions.reward_squad(alice->session.account()).size() == 4,
+            "Fourth member join request must fill the squad to four");
+    clear({fifth.get(), alice.get()});
+    fifth->control(client_command::squad_invite, wire::Writer{}.cstring("ReqAlice").bytes);
+    drain({fifth.get(), alice.get()});
+    require(fifth->consumer.localized("Chat/CommandError/OtherPlayerSquadFull") &&
+                sessions.reward_squad(fifth->session.account()).empty(),
+            "Requesting to join a full squad must fail with OtherPlayerSquadFull");
+    alice->control(client_command::squad_leave);
+    bob->control(client_command::squad_leave);
+    carol->control(client_command::squad_leave);
+    drain({alice.get(), bob.get(), carol.get(), dana.get()});
+  }
+
+  // 3. Merging two squads (2+2 succeeds; 3+2 rejected without dissolving either squad).
+  {
+    auto a1 = named(sessions, guests, "MergeA1");
+    auto a2 = named(sessions, guests, "MergeA2");
+    auto b1 = named(sessions, guests, "MergeB1");
+    auto b2 = named(sessions, guests, "MergeB2");
+    auto c1 = named(sessions, guests, "MergeC1");
+    enter(world, {a1.get(), a2.get(), b1.get(), b2.get(), c1.get()});
+    a1->control(client_command::squad_invite, wire::Writer{}.cstring("MergeA2").bytes);
+    a2->control(client_command::squad_accept);
+    b1->control(client_command::squad_invite, wire::Writer{}.cstring("MergeB2").bytes);
+    b2->control(client_command::squad_accept);
+    drain({a1.get(), a2.get(), b1.get(), b2.get(), c1.get()});
+    clear({a1.get(), a2.get(), b1.get(), b2.get(), c1.get()});
+    // Merge 2+2 -> 4.
+    a1->control(client_command::squad_invite, wire::Writer{}.cstring("MergeB1").bytes);
+    b1->control(client_command::squad_accept);
+    drain({a1.get(), a2.get(), b1.get(), b2.get()});
+    require(sessions.reward_squad(a1->session.account()).size() == 4 &&
+                sessions.reward_squad(b2->session.account()).size() == 4,
+            "Merging two 2-player squads must combine all four members into one squad");
+    b2->chat("merged-squad-hello", 1);
+    drain({a1.get(), a2.get(), b1.get(), b2.get(), c1.get()});
+    require(a1->consumer.has("merged-squad-hello") && a2->consumer.has("merged-squad-hello") &&
+                b1->consumer.has("merged-squad-hello") && !c1->consumer.has("merged-squad-hello"),
+            "Squad chat must deliver across all members of a merged squad");
+    // Leave B2 to make squad A size 3, then form {B2, C1} size 2: merging 3+2 must be rejected.
+    b2->control(client_command::squad_leave);
+    b2->control(client_command::squad_invite, wire::Writer{}.cstring("MergeC1").bytes);
+    c1->control(client_command::squad_accept);
+    drain({a1.get(), a2.get(), b1.get(), b2.get(), c1.get()});
+    clear({a1.get(), a2.get(), b1.get(), b2.get(), c1.get()});
+    a1->control(client_command::squad_invite, wire::Writer{}.cstring("MergeB2").bytes);
+    drain({a1.get(), b2.get()});
+    require(a1->consumer.localized("Chat/CommandError/SquadFull") &&
+                sessions.reward_squad(a1->session.account()).size() == 3 &&
+                sessions.reward_squad(b2->session.account()).size() == 2,
+            "Merging squads exceeding four total members must be rejected cleanly");
+  }
+}
 }  // namespace
 int main() {
   try {
@@ -2345,6 +2496,7 @@ int main() {
     disconnected_squad_guild_tags(temporary.path / "disconnected-squad-guild-tags.sqlite");
     chat_sender_color_identities(temporary.path / "chat-sender-color-identities.sqlite");
     admin_chat_commands(temporary.path / "admin-chat-commands.sqlite");
+    dead_join_and_merge_squads(temporary.path / "dead-join-merge.sqlite");
     std::cout << "Social channels, membership, validation, duplicate requests and pooled replay passed\n";
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

@@ -40,6 +40,7 @@ inline constexpr ChatKey chat_keys[] = {
     {"Chat/CommandError/MustLevelToCreateGuild", 598},
     {"Chat/CommandError/NotInGuild", 592},
     {"Chat/CommandError/NotInSquad", 568},
+    {"Chat/CommandError/OtherPlayerSquadFull", 612},
     {"Chat/CommandError/PlayerAlreadyInGuild", 607},
     {"Chat/CommandError/PlayerHasPendingGuildInvite", 608},
     {"Chat/CommandError/SquadFull", 595},
