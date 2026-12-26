@@ -1123,6 +1123,78 @@ void grapes_and_peas_cluster_defend_and_poison() {
   check(instance->profile(target)->health < after_hit_hp - 15.0,
         "Grapes poison deals sustained poison damage over its duration");
 }
+
+void status_corrupted_players_pvp_without_corruption_petal() {
+  auto make_coop = [](w::Loadout first_eq = {}, w::Loadout second_eq = {}) {
+    auto instance = world(first_eq, {}, 0, "garden");
+    instance->set_squad_handler([](core::AccountId) {
+      return std::vector{core::AccountId(1), core::AccountId(2)};
+    });
+    instance->enqueue_loadout(core::AccountId(2), second_eq);
+    instance->enqueue_join(core::AccountId(2), core::ConnectionId(2));
+    instance->step(.05);
+    const auto p1 = instance->players().find_account(core::AccountId(1))->body;
+    const auto p2 = instance->players().find_account(core::AccountId(2))->body;
+    for (const auto body : {p1, p2}) {
+      instance->profile(body)->status.invulnerable_until = 0;
+      instance->profile(body)->armor = 0;
+    }
+    return instance;
+  };
+  auto collide_and_damage = [](w::WorldInstance& instance) {
+    const auto p1 = instance.players().find_account(core::AccountId(1))->body;
+    const auto p2 = instance.players().find_account(core::AccountId(2))->body;
+    instance.bodies().find(p1)->position = {3000, 3000};
+    instance.profile(p1)->previous_position = {3000, 3000};
+    instance.bodies().find(p2)->position = {3025, 3000};
+    instance.profile(p2)->previous_position = {3025, 3000};
+    const double hp1 = instance.profile(p1)->health;
+    const double hp2 = instance.profile(p2)->health;
+    instance.step(.05);
+    return std::pair{hp1 - instance.profile(p1)->health, hp2 - instance.profile(p2)->health};
+  };
+
+  // 1. Two status-corrupted players (e.g. Gambler aura) PvP each other on cooperative maps.
+  {
+    auto instance = make_coop();
+    const auto p1 = instance->players().find_account(core::AccountId(1))->body;
+    const auto p2 = instance->players().find_account(core::AccountId(2))->body;
+    instance->profile(p1)->status.corrupted_until = instance->elapsed() + 10;
+    instance->profile(p2)->status.corrupted_until = instance->elapsed() + 10;
+    const auto [d1, d2] = collide_and_damage(*instance);
+    check(d1 > 0 && d2 > 0,
+          "two status-corrupted players can PvP each other even on cooperative maps");
+  }
+  // 2. One status-corrupted player and one normal player cannot PvP.
+  {
+    auto instance = make_coop();
+    const auto p1 = instance->players().find_account(core::AccountId(1))->body;
+    instance->profile(p1)->status.corrupted_until = instance->elapsed() + 10;
+    const auto [d1, d2] = collide_and_damage(*instance);
+    check(d1 == 0 && d2 == 0,
+          "a status-corrupted player cannot PvP a non-corrupted player");
+  }
+  // 3. Two players with Corruption petal equipped (no Gambler status) must NOT PvP.
+  {
+    w::Loadout corr{};
+    corr[0] = {w::Petal::corruption, w::Rarity::ultra};
+    auto instance = make_coop(corr, corr);
+    const auto [d1, d2] = collide_and_damage(*instance);
+    check(d1 == 0 && d2 == 0,
+          "players corrupted only by the Corruption petal cannot PvP each other");
+  }
+  // 4. One status-corrupted player and one Corruption-petal player must NOT PvP.
+  {
+    w::Loadout corr{};
+    corr[0] = {w::Petal::corruption, w::Rarity::ultra};
+    auto instance = make_coop({}, corr);
+    const auto p1 = instance->players().find_account(core::AccountId(1))->body;
+    instance->profile(p1)->status.corrupted_until = instance->elapsed() + 10;
+    const auto [d1, d2] = collide_and_damage(*instance);
+    check(d1 == 0 && d2 == 0,
+          "Corruption petal does not opt a player into status-corrupted PvP");
+  }
+}
 }  // namespace
 
 void summon_and_mecha_missile_prioritize_player_nearest() {
@@ -1224,6 +1296,7 @@ int main() {
     honey_attracts_mobs_across_range_and_pursuits();
     carrot_radial_launch_range_and_bounces();
     grapes_and_peas_cluster_defend_and_poison();
+    status_corrupted_players_pvp_without_corruption_petal();
     poo_changes_acquisition_only();
     moon_orbit_and_bubble_recipient();
     moon_anchor_petal_reload_and_radial_direction();

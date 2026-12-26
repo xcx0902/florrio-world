@@ -52,6 +52,8 @@ class InteractionRules {
   [[nodiscard]] bool allows_team_healing() const { return team_healing_; }
   [[nodiscard]] bool allows_revival() const { return !pvp_; }
   [[nodiscard]] bool corrupted(core::LifeId life) const;
+  [[nodiscard]] bool status_corrupted(core::LifeId life) const;
+  [[nodiscard]] bool status_corrupted_account(core::AccountId account) const;
 
   enum class Attack {
     direct,
