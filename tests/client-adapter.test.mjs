@@ -513,17 +513,100 @@ test('Super Craft chat toggle matches native checkbox behavior, filters live cha
   assert.equal(heapU32[(superCraftZh + 4) >>> 2], 1);
   assert.equal(heapU32[(superCraftJa + 4) >>> 2], 1);
 
-  // Localized channel labels render the matching localized Super Craft label.
+  // Mobile touch tap on pill label (Android order: pointerdown(touch) + touchstart + mousedown/click)
+  // must toggle exactly once (not double-toggle) and swallow compatibility mouse events.
+  const labelTapX = pillRect.right - 10;
+  const labelTapY = (pillRect.top + pillRect.bottom) / 2;
+  let touchPointerPrevented = false;
+  let touchStartPrevented = false;
+  let compatMousePrevented = false;
+  for (const fn of listeners.get('pointerdown') || []) {
+    fn({
+      type: 'pointerdown',
+      pointerType: 'touch',
+      button: 0,
+      clientX: labelTapX,
+      clientY: labelTapY,
+      preventDefault: () => { touchPointerPrevented = true; },
+      stopImmediatePropagation: () => {},
+    });
+  }
+  for (const fn of listeners.get('touchstart') || []) {
+    fn({
+      type: 'touchstart',
+      touches: [{ clientX: labelTapX, clientY: labelTapY }],
+      changedTouches: [{ clientX: labelTapX, clientY: labelTapY }],
+      preventDefault: () => { touchStartPrevented = true; },
+      stopImmediatePropagation: () => {},
+    });
+  }
+  for (const fn of listeners.get('mousedown') || []) {
+    fn({
+      type: 'mousedown',
+      button: 0,
+      clientX: labelTapX,
+      clientY: labelTapY,
+      preventDefault: () => { compatMousePrevented = true; },
+      stopImmediatePropagation: () => {},
+    });
+  }
+  assert.equal(touchPointerPrevented, true);
+  assert.equal(touchStartPrevented, true);
+  assert.equal(compatMousePrevented, true);
+  assert.equal(window.__worldSuperCraftChatToggle.isEnabled(), false);
+
+  // Mobile touch tap (iOS Safari order: touchstart + pointerdown(touch)) after debounce window
+  // toggles back to enabled exactly once.
+  await new Promise((resolve) => setTimeout(resolve, 90));
+  for (const fn of listeners.get('touchstart') || []) {
+    fn({
+      type: 'touchstart',
+      touches: [{ clientX: labelTapX, clientY: labelTapY }],
+      changedTouches: [{ clientX: labelTapX, clientY: labelTapY }],
+      preventDefault: () => {},
+      stopImmediatePropagation: () => {},
+    });
+  }
+  for (const fn of listeners.get('pointerdown') || []) {
+    fn({
+      type: 'pointerdown',
+      pointerType: 'touch',
+      button: 0,
+      clientX: labelTapX,
+      clientY: labelTapY,
+      preventDefault: () => {},
+      stopImmediatePropagation: () => {},
+    });
+  }
+  assert.equal(window.__worldSuperCraftChatToggle.isEnabled(), true);
+
+  // Narrow mobile viewport wraps Super Craft pill neatly above the channel row instead of hiding it.
+  mainCanvas.width = 340;
+  mainCanvas.height = 600;
+  mainCanvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 340, height: 600 });
   drawnTexts.length = 0;
   const zhLabels = [
-    { text: '附近', x: 20, w: 66 },
-    { text: '小队', x: 94, w: 66 },
-    { text: '公会', x: 168, w: 66 },
-    { text: '密语', x: 242, w: 66 },
+    { text: '附近', x: 16, w: 66 },
+    { text: '小队', x: 90, w: 66 },
+    { text: '公会', x: 164, w: 66 },
+    { text: '密语', x: 238, w: 66 },
   ];
   for (const item of zhLabels) {
     mainCtx.roundRect(item.x, 520, item.w, 24, [3, 3, 3, 3]);
     mainCtx.fillText(item.text, item.x + 24, 536);
   }
   assert.ok(drawnTexts.some((entry) => entry.text === '超级合成' && entry.fillStyle === '#2bffa3'));
+  const wrappedPill = window.__worldSuperCraftChatToggle.getRect();
+  assert.ok(wrappedPill && wrappedPill.bottom < 520 && wrappedPill.left === 16);
+  await new Promise((resolve) => setTimeout(resolve, 90));
+  for (const fn of listeners.get('touchstart') || []) {
+    fn({
+      type: 'touchstart',
+      touches: [{ clientX: wrappedPill.right - 8, clientY: (wrappedPill.top + wrappedPill.bottom) / 2 }],
+      changedTouches: [{ clientX: wrappedPill.right - 8, clientY: (wrappedPill.top + wrappedPill.bottom) / 2 }],
+      preventDefault: () => {},
+      stopImmediatePropagation: () => {},
+    });
+  }
+  assert.equal(window.__worldSuperCraftChatToggle.isEnabled(), false);
 });

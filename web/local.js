@@ -443,13 +443,16 @@
     let pointerY = -1;
     let pointerOnCanvas = false;
     let cursorForced = false;
-    let lastPrimaryDownAt = -1e9;
+    let lastPointerDownAt = -1e9;
+    let lastPointerDownType = '';
+    let lastTouchStartAt = -1e9;
     const recentRoundRects = [];
     const offscreenLabels = new WeakMap();
     const offscreenRoundRects = new WeakMap();
     const row = {
       count: 0,
       lastRole: -1,
+      firstLeft: 0,
       lastRight: 0,
       centerY: 0,
       lastPill: null,
@@ -539,11 +542,18 @@
       }
     };
 
-    const hitTest = (x, y) => {
-      if (!activeBoxRect) return false;
-      if (performance.now() - activeBoxRect.time > 250) return false;
-      return x >= activeBoxRect.left && x <= activeBoxRect.right &&
-        y >= activeBoxRect.top && y <= activeBoxRect.bottom;
+    const isTouchEvent = (event) => (
+      event.type === 'touchstart' || event.type === 'touchend' || event.pointerType === 'touch'
+    );
+
+    const hitTest = (x, y, touch = false) => {
+      const rect = touch ? (activePillRect || activeBoxRect) : activeBoxRect;
+      if (!rect) return false;
+      if (performance.now() - rect.time > 500) return false;
+      const padX = touch ? Math.max(2, (rect.bottom - rect.top) * 0.15) : 0;
+      const padY = touch ? Math.max(4, (rect.bottom - rect.top) * 0.25) : 0;
+      return x >= rect.left - padX && x <= rect.right + padX &&
+        y >= rect.top - padY && y <= rect.bottom + padY;
     };
 
     const findEnclosingPill = (textBox, scale, now, blitRect) => {
@@ -620,8 +630,15 @@
         const pillWidth = padLeft + boxOuter + textGap + labelWidth + padRight;
 
         if (pillLeft + pillWidth > ctx.canvas.width - 2 * u) {
-          ctx.restore();
-          return;
+          const wrapGap = row.gap > 0 ? row.gap : 6 * u;
+          const wrappedLeft = row.firstLeft > 0 ? row.firstLeft : Math.max(2 * u, ctx.canvas.width - pillWidth - 2 * u);
+          const wrappedTop = pillTop - pillHeight - wrapGap;
+          if (wrappedTop < 2 * u || wrappedLeft + pillWidth > ctx.canvas.width - 2 * u) {
+            ctx.restore();
+            return;
+          }
+          pillLeft = wrappedLeft;
+          pillTop = wrappedTop;
         }
 
         // Native f2224 checkbox: 25x25 square with lineWidth=4 (total 29 units),
@@ -711,7 +728,7 @@
     const onChannelDrawn = (ctx, role, text, textBox, scale, blitRect = null) => {
       const canvas = ctx.canvas;
       if (!canvas || canvas.id !== 'canvas') return;
-      if (textBox.cy < canvas.height * 0.25 || textBox.left > canvas.width * 0.75) return;
+      if (textBox.cy < 0 || textBox.left > canvas.width * 0.95) return;
       const now = performance.now();
       const pillRect = findEnclosingPill(textBox, scale, now, blitRect);
       const cy = pillRect ? (pillRect.top + pillRect.bottom) / 2 : textBox.cy;
@@ -721,6 +738,7 @@
       if (role === 0) {
         row.count = 1;
         row.lastRole = 0;
+        row.firstLeft = left;
         row.lastRight = right;
         row.centerY = cy;
         row.lastPill = pillRect;
@@ -1075,13 +1093,32 @@
 
     const handlePress = (event) => {
       const pt = eventToCanvasPoint(event);
-      if (!pt || !hitTest(pt.x, pt.y)) return;
-      const isPrimary = event.type === 'touchstart' || event.button === undefined || event.button === 0;
+      if (!pt) return;
       const now = performance.now();
-      if (isPrimary && (event.type === 'pointerdown' || event.type === 'touchstart' ||
-          (event.type === 'mousedown' && now - lastPrimaryDownAt > 50))) {
-        lastPrimaryDownAt = now;
-        togglePreference();
+      const touch = isTouchEvent(event);
+      const recentTouch = now - lastTouchStartAt <= 500 ||
+        (lastPointerDownType === 'touch' && now - lastPointerDownAt <= 500);
+      const useTouchHitbox = touch ||
+        (recentTouch && (event.type === 'mousedown' || event.type === 'mouseup' || event.type === 'click'));
+      if (!hitTest(pt.x, pt.y, useTouchHitbox)) return;
+
+      const isPrimary = event.type === 'touchstart' || event.button === undefined || event.button === 0;
+      if (isPrimary) {
+        if (event.type === 'pointerdown') {
+          const duplicateTouch = touch && now - lastTouchStartAt <= 80;
+          lastPointerDownAt = now;
+          lastPointerDownType = event.pointerType || 'mouse';
+          if (!duplicateTouch) togglePreference();
+        } else if (event.type === 'touchstart') {
+          const duplicatePointer = lastPointerDownType === 'touch' && now - lastPointerDownAt <= 80;
+          lastTouchStartAt = now;
+          if (!duplicatePointer) togglePreference();
+        } else if (event.type === 'mousedown' &&
+            now - lastPointerDownAt > 500 && now - lastTouchStartAt > 500) {
+          lastPointerDownAt = now;
+          lastPointerDownType = 'mouse';
+          togglePreference();
+        }
       }
       if (typeof event.preventDefault === 'function') event.preventDefault();
       if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
