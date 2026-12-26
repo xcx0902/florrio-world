@@ -334,9 +334,21 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
         })) {
       summon_kind = Mob::termite_soldier;
     }
-    summoned = spawn_mob_near(summon_kind, rarity, position,
-                              summoned_mob_radius_scale(ability.summon_kind, rarity), placement);
+    if (store_.size() < limits::maximum_entities &&
+        mob_definition(summon_kind).rarities[rarity]) {
+      const double radius = sample_mob_radius(
+          summon_kind, rarity, summoned_mob_radius_scale(ability.summon_kind, rarity));
+      // Hatchlings are born at the shell's exact position. Overlaps with other
+      // bodies are resolved by the regular collision pass instead of probing
+      // for a free nearby spawn point.
+      if (!map_->mob_blocked(position, radius)) {
+        summoned = spawn_mob_with_radius(summon_kind, rarity, position, radius, placement);
+      }
+    }
     if (summoned.valid()) {
+      // Match natural and Queen-laid eggs: keep the hatchling's exact birth
+      // transform for the first snapshot, then let collisions separate it.
+      mob_brains_[summoned].hatch_time = elapsed_;
       auto& minion = profiles_.at(summoned);
       minion.petal = value->petal;
       minion.owner = owner;

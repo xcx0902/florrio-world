@@ -283,6 +283,53 @@ void egg_summons_hold_slots_until_death() {
   }
 }
 
+void egg_hatchlings_start_at_shell_position_and_collide() {
+  for (const auto kind : {w::Petal::beetle_egg, w::Petal::ant_egg}) {
+    w::Loadout loadout{};
+    loadout[0] = {kind, w::Rarity::common};
+    auto world = make_world(loadout);
+    const auto center =
+        world->bodies().find(player(*world).body)->position + core::Vec2{500, 0};
+    // A blocker at the shell position makes the old free-space search move
+    // the hatchling away. Hatching must keep the exact shell position.
+    const auto blocker = world->spawn_mob(w::Mob::rock, center, 40, 1e9);
+    for (const auto& egg : world->petal_states()) {
+      world->bodies().find(egg.entity)->position = center;
+      world->profile(egg.entity)->health = 0;
+    }
+
+    world->step(.001);
+    const auto expected = kind == w::Petal::ant_egg ? w::Mob::ant_soldier : w::Mob::beetle;
+    std::vector<core::EntityId> hatchlings;
+    for (const auto& event : world->events()) {
+      const auto* summon = event.get<w::event::PetalSummon>();
+      if (!summon || summon->mob != expected || !world->profile(event.entity)) continue;
+      hatchlings.push_back(event.entity);
+      check((event.position - center).length() < 1e-9,
+            "egg hatch events retain the shell's exact position");
+    }
+    const std::size_t copies = kind == w::Petal::ant_egg ? 4 : 1;
+    check(hatchlings.size() == copies, "every broken shell records one hatchling");
+    for (const auto hatchling : hatchlings) {
+      const auto* body = world->bodies().find(hatchling);
+      check(body && (body->position - center).length() < 1e-9,
+            "an egg hatchling materializes at its shell position without a placement search");
+    }
+
+    if (kind == w::Petal::beetle_egg && !hatchlings.empty()) {
+      const auto hatchling = hatchlings.front();
+      world->step(.001);
+      const auto* body = world->bodies().find(hatchling);
+      const auto* profile = world->profile(hatchling);
+      const auto* blocker_profile = world->profile(blocker);
+      check(body && profile && blocker_profile &&
+                (body->position - center).length() >=
+                    profile->radius + blocker_profile->radius - 1e-6,
+            "the regular collision pass separates an overlapping hatchling");
+    }
+  }
+}
+
 void hatched_eggs_release_orbit_positions() {
   constexpr double tau = 2 * std::numbers::pi;
   const auto gap = [&](const auto& states, w::Petal first, w::Petal second) {
@@ -3084,6 +3131,7 @@ int main() {
   recorded_summon_radii();
   summons_use_selected_catalog();
   egg_summons_hold_slots_until_death();
+  egg_hatchlings_start_at_shell_position_and_collide();
   hatched_eggs_release_orbit_positions();
   egg_spacing_handles_swap_and_yin_yang();
   egg_spacing_updates_with_rotation();
