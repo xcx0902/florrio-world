@@ -757,14 +757,23 @@ TransferOperation WorldRouter::transfer(core::AccountId account, core::Connectio
                                         core::LifeId expected_life, std::string destination,
                                         std::string destination_point, std::string key) {
   return transfer_to(account, connection, expected_life, std::move(destination),
-                     std::move(destination_point), std::move(key), {}, false);
+                     std::move(destination_point), std::move(key), {}, false, false);
+}
+TransferOperation WorldRouter::admin_teleport(core::AccountId account,
+                                              core::ConnectionId connection,
+                                              core::LifeId expected_life,
+                                              std::string destination,
+                                              std::optional<core::Vec2> position) {
+  return transfer_to(account, connection, expected_life, std::move(destination), "", "", position,
+                     true, true);
 }
 TransferOperation WorldRouter::transfer_to(core::AccountId account,
                                            core::ConnectionId connection,
                                            core::LifeId expected_life,
                                            std::string destination,
                                            std::string destination_point, std::string key,
-                                           std::optional<core::Vec2> position, bool immediate) {
+                                           std::optional<core::Vec2> position, bool immediate,
+                                           bool bypass_hel_lock) {
   if (stepping_) throw std::logic_error("Transfer requires a simulation boundary");
   if (key.empty()) {
     key = "transfer-" + std::to_string(next_operation_++);
@@ -810,7 +819,9 @@ TransferOperation WorldRouter::transfer_to(core::AccountId account,
   if (active_transfers_.size() >= 16384) {
     return reject(TransferReason::transfer_capacity);
   }
-  if (destination != "hel" && hel_locked(account)) return reject(TransferReason::hel_locked);
+  if (!bypass_hel_lock && destination != "hel" && hel_locked(account)) {
+    return reject(TransferReason::hel_locked);
+  }
   const auto snapshot = source->transfer_snapshot(account);
   if (!snapshot || snapshot->life != expected_life || snapshot->connection != connection) {
     return reject(TransferReason::stale_life_or_controller);

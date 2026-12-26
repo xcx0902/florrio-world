@@ -96,6 +96,7 @@ endif()
 # logic. This is where the wire layer becomes visible.
 add_library(
   world_server STATIC
+  server/app/admin_commands.cpp
   server/app/announcements.cpp
   server/app/performance.cpp
   server/app/publish.cpp

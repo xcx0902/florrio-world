@@ -441,6 +441,7 @@ class Sessions {
                       std::span<const std::uint8_t> payload);
   void chat_message(LogicalSession& state, std::string message, ChatChannel channel,
                     const std::string& target);
+  bool handle_admin_chat_command(LogicalSession& state, std::string_view message);
   bool invite_squad(LogicalSession& state, const std::string& target);
   void join_squad(Squad& squad, LogicalSession& state);
   void accept_squad(LogicalSession& state);

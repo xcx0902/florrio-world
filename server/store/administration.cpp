@@ -308,6 +308,17 @@ std::optional<std::int64_t> Guests::ban_until(const std::string& account, double
   return sqlite3_column_int64(query.value, 0);
 }
 
+std::optional<std::uint64_t> Guests::ban_version(const std::string& account) const {
+  if (memory_) return {};
+  std::lock_guard lock(mutex_);
+  Statement query(db_,
+                  "SELECT COALESCE(b.version,0) FROM profiles p "
+                  "LEFT JOIN account_bans b ON b.account=p.account WHERE p.account=?1",
+                  account);
+  if (query.step() != SQLITE_ROW) return std::nullopt;
+  return static_cast<std::uint64_t>(sqlite3_column_int64(query.value, 0));
+}
+
 AdminResult Guests::admin_ban_user(const std::string& actor, const std::string& account,
                                    std::uint64_t version,
                                    std::optional<std::int64_t> duration_seconds, double now) {

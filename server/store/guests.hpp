@@ -448,6 +448,7 @@ class Guests {
                            const std::optional<std::string>& status);
   [[nodiscard]] std::vector<AdminUser> admin_users() const;
   [[nodiscard]] std::optional<std::int64_t> ban_until(const std::string& account, double now) const;
+  [[nodiscard]] std::optional<std::uint64_t> ban_version(const std::string& account) const;
   AdminResult admin_ban_user(const std::string& actor, const std::string& account,
                              std::uint64_t version, std::optional<std::int64_t> duration_seconds,
                              double now);
