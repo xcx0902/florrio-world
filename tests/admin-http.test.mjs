@@ -807,12 +807,52 @@ test(
       assert.equal(restoredAfterClear.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, 99);
       assert.equal(restoredAfterClear.inventory.find((i) => i.type === 5 && i.rarity === 9)?.count, 1);
 
+      // Verify conflict-free live-player merge edits & ignoreVersion bulk-grant survive concurrent gameplay version bumps.
+      assert.equal(
+        (await request('users/' + id, { method: 'PATCH', body: { merge: true, stars: 777 }, token: '' })).status,
+        401,
+      );
+      assert.equal(
+        (await request('users/' + id, { method: 'PATCH', body: { merge: true, stars: 777 }, token: player.token })).status,
+        403,
+      );
+      sql(database, 'UPDATE profiles SET version=version+5 WHERE account=?', [player.token]);
+      sql(database, 'UPDATE inventory SET count=count+2 WHERE account=? AND type=1 AND rarity=7', [player.token]);
+      const merged = await request('users/' + id, {
+        method: 'PATCH',
+        body: {
+          merge: true,
+          inventoryDeltas: [{ type: 1, rarity: 7, delta: 5 }],
+          level: 60,
+          stars: 888,
+        },
+      });
+      assert.equal(merged.status, 200);
+      const afterMerge = await profile(id);
+      assert.equal(afterMerge.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, 106);
+      assert.equal(afterMerge.level, 60);
+      assert.equal(afterMerge.stars, 888);
+      sql(database, 'UPDATE profiles SET version=version+3 WHERE account=?', [player.token]);
+      const liveBulk = await bulk({
+        ignoreVersion: true,
+        mode: 'add',
+        rarityMin: 7,
+        rarityMax: 7,
+        count: 4,
+        types: [1],
+      });
+      assert.equal(liveBulk.status, 200);
+      const afterLiveBulk = await profile(id);
+      assert.equal(afterLiveBulk.inventory.find((i) => i.type === 1 && i.rarity === 7)?.count, 110);
+
       sql(database, 'UPDATE guests SET is_admin=0 WHERE token=?', [admin.token]);
       assert.equal((await patch(change)).status, 403);
       assert.equal((await request('users')).status, 403);
       assert.equal((await request('audit')).status, 403);
       assert.equal((await broadcast({ scope: 'all', items: [{ type: 1, rarity: 0, count: 1 }] })).status, 403);
       assert.equal((await request(`audit/${bcBody.auditId}/undo`, { method: 'POST', body: {} })).status, 403);
+      assert.equal((await bulk({ ignoreVersion: true, mode: 'add', rarityMin: 0, rarityMax: 0, count: 1 })).status, 403);
+      assert.equal((await request('users/' + id, { method: 'PATCH', body: { merge: true, stars: 1 } })).status, 403);
       assert.equal((await bulk({ version: afterClear.version, mode: 'min', rarityMin: 0, rarityMax: 0, count: 1 })).status, 403);
       assert.equal((await request('maps/garden/players')).status, 403);
       assert.equal((await request('notices', { method: 'POST', body: notice })).status, 403);

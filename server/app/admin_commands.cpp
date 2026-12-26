@@ -489,11 +489,10 @@ bool Sessions::handle_admin_chat_command(LogicalSession& state, std::string_view
             std::string(rarity_display(world::client_rarity(*rarity))) + "。");
       return true;
     }
-    const auto version = guests_.profile_version(*target_account);
     const std::vector<store::InventoryEntry> items{
         {world::client_petal(found.match->kind),
          static_cast<int>(world::client_rarity(*rarity)), count}};
-    const auto result = guests_.admin_bulk_grant_user(state.identity, *target_account, version,
+    const auto result = guests_.admin_bulk_grant_user(state.identity, *target_account, std::nullopt,
                                                       items, store::BulkGrantMode::add);
     if (!result.committed) {
       reply("[ADMIN] 发放失败：" + result.error);

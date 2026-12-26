@@ -202,6 +202,30 @@ std::vector<store::InventoryEntry> inventory_of(const core::JsonValue& value,
   return result;
 }
 
+std::vector<store::InventoryDelta> inventory_deltas_of(const core::JsonValue& value,
+                                                       const world::WorldCatalog& catalog) {
+  if (!value.is_array() || value.size() > 1180) {
+    throw core::JsonError("Invalid inventory deltas");
+  }
+  constexpr auto max_u32 = static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max());
+  std::vector<store::InventoryDelta> result;
+  for (const auto& item : value.items()) {
+    const auto type = item.at("type").as_integer();
+    const auto rarity = item.at("rarity").as_integer();
+    const auto delta = item.at("delta").as_integer();
+    const auto petal = world::petal_from_client(type);
+    if (!petal || rarity < 0 || rarity > 9 || delta == 0 || delta < -max_u32 || delta > max_u32) {
+      throw core::JsonError("Invalid inventory delta");
+    }
+    const auto* definition = catalog.find_petal(*petal);
+    if (delta > 0 && (!definition || !definition->rarities[static_cast<world::Rarity>(rarity)])) {
+      throw core::JsonError("Unavailable petal rarity");
+    }
+    result.push_back({static_cast<std::uint32_t>(type), static_cast<int>(rarity), delta});
+  }
+  return result;
+}
+
 void append_coordinate(std::string& result, double value) {
   char buffer[64];
   const auto [end, error] = std::to_chars(buffer, buffer + sizeof(buffer), value);
@@ -818,8 +842,11 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         return error(400, "invalid-notice");
       }
     }
-    const auto version = version_of(input);
     if (bulk_grant) {
+      const bool ignore_version =
+          input.find("ignoreVersion") != nullptr && input.at("ignoreVersion").as_bool();
+      std::optional<std::uint64_t> version;
+      if (!ignore_version) version = version_of(input);
       auto id = route.substr(user_prefix.size());
       id.remove_suffix(bulk_suffix.size());
       const auto account = guests.account_by_public_id(std::string(id));
@@ -909,6 +936,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
                        ",\"auditId\":" + std::to_string(result.audit_id) + "}"};
     }
     if (route == "/world/admin/unique" && method == "PATCH") {
+      const auto version = version_of(input);
       const auto result = guests.admin_update_unique(
           actor, input.at("type").as_integer(), version, input.at("readyAtMs").as_integer(),
           input.at("remainingSeconds").as_integer(), sessions.unix_seconds());
@@ -916,6 +944,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       return mutation_result(result);
     }
     if (route == "/world/admin/settings" && method == "PUT") {
+      const auto version = version_of(input);
       const auto* pool = input.find("bugRewardPool");
       const auto* squad_limit = input.find("squadLevelLimit");
       const auto* initial_level = input.find("initialLevel");
@@ -995,6 +1024,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       return mutation_result(result);
     }
     if (route == "/world/admin/starter-grant" && method == "PUT") {
+      const auto version = version_of(input);
       return mutation_result(guests.admin_update_starter(
           actor, version, inventory_of(input.at("inventory"), catalog)));
     }
@@ -1008,6 +1038,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         return error(404, "unknown-user");
       }
       if (ban) {
+        const auto version = version_of(input);
         const auto& duration = input.at("durationSeconds");
         const auto result = guests.admin_ban_user(actor, *account, version,
             duration.is_null() ? std::nullopt : std::optional(duration.as_integer()),
@@ -1024,10 +1055,6 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         }
         level = static_cast<std::uint32_t>(number);
       }
-      std::vector<store::InventoryEntry> inventory;
-      if (const auto* value = input.find("inventory")) {
-        inventory = inventory_of(*value, catalog);
-      }
       std::optional<std::uint32_t> stars;
       if (const auto* value = input.find("stars")) {
         const auto number = value->as_integer();
@@ -1035,6 +1062,26 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           return error(400, "invalid-stars");
         }
         stars = static_cast<std::uint32_t>(number);
+      }
+      const bool merge = input.find("merge") != nullptr && input.at("merge").as_bool();
+      if (merge) {
+        std::vector<store::InventoryDelta> deltas;
+        if (const auto* value = input.find("inventoryDeltas")) {
+          deltas = inventory_deltas_of(*value, catalog);
+        }
+        if (!level && !stars && deltas.empty()) {
+          return error(400, "empty-update");
+        }
+        const auto result = guests.admin_merge_user(actor, *account, deltas, level, stars);
+        if (result.committed) {
+          sessions.refresh_admin_profile(*account);
+        }
+        return mutation_result(result);
+      }
+      const auto version = version_of(input);
+      std::vector<store::InventoryEntry> inventory;
+      if (const auto* value = input.find("inventory")) {
+        inventory = inventory_of(*value, catalog);
       }
       if (!level && !stars && inventory.empty()) {
         return error(400, "empty-update");

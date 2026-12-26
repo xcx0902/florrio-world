@@ -63,6 +63,12 @@ struct InventoryEntry {
   std::int64_t count{};
 };
 
+struct InventoryDelta {
+  std::uint32_t type{};
+  int rarity{};
+  std::int64_t delta{};
+};
+
 // Only mutations whose entire effect on the native profile is known can
 // advance a cached version. Other writes leave a gap and force a fresh read.
 struct ProfileChange {
@@ -461,8 +467,12 @@ class Guests {
                                 std::uint64_t version, const std::vector<InventoryEntry>& inventory,
                                 std::optional<std::uint32_t> level,
                                 std::optional<std::uint32_t> stars = std::nullopt);
+  AdminResult admin_merge_user(const std::string& actor, const std::string& account,
+                               const std::vector<InventoryDelta>& deltas,
+                               std::optional<std::uint32_t> level,
+                               std::optional<std::uint32_t> stars = std::nullopt);
   BulkGrantResult admin_bulk_grant_user(const std::string& actor, const std::string& account,
-                                        std::uint64_t version,
+                                        std::optional<std::uint64_t> version,
                                         const std::vector<InventoryEntry>& items,
                                         BulkGrantMode mode,
                                         std::optional<std::uint32_t> level = std::nullopt,

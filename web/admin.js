@@ -29,7 +29,7 @@ const state = {
 const errors = {
   'invalid-token': '当前账号未登录或已失效，请先在同一地址登录游戏。',
   'admin-required': '当前账号没有管理员权限。',
-  'version-conflict': '数据已发生变化。请重新载入后再修改，当前草稿尚未保存。',
+  'version-conflict': '数据已发生变化（若玩家正在游玩，可点击「实时合并保存」直接生效，或重新载入后再修改）。',
   'invalid-request': '输入无效，请检查后重试。',
   'invalid-profile': '库存包含重复花瓣或无效数量。',
   'invalid-inventory': '初始花瓣包含重复项或无效数量。',
@@ -866,7 +866,10 @@ $('bulk-grant-form')?.addEventListener('submit', async (event) => {
   if (clearing && !window.confirm(`确定清空 ${user.name || user.id.slice(0, 12)} 选定稀有度的全部花瓣吗？`)) {
     return;
   }
-  const body = { version: user.version, mode, rarityMin, rarityMax, count };
+  const useLiveMerge = mode === 'add' || mode === 'min';
+  const body = useLiveMerge
+    ? { ignoreVersion: true, mode, rarityMin, rarityMax, count }
+    : { version: user.version, mode, rarityMin, rarityMax, count };
   if ($('bulk-level').value !== '') body.level = Number($('bulk-level').value);
   if ($('bulk-stars').value !== '') body.stars = Number($('bulk-stars').value);
 
@@ -877,10 +880,23 @@ $('bulk-grant-form')?.addEventListener('submit', async (event) => {
   $('close-editor').disabled = true;
   message('bulk-status', '');
   try {
-    const result = await api('users/' + user.id + '/bulk-grant', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
+    let result;
+    try {
+      result = await api('users/' + user.id + '/bulk-grant', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      });
+    } catch (error) {
+      if (!useLiveMerge && String(error.message || '').includes('数据已发生变化') &&
+          window.confirm('该玩家正在游玩导致存档版本已变化，是否忽略版本冲突并直接执行？')) {
+        result = await api('users/' + user.id + '/bulk-grant', {
+          method: 'POST',
+          body: JSON.stringify({ ...body, ignoreVersion: true }),
+        });
+      } else {
+        throw error;
+      }
+    }
     $('bulk-grant-dialog').close();
     await loadUser(user.id);
     const doneText = clearing
@@ -1046,6 +1062,7 @@ async function loadUser(id) {
     $('level').value = user.level;
     $('stars').value = user.stars;
     $('experience').textContent = `${user.experience.toLocaleString()} XP`;
+    if ($('merge-save-user')) $('merge-save-user').hidden = !user.online;
     renderInventory('user', user.inventory);
     renderUsers();
   } catch (error) {
@@ -1496,10 +1513,9 @@ async function refreshPerformance() {
 }
 
 /* ==================== FORM SUBMISSIONS ==================== */
-$('user-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
+async function submitUserEdit(merge = false) {
   const user = state.user;
-  if (!user) return;
+  if (!user || state.saving) return;
   state.saving = true;
   $('close-editor').disabled = true;
   renderUsers();
@@ -1522,15 +1538,28 @@ $('user-form').addEventListener('submit', async (event) => {
       message('user-status', '没有需要保存的修改。');
       return;
     }
-    const body = { version: user.version, inventory: changes };
+    const body = merge
+      ? {
+          merge: true,
+          inventoryDeltas: changes.map((item) => ({
+            type: item.type,
+            rarity: item.rarity,
+            delta: item.count - (before.get(`${item.type}:${item.rarity}`)?.count || 0),
+          })),
+        }
+      : { version: user.version, inventory: changes };
     if (level !== user.level) body.level = level;
     if (stars !== user.stars) body.stars = stars;
     await api('users/' + user.id, { method: 'PATCH', body: JSON.stringify(body) });
     await loadUser(user.id);
-    message('user-status', '已保存，在线玩家已同步。');
-    toast('用户存档已保存，在线玩家已同步。');
+    const doneText = merge ? '已实时合并保存，在线玩家已同步。' : '已保存，在线玩家已同步。';
+    message('user-status', doneText);
+    toast(doneText);
     await refreshUsers();
   } catch (error) {
+    if (!merge && String(error.message || '').includes('数据已发生变化') && $('merge-save-user')) {
+      $('merge-save-user').hidden = false;
+    }
     message('user-status', error.message, true);
   } finally {
     state.saving = false;
@@ -1539,6 +1568,15 @@ $('user-form').addEventListener('submit', async (event) => {
     $('ban-fields').disabled = false;
     renderUsers();
   }
+}
+
+$('user-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitUserEdit(false);
+});
+$('merge-save-user')?.addEventListener('click', () => {
+  if (!$('user-form').reportValidity()) return;
+  submitUserEdit(true);
 });
 
 $('starter-form').addEventListener('submit', async (event) => {
