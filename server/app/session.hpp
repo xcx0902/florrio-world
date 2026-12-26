@@ -420,6 +420,9 @@ class Sessions {
   std::map<core::WorldInstanceId, GuildTagCache> guild_tag_cache_;
   std::uint64_t publication_guild_revision_{};
   std::map<const store::Guild*, std::shared_ptr<const GuildRoster>> publication_guilds_;
+  using SquadCandidates = std::map<const world::WorldInstance*,
+                                   std::vector<std::shared_ptr<LogicalSession>>>;
+  std::optional<SquadCandidates> publication_candidates_;
   const std::shared_ptr<const GuildRoster>& guild_roster(const store::Guild& guild);
   std::uint64_t next_connection_{1}, next_group_{1};
   struct Squad {

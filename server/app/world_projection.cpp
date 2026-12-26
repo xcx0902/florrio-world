@@ -16,6 +16,41 @@
 
 namespace florr::app {
 
+PublishEvents::PublishEvents(world::WorldRead world, std::uint64_t cursor) : floor(cursor) {
+  for (auto next = world->events_after(floor); next != world->events().end(); ++next) {
+    const auto& event = *next;
+    if (event.is<world::event::HealthChange>() || event.is<world::event::DamageHit>() ||
+        event.is<world::event::SpongeHit>() || event.is<world::event::ShieldAbsorb>() ||
+        event.is<world::event::DamageBlocked>()) {
+      feedback.push_back(&event);
+    } else if (event.is<world::event::NpcChat>() || event.is<world::event::LightningArc>() ||
+               event.is<world::event::DamageDodged>()) {
+      effects.push_back(&event);
+    } else if (event.is<world::event::Pickup>() || event.is<world::event::DropMerged>()) {
+      drops.push_back(&event);
+    }
+  }
+  std::sort(drops.begin(), drops.end(), [](const auto* a, const auto* b) {
+    return a->entity != b->entity ? a->entity < b->entity : a->sequence < b->sequence;
+  });
+}
+
+std::span<const world::WorldEvent* const> PublishEvents::after(
+    const List& events, std::uint64_t cursor) const {
+  if (cursor == floor) return events;
+  const auto first = std::upper_bound(events.begin(), events.end(), cursor,
+      [](auto sequence, const auto* event) { return sequence < event->sequence; });
+  return {first, events.end()};
+}
+
+const world::WorldEvent* PublishEvents::drop_after(core::EntityId id, std::uint64_t cursor) const {
+  const auto it = std::upper_bound(drops.begin(), drops.end(), std::pair{id, cursor},
+      [](const auto& key, const auto* event) {
+        return key < std::pair{event->entity, event->sequence};
+      });
+  return it != drops.end() && (*it)->entity == id ? *it : nullptr;
+}
+
 namespace {
 bool pyramid_map(world::WorldRead world) {
   const auto& name = world->map().map_id();
@@ -1086,23 +1121,19 @@ std::vector<Bytes> world_delta_records(LogicalSession& state, PhaseDurations& ph
       }
       if (!hidden && retiring == state.retiring_entities.end() &&
           cached != state.last_entities.end() && cached->second.kind != world::EntityKind::player &&
-          !world->view(it->first)) {
+          !views.find(it->first)) {
         core::EntityId pickup_target;
         std::optional<core::Vec2> pickup_position;
         auto pickup_count = cached->second.drop_count;
-        for (auto event = world->events_after(state.event_cursor); event != world->events().end();
-             ++event) {
-          if (event->entity != it->first) continue;
+        const auto& events = views.events(state.event_cursor);
+        if (const auto* event = events.drop_after(it->first, state.event_cursor)) {
           if (const auto* pickup = event->get<world::event::Pickup>()) {
             pickup_target = pickup->collector.entity;
             pickup_count = static_cast<std::uint32_t>(pickup->count());
-            break;
-          }
-          if (const auto* merge = event->get<world::event::DropMerged>()) {
+          } else if (const auto* merge = event->get<world::event::DropMerged>()) {
             pickup_target = merge->destination;
             pickup_count = static_cast<std::uint32_t>(merge->count);
             pickup_position = event->position;
-            break;
           }
         }
         retiring =
@@ -1129,7 +1160,7 @@ std::vector<Bytes> world_delta_records(LogicalSession& state, PhaseDurations& ph
         if (retiring->second.pickup_target.valid()) {
           auto position = retiring->second.pickup_position;
           if (!position) {
-            if (const auto target = world->view(retiring->second.pickup_target)) {
+            if (const auto* target = views.find(retiring->second.pickup_target)) {
               position = target->position;
             }
           }

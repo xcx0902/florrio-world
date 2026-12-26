@@ -6,7 +6,7 @@
 namespace florr::world {
 
 WorldSnapshot::WorldSnapshot(const WorldInstance& world, std::uint64_t event_floor,
-                               std::optional<SnapshotSelection> selection)
+                             std::optional<SnapshotSelection> selection, const TickTasks& tasks)
     : map_(world.map_resource()), id_(world.id()), tick_(world.tick()),
       revision_(world.map_revision()), cursor_(world.event_cursor()), elapsed_(world.elapsed()),
       changing_(world.pyramid_changing()), selected_(selection.has_value()), grid_(map_->bounds()) {
@@ -25,22 +25,18 @@ WorldSnapshot::WorldSnapshot(const WorldInstance& world, std::uint64_t event_flo
       ++count;
     }
     entities_.reserve(count);
-    views_.reserve(count);
     for (auto& interest : selection->interests) {
       interests_.emplace(interest.account, std::move(interest));
     }
   } else {
     entities_.reserve(world.store_.size());
-    views_.reserve(world.store_.size());
   }
   const auto capture = [&](const sim::Body& body) {
     Entity value;
     value.body = body;
-    const auto* profile = world.profile(body.id);
-    if (profile) {
-      // Production snapshots already own each observer's complete AOI result.
-      // Only unrestricted snapshots need a second spatial/reference index.
-      if (!selected_) {
+    // Selected snapshots already own each observer's complete AOI.
+    if (!selected_) {
+      if (const auto* profile = world.profile(body.id)) {
         value.display_radius = profile->display_radius;
         value.segment = profile->segment || profile->mob == Mob::leech;
         if (const auto* brain = world.mob_brains_.find(body.id)) {
@@ -60,11 +56,6 @@ WorldSnapshot::WorldSnapshot(const WorldInstance& world, std::uint64_t event_flo
         }
         grid_.insert(body.id.slot, core::aabb_around(body.position, value.display_radius));
       }
-      if (auto view = world.view(body.id)) {
-        value.illuminated = world.pyramid_illuminated(body.position, view->radius);
-        value.view = static_cast<std::uint32_t>(views_.size() + 1);
-        views_.push_back(std::move(*view));
-      }
     }
     if (body.id.slot >= slots_.size()) slots_.resize(body.id.slot + 1);
     slots_[body.id.slot] = static_cast<std::uint32_t>(entities_.size() + 1);
@@ -75,6 +66,25 @@ WorldSnapshot::WorldSnapshot(const WorldInstance& world, std::uint64_t event_flo
       if (slots_[slot]) capture(*world.store_.find_slot(slot));
     }
   } else world.store_.for_each(capture);
+  // Allocate and fill the large view payloads on their workers. Each block
+  // owns a disjoint entity range; no second copy or concurrent vector growth.
+  views_.resize((entities_.size() + block_size - 1) / block_size);
+  tasks.for_each(views_.size(), 1, [&](std::size_t block) {
+    const auto begin = block * block_size;
+    const auto end = std::min(begin + block_size, entities_.size());
+    ViewBlock result;
+    result.values.reserve(end - begin);
+    for (auto i = begin; i < end; ++i) {
+      auto& value = entities_[i];
+      if (auto view = world.view(value.body.id)) {
+        value.illuminated = world.pyramid_illuminated(value.body.position, view->radius);
+        value.view = static_cast<std::uint32_t>(begin + result.values.size() + 1);
+        result.name_bytes += result.values.emplace_back(std::move(*view)).name.capacity();
+      }
+    }
+    views_[block] = std::move(result);
+  });
+  for (const auto& block : views_) view_count_ += block.values.size();
   const auto capture_player = [&](const sim::PlayerRecord& record) {
     const auto account = record.account;
     auto& value = players_.try_emplace(account).first->second;
@@ -110,7 +120,9 @@ const WorldSnapshot::Entity* WorldSnapshot::entity(core::EntityId id) const {
 }
 const WorldEntityView* WorldSnapshot::find_view(core::EntityId id) const {
   const auto* value = entity(id);
-  return value && value->view ? &views_[value->view - 1] : nullptr;
+  if (!value || !value->view) return nullptr;
+  const auto index = value->view - 1;
+  return &views_[index / block_size].values[index % block_size];
 }
 const sim::Body* WorldSnapshot::find_body(core::EntityId id) const {
   const auto* value = entity(id);
@@ -197,13 +209,15 @@ std::vector<core::EntityId> WorldSnapshot::observer_interest(core::AccountId acc
 std::size_t WorldSnapshot::owned_bytes() const {
   // Excludes allocator headers and shared immutable map and talent resources.
   std::size_t bytes = sizeof(*this) + entities_.capacity() * sizeof(Entity) +
-                      views_.capacity() * sizeof(WorldEntityView) +
+                      views_.capacity() * sizeof(ViewBlock) +
                       slots_.capacity() * sizeof(std::uint32_t) +
                       players_.size() * (sizeof(Player) + 4 * sizeof(void*)) +
                       lives_.size() * (sizeof(core::LifeId) + sizeof(core::AccountId) +
                                        4 * sizeof(void*)) +
                       events_.size() * sizeof(WorldEvent);
-  for (const auto& view : views_) bytes += view.name.capacity();
+  for (const auto& block : views_) {
+    bytes += block.values.capacity() * sizeof(WorldEntityView) + block.name_bytes;
+  }
   bytes += hel_scoreboard_.leaders.capacity() * sizeof(HelScoreEntry);
   for (const auto& leader : hel_scoreboard_.leaders) bytes += leader.name.capacity();
   for (const auto& event : events_) bytes += world_event_owned_bytes(event);

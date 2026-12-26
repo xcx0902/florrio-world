@@ -38,6 +38,11 @@ build/performance/world_benchmark --map garden --all-worlds --distribute --sprea
   --players 300 --random-moving --loadout mixed --step-ms 50 \
   --world-threads 10 --warmup 100 --ticks 300 --pipeline overlap
 
+# 高密度私有掉落：用 frozen 隔离发布，再用 overlap 观察与下一步模拟的竞争。
+build/performance/world_benchmark --map garden --all-worlds --distribute --spread \
+  --players 760 --drops-per-player 80 --loadout mixed --step-ms 60 --publish-ms 120 \
+  --world-threads 10 --warmup 60 --ticks 84 --pipeline frozen
+
 # 交替顺序重复三轮，保存原始分布、命令、二进制 hash、峰值 RSS 和进程 CPU。
 python3 tools/performance/pipeline_compare.py --world-threads 10 \
   --output /tmp/pipeline-throughput
@@ -77,6 +82,9 @@ JSON 的 `budgetMs` 为实际测试步长，`publishMs` 和 `publishes` 记录�
 - `aliveFraction` 和 `respawns` 校验玩家负载。死亡后通过普通重生队列继续，
   不增加生命值或修改战斗规则；默认原地攻击，`--moving` 改为连续转向移动。
 - `publishedProjection` 单独统计实际发布的 tick；`cpu` 为各线程累计进程 CPU 时间。
+- `publishedControl`、`profileRead`、`freeze`、`controlAndFreeze`、`worldProjection` 也只采样实际发布。
+  `controlAndFreeze` 是同一轮控制和冻结之和，结束后可调度下一步模拟。批量资料读取和各图视野索引
+  准备可并行，`profileRead` 已计入控制时间。`control` 仍按所有模拟 tick 摊销。
 - 管理接口 `world/admin/performance` 中，`publishProfileRead` 记录档案版本、公会与邀请的批量读取，
   `worldProjection` 记录地图投影到全部工作线程完成的墙钟耗时，`delivery` 记录入队与启动异步写的耗时。
   `databaseCallbacks` 仅覆盖模拟期的数据库回调。`aoi` 和 `snapshotEncoding` 累计各线程的工作耗时，
@@ -98,6 +106,10 @@ JSON 的 `budgetMs` 为实际测试步长，`publishMs` 和 `publishes` 记录�
 `--random-moving` 每 10..49 tick 随机改变方向和鼠标距离，沿途持续攻击；
 每个玩家的移动随机流独立于世界模拟。`--loadout starter` 使用初始配装，
 `mixed` 使用 Common Basic、Light、Missile、Pollen、Rose，经过正式库存与装备接口写入临时存档。
+`--drops-per-player 0..80` 默认关闭，启用时至少预热 5 步，在预热最后 4 步前一次性放置
+玩家专属的 Basic 掉落，间距 165。之后仍按普通规则拾取、过期和死亡结算，不持续补足。
+这是放大快照的合成负载，不是对线上实体构成的推断。对比时同时检查 `frozenEntitiesMean`、
+`snapshotBytesMean`、发布次数及玩家存活比例，不要只按入场人数换算。
 死亡和重生按会话当前所在地图处理。每个逻辑玩家使用一个物理会话并及时确认，
 避免未确认投影积压触发背压，误把负载降低当成性能改善。
 若报 `Incomplete benchmark admission`，应增加预热或减少人数；

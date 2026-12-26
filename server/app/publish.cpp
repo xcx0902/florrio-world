@@ -44,7 +44,7 @@ struct WorldCapture {
       const auto* body = player ? instance.bodies().find(player->body) : nullptr;
       const auto center = body ? body->position : instance.spawn_point();
       const auto extents = world_interest_extents(state);
-      auto ids = instance.interest_ids(center, extents);
+      auto ids = instance.interest_ids(center, extents, state.account);
       for (const auto id : ids) add(id, true);
       selection.interests.push_back({state.account, center, extents, std::move(ids)});
       for (const auto& [id, handle] : state.wire_handles) add(id, false);
@@ -55,9 +55,14 @@ struct WorldCapture {
     }
   }
 
-  std::unique_ptr<world::WorldSnapshot> finish(std::uint64_t floor) {
+  std::unique_ptr<world::WorldSnapshot> freeze(std::uint64_t floor, const world::TickTasks& tasks) {
+    instance.prepare_visibility();
+    tasks.for_each(parts.size(), 1, [&](std::size_t i) { collect(i); });
     auto& selection = parts.front();
     selection.interests.reserve(observers.size());
+    std::size_t render_count{};
+    for (const auto& part : parts) render_count += part.render.size();
+    selection.render.reserve(render_count);
     for (std::size_t i = 1; i < parts.size(); ++i) {
       auto& part = parts[i];
       selection.render.insert(selection.render.end(), part.render.begin(), part.render.end());
@@ -69,7 +74,7 @@ struct WorldCapture {
     instance.players().for_each_present([&](const auto& record) {
       if (record.body.valid()) selection.render.push_back(record.body);
     });
-    return std::make_unique<world::WorldSnapshot>(instance, floor, std::move(selection));
+    return std::make_unique<world::WorldSnapshot>(instance, floor, std::move(selection), tasks);
   }
 };
 
@@ -206,8 +211,8 @@ void Session::tick_world(Publication& publication, PhaseDurations& phases, Publi
     bool sponge{};
   };
   std::vector<FeedbackEvent> feedback_events;
-  for (auto next = world->events_after(state_->event_cursor); next != world->events().end();
-       ++next) {
+  const auto& events = views.events(state_->event_cursor);
+  for (const auto* next : events.after(events.feedback, state_->event_cursor)) {
     const auto& event = *next;
     using world::DamageCause;
     FeedbackEvent feedback{event.entity, {{}, DamageCause::unspecified}};
@@ -276,8 +281,7 @@ void Session::tick_world(Publication& publication, PhaseDurations& phases, Publi
     }
   }
   if (!departing) {
-    for (auto next = world->events_after(state_->event_cursor); next != world->events().end();
-         ++next) {
+    for (const auto* next : events.after(events.effects, state_->event_cursor)) {
       const auto& event = *next;
       if (const auto* chat = event.get<world::event::NpcChat>();
           chat && state_->social_settings.local_chat && player) {
@@ -621,6 +625,7 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
   snapshot_storage = {};
   const auto reset = [this](Sessions*) {
     publication_guilds_.clear();
+    publication_candidates_.reset();
     if (publication_worlds_.empty()) return;
     PhaseTimer release{phases.snapshot_release};
     for (const auto& [key, state] : sessions_) state->publication_snapshot = nullptr;
@@ -730,10 +735,29 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
                              guild_tag_accounts.end());
   }
   store::PublishProfiles profiles;
-  const auto read_start = TimingWindow::Clock::now();
-  try {
-    profiles = guests_.publish_profiles(accounts, guild_tag_accounts);
-  } catch (...) {
+  bool read_failed{};
+  const auto read_profiles = [&] {
+    PhaseTimer timer{phases.profile_read};
+    try {
+      profiles = guests_.publish_profiles(accounts, guild_tag_accounts);
+    } catch (...) {
+      read_failed = true;
+    }
+  };
+  if (options.freeze_worlds && router_ && router_->simulation_threads() > 1 &&
+      accounts.size() >= min_observers_per_job && router_->worlds().size() > 1) {
+    // The WAL read and grid preparation share no mutable state. Join both
+    // before any socket can resume, disconnect or prepare its next input.
+    std::vector<std::function<void()>> jobs{read_profiles};
+    for (const auto& [route, instance] : router_->worlds()) {
+      jobs.emplace_back([instance] { instance->prepare_visibility(); });
+    }
+    router_->project(jobs);
+  } else {
+    read_profiles();
+  }
+  if (read_failed) {
+    PhaseTimer timer{phases.profile_read};
     // A failed batch read must not disconnect unrelated players.
     for (auto& item : batch) {
       auto& session = *item.session;
@@ -747,7 +771,6 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
       }
     }
   }
-  phases.profile_read += TimingWindow::Clock::now() - read_start;
   std::map<const world::WorldInstance*, std::vector<Publication*>> groups;
   for (auto& item : batch) {
     if (item.error) {
@@ -783,6 +806,7 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
     }
   }
   phases.publish_control += TimingWindow::Clock::now() - control_start;
+  std::map<const world::WorldInstance*, std::optional<PublishViews>> map_views;
   if (options.freeze_worlds) {
     PhaseTimer timer{phases.freeze};
     std::map<const world::WorldInstance*, std::uint64_t> floors;
@@ -807,8 +831,11 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
       }
     }
     std::deque<WorldCapture> work;
-    std::vector<std::function<void()>> prepare, captures, finish;
+    std::vector<std::function<void()>> captures;
     const auto threads = router_ ? router_->simulation_threads() : 1;
+    const world::TickTasks serial;
+    const auto& tasks = router_ ? router_->capture_tasks(accounts.size() / min_observers_per_job)
+                                : serial;
     for (const auto& [world, floor] : floors) {
       auto& target = publication_worlds_[world];
       auto& capture = work.emplace_back(WorldCapture{*world, {}, {}});
@@ -818,30 +845,20 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
             capture.observers.push_back(member->session->state_.get());
         }
       }
-      const auto count =
-          std::clamp(capture.observers.size() / min_observers_per_job, std::size_t{1}, threads);
-      capture.parts.resize(count);
-      if (count == 1) {
-        captures.emplace_back([world, floor, &capture, &target] {
-          world->prepare_visibility();
-          capture.collect(0);
-          target = capture.finish(floor);
-        });
-        continue;
-      }
-      prepare.emplace_back([world] { world->prepare_visibility(); });
-      for (std::size_t i = 0; i < count; ++i) {
-        captures.emplace_back([&capture, i] { capture.collect(i); });
-      }
-      finish.emplace_back([floor, &capture, &target] { target = capture.finish(floor); });
+      const auto lanes = std::min(threads, capture.observers.size() / min_observers_per_job);
+      capture.parts.resize(lanes > 1 ? lanes * 2 : 1);
+      auto& seed = map_views[world];
+      captures.emplace_back([world, floor, &capture, &target, &tasks, &seed] {
+        target = capture.freeze(floor, tasks);
+        if (!capture.observers.empty()) {
+          seed.emplace(world::WorldRead(world, target.get())).events(floor);
+        }
+      });
     }
-    // Finish all lazy grid writes before parallel reads. Join every live
-    // capture before after_freeze can dispatch the next simulation.
-    for (const auto* stage : {&prepare, &captures, &finish}) {
-      if (stage->empty()) continue;
-      if (router_) router_->project(*stage);
-      else for (const auto& job : *stage) job();
-    }
+    // Each map prepares its own lazy indices before lending read-only work
+    // to idle lanes. Only the final join must precede the next simulation.
+    if (router_) router_->project(captures);
+    else for (const auto& job : captures) job();
     for (const auto& [world, snapshot] : publication_worlds_) {
       snapshot_storage.bytes += snapshot->owned_bytes();
       snapshot_storage.entities += snapshot->entity_count();
@@ -861,22 +878,25 @@ void Sessions::publish(std::span<Publication> batch, const PublishOptions& optio
     PhaseDurations phases;
   };
   std::deque<ProjectionWork> work;
-  std::deque<PublishViews> map_views;
   std::vector<std::function<void()>> jobs;
   {
     PhaseTimer timer{phases.world_projection};
     const auto threads = router_ ? router_->simulation_threads() : 1;
     for (auto& [world, members] : groups) {
       const auto count = std::clamp(members.size() / min_observers_per_job, std::size_t{1}, threads);
-      auto& seed = map_views.emplace_back(read_world(world));
+      auto& prepared = map_views[world];
+      auto& seed = prepared ? *prepared : prepared.emplace(read_world(world));
       if (count > 1 && !options.freeze_worlds) {
         PhaseTimer prepare{phases.aoi};
         try {
           world->prepare_visibility();
+          auto floor = world->event_cursor();
           for (const auto* member : members) {
+            if (member->world_credit) floor = std::min(floor, member->session->state_->event_cursor);
             const auto* player = world->players().find_account(member->session->account());
             if (player && player->body.valid()) seed.find(player->body);
           }
+          seed.events(floor);
         } catch (...) {
           for (auto* member : members) member->error = std::current_exception();
           continue;

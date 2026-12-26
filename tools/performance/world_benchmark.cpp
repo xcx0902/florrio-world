@@ -41,6 +41,7 @@ struct Options {
   std::string map = "all";
   std::size_t players = 0, ticks = 1000, warmup = 200;
   std::size_t world_threads = 0;
+  std::size_t drops_per_player = 0;
   std::uint64_t seed = 1;
   std::uint64_t step_ms = 0, publish_ms = 0;
   double minimum_seconds = 0;
@@ -93,6 +94,9 @@ Options options(int argc, char** argv) {
         result.loadout = value;
       } else if (arg == "--players") {
         result.players = integer(value);
+      } else if (arg == "--drops-per-player") {
+        result.drops_per_player = integer(value);
+        if (result.drops_per_player > 80) throw std::invalid_argument("Expected 0..80 drops per player");
       } else if (arg == "--ticks") {
         result.ticks = integer(value);
       } else if (arg == "--warmup") {
@@ -124,6 +128,7 @@ Options options(int argc, char** argv) {
     }
   }
   if (result.players > 1024 || result.ticks == 0 || result.ticks > 10'000'000 ||
+      (result.drops_per_player && result.warmup < 5) ||
       result.warmup > 1'000'000 || result.minimum_seconds > 3600 || result.world_threads > 64 ||
       (result.all_worlds && result.map == "all") || (result.distribute && !result.all_worlds) ||
       (result.clustered && result.spread) ||
@@ -131,7 +136,8 @@ Options options(int argc, char** argv) {
       (result.loadout != "starter" && result.loadout != "mixed")) {
     throw std::invalid_argument(
         "Invalid workload bounds; --all-worlds requires one --map, "
-        "--distribute requires --all-worlds, --loadout is starter|mixed");
+        "--distribute requires --all-worlds, --drops-per-player requires at least 5 warmup ticks, "
+        "--loadout is starter|mixed");
   }
   return result;
 }
@@ -426,6 +432,7 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
   std::uint64_t respawns{}, alive_samples{}, publishes{}, admission_retries{};
   core::Nanoseconds publish_elapsed{};
   Distribution simulation, projection, published_projection, receive, total, cpu;
+  Distribution published_control, profile_read, world_projection, before_dispatch;
   Distribution dispatch_intervals;
   Clock::time_point deadline;
   Distribution simulation_cpu, projection_cpu;
@@ -444,6 +451,23 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
   std::size_t begin_entities{}, max_entities{}, measured{};
   Clock::time_point measurement_start;
   for (std::size_t step = 0;; ++step) {
+    if (opts.drops_per_player && step + 4 == opts.warmup) {
+      // Seed once, outside the timed interval. Space private cards beyond
+      // merge range and let normal pickup, motion and expiry continue.
+      for (const auto& client : clients) {
+        const auto account = client->session.account();
+        auto* instance = router.world_for(account);
+        const auto* player = instance->players().find_account(account);
+        const auto* body = player ? std::as_const(*instance).bodies().find(player->body) : nullptr;
+        if (!body) throw std::runtime_error("Benchmark drop owner has not joined");
+        for (std::size_t i = 0; i < opts.drops_per_player; ++i) {
+          const core::Vec2 offset{(static_cast<double>(i % 10) - 4.5) * 165,
+                                  (static_cast<double>(i / 10) - 3.5) * 165};
+          instance->spawn_drop(world::Petal::basic, world::Rarity::common,
+                               body->position + offset, account);
+        }
+      }
+    }
     if (step == opts.warmup) {
       measurement_start = Clock::now();
       begin_entities = entity_count();
@@ -533,7 +557,13 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
       const auto simulation_duration = pipelined
           ? simulated_step.finished - simulated_step.started : simulation_end - simulation_start;
       simulation.add(simulation_duration);
-      if (publish) freeze.add(sessions.phases.freeze);
+      if (publish) {
+        freeze.add(sessions.phases.freeze);
+        published_control.add(sessions.phases.publish_control);
+        profile_read.add(sessions.phases.profile_read);
+        world_projection.add(sessions.phases.world_projection);
+        before_dispatch.add(sessions.phases.publish_control + sessions.phases.freeze);
+      }
       release.add(sessions.phases.snapshot_release);
       control.add(sessions.phases.publish_control);
       callback_wait.add(simulated_step.callback_wait);
@@ -644,6 +674,7 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
             << ",\"spread\":" << (opts.spread ? "true" : "false")
             << ",\"randomMoving\":" << (opts.random_moving ? "true" : "false")
             << ",\"loadout\":" << std::quoted(opts.loadout)
+            << ",\"dropsPerPlayer\":" << opts.drops_per_player
             << ",\"worlds\":" << router.worlds().size() << ",\"players\":" << opts.players
             << ",\"worldThreads\":" << router.simulation_threads()
             << ",\"workerThreads\":" << router.worker_threads()
@@ -683,6 +714,15 @@ void run(const Options& opts, const app::StartupIdentity& identity, const core::
   std::cout << ",\"publishedProjection\":";
   if (published_projection.values.empty()) std::cout << "null";
   else published_projection.print(budget_ms);
+  const auto print_phase = [&](const char* name, const Distribution& samples) {
+    std::cout << ",\"" << name << "\":";
+    if (samples.values.empty()) std::cout << "null";
+    else samples.print(budget_ms);
+  };
+  print_phase("publishedControl", published_control);
+  print_phase("profileRead", profile_read);
+  print_phase("worldProjection", world_projection);
+  print_phase("controlAndFreeze", before_dispatch);
   std::cout << ",\"freeze\":";
   if (freeze.values.empty()) std::cout << "null"; else freeze.print(budget_ms);
   std::cout << ",\"snapshotRelease\":"; release.print(budget_ms);
@@ -772,7 +812,7 @@ int main(int argc, char** argv) {
   try {
     if (argc == 2 && std::string(argv[1]) == "--help") {
       std::cout << "world_benchmark [--map all|MAP] [--players 0..1024] [--ticks N] "
-                   "[--warmup N] [--seed N] [--world-threads 0..64] "
+                   "[--warmup N] [--seed N] [--world-threads 0..64] [--drops-per-player 0..80] "
                    "[--step-ms 1..1000] [--publish-ms 1..1000] [--min-seconds N] "
                    "[--all-worlds] [--distribute] [--clustered|--spread] [--loadout starter|mixed] "
                    "[--moving|--random-moving] [--pipeline serial|frozen|overlap] [--paced]\n";

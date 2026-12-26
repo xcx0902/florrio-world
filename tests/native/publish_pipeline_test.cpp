@@ -182,6 +182,65 @@ void snapshot_owns_values_and_interest_closure() {
         "snapshot cursor included later events");
 }
 
+void parallel_capture_preserves_sparse_views() {
+  world::WorldInstance instance(core::WorldInstanceId(1), map("garden"), 1, catalog());
+  app::WorldRouter router(instance, catalog(), 4);
+  world::SnapshotSelection selection;
+  // Include bodies without views at block boundaries. A missing view must
+  // never shift a later block's lookup or fill a slot with the wrong generation.
+  for (int i = 0; i < 1300; ++i) {
+    const core::Vec2 position{500.0 + i, 1200};
+    selection.render.push_back(i % 255 == 0
+        ? instance.bodies().insert(core::LifeId(10000 + i), position)
+        : instance.spawn_mob(world::Mob::rock, position, 25, 100));
+  }
+  const world::WorldSnapshot serial(instance, 0, selection);
+  const world::WorldSnapshot parallel(instance, 0, selection, router.capture_tasks(4));
+  check(serial.entity_count() == 1300 && parallel.entity_count() == 1300 &&
+            parallel.view_count() == 1294 && serial.view_count() == parallel.view_count(),
+        "parallel freeze lost a body or captured a missing view");
+  for (const auto id : selection.render) {
+    const auto* expected = serial.find_view(id);
+    const auto* actual = parallel.find_view(id);
+    check(parallel.find_body(id) && parallel.find_body(id)->id == id &&
+              (expected ? actual && actual->id == id && actual->position == expected->position
+                        : !actual),
+          "parallel freeze changed the entity-to-view mapping");
+  }
+}
+
+void private_drop_interest_and_retirement_cursor() {
+  world::WorldInstance instance(core::WorldInstanceId(1), map("garden"), 1, catalog());
+  const core::AccountId owner(1), other(2);
+  const core::Vec2 center{1400, 1400}, extents{200, 200};
+  const auto card = instance.spawn_drop(world::Petal::basic, world::Rarity::common, center, owner);
+  const auto shared = instance.spawn_drop(world::Petal::basic, world::Rarity::common, center);
+  const auto check_interest = [&] {
+    const auto all = instance.interest_ids(center, extents);
+    check(instance.interest_ids(center, extents, owner) == all &&
+              std::ranges::find(all, card) != all.end() &&
+              instance.interest_ids(center, extents, other) == std::vector{shared},
+          "observer AOI lost a public card or included another player's private card");
+  };
+  check_interest();
+  instance.step(.05);
+  check_interest();
+  const auto floor = instance.event_cursor();
+  const auto second = instance.spawn_drop(world::Petal::basic, world::Rarity::common, center, owner);
+  for (int i = 0; i < 12; ++i) instance.step(.05);
+  const world::WorldSnapshot snapshot(instance, floor);
+  app::PublishViews seed{world::WorldRead(&instance, &snapshot)};
+  const auto& events = seed.events(floor);
+  check(events.drops.size() == 1, "expected exactly one private drop merge");
+  const auto* merge = events.drops.front();
+  auto worker = seed.for_worker();
+  const auto& indexed = worker.events(floor);
+  check(merge->is<world::event::DropMerged>() && (merge->entity == card || merge->entity == second) &&
+            indexed.drop_after(merge->entity, floor) == merge &&
+            !indexed.drop_after(merge->entity, merge->sequence) && !indexed.drop_after(shared, floor),
+        "shared event index replayed an acknowledged or unrelated drop");
+}
+
 void selected_snapshot_keeps_current_lives_and_talent_versions() {
   world::WorldInstance instance(core::WorldInstanceId(1), map("garden"), 4, catalog());
   const core::AccountId offline(1), dead(2), departed(3);
@@ -489,6 +548,8 @@ int main() {
   try {
     incremental_profiles_match_reloads();
     snapshot_owns_values_and_interest_closure();
+    parallel_capture_preserves_sparse_views();
+    private_drop_interest_and_retirement_cursor();
     selected_snapshot_keeps_current_lives_and_talent_versions();
     selected_snapshot_preserves_baseline_and_deltas("garden");
     selected_snapshot_preserves_baseline_and_deltas("pyramid");

@@ -17,15 +17,38 @@ inline core::Vec2 world_interest_extents(const LogicalSession& state) {
          core::Vec2{128, 128};
 }
 
+// Event pointers borrow the same immutable publication as PublishViews.
+struct PublishEvents {
+  using List = std::vector<const world::WorldEvent*>;
+  PublishEvents(world::WorldRead world, std::uint64_t floor);
+  [[nodiscard]] std::span<const world::WorldEvent* const> after(
+      const List& events, std::uint64_t cursor) const;
+  [[nodiscard]] const world::WorldEvent* drop_after(core::EntityId id, std::uint64_t cursor) const;
+  std::uint64_t floor;
+  List feedback, effects, drops;
+};
+
 // Each worker extends its own cache. Crowded maps share immutable flower
-// views, whose appearance and rotation require scanning the map's petal slots.
+// views and the classification of events since the oldest admitted cursor.
 class PublishViews {
  public:
   explicit PublishViews(world::WorldRead world) : world_(world) {}
   explicit PublishViews(const world::WorldInstance& world) : world_(&world) {}
 
   // The seed cache must outlive all of its workers.
-  PublishViews for_worker() const { return PublishViews(world_, slots_); }
+  PublishViews for_worker() const {
+    PublishViews worker(world_);
+    worker.slots_ = slots_;
+    worker.events_ = events_;
+    return worker;
+  }
+
+  const PublishEvents& events(std::uint64_t cursor) {
+    if (!events_ || cursor < events_->floor) {
+      events_ = std::make_shared<PublishEvents>(world_, cursor);
+    }
+    return *events_;
+  }
 
   const world::WorldEntityView* find(core::EntityId id) {
     if (world_.frozen()) return world_.frozen_view(id);
@@ -45,11 +68,8 @@ class PublishViews {
   }
 
  private:
-  PublishViews(world::WorldRead world,
-               const std::vector<const world::WorldEntityView*>& slots)
-      : world_(world), slots_(slots) {}
-
   world::WorldRead world_;
+  std::shared_ptr<const PublishEvents> events_;
   std::deque<world::WorldEntityView> entities_;
   std::vector<const world::WorldEntityView*> slots_;
 };

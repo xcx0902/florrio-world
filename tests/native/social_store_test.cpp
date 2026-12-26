@@ -72,6 +72,14 @@ void publish_guild_tags(const std::filesystem::path& path) {
   require(guests.leave_guild(member).committed, "Cannot change membership for the next batch");
   require(guests.publish_profiles(accounts, tag_accounts).at(member).guild_tag().empty(),
           "Tag-only reads must reflect current guild membership");
+  require(guests.create_guild(solo, "OtherTags", "OT").committed &&
+              guests.invite_guild(solo, member).committed && guests.accept_guild(member).committed,
+          "Cannot create a second roster");
+  const auto batch = guests.publish_profiles(std::array{leader, solo, member});
+  require(batch.at(leader).guild->members.size() == 1 && batch.at(leader).guild_tag() == "PT" &&
+              batch.at(solo).guild_tag() == "OT" && batch.at(solo).guild->members.size() == 2 &&
+              batch.at(member).guild == batch.at(solo).guild,
+          "Batch guild queries must reset between rosters and share only within each guild");
 }
 void social_settings_persistence(const std::filesystem::path& path) {
   using florr::store::SocialSettings;

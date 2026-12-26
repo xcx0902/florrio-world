@@ -44,6 +44,7 @@ class WorldRouter::Workers {
     std::lock_guard lock(mutex_);
     while (threads_.size() < count) threads_.emplace_back([this] { work(); });
   }
+  const world::TickTasks& tasks() const { return tasks_; }
   void step(const std::map<std::string, world::WorldInstance*>& worlds, double dt,
             std::size_t limit, std::map<std::string, TimingWindow>& timings,
             const world::WorldInstance::CallbackDispatcher& dispatch) {
@@ -174,10 +175,13 @@ class WorldRouter::Workers {
            const world::WorldInstance::CallbackDispatcher& dispatch) {
     {
       std::lock_guard lock(mutex_);
-      for (const auto& job : jobs) queue_.push_back(job.get());
+      for (std::size_t i = assist ? 1 : 0; i < jobs.size(); ++i) queue_.push_back(jobs[i].get());
       remaining_ += jobs.size();
     }
     work_ready_.notify_all();
+    // The assisting owner takes the first projection job. In particular the
+    // session's SQLite connection stays on its owner while grids are prepared.
+    if (assist && !jobs.empty()) execute(*jobs.front());
     // Each batch retains ownership of its own jobs and drains effects in map
     // order. Another publication may submit jobs while this batch is waiting.
     for (const auto& job : jobs) {
@@ -446,6 +450,13 @@ WorldRouter::~WorldRouter() {
 }
 std::size_t WorldRouter::worker_threads() const {
   return workers_ ? workers_->size() : 0;
+}
+const world::TickTasks& WorldRouter::capture_tasks(std::size_t concurrency) {
+  if (stepping_) throw std::logic_error("Live capture during simulation");
+  if (simulation_threads_ > 1 && concurrency > 1) {
+    workers_->ensure_threads(std::min(concurrency, simulation_threads_));
+  }
+  return workers_->tasks();
 }
 void WorldRouter::project(std::span<const std::function<void()>> jobs, bool frozen) {
   if (stepping_ && !frozen) throw std::logic_error("Live projection during simulation");

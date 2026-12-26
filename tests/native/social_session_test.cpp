@@ -912,6 +912,37 @@ void automatic_squads(const std::filesystem::path& path) {
   automatic.auto_join_squads = true;
   manual.auto_join_squads = false;
   {
+    florr::store::Guests guests(":memory:");
+    const auto catalog = std::make_shared<const world::WorldCatalog>(world::WorldCatalog::load(
+        std::filesystem::path(WORLD_SOURCE_ROOT) / "data/catalog/catalog.json"));
+    world::WorldInstance garden(core::WorldInstanceId(1), map("garden"), 1, catalog);
+    world::WorldInstance desert(core::WorldInstanceId(2), map("desert"), 2, catalog);
+    app::WorldRouter router(garden, catalog, 2);
+    app::Sessions sessions(guests, &garden, "social-test/1", &router);
+    auto first = named(sessions, guests, "First");
+    auto second = named(sessions, guests, "Second");
+    auto third = named(sessions, guests, "Third");
+    auto fourth = named(sessions, guests, "Fourth");
+    for (auto* client : {third.get(), fourth.get()}) {
+      router.remember(client->session.account(), desert);
+      client->poll();
+    }
+    enter(garden, {first.get(), second.get()});
+    enter(desert, {third.get(), fourth.get()});
+    std::vector<app::Publication> batch;
+    for (auto* client : {first.get(), third.get(), second.get(), fourth.get()}) {
+      client->settings(automatic);
+      batch.push_back({&client->session});
+    }
+    sessions.publish(batch, {true, {}});
+    for (const auto& item : batch) if (item.error) std::rethrow_exception(item.error);
+    for (const auto& pair : {std::pair{first.get(), second.get()}, std::pair{third.get(), fourth.get()}}) {
+      const auto members = sessions.reward_squad(pair.first->session.account());
+      require(members.size() == 2 && members == sessions.reward_squad(pair.second->session.account()),
+              "Automatic matching must reuse candidates only within the same map");
+    }
+  }
+  {
     florr::store::Guests guests(path.string() + ".proximity");
     const auto catalog = std::make_shared<const world::WorldCatalog>(world::WorldCatalog::load(
         std::filesystem::path(WORLD_SOURCE_ROOT) / "data/catalog/catalog.json"));

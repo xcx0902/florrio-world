@@ -70,27 +70,37 @@ std::string member_guild(sqlite3* db, const std::string& account) {
   return query.step() == SQLITE_ROW ? column_text(query.value, 0) : std::string{};
 }
 
+struct GuildReader {
+  sqlite3* db;
+  Statement query{db, "SELECT id,name,tag,motd,leader FROM guilds WHERE id=?1"};
+  Statement members{db, "SELECT p.account,p.name,p.experience FROM guild_members m "
+                        "JOIN profiles p ON p.account=m.account WHERE m.guild_id=?1 "
+                        "ORDER BY p.name COLLATE NOCASE,p.name,p.account"};
+  explicit GuildReader(sqlite3* database) : db(database) {}
+
+  std::optional<Guild> read(const std::string& id) {
+    query.bind(1, id);
+    if (query.step() != SQLITE_ROW) {
+      check(sqlite3_reset(query.value), db);
+      return std::nullopt;
+    }
+    Guild result{column_text(query.value, 0), column_text(query.value, 1),
+                 column_text(query.value, 2), column_text(query.value, 3),
+                 column_text(query.value, 4), {}};
+    members.bind(1, id);
+    while (members.step() == SQLITE_ROW) {
+      result.members.push_back({column_text(members.value, 0), column_text(members.value, 1),
+                                sqlite3_column_int64(members.value, 2)});
+    }
+    check(sqlite3_reset(members.value), db);
+    check(sqlite3_reset(query.value), db);
+    return result;
+  }
+};
+
 std::optional<Guild> read_guild(sqlite3* db, const std::string& id) {
-  if (id.empty()) {
-    return std::nullopt;
-  }
-  Statement query(db, "SELECT id,name,tag,motd,leader FROM guilds WHERE id=?1", id);
-  if (query.step() != SQLITE_ROW) {
-    return std::nullopt;
-  }
-  Guild result{column_text(query.value, 0), column_text(query.value, 1),
-               column_text(query.value, 2), column_text(query.value, 3),
-               column_text(query.value, 4), {}};
-  Statement members(db,
-                    "SELECT p.account,p.name,p.experience FROM guild_members m "
-                    "JOIN profiles p ON p.account=m.account WHERE m.guild_id=?1 "
-                    "ORDER BY p.name COLLATE NOCASE,p.name,p.account",
-                    id);
-  while (members.step() == SQLITE_ROW) {
-    result.members.push_back({column_text(members.value, 0), column_text(members.value, 1),
-                              sqlite3_column_int64(members.value, 2)});
-  }
-  return result;
+  if (id.empty()) return std::nullopt;
+  return GuildReader(db).read(id);
 }
 
 std::optional<std::string> social_name(sqlite3* db, const std::string& account) {
@@ -216,6 +226,7 @@ PublishProfiles Guests::publish_profiles(std::span<const std::string> accounts,
                        "i.expires_at>CAST(strftime('%s','now') AS INTEGER) "
                        "LEFT JOIN guilds g ON g.id=i.guild_id WHERE p.account=?1");
   std::map<std::string, std::shared_ptr<const Guild>> guilds;
+  std::optional<GuildReader> reader;
   for (const auto& account : accounts) {
     auto& profile = profiles[account];
     query.bind(1, account);
@@ -224,7 +235,8 @@ PublishProfiles Guests::publish_profiles(std::span<const std::string> accounts,
       if (const auto id = column_text(query.value, 1); !id.empty()) {
         auto [it, inserted] = guilds.try_emplace(id);
         if (inserted) {
-          if (auto guild = read_guild(db_, id)) {
+          if (!reader) reader.emplace(db_);
+          if (auto guild = reader->read(id)) {
             it->second = std::make_shared<Guild>(std::move(*guild));
           }
         }

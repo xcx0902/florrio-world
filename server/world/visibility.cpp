@@ -359,7 +359,8 @@ void WorldInstance::InterestGrid::rebuild(const WorldInstance& world) {
     }
     const auto x = cell(body->position.x, bounds.min_x, bounds.max_x);
     const auto y = cell(body->position.y, bounds.min_y, bounds.max_y);
-    cells[y * width + x].push_back({id, &value});
+    cells[y * width + x].push_back(
+        {id, &value, value.kind == EntityKind::drop ? value.owner : core::AccountId{}});
     padding = std::max(padding, value.display_radius);
   }
 }
@@ -377,13 +378,14 @@ std::vector<core::EntityId> WorldInstance::interest_ids(core::Vec2 center, doubl
   return interest_ids_impl(center, {radius, radius}, radius);
 }
 
-std::vector<core::EntityId> WorldInstance::interest_ids(core::Vec2 center,
-                                                     core::Vec2 half_extents) const {
-  return interest_ids_impl(center, half_extents, std::nullopt);
+std::vector<core::EntityId> WorldInstance::interest_ids(
+    core::Vec2 center, core::Vec2 half_extents, core::AccountId observer) const {
+  return interest_ids_impl(center, half_extents, std::nullopt, observer);
 }
 
 std::vector<core::EntityId> WorldInstance::interest_ids_impl(
-    core::Vec2 center, core::Vec2 half_extents, std::optional<double> circular_radius) const {
+    core::Vec2 center, core::Vec2 half_extents, std::optional<double> circular_radius,
+    core::AccountId observer) const {
   const core::Aabb bounds{center.x - half_extents.x, center.y - half_extents.y,
                           center.x + half_extents.x, center.y + half_extents.y};
   if (!bounds.valid()) {
@@ -468,6 +470,8 @@ std::vector<core::EntityId> WorldInstance::interest_ids_impl(
         // Profile addresses stay stable for live bodies. Check the generation before
         // following the profile pointer, including after a transfer.
         for (const auto& entry : grid.cells[y * grid.width + x]) {
+          if (observer.valid() && entry.private_owner.valid() && entry.private_owner != observer)
+            continue;
           if (const auto* body = store_.find(entry.id)) {
             consider(*body, entry.profile);
           }
@@ -475,7 +479,12 @@ std::vector<core::EntityId> WorldInstance::interest_ids_impl(
       }
     }
   } else {
-    store_.for_each([&](const sim::Body& body) { consider(body, profile(body.id)); });
+    store_.for_each([&](const sim::Body& body) {
+      const auto* value = profile(body.id);
+      if (observer.valid() && value && value->kind == EntityKind::drop &&
+          value->owner.valid() && value->owner != observer) return;
+      consider(body, value);
+    });
   }
   std::size_t count{};
   for (auto word : selected) count += static_cast<std::size_t>(std::popcount(word));

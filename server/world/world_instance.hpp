@@ -370,7 +370,7 @@ class WorldInstance {
   // view() still decides whether a candidate has a visible representation.
   [[nodiscard]] std::vector<core::EntityId> interest_ids(core::Vec2 center, double radius) const;
   [[nodiscard]] std::vector<core::EntityId> interest_ids(core::Vec2 center,
-                                                       core::Vec2 half_extents) const;
+      core::Vec2 half_extents, core::AccountId observer = {}) const;
   [[nodiscard]] std::vector<WorldEntityView> entities_in_interest(core::Vec2 center,
                                                                   double radius) const;
   [[nodiscard]] const EntityProfile* profile(core::EntityId id) const;
@@ -420,7 +420,8 @@ class WorldInstance {
   friend class WorldSnapshot;
   friend class InteractionRules;
   [[nodiscard]] std::vector<core::EntityId> interest_ids_impl(
-      core::Vec2 center, core::Vec2 half_extents, std::optional<double> circular_radius) const;
+      core::Vec2 center, core::Vec2 half_extents, std::optional<double> circular_radius,
+      core::AccountId observer = {}) const;
   template <typename Callback>
   auto external_call(Callback&& callback) const {
     if (!callback_dispatcher_) {
@@ -835,6 +836,7 @@ class WorldInstance {
     struct Entry {
       core::EntityId id;
       const EntityProfile* profile;
+      core::AccountId private_owner;
     };
     std::vector<std::vector<Entry>> cells{width * width};
     double padding{};

@@ -123,6 +123,8 @@ class WorldRouter {
   [[nodiscard]] const StepTiming& last_step() const { return last_step_; }
   // Concurrent batches share a bounded pool; concurrent observers must be frozen.
   void project(std::span<const std::function<void()>> jobs, bool frozen = false);
+  // Only for synchronous, read-only work within a map's capture job.
+  [[nodiscard]] const world::TickTasks& capture_tasks(std::size_t concurrency);
   [[nodiscard]] const auto& map_timings() const { return map_timings_; }
   // External handlers may run while other maps are simulating. Apply their
   // level changes only after the barrier, before transfers and projection.

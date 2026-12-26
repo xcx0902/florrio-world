@@ -21,7 +21,8 @@ struct SnapshotSelection {
 class WorldSnapshot {
  public:
   explicit WorldSnapshot(const WorldInstance& world, std::uint64_t event_floor,
-                          std::optional<SnapshotSelection> selection = std::nullopt);
+                          std::optional<SnapshotSelection> selection = std::nullopt,
+                          const TickTasks& tasks = {});
   [[nodiscard]] const WorldEntityView* find_view(core::EntityId id) const;
   [[nodiscard]] const sim::Body* find_body(core::EntityId id) const;
   [[nodiscard]] const sim::PlayerRecord* find_account(core::AccountId id) const;
@@ -33,10 +34,15 @@ class WorldSnapshot {
   [[nodiscard]] bool illuminated(core::EntityId id) const;
   [[nodiscard]] std::size_t owned_bytes() const;
   [[nodiscard]] std::size_t entity_count() const { return entities_.size(); }
-  [[nodiscard]] std::size_t view_count() const { return views_.size(); }
+  [[nodiscard]] std::size_t view_count() const { return view_count_; }
 
  private:
   friend class WorldRead;
+  static constexpr std::size_t block_size = 256;
+  struct ViewBlock {
+    std::vector<WorldEntityView> values;
+    std::size_t name_bytes{};
+  };
   struct Entity {
     sim::Body body;
     double display_radius{};
@@ -66,7 +72,8 @@ class WorldSnapshot {
   bool changing_{};
   bool selected_{};
   std::vector<Entity> entities_;
-  std::vector<WorldEntityView> views_;
+  std::vector<ViewBlock> views_;
+  std::size_t view_count_{};
   std::vector<std::uint32_t> slots_;
   core::SnapshotGrid grid_;
   std::map<core::AccountId, Player> players_;

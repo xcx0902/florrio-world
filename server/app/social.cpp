@@ -826,34 +826,50 @@ void Sessions::accept_squad(LogicalSession& state) {
   join_squad(squads_.at(squad_id), state);
 }
 void Sessions::match_squad(LogicalSession& state) {
-  const auto alive_in_world = [&](const LogicalSession& session) {
-    if (!session.playing) return false;
-    const auto* world = social_world(session);
+  if (!state.social_settings.auto_join_squads || !state.playing ||
+      state.squad_auto_after > std::chrono::steady_clock::now() ||
+      squad_members_.contains(state.identity) || squad_invites_.contains(state.identity)) return;
+  const auto alive = [&](const LogicalSession& session, const world::WorldInstance* world) {
     const auto* player = world ? read_world(world)->players().find_account(session.account) : nullptr;
     return player && player->phase == sim::PlayerPhase::alive;
   };
-  if (!alive_in_world(state) || !state.social_settings.auto_join_squads || !squad_eligible(state) ||
-      state.squad_auto_after > std::chrono::steady_clock::now() ||
-      squad_members_.contains(state.identity) || squad_invites_.contains(state.identity)) return;
-  const auto level = world::level_from_experience(guests_.experience(state.identity));
+  const auto* current = social_world(state);
+  if (!squads_allowed(read_world(current)) || !alive(state, current)) return;
+  if (!publication_candidates_) {
+    // Preserve by_identity_ order inside each map. Only presence and life
+    // are frozen; earlier matches can change membership and invitations.
+    SquadCandidates candidates;
+    for (const auto& [identity, weak] : by_identity_) {
+      auto candidate = weak.lock();
+      if (!candidate || !candidate->playing || candidate->connections.empty() ||
+          !candidate->social_settings.auto_join_squads) continue;
+      const auto* instance = social_world(*candidate);
+      if (alive(*candidate, instance)) candidates[instance].push_back(std::move(candidate));
+    }
+    publication_candidates_ = std::move(candidates);
+  }
+  const auto found = publication_candidates_->find(current);
+  if (found == publication_candidates_->end()) return;
   const auto level_limit = guests_.squad_level_limit();
-  const auto blocked = guests_.blocked_accounts(state.identity);
-  for (const auto& [identity, weak] : by_identity_) {
-    auto candidate = weak.lock();
-    if (!candidate || identity == state.identity || candidate->connections.empty() ||
-        !alive_in_world(*candidate) ||
-        !candidate->social_settings.auto_join_squads || !squad_eligible(*candidate) ||
-        social_world(*candidate) != social_world(state) ||
+  std::optional<std::uint32_t> level;
+  std::vector<std::string> blocked;
+  for (const auto& candidate : found->second) {
+    const auto& identity = candidate->identity;
+    if (identity == state.identity || candidate->connections.empty() ||
         candidate->squad_auto_after > std::chrono::steady_clock::now() ||
-        !nearby(state, *candidate) || squad_invites_.contains(identity) ||
-        std::find(blocked.begin(), blocked.end(), identity) != blocked.end()) continue;
-    const auto other_level = world::level_from_experience(guests_.experience(identity));
-    if (std::max(level, other_level) - std::min(level, other_level) > level_limit) continue;
-    const auto other_blocks = guests_.blocked_accounts(identity);
-    if (std::find(other_blocks.begin(), other_blocks.end(), state.identity) != other_blocks.end()) continue;
+        !nearby(state, *candidate) || squad_invites_.contains(identity)) continue;
     auto membership = squad_members_.find(identity);
     if (membership != squad_members_.end() &&
         squads_.at(membership->second).members.size() >= wire::limits::squad_capacity) continue;
+    if (!level) {
+      level = world::level_from_experience(guests_.experience(state.identity));
+      blocked = guests_.blocked_accounts(state.identity);
+    }
+    if (std::find(blocked.begin(), blocked.end(), identity) != blocked.end()) continue;
+    const auto other_level = world::level_from_experience(guests_.experience(identity));
+    if (std::max(*level, other_level) - std::min(*level, other_level) > level_limit) continue;
+    const auto other_blocks = guests_.blocked_accounts(identity);
+    if (std::find(other_blocks.begin(), other_blocks.end(), state.identity) != other_blocks.end()) continue;
     if (membership == squad_members_.end()) {
       const auto id = next_squad_++;
       squads_.emplace(id, Squad{id, {identity}, squad_scope(social_world(state))});
