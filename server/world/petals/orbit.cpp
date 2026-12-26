@@ -333,7 +333,6 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
          slot.kind == Petal::domino || slot.kind == Petal::privet) &&
         !wearable && !non_extending &&
         slot.kind != Petal::moon && slot.kind != Petal::pollen && slot.kind != Petal::laser &&
-        slot.kind != Petal::yucca &&
         behavior_value.ability != PetalAbility::web &&
         behavior_value.ability != PetalAbility::radiation &&
         (behavior_value.ability != PetalAbility::heal_burst || slot.kind == Petal::fang) &&

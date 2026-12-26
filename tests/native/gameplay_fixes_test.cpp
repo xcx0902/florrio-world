@@ -212,7 +212,8 @@ void tomato_damage_grows_after_activation() {
 void attraction_eligibility() {
   for (const auto kind : {w::Petal::wing, w::Petal::lightning, w::Petal::heavy,
                           w::Petal::bean, w::Petal::triangle, w::Petal::domino,
-                          w::Petal::privet, w::Petal::golden_leaf, w::Petal::lentil}) {
+                          w::Petal::privet, w::Petal::golden_leaf, w::Petal::lentil,
+                          w::Petal::starfish, w::Petal::yucca}) {
     auto instance = world();
     auto rules = instance->combat_rules();
     rules.orbit_speed = .001;
@@ -223,11 +224,10 @@ void attraction_eligibility() {
     instance->step(.001);
     const auto* value = instance->profile(source);
     check(value && value->attraction_target == target,
-          "offensive orbiting petals (including Triangle, Domino and Privet) acquire petal attraction");
+          "eligible orbiting petals acquire a nearby mob");
   }
   for (const auto kind : {w::Petal::magnet, w::Petal::shell, w::Petal::plank,
-                          w::Petal::yucca, w::Petal::starfish, w::Petal::compass,
-                          w::Petal::laser, w::Petal::rubber, w::Petal::jelly}) {
+                          w::Petal::compass, w::Petal::laser, w::Petal::rubber, w::Petal::jelly}) {
     auto instance = world();
     auto rules = instance->combat_rules();
     rules.orbit_speed = .001;
@@ -239,6 +239,46 @@ void attraction_eligibility() {
     const auto* value = instance->profile(source);
     check(value && !value->attraction_target.valid(),
           "defensive, utility, Laser and Jelly petals do not acquire petal attraction");
+  }
+}
+
+void starfish_and_yucca_attract_to_dummy() {
+  for (const auto kind : {w::Petal::starfish, w::Petal::yucca}) {
+    auto instance = world();
+    const auto center = instance->bodies().find(player(*instance).body)->position;
+    const auto radius = instance->combat_rules().attack_radius;
+    const auto rarity = kind == w::Petal::starfish ? w::Rarity::ultra : w::Rarity::super;
+    const auto source = petal(*instance, kind, center + core::Vec2{radius, 0}, rarity);
+    // Jungle: the dummy is just beyond the attack orbit and off the petal's radial axis.
+    const auto dummy_radius =
+        w::map_object_radius_for_rarity(w::MapObjectKind::target_dummy, w::Rarity::super);
+    const auto dummy = instance->spawn_entity(w::EntityKind::mob, "Target Dummy",
+        center + core::Vec2{radius + dummy_radius + 30, -50}, dummy_radius, 1e10);
+    instance->profile(dummy)->map_object = w::MapObjectKind::target_dummy;
+    instance->profile(dummy)->rarity = w::Rarity::super;
+    instance->enqueue_input(core::ConnectionId(1), player(*instance).life,
+                            {1, sim::input_attack_bit, 0, 0, 255, 1});
+    instance->step(.015);
+    const auto* body = instance->bodies().find(source);
+    const auto* value = instance->profile(source);
+    check(body && value && value->attraction_target == dummy,
+          "Starfish and Yucca acquire a training dummy without Lentil");
+    const auto radial = body->position - center;
+    check(radial.length() > radius, "attraction pulls the petal beyond its attack orbit");
+    if (kind == w::Petal::starfish) {
+      check((body->facing * radial.length() - radial).length() < 1e-6,
+            "Starfish keeps its narrow end pointing outward during attraction");
+    }
+    bool hit = false;
+    for (int i = 0; i < 10 && !hit; ++i) {
+      instance->step(.015);
+      for (const auto& event : instance->events()) {
+        const auto* change = event.get<w::event::HealthChange>();
+        if (event.entity == dummy && change && change->hit.source.entity == source &&
+            change->delta < 0) hit = true;
+      }
+    }
+    check(hit, "the attracted petal reaches and damages the dummy");
   }
 }
 
@@ -1733,6 +1773,7 @@ int main() {
   try {
     bean_fixed_damage_and_allied_bonus();
     tomato_damage_grows_after_activation();
+    starfish_and_yucca_attract_to_dummy();
     attraction_eligibility();
     non_extending_attack_petals_stay_neutral();
     extending_support_petals_follow_stance();
