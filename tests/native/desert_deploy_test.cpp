@@ -263,10 +263,10 @@ void uranium_coasts_and_detaches() {
   auto world = make_world(loadout);
   const auto uranium = world->petal_states().front().entity;
   action(*world, 1, sim::input_attack_bit);
-  steps(*world, 29);
+  world->step(.05);
   require(world->profile(uranium) && !world->profile(uranium)->orbit &&
               near(world->profile(uranium)->effect_radius, 750),
-          "ready Uranium detaches as the same native entity with the fitted aura range");
+          "reloaded Uranium throws immediately as the same native entity with the fitted aura range");
   action(*world, 2, 0);
   const auto dropped = world->bodies().find(uranium)->position;
   const auto velocity = world->profile(uranium)->knockback;

@@ -39,7 +39,7 @@ void WorldInstance::apply_ability(PetalAction& action) {
       return launch_petal(action);
     }
     case PetalAbility::web: {
-      if (!action.ready()) {
+      if (!action.activate) {
         action.advance_orbit();
         break;
       }
@@ -61,8 +61,7 @@ void WorldInstance::apply_ability(PetalAction& action) {
     }
     case PetalAbility::teleport: {
       if (slot.kind == Petal::mark) return approach_corpse(action);
-      if ((!player->attack && !player->defend) ||
-          slot.active_seconds + 1e-9 < slot.activation_seconds) {
+      if (!player->attack && !player->defend) {
         action.advance_orbit();
         break;
       }
@@ -80,38 +79,44 @@ void WorldInstance::apply_ability(PetalAction& action) {
     }
     case PetalAbility::radiation: {
       action.advance_orbit();
-      if (slot.active_seconds + 1e-9 >= slot.activation_seconds) {
-        // LOCAL-FIT: first-life Desert-2 health/distance samples bracket
-        // roughly 740..777 units; see docs/recording/desert2-deployment.md.
-        value->effect_radius = behavior_value.param("radius", 750);
-        if (player->attack || player->defend) {
-          // Attack or defend places the same native entity on the ground.
-          // Unlike Honey, Uranium frees the slot immediately: it can reload
-          // and deploy further copies, and survives removal from the loadout.
-          value->orbit = false;
-          value->knockback = value->orbit_velocity * 1000;
-          value->orbit_velocity = {};
-          value->lifetime =
-              elapsed_ + behavior_value.param("groundLifetime", local_uranium_ground_seconds);
-          record(event::GroundPetal{Petal::uranium, value->effect_radius},
-                 slot.entity, slot.owner_life, body->position);
-          slot.placed = {};
-          action.detach();
-          slot.active_seconds = 0;
-        } else {
-          action.pass.radiation_sources.push_back(slot.entity);
-        }
+      // LOCAL-FIT: first-life Desert-2 health/distance samples bracket
+      // roughly 740..777 units; see docs/recording/desert2-deployment.md.
+      value->effect_radius = behavior_value.param("radius", 750);
+      if (player->attack || player->defend) {
+        // Attack or defend throws the same native entity outward like Web.
+        // Unlike Honey, Uranium frees the slot immediately: it can reload
+        // and deploy further copies, and survives removal from the loadout.
+        const auto outward = core::normalized_or(
+            body->position - action.anchor_body->position,
+            {std::cos(slot.phase), std::sin(slot.phase)}, 1e-9);
+        value->orbit = false;
+        value->knockback =
+            value->orbit_velocity * 1000 + outward * behavior_value.param("launchImpulse", 2200);
+        value->orbit_velocity = {};
+        value->lifetime =
+            elapsed_ + behavior_value.param("groundLifetime", local_uranium_ground_seconds);
+        record(event::GroundPetal{Petal::uranium, value->effect_radius},
+               slot.entity, slot.owner_life, body->position);
+        slot.placed = {};
+        action.detach();
+        slot.active_seconds = 0;
+      } else if (slot.active_seconds + 1e-9 >= slot.activation_seconds) {
+        action.pass.radiation_sources.push_back(slot.entity);
       }
       break;
     }
     case PetalAbility::heal_aura: {
       action.advance_orbit();
       if (slot.kind == Petal::monstera) {
-        if ((player->attack || player->defend) &&
-            slot.active_seconds + 1e-9 >= slot.activation_seconds) {
-          // Like Uranium, deploying Monstera leaves the entity on the ground
-          // and frees the slot to reload and place additional copies.
+        if (player->attack || player->defend) {
+          // Like Web/Uranium, throwing Monstera launches the entity radially
+          // outward and frees the slot to reload and place additional copies.
+          const auto outward = core::normalized_or(
+              body->position - action.anchor_body->position,
+              {std::cos(slot.phase), std::sin(slot.phase)}, 1e-9);
           value->orbit = false;
+          value->knockback =
+              value->orbit_velocity * 1000 + outward * behavior_value.param("launchImpulse", 2200);
           value->orbit_velocity = {};
           value->previous_position = body->position;
           value->effect_radius = behavior_value.param("radius", 260);
@@ -161,14 +166,19 @@ void WorldInstance::apply_ability(PetalAction& action) {
     case PetalAbility::debuff_aura: {
       action.advance_orbit();
       if (slot.kind == Petal::honey) {
-        if (action.ready()) {
-          // Keep the original native petal entity at its drop position. Mob
-          // targeting reads this ground Honey instead of taunting the flower.
+        if (action.activate) {
+          // Throw the original native petal entity radially outward like Web.
+          // Mob targeting reads this ground Honey instead of taunting the flower.
           // The slot stays charged until this placed body is destroyed.
+          const auto outward = core::normalized_or(
+              body->position - action.anchor_body->position,
+              {std::cos(slot.phase), std::sin(slot.phase)}, 1e-9);
           value->orbit = false;
+          value->knockback =
+              value->orbit_velocity * 1000 + outward * behavior_value.param("launchImpulse", 2200);
           value->orbit_velocity = {};
           value->previous_position = body->position;
-          value->effect_radius = behavior_value.param("radius", 1000.0);
+          value->effect_radius = behavior_value.param("radius", 2200.0);
           value->lifetime = 0;
           slot.placed = slot.entity;
           slot.entity = {};
@@ -566,7 +576,7 @@ void WorldInstance::update_contact_petal(PetalAction& action) {
     return;
   }
   if (slot.kind == Petal::pollen) {
-    if (action.ready()) {
+    if (action.activate) {
       body->position = action.orbit_target;
       value->orbit = false;
       value->orbit_velocity = {};

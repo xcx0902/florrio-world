@@ -1982,9 +1982,9 @@ void honey_target_rules() {
   const auto worker = instance->spawn_mob_from_catalog(w::Mob::ant_worker, w::Rarity::common,
                                                         {4000, 3000});
   instance->profile(worker)->damage = 0;
-  // Separate exposures to distinct Honey entities must accumulate. Hold the
-  // Worker in range so collisions and wandering cannot shorten either sample.
-  for (int tick = 0; tick < 62; ++tick) {
+  // Separate exposures to distinct Honey entities must accumulate (15s threshold).
+  // Hold the Worker in range so collisions and wandering cannot shorten either sample.
+  for (int tick = 0; tick < 155; ++tick) {
     instance->bodies().find(worker)->position = {4000, 3000};
     instance->step(0.05);
   }
@@ -1993,7 +1993,7 @@ void honey_target_rules() {
   instance->erase_entity(honey);
   step(*instance, 10);
   honey = ground_honey(*instance, {3800, 3000});
-  for (int tick = 0; tick < 65; ++tick) {
+  for (int tick = 0; tick < 160; ++tick) {
     instance->bodies().find(worker)->position = {4000, 3000};
     instance->step(0.05);
   }
