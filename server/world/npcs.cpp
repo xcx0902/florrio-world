@@ -156,10 +156,8 @@ void WorldInstance::configure_npc_equipment(core::EntityId entity) {
     const unsigned copies =
         definition.passive && !gambler
             ? 0
-            : petal_behavior(item.kind).ability == PetalAbility::multi_projectile
-                ? 1
-                : std::min(limits::maximum_petal_copies,
-                           natural_petal_copies(item.kind, item.rarity, rules));
+            : std::min(limits::maximum_petal_copies,
+                       natural_petal_copies(item.kind, item.rarity, rules));
     state.petals[index].resize(copies);
   }
   state.effective_equipment = effective;

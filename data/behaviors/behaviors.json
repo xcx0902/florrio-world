@@ -3189,12 +3189,11 @@
   },
   "grapes": {
    "ability": "multi_projectile",
-   "activation": "attack",
+   "activation": "attack_or_defend",
    "params": {
     "count": 4,
-    "speed": 420,
-    "lifetime": 1.6,
-    "bounces": 2
+    "speed": 440,
+    "lifetime": 1.4
    },
    "summary": "Shootable four-part petal that splits into four projectile grapes, each dealing poison on impact.",
    "notes": "Grapes behave like Peas but every grape applies poison instead of relying on physical damage, which is why physical damage is low. Triggering the petal fires four grapes, one in each direction, and each carries its own damage, health and poison value (25 total at 35.7/s at Common). The poison is unaffected by the melee projectile damage penalty and does not stack between hits.",
@@ -3946,9 +3945,10 @@
    "activation": "attack",
    "params": {
     "count": 1,
-    "speed": 460,
-    "lifetime": 2.0,
-    "bounces": 3
+    "speed": 600,
+    "lifetime": 4.0,
+    "launchImpulse": 2000,
+    "bounces": 20
    },
    "summary": "Can be shot off the orbit once per reload and bounces off walls, mobs and mob projectiles.",
    "notes": "Carrot is fired like Missile when the flower is in attack position (left click), but unlike Missile it keeps bouncing: it rebounds off walls, mobs and even mob projectiles, and it redirects shortly before touching a wall rather than at the wall itself. It trades damage for durability compared with Missile. It is the only petal that bounces off walls.",

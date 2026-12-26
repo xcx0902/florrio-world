@@ -134,6 +134,10 @@ core::EntityId WorldInstance::materialize_petal(PetalSlot& slot) {
     default:
       break;
   }
+  if (slot.kind == Petal::grapes) {
+    value.poison_on_hit = rarity_attribute(rules, "poison_per_second", 0);
+    value.poison_seconds = rarity_attribute(rules, "poison_duration_seconds", 0.7);
+  }
   if (slot.kind == Petal::bur) {
     value.armor_debuff_on_hit = std::abs(rarity_attribute(rules, "armor_debuff", 0));
     value.armor_debuff_seconds = rarity_attribute(rules, "duration", 3);
@@ -186,6 +190,10 @@ void WorldInstance::configure_petal(PetalSlot& slot, Petal kind, Rarity rarity) 
   }
   if (kind == Petal::coral || kind == Petal::broccoli) {
     slot.radius = 15;
+  }
+  if (kind == Petal::grapes || kind == Petal::blueberries) {
+    // Match recorded single-piece Peas radius (7) for multi-part burst petals.
+    slot.radius = 7;
   }
   slot.health = rules.health.value_or(1.0);
   slot.damage = rules.damage.value_or(kind == Petal::blueberries ||
