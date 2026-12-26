@@ -143,7 +143,14 @@ void WorldInstance::apply_ability(PetalAction& action) {
         }
         break;
       }
-      if (slot.kind == Petal::leaf || slot.kind == Petal::yucca || slot.kind == Petal::starfish) {
+      if (slot.kind == Petal::starfish) {
+        // The native Starfish tapers toward +X. Follow the actual spring endpoint,
+        // including when a Moon has taken over as the orbit center.
+        body->facing = core::normalized_or(body->position - action.anchor_body->position,
+                                           {std::cos(slot.phase), std::sin(slot.phase)}, 1e-9);
+        break;
+      }
+      if (slot.kind == Petal::leaf || slot.kind == Petal::yucca) {
         break;
       }
       double healing_seconds = action.dt;

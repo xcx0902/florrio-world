@@ -330,8 +330,6 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
          slot.kind == Petal::domino || slot.kind == Petal::privet) &&
         !wearable && !non_extending &&
         slot.kind != Petal::moon && slot.kind != Petal::pollen && slot.kind != Petal::laser &&
-        // Both extend with the flower's stance but never seek an enemy.
-        slot.kind != Petal::yucca && slot.kind != Petal::starfish &&
         behavior_value.ability != PetalAbility::web &&
         behavior_value.ability != PetalAbility::radiation &&
         (behavior_value.ability != PetalAbility::knockback || slot.kind == Petal::heavy) &&
