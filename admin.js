@@ -38,6 +38,7 @@ const errors = {
   'invalid-level': '等级超出可用范围。',
   'invalid-stars': 'Stars 须为 0 至 4294967295 之间的整数。',
   'invalid-daily-login-stars': '每日登录 Stars 须为 0 至 4294967295 之间的整数。',
+  'invalid-shop-settings': '商店各稀有度数量须为 0 至 10 的整数且总和为 10，刷新间隔须为 1 至 4294967295 秒的整数。',
   'unknown-user': '用户不存在。',
   'invalid-ban-duration': '封禁时长须为 1 至 4294967295 秒之间的整数。',
   'admin-unavailable': '管理服务暂时不可用，请重试。',
@@ -445,6 +446,8 @@ function hasDirtyChanges(kind) {
       $('cancel-mark-confinement').checked !== s.cancelMarkConfinement ||
       Number($('base-drop-multiplier').value) !== s.baseDropMultiplier ||
       $('daily-login-stars').valueAsNumber !== s.dailyLoginStars ||
+      $('shop-refresh-seconds').valueAsNumber !== s.shopRefreshSeconds ||
+      shopCounts().some((count, i) => count !== s.shopRarityCounts[i]) ||
       $('area-per-mob').valueAsNumber !== s.areaPerMob ||
       $('super-spawn-cooldown').valueAsNumber !== s.superSpawnCooldownSeconds ||
       Number($('initial-level').value) !== s.initialLevel ||
@@ -1377,6 +1380,18 @@ function renderUniqueCooldowns(settings) {
   updateOverrideBadge('unique-fixed-cooldowns', 'unique-overrides-badge');
 }
 
+const shopCountIds = ['shop-legendary-count', 'shop-mythic-count', 'shop-ultra-count', 'shop-super-count'];
+function shopCounts() {
+  return shopCountIds.map((id) => $(id).valueAsNumber);
+}
+function updateShopCountTotal() {
+  const counts = shopCounts();
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  const valid = counts.every((count) => Number.isInteger(count) && count >= 0 && count <= 10) && total === 10;
+  $('shop-count-total').textContent = '商品数量合计：' + (Number.isFinite(total) ? total : '—') + ' / 10';
+  $(shopCountIds[0]).setCustomValidity(valid ? '' : errors['invalid-shop-settings']);
+}
+
 async function loadSettings() {
   $('settings-fields').disabled = true;
   try {
@@ -1388,6 +1403,9 @@ async function loadSettings() {
     renderSpawnAreas(state.settings);
     $('initial-level').value = state.settings.initialLevel;
     $('daily-login-stars').value = state.settings.dailyLoginStars;
+    shopCountIds.forEach((id, i) => { $(id).value = state.settings.shopRarityCounts[i]; });
+    $('shop-refresh-seconds').value = state.settings.shopRefreshSeconds;
+    updateShopCountTotal();
     $('squad-level-limit').value = state.settings.squadLevelLimit;
     $('forge-min-seconds').value = state.settings.forgeMinSeconds;
     $('forge-max-seconds').value = state.settings.forgeMaxSeconds;
@@ -1785,6 +1803,8 @@ $('settings-form').addEventListener('submit', async (event) => {
         cancelMarkConfinement: $('cancel-mark-confinement').checked,
         baseDropMultiplier: Number($('base-drop-multiplier').value),
         dailyLoginStars: $('daily-login-stars').valueAsNumber,
+        shopRarityCounts: shopCounts(),
+        shopRefreshSeconds: $('shop-refresh-seconds').valueAsNumber,
         areaPerMob: $('area-per-mob').valueAsNumber,
         areaPerMobOverrides: [...$('area-per-mob-overrides').querySelectorAll('input')]
           .filter((field) => field.value !== '')
@@ -1813,6 +1833,25 @@ $('settings-form').addEventListener('submit', async (event) => {
     $('settings-fields').disabled = false;
   }
 });
+
+$('refresh-shop-now').addEventListener('click', async () => {
+  $('refresh-shop-now').disabled = true;
+  try {
+    await api('shop/refresh', { method: 'POST', body: JSON.stringify({}) });
+    message('shop-refresh-status', '商店已刷新，倒计时已重置。');
+    toast('商店已刷新。');
+  } catch (error) {
+    message('shop-refresh-status', error.message, true);
+  } finally {
+    $('refresh-shop-now').disabled = false;
+  }
+});
+
+shopCountIds.forEach((id) => $(id).addEventListener('input', () => {
+  updateShopCountTotal();
+  dirty('settings');
+}));
+$('shop-refresh-seconds').addEventListener('input', () => dirty('settings'));
 
 /* ==================== NOTICES ==================== */
 function updateNotice() {
@@ -2079,6 +2118,7 @@ const auditActionLabels = {
   starter_grant: '初始花瓣',
   notice: '系统通知',
   settings: '全局设置',
+  shop_refresh: '商店刷新',
   unique_cooldown: 'Unique 冷却',
 };
 
