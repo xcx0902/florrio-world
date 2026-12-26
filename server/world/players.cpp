@@ -100,7 +100,10 @@ std::optional<core::Vec2> WorldInstance::available_spawn(core::AccountId account
       }
     }
   }
-  const auto available = [&](core::Vec2 point) { return position_available(point, player_radius); };
+  const auto& blockers = live_index();
+  const auto available = [&](core::Vec2 point) {
+    return position_available(point, player_radius, {}, &blockers);
+  };
   for (unsigned attempt = 0; attempt < 128; ++attempt) {
     const auto point = map_->spawn_point() + core::Vec2{static_cast<double>(attempt % 16) * 64,
                                                         static_cast<double>(attempt / 16) * 64};
@@ -269,7 +272,7 @@ void WorldInstance::try_sacrifice(const sim::PlayerRecord& player, const PetalSl
   // inventory. The world is paused during the synchronous store callback.
   const auto required = static_cast<std::size_t>(std::max(1, behavior(kind).segment_count));
   if (store_.size() + required > maximum_entities) return;
-  const auto placement = plan_mob_spawn(kind, rarity, position + core::Vec2{40, 0}, 1, nullptr);
+  const auto placement = plan_mob_spawn(kind, rarity, position + core::Vec2{40, 0}, 1);
   if (!placement) return;
 
   if (slot.loadout_slot < active_loadout_slots) {
@@ -305,8 +308,10 @@ void WorldInstance::apply_death(core::LifeId life) {
   if (!player || player->phase != sim::PlayerPhase::alive) return;
   const auto slots = talent_stats(player->account).slots;
   const auto retained_appearance = flower_appearance(life);
-  const auto sacrifice = std::ranges::find_if(petal_slots_, [&](const auto& slot) {
-    return slot.owner_life == life && slot.kind == Petal::sacrifice && store_.find(slot.entity) &&
+  const auto equipped = petal_indices(life);
+  const auto sacrifice = std::ranges::find_if(equipped, [&](std::size_t i) {
+    const auto& slot = petal_slots_[i];
+    return slot.kind == Petal::sacrifice && store_.find(slot.entity) &&
            petal_enabled(slot) && !petals_disabled(life, slot.kind);
   });
   const auto result = players_.kill(life);
@@ -314,8 +319,8 @@ void WorldInstance::apply_death(core::LifeId life) {
     return;
   }
   refresh_entity_query(result.body);
-  if (sacrifice != petal_slots_.end()) {
-    try_sacrifice(*player, *sacrifice, slots, store_.find(result.body)->position);
+  if (sacrifice != equipped.end()) {
+    try_sacrifice(*player, petal_slots_[*sacrifice], slots, store_.find(result.body)->position);
   }
   if (auto found = checkpoints_.find(player->account); found != checkpoints_.end()) {
     auto next = found->second;
@@ -555,13 +560,18 @@ bool WorldInstance::apply_input(const InputQueueEntry& entry, double dt, bool co
   return true;
 }
 
-void WorldInstance::update_knockback(double dt) {
+void WorldInstance::update_knockback(double dt, const TickTasks& tasks) {
   // Sewers Bubble bursts and isolated collision tails fit 0.992/ms damping.
   // Profiles use units/second; the recording's integral scale is 125 ms.
   constexpr double drag_scale = limits::spring_drag_scale;
   constexpr double velocity_epsilon_seconds = 2.220446049250313e-13;
   const double retention = std::pow(limits::spring_damping_per_ms, dt * 1000);
-  for (auto& [entity, value] : profiles_) {
+  using Moved = std::vector<core::EntityId>;
+  const auto moved = tasks.collect<Moved>(profiles_.slot_count(), 2048, [&](std::size_t slot,
+                                                                           Moved& changes) {
+    auto* entry = profiles_.find_slot(slot);
+    if (!entry) return;
+    auto& [entity, value] = *entry;
     value.knockback_displacement = {};
     const bool ground_uranium = value.kind == EntityKind::petal &&
                                 value.petal == Petal::uranium && !value.orbit;
@@ -572,22 +582,22 @@ void WorldInstance::update_knockback(double dt) {
     if (value.kind != EntityKind::player && value.kind != EntityKind::mob &&
         value.kind != EntityKind::npc &&
         value.petal != Petal::moon && value.petal != Petal::wax && !ground_throwable) {
-      continue;
+      return;
     }
     const bool charging = value.kind == EntityKind::player && value.portal_charging &&
                           value.portal_center.has_value();
     if (!charging && value.knockback == core::Vec2{}) {
-      continue;
+      return;
     }
     auto* body = store_.find(entity);
     if (!body || !body->alive) {
-      continue;
+      return;
     }
     const auto* player = charging ? players_.find_life(body->life) : nullptr;
     const bool portal_pull =
         player && player->phase == sim::PlayerPhase::alive && player->controller.valid();
     if (charging && !portal_pull && value.knockback == core::Vec2{}) {
-      continue;
+      return;
     }
     auto* brain = mob_brains_.find(entity);
     if (value.status.burrow_until > elapsed_ ||
@@ -596,7 +606,7 @@ void WorldInstance::update_knockback(double dt) {
         (value.kind == EntityKind::mob &&
          behavior(value.mob).mechanic("immovable", 0) != 0)) {
       value.knockback = {};
-      continue;
+      return;
     }
     const auto before = body->position;
     if (portal_pull) {
@@ -641,7 +651,10 @@ void WorldInstance::update_knockback(double dt) {
     if (std::abs(value.knockback.y) < velocity_epsilon_seconds) {
       value.knockback.y = 0;
     }
-    if (body->position != before) refresh_entity_query(entity);
+    if (body->position != before) changes.push_back(entity);
+  });
+  for (const auto& block : moved) {
+    for (const auto entity : block) refresh_entity_query(entity);
   }
 }
 

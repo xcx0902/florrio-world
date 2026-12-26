@@ -37,13 +37,9 @@ double WorldInstance::mob_speed_for(const MobBrain& brain, const EntityProfile& 
   return speed;
 }
 
-void WorldInstance::position_mob(MobTargets& candidates, sim::Body& body, double radius,
-                                 core::Vec2 position) {
+void WorldInstance::position_mob(MobTargets& candidates, sim::Body& body, core::Vec2 position) {
   if (position == body.position) {
     return;
-  }
-  if (candidates.placement.ready) {
-    entity_index_.update(body.id.slot, core::aabb_around(position, radius));
   }
   body.position = position;
   candidates.targets.refresh(body.id);
@@ -120,7 +116,7 @@ void WorldInstance::move_mob(MobTargets& candidates, core::EntityId entity, Enti
     body->facing = core::rotate(facing, spin * mob_dt);
   }
   if (attack) {
-    update_mob_attack(entity, mob, brain, candidates.placement, mob_dt);
+    update_mob_attack(entity, mob, brain, mob_dt);
   }
 }
 
@@ -130,7 +126,7 @@ bool WorldInstance::MobMotion::step(bool fleeing) {
     const auto destination = brain.teleport_destination;
     bool teleported{};
     if (!world.map_->mob_blocked(destination, mob.radius)) {
-      world.position_mob(candidates, *body, mob.radius, destination);
+      world.position_mob(candidates, *body, destination);
       // The teleport itself has no swept contact trail between both points.
       mob.previous_position = destination;
       // Knockback was integrated before the AI pass. None of that old travel
@@ -199,7 +195,7 @@ void WorldInstance::MobMotion::advance_motion(core::Vec2 desired, double respons
     brain.movement_velocity = {};
   }
   const auto before = body->position;
-  world.position_mob(candidates, *body, mob.radius,
+  world.position_mob(candidates, *body,
                      world.map_->resolve_mob_move(body->position, displacement, mob.radius));
   const auto blocked_motion = displacement - (body->position - before);
   if ((behavior.mechanic("reverseAtWall", 0) != 0 ||
@@ -256,7 +252,7 @@ bool WorldInstance::MobMotion::attack_motion() {
     return true;
   }
   if (brain.egg_pending && world.elapsed_ + 1e-9 >= brain.lay_pause_until) {
-    world.mob_summon(entity, mob, brain, &candidates.placement);
+    world.mob_summon(entity, mob, brain);
     body = world.store_.find(entity);
     target_body = brain.target.valid() ? world.store_.find(brain.target) : nullptr;
   }
@@ -853,7 +849,7 @@ void WorldInstance::MobMotion::pursue(bool fleeing) {
         const double decay = std::exp(-drag * mob_dt);
         const auto displacement = brain.movement_velocity * ((1 - decay) / drag) *
                                   mob.status.movement_scale(world.elapsed_);
-        world.position_mob(candidates, *body, mob.radius,
+        world.position_mob(candidates, *body,
                            world.map_->resolve_mob_move(body->position, displacement, mob.radius));
         brain.movement_velocity = brain.movement_velocity * decay;
         if (brain.movement_velocity.squared_length() < 1) {
@@ -939,7 +935,7 @@ void WorldInstance::MobMotion::pursue(bool fleeing) {
       const auto heading =
           core::normalized_or(target_body->position - body->position, body->facing, 1e-9);
       const auto position = target_body->position - heading * reach;
-      world.position_mob(candidates, *body, mob.radius,
+      world.position_mob(candidates, *body,
                          world.map_->resolve_mob_move(body->position, position - body->position,
                                                       mob.radius));
       body->facing = heading;

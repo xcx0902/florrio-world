@@ -16,6 +16,12 @@ double wall_clearance(double radius, const EntityProfile* existing) {
   if (existing && existing->kind == EntityKind::player) return radius;
   return GardenMap::mob_wall_radius(radius);
 }
+
+bool in_live_index(const EntityProfile& value) {
+  // Public loot is handled by the drop passes. Owned bodies, including
+  // private loot, are still candidates for wild Barrel auras.
+  return value.kind != EntityKind::drop || value.owner.valid();
+}
 }  // namespace
 
 WorldInstance::EntityQuery::EntityQuery(WorldInstance& world)
@@ -26,8 +32,7 @@ WorldInstance::EntityQuery::EntityQuery(WorldInstance& world)
 WorldInstance::EntityQuery::~EntityQuery() { world_.entity_query_ = previous_; }
 
 const core::QuadTree& WorldInstance::EntityQuery::index() {
-  world_.ensure_entity_query_index();
-  return world_.entity_query_index_;
+  return world_.live_index();
 }
 
 void WorldInstance::EntityQuery::query(const core::Aabb& area, std::vector<std::size_t>& out) {
@@ -51,7 +56,7 @@ void WorldInstance::rebuild_entity_query_index() {
   entity_query_maximum_radius_dirty_ = false;
   for (const auto& [entity, value] : profiles_) {
     const auto* body = store_.find(entity);
-    if (!body || !body->alive) continue;
+    if (!body || !body->alive || !in_live_index(value)) continue;
     entity_query_index_.insert(entity.slot, core::aabb_around(body->position, value.radius));
     entity_query_radii_[entity.slot] = value.radius;
     entity_query_maximum_radius_ = std::max(entity_query_maximum_radius_, value.radius);
@@ -59,8 +64,9 @@ void WorldInstance::rebuild_entity_query_index() {
   entity_query_index_ready_ = true;
 }
 
-void WorldInstance::ensure_entity_query_index() {
+const core::QuadTree& WorldInstance::live_index() {
   if (!entity_query_index_ready_) rebuild_entity_query_index();
+  return entity_query_index_;
 }
 
 void WorldInstance::refresh_entity_query_entry(core::EntityId entity) {
@@ -70,8 +76,8 @@ void WorldInstance::refresh_entity_query_entry(core::EntityId entity) {
                               ? entity_query_radii_[entity.slot] : 0;
   const auto* body = store_.find_slot(entity.slot);
   const auto* value = body ? profile(body->id) : nullptr;
-  if (!body || !body->alive || !value) {
-    entity_query_index_.remove(entity.slot);
+  if (!body || !body->alive || !value || !in_live_index(*value)) {
+    if (old_radius > 0) entity_query_index_.remove(entity.slot);
     if (entity.slot < entity_query_radii_.size()) entity_query_radii_[entity.slot] = 0;
     if (old_radius > 0 && old_radius == entity_query_maximum_radius_) {
       entity_query_maximum_radius_dirty_ = true;
@@ -108,25 +114,6 @@ bool WorldInstance::mob_underground(core::EntityId entity) const {
   if (brain) return brain->underground;
   const auto* value = profile(entity);
   return value && value->mob == Mob::worm;
-}
-
-core::QuadTree* WorldInstance::prepare_mob_placement(MobPlacementIndex* placement) {
-  if (!placement) {
-    return nullptr;
-  }
-  if (!placement->ready) {
-    entity_index_.clear();
-    for (const auto& [id, value] : profiles_) {
-      if (!InteractionRules::blocks_placement(value)) {
-        continue;
-      }
-      if (const auto* body = store_.find(id); body && body->alive) {
-        entity_index_.insert(id.slot, core::aabb_around(body->position, value.radius));
-      }
-    }
-    placement->ready = true;
-  }
-  return &entity_index_;
 }
 
 bool WorldInstance::position_available(core::Vec2 position, double radius, core::EntityId ignore,
@@ -189,7 +176,7 @@ std::optional<core::Vec2> WorldInstance::free_near(core::Vec2 position, double r
 }
 
 std::optional<WorldInstance::MobPlacement> WorldInstance::plan_mob_spawn(
-    Mob kind, Rarity rarity, core::Vec2 position, double radius_scale, core::QuadTree* index) {
+    Mob kind, Rarity rarity, core::Vec2 position, double radius_scale) {
   const auto& definition = mob_definition(kind);
   if (!definition.rarities[rarity] || store_.size() >= maximum_entities) {
     return {};
@@ -197,21 +184,16 @@ std::optional<WorldInstance::MobPlacement> WorldInstance::plan_mob_spawn(
   // Sample once: the collision clearance and the resulting body's radius must
   // describe the same Rock or summoned unit.
   const double radius = sample_mob_radius(kind, rarity, radius_scale);
-  // A crowded summon may probe thousands of positions. Reuse the phase index
-  // for those probes. spawn_entity already refreshes it, so only pass a
-  // separate placement tree to spawn_mob_with_radius for explicit insertion.
-  const auto* blockers = index;
-  if (!blockers && entity_query_) blockers = &entity_query_->index();
-  const auto point = free_near(position, radius, {}, blockers, kind == Mob::worm);
+  const auto point = free_near(position, radius, {}, &live_index(), kind == Mob::worm);
   if (!point) return {};
   return MobPlacement{*point, radius};
 }
 
 core::EntityId WorldInstance::spawn_mob_near(Mob kind, Rarity rarity, core::Vec2 position,
-                                            double radius_scale, core::QuadTree* index) {
-  const auto placement = plan_mob_spawn(kind, rarity, position, radius_scale, index);
+                                            double radius_scale) {
+  const auto placement = plan_mob_spawn(kind, rarity, position, radius_scale);
   if (!placement) return {};
-  return spawn_mob_with_radius(kind, rarity, placement->position, placement->radius, index);
+  return spawn_mob_with_radius(kind, rarity, placement->position, placement->radius);
 }
 
 void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
@@ -222,47 +204,55 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
   const double retained_per_travel =
       std::exp(exponent) /
       (limits::spring_integral_ms / 1000.0 * -std::expm1(exponent));
-  // Repair external attachment/teleport writes independently of contact response.
-  std::vector<core::EntityId> misplaced;
-  for (auto& [id, value] : profiles_) {
-    if (!InteractionRules::solid(value) || value.projectile_attached) {
-      continue;
+  struct ContactBody {
+    sim::Body* body;
+    EntityProfile* profile;
+    core::Vec2 velocity;
+    InteractionRules::Collider collider;
+    bool spatial_dirty{};
+  };
+  struct Preparation {
+    std::vector<core::EntityId> misplaced;
+    std::vector<ContactBody> bodies;
+  };
+  InteractionRules interactions(*this);
+  // Initialize lazy terrain data before workers read it. Collider membership
+  // depends on state, not position, so it survives terrain repairs below.
+  if (tasks.dispatch && profiles_.slot_count() >= 1024) map_->prepare_navigation();
+  auto blocks = tasks.collect<Preparation>(profiles_.slot_count(), 512,
+                                           [&](std::size_t slot, Preparation& block) {
+    auto* entry = profiles_.find_slot(slot);
+    if (!entry) return;
+    auto& [id, value] = *entry;
+    auto* body = store_.find(id);
+    if (!body || !body->alive) return;
+    if (const auto collider = interactions.collider(*body, value)) {
+      if (block.bodies.empty()) block.bodies.reserve(std::min<std::size_t>(512, store_.size()));
+      block.bodies.push_back({body, &value, {}, *collider});
     }
-    const auto* body = store_.find(id);
-    if (!body || !body->alive) {
-      continue;
-    }
+    if (!InteractionRules::solid(value) || value.projectile_attached) return;
     // The map is immutable. Stationary bodies with unchanged clearance do not
     // need the same navigation and wall sweeps on every tick.
     if (value.reachable_radius == value.radius && value.reachable_position == body->position) {
-      continue;
+      return;
     }
     const double clearance = wall_clearance(value.radius, &value);
     if (!map_->reachable(body->position, clearance)) {
-      misplaced.push_back(id);
+      block.misplaced.push_back(id);
     } else {
       value.reachable_position = body->position;
       value.reachable_radius = value.radius;
     }
-  }
-  // Only a repair needs an index of all solids, including bodies excluded
-  // from the contact pass below.
-  if (!misplaced.empty()) {
-    entity_index_.clear();
-    for (const auto& [id, value] : profiles_) {
-      if (!InteractionRules::solid(value)) {
-        continue;
-      }
-      if (const auto* body = store_.find(id); body && body->alive) {
-        entity_index_.insert(id.slot, core::aabb_around(body->position, value.radius));
-      }
-    }
+  });
+  std::vector<core::EntityId> misplaced;
+  for (const auto& block : blocks) {
+    misplaced.insert(misplaced.end(), block.misplaced.begin(), block.misplaced.end());
   }
   for (const auto id : misplaced) {
     auto* body = store_.find(id);
     auto* value = profile(id);
     if (!body || !value) continue;
-    auto point = free_near(body->position, value->radius, id, &entity_index_,
+    auto point = free_near(body->position, value->radius, id, &live_index(),
                            mob_underground(id));
     const double clearance = wall_clearance(value->radius, value);
     if (!point && value->reachable_radius >= 0 &&
@@ -282,50 +272,34 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
       body->position = *point;
       value->reachable_position = *point;
       value->reachable_radius = value->radius;
-      entity_index_.update(id.slot, core::aabb_around(*point, value->radius));
       refresh_entity_query_entry(id);
     }
   }
 
   if (!misplaced.empty()) rebuild_snapshot();
 
-  struct ContactBody {
-    sim::Body* body;
-    EntityProfile* profile;
-    core::Vec2 velocity;
-    InteractionRules::Collider collider;
-    bool spatial_dirty{};
-  };
-  InteractionRules interactions(*this);
-  std::vector<ContactBody> bodies;
+  std::vector<ContactBody*> bodies;
   std::vector<std::size_t> body_by_slot(profiles_.slot_count());
   bodies.reserve(store_.size());
-  for (auto& [id, value] : profiles_) {
-    auto* body = store_.find(id);
-    if (!body) {
-      continue;
+  for (auto& block : blocks) {
+    for (auto& entry : block.bodies) {
+      body_by_slot[entry.body->id.slot] = bodies.size() + 1;
+      bodies.push_back(&entry);
     }
-    const auto collider = interactions.collider(*body, value);
-    if (!collider) {
-      continue;
-    }
-    const auto velocity =
-        collider->solid
-            ? (body->position - value.previous_position - value.knockback_displacement) *
-                      retained_per_travel +
-                  value.knockback
-        : value.kind == EntityKind::petal && !value.web_flight ? value.orbit_velocity * 1000
-                                                               : value.velocity;
-    body_by_slot[id.slot] = bodies.size() + 1;
-    bodies.push_back({body, &value, velocity, *collider, false});
   }
 
   // Freeze candidate lists before any correction in this contact pass.
   // Sort the retained slots so each pair is resolved once in ascending order.
   const ContactCandidates<128> pairs(tasks, bodies.size(), [&](std::size_t first, auto& pool) {
     const auto start = pool.size();
-    const auto& entry = bodies[first];
-    const auto area = core::aabb_around(entry.body->position, entry.profile->radius);
+    auto& entry = *bodies[first];
+    const auto& value = *entry.profile;
+    entry.velocity = entry.collider.solid
+        ? (entry.body->position - value.previous_position - value.knockback_displacement) *
+              retained_per_travel + value.knockback
+        : value.kind == EntityKind::petal && !value.web_flight ? value.orbit_velocity * 1000
+                                                               : value.velocity;
+    const auto area = core::aabb_around(entry.body->position, value.radius);
     snapshot_grid_.for_each(area, [&](std::uint32_t slot) {
       const auto second = body_by_slot[slot];
       if (second > first + 1) {
@@ -388,9 +362,9 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
     return kick;
   };
   for (std::size_t first = 0; first < bodies.size(); ++first) {
-    auto& left = bodies[first];
+    auto& left = *bodies[first];
     for (const auto second : pairs[first]) {
-      auto& right = bodies[second];
+      auto& right = *bodies[second];
       auto& a = *left.profile;
       auto& b = *right.profile;
       const auto response = interactions.collision(left.collider, right.collider);
@@ -494,8 +468,8 @@ void WorldInstance::resolve_body_collisions(double dt, const TickTasks& tasks) {
       }
     }
   }
-  for (const auto& entry : bodies) {
-    if (entry.spatial_dirty) refresh_entity_query_entry(entry.body->id);
+  for (const auto* entry : bodies) {
+    if (entry->spatial_dirty) refresh_entity_query_entry(entry->body->id);
   }
 }
 

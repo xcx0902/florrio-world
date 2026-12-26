@@ -45,10 +45,12 @@ void WorldInstance::apply_health_changes() {
   HealthPass(*this).resolve(changes);
   if (!pending_health_.empty()) {
     apply_health_changes();
+    return;  // The innermost pass already mirrored final head state.
   }
   for (auto& [id, segment] : profiles_) {
     (void)id;
-    if (const auto* head = profile(segment.health_owner); head) {
+    if (!segment.health_owner.valid()) continue;
+    if (const auto* head = profile(segment.health_owner)) {
       segment.health = head->health;
       segment.max_health = head->max_health;
       segment.status = head->status;

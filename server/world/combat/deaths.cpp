@@ -7,12 +7,14 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <ranges>
 
 namespace florr::world {
 
 void WorldInstance::apply_petal_on_death(core::LifeId life) {
-  for (const auto& slot : petal_slots_) {
-    if (slot.owner_life != life || slot.kind == Petal::none || !petal_enabled(slot) ||
+  for (const auto i : petal_indices(life)) {
+    const auto& slot = petal_slots_[i];
+    if (slot.kind == Petal::none || !petal_enabled(slot) ||
         petals_disabled(life, slot.kind)) {
       continue;
     }
@@ -33,29 +35,41 @@ void WorldInstance::apply_petal_on_death(core::LifeId life) {
   }
 }
 
-void WorldInstance::settle_deaths() {
+void WorldInstance::settle_deaths(const TickTasks& tasks) {
   // Damage from death effects is queued for the next health pass. Snapshot
   // only depleted IDs in slot order and recheck them after earlier removals.
-  std::vector<core::EntityId> depleted;
+  using Entities = std::vector<core::EntityId>;
+  const auto depleted = tasks.collect<Entities>(profiles_.slot_count(), 2048,
+                                                [&](std::size_t slot, Entities& ids) {
+    const auto* entry = profiles_.find_slot(slot);
+    if (entry && entry->second.health <= 0) ids.push_back(entry->first);
+  });
+  if (std::ranges::all_of(depleted, [](const auto& ids) { return ids.empty(); })) return;
   std::map<core::EntityId, core::EntityId> depleted_petal_source;
-  for (const auto& [id, value] : profiles_) {
-    if (value.health <= 0) {
-      depleted.push_back(id);
+  std::vector<std::uint32_t> dying_mobs;
+  for (const auto& block : depleted) {
+    for (const auto id : block) {
+      const auto& value = profiles_.at(id);
+      if (value.kind == EntityKind::mob) {
+        if (dying_mobs.empty()) dying_mobs.resize(profiles_.slot_count());
+        dying_mobs[id.slot] = id.generation;
+      }
       if (value.kind == EntityKind::petal && !value.owner.valid() &&
           value.projectile_source.valid()) {
         depleted_petal_source.emplace(id, value.projectile_source);
       }
     }
   }
-  if (depleted.empty()) {
-    return;
-  }
+  const auto dying = [&](core::EntityId id) {
+    return id.generation && id.slot < dying_mobs.size() && dying_mobs[id.slot] == id.generation;
+  };
   EntityQuery targets(*this);
+  std::vector<std::size_t> nearby;
   bool relationships_ready{};
   std::map<core::EntityId, std::vector<core::EntityId>> shared_segments;
   std::map<core::EntityId, std::vector<core::EntityId>> followers;
   std::map<core::EntityId, std::vector<core::EntityId>> summon_pursuers;
-  for (const auto id : depleted) {
+  for (const auto id : depleted | std::views::join) {
     auto* body = store_.find(id);
     const auto* value = profile(id);
     if (!body || !body->alive || !value || value->health > 0) {
@@ -109,9 +123,12 @@ void WorldInstance::settle_deaths() {
         // Keep those local values explicit; this burst does not queue invented damage.
         const double reach = mob_behavior.mechanic("deathKnockbackRadius", value->radius + 150);
         const double impulse = mob_behavior.mechanic("deathKnockbackSpeed", 600);
-        for (auto& [other, target] : profiles_) {
-          auto* target_body = store_.find(other);
-          if (!target_body || !target_body->alive || other == id || target.health <= 0 ||
+        targets.query(core::aabb_around(position, reach), nearby);
+        for (const auto slot : nearby) {
+          const auto* target_body = store_.find_slot(slot);
+          if (!target_body || !target_body->alive || target_body->id == id) continue;
+          auto& target = profiles_.at(target_body->id);
+          if (target.health <= 0 ||
               (target.kind != EntityKind::player && target.kind != EntityKind::mob) ||
               target.mob == Mob::sponge || target.map_object != MapObjectKind::none ||
               (target.kind == EntityKind::mob &&
@@ -128,20 +145,22 @@ void WorldInstance::settle_deaths() {
       }
       if (const auto* explode = mob_behavior.ability(MobAbilityKind::explode_on_death)) {
         const double radius = explode->radius > 0 ? explode->radius : 120;
-        for (const auto& other : store_.snapshot()) {
-          if (!other.alive || other.id == id) {
+        targets.query(core::aabb_around(position, radius), nearby);
+        for (const auto slot : nearby) {
+          const auto* other = store_.find_slot(slot);
+          if (!other || !other->alive || other->id == id) {
             continue;
           }
-          auto* other_profile = profile(other.id);
+          auto* other_profile = profile(other->id);
           if (!other_profile || other_profile->kind != EntityKind::player) {
             continue;
           }
-          const double distance = (other.position - position).length();
+          const double distance = (other->position - position).length();
           if (distance > radius) {
             continue;
           }
           DamageEvent event;
-          event.target = other.id;
+          event.target = other->id;
           event.attacker = id;
           event.amount = -explode->damage;
           event.cause = DamageCause::explode;
@@ -188,8 +207,9 @@ void WorldInstance::settle_deaths() {
         (!detail.attacker_life.valid() || detail.attacker_life == killer->life);
     if (living_killer && value->mob != Mob::beetle_mummy && value->owner != killer->account &&
         !petals_disabled(killer->life)) {
-      for (const auto& slot : petal_slots_) {
-        if (slot.owner_life != killer->life || slot.kind != Petal::totem || !petal_enabled(slot)) {
+      for (const auto i : petal_indices(killer->life)) {
+        const auto& slot = petal_slots_[i];
+        if (slot.kind != Petal::totem || !petal_enabled(slot)) {
           continue;
         }
         auto* totem = profile(slot.entity);
@@ -208,19 +228,29 @@ void WorldInstance::settle_deaths() {
     if (!relationships_ready) {
       // Death-created chains have new heads outside this pass's snapshot.
       // Existing dependants only lose links during settlement.
-      for (const auto& [other, other_profile] : profiles_) {
-        if (other_profile.health_owner.valid()) {
-          shared_segments[other_profile.health_owner].push_back(other);
-        }
-      }
-      for (const auto& [other, other_brain] : mob_brains_) {
-        if (other_brain.leader.valid()) {
-          followers[other_brain.leader].push_back(other);
-        }
-        const auto* target = profile(other_brain.target);
+      using Links = std::vector<std::pair<core::EntityId, core::EntityId>>;
+      struct Relationships {
+        Links shared, following, pursuing;
+      };
+      const auto links = tasks.collect<Relationships>(profiles_.slot_count(), 1024,
+          [&](std::size_t slot, Relationships& found) {
+        const auto* entry = profiles_.find_slot(slot);
+        if (!entry) return;
+        const auto& [other, part] = *entry;
+        if (dying(part.health_owner)) found.shared.emplace_back(part.health_owner, other);
+        const auto* brain = mob_brains_.find(other);
+        if (!brain) return;
+        if (dying(brain->leader)) found.following.emplace_back(brain->leader, other);
+        if (!dying(brain->target)) return;
+        const auto* target = profile(brain->target);
         if (target && target->kind == EntityKind::mob && target->owner.valid()) {
-          summon_pursuers[other_brain.target].push_back(other);
+          found.pursuing.emplace_back(brain->target, other);
         }
+      });
+      for (const auto& block : links) {
+        for (const auto& [head, part] : block.shared) shared_segments[head].push_back(part);
+        for (const auto& [head, part] : block.following) followers[head].push_back(part);
+        for (const auto& [target, mob] : block.pursuing) summon_pursuers[target].push_back(mob);
       }
       relationships_ready = true;
     }

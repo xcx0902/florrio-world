@@ -10,8 +10,9 @@ void WorldInstance::apply_petal_on_hit(core::LifeId life) {
   if (petals_disabled(life)) {
     return;
   }
-  for (auto& slot : petal_slots_) {
-    if (slot.owner_life != life || slot.kind != Petal::battery || !petal_enabled(slot) ||
+  for (const auto i : petal_indices(life)) {
+    auto& slot = petal_slots_[i];
+    if (slot.kind != Petal::battery || !petal_enabled(slot) ||
         slot.charges <= 0 || !profile(slot.entity)) {
       continue;
     }
@@ -154,8 +155,9 @@ std::optional<double> WorldInstance::HealthPass::hit_multiplier(Hit hit) {
     bool sees = false;
     if (change.owner.valid()) {
       if (const auto* owner = world.players_.find_account(change.owner)) {
-        for (const auto& slot : world.petal_slots_) {
-          if (slot.owner_life != owner->life || !world.petal_enabled(slot) ||
+        for (const auto i : world.petal_indices(owner->life)) {
+          const auto& slot = world.petal_slots_[i];
+          if (!world.petal_enabled(slot) ||
               world.petals_disabled(owner->life, slot.kind)) {
             continue;
           }
@@ -210,8 +212,10 @@ double WorldInstance::HealthPass::mitigate_player_hit(Hit hit, double amount) {
     world.apply_petal_on_hit(body.life);
   }
   // Salt reflects a share of incoming enemy damage before mitigation.
-  for (const auto& slot : world.petal_slots_) {
-    if (slot.owner_life != body.life || slot.kind != Petal::salt || !world.petal_enabled(slot)) {
+  const auto equipped = world.petal_indices(body.life);
+  for (const auto i : equipped) {
+    const auto& slot = world.petal_slots_[i];
+    if (slot.kind != Petal::salt || !world.petal_enabled(slot)) {
       continue;
     }
     if (!slot.entity.valid() || !world.store_.find(slot.entity)) {
@@ -255,8 +259,9 @@ double WorldInstance::HealthPass::mitigate_player_hit(Hit hit, double amount) {
       change.cause == DamageCause::sponge_repayment || change.cause == DamageCause::sponge_destroyed;
   // Sponge defers all eligible damage. It has no health pool of its own;
   // Cotton/Rubber receive the periodic repayments later in the pipeline.
-  for (const auto& slot : world.petal_slots_) {
-    if (slot.owner_life != body.life || !world.petal_enabled(slot)) {
+  for (const auto i : equipped) {
+    const auto& slot = world.petal_slots_[i];
+    if (!world.petal_enabled(slot)) {
       continue;
     }
     if (slot.kind != Petal::sponge) {
@@ -303,8 +308,9 @@ double WorldInstance::HealthPass::mitigate_player_hit(Hit hit, double amount) {
                    nazar_poison_tick.at(body.life), body.life, body.position);
       amount = kept;
     } else {
-      for (auto& slot : world.petal_slots_) {
-        if (slot.owner_life != body.life || slot.kind != Petal::nazar ||
+      for (const auto i : equipped) {
+        auto& slot = world.petal_slots_[i];
+        if (slot.kind != Petal::nazar ||
             !world.petal_enabled(slot)) {
           continue;
         }
@@ -370,8 +376,9 @@ double WorldInstance::HealthPass::absorb_with_petals(Hit hit, double amount) {
   // The current Petals wiki explicitly orders Cotton/Lotus left to right:
   // an earlier Cotton can spend health before a later Lotus negates poison.
   absorbers.clear();
-  for (const auto& slot : world.petal_slots_) {
-    if (slot.owner_life == body.life && world.petal_enabled(slot) &&
+  for (const auto i : world.petal_indices(body.life)) {
+    const auto& slot = world.petal_slots_[i];
+    if (world.petal_enabled(slot) &&
         (slot.kind == Petal::cotton || slot.kind == Petal::magic_cotton ||
          (slot.kind == Petal::rubber && change.kind == DamageKind::lightning) ||
          slot.kind == Petal::lotus)) {

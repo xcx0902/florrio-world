@@ -20,7 +20,6 @@ struct WorldInstance::MobAttack {
   core::EntityId entity;
   EntityProfile& mob;
   MobBrain& brain;
-  MobPlacementIndex& placement;
   double dt;
   core::Vec2 origin;
   core::LifeId life;
@@ -51,7 +50,7 @@ struct WorldInstance::MobAttack {
 };
 
 void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
-                                      MobPlacementIndex& placement, double dt) {
+                                      double dt) {
   const auto& value = *brain.behavior;
   const auto* body = store_.find(entity);
   if (!body) {
@@ -73,7 +72,7 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
   brain.sampled_target_position = target_position;
   brain.target_sample_time = elapsed_;
   if (mob.mob == Mob::ant_hole || mob.mob == Mob::fire_ant_burrow || mob.mob == Mob::garbage) {
-    mob_summon(entity, mob, brain, &placement);
+    mob_summon(entity, mob, brain);
     return;
   }
   if (mob.mob == Mob::dandelion) {
@@ -88,7 +87,7 @@ void WorldInstance::update_mob_attack(core::EntityId entity, EntityProfile& mob,
     return;
   }
 
-  MobAttack attack{*this,     entity, mob,       brain,           placement,       dt,
+  MobAttack attack{*this,     entity, mob,       brain,           dt,
                    origin,    life,   target_id, target_position, target_velocity, distance,
                    has_target};
   if (attack.shooter_special()) return;
@@ -178,7 +177,7 @@ bool WorldInstance::MobAttack::shooter_special() {
   if (brain.shooter_special == ShooterSpecial::none) return false;
   if (world.elapsed_ + 1e-9 < brain.special_started) return true;
   if (brain.shooter_special == ShooterSpecial::summon) {
-    world.mob_summon(entity, mob, brain, &placement);
+    world.mob_summon(entity, mob, brain);
   } else {
     // Both recordings create one extra, short-mounted lower-rarity missile
     // per simulation tick. The next tick releases that handle from the rear.
@@ -733,7 +732,7 @@ void WorldInstance::MobAttack::summon(const MobAbility& ability, double range) {
     }
   }
   if (triggered) {
-    world.mob_summon(entity, mob, brain, &placement);
+    world.mob_summon(entity, mob, brain);
   }
 }
 
@@ -756,8 +755,10 @@ void WorldInstance::MobAttack::psionic(const MobAbility& ability) {
     // and swapping petals moves the item out of the disabled slot.
     std::array<std::size_t, active_loadout_slots> candidates{};
     std::size_t count{};
-    for (const auto& slot : world.petal_slots_) {
-      if (slot.owner_life == player.life && slot.loadout_slot < active_loadout_slots &&
+    const auto equipped = world.petal_indices(player.life);
+    for (const auto i : equipped) {
+      const auto& slot = world.petal_slots_[i];
+      if (slot.loadout_slot < active_loadout_slots &&
           slot.copy_index == 0 && world.petal_enabled(slot)) {
         candidates[count++] = slot.loadout_slot;
       }
@@ -768,8 +769,9 @@ void WorldInstance::MobAttack::psionic(const MobAbility& ability) {
     const auto index = candidates[world.rng_.uniform_u64(core::RngStream::effects) % count];
     // LOCAL-CHOICE: retain the previous two-second minimum as the disable duration.
     world.psionic_slots_.emplace(player.life, DisabledSlot{index, world.elapsed_ + 2.0});
-    for (auto& slot : world.petal_slots_) {
-      if (slot.owner_life == player.life && slot.loadout_slot == index) {
+    for (const auto i : equipped) {
+      auto& slot = world.petal_slots_[i];
+      if (slot.loadout_slot == index) {
         world.disable_slot(slot);
       }
     }

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <ranges>
 #include <tuple>
 #include <utility>
 
@@ -501,23 +502,54 @@ EntityProfile& WorldInstance::health_owner(EntityProfile& part) {
   return head ? *head : part;
 }
 
-void WorldInstance::refresh_web_slow() {
+void WorldInstance::refresh_web_slow(const TickTasks& tasks) {
   const InteractionRules interactions(*this);
-  std::vector<std::pair<core::EntityId, const EntityProfile*>> webs;
-  std::vector<EntityProfile*> shared_health;
-  for (auto& [entity, value] : profiles_) {
+  struct BeforeMovement {
+    std::vector<std::pair<core::EntityId, const EntityProfile*>> webs;
+    std::vector<EntityProfile*> shared_health;
+    std::size_t player_webs{};
+  };
+  auto blocks = tasks.collect<BeforeMovement>(profiles_.slot_count(), 2048,
+                                              [&](std::size_t slot, BeforeMovement& block) {
+    auto* entry = profiles_.find_slot(slot);
+    if (!entry) return;
+    auto& [entity, value] = *entry;
+    if (const auto* body = store_.find(entity)) value.previous_position = body->position;
     value.status.web_slow_factor = 1;
     value.status.web_slow_electric = false;
     if (value.native_web && !(value.health <= 0 || value.lifetime <= 0)) {
-      webs.emplace_back(entity, &value);
+      block.webs.emplace_back(entity, &value);
+      if (!value.hostile) ++block.player_webs;
     }
     if (value.health_owner.valid()) {
-      shared_health.push_back(&value);
+      block.shared_health.push_back(&value);
+    }
+  });
+  // Dense fields (notably Sewers) can have many more webs than eligible
+  // victims. Reuse one pre-movement grid rather than querying every web
+  // against all other webs. Sparse fields can use the live tree directly.
+  std::size_t web_count{}, player_webs{};
+  for (const auto& block : blocks) {
+    web_count += block.webs.size();
+    player_webs += block.player_webs;
+  }
+  constexpr std::size_t grid_threshold = 64;
+  const bool dense = web_count >= grid_threshold;
+  const bool wild_only = player_webs < grid_threshold && web_count - player_webs >= grid_threshold;
+  if (dense) {
+    snapshot_grid_.clear();
+    for (auto& [id, part] : profiles_) {
+      if (!InteractionRules::in_contact_index(part, true) || part.health <= 0) continue;
+      if (wild_only && !interactions.can_target({AttackSource::Side::wild, {}},
+                                                health_owner(part), Attack::ground)) continue;
+      if (const auto* body = store_.find(id); body && body->alive) {
+        snapshot_grid_.insert(id.slot, core::aabb_around(body->position, part.radius));
+      }
     }
   }
-  bool indexed = false;
   std::vector<std::size_t> candidates;
-  for (const auto& [entity, source] : webs) {
+  for (const auto& [entity, source] : blocks | std::views::transform(&BeforeMovement::webs) |
+                                          std::views::join) {
     // Lifetime expiry is settled after movement in update_ground_petals. The
     // recording's expiry frame still contains the final slowed interval;
     // its next movement frame accelerates without a residual Web timer.
@@ -526,12 +558,16 @@ void WorldInstance::refresh_web_slow() {
     if (!body || !body->alive) {
       continue;
     }
-    if (!indexed) {
-      rebuild_snapshot(/*bodies_only=*/true);
-      indexed = true;
-    }
     const double radius = std::max(web.effect_radius, web.radius);
-    snapshot_grid_.query(core::aabb_around(body->position, radius), candidates);
+    const auto area = core::aabb_around(body->position, radius);
+    if (dense && (!wild_only || web.hostile)) {
+      snapshot_grid_.query(area, candidates);
+    } else {
+      live_index().query_if(area, candidates, [&](std::size_t slot) {
+        const auto* entry = profiles_.find_slot(slot);
+        return entry && InteractionRules::in_contact_index(entry->second, true);
+      });
+    }
     for (const auto slot : candidates) {
       const auto* other = store_.find_slot(slot);
       if (!other || !other->alive) {
@@ -562,7 +598,8 @@ void WorldInstance::refresh_web_slow() {
       }
     }
   }
-  for (auto* value : shared_health) {
+  for (auto* value : blocks | std::views::transform(&BeforeMovement::shared_health) |
+                         std::views::join) {
     if (const auto* head = profile(value->health_owner)) {
       value->status.web_slow_factor = head->status.web_slow_factor;
       value->status.web_slow_rarity = head->status.web_slow_rarity;
@@ -576,7 +613,6 @@ void WorldInstance::update_ground_petals(double dt) {
   std::vector<core::EntityId> expired;
   std::vector<std::size_t> candidates;
   std::map<std::tuple<core::EntityId, core::LifeId, core::EntityId>, DamageEvent> electric_damage;
-  bool indexed = false;
   for (auto& [entity, value] : profiles_) {
     if (value.kind != EntityKind::petal || value.orbit) {
       continue;
@@ -646,12 +682,10 @@ void WorldInstance::update_ground_petals(double dt) {
     };
     const auto area = core::aabb_around(body->position, radius);
     if (area.valid() && area.intersects(map_->bounds())) {
-      if (!indexed) {
-        rebuild_snapshot(/*bodies_only=*/true);
-        indexed = true;
-      }
       snapshot_grid_.query(area, candidates);
       for (const auto candidate : candidates) {
+        const auto* entry = profiles_.find_slot(candidate);
+        if (!entry || !InteractionRules::in_contact_index(entry->second, true)) continue;
         if (const auto* other = store_.find_slot(candidate)) {
           apply_effect(*other);
         }
@@ -673,12 +707,15 @@ void WorldInstance::explode_petal(core::EntityId entity, EntityProfile& petal,
                                   core::Vec2 position) {
   if (petal.petal == Petal::coral) {
     if (petal.coral_depth >= 2) return;
-    auto slot = std::ranges::find_if(petal_slots_, [&](const auto& candidate) {
+    const auto indices = petal_indices(petal.owner_life);
+    const auto found = std::ranges::find_if(indices, [&](std::size_t i) {
+      const auto& candidate = petal_slots_[i];
       return candidate.kind == Petal::coral &&
              (candidate.entity == entity ||
               std::ranges::find(candidate.summons, entity) != candidate.summons.end());
     });
-    if (slot == petal_slots_.end()) return;
+    if (found == indices.end()) return;
+    auto& slot = petal_slots_[*found];
     const auto parent = petal;
     for (std::uint8_t index = 0; index < 2; ++index) {
       const auto child = spawn_entity(EntityKind::petal, parent.name, position,
@@ -695,7 +732,7 @@ void WorldInstance::explode_petal(core::EntityId entity, EntityProfile& petal,
       piece.previous_position = position;
       piece.coral_depth = parent.coral_depth + 1;
       piece.coral_branch = parent.coral_branch * 2 + index;
-      slot->summons.push_back(child);
+      slot.summons.push_back(child);
     }
     record(event::PetalSplit{parent.coral_depth + 1}, entity, parent.owner_life, position);
     return;

@@ -108,7 +108,6 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
       pass.orbit_anchors.emplace(slot->owner_life, slot->entity);
     }
   }
-  std::vector<std::size_t> nearby_mobs;
   for (const auto& [active, behavior] : pass.active_petals) {
     auto& slot = *active;
     const auto* player = players_.find_life(slot.owner_life);
@@ -362,11 +361,10 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
         // the tick, and an expired entry must not postpone reacquisition.
         return cooldown == value->contact_cooldowns.end() || cooldown->second <= elapsed_;
       };
-      snapshot_grid_.query(core::aabb_around(orbit_target, range), nearby_mobs);
-      for (const auto entity_slot : nearby_mobs) {
+      snapshot_grid_.for_each(core::aabb_around(orbit_target, range), [&](std::uint32_t entity_slot) {
         const auto* other = store_.find_slot(entity_slot);
         if (!other || !other->alive) {
-          continue;
+          return;
         }
         const auto* other_profile = profile(other->id);
         if (!other_profile ||
@@ -374,15 +372,17 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
                                           InteractionRules::Attack::attraction) ||
             mob_underground(other->id) ||
             !attraction_ready(other->id)) {
-          continue;
+          return;
         }
         const auto orbit_offset = orbit_target - other->position;
         const double distance =
             std::max(0.0, (body->position - other->position).length() - other_profile->radius);
         // Retain the local nearest-body-edge tie/ranking policy; this capture
         // does not isolate official multi-target priorities.
-        if (distance >= best || orbit_offset.length() - other_profile->radius >= range) {
-          continue;
+        // The old sorted query broke equal-distance ties by the lowest slot.
+        if (distance > best || (distance == best && entity_slot >= best_target.slot) ||
+            orbit_offset.length() - other_profile->radius >= range) {
+          return;
         }
         best = distance;
         // The measured acceleration points from the current petal to the mob
@@ -390,7 +390,7 @@ void WorldInstance::update_petals(double dt, const TickTasks& tasks) {
         best_point = other->position;
         best_target = other->id;
         found = true;
-      }
+      });
       if (found) {
         // Merely staying eligible does not renew the same hold every tick.
         // A new target, or a new acquisition after expiry, starts another hold.

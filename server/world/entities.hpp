@@ -184,6 +184,7 @@ struct EntityProfile {
   std::optional<core::Vec2> portal_center;
   std::uint32_t drop_count{1};
   bool map_pickup{};
+  bool pickup_reserved{};  // Cleared on receipt; pickup_attempted survives failed writes.
   std::uint32_t assembler_recipe{};
   core::Vec2 npc_origin;
   double npc_next_chat{};

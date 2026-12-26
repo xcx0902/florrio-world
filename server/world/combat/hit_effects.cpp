@@ -252,9 +252,9 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
       const PetalRarityRules* bandage = nullptr;
       std::optional<std::size_t> bandage_slot;
       double duration = 0;
-      for (const auto& slot : world.petal_slots_) {
-        if (slot.owner_life != body.life || slot.kind != Petal::bandage ||
-            !world.petal_enabled(slot)) {
+      for (const auto i : world.petal_indices(body.life)) {
+        const auto& slot = world.petal_slots_[i];
+        if (slot.kind != Petal::bandage || !world.petal_enabled(slot)) {
           continue;
         }
         const auto* rules = world.definition_for_rarity(slot.kind, slot.rarity);
@@ -306,8 +306,9 @@ void WorldInstance::HealthPass::commit_damage(Hit hit, double amount, bool digge
   }
   if (victim.kind == EntityKind::player && change.amount < 0) {
     std::vector<core::EntityId> powders;
-    for (const auto& slot : world.petal_slots_) {
-      if (slot.owner_life == body.life && world.petal_enabled(slot) && slot.kind == Petal::powder &&
+    for (const auto i : world.petal_indices(body.life)) {
+      const auto& slot = world.petal_slots_[i];
+      if (slot.kind == Petal::powder && world.petal_enabled(slot) &&
           slot.entity.valid()) {
         powders.push_back(slot.entity);
       }

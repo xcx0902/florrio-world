@@ -10,8 +10,7 @@ bool WorldInstance::populate_termite_mound(Rarity rarity) {
   if (!map_->map_id().starts_with("ant_hole") || store_.size() != 0) {
     return false;
   }
-  MobPlacementIndex placement;
-  auto* index = prepare_mob_placement(&placement);
+  const auto* index = &live_index();
   const auto& bounds = map_->playable_region();
   const auto place = [&](Mob kind, Rarity tier) {
     const double radius =
@@ -24,7 +23,7 @@ bool WorldInstance::populate_termite_mound(Rarity rarity) {
           bounds.min_x + rng_.unit(core::RngStream::ecology) * (bounds.max_x - bounds.min_x),
           bounds.min_y + rng_.unit(core::RngStream::ecology) * (bounds.max_y - bounds.min_y)};
       if (position_available(point, radius, {}, index)) {
-        return spawn_mob_with_radius(kind, tier, point, radius, index);
+        return spawn_mob_with_radius(kind, tier, point, radius);
       }
     }
     // Ultra-sized Overminds fit only a few chambers. A bounded grid fallback
@@ -33,7 +32,7 @@ bool WorldInstance::populate_termite_mound(Rarity rarity) {
     for (double y = bounds.min_y + radius; y < bounds.max_y - radius; y += stride) {
       for (double x = bounds.min_x + radius; x < bounds.max_x - radius; x += stride) {
         if (position_available({x, y}, radius, {}, index)) {
-          return spawn_mob_with_radius(kind, tier, {x, y}, radius, index);
+          return spawn_mob_with_radius(kind, tier, {x, y}, radius);
         }
       }
     }
@@ -98,14 +97,12 @@ bool WorldInstance::evacuate_termite_mound(
     return time > elapsed_ ? destination.elapsed_ + time - elapsed_ : 0.0;
   };
   bool pending{};
-  MobPlacementIndex placement;
   for (const auto& entity : visible_entities()) {
     const auto* original = profile(entity.id);
     if (!original || entity.kind != EntityKind::mob || original->owner.valid()) {
       continue;
     }
-    const auto spawned = destination.spawn_mob_near(entity.mob, entity.rarity, position, 1,
-                                                    destination.prepare_mob_placement(&placement));
+    const auto spawned = destination.spawn_mob_near(entity.mob, entity.rarity, position);
     if (!spawned.valid()) {
       pending = true;
       continue;
@@ -160,7 +157,7 @@ bool WorldInstance::evacuate_termite_mound(
       continue;
     }
     const auto point =
-        destination.free_near(position, 35, {}, destination.prepare_mob_placement(&placement));
+        destination.free_near(position, 35, {}, &destination.live_index());
     if (!point) {
       pending = true;
       continue;
@@ -172,11 +169,6 @@ bool WorldInstance::evacuate_termite_mound(
     destination.drops_.back().key = drop.key;
     destination.profile(spawned)->lifetime = remap_time(original->lifetime);
     erase_entity(drop.entity);
-  }
-  // Placement reused the shared index even when every transfer failed.
-  // The next projection must rebuild it with petals, projectiles and drops.
-  if (placement.ready) {
-    destination.interest_index_state_ = InterestIndex::pending;
   }
   return !pending;
 }

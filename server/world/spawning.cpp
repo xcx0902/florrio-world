@@ -264,13 +264,9 @@ void WorldInstance::update_spawn_areas() {
     }
   });
 
-  // Spawns must see every placement made earlier in this pass.
-  entity_index_.clear();
-  for (const auto& [id, value] : profiles_) {
-    if (const auto* body = store_.find(id); body && body->alive) {
-      entity_index_.insert(id.slot, core::aabb_around(body->position, value.radius));
-    }
-  }
+  // spawn_entity updates the live tree, including every body segment.
+  const auto& blockers = live_index();
+  const auto existing_npcs = npc_ids_.size();
   auto population = std::size_t{};
   for (const auto& slot : spawn_slots_) {
     population += slot.population;
@@ -291,8 +287,7 @@ void WorldInstance::update_spawn_areas() {
     if (slot.population >= slot.capacity || slot.next_spawn > elapsed_) {
       continue;
     }
-    // A crowded or otherwise unavailable area must not rebuild the placement
-    // index every tick. Successful refills keep only the map's own delay.
+    // Back off failed probes. Successful refills keep only the map's own delay.
     slot.next_spawn = elapsed_ + std::max(area.extra_spawn_delay, limits::spawn_retry_seconds);
     double total = 0;
     for (const auto& mob : area.mobs) {
@@ -384,13 +379,13 @@ void WorldInstance::update_spawn_areas() {
                                   : map_object_radius_for_rarity(choice->map_object, rarity);
         if (!area.contains(position) ||
             (special ? !map_->reachable(position, std::min(25.0, radius))
-                     : !position_available(position, radius, {}, &entity_index_,
+                     : !position_available(position, radius, {}, &blockers,
                                            choice->kind == Mob::worm))) {
           continue;
         }
         core::EntityId entity;
         if (definition) {
-          entity = spawn_mob_with_radius(choice->kind, rarity, position, radius, &entity_index_);
+          entity = spawn_mob_with_radius(choice->kind, rarity, position, radius);
           if (spawn_rarity.consumes_super_slot) {
             natural_supers_[choice->kind].living.insert(entity);
           }
@@ -399,6 +394,8 @@ void WorldInstance::update_spawn_areas() {
           entity = spawn_npc(choice->map_object, rarity, position,
                              static_cast<std::uint32_t>(rng_.unit(core::RngStream::ecology) *
                                                         core::assembler_recipes.size()));
+          // Special spawns only start blocking after this refill pass.
+          entity_query_index_.remove(entity.slot);
         } else {
           const auto& object = map_object_definition(choice->map_object);
           const double health = object.health;
@@ -410,7 +407,6 @@ void WorldInstance::update_spawn_areas() {
           object_profile.damage =
               object.damage * std::pow(3.0, std::min(8U, client_rarity(rarity)));
           object_profile.armor = target_dummy_armor.at(client_rarity(rarity));
-          entity_index_.insert(entity.slot, core::aabb_around(position, radius));
         }
         auto& value = profiles_.at(entity);
         value.spawn_area = index;
@@ -441,6 +437,7 @@ void WorldInstance::update_spawn_areas() {
     }
     }
   }
+  for (auto i = existing_npcs; i < npc_ids_.size(); ++i) refresh_entity_query(npc_ids_[i]);
 }
 
 core::EntityId WorldInstance::spawn_npc(MapObjectKind kind, Rarity rarity, core::Vec2 position,
@@ -693,8 +690,6 @@ WorldInstance::AdminSpawnBatch WorldInstance::spawn_mobs_at_tracked(
     throw std::invalid_argument("Invalid administrative spawn point");
   }
   interest_index_state_ = InterestIndex::unavailable;
-  MobPlacementIndex placement;
-  auto* index = prepare_mob_placement(&placement);
   AdminSpawnBatch batch;
   batch.positions.reserve(count);
   batch.entities.reserve(count);
@@ -702,7 +697,7 @@ WorldInstance::AdminSpawnBatch WorldInstance::spawn_mobs_at_tracked(
     const auto required = static_cast<std::size_t>(
         std::max(1, catalog_->mob_behavior(kind).segment_count));
     if (store_.size() + required > maximum_entities) break;
-    const auto entity = spawn_mob_near(kind, rarity, position, 1, index);
+    const auto entity = spawn_mob_near(kind, rarity, position);
     if (!entity.valid()) break;
     announce_spawn(kind, rarity);
     batch.positions.push_back(store_.find(entity)->position);
@@ -760,7 +755,7 @@ double WorldInstance::sample_mob_radius(Mob kind, Rarity rarity, double scale) {
 }
 
 core::EntityId WorldInstance::spawn_mob_with_radius(Mob kind, Rarity rarity, core::Vec2 position,
-                                                    double radius, core::QuadTree* index) {
+                                                    double radius) {
   const auto& definition = mob_definition(kind);
   if (!definition.rarities[rarity]) {
     throw std::invalid_argument("Mob rarity is not present in the catalog: " +
@@ -769,9 +764,6 @@ core::EntityId WorldInstance::spawn_mob_with_radius(Mob kind, Rarity rarity, cor
   const auto& rules = *definition.rarities[rarity];
   const double health = rules.health.value_or(1.0);
   const auto entity = spawn_mob(kind, position, radius, health);
-  if (index) {
-    index->insert(entity.slot, core::aabb_around(position, radius));
-  }
   auto& value = profiles_.at(entity);
   value.rarity = rarity;
   if (rarity >= Rarity::super) rare_mob_ids_.insert(entity);
@@ -811,6 +803,7 @@ core::EntityId WorldInstance::spawn_mob_with_radius(Mob kind, Rarity rarity, cor
       }
     }
     if (behavior_value.segment_body != Mob::none && behavior_value.segment_count > 1) {
+      const auto* index = &live_index();
       core::EntityId leader = entity;
       // Ocean-3 Leech links overlap by 20% of both radii; Centipedes
       // overlap by 1/11. The displayed radius is also the external hitbox.
@@ -869,9 +862,6 @@ core::EntityId WorldInstance::spawn_mob_with_radius(Mob kind, Rarity rarity, cor
         }
         const auto segment =
             spawn_mob(behavior_value.segment_body, *segment_position, segment_radius, segment_health);
-        if (index) {
-          index->insert(segment.slot, core::aabb_around(*segment_position, segment_radius));
-        }
         {
           auto& segment_profile = profiles_.at(segment);
           segment_profile.rarity = rarity;

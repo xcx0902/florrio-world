@@ -367,29 +367,38 @@ void WorldInstance::provoke_mobs(core::EntityId source, core::AccountId owner, c
   }
 }
 
-void WorldInstance::update_statuses(double dt) {
-  std::vector<core::LifeId> expired_undead;
-  for (auto& [entity, value] : profiles_) {
+void WorldInstance::update_statuses(double dt, const TickTasks& tasks) {
+  enum class Notice { undead_expired, dummy };
+  struct Effects {
+    std::vector<DamageEvent> damage;
+    std::vector<std::pair<core::EntityId, Notice>> notifications;
+    std::vector<core::LifeId> expired_undead;
+  };
+  auto blocks = tasks.collect<Effects>(profiles_.slot_count(), 1024, [&](std::size_t slot,
+                                                                       Effects& effects) {
+    auto* entry = profiles_.find_slot(slot);
+    if (!entry) return;
+    auto& [entity, value] = *entry;
     auto* body = store_.find(entity);
     if (!body || !body->alive) {
-      continue;
+      return;
     }
     if (value.kind == EntityKind::player && value.status.undead_until > 0 &&
         value.status.undead_until <= elapsed_ + 1e-9) {
       value.health = 0;
-      expired_undead.push_back(body->life);
-      continue;
+      effects.expired_undead.push_back(body->life);
+      return;
     }
     if (value.kind == EntityKind::mob && value.status.undead_until > 0 &&
         value.status.undead_until <= elapsed_ + 1e-9) {
       value.health = 0;
       value.status.undead_until = 0;
-      record(event::MobUndeadExpired{}, entity, body->life, body->position);
-      continue;
+      effects.notifications.emplace_back(entity, Notice::undead_expired);
+      return;
     }
     // The head alone integrates poison; segment status is a mirrored view.
     if (value.health_owner.valid()) {
-      continue;
+      return;
     }
     if (value.kind == EntityKind::petal && value.petal == Petal::sponge) {
       // Each incoming hit has its own constant-rate repayment window. New
@@ -409,7 +418,7 @@ void WorldInstance::update_statuses(double dt) {
           // repayments bypass armor/evasion and cannot charge another Sponge.
           event.kind = debt.lightning ? DamageKind::lightning : DamageKind::true_damage;
           event.cause = DamageCause::sponge_repayment;
-          apply_damage(event);
+          effects.damage.push_back(event);
         }
       }
       std::erase_if(value.sponge_damage, [](const auto& debt) { return debt.remaining <= 1e-9; });
@@ -452,7 +461,7 @@ void WorldInstance::update_statuses(double dt) {
           event.interval_seconds = width;
           event.interval_start = interval_start;
           event.cause = DamageCause::poison;
-          apply_damage(event);
+          effects.damage.push_back(event);
         }
       }
     }
@@ -472,7 +481,7 @@ void WorldInstance::update_statuses(double dt) {
       event.interval_seconds = width;
       event.interval_start = start;
       event.cause = DamageCause::poison;
-      apply_damage(event);
+      effects.damage.push_back(event);
     }
     value.status.expire(elapsed_);
     if (value.kind == EntityKind::player && value.status.shield > 0) {
@@ -484,6 +493,21 @@ void WorldInstance::update_statuses(double dt) {
       }
     }
     if (value.map_object == MapObjectKind::target_dummy) {
+      effects.notifications.emplace_back(entity, Notice::dummy);
+    }
+    if (value.kind == EntityKind::mob && value.invisible && value.status.poisoned(elapsed_)) {
+      value.invisible = false;
+    }
+  });
+  for (const auto& block : blocks) {
+    for (const auto& damage : block.damage) apply_damage(damage);
+    for (const auto& [entity, notice] : block.notifications) {
+      auto& value = profiles_.at(entity);
+      const auto* body = store_.find(entity);
+      if (notice == Notice::undead_expired) {
+        record(event::MobUndeadExpired{}, entity, body->life, body->position);
+        continue;
+      }
       // Dummies heal each tick. Accumulate the lost health before resetting it.
       if (value.health < value.max_health || value.npc_next_chat > 0) {
         auto& chat = dummy_chat_[entity];
@@ -507,14 +531,9 @@ void WorldInstance::update_statuses(double dt) {
       value.health = value.max_health;
       value.knockback = {};
     }
-    if (value.kind == EntityKind::mob) {
-      if (value.invisible && value.status.poisoned(elapsed_)) {
-        value.invisible = false;
-      }
-    }
   }
-  for (const auto life : expired_undead) {
-    apply_death(life);
+  for (const auto& block : blocks) {
+    for (const auto life : block.expired_undead) apply_death(life);
   }
 }
 

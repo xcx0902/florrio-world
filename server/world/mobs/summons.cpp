@@ -16,8 +16,7 @@ Rarity lower_summon_rarity(Rarity rarity, int levels = 1) {
 }
 }  // namespace
 
-void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
-                               MobPlacementIndex* placement) {
+void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBrain& brain) {
   const auto* body = store_.find(entity);
   if (!body) {
     return;
@@ -53,7 +52,6 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
         : mob.mob == Mob::ant_queen && kind == Mob::ant_egg
             ? origin - facing * mob.radius
             : origin + core::Vec2{std::cos(angle), std::sin(angle)} * (mob.radius + 18);
-    auto* index = prepare_mob_placement(placement);
     // Recorded hole births share the hole's exact centre, even for a full
     // damage wave. Body overlap is intentional; normal collision resolves it.
     const bool laid_egg = mob.mob == Mob::ant_queen && kind == Mob::ant_egg;
@@ -65,8 +63,8 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
       return core::EntityId{};
     }
     const auto spawned = exact_position
-                             ? spawn_mob_with_radius(kind, rarity, position, radius, index)
-                             : spawn_mob_near(kind, rarity, position, 1, index);
+                             ? spawn_mob_with_radius(kind, rarity, position, radius)
+                             : spawn_mob_near(kind, rarity, position);
     if (!spawned.valid()) {
       return spawned;
     }
@@ -201,6 +199,7 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
         brain.home_radius = mob.radius;
         mob.radius *= brain.behavior->mechanic("triggeredRadiusScale", 0.5);
         mob.display_radius = mob.radius;
+        refresh_entity_query(entity);
         brain.summon_timer = elapsed_ + brain.behavior->mechanic("soldierReleaseInterval", 0.05);
         record(event::MobBurrowTrigger{mob.radius, candidate_body->id},
                entity, mob.owner_life, origin);
@@ -475,7 +474,7 @@ void WorldInstance::mob_summon(core::EntityId entity, EntityProfile& mob, MobBra
   }
 }
 
-bool WorldInstance::hatch_ant_egg(core::EntityId egg, MobPlacementIndex* placement) {
+bool WorldInstance::hatch_ant_egg(core::EntityId egg) {
   if (store_.size() >= maximum_entities) {
     return false;
   }
@@ -496,11 +495,10 @@ bool WorldInstance::hatch_ant_egg(core::EntityId egg, MobPlacementIndex* placeme
   if (map_->mob_blocked(position, radius)) {
     return false;
   }
-  auto* index = prepare_mob_placement(placement);
   // The shell and hatchling share a position in Ant-Hell-2. A free-space
   // search sees the still-present shell as a blocker and incorrectly ejects
   // the Soldier to another position.
-  const auto soldier = spawn_mob_with_radius(Mob::ant_soldier, rarity, position, radius, index);
+  const auto soldier = spawn_mob_with_radius(Mob::ant_soldier, rarity, position, radius);
   if (!soldier.valid()) {
     return false;
   }
@@ -517,9 +515,6 @@ bool WorldInstance::hatch_ant_egg(core::EntityId egg, MobPlacementIndex* placeme
   brain.home = home;
   brain.hatch_time = elapsed_;
   erase_entity(egg);
-  if (index) {
-    index->remove(egg.slot);
-  }
   record(event::MobHatch{}, soldier, life, position);
   return true;
 }

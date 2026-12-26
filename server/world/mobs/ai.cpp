@@ -90,7 +90,6 @@ bool WorldInstance::MobTargets::lod_due(core::Vec2 position, std::uint32_t slot,
 void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {
   MobTargets candidates(*this);
   auto& targets = candidates.targets;
-  auto& placement = candidates.placement;
   std::vector<core::EntityId> expired_summons;
   for (const auto& [entity, value] : profiles_) {
     if (value.kind == EntityKind::mob &&
@@ -124,7 +123,7 @@ void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {
     }
   }
   for (const auto egg : hatchlings) {
-    hatch_ant_egg(egg, &placement);
+    hatch_ant_egg(egg);
   }
   collect_mob_targets(candidates);
   // Only the geometric visibility test is independent. A preceding mob can
@@ -284,8 +283,7 @@ void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {
       const auto origin = body->position;
       const auto life = body->life;
       const auto carried =
-          spawn_mob_near(value.carry_mob, mob.rarity, origin + core::Vec2{0, mob.radius + 14}, 1,
-                         prepare_mob_placement(&placement));
+          spawn_mob_near(value.carry_mob, mob.rarity, origin + core::Vec2{0, mob.radius + 14});
       body = store_.find(entity);
       if (carried.valid()) {
         announce_spawn(value.carry_mob, mob.rarity);
@@ -329,10 +327,10 @@ void WorldInstance::update_mobs(double dt, const TickTasks& tasks) {
         mob.projectile_source = brain.carrier;
         mob.projectile_offset = {offset, 0};
         mob.knockback = {};
-        position_mob(candidates, *body, mob.radius,
+        position_mob(candidates, *body,
                      carrier->position +
                          core::normalized_or(carrier->facing, {1, 0}, 1e-9) * offset);
-        update_mob_attack(entity, mob, brain, placement, mob_dt);
+        update_mob_attack(entity, mob, brain, mob_dt);
         continue;
       }
     }

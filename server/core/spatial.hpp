@@ -136,6 +136,16 @@ class QuadTree {
   void compact();
   // Fills `out` with candidate ids intersecting `area`, sorted ascending.
   void query(const Aabb& area, std::vector<std::size_t>& out) const;
+  // Filter before sorting when only a small subset of nearby slots can match.
+  template <typename Predicate>
+  void query_if(const Aabb& area, std::vector<std::size_t>& out, Predicate include) const {
+    out.clear();
+    (void)any(area, [&](std::size_t slot) {
+      if (include(slot)) out.push_back(slot);
+      return false;
+    });
+    std::sort(out.begin(), out.end());
+  }
   // Stops at the first matching candidate. The visitation order is unspecified.
   template <typename Predicate>
   [[nodiscard]] bool any(const Aabb& area, Predicate&& matches) const {

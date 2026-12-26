@@ -16,6 +16,8 @@ std::optional<core::Vec2> WorldInstance::safe_near(core::Vec2 center, double rad
   if (!center.finite() || !(radius >= 0)) {
     return {};
   }
+  // A Pyramid reset relocates survivors before the new map's tree is ready.
+  const auto* blockers = entity_query_index_ready_ ? &entity_query_index_ : nullptr;
   for (unsigned sample = 0; sample < 129; ++sample) {
     const double angle = static_cast<double>(sample % 16) * tau / 16;
     const double distance = sample == 0 ? 0 : radius * std::ceil(sample / 16.0) / 8;
@@ -23,7 +25,7 @@ std::optional<core::Vec2> WorldInstance::safe_near(core::Vec2 center, double rad
     if ((region && !region->contains(point, 0)) || map_->blocked(point, player_radius)) {
       continue;
     }
-    if (position_available(point, player_radius, ignore)) {
+    if (position_available(point, player_radius, ignore, blockers)) {
       return point;
     }
   }

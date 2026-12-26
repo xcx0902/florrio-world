@@ -24,17 +24,6 @@ DamageEvent area_hit(core::EntityId source, const EntityProfile& petal, core::En
 
 void WorldInstance::apply_lasers(const std::vector<core::EntityId>& laser_sources, double dt) {
   const InteractionRules interactions(*this);
-  if (!laser_sources.empty()) {
-    snapshot_grid_.clear();
-    store_.for_each([&](const sim::Body& body) {
-      const auto* target = profile(body.id);
-      if (body.alive && target && target->health > 0 && !mob_underground(body.id) &&
-          interactions.can_target(AttackSource::any_player(), *target,
-                                  InteractionRules::Attack::area)) {
-        snapshot_grid_.insert(body.id.slot, core::aabb_around(body.position, target->radius));
-      }
-    });
-  }
   std::vector<std::size_t> laser_candidates;
   for (const auto source : laser_sources) {
     const auto* body = store_.find(source);
@@ -56,10 +45,15 @@ void WorldInstance::apply_lasers(const std::vector<core::EntityId>& laser_source
     const auto travel = direction * beam.param("beamLength", 600);
     const auto end = start + travel;
     const double half_width = beam.param("beamHalfWidth", 2.5);
-    snapshot_grid_.query(
+    live_index().query_if(
         {std::min(start.x, end.x) - half_width, std::min(start.y, end.y) - half_width,
          std::max(start.x, end.x) + half_width, std::max(start.y, end.y) + half_width},
-        laser_candidates);
+        laser_candidates, [&](std::size_t slot) {
+          const auto* entry = profiles_.find_slot(slot);
+          return entry && entry->second.health > 0 && !mob_underground(entry->first) &&
+                 interactions.can_target(AttackSource::any_player(), entry->second,
+                                         InteractionRules::Attack::area);
+        });
     for (const auto candidate : laser_candidates) {
       const auto* other = store_.find_slot(candidate);
       const auto* target = other ? profile(other->id) : nullptr;
@@ -181,15 +175,6 @@ void WorldInstance::apply_radiation(std::vector<core::EntityId>& radiation_sourc
     DamageEvent event;
   };
   std::map<std::pair<core::LifeId, core::EntityId>, RadiationHit> radiation_hits;
-  if (!radiation_sources.empty()) {
-    snapshot_grid_.clear();
-    store_.for_each([&](const sim::Body& body) {
-      const auto* value = profile(body.id);
-      if (body.alive && value && InteractionRules::radiation_target(std::nullopt, *value)) {
-        snapshot_grid_.insert(body.id.slot, core::aabb_around(body.position, value->radius));
-      }
-    });
-  }
   std::vector<std::size_t> radiation_candidates;
   for (const auto source : radiation_sources) {
     const auto* value = profile(source);
@@ -207,8 +192,11 @@ void WorldInstance::apply_radiation(std::vector<core::EntityId>& radiation_sourc
       continue;
     }
     const double damage = rate->second * petal_behavior(value->petal).param("tickScale", 1.0);
-    snapshot_grid_.query(core::aabb_around(body->position, value->effect_radius),
-                         radiation_candidates);
+    live_index().query_if(core::aabb_around(body->position, value->effect_radius),
+                          radiation_candidates, [&](std::size_t slot) {
+      const auto* entry = profiles_.find_slot(slot);
+      return entry && InteractionRules::radiation_target(value->owner_life, entry->second);
+    });
     for (const auto candidate : radiation_candidates) {
       const auto* other = store_.find_slot(candidate);
       const auto* target = other ? profile(other->id) : nullptr;

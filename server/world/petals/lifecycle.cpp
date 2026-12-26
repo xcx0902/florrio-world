@@ -279,8 +279,7 @@ void WorldInstance::teleport_to_ankh(core::LifeId life, core::Vec2 destination) 
   }
 }
 
-void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
-                                core::QuadTree* placement) {
+void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause) {
   auto* value = profile(entity);
   const auto* body = store_.find(entity);
   if (!value || !body) {
@@ -329,8 +328,9 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
       summon_kind = Mob::beetle_hel;
     }
     if (value->petal == Petal::ant_egg && !petals_disabled(life) &&
-        std::ranges::any_of(petal_slots_, [&](const auto& slot) {
-          return slot.owner_life == life && slot.kind == Petal::relic && petal_enabled(slot);
+        std::ranges::any_of(petal_indices(life), [&](std::size_t i) {
+          const auto& slot = petal_slots_[i];
+          return slot.kind == Petal::relic && petal_enabled(slot);
         })) {
       summon_kind = Mob::termite_soldier;
     }
@@ -342,7 +342,7 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
       // bodies are resolved by the regular collision pass instead of probing
       // for a free nearby spawn point.
       if (!map_->mob_blocked(position, radius)) {
-        summoned = spawn_mob_with_radius(summon_kind, rarity, position, radius, placement);
+        summoned = spawn_mob_with_radius(summon_kind, rarity, position, radius);
       }
     }
     if (summoned.valid()) {
@@ -368,26 +368,35 @@ void WorldInstance::break_petal(core::EntityId entity, PetalBreakCause cause,
       record(event::PetalSummon{summon_kind}, summoned, life, position);
     }
   }
-  for (auto& slot : petal_slots_) {
-    if (slot.entity == entity ||
-        ((slot.kind == Petal::wax || slot.kind == Petal::honey || slot.kind == Petal::ankh) &&
-         slot.placed == entity)) {
-      if (slot.entity == entity) slot.entity = {};
-      if (slot.placed == entity) slot.placed = {};
-      if (slot.kind == Petal::card && value->health <= 0) {
-        slot.card_suit = static_cast<std::uint8_t>(rng_.unit(core::RngStream::effects) * 4);
-        configure_petal(slot, slot.kind, slot.rarity);
-      }
-      if (summoned.valid()) {
-        slot.summons.push_back(summoned);
-      }
-      const auto* player = players_.find_life(slot.owner_life);
-      const double reload = player ? player_stats(player->life).reload_multiplier : 1;
-      const bool coral_pieces = slot.kind == Petal::coral && !slot.summons.empty();
-      slot.start_reload(summoned.valid() || coral_pieces ? 0 : slot.reload_seconds * reload);
-      slot.active_seconds = 0;
-      break;
+  const auto find_slot = [&]() -> PetalSlot* {
+    for (const auto i : petal_indices(value->owner_life)) {
+      auto& slot = petal_slots_[i];
+      if (slot.entity == entity ||
+          ((slot.kind == Petal::wax || slot.kind == Petal::honey || slot.kind == Petal::ankh) &&
+           slot.placed == entity)) return &slot;
     }
+    // Champion Crown credits its holder, but the granted Basic orbits a teammate.
+    if (value->petal == Petal::basic && value->rarity == Rarity::super) {
+      for (auto& slot : petal_slots_) {
+        if (slot.crown_source.valid() && slot.entity == entity) return &slot;
+      }
+    }
+    return nullptr;
+  };
+  if (auto* matched = find_slot()) {
+    auto& slot = *matched;
+    if (slot.entity == entity) slot.entity = {};
+    if (slot.placed == entity) slot.placed = {};
+    if (slot.kind == Petal::card && value->health <= 0) {
+      slot.card_suit = static_cast<std::uint8_t>(rng_.unit(core::RngStream::effects) * 4);
+      configure_petal(slot, slot.kind, slot.rarity);
+    }
+    if (summoned.valid()) slot.summons.push_back(summoned);
+    const auto* player = players_.find_life(slot.owner_life);
+    const double reload = player ? player_stats(player->life).reload_multiplier : 1;
+    const bool coral_pieces = slot.kind == Petal::coral && !slot.summons.empty();
+    slot.start_reload(summoned.valid() || coral_pieces ? 0 : slot.reload_seconds * reload);
+    slot.active_seconds = 0;
   }
   erase_entity(entity);
   if (ankh_teleport) {

@@ -34,9 +34,8 @@ WorldInstance::WorldInstance(core::WorldInstanceId id, std::shared_ptr<const Gar
     : id_(id), map_(std::move(map)), catalog_(std::move(catalog)), lives_(first_life(id)),
       store_(id), authority_(store_, 4096), players_(store_, authority_, id_, lives_), rng_(seed),
       drop_epoch_("replay-" + std::to_string(id.value()) + "-" + std::to_string(seed)),
-      entity_index_(map_ ? map_->bounds() : core::Aabb{}, 16, 8),
       entity_query_index_(map_ ? map_->bounds() : core::Aabb{}, 16, 8),
-      snapshot_grid_(entity_index_.bounds()) {
+      snapshot_grid_(entity_query_index_.bounds()) {
   if (!id_.valid() || !map_ || !catalog_) {
     throw std::invalid_argument("WorldInstance requires an identity, map and content catalog");
   }
@@ -250,10 +249,10 @@ void WorldInstance::enqueue_name(core::AccountId account, std::string name) {
   pending_names_[account] = std::move(name);
 }
 
-void WorldInstance::rebuild_snapshot(bool bodies_only) {
+void WorldInstance::rebuild_snapshot() {
   snapshot_grid_.clear();
   for (const auto& [id, value] : profiles_) {
-    if (!InteractionRules::in_contact_index(value, bodies_only)) {
+    if (!InteractionRules::in_contact_index(value, false)) {
       continue;
     }
     if (const auto* body = store_.find(id); body && body->alive) {
@@ -326,14 +325,7 @@ std::function<void()> WorldInstance::step_until_rewards(double dt, const TickTas
   }
   respawn_queue_.clear();
   update_pyramid();
-  for (auto& [entity, value] : profiles_) {
-    if (const auto* body = store_.find(entity)) {
-      value.previous_position = body->position;
-    }
-  }
-  // Continuous Web contact is recomputed before either flowers or mobs move;
-  // expired/removed webs leave no artificial residual slowing duration.
-  refresh_web_slow();
+  refresh_web_slow(tasks);
   std::set<core::ConnectionId> advanced_inputs;
   for (const auto& [connection, entry] : input_queue_) {
     if (apply_input(entry, dt)) {
@@ -351,11 +343,11 @@ std::function<void()> WorldInstance::step_until_rewards(double dt, const TickTas
     const sim::PlayerInput held{player.lastInputSequence, 0, player.aimAngle, player.aimDistance};
     (void)apply_input({player.controller, player.life, held}, dt, true);
   }
-  update_knockback(dt);
+  update_knockback(dt, tasks);
   // Inputs and knockback precede phase-local broad phases, so refresh only
   // bodies moved by these two passes. The shared index is built lazily once and
   // then kept current by movement tracks plus spawn/erase hooks.
-  update_statuses(dt);
+  update_statuses(dt, tasks);
   update_mana(dt);
   update_petals(dt, tasks);
   pyramid_light_dirty_ = true;
@@ -389,16 +381,19 @@ std::function<void()> WorldInstance::step_until_rewards(double dt, const TickTas
   update_mobs(dt, tasks);
   update_npcs(dt);
   update_projectiles(dt);
+  // Ground effects only enqueue damage and retire expired petals. Both passes
+  // can use the same frozen positions; stale slots are checked against store_.
+  rebuild_snapshot();
   update_ground_petals(dt);
   update_checkpoints();
   resolve_contacts(dt, tasks);
   apply_health_changes();
   update_drops(dt, tasks);
-  settle_deaths();
+  settle_deaths(tasks);
   // Session reward batches never change pickup eligibility in this step.
   // Finish the independent scan before joining the ordered effect queue.
   if (use_drop_snapshot_ && defeat_batch_ && pickup_batch_) {
-    collect_drops();
+    collect_drops(tasks);
     if (rewards_pending()) {
       return [this] {
         const auto commit = [this] {
@@ -415,7 +410,7 @@ std::function<void()> WorldInstance::step_until_rewards(double dt, const TickTas
       if (callback_dispatcher_) callback_dispatcher_([this] { commit_mob_defeats(); });
       else commit_mob_defeats();
     }
-    collect_drops();
+    collect_drops(tasks);
     if (!pending_pickups_.empty()) {
       if (callback_dispatcher_) callback_dispatcher_([this] { commit_pickups(); });
       else commit_pickups();

@@ -78,16 +78,42 @@ void WorldInstance::collect_mob_targets(MobTargets& candidates) {
       grid.insert(i, candidates.lod_views[i].half_rate);
     }
   }
+  // Flowers do not move during the AI pass. The attraction pass has finished
+  // with this scratch grid; the contact pass will repopulate it after movement.
+  if (candidates.player_targets.size() >= 32) {
+    snapshot_grid_.clear();
+    for (std::uint32_t i = 0; i < candidates.player_targets.size(); ++i) {
+      const auto& player = candidates.player_targets[i];
+      snapshot_grid_.insert(i, core::aabb_around(player.body->position, 0));
+      candidates.indexed_visibility = std::max(candidates.indexed_visibility, player.visibility);
+    }
+  }
+  bool has_mecha_flower = false;
   for (const auto& [entity, candidate] : profiles_) {
+    has_mecha_flower |= candidate.mob == Mob::mecha_flower;
     if (candidate.kind == EntityKind::mob && is_friendly_body(candidate)) {
       candidates.summoned_targets.push_back(entity);
-    }
-    if (!is_mecha_mob(candidate.mob) && candidates.interactions.combat_mob(candidate)) {
-      candidates.non_mecha_targets.push_back(entity);
     }
     if (candidate.kind == EntityKind::petal && candidate.petal == Petal::honey &&
         !candidate.orbit) {
       candidates.honey_targets.push_back(entity);
+    }
+  }
+  // Membership is frozen, positions are live. A recycled slot must not inherit
+  // the eligibility of a retired target during this same AI pass.
+  if (candidates.summoned_targets.size() > 16) {
+    candidates.summon_generations.resize(profiles_.slot_count());
+    for (const auto id : candidates.summoned_targets) {
+      candidates.summon_generations[id.slot] = id.generation;
+    }
+  }
+  if (has_mecha_flower) {
+    for (const auto& [id, candidate] : profiles_) {
+      if (is_mecha_mob(candidate.mob) || !candidates.interactions.combat_mob(candidate)) continue;
+      if (candidates.non_mecha_generations.empty()) {
+        candidates.non_mecha_generations.resize(profiles_.slot_count());
+      }
+      candidates.non_mecha_generations[id.slot] = id.generation;
     }
   }
 }
@@ -281,7 +307,7 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
   }
   if (!target && can_aggro && pyramid_illuminated(body->position, mob.radius) &&
       (!candidates.player_targets.empty() || !candidates.summoned_targets.empty() ||
-       (mob.mob == Mob::mecha_flower && !candidates.non_mecha_targets.empty()) ||
+       (mob.mob == Mob::mecha_flower && !candidates.non_mecha_generations.empty()) ||
        mob.mob == Mob::gambler) &&
       (value.aggro == MobAggro::aggressive || brain.aggro ||
        (value.mechanics.contains("sightAggroMinRarity") &&
@@ -308,42 +334,47 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
         brain.memory_until = elapsed_ + aggro_memory;
       }
     };
-    for (const auto& player : candidates.player_targets) {
-      consider(*player.body, *player.profile, player.visibility);
+    if (candidates.indexed_visibility > 0 && target_radius_factor == 0) {
+      const double reach = radius * candidates.indexed_visibility;
+      snapshot_grid_.query(core::aabb_around(body->position, reach), candidates.nearby_targets);
+      for (const auto i : candidates.nearby_targets) {
+        const auto& player = candidates.player_targets[i];
+        consider(*player.body, *player.profile, player.visibility);
+      }
+    } else {
+      for (const auto& player : candidates.player_targets) {
+        consider(*player.body, *player.profile, player.visibility);
+      }
     }
-    if (!candidates.summoned_targets.empty() ||
-        (mob.mob == Mob::mecha_flower && !candidates.non_mecha_targets.empty()) ||
-        mob.mob == Mob::gambler) {
-      const double query_radius =
-          radius + std::max(0.0, target_radius_factor - 1) * targets.maximum_radius();
-      targets.query(core::aabb_around(body->position, query_radius), candidates.nearby_targets);
-      const auto consider_mobs = [&](const auto& eligible) {
-        if (eligible.empty()) {
-          return;
+    const auto consider_mobs = [&](const std::vector<std::uint32_t>& generations) {
+      const double extra = target_radius_factor > 1
+                               ? (target_radius_factor - 1) * targets.maximum_radius() : 0;
+      const auto area = core::aabb_around(body->position, radius + extra);
+      targets.index().query_if(area, candidates.nearby_targets, [&](std::size_t slot) {
+        if (generations.empty()) {
+          const auto* entry = profiles_.find_slot(slot);
+          return entry && interactions.combat_mob(entry->second);
         }
-        for (const auto slot : candidates.nearby_targets) {
-          const auto* other = store_.find_slot(slot);
-          if (other && std::binary_search(eligible.begin(), eligible.end(), other->id)) {
-            if (const auto* other_profile = profile(other->id)) {
-              consider(*other, *other_profile, 1);
-            }
-          }
-        }
-      };
-      if (mob.mob == Mob::gambler) {
-        for (const auto slot : candidates.nearby_targets) {
-          const auto* other = store_.find_slot(slot);
-          const auto* other_profile = other ? profile(other->id) : nullptr;
-          if (other && other_profile && interactions.combat_mob(*other_profile)) {
-            consider(*other, *other_profile, 1);
-          }
-        }
-      } else {
-        consider_mobs(candidates.summoned_targets);
+        return slot < generations.size() && generations[slot] != 0;
+      });
+      for (const auto slot : candidates.nearby_targets) {
+        const auto* other = store_.find_slot(slot);
+        if (!other || (!generations.empty() && other->id.generation != generations[slot])) continue;
+        if (const auto* candidate = profile(other->id)) consider(*other, *candidate, 1);
       }
-      if (mob.mob == Mob::mecha_flower) {
-        consider_mobs(candidates.non_mecha_targets);
+    };
+    if (mob.mob == Mob::gambler) {
+      consider_mobs({});
+    } else if (!candidates.summon_generations.empty()) {
+      consider_mobs(candidates.summon_generations);
+    } else {
+      for (const auto id : candidates.summoned_targets) {
+        const auto* other = store_.find(id);
+        if (const auto* candidate = profile(id); other && candidate) consider(*other, *candidate, 1);
       }
+    }
+    if (mob.mob == Mob::mecha_flower && !candidates.non_mecha_generations.empty()) {
+      consider_mobs(candidates.non_mecha_generations);
     }
   } else if (!target && friendly && !always_passive) {
     const double radius = aggro_radius();
@@ -357,7 +388,12 @@ const sim::Body* WorldInstance::select_mob_target(MobTargets& candidates, core::
         mob.owner.valid() &&
         (mob.mob == Mob::ant_soldier || mob.mob == Mob::termite_soldier || mob.mob == Mob::beetle);
     const auto consider_summon_candidates = [&](core::Vec2 query_center) {
-      targets.query(core::aabb_around(query_center, radius), candidates.nearby_targets);
+      targets.index().query_if(core::aabb_around(query_center, radius), candidates.nearby_targets,
+                               [&](std::size_t slot) {
+        const auto* entry = profiles_.find_slot(slot);
+        return entry && (entry->second.kind == EntityKind::player ||
+                         entry->second.kind == EntityKind::mob);
+      });
       for (const auto slot : candidates.nearby_targets) {
         const auto* other = store_.find_slot(slot);
         if (!other || !other->alive) {

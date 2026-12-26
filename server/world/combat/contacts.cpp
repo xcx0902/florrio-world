@@ -20,27 +20,34 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
     Role role;
     bool deferred_sweep() const { return role == Role::summon || role == Role::summon_projectile; }
   };
-  std::vector<Source> sources;
   std::vector<core::EntityId> spent_projectiles;
   std::set<core::EntityId> consumed_projectiles;
   std::vector<core::EntityId> broken_petals;
-  // Damage contacts and body separation use the same pre-impact positions.
-  rebuild_snapshot();
-
-  for (auto& [entity, value] : profiles_) {
+  using Sources = std::vector<Source>;
+  auto blocks = tasks.collect<Sources>(profiles_.slot_count(), 1024,
+                                       [&](std::size_t slot, Sources& block) {
+    auto* entry = profiles_.find_slot(slot);
+    if (!entry) return;
+    auto& [entity, value] = *entry;
     const auto* first = store_.find(entity);
-    if (!first) {
-      continue;
-    }
+    if (!first) return;
     const auto role = interactions.contact_source(*first, value);
-    if (role == Role::none) {
-      continue;
-    }
+    if (role == Role::none) return;
     if (value.petal == Petal::glass) {
       std::erase_if(value.contact_cooldowns,
                     [&](const auto& pair) { return pair.second <= elapsed_; });
     }
-    sources.push_back({first, &value, role});
+    block.push_back({first, &value, role});
+  });
+  Sources sources;
+  if (!blocks.empty()) {
+    sources = std::move(blocks.front());
+    std::size_t total = sources.size();
+    for (std::size_t i = 1; i < blocks.size(); ++i) total += blocks[i].size();
+    sources.reserve(total);
+    for (std::size_t i = 1; i < blocks.size(); ++i) {
+      sources.insert(sources.end(), blocks[i].begin(), blocks[i].end());
+    }
   }
 
   const auto detect = [&](std::size_t i, auto& pool) {
@@ -123,9 +130,9 @@ void WorldInstance::resolve_contacts(double dt, const TickTasks& tasks) {
         const auto boost_rarity = static_cast<std::uint32_t>(rarity_attribute(
             rules, "triangle_boost_rarity_index", client_rarity(value.rarity)));
         int count = 0;
-        for (const auto& slot : petal_slots_) {
-          if (slot.owner_life == value.owner_life && petal_enabled(slot) &&
-              slot.kind == Petal::triangle &&
+        for (const auto i : petal_indices(value.owner_life)) {
+          const auto& slot = petal_slots_[i];
+          if (slot.kind == Petal::triangle && petal_enabled(slot) &&
               client_rarity(slot.rarity) == boost_rarity) {
             ++count;
           }

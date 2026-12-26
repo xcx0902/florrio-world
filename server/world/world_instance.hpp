@@ -518,8 +518,7 @@ class WorldInstance {
                                       std::size_t slot) const;
   void space_equipped_petals(core::LifeId life, double phase, bool preserve_phase = false);
   core::EntityId materialize_petal(PetalSlot& slot);
-  void break_petal(core::EntityId entity, PetalBreakCause cause,
-                   core::QuadTree* placement = nullptr);
+  void break_petal(core::EntityId entity, PetalBreakCause cause);
   void remove_petal_summons(PetalSlot& slot);
   void remove_owned_entities(core::LifeId life);
   void release_petal_effects(core::EntityId entity);
@@ -527,9 +526,9 @@ class WorldInstance {
   void update_petals(double dt, const TickTasks& tasks);
   void update_mobs(double dt, const TickTasks& tasks);
   void update_projectiles(double dt);
-  void update_statuses(double dt);
-  // A shared broad phase. It is rebuilt once after player/knockback movement
-  // and then updated incrementally by spawns, erasures and tracked movement.
+  void update_statuses(double dt, const TickTasks& tasks);
+  // Placement and targeting share a lazy broad phase across ticks. Spawns,
+  // erasures and tracked movement maintain it even outside an EntityQuery.
   // Queries retain EntityStore's slot order.
   class EntityQuery {
    public:
@@ -553,14 +552,9 @@ class WorldInstance {
   };
   void refresh_entity_query(core::EntityId entity);
   void rebuild_entity_query_index();
-  void ensure_entity_query_index();
+  [[nodiscard]] const core::QuadTree& live_index();
   void refresh_entity_query_entry(core::EntityId entity);
   void refresh_entity_query_maximum_radius();
-  // Placement probes in one AI phase share an index of the current solid bodies.
-  struct MobPlacementIndex {
-    bool ready{};
-  };
-  [[nodiscard]] core::QuadTree* prepare_mob_placement(MobPlacementIndex* placement);
   struct MobTargets;
   struct MobMotion;
   struct MobAttack;
@@ -570,13 +564,11 @@ class WorldInstance {
                                      double mob_dt);
   void move_mob(MobTargets& candidates, core::EntityId entity, EntityProfile& mob, MobBrain& brain,
                 sim::Body* body, const sim::Body* target_body, double mob_dt);
-  void position_mob(MobTargets& candidates, sim::Body& body, double radius, core::Vec2 position);
-  void update_mob_attack(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
-                         MobPlacementIndex& placement, double dt);
+  void position_mob(MobTargets& candidates, sim::Body& body, core::Vec2 position);
+  void update_mob_attack(core::EntityId entity, EntityProfile& mob, MobBrain& brain, double dt);
   void update_mecha_cogwheels(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
                               double dt);
-  void mob_summon(core::EntityId entity, EntityProfile& mob, MobBrain& brain,
-                  MobPlacementIndex* placement = nullptr);
+  void mob_summon(core::EntityId entity, EntityProfile& mob, MobBrain& brain);
   core::EntityId spawn_mob_projectile(core::EntityId source, const EntityProfile& mob,
                                       const MobAbility& ability, core::Vec2 direction,
                                       core::EntityId reuse = {}, bool barrage = false);
@@ -617,12 +609,12 @@ class WorldInstance {
   void explode_petal(core::EntityId entity, EntityProfile& petal, core::Vec2 position);
   EntityProfile& health_owner(EntityProfile& part);
   void update_ground_petals(double dt);
-  void refresh_web_slow();
+  void refresh_web_slow(const TickTasks& tasks);
   [[nodiscard]] const MobBehavior& behavior(Mob kind) const;
   [[nodiscard]] const PetalBehavior& petal_behavior(Petal kind) const;
   [[nodiscard]] PlayerStats& stats(core::LifeId life);
   [[nodiscard]] double mob_speed_for(const MobBrain& brain, const EntityProfile& mob) const;
-  bool hatch_ant_egg(core::EntityId egg, MobPlacementIndex* placement = nullptr);
+  bool hatch_ant_egg(core::EntityId egg);
   void initialize_dandelion_missiles(core::EntityId entity, EntityProfile& mob, MobBrain& brain);
   void initialize_mounted_missile(core::EntityId entity, EntityProfile& mob, MobBrain& brain);
   core::EntityId spawn_mounted_missile(core::EntityId entity, const EntityProfile& mob,
@@ -633,17 +625,17 @@ class WorldInstance {
   bool provoke_target(MobBrain& brain, core::EntityId mob, core::EntityId attacker);
   void provoke_mobs(core::EntityId source, core::AccountId owner, core::LifeId life, core::Vec2 pos,
                     double radius, bool force);
-  void update_knockback(double dt);
+  void update_knockback(double dt, const TickTasks& tasks);
   void resolve_contacts(double dt, const TickTasks& tasks);
   struct HealthPass;
   void apply_health_changes();
-  void settle_deaths();
+  void settle_deaths(const TickTasks& tasks = {});
   void commit_mob_defeats();
   void finish_step();
   void update_drops(double dt, const TickTasks& tasks);
   bool erase_entity_impl(core::EntityId entity, bool compact_drops);
   void erase_drops(std::span<const core::EntityId> entities);
-  void collect_drops();
+  void collect_drops(const TickTasks& tasks);
   void commit_pickups();
   void update_spawn_areas();
   void update_hel_daily_sacrifice();
@@ -673,19 +665,18 @@ class WorldInstance {
   [[nodiscard]] double sample_mob_radius(Mob kind, Rarity rarity, double scale = 1.0);
   void announce_spawn(Mob kind, Rarity rarity);
   void queue_chat(ChatEvent event);
-  core::EntityId spawn_mob_with_radius(Mob kind, Rarity rarity, core::Vec2 position, double radius,
-                                       core::QuadTree* index = nullptr);
+  core::EntityId spawn_mob_with_radius(Mob kind, Rarity rarity, core::Vec2 position, double radius);
   struct MobPlacement {
     core::Vec2 position;
     double radius;
   };
   std::optional<MobPlacement> plan_mob_spawn(Mob kind, Rarity rarity, core::Vec2 position,
-                                              double radius_scale, core::QuadTree* index);
+                                              double radius_scale);
   core::EntityId spawn_mob_near(Mob kind, Rarity rarity, core::Vec2 position,
-                                double radius_scale = 1.0, core::QuadTree* index = nullptr);
+                                double radius_scale = 1.0);
   [[nodiscard]] std::uint32_t flower_appearance(core::LifeId life) const;
   void apply_fixture(fixtures::Kind kind);
-  void rebuild_snapshot(bool bodies_only = false);
+  void rebuild_snapshot();
   std::optional<core::Vec2> available_spawn(core::AccountId account = {});
   std::optional<TransferPlayer> transfer_snapshot_impl(core::AccountId account,
       core::LifeId expected_life, bool marked) const;
@@ -820,7 +811,6 @@ class WorldInstance {
     core::EntityId body;
   };
   std::deque<PendingPickup> pending_pickups_;
-  std::set<core::EntityId> reserved_drops_;
   std::size_t submitted_pickups_{};
   double next_defeat_commit_{};
   std::string drop_epoch_;
@@ -832,7 +822,6 @@ class WorldInstance {
     pending,
     current
   };
-  core::QuadTree entity_index_;
   core::QuadTree entity_query_index_;
   double entity_query_maximum_radius_{};
   std::vector<double> entity_query_radii_;

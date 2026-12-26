@@ -65,7 +65,7 @@ QuadTree::QuadTree(Aabb bounds, std::size_t capacity, unsigned max_depth)
 }
 
 void QuadTree::clear() {
-  // The simulation rebuilds this index every step. Retain each node's item storage.
+  // Retain each node's item storage across rebuilds.
   for (auto& node : nodes_) {
     node.items.clear();
     node.children = {{-1, -1, -1, -1}};
@@ -244,19 +244,7 @@ void QuadTree::compact_at(std::size_t node_index) {
 }
 
 void QuadTree::query(const Aabb& area, std::vector<std::size_t>& out) const {
-  if (!area.valid()) {
-    throw std::invalid_argument("Quadtree query box is invalid");
-  }
-  out.clear();
-  if (size_ == 0) {
-    return;
-  }
-  auto append = [&out](std::size_t id) {
-    out.push_back(id);
-    return false;
-  };
-  (void)any_at(0, area, append);
-  std::sort(out.begin(), out.end());
+  query_if(area, out, [](std::size_t) { return true; });
 }
 
 }  // namespace florr::core

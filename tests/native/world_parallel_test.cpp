@@ -12,6 +12,7 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace app = florr::app;
@@ -346,6 +347,150 @@ void crowded_world(std::size_t threads) {
         "single world did not use a bounded worker pool");
 }
 
+void mass_rewards_and_summons() {
+  world::WorldInstance serial(core::WorldInstanceId(1), map("a"), 91, catalog());
+  world::WorldInstance parallel(core::WorldInstanceId(1), map("a"), 91, catalog());
+  app::WorldRouter router(parallel, catalog(), 6);
+  const auto step = [&](double dt) {
+    serial.step(dt);
+    router.step(dt);
+    check(serial.digest() == parallel.digest(), "mass reward or summon state diverged");
+    check(serial.events().size() == parallel.events().size(), "mass event count diverged");
+    auto expected = serial.events().begin();
+    for (const auto& event : parallel.events()) {
+      check(expected->sequence == event.sequence && expected->entity == event.entity &&
+                world_event_name(*expected) == world_event_name(event) &&
+                describe_world_event(*expected).value == describe_world_event(event).value,
+            "mass event ordering diverged");
+      ++expected;
+    }
+  };
+  for (auto* instance : {&serial, &parallel}) {
+    for (unsigned i = 1; i <= 32; ++i) {
+      instance->set_reentry_point(core::AccountId(i), core::Vec2{400.0 + i * 100, 500});
+      instance->enqueue_join(core::AccountId(i), core::ConnectionId(i));
+    }
+  }
+  step(.06);
+  for (auto* instance : {&serial, &parallel}) {
+    check(instance->players().records().size() == 32, "mass fixture admission failed");
+    for (unsigned i = 0; i < 8192; ++i) {
+      instance->spawn_drop(world::Petal::basic, world::Rarity::rare, {1500, 1600},
+                           core::AccountId(100 + i % 64));
+    }
+    for (unsigned i = 0; i < 48; ++i) {
+      const auto* owner = instance->players().find_account(core::AccountId(1 + i % 20));
+      const auto summon = instance->spawn_mob_from_catalog(
+          world::Mob::ant_soldier, world::Rarity::common, {500.0 + 60 * i, 900});
+      auto* value = instance->profile(summon);
+      value->owner = owner->account;
+      value->owner_life = owner->life;
+      value->knockback = {0, 20};
+      value->lifetime = instance->elapsed() + (i < 40 ? .55 : 1.5);
+      const auto mob = instance->spawn_mob_from_catalog(
+          world::Mob::spider, world::Rarity::common, {500.0 + 60 * i, 1200});
+      if (i % 2 == 0) {
+        auto* victim = instance->profile(mob);
+        victim->status.poison_dps = 1e6;
+        victim->status.poison_until = instance->elapsed() + 1;
+      }
+    }
+  }
+  step(.25);
+  step(.25);
+  check(serial.drops().size() == 64, "different owners merged or compatible drops missed");
+  for (const auto& drop : serial.drops()) {
+    const auto sequence = 8192 - 64 + 1 + (drop.owner.value() - 100);
+    check(drop.count == 128 && drop.key.ends_with(":" + std::to_string(sequence)),
+          "merge did not preserve newest key or stack count");
+  }
+  struct Receipts {
+    std::vector<std::pair<core::AccountId, core::EntityId>> claims;
+    std::size_t waiting{};
+    std::size_t confirmed{};
+    bool visible{true};
+  } first, second;
+  const auto prepare = [](world::WorldInstance& instance, Receipts& receipts) {
+    instance.set_reward_batches({}, [&receipts, &instance](
+        std::span<const world::PickupRequest> requests) -> std::optional<std::vector<bool>> {
+      receipts.visible &= instance.drops().size() + receipts.confirmed == 2368;
+      if (requests.empty()) {
+        std::vector<bool> results(std::exchange(receipts.waiting, 0), true);
+        results.at(3) = false;
+        receipts.confirmed += results.size() - 1;
+        return results;
+      }
+      for (const auto& request : requests) {
+        receipts.claims.emplace_back(request.account, request.drop->entity);
+      }
+      if (receipts.claims.size() == requests.size()) {
+        receipts.waiting = requests.size();
+        return std::nullopt;
+      }
+      receipts.confirmed += requests.size();
+      return std::vector<bool>(requests.size(), true);
+    });
+    for (unsigned i = 0; i < 2304; ++i) {
+      const auto id = instance.spawn_drop(world::Petal::light, world::Rarity::common, {550, 500},
+                                          i % 2 ? core::AccountId(2) : core::AccountId{});
+      instance.profile(id)->next_action_time = instance.elapsed();
+    }
+  };
+  prepare(serial, first);
+  prepare(parallel, second);
+  step(.06);
+  check(first.waiting && serial.drops().size() == 2368, "pickup removed before receipt");
+  step(.06);
+  check(first.claims == second.claims && first.claims.size() == 2304 && serial.drops().size() == 65,
+        "pending or batched pickup duplicated, lost or reordered");
+  for (std::size_t i = 0; i < first.claims.size(); ++i) {
+    check(first.claims[i].first == core::AccountId(1 + i % 2), "public/private pickup arbitration");
+  }
+  step(.06);
+  check(first.claims.size() == 2304 && serial.drops().back().entity == first.claims[3].second,
+        "failed pickup retired or retried before cooldown");
+  step(.5);
+  check(first.visible && second.visible && first.claims == second.claims &&
+            first.claims.size() == 2305 && first.claims.back() == first.claims[3] &&
+            serial.drops().size() == 64,
+        "partial receipt did not retire only confirmed pickups between batches");
+}
+
+void mixed_web_field() {
+  world::WorldInstance instance(core::WorldInstanceId(1), map("a"), 91, catalog());
+  const core::AccountId account(1);
+  instance.set_reentry_point(account, core::Vec2{500, 500});
+  instance.enqueue_loadout(account, {});
+  instance.enqueue_join(account, core::ConnectionId(1));
+  instance.step(.06);
+  const auto* player = instance.players().find_account(account);
+  const auto target = instance.spawn_mob(world::Mob::rock, {700, 500}, 30, 100);
+  const auto outside = instance.spawn_mob(world::Mob::rock, {900, 500}, 30, 100);
+  const auto add_web = [&](bool hostile) {
+    const auto id = instance.spawn_entity(world::EntityKind::petal, "Web", {700, 500},
+        hostile ? 300 : 80, 1, hostile ? core::AccountId{} : account,
+        hostile ? core::LifeId{} : player->life);
+    auto& value = *instance.profile(id);
+    value.petal = world::Petal::web;
+    value.rarity = world::Rarity::common;
+    value.hostile = hostile;
+    value.native_web = true;
+    value.lifetime = instance.elapsed() + 1;
+  };
+  for (unsigned i = 0; i < 64; ++i) add_web(true);
+  add_web(false);
+  for (unsigned pass = 0; pass < 2; ++pass) {
+    if (pass) {
+      for (unsigned i = 0; i < 63; ++i) add_web(false);
+    }
+    instance.step(.06);
+    check(instance.profile(player->body)->status.web_slow_factor == .3 &&
+              instance.profile(target)->status.web_slow_factor < 1 &&
+              instance.profile(outside)->status.web_slow_factor == 1,
+          "dense hostile and player webs lost faction or range filtering");
+  }
+}
+
 void exceptions_join_workers_and_release_dispatchers(bool overlap = false) {
   Fixture fixture(2);
   fixture.router.step(0.06);
@@ -405,6 +550,8 @@ int main() {
     exceptions_join_workers_and_release_dispatchers();
     exceptions_join_workers_and_release_dispatchers(true);
     crowded_world(4);
+    mass_rewards_and_summons();
+    mixed_web_field();
     natural_super_eternal_conversion();
     natural_super_cooldowns(1);
     natural_super_cooldowns(3);

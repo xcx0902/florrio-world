@@ -49,6 +49,11 @@ class EntityTable {
   std::default_sentinel_t end() const { return {}; }
   [[nodiscard]] std::size_t slot_count() const { return slots_.size(); }
 
+  // Only for slot scans while insertion and retirement are paused.
+  [[nodiscard]] Entry* find_slot(std::size_t slot) {
+    return slot < slots_.size() ? slots_[slot].get() : nullptr;
+  }
+
   [[nodiscard]] const T* find(core::EntityId id) const {
     if (id.slot >= slots_.size()) return nullptr;
     const auto& current = slots_[id.slot];
