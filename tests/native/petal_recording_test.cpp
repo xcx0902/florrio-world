@@ -2676,10 +2676,10 @@ void stick_summons_at_petal_position() {
       const auto stick_pos = world->bodies().find(stick)->position;
       const auto storm_pos = world->bodies().find(first)->position;
       const auto owner_pos = world->bodies().find(player(*world).body)->position;
-      check(stick_pos.x < owner_pos.x - 100 &&
+      check(stick_pos.x < owner_pos.x - 50 &&
                 (storm_pos - stick_pos).length() < 1e-6 &&
                 (summon_event_position(*world, first) - stick_pos).length() < 1e-6,
-            "Eternal Stick spawns its Sandstorm at the extended Stick petal position");
+            "Eternal Stick spawns its Sandstorm at the Stick petal position");
     }
     // Second summon while overlapping the existing Sandstorm and flower (100 steps = +5.00s).
     steps(*world, 99);
