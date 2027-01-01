@@ -32,16 +32,9 @@
     const trackedOffscreens = new WeakSet();
     const callbacks = {
       guildFillRect: null,
-      extFillRect: null,
-      extStrokeRect: null,
       guildFill: null,
-      extFill: null,
       guildStroke: null,
-      extStroke: null,
       guildClip: null,
-      extSave: null,
-      extRestore: null,
-      extClip: null,
       superCraftRoundRect: null,
       guildStrokeTextMain: null,
       guildStrokeTextOff: null,
@@ -49,11 +42,8 @@
       guildFillTextOff: null,
       superCraftFillTextMain: null,
       superCraftFillTextOff: null,
-      extFillTextMain: null,
-      extFillTextOff: null,
       guildDrawImageMain: null,
       superCraftDrawImageMain: null,
-      extDrawImageMain: null,
       clearMain: [],
       clearOff: [],
       resetPanelState: [],
@@ -266,7 +256,6 @@
               : origFillText.call(this, drawText, x, y, maxW);
             if (guildRes && guildRes.post) guildRes.post(this);
             if (callbacks.superCraftFillTextMain) callbacks.superCraftFillTextMain(this, rawText, x, y);
-            if (panelMode && callbacks.extFillTextMain) callbacks.extFillTextMain(this, rawText, x, y);
             return res;
           }
           const guildOff = (panelMode || squadTextMode) && callbacks.guildFillTextOff
@@ -281,7 +270,6 @@
             : origFillText.call(this, drawText, x, y, maxW);
           if (guildOff && guildOff.post) guildOff.post(this);
           if (callbacks.superCraftFillTextOff) callbacks.superCraftFillTextOff(this, rawText, x, y);
-          if (panelMode && callbacks.extFillTextOff) callbacks.extFillTextOff(this, rawText, x, y);
           return res;
         };
         proto.fillText = textMap.fillText;
@@ -374,7 +362,7 @@
     if (mainProto) {
       const names = [
         'beginPath', 'moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'arcTo',
-        'rect', 'save', 'restore', 'clip', 'fillRect', 'strokeRect', 'fill',
+        'rect', 'clip', 'fillRect', 'fill',
         'stroke', 'drawImage',
       ];
       for (const name of names) {
@@ -447,26 +435,12 @@
           return orig.rect.call(this, x, y, w, h);
         };
       }
-      if (orig.save) {
-        panelWrappers.save = function () {
-          if (reentrantDepth === 0 && isMainCanvas(this) && callbacks.extSave) callbacks.extSave();
-          return orig.save.call(this);
-        };
-      }
-      if (orig.restore) {
-        panelWrappers.restore = function () {
-          const res = orig.restore.call(this);
-          if (reentrantDepth === 0 && isMainCanvas(this) && callbacks.extRestore) callbacks.extRestore(this);
-          return res;
-        };
-      }
       if (orig.clip) {
         panelWrappers.clip = function (a, b) {
           const argc = arguments.length;
           const res = argc === 0 ? orig.clip.call(this) : argc === 1 ? orig.clip.call(this, a) : orig.clip.call(this, a, b);
           if (reentrantDepth === 0 && isMainCanvas(this)) {
             if (callbacks.guildClip && (argc === 0 || typeof a === 'string')) callbacks.guildClip(this);
-            if (callbacks.extClip) callbacks.extClip();
           }
           return res;
         };
@@ -477,16 +451,6 @@
           if (reentrantDepth === 0 && isMainCanvas(this)) {
             const style = this.fillStyle;
             if (callbacks.guildFillRect) callbacks.guildFillRect(this, x, y, w, h, style);
-            if (callbacks.extFillRect) callbacks.extFillRect(this, x, y, w, h, style);
-          }
-          return res;
-        };
-      }
-      if (orig.strokeRect) {
-        panelWrappers.strokeRect = function (x, y, w, h) {
-          const res = orig.strokeRect.call(this, x, y, w, h);
-          if (reentrantDepth === 0 && isMainCanvas(this) && callbacks.extStrokeRect) {
-            callbacks.extStrokeRect(this, x, y, w, h, this.strokeStyle);
           }
           return res;
         };
@@ -498,7 +462,6 @@
           if (reentrantDepth === 0 && argc === 0 && isMainCanvas(this) && hasPath(this.canvas)) {
             const style = this.strokeStyle;
             if (callbacks.guildStroke) callbacks.guildStroke(this, style);
-            if (callbacks.extStroke) callbacks.extStroke(this, style);
           }
           return res;
         };
@@ -508,7 +471,6 @@
           if (!hasPath(ctx.canvas)) return;
           const style = ctx.fillStyle;
           if (callbacks.guildFill) callbacks.guildFill(ctx, style);
-          if (callbacks.extFill) callbacks.extFill(ctx, style);
         };
         panelWrappers.fill = function (a, b) {
           const argc = arguments.length;
@@ -568,9 +530,6 @@
           if (!handledByGuild) res = drawOrig();
           if (callbacks.superCraftDrawImageMain) {
             callbacks.superCraftDrawImageMain(this, img, argc, sx, sy, sw, sh, dx, dy, dw, dh);
-          }
-          if (panelMode && callbacks.extDrawImageMain) {
-            callbacks.extDrawImageMain(this, img, sx, sy, sw, sh, dx, dy, dw, dh);
           }
           return res;
         };
@@ -1986,7 +1945,7 @@
   // 1. Replaces native UI/Guild/Leader text on Officer rows with localized "(Officer)"
   //    across all 7 client languages while preserving exact native layout/outline/scroll.
   // 2. Replaces native UI/Guild/Members count with the real total out of 200 and draws
-  //    native-styled "◀ 1/2 ▶" pagination controls when totalMembers > 100.
+  //    Officer toggle buttons for guild leaders (all 200 members render natively without pagination).
   function installGuildUiEnhancer() {
     if (typeof CanvasRenderingContext2D === 'undefined') return;
     const tokenPattern = /^[0-9a-f]{64}$/;
@@ -2083,7 +2042,7 @@
       maxMembers: 200,
       page: 0,
       pageCount: 1,
-      pageSize: 100,
+      pageSize: 200,
       officerCount: 0,
       maxOfficers: 10,
       isLeader: false,
@@ -2102,8 +2061,6 @@
     let guildStateLoaded = false;
     let lastFetchAt = 0;
     let fetchInFlight = false;
-    let pagePostInFlight = false;
-    let pendingGuildPage = null;
     let officerPostInFlight = false;
     let guildMutationSeq = 0;
     let lastGuildHeaderSeenAt = -Infinity;
@@ -2128,9 +2085,9 @@
         totalMembers,
         ownMembers,
         maxMembers: Number(data.maxMembers) || 200,
-        page: Number(data.page) || 0,
-        pageCount: Math.max(1, Number(data.pageCount) || 1),
-        pageSize: Number(data.pageSize) || 100,
+        page: 0,
+        pageCount: 1,
+        pageSize: Number(data.pageSize) || 200,
         officerCount: Number(data.officerCount) || 0,
         maxOfficers: Number(data.maxOfficers) || 10,
         isLeader: Boolean(data.isLeader),
@@ -2162,7 +2119,7 @@
     };
 
     async function refreshGuildState(force = false) {
-      if (fetchInFlight || pagePostInFlight || pendingGuildPage !== null || officerPostInFlight ||
+      if (fetchInFlight || officerPostInFlight ||
           typeof window.fetch !== 'function') return;
       const now = performance.now();
       if (!force && now - lastFetchAt < 1500) return;
@@ -2183,7 +2140,7 @@
         });
         if (resp.ok) {
           const data = await resp.json();
-          if (seq === guildMutationSeq && !pagePostInFlight && pendingGuildPage === null && !officerPostInFlight) {
+          if (seq === guildMutationSeq && !officerPostInFlight) {
             applyGuildState(data);
           }
         }
@@ -2203,62 +2160,6 @@
         void refreshGuildState(Boolean(force || justWoke));
       }
     };
-
-    async function requestGuildPage(targetPage, fromQueue = false) {
-      if (typeof window.fetch !== 'function') return;
-      const token = readToken();
-      if (!token) return;
-      const clamped = Math.max(0, Math.min(guildState.pageCount - 1, targetPage));
-      if (!fromQueue && clamped === guildState.page && pendingGuildPage === null) return;
-      ++guildMutationSeq;
-      lastFetchAt = performance.now();
-      if (pagePostInFlight) {
-        pendingGuildPage = clamped;
-        guildState = { ...guildState, page: clamped };
-        return;
-      }
-      pagePostInFlight = true;
-      const seq = guildMutationSeq;
-      const prevPage = guildState.page;
-      guildState = { ...guildState, page: clamped };
-      try {
-        const resp = await window.fetch('/world/accounts/guild-ui', {
-          method: 'POST',
-          headers: {
-            Authorization: 'Bearer ' + token,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ page: clamped }),
-          cache: 'no-store',
-          credentials: 'omit',
-          referrerPolicy: 'no-referrer',
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          if (pendingGuildPage !== null) {
-            applyGuildState({ ...data, page: pendingGuildPage });
-          } else if (seq === guildMutationSeq) {
-            applyGuildState(data);
-          }
-        } else if (seq === guildMutationSeq && pendingGuildPage === null) {
-          guildState = { ...guildState, page: prevPage };
-        }
-      } catch {
-        if (seq === guildMutationSeq && pendingGuildPage === null) {
-          guildState = { ...guildState, page: prevPage };
-        }
-      } finally {
-        pagePostInFlight = false;
-        lastFetchAt = performance.now();
-        if (pendingGuildPage !== null) {
-          const nextPage = pendingGuildPage;
-          pendingGuildPage = null;
-          if (nextPage !== clamped) {
-            void requestGuildPage(nextPage, true);
-          }
-        }
-      }
-    }
 
     async function requestSetOfficer(targetName, promote, displayName = targetName) {
       if (officerPostInFlight || typeof window.fetch !== 'function' || !targetName) return;
@@ -2298,7 +2199,7 @@
         });
         if (resp.ok) {
           const data = await resp.json();
-          if (seq === guildMutationSeq && !pagePostInFlight && pendingGuildPage === null) {
+          if (seq === guildMutationSeq) {
             applyGuildState(data);
           }
         } else if (seq === guildMutationSeq) {
@@ -2343,7 +2244,7 @@
         });
         if (resp.ok) {
           const data = await resp.json();
-          if (seq === guildMutationSeq && !pagePostInFlight && pendingGuildPage === null) {
+          if (seq === guildMutationSeq) {
             applyGuildState(data);
           }
         }
@@ -2355,8 +2256,6 @@
     let pointerY = -1;
     let pointerOnCanvas = false;
     let cursorForced = false;
-    let prevBtnRect = null;
-    let nextBtnRect = null;
     let officerBtnRects = [];
     let lastGuildHeader = null;
     let lastScrollBox = null;
@@ -2716,112 +2615,6 @@
       return anyHovered;
     };
 
-    const drawPagerControls = (ctx, centerX, anchorCy, fontSize, now, leaveLeft = Infinity) => {
-      if (!guildState.inGuild || guildState.pageCount <= 1) {
-        prevBtnRect = null;
-        nextBtnRect = null;
-        return false;
-      }
-      const alpha = Number.isFinite(ctx.globalAlpha) ? Math.max(0, Math.min(1, ctx.globalAlpha)) : 1;
-      if (alpha <= 0.01) return false;
-      const u = Math.max(0.45, fontSize / 16);
-      const btnW = 25 * u;
-      const btnH = 22 * u;
-      const btnR = 4 * u;
-      const gap = 6 * u;
-      const pageLabel = `${guildState.page + 1}/${guildState.pageCount}`;
-      let anyHovered = false;
-
-      reentrant = true;
-      sharedCanvasPath.enterReentrant();
-      try {
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.globalAlpha = alpha;
-        const labelSize = Math.max(10, 13 * u);
-        ctx.font = `700 ${labelSize}px Game, Ubuntu, Microsoft YaHei, sans-serif`;
-        const labelW = ctx.measureText(pageLabel).width;
-
-        const totalW = btnW + gap + labelW + gap + btnW;
-        let leftStart = centerX - totalW / 2;
-        if (Number.isFinite(leaveLeft)) {
-          const maxRight = leaveLeft - 28 * u;
-          if (leftStart + totalW > maxRight) {
-            leftStart = maxRight - totalW;
-          }
-        }
-        const top = anchorCy - btnH / 2;
-        const prevLeft = leftStart;
-        const textCx = prevLeft + btnW + gap + labelW / 2;
-        const nextLeft = prevLeft + btnW + gap + labelW + gap;
-
-        const canPrev = guildState.page > 0;
-        const canNext = guildState.page + 1 < guildState.pageCount;
-
-        prevBtnRect = {
-          left: prevLeft,
-          top,
-          right: prevLeft + btnW,
-          bottom: top + btnH,
-          enabled: canPrev,
-          time: now,
-        };
-        nextBtnRect = {
-          left: nextLeft,
-          top,
-          right: nextLeft + btnW,
-          bottom: top + btnH,
-          enabled: canNext,
-          time: now,
-        };
-
-        const overPrev = pointerOnCanvas && canPrev &&
-          pointerX >= prevBtnRect.left && pointerX <= prevBtnRect.right &&
-          pointerY >= prevBtnRect.top && pointerY <= prevBtnRect.bottom;
-        const overNext = pointerOnCanvas && canNext &&
-          pointerX >= nextBtnRect.left && pointerX <= nextBtnRect.right &&
-          pointerY >= nextBtnRect.top && pointerY <= nextBtnRect.bottom;
-        anyHovered = overPrev || overNext;
-
-        const drawBtn = (rect, glyph, enabled, hovered) => {
-          drawRoundedPath(ctx, rect.left, rect.top, btnW, btnH, btnR);
-          ctx.lineWidth = Math.max(2, 3 * u);
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = !enabled ? '#38585a' : '#3d8f94';
-          ctx.stroke();
-          ctx.fillStyle = !enabled ? '#4e777a' : hovered ? '#6fd6dc' : '#58c4ca';
-          ctx.fill();
-
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.lineJoin = 'round';
-          ctx.lineWidth = Math.max(1.5, labelSize * 0.2);
-          ctx.strokeStyle = '#000000';
-          ctx.fillStyle = enabled ? '#ffffff' : '#b8cccc';
-          const cx = rect.left + btnW / 2;
-          const cy = rect.top + btnH / 2 + 0.5 * u;
-          ctx.strokeText(glyph, cx, cy);
-          ctx.fillText(glyph, cx, cy);
-        };
-
-        drawBtn(prevBtnRect, '◀', canPrev, overPrev);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = Math.max(1.5, labelSize * 0.2);
-        ctx.strokeStyle = '#000000';
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeText(pageLabel, textCx, anchorCy + 0.5 * u);
-        ctx.fillText(pageLabel, textCx, anchorCy + 0.5 * u);
-        drawBtn(nextBtnRect, '▶', canNext, overNext);
-        ctx.restore();
-      } finally {
-        reentrant = false;
-        sharedCanvasPath.leaveReentrant();
-      }
-      return anyHovered;
-    };
-
     const maybeDrawGuildOverlays = (ctx, leaveBox, now) => {
       if (!guildState.inGuild || !lastGuildHeader || now - lastGuildHeader.time > 100) return;
       if (lastFooterHeader === lastGuildHeader) return;
@@ -2831,9 +2624,8 @@
       if (leaveBox.right > lastGuildHeader.cx + 380 * u) return;
       lastFooterHeader = lastGuildHeader;
       const overOfficer = drawOfficerToggleButtons(ctx, leaveBox, now);
-      const overPager = drawPagerControls(ctx, lastGuildHeader.cx, leaveBox.cy, lastGuildHeader.fontSize, now, leaveBox.left);
       if (ctx.canvas?.style) {
-        if (overOfficer || overPager) {
+        if (overOfficer) {
           ctx.canvas.style.cursor = 'pointer';
           cursorForced = true;
         } else if (cursorForced) {
@@ -3542,7 +3334,7 @@
     };
 
     const handleMove = (event) => {
-      if (!canvasHooks.isPanelMode() && !prevBtnRect && !nextBtnRect && officerBtnRects.length === 0) return;
+      if (!canvasHooks.isPanelMode() && officerBtnRects.length === 0) return;
       const pt = eventToPoint(event);
       if (!pt) {
         pointerOnCanvas = false;
@@ -3554,22 +3346,18 @@
     };
 
     const handlePress = (event) => {
-      if (!prevBtnRect && !nextBtnRect && officerBtnRects.length === 0) return;
+      if (officerBtnRects.length === 0) return;
       const pt = eventToPoint(event);
       if (!pt) return;
       const touch = event.type === 'touchstart' || event.type === 'touchend' || event.pointerType === 'touch';
-      const hitPrev = hitBtn(prevBtnRect, pt.x, pt.y, touch);
-      const hitNext = !hitPrev && hitBtn(nextBtnRect, pt.x, pt.y, touch);
       let hitOfficer = null;
-      if (!hitPrev && !hitNext && officerBtnRects.length > 0) {
-        for (let i = 0; i < officerBtnRects.length; ++i) {
-          if (hitBtn(officerBtnRects[i], pt.x, pt.y, touch)) {
-            hitOfficer = officerBtnRects[i];
-            break;
-          }
+      for (let i = 0; i < officerBtnRects.length; ++i) {
+        if (hitBtn(officerBtnRects[i], pt.x, pt.y, touch)) {
+          hitOfficer = officerBtnRects[i];
+          break;
         }
       }
-      if (!hitPrev && !hitNext && !hitOfficer) return;
+      if (!hitOfficer) return;
       const now = performance.now();
       let shouldTrigger = false;
       if (event.type === 'pointerdown') {
@@ -3581,9 +3369,7 @@
       }
       if (shouldTrigger) {
         lastPressAt = now;
-        if (hitPrev && prevBtnRect?.enabled) void requestGuildPage(guildState.page - 1);
-        else if (hitNext && nextBtnRect?.enabled) void requestGuildPage(guildState.page + 1);
-        else if (hitOfficer && hitOfficer.enabled) {
+        if (hitOfficer.enabled) {
           void requestSetOfficer(hitOfficer.name, !hitOfficer.isOfficer, hitOfficer.displayName);
         }
       }
@@ -3643,11 +3429,8 @@
       value: Object.freeze({
         getState: () => ({ ...guildState }),
         refresh: () => refreshGuildState(true),
-        setPage: (p) => requestGuildPage(Number(p)),
         setOfficer: (name, promote) => requestSetOfficer(String(name || ''), Boolean(promote)),
         runCommand: (cmd) => requestGuildCommand(String(cmd || '')),
-        getPrevRect: () => (prevBtnRect ? { ...prevBtnRect } : null),
-        getNextRect: () => (nextBtnRect ? { ...nextBtnRect } : null),
         getOfficerButtons: () => officerBtnRects.map((r) => ({ ...r })),
       }),
       configurable: false,
@@ -3658,118 +3441,44 @@
   let resetReportedClientLang = null;
 
   function installExtendedSettingsAndTalentPresets() {
-    if (typeof CanvasRenderingContext2D === 'undefined') return;
-
     const settingsI18n = [
       {
         lang: 'en_US',
-        hideOther: 'Hide other petals',
-        equipDrops: 'Equip drops',
         autoSwitch: 'Auto-switch talents',
         hideDrops: 'Hide drops below Legendary',
-        presetTitle: (n) => `Talent Preset ${n}`,
-        savedHint: (c) => `${c} talents · Click: Load · Right-click: Save`,
-        emptyHint: 'Empty · Click to save current talents',
-        loadedMsg: (n) => `Loaded Talent Preset ${n}`,
-        savedMsg: (n) => `Saved Talent Preset ${n}`,
-        deletedMsg: (n) => `Cleared Talent Preset ${n}`,
-        tpErrMsg: 'Not enough TP for this preset',
       },
       {
         lang: 'zh_CN',
-        hideOther: '隐藏其他人的花瓣',
-        equipDrops: '自动装备掉落物',
         autoSwitch: '联动切换天赋',
         hideDrops: '隐藏传奇以下花瓣掉落',
-        presetTitle: (n) => `天赋预设 ${n}`,
-        savedHint: (c) => `已存 ${c} 项 · 左键加载 / 右键覆盖保存`,
-        emptyHint: '空槽位 · 点击保存当前天赋',
-        loadedMsg: (n) => `已切换天赋预设 ${n}`,
-        savedMsg: (n) => `已保存天赋预设 ${n}`,
-        deletedMsg: (n) => `已清空天赋预设 ${n}`,
-        tpErrMsg: '当前等级天赋点不足，无法应用预设',
       },
       {
         lang: 'zh_TW',
-        hideOther: '隱藏其他玩家的花瓣',
-        equipDrops: '裝備掉落物',
         autoSwitch: '連動切換天賦',
         hideDrops: '隱藏傳奇以下花瓣掉落',
-        presetTitle: (n) => `天賦預設 ${n}`,
-        savedHint: (c) => `已存 ${c} 項 · 左鍵載入 / 右鍵覆蓋保存`,
-        emptyHint: '空槽位 · 點擊保存目前天賦',
-        loadedMsg: (n) => `已切換天賦預設 ${n}`,
-        savedMsg: (n) => `已保存天賦預設 ${n}`,
-        deletedMsg: (n) => `已清空天賦預設 ${n}`,
-        tpErrMsg: '目前等級天賦點不足',
       },
       {
         lang: 'ja_JP',
-        hideOther: '他のプレイヤーの花びらを表示しない',
-        equipDrops: '拾得物を装備する',
         autoSwitch: '装備切替時にタレント連動',
         hideDrops: 'レジェンダリー未満の花びらドロップを非表示',
-        presetTitle: (n) => `能力プリセット ${n}`,
-        savedHint: (c) => `${c}件保存 · 左クリック:適用 / 右クリック:保存`,
-        emptyHint: '空き · クリックで現在の能力を保存',
-        loadedMsg: (n) => `能力プリセット ${n} を適用しました`,
-        savedMsg: (n) => `能力プリセット ${n} を保存しました`,
-        deletedMsg: (n) => `能力プリセット ${n} を削除しました`,
-        tpErrMsg: 'TPが不足しています',
       },
       {
         lang: 'pt_BR',
-        hideOther: 'Esconder pétalas dos outros',
-        equipDrops: 'Equipar drops',
         autoSwitch: 'Trocar talentos com loadout',
         hideDrops: 'Esconder drops abaixo de Lendário',
-        presetTitle: (n) => `Preset de Talentos ${n}`,
-        savedHint: (c) => `${c} talentos · Clique: Carregar · Direito: Salvar`,
-        emptyHint: 'Vazio · Clique para salvar talentos atuais',
-        loadedMsg: (n) => `Preset ${n} carregado`,
-        savedMsg: (n) => `Preset ${n} salvo`,
-        deletedMsg: (n) => `Preset ${n} limpo`,
-        tpErrMsg: 'TP insuficiente para este preset',
       },
       {
         lang: 'ru_RU',
-        hideOther: 'Скрыть чужие лепестки',
-        equipDrops: 'Надевать подобранные лепестки',
         autoSwitch: 'Авто-смена талантов',
         hideDrops: 'Скрыть дроп ниже Легендарного',
-        presetTitle: (n) => `Пресет талантов ${n}`,
-        savedHint: (c) => `${c} талантов · ЛКМ: Загрузить / ПКМ: Сохранить`,
-        emptyHint: 'Пусто · Нажмите для сохранения',
-        loadedMsg: (n) => `Пресет ${n} загружен`,
-        savedMsg: (n) => `Пресет ${n} сохранён`,
-        deletedMsg: (n) => `Пресет ${n} очищен`,
-        tpErrMsg: 'Недостаточно очков талантов',
       },
       {
         lang: 'vi_VN',
-        hideOther: 'Ẩn cánh hoa bên ngoài',
-        equipDrops: 'Tự động trang bị',
         autoSwitch: 'Tự đổi thiên phú theo bộ',
         hideDrops: 'Ẩn cánh hoa dưới Truyền Thuyết',
-        presetTitle: (n) => `Bộ Thiên Phú ${n}`,
-        savedHint: (c) => `${c} điểm · Nhấn: Nạp / Chuột phải: Lưu`,
-        emptyHint: 'Trống · Nhấn để lưu thiên phú hiện tại',
-        loadedMsg: (n) => `Đã nạp bộ thiên phú ${n}`,
-        savedMsg: (n) => `Đã lưu bộ thiên phú ${n}`,
-        deletedMsg: (n) => `Đã xóa bộ thiên phú ${n}`,
-        tpErrMsg: 'Không đủ điểm thiên phú',
       },
     ];
 
-    const talentTitleToLang = new Map([
-      ['Talents', 'en_US'],
-      ['天赋', 'zh_CN'],
-      ['天賦', 'zh_TW'],
-      ['能力', 'ja_JP'],
-      ['Talentos', 'pt_BR'],
-      ['Таланты', 'ru_RU'],
-      ['Thiên Phú', 'vi_VN'],
-    ]);
     const normalizeClientLang = (raw) => {
       const lower = String(raw || '').trim().toLowerCase().replace(/_/g, '-');
       if (!lower) return '';
@@ -3822,11 +3531,8 @@
     const guessBrowserLang = () => (
       normalizeClientLang(typeof navigator !== 'undefined' ? navigator?.language : '') || 'en_US'
     );
-    const hideOtherByText = new Map(settingsI18n.map((entry) => [entry.hideOther, entry]));
-    const equipDropsByText = new Map(settingsI18n.map((entry) => [entry.equipDrops, entry]));
     const i18nByLang = new Map(settingsI18n.map((entry) => [entry.lang, entry]));
     let activeLang = readAuthoritativeClientLang() || guessBrowserLang();
-    let observedPanelLang = false;
     let lastReportedLang = '';
     let lastReportedLangToken = '';
     let langRetryAfter = 0;
@@ -3874,10 +3580,6 @@
         if (nativeLang !== activeLang) activeLang = nativeLang;
         syncClientLanguage(nativeLang, force);
         return nativeLang;
-      }
-      if (observedPanelLang && activeLang) {
-        syncClientLanguage(activeLang, force);
-        return activeLang;
       }
       return '';
     };
@@ -4090,1219 +3792,181 @@
       }
     };
 
-    let reentrant = false;
-    let pointerOnCanvas = false;
-    let pointerX = -1;
-    let pointerY = -1;
-    let cursorForced = false;
-    let lastClickAt = 0;
-    let longPressTimer = null;
-    let longPressSlot = -1;
-    let longPressTriggered = false;
-
-    const recentPanels = [];
-    const recentSmallSquares = [];
-    let lastHideOtherBox = null;
-    let settingsRows = [];
-    let settingsExtRect = null;
-    let talentButtons = [];
-    let talentColumnRect = null;
-    let wasInOverlay = false;
-    let pressedInOverlay = false;
-    let dispatchingSynthetic = false;
-    let lastTalentsTitleAt = 0;
-    let lastTalentsPanel = null;
-    let lastTalentsCloseBtn = null;
-    let talentsButtonsDrawnFrameAt = 0;
-
-    let autoSwitchProgress = 0;
-    let hideDropsProgress = 0;
-    let cbAnimInit = false;
-    let lastCbAnimAt = 0;
-
-    const offscreenTags = new WeakMap();
-
-    const getMatrix = (ctx) => {
-      if (typeof ctx.getTransform === 'function') return ctx.getTransform();
-      return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+    const utf8Encoder = typeof TextEncoder === 'function' ? new TextEncoder() : null;
+    const encodeUtf8Bytes = (str) => {
+      const text = String(str ?? '');
+      if (utf8Encoder) return utf8Encoder.encode(text);
+      const out = [];
+      for (let i = 0; i < text.length; ++i) {
+        let cp = text.codePointAt(i);
+        if (cp > 0xffff) ++i;
+        if (cp < 0x80) out.push(cp);
+        else if (cp < 0x800) out.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+        else if (cp < 0x10000) out.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+        else out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      }
+      return Uint8Array.from(out);
     };
-    const transformPt = (m, x, y) => ({
-      x: m.a * x + m.c * y + m.e,
-      y: m.b * x + m.d * y + m.f,
-    });
-    const parseFontSize = (font) => {
-      const m = /([0-9]+(?:\.[0-9]+)?)px/.exec(String(font || ''));
-      return m ? Number(m[1]) : 14;
+
+    const writeBridgeCString = (bytes, offset, str, maxBytes = 250) => {
+      const encoded = encodeUtf8Bytes(str);
+      const len = Math.min(encoded.length, maxBytes);
+      for (let i = 0; i < len; ++i) bytes[offset + i] = encoded[i];
+      bytes[offset + len] = 0;
     };
-    const parseRgb = (color) => {
-      const s = String(color || '').trim().toLowerCase();
-      if (s.startsWith('#')) {
-        let hex = s.slice(1);
-        if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
-        if (hex.length >= 6) {
-          return [
-            parseInt(hex.slice(0, 2), 16),
-            parseInt(hex.slice(2, 4), 16),
-            parseInt(hex.slice(4, 6), 16),
-          ];
+
+    let cachedBridgePtr = 0;
+    let lastSettingsDirtySeq = 0;
+    let lastPresetActionSeq = 0;
+    let lastWrittenStringsKey = '';
+    let lastBridgeStringsGen = 0;
+    let lastSettingsVisibleAt = 0;
+    let lastTalentsVisibleAt = 0;
+
+    const getBridgePtr = () => {
+      if (cachedBridgePtr > 0) return cachedBridgePtr;
+      const fn = runtime?.asm?.__world_ui_bridge_ptr;
+      if (typeof fn !== 'function') return 0;
+      const ptr = Number(fn()) >>> 0;
+      if (ptr > 0) cachedBridgePtr = ptr;
+      return cachedBridgePtr;
+    };
+
+    const syncWasmUiBridge = () => {
+      const ptr = getBridgePtr();
+      const bytes = runtime?.HEAPU8;
+      const words = runtime?.HEAPU32;
+      if (!ptr || !bytes || !words || ptr + 4096 > bytes.length) return;
+      const now = performance.now();
+
+      // 1. Poll native WASM clicks on the 2 Game Settings checkboxes.
+      const curSettingsSeq = words[(ptr + 12) >>> 2] >>> 0;
+      if (curSettingsSeq !== lastSettingsDirtySeq) {
+        lastSettingsDirtySeq = curSettingsSeq;
+        const nextAuto = bytes[ptr + 8] !== 0;
+        const nextHide = bytes[ptr + 9] !== 0;
+        const patch = {};
+        if (nextAuto !== prefsState.autoSwitchTalents) patch.autoSwitchTalents = nextAuto;
+        if (nextHide !== prefsState.hideLowRarityDrops) patch.hideLowRarityDrops = nextHide;
+        if (Object.keys(patch).length > 0) {
+          void updatePreferences(patch);
         }
-      }
-      const m = /^rgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)/.exec(s);
-      if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
-      return null;
-    };
-    const isGrayColor = (color) => {
-      const rgb = parseRgb(color);
-      if (!rgb) return false;
-      const [r, g, b] = rgb;
-      return r >= 120 && r <= 205 && Math.abs(r - g) <= 12 && Math.abs(g - b) <= 12;
-    };
-    const isReddishColor = (color) => {
-      const rgb = parseRgb(color);
-      if (!rgb) return false;
-      const [r, g, b] = rgb;
-      // Native Talents panel body is pink-red (#dd6565 / #d65a5a, border #b34a4a),
-      // distinct from Factory's brownish/orange/rust map tiles.
-      return r >= 165 && r <= 240 && g >= 60 && g <= 140 && b >= 60 && b <= 140 &&
-        Math.abs(g - b) <= 20 && r - g >= 60;
-    };
-    const isCheckboxColor = (color) => {
-      const rgb = parseRgb(color);
-      if (!rgb) return false;
-      const [r, g, b] = rgb;
-      return r >= 30 && r <= 125 && Math.abs(r - g) <= 10 && Math.abs(g - b) <= 10;
-    };
-    const measureBox = (ctx, text, x, y, fontSize) => {
-      const m = getMatrix(ctx);
-      const scaleX = Math.max(0.01, Math.hypot(m.a, m.b));
-      const scaleY = Math.max(0.01, Math.hypot(m.c, m.d));
-      const metrics = typeof ctx.measureText === 'function' ? ctx.measureText(text) : null;
-      const widthLocal = Number.isFinite(metrics?.width) ? metrics.width : text.length * fontSize * 0.58;
-      let leftLocal = x;
-      if (ctx.textAlign === 'center') leftLocal = x - widthLocal / 2;
-      else if (ctx.textAlign === 'right' || ctx.textAlign === 'end') leftLocal = x - widthLocal;
-      const rightLocal = leftLocal + widthLocal;
-      const ascent = Number.isFinite(metrics?.actualBoundingBoxAscent) && metrics.actualBoundingBoxAscent > 0
-        ? metrics.actualBoundingBoxAscent
-        : fontSize * 0.8;
-      const descent = Number.isFinite(metrics?.actualBoundingBoxDescent) && metrics.actualBoundingBoxDescent >= 0
-        ? metrics.actualBoundingBoxDescent
-        : fontSize * 0.25;
-      let topLocal = y - ascent;
-      let bottomLocal = y + descent;
-      if (ctx.textBaseline === 'top' || ctx.textBaseline === 'hanging') {
-        topLocal = y;
-        bottomLocal = y + ascent + descent;
-      } else if (ctx.textBaseline === 'middle') {
-        const half = (ascent + descent) / 2;
-        topLocal = y - half;
-        bottomLocal = y + half;
-      } else if (ctx.textBaseline === 'bottom') {
-        topLocal = y - ascent - descent;
-        bottomLocal = y;
-      }
-      const p0 = transformPt(m, leftLocal, topLocal);
-      const p1 = transformPt(m, rightLocal, bottomLocal);
-      const left = Math.min(p0.x, p1.x);
-      const right = Math.max(p0.x, p1.x);
-      const top = Math.min(p0.y, p1.y);
-      const bottom = Math.max(p0.y, p1.y);
-      return {
-        left,
-        top,
-        right,
-        bottom,
-        width: right - left,
-        height: bottom - top,
-        cx: (left + right) / 2,
-        cy: (top + bottom) / 2,
-        scaleX,
-        scaleY,
-      };
-    };
-
-    const roundedPath = (ctx, x, y, w, h, r) => {
-      const rad = Math.max(0, Math.min(r, w / 2, h / 2));
-      ctx.beginPath();
-      if (typeof ctx.roundRect === 'function') {
-        ctx.roundRect(x, y, w, h, rad);
       } else {
-        ctx.moveTo(x + rad, y);
-        ctx.lineTo(x + w - rad, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-        ctx.lineTo(x + w, y + h - rad);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-        ctx.lineTo(x + rad, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
-        ctx.lineTo(x, y + rad);
-        ctx.quadraticCurveTo(x, y, x + rad, y);
-        ctx.closePath();
+        bytes[ptr + 8] = prefsState.autoSwitchTalents ? 1 : 0;
+        bytes[ptr + 9] = prefsState.hideLowRarityDrops ? 1 : 0;
       }
-    };
 
-    const drawNativeCheckbox = (ctx, cx, cy, outerSize, progress) => {
-      // Exact native f2224 checkbox: 25x25 body with lineWidth=4 (total 29 units),
-      // #666666 fill, #333333 stroke, and 20*progress #dddddd inner square.
-      const s = outerSize / 29;
-      const half = 12.5 * s;
-      ctx.beginPath();
-      if (typeof ctx.rect === 'function') {
-        ctx.rect(cx - half, cy - half, 25 * s, 25 * s);
-      } else {
-        roundedPath(ctx, cx - half, cy - half, 25 * s, 25 * s, 0);
-      }
-      ctx.fillStyle = '#666666';
-      ctx.fill();
-      ctx.lineWidth = 4 * s;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#333333';
-      ctx.stroke();
-      const inner = 20 * s * progress;
-      if (inner > 0.25) {
-        ctx.fillStyle = '#dddddd';
-        if (typeof ctx.fillRect === 'function') {
-          ctx.fillRect(cx - inner / 2, cy - inner / 2, inner, inner);
-        } else {
-          roundedPath(ctx, cx - inner / 2, cy - inner / 2, inner, inner, 0);
-          ctx.fill();
-        }
-      }
-    };
-
-    const drawExtendedSettingsRows = (ctx, spec) => {
-      const { equipBox, entry, fontSize, rowStep, cbOuter, cbCx, panel, alpha, now } = spec;
-      const u = Math.max(0.4, fontSize / 15);
-      const row1Cy = equipBox.cy + rowStep;
-      const row2Cy = equipBox.cy + rowStep * 2;
-      const bottomPad = Math.max(16 * u, rowStep * 0.52);
-      const newBottom = row2Cy + cbOuter / 2 + bottomPad;
-
-      reentrant = true;
-      sharedCanvasPath.enterReentrant();
-      try {
-        const dt = cbAnimInit ? Math.max(0, Math.min(250, now - lastCbAnimAt)) : 0;
-        const decay = cbAnimInit ? Math.exp(-0.030649537425959442 * dt) : 0;
-        const t1 = prefsState.autoSwitchTalents ? 1 : 0;
-        const t2 = prefsState.hideLowRarityDrops ? 1 : 0;
-        if (!cbAnimInit) {
-          autoSwitchProgress = t1;
-          hideDropsProgress = t2;
-          cbAnimInit = true;
-        } else {
-          autoSwitchProgress += (t1 - autoSwitchProgress) * (1 - decay);
-          hideDropsProgress += (t2 - hideDropsProgress) * (1 - decay);
-          if (Math.abs(t1 - autoSwitchProgress) < 0.0005) autoSwitchProgress = t1;
-          if (Math.abs(t2 - hideDropsProgress) < 0.0005) hideDropsProgress = t2;
-        }
-        lastCbAnimAt = now;
-
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.globalAlpha = alpha;
-        const labelFontSize = Math.max(11, fontSize);
-        ctx.font = `700 ${labelFontSize}px Game, Ubuntu, Microsoft YaHei, sans-serif`;
-
-        const maxLabelW = Math.max(
-          ctx.measureText(entry.autoSwitch).width,
-          ctx.measureText(entry.hideDrops).width,
-        );
-        const panelLeft = panel ? panel.left : Math.max(4, cbCx - cbOuter * 1.45);
-        const panelRight = panel
-          ? Math.max(panel.right, equipBox.left + maxLabelW + 18 * u)
-          : equipBox.left + maxLabelW + 26 * u;
-        const oldBottom = panel ? panel.bottom : equipBox.cy + cbOuter * 0.95;
-        const strokeW = panel && panel.lineWidth > 0 ? panel.lineWidth : Math.max(4, 5 * u);
-        const halfStroke = strokeW / 2;
-        const radius = panel && panel.radius > 0 ? panel.radius : 3 * u;
-        const panelFill = panel?.fillStyle || '#aaaaaa';
-        const panelStroke = panel?.strokeStyle || '#8a8a8a';
-
-        if (newBottom > oldBottom - 4) {
-          // Overlap above oldBottom so the original bottom border line is completely covered.
-          const joinY = Math.min(oldBottom - strokeW - 3, equipBox.cy + cbOuter * 0.58);
-          const extH = newBottom - joinY;
-          const r = Math.min(radius, extH / 2, (panelRight - panelLeft) / 2);
-
-          // Fill seamless body extension inside the left/right strokes.
-          ctx.beginPath();
-          ctx.moveTo(panelLeft + halfStroke - 0.5, joinY);
-          ctx.lineTo(panelRight - halfStroke + 0.5, joinY);
-          ctx.lineTo(panelRight - halfStroke + 0.5, newBottom - r);
-          ctx.quadraticCurveTo(panelRight - halfStroke + 0.5, newBottom, panelRight - r, newBottom);
-          ctx.lineTo(panelLeft + r, newBottom);
-          ctx.quadraticCurveTo(panelLeft + halfStroke - 0.5, newBottom, panelLeft + halfStroke - 0.5, newBottom - r);
-          ctx.closePath();
-          ctx.fillStyle = panelFill;
-          ctx.fill();
-
-          // Stroke only left, bottom, and right borders matching native outer border.
-          ctx.beginPath();
-          ctx.moveTo(panelLeft, joinY);
-          ctx.lineTo(panelLeft, newBottom - r);
-          ctx.quadraticCurveTo(panelLeft, newBottom, panelLeft + r, newBottom);
-          ctx.lineTo(panelRight - r, newBottom);
-          ctx.quadraticCurveTo(panelRight, newBottom, panelRight, newBottom - r);
-          ctx.lineTo(panelRight, joinY);
-          ctx.strokeStyle = panelStroke;
-          ctx.lineWidth = strokeW;
-          ctx.lineJoin = 'round';
-          ctx.lineCap = 'butt';
-          ctx.stroke();
-        }
-
-        settingsExtRect = {
-          left: panelLeft - 2,
-          top: Math.min(oldBottom - strokeW - 3, equipBox.cy + cbOuter * 0.58),
-          right: panelRight + 2,
-          bottom: newBottom + 2,
-          time: now,
-        };
-
-        const drawRow = (key, cy, progress, label) => {
-          drawNativeCheckbox(ctx, cbCx, cy, cbOuter, progress);
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.lineJoin = 'round';
-          ctx.miterLimit = 2;
-          ctx.lineWidth = Math.max(1.5, labelFontSize * 0.145);
-          ctx.strokeStyle = '#000000';
-          ctx.strokeText(label, equipBox.left, cy + 0.5 * u);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(label, equipBox.left, cy + 0.5 * u);
-          const textW = ctx.measureText(label).width;
-          return {
-            key,
-            left: cbCx - cbOuter / 2 - 4 * u,
-            top: cy - cbOuter / 2 - 4 * u,
-            right: Math.max(equipBox.left + textW + 6 * u, cbCx + cbOuter / 2 + 4 * u),
-            bottom: cy + cbOuter / 2 + 4 * u,
-            cbLeft: cbCx - cbOuter / 2,
-            cbTop: cy - cbOuter / 2,
-            cbRight: cbCx + cbOuter / 2,
-            cbBottom: cy + cbOuter / 2,
-            time: now,
-          };
-        };
-
-        settingsRows = [
-          drawRow('autoSwitchTalents', row1Cy, autoSwitchProgress, entry.autoSwitch),
-          drawRow('hideLowRarityDrops', row2Cy, hideDropsProgress, entry.hideDrops),
-        ];
-        ctx.restore();
-      } finally {
-        reentrant = false;
-        sharedCanvasPath.leaveReentrant();
-      }
-    };
-
-    const isCloseButtonColor = (color) => {
-      const rgb = parseRgb(color);
-      if (!rgb) return false;
-      const [r, g, b] = rgb;
-      // Native red X close button (#bb5555 / #cc5555 / #c96363, border #974545).
-      return r >= 130 && r <= 238 && g >= 50 && g <= 135 && b >= 50 && b <= 135 &&
-        Math.abs(g - b) <= 20 && r - g >= 45;
-    };
-
-    const isTopRightCloseBtn = (sq, rp) => {
-      if (!rp) return false;
-      // Must be drawn after the Talents panel background so Factory map geometry
-      // rendered underneath the UI can never hijack the close button anchor.
-      if (sq.time < rp.time - 0.5) return false;
-      const u = Math.max(0.55, rp.width / 580);
-      const minSize = Math.max(12, 13 * u);
-      const maxSize = Math.max(44, 48 * u);
-      const maxInset = Math.max(44, 48 * u);
-      const maxDiff = Math.max(5, 6 * u);
-      return (
-        sq.width >= minSize && sq.width <= maxSize &&
-        sq.height >= minSize && sq.height <= maxSize &&
-        Math.abs(sq.width - sq.height) <= maxDiff &&
-        sq.right <= rp.right + Math.max(4, 4 * u) &&
-        rp.right - sq.right <= maxInset &&
-        sq.top >= rp.top - Math.max(4, 4 * u) &&
-        sq.top - rp.top <= maxInset
-      );
-    };
-
-    const matchesCachedCloseBtn = (cb, rp) => (
-      Boolean(cb && rp) &&
-      Math.abs((cb.panelRight ?? -1e9) - rp.right) <= 4 &&
-      Math.abs((cb.panelTop ?? -1e9) - rp.top) <= 4 &&
-      Math.abs((cb.panelWidth ?? -1e9) - rp.width) <= 6
-    );
-
-    const drawTalentPresetButtons = (ctx, panel, closeBtn, now) => {
-      if (!panel) return;
-      const reopened = now - talentsButtonsDrawnFrameAt > 250;
-      void syncTalentPresets(reopened);
-
-      const alpha = Number.isFinite(ctx.globalAlpha) ? Math.max(0, Math.min(1, ctx.globalAlpha)) : 1;
-      if (alpha <= 0.05) return;
-
-      // Match the native red X close button size, border, radius, and horizontal center,
-      // placing buttons 1..5 directly vertically underneath X. Stay anchored to the
-      // panel/X geometry (never clamp back into the viewport when X is off-screen).
-      const u = Math.max(0.55, panel.width / 580);
-      const maxCloseSize = Math.max(44, 48 * u);
-      const validClose = closeBtn && closeBtn.width >= 12 && closeBtn.width <= maxCloseSize;
-      const borderW = validClose && closeBtn.lineWidth > 0
-        ? Math.max(2.5, Math.min(Math.max(5.5, 8 * u), closeBtn.lineWidth))
-        : Math.max(3.6, 4.4 * u);
-      const btnSize = validClose
-        ? Math.max(14, Math.min(Math.max(34, 42 * u), (closeBtn.width + closeBtn.height) / 2))
-        : Math.round(21.5 * u);
-      const closeInset = Math.round(13 * u);
-      const rawLeft = validClose
-        ? closeBtn.cx - btnSize / 2
-        : panel.right - closeInset - btnSize - borderW * 0.5;
-      const btnLeft = Math.max(panel.left + 8, rawLeft);
-      if (btnLeft - borderW * 0.5 >= ctx.canvas.width) {
-        talentButtons = [];
-        talentColumnRect = null;
-        return;
-      }
-      const visualGapTop = Math.max(4, Math.round(btnSize * 0.22));
-      const visualGapBtn = Math.max(3, Math.round(btnSize * 0.16));
-      const stepY = btnSize + borderW + visualGapBtn;
-      const startTop = validClose
-        ? closeBtn.bottom + borderW + visualGapTop
-        : panel.top + closeInset + btnSize + borderW * 2 + visualGapTop;
-      const radius = validClose && closeBtn.radius > 0
-        ? closeBtn.radius
-        : Math.max(3, Math.round(btnSize * 0.2));
-
-      reentrant = true;
-      sharedCanvasPath.enterReentrant();
-      try {
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.globalAlpha = alpha;
-        const buttons = [];
-        let hoveredBtn = null;
-
-        for (let slot = 0; slot < 5; ++slot) {
-          const top = startTop + slot * stepY;
-          const rect = {
-            slot,
-            left: btnLeft,
-            top,
-            right: btnLeft + btnSize,
-            bottom: top + btnSize,
-            time: now,
-          };
-          buttons.push(rect);
+      // 2. Poll native WASM left-clicks on Talent Preset 1..5 buttons (no right-click;
+      //    edits made while a slot is active auto-save directly to that slot on the server).
+      const curPresetSeq = words[(ptr + 16) >>> 2] >>> 0;
+      if (curPresetSeq !== lastPresetActionSeq) {
+        lastPresetActionSeq = curPresetSeq;
+        const kind = bytes[ptr + 20];
+        const slot = bytes[ptr + 21];
+        if (slot < 5 && kind === 1) {
           const info = presetsState.slots[slot];
-          const saved = Boolean(info?.saved);
-          const active = presetsState.activeSlot === slot && saved;
-          const hover = pointerOnCanvas &&
-            pointerX >= rect.left - borderW * 0.5 && pointerX <= rect.right + borderW * 0.5 &&
-            pointerY >= rect.top - borderW * 0.5 && pointerY <= rect.bottom + borderW * 0.5;
-          if (hover) hoveredBtn = { rect, info, saved, active };
-
-          // Match native florr.io blue button palette (#5a9fdb body, #4981b1 border,
-          // #518fc5 active) and native draw order: stroke() BEFORE fill() so only the
-          // outer half of borderW is visible (~2px crisp border, full bright body).
-          const fill = hover
-            ? '#69ace6'
-            : active
-              ? '#518fc5'
-              : '#5a9fdb';
-          const border = '#4981b1';
-
-          roundedPath(ctx, rect.left, rect.top, btnSize, btnSize, radius);
-          ctx.lineWidth = borderW;
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = border;
-          ctx.stroke();
-          ctx.fillStyle = fill;
-          ctx.fill();
-
-          const numSize = Math.max(11, Math.round(btnSize * 0.62));
-          ctx.font = `700 ${numSize}px Game, Ubuntu, Microsoft YaHei, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.lineJoin = 'round';
-          ctx.miterLimit = 2;
-          ctx.lineWidth = Math.max(1.5, numSize * 0.16);
-          ctx.strokeStyle = '#000000';
-          const label = String(slot + 1);
-          const cx = rect.left + btnSize / 2;
-          const cy = rect.top + btnSize / 2 + 0.5;
-          ctx.strokeText(label, cx, cy);
-          ctx.fillStyle = active ? '#ffdf48' : saved ? '#ffffff' : '#dceeff';
-          ctx.fillText(label, cx, cy);
-        }
-
-        talentButtons = buttons;
-        talentColumnRect = {
-          left: btnLeft - borderW - 4,
-          top: startTop - borderW - 4,
-          right: btnLeft + btnSize + borderW + 4,
-          bottom: startTop + 4 * stepY + btnSize + borderW + 4,
-          time: now,
-        };
-
-        const strings = i18nByLang.get(activeLang) || settingsI18n[0];
-        if (hoveredBtn) {
-          const { rect, info, saved } = hoveredBtn;
-          const title = strings.presetTitle(rect.slot + 1);
-          const sub = saved ? strings.savedHint(info.count) : strings.emptyHint;
-          const tSize = Math.max(11, Math.round(13 * u));
-          const sSize = Math.max(10, Math.round(11 * u));
-          ctx.font = `700 ${tSize}px Game, Ubuntu, Microsoft YaHei, sans-serif`;
-          const w1 = ctx.measureText(title).width;
-          ctx.font = `700 ${sSize}px Game, Ubuntu, Microsoft YaHei, sans-serif`;
-          const w2 = ctx.measureText(sub).width;
-          const padX = Math.round(9 * u);
-          const padY = Math.round(6 * u);
-          const tipW = Math.max(w1, w2) + padX * 2;
-          const tipH = tSize + sSize + padY * 2 + Math.round(4 * u);
-          const tipX = Math.max(panel.left + 8, rect.left - tipW - Math.round(8 * u));
-          const tipY = Math.max(panel.top + 8, rect.top + btnSize / 2 - tipH / 2);
-          roundedPath(ctx, tipX, tipY, tipW, tipH, 6);
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-          ctx.fill();
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'top';
-          ctx.font = `700 ${tSize}px Game, Ubuntu, Microsoft YaHei, sans-serif`;
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(title, tipX + padX, tipY + padY);
-          ctx.font = `700 ${sSize}px Game, Ubuntu, Microsoft YaHei, sans-serif`;
-          ctx.fillStyle = saved ? '#9be0ff' : '#cccccc';
-          ctx.fillText(sub, tipX + padX, tipY + padY + tSize + Math.round(3 * u));
-        }
-
-        ctx.restore();
-      } finally {
-        reentrant = false;
-        sharedCanvasPath.leaveReentrant();
-      }
-    };
-
-    let saveDepth = 0;
-    const clipDepths = [];
-    let pendingSettingsSpec = null;
-    let lastSettingsSpec = null;
-    let pendingTalentsSpec = null;
-
-    const flushUnclippedOverlays = (ctx, forceTalents = false) => {
-      if (pendingSettingsSpec && clipDepths.length <= pendingSettingsSpec.targetClips) {
-        const spec = pendingSettingsSpec;
-        pendingSettingsSpec = null;
-        lastSettingsSpec = spec;
-        drawExtendedSettingsRows(ctx, spec);
-      }
-      if (pendingTalentsSpec && clipDepths.length <= pendingTalentsSpec.targetClips &&
-          (pendingTalentsSpec.closeBtnReady || forceTalents || saveDepth === 0)) {
-        const spec = pendingTalentsSpec;
-        pendingTalentsSpec = null;
-        talentsButtonsDrawnFrameAt = spec.now;
-        drawTalentPresetButtons(ctx, spec.panel, spec.closeBtn || spec.cachedCloseBtn, spec.now);
-      }
-    };
-
-    const extStyleCache = new Map();
-    const classifyExtStyle = (style) => {
-      if (typeof style !== 'string' || style.length === 0) return 0;
-      let mask = extStyleCache.get(style);
-      if (mask !== undefined) return mask;
-      mask = 0;
-      if (isGrayColor(style)) mask |= 1;
-      if (isReddishColor(style)) mask |= 2;
-      if (isCloseButtonColor(style)) mask |= 4;
-      if (isCheckboxColor(style)) mask |= 8;
-      if (extStyleCache.size > 512) extStyleCache.clear();
-      extStyleCache.set(style, mask);
-      return mask;
-    };
-
-    const recordFilledBounds = (ctx, box, fillTag) => {
-      const { left, top, right, bottom, width, height, scaleY, radius } = box;
-      const now = performance.now();
-      const fill = typeof ctx.fillStyle === 'string' ? ctx.fillStyle : '';
-      const stroke = typeof ctx.strokeStyle === 'string' ? ctx.strokeStyle : '';
-      const lw = (Number(ctx.lineWidth) || 0) * scaleY;
-
-      const dprScale = Math.max(
-        1,
-        scaleY || 1,
-        (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1,
-      );
-      const maxSqSize = 56 * dprScale;
-      const maxSqDiff = 6 * dprScale;
-
-      if ((fillTag & 12) !== 0 &&
-          width >= 12 && width <= maxSqSize && height >= 12 && height <= maxSqSize &&
-          Math.abs(width - height) <= maxSqDiff) {
-        const sq = {
-          left, top, right, bottom, width, height,
-          cx: (left + right) / 2, cy: (top + bottom) / 2,
-          radius, lineWidth: lw,
-          fillStyle: fill, strokeStyle: stroke, stroked: false, time: now,
-        };
-        recentSmallSquares.push(sq);
-        if (recentSmallSquares.length > 128) recentSmallSquares.shift();
-        if ((fillTag & 4) !== 0 && pendingTalentsSpec && isTopRightCloseBtn(sq, pendingTalentsSpec.panel)) {
-          pendingTalentsSpec.closeBtn = sq;
-          lastTalentsCloseBtn = {
-            ...sq,
-            panelRight: pendingTalentsSpec.panel.right,
-            panelTop: pendingTalentsSpec.panel.top,
-            panelWidth: pendingTalentsSpec.panel.width,
-          };
-        }
-      }
-
-      if ((fillTag & 3) !== 0 && width >= 180 && height >= 160) {
-        const kind = (fillTag & 1) !== 0 ? 'gray' : 'red';
-        recentPanels.push({
-          kind, left, top, right, bottom, width, height,
-          radius, lineWidth: lw,
-          fillStyle: fill, strokeStyle: stroke, time: now,
-        });
-        if (recentPanels.length > 48) recentPanels.shift();
-      }
-    };
-
-    const recordStrokedBounds = (ctx, box, strokeTag) => {
-      const { left, top, right, bottom, width, height, scaleY, radius } = box;
-      const now = performance.now();
-      const stroke = typeof ctx.strokeStyle === 'string' ? ctx.strokeStyle : '';
-      const lw = (Number(ctx.lineWidth) || 0) * scaleY;
-
-      if ((strokeTag & 3) !== 0 && width >= 180 && height >= 160) {
-        for (let i = recentPanels.length - 1; i >= 0; --i) {
-          const p = recentPanels[i];
-          if (now - p.time > 40) break;
-          if (Math.abs(p.left - left) <= 5 && Math.abs(p.top - top) <= 5 &&
-              Math.abs(p.width - width) <= 5 && Math.abs(p.height - height) <= 5) {
-            p.strokeStyle = stroke;
-            p.lineWidth = lw;
-            break;
-          }
-        }
-        if ((strokeTag & 1) !== 0 && lastSettingsSpec && now - lastSettingsSpec.now <= 35 &&
-            clipDepths.length <= lastSettingsSpec.targetClips) {
-          const sp = lastSettingsSpec.panel;
-          if (!sp || (Math.abs(sp.left - left) <= 12 && Math.abs(sp.right - right) <= 12 &&
-                      Math.abs(sp.bottom - bottom) <= 16)) {
-            const spec = lastSettingsSpec;
-            lastSettingsSpec = null;
-            spec.panel = {
-              ...(spec.panel || { kind: 'gray', fillStyle: '#aaaaaa', radius: 3 }),
-              left,
-              top,
-              right,
-              bottom,
-              width,
-              height,
-              strokeStyle: stroke,
-              lineWidth: lw,
-            };
-            drawExtendedSettingsRows(ctx, spec);
+          if (!(presetsState.activeSlot === slot && info?.saved)) {
+            void mutateTalentPreset(info?.saved ? 'load' : 'save', slot);
           }
         }
       }
-      const dprScale = Math.max(
-        1,
-        scaleY || 1,
-        (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1,
-      );
-      const maxSqSize = 56 * dprScale;
-      const maxSqDiff = 6 * dprScale;
 
-      if ((strokeTag & 12) !== 0 &&
-          width >= 12 && width <= maxSqSize && height >= 12 && height <= maxSqSize &&
-          Math.abs(width - height) <= maxSqDiff) {
-        let matchedFill = null;
-        for (let i = recentSmallSquares.length - 1; i >= 0; --i) {
-          const prev = recentSmallSquares[i];
-          if (now - prev.time > 30) break;
-          if (Math.abs(prev.left - left) <= 2 && Math.abs(prev.top - top) <= 2 &&
-              Math.abs(prev.width - width) <= 2 && Math.abs(prev.height - height) <= 2) {
-            matchedFill = prev;
-            break;
-          }
-        }
-        const sq = {
-          left, top, right, bottom, width, height,
-          cx: (left + right) / 2, cy: (top + bottom) / 2,
-          radius: radius > 0 ? radius : (matchedFill?.radius || 0),
-          lineWidth: lw,
-          fillStyle: matchedFill?.fillStyle || '',
-          strokeStyle: stroke,
-          stroked: true,
-          time: now,
-        };
-        recentSmallSquares.push(sq);
-        if (recentSmallSquares.length > 128) recentSmallSquares.shift();
-        const reddishClose = (strokeTag & 4) !== 0 || isCloseButtonColor(sq.fillStyle);
-        if (reddishClose && pendingTalentsSpec && isTopRightCloseBtn(sq, pendingTalentsSpec.panel)) {
-          pendingTalentsSpec.closeBtn = sq;
-          pendingTalentsSpec.closeBtnReady = true;
-          lastTalentsCloseBtn = {
-            ...sq,
-            panelRight: pendingTalentsSpec.panel.right,
-            panelTop: pendingTalentsSpec.panel.top,
-            panelWidth: pendingTalentsSpec.panel.width,
-          };
-          if (clipDepths.length <= pendingTalentsSpec.targetClips) {
-            flushUnclippedOverlays(ctx);
-          }
-        }
+      // 3. Push activeSlot & savedMask (bits 0..4) into WASM bridge.
+      const activeSlot = presetsState.activeSlot;
+      bytes[ptr + 10] = (activeSlot >= 0 && activeSlot < 5 && presetsState.slots[activeSlot]?.saved)
+        ? activeSlot
+        : 255;
+      let savedMask = 0;
+      for (let slot = 0; slot < 5; ++slot) {
+        if (presetsState.slots[slot]?.saved) savedMask |= (1 << slot);
+      }
+      bytes[ptr + 11] = savedMask;
+
+      // 4. Lazy-sync server preferences / talent presets whenever the native panels become visible.
+      if (bytes[ptr + 23] !== 0) {
+        bytes[ptr + 23] = 0;
+        const reopened = now - lastSettingsVisibleAt > 250;
+        lastSettingsVisibleAt = now;
+        void syncPreferences(reopened);
+      }
+      if (bytes[ptr + 22] !== 0) {
+        bytes[ptr + 22] = 0;
+        const reopened = now - lastTalentsVisibleAt > 250;
+        lastTalentsVisibleAt = now;
+        void syncTalentPresets(reopened);
+      }
+
+      // 5. Push localized Settings checkbox labels into WASM bridge whenever language changes.
+      const strings = i18nByLang.get(activeLang) || settingsI18n[0];
+      if (activeLang !== lastWrittenStringsKey) {
+        lastWrittenStringsKey = activeLang;
+        writeBridgeCString(bytes, ptr + 256, strings.autoSwitch);
+        writeBridgeCString(bytes, ptr + 512, strings.hideDrops);
+        lastBridgeStringsGen = (lastBridgeStringsGen + 1) >>> 0;
+        words[(ptr + 24) >>> 2] = lastBridgeStringsGen;
       }
     };
 
-    const queueExtendedSettings = (ctx, equipBox, entry, fontSize, now) => {
-      if (!readAuthoritativeClientLang()) {
-        activeLang = entry.lang;
-        observedPanelLang = true;
-      }
-      syncAuthoritativeLanguage();
-      void syncPreferences();
-      const alpha = Number.isFinite(ctx.globalAlpha) ? Math.max(0, Math.min(1, ctx.globalAlpha)) : 1;
-      if (alpha <= 0.05) return;
-
-      const u = Math.max(0.4, fontSize / 15);
-      const validHide = lastHideOtherBox && now - lastHideOtherBox.time <= 60 &&
-        equipBox.cy > lastHideOtherBox.cy + 12 * u && equipBox.cy - lastHideOtherBox.cy < 90 * u;
-      const rowStep = validHide ? equipBox.cy - lastHideOtherBox.cy : Math.round(33 * u);
-
-      let nativeCb = null;
-      for (let i = recentSmallSquares.length - 1; i >= 0; --i) {
-        const sq = recentSmallSquares[i];
-        if (now - sq.time > 60) break;
-        if (sq.right <= equipBox.left + 6 * u && sq.left >= equipBox.left - 80 * u &&
-            Math.abs(sq.cy - equipBox.cy) <= rowStep * 0.5) {
-          if (sq.stroked && (!nativeCb || !nativeCb.stroked || sq.width > nativeCb.width)) {
-            nativeCb = sq;
-          } else if (!nativeCb || (!nativeCb.stroked && sq.width > nativeCb.width)) {
-            nativeCb = sq;
-          }
+    const readBridgeSettingsRows = () => {
+      const ptr = getBridgePtr();
+      const bytes = runtime?.HEAPU8;
+      const floats = runtime?.HEAPF32;
+      if (!ptr || !bytes || !floats || ((ptr + 112) >>> 2) > floats.length) return [];
+      const visible = bytes[ptr + 23] !== 0 ||
+        (lastSettingsVisibleAt > 0 && performance.now() - lastSettingsVisibleAt < 250);
+      if (!visible) return [];
+      const keys = ['autoSwitchTalents', 'hideLowRarityDrops'];
+      const out = [];
+      for (let i = 0; i < 2; ++i) {
+        const base = (ptr + 64 + i * 20) >>> 2;
+        if (floats[base + 4] > 0.5) {
+          out.push({
+            key: keys[i],
+            left: floats[base],
+            top: floats[base + 1],
+            right: floats[base + 2],
+            bottom: floats[base + 3],
+          });
         }
       }
-      const cbOuter = nativeCb ? Math.max(16 * u, Math.min(48 * u, nativeCb.width + (nativeCb.lineWidth || 3 * u))) : 23 * u;
-      const cbCx = nativeCb ? nativeCb.cx : equipBox.left - cbOuter * 0.88;
-
-      let panel = null;
-      for (let i = recentPanels.length - 1; i >= 0; --i) {
-        const p = recentPanels[i];
-        if (now - p.time > 60) break;
-        if (p.kind !== 'gray') continue;
-        if (equipBox.left >= p.left && equipBox.right <= p.right + 40 * u &&
-            equipBox.cy >= p.top && equipBox.cy <= p.bottom + 15 * u) {
-          if (!panel || p.height > panel.height) panel = p;
-        }
-      }
-
-      const targetClips = Math.max(0, clipDepths.length - 1);
-      pendingSettingsSpec = {
-        equipBox, entry, fontSize, rowStep, cbOuter, cbCx, panel, alpha, now, targetClips,
-      };
-      if (clipDepths.length <= targetClips) {
-        flushUnclippedOverlays(ctx);
-      }
+      return out;
     };
 
-    const handleLabelObserved = (ctx, trimmed, box, fontSize, now) => {
-      if (hideOtherByText.has(trimmed)) {
-        if (!Number.isFinite(ctx.globalAlpha) || ctx.globalAlpha > 0.05) {
-          canvasHooks.wakePanelHooks(now);
-        }
-        lastHideOtherBox = { ...box, time: now };
-        return;
-      }
-      const equipEntry = equipDropsByText.get(trimmed);
-      if (equipEntry) {
-        if (!Number.isFinite(ctx.globalAlpha) || ctx.globalAlpha > 0.05) {
-          canvasHooks.wakePanelHooks(now);
-        }
-        queueExtendedSettings(ctx, box, equipEntry, fontSize, now);
-        return;
-      }
-      const talentLang = talentTitleToLang.get(trimmed);
-      if (talentLang) {
-        if (!readAuthoritativeClientLang()) {
-          activeLang = talentLang;
-          observedPanelLang = true;
-        }
-        syncAuthoritativeLanguage();
-        let redPanel = null;
-        for (let i = recentPanels.length - 1; i >= 0; --i) {
-          const p = recentPanels[i];
-          if (now - p.time > 60) break;
-          if (p.kind !== 'red') continue;
-          if (box.cx >= p.left && box.cx <= p.right && box.cy >= p.top && box.cy <= p.top + Math.max(90, p.height * 0.25)) {
-            if (!redPanel || p.width * p.height > redPanel.width * redPanel.height) redPanel = p;
-          }
-        }
-        if (redPanel) {
-          canvasHooks.wakePanelHooks(now);
-          lastTalentsTitleAt = now;
-          lastTalentsPanel = redPanel;
-          let closeBtn = null;
-          for (let i = recentSmallSquares.length - 1; i >= 0; --i) {
-            const sq = recentSmallSquares[i];
-            if (now - sq.time > 60) break;
-            if ((isCloseButtonColor(sq.strokeStyle) || isCloseButtonColor(sq.fillStyle)) &&
-                isTopRightCloseBtn(sq, redPanel)) {
-              closeBtn = sq;
-              break;
-            }
-          }
-          if (closeBtn) {
-            lastTalentsCloseBtn = {
-              ...closeBtn,
-              panelRight: redPanel.right,
-              panelTop: redPanel.top,
-              panelWidth: redPanel.width,
-            };
-          }
-          const cachedCloseBtn = matchesCachedCloseBtn(lastTalentsCloseBtn, redPanel)
-            ? lastTalentsCloseBtn
-            : null;
-          const targetClips = Math.max(0, clipDepths.length - 1);
-          pendingTalentsSpec = {
-            panel: redPanel,
-            closeBtn,
-            cachedCloseBtn,
-            closeBtnReady: Boolean(closeBtn),
-            now,
-            targetClips,
-          };
-          if (clipDepths.length === 0 && closeBtn) {
-            flushUnclippedOverlays(ctx);
-          }
-        } else if (!canvasHooks.getStats().panelMode &&
-                   (!Number.isFinite(ctx.globalAlpha) || ctx.globalAlpha > 0.05) &&
-                   fontSize >= 18 &&
-                   box.top >= 0 && box.bottom <= (ctx.canvas?.height || 1e9)) {
-          // Only wake panel hooks when Talents opened without a preceding UI click
-          // (never re-wake on a closed/hidden label when panelMode is already active).
-          canvasHooks.wakePanelHooks(now);
+    const readBridgeTalentButtons = () => {
+      const ptr = getBridgePtr();
+      const bytes = runtime?.HEAPU8;
+      const floats = runtime?.HEAPF32;
+      if (!ptr || !bytes || !floats || ((ptr + 220) >>> 2) > floats.length) return [];
+      const visible = bytes[ptr + 22] !== 0 ||
+        (lastTalentsVisibleAt > 0 && performance.now() - lastTalentsVisibleAt < 250);
+      if (!visible) return [];
+      const out = [];
+      for (let slot = 0; slot < 5; ++slot) {
+        const base = (ptr + 112 + slot * 20) >>> 2;
+        if (floats[base + 4] > 0.5) {
+          out.push({
+            slot,
+            left: floats[base],
+            top: floats[base + 1],
+            right: floats[base + 2],
+            bottom: floats[base + 3],
+          });
         }
       }
+      return out;
     };
 
-    const fastTrim = (raw) => {
-      if (typeof raw !== 'string') raw = String(raw ?? '');
-      const len = raw.length;
-      if (len === 0) return '';
-      return (raw.charCodeAt(0) <= 32 || raw.charCodeAt(len - 1) <= 32) ? raw.trim() : raw;
-    };
-
-    canvasHooks.callbacks.extSave = () => {
-      if (!reentrant) ++saveDepth;
-    };
-    canvasHooks.callbacks.extClip = () => {
-      if (!reentrant) clipDepths.push(saveDepth);
-    };
-    canvasHooks.callbacks.extRestore = (ctx) => {
-      if (reentrant) return;
-      saveDepth = Math.max(0, saveDepth - 1);
-      while (clipDepths.length > 0 && clipDepths[clipDepths.length - 1] > saveDepth) {
-        clipDepths.pop();
-      }
-      if (pendingSettingsSpec || pendingTalentsSpec) {
-        flushUnclippedOverlays(ctx);
-      }
-    };
-    canvasHooks.callbacks.extFillRect = (ctx, x, y, w, h, style) => {
-      if (reentrant) return;
-      const tag = classifyExtStyle(style);
-      if (tag !== 0) {
-        const box = sharedCanvasPath.projectRect(ctx, x, y, w, h);
-        if (box) recordFilledBounds(ctx, box, tag);
-      }
-    };
-    canvasHooks.callbacks.extStrokeRect = (ctx, x, y, w, h, style) => {
-      if (reentrant) return;
-      const tag = classifyExtStyle(style);
-      if (tag !== 0) {
-        const box = sharedCanvasPath.projectRect(ctx, x, y, w, h);
-        if (box) recordStrokedBounds(ctx, box, tag);
-      }
-    };
-    canvasHooks.callbacks.extFill = (ctx, style) => {
-      if (reentrant) return;
-      const tag = classifyExtStyle(style);
-      if (tag !== 0) {
-        const box = sharedCanvasPath.projectCurrent(ctx);
-        if (box) recordFilledBounds(ctx, box, tag);
-      }
-    };
-    canvasHooks.callbacks.extStroke = (ctx, style) => {
-      if (reentrant) return;
-      const tag = classifyExtStyle(style);
-      if (tag !== 0) {
-        const box = sharedCanvasPath.projectCurrent(ctx);
-        if (box) recordStrokedBounds(ctx, box, tag);
-      }
-    };
-    canvasHooks.callbacks.extFillTextMain = (ctx, text, x, y) => {
-      if (reentrant || !canvasHooks.isPanelMode()) return;
-      const trimmed = fastTrim(text);
-      if (!trimmed) return;
-      if (!hideOtherByText.has(trimmed) && !equipDropsByText.has(trimmed) &&
-          !talentTitleToLang.has(trimmed)) {
-        return;
-      }
-      if (Number.isFinite(ctx.globalAlpha) && ctx.globalAlpha <= 0.05) return;
-      const fontSize = parseFontSize(ctx.font);
-      const box = measureBox(ctx, trimmed, x, y, fontSize);
-      handleLabelObserved(ctx, trimmed, box, fontSize * box.scaleY, performance.now());
-    };
-    canvasHooks.callbacks.extFillTextOff = (ctx, text, x, y) => {
-      if (reentrant) return;
-      const trimmed = fastTrim(text);
-      if (!trimmed) return;
-      if (!hideOtherByText.has(trimmed) && !equipDropsByText.has(trimmed) &&
-          !talentTitleToLang.has(trimmed)) {
-        return;
-      }
-      const fontSize = parseFontSize(ctx.font);
-      const box = measureBox(ctx, trimmed, x, y, fontSize);
-      let list = offscreenTags.get(ctx.canvas);
-      if (!list) {
-        list = [];
-        offscreenTags.set(ctx.canvas, list);
-      }
-      canvasHooks.markOffscreen(ctx.canvas);
-      if (ctx.canvas.width <= 320 && ctx.canvas.height <= 80) list.length = 0;
-      list.push({ text: trimmed, left: box.left, top: box.top, right: box.right, bottom: box.bottom, cx: box.cx, cy: box.cy, fontSize: fontSize * box.scaleY });
-      if (list.length > 32) list.shift();
-    };
-    canvasHooks.callbacks.clearMain.push(() => {
-      recentPanels.length = 0;
-      recentSmallSquares.length = 0;
-      pendingSettingsSpec = null;
-      pendingTalentsSpec = null;
-      saveDepth = 0;
-      clipDepths.length = 0;
-    });
-    canvasHooks.callbacks.resetPanelState.push(() => {
-      saveDepth = 0;
-      clipDepths.length = 0;
-    });
-    canvasHooks.callbacks.clearOff.push((ctx, x, y, w, h) => {
-      if (w >= ctx.canvas.width * 0.9 && h >= ctx.canvas.height * 0.9) {
-        offscreenTags.delete(ctx.canvas);
-      }
-    });
-    canvasHooks.callbacks.extDrawImageMain = (ctx, source, sx, sy, sw, sh, dx, dy, dw, dh) => {
-      if (reentrant || !canvasHooks.isPanelMode()) return;
-      const list = offscreenTags.get(source);
-      if (!list || list.length === 0) return;
-      let m = null;
-      let rx = 0;
-      let ry = 0;
-      let scaleY = 1;
-      let now = 0;
-      for (let i = 0; i < list.length; ++i) {
-        const item = list[i];
-        if (item.cx < sx - 4 || item.cx > sx + sw + 4 || item.cy < sy - 4 || item.cy > sy + sh + 4) continue;
-        if (m === null) {
-          m = getMatrix(ctx);
-          rx = dw / sw;
-          ry = dh / sh;
-          scaleY = Math.max(0.01, Math.hypot(m.c, m.d));
-          now = performance.now();
-        }
-        const p0 = transformPt(m, dx + (item.left - sx) * rx, dy + (item.top - sy) * ry);
-        const p1 = transformPt(m, dx + (item.right - sx) * rx, dy + (item.bottom - sy) * ry);
-        const box = {
-          left: Math.min(p0.x, p1.x),
-          right: Math.max(p0.x, p1.x),
-          top: Math.min(p0.y, p1.y),
-          bottom: Math.max(p0.y, p1.y),
-        };
-        box.width = box.right - box.left;
-        box.height = box.bottom - box.top;
-        box.cx = (box.left + box.right) / 2;
-        box.cy = (box.top + box.bottom) / 2;
-        handleLabelObserved(ctx, item.text, box, item.fontSize * ry * scaleY, now);
-      }
-    };
-
-    // Fallback draw if Talents title was seen and its X close button wasn't caught by stroke().
     const origPre = runtime.preMainLoop;
     runtime.preMainLoop = function (...args) {
       const worldActive = runtime.HEAPU8 && runtime.HEAPU8.length > 5440332 ? runtime.HEAPU8[5440332] : 0;
       const worldEntered = worldActive && !lastWorldActiveForLang;
       lastWorldActiveForLang = worldActive;
       syncAuthoritativeLanguage(Boolean(worldEntered));
-      if (pendingTalentsSpec || lastTalentsPanel) {
-        const now = performance.now();
-        if (pendingTalentsSpec && now - pendingTalentsSpec.now <= 80) {
-          const ctx = document.getElementById('canvas')?.getContext?.('2d');
-          if (ctx) flushUnclippedOverlays(ctx, true);
-        } else if (lastTalentsPanel && now - lastTalentsTitleAt <= 80 && now - talentsButtonsDrawnFrameAt >= 12) {
-          const ctx = document.getElementById('canvas')?.getContext?.('2d');
-          if (ctx) {
-            const cb = matchesCachedCloseBtn(lastTalentsCloseBtn, lastTalentsPanel) ? lastTalentsCloseBtn : null;
-            drawTalentPresetButtons(ctx, lastTalentsPanel, cb, now);
-          }
-        }
-      }
+      syncWasmUiBridge();
       return origPre?.apply(this, args);
     };
 
-    const eventPoint = (event) => (
-      sharedEventToCanvasPoint(document.getElementById('canvas'), event)
-    );
-
-    const hitRect = (rect, x, y, pad = 0) => {
-      if (!rect || performance.now() - rect.time > 450) return false;
-      return x >= rect.left - pad && x <= rect.right + pad &&
-        y >= rect.top - pad && y <= rect.bottom + pad;
-    };
-
-    const hitSettingsRow = (x, y, touch = false) => {
-      const now = performance.now();
-      for (const row of settingsRows) {
-        if (now - row.time > 450) continue;
-        const padX = touch ? Math.max(8, (row.bottom - row.top) * 0.25) : 0;
-        const padY = touch ? Math.max(6, (row.bottom - row.top) * 0.2) : 0;
-        if (x >= row.left - padX && x <= row.right + padX &&
-            y >= row.top - padY && y <= row.bottom + padY) return row;
-      }
-      return null;
-    };
-
-    const hitTalentBtn = (x, y, touch) => {
-      const now = performance.now();
-      for (const btn of talentButtons) {
-        if (now - btn.time > 450) continue;
-        const pad = touch ? Math.max(8, (btn.right - btn.left) * 0.25) : 3;
-        if (x >= btn.left - pad && x <= btn.right + pad && y >= btn.top - pad && y <= btn.bottom + pad) {
-          return btn;
-        }
-      }
-      return null;
-    };
-
-    const inAnyOverlay = (x, y, touch = false) => {
-      const pad = touch ? 12 : 2;
-      return hitRect(talentColumnRect, x, y, pad) || hitRect(settingsExtRect, x, y, pad);
-    };
-
-    const clearNativeHover = (canvas) => {
-      if (!canvas || dispatchingSynthetic || typeof MouseEvent === 'undefined') return;
-      dispatchingSynthetic = true;
-      try {
-        canvas.dispatchEvent(new MouseEvent('mousemove', {
-          bubbles: true,
-          cancelable: true,
-          clientX: -9999,
-          clientY: -9999,
-        }));
-      } catch {
-        // Ignore synthetic event errors in minimal test stubs.
-      } finally {
-        dispatchingSynthetic = false;
-      }
-    };
-
-    const stopAll = (event) => {
-      event.preventDefault?.();
-      event.stopPropagation?.();
-      event.stopImmediatePropagation?.();
-    };
-
-    const clearLongPress = () => {
-      if (longPressTimer !== null) {
-        window.clearTimeout(longPressTimer);
-        longPressTimer = null;
-      }
-      longPressSlot = -1;
-    };
-
-    const onMove = (event) => {
-      if (dispatchingSynthetic) return;
-      if (!canvasHooks.isPanelMode() && !pressedInOverlay && !wasInOverlay && !cursorForced && longPressSlot < 0) {
-        return;
-      }
-      const pt = eventPoint(event);
-      if (!pt) {
-        pointerOnCanvas = false;
-        wasInOverlay = false;
-        return;
-      }
-      pointerOnCanvas = true;
-      pointerX = pt.x;
-      pointerY = pt.y;
-      const touch = event.type === 'touchmove' || event.pointerType === 'touch';
-      if (touch && longPressSlot >= 0) {
-        const currentBtn = hitTalentBtn(pt.x, pt.y, true);
-        if (!currentBtn || currentBtn.slot !== longPressSlot) {
-          clearLongPress();
-        }
-      }
-      const inOverlay = inAnyOverlay(pt.x, pt.y, touch);
-      const overInteractive = Boolean(hitSettingsRow(pt.x, pt.y, touch) || hitTalentBtn(pt.x, pt.y, touch));
-      if (pt.canvas.style) {
-        if (overInteractive) {
-          pt.canvas.style.cursor = 'pointer';
-          cursorForced = true;
-        } else if (cursorForced) {
-          if (pt.canvas.style.cursor === 'pointer') pt.canvas.style.cursor = 'default';
-          cursorForced = false;
-        }
-      }
-      if (inOverlay || pressedInOverlay) {
-        if (!wasInOverlay) {
-          wasInOverlay = true;
-          clearNativeHover(pt.canvas);
-        }
-        stopAll(event);
-      } else {
-        wasInOverlay = false;
-      }
-    };
-
-    let lastTouchDownAt = 0;
-    let lastPointerDownAt = 0;
-    let lastPointerDownType = '';
-    let lastDownX = -1e9;
-    let lastDownY = -1e9;
-
-    const onPress = (event) => {
-      if (dispatchingSynthetic) return;
-      if (!canvasHooks.isPanelMode() && !pressedInOverlay && longPressSlot < 0) return;
-      const pt = eventPoint(event);
-      if (!pt) return;
-      const now = performance.now();
-      const touch = event.type === 'touchstart' || event.type === 'touchend' ||
-        event.type === 'touchcancel' || event.pointerType === 'touch';
-      const recentTouch = now - lastTouchDownAt <= 500 ||
-        (lastPointerDownType === 'touch' && now - lastPointerDownAt <= 500);
-      const useTouchHitbox = touch ||
-        (recentTouch && (event.type === 'mousedown' || event.type === 'mouseup' || event.type === 'click'));
-      const row = hitSettingsRow(pt.x, pt.y, useTouchHitbox);
-      const btn = !row ? hitTalentBtn(pt.x, pt.y, useTouchHitbox) : null;
-      const inOverlay = Boolean(row || btn || inAnyOverlay(pt.x, pt.y, useTouchHitbox));
-      const isUp = event.type === 'pointerup' || event.type === 'mouseup' ||
-        event.type === 'touchend' || event.type === 'touchcancel' ||
-        event.type === 'pointercancel' || event.type === 'click';
-
-      if (!inOverlay) {
-        if (pressedInOverlay && isUp) {
-          pressedInOverlay = false;
-          clearLongPress();
-          stopAll(event);
-        }
-        return;
-      }
-
-      if (event.type === 'wheel' || event.type === 'dblclick' || event.type === 'contextmenu') {
-        stopAll(event);
-        return;
-      }
-
-      const isDown = event.type === 'pointerdown' || event.type === 'touchstart' || event.type === 'mousedown';
-      if (isDown) {
-        pressedInOverlay = true;
-        clearNativeHover(pt.canvas);
-      } else if (isUp) {
-        pressedInOverlay = false;
-      }
-
-      const nearLastDown = Math.hypot(pt.x - lastDownX, pt.y - lastDownY) <= 48;
-      const acceptDown = () => {
-        if (event.type === 'pointerdown') {
-          const dup = touch && nearLastDown && now - lastTouchDownAt <= 80;
-          lastPointerDownAt = now;
-          lastPointerDownType = event.pointerType || 'mouse';
-          lastDownX = pt.x;
-          lastDownY = pt.y;
-          return !dup;
-        }
-        if (event.type === 'touchstart') {
-          const dup = lastPointerDownType === 'touch' && nearLastDown && now - lastPointerDownAt <= 80;
-          lastTouchDownAt = now;
-          lastDownX = pt.x;
-          lastDownY = pt.y;
-          return !dup;
-        }
-        if (event.type === 'mousedown') {
-          if (now - lastPointerDownAt <= 500 || now - lastTouchDownAt <= 500) return false;
-          lastPointerDownAt = now;
-          lastPointerDownType = 'mouse';
-          lastDownX = pt.x;
-          lastDownY = pt.y;
-          return true;
-        }
-        return false;
-      };
-
-      if (row) {
-        if (isDown && acceptDown()) {
-          lastClickAt = now;
-          if (row.key === 'autoSwitchTalents') {
-            void updatePreferences({ autoSwitchTalents: !prefsState.autoSwitchTalents });
-          } else if (row.key === 'hideLowRarityDrops') {
-            void updatePreferences({ hideLowRarityDrops: !prefsState.hideLowRarityDrops });
-          }
-        }
-        stopAll(event);
-        return;
-      }
-
-      if (btn) {
-        const isRightClick = event.button === 2;
-        if (isDown) {
-          if (!acceptDown()) {
-            stopAll(event);
-            return;
-          }
-          lastClickAt = now;
-          if (isRightClick) {
-            clearLongPress();
-            void mutateTalentPreset(event.altKey ? 'delete' : 'save', btn.slot);
-          } else if (touch) {
-            clearLongPress();
-            longPressTriggered = false;
-            longPressSlot = btn.slot;
-            longPressTimer = window.setTimeout(() => {
-              longPressTimer = null;
-              longPressTriggered = true;
-              void mutateTalentPreset('save', btn.slot);
-            }, 500);
-          } else {
-            const info = presetsState.slots[btn.slot];
-            if (event.shiftKey || !info?.saved) {
-              void mutateTalentPreset('save', btn.slot);
-            } else {
-              void mutateTalentPreset('load', btn.slot);
-            }
-          }
-        } else if ((event.type === 'pointerup' || event.type === 'touchend') && touch) {
-          const slot = longPressSlot;
-          const fired = longPressTriggered;
-          clearLongPress();
-          if (!fired && slot === btn.slot) {
-            const info = presetsState.slots[btn.slot];
-            void mutateTalentPreset(info?.saved ? 'load' : 'save', btn.slot);
-          }
-        } else if (event.type === 'pointercancel' || event.type === 'touchcancel') {
-          clearLongPress();
-        }
-      }
-      stopAll(event);
-    };
-
     if (typeof window.addEventListener === 'function') {
-      for (const type of ['pointermove', 'mousemove', 'touchmove']) {
-        window.addEventListener(type, onMove, { capture: true, passive: false });
-      }
-      for (const type of [
-        'pointerdown', 'pointerup', 'pointercancel',
-        'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'wheel',
-        'touchstart', 'touchend', 'touchcancel',
-      ]) {
-        window.addEventListener(type, onPress, { capture: true, passive: false });
-      }
       let keyOHeld = false;
       let keyOUsedCombo = false;
       let keyLHeld = false;
@@ -5419,8 +4083,9 @@
         getTalentPresets: () => ({ activeSlot: presetsState.activeSlot, slots: presetsState.slots.map((s) => ({ ...s })) }),
         mutateTalentPreset: (action, slot) => mutateTalentPreset(action, Number(slot)),
         refreshTalentPresets: () => syncTalentPresets(true),
-        getSettingsRows: () => settingsRows.map((r) => ({ ...r })),
-        getTalentButtons: () => talentButtons.map((b) => ({ ...b })),
+        getSettingsRows: () => readBridgeSettingsRows(),
+        getTalentButtons: () => readBridgeTalentButtons(),
+        getBridgePtr: () => getBridgePtr(),
       }),
       configurable: false,
     });
@@ -6223,9 +4888,12 @@
         const listPtr = words[GUILD_DATA_ADDR >>> 2];
         const guild = listPtr && listPtr + 4 <= bytes.length ? words[listPtr >>> 2] : 0;
         if (guild && guild + 4800 <= bytes.length) {
-          for (let i = 0; i < 100; ++i) {
-            if ((bytes[guild + 2444 + i] & 1) === 0) continue;
-            const entity = words[(guild + 3568 + i * 12) >>> 2];
+          const maxSlot = guild + 13680 <= bytes.length ? 200 : 100;
+          for (let i = 0; i < maxSlot; ++i) {
+            const bank = i >= 100 ? guild + 6840 : guild;
+            const slot = i >= 100 ? i - 100 : i;
+            if ((bytes[bank + 2444 + slot] & 1) === 0) continue;
+            const entity = words[(bank + 3568 + slot * 12) >>> 2];
             if (!entity || entity + 88 > bytes.length) continue;
             guildNative.add(entity);
             const playerComp = words[(entity + 68) >>> 2];
@@ -6236,7 +4904,7 @@
                 entity,
                 skin,
                 isSquad: false,
-                fallbackName: readNativeString(bytes, words, guild + 32 + i * 12),
+                fallbackName: readNativeString(bytes, words, bank + 32 + slot * 12),
                 nativeEntities: guildNative,
               });
             }

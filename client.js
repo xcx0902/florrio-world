@@ -1,260 +1,8400 @@
-
-null;var k;k||(k=typeof Module !== 'undefined' ? Module : {});
-(function(E){function Zb(a,b,c,d){a||(a=this);this.parent=a;this.Sg=a.Sg;this.yi=null;this.id=g.em++;this.name=b;this.mode=c;this.Lg={};this.Og={};this.Ci=d}function R(a){return"string"!=typeof a?0:Aa(a)}function Gd(){window.onbeforeunload=null;location.reload(!0)}function $b(a,b){rb+=b;10485760<rb&&(rb=0,ac=new TextDecoder("utf8"));return ac.decode(P.subarray(a,a+b))}function Hd(a,b){function c(){return P[a++]}function d(){let F=P[a]|P[a+1]<<8|P[a+2]<<16|P[a+3]<<24;a+=4;return F}function e(){let F=
-v.getInt32(a-q,!0);a+=4;return F}function f(){let F=v.getFloat32(a-q,!0);a+=4;return F}function h(){let F=a;for(;0!=P[F];)F++;let G=$b(a,F-a);a=F+1;return G}function n(F){let G=a;a+=F;return new Uint8Array(P.buffer,G,F)}const q=a,t=a+b,v=new DataView(P.buffer,a,b);let A=-1;for(;!(a>=t);){let F=c();switch(F){case 0:let G=d(),I=d(),S=d(),B=c();const W=window.__worldLocal.acquireCanvas(I,S,B),M=W.canvas;x[G]=W;M.oncontextlost=function(){Ya();x[G]==W&&bc(G)};M.oncontextrestored=function(){Ya();x[G]==W&&cc(G)};break;case 1:let ha=d();window.__worldLocal.releaseCanvas(x[ha]);x[ha]=null;break;case 2:let sb=d(),va=c();x[sb].direction=va?"ltr":"rtl";break;case 3:x[d()].save();break;case 4:x[d()].restore();break;case 5:x[d()].setTransform(1,0,0,1,0,0);break;case 6:let Id=d(),Jd=f(),Kd=f(),Ld=f(),Md=f(),Nd=f(),Od=f();x[Id].setTransform(Jd,
-Kd,Ld,Md,Nd,Od);break;case 7:let Pd=d(),Qd=d(),Rd=d();var D=x[Pd].canvas;D.width=Qd;D.height=Rd;break;case 8:x[d()].fill();break;case 9:x[d()].stroke();break;case 10:let Sd=d(),Td=d(),Ud=c();x[Sd].fill(ma[Td],Ud&1?"nonzero":"evenodd");break;case 11:let Vd=d(),Wd=d();x[Vd].stroke(ma[Wd]);break;case 12:x[d()].clip();break;case 13:let Xd=d(),Yd=d();x[Xd].clip(ma[Yd]);break;case 14:x[d()].beginPath();break;case 15:x[d()].closePath();break;case 16:let Zd=d(),$d=f(),ae=f(),be=f(),ce=f();x[Zd].rect($d,ae,
-be,ce);break;case 17:let de=d(),dc=x[de],ec=dc.canvas;dc.clearRect(0,0,ec.width,ec.height);break;case 18:let ee=d(),fe=f(),ge=f(),he=f(),ie=f();x[ee].clearRect(fe,ge,he,ie);break;case 19:let je=d(),ke=f(),le=f(),me=f(),ne=f();x[je].fillRect(ke,le,me,ne);break;case 20:let oe=d(),pe=f(),qe=f(),re=f(),se=f();x[oe].strokeRect(pe,qe,re,se);break;case 21:let te=d(),fc=c(),gc=c(),hc=c();x[te].fillStyle=String.fromCharCode(35,aa(fc>>4&15),aa(fc&15),aa(gc>>4&15),aa(gc&15),aa(hc>>4&15),aa(hc&15));break;case 22:let ue=
-d(),ic=c(),jc=c(),kc=c();x[ue].strokeStyle=String.fromCharCode(35,aa(ic>>4&15),aa(ic&15),aa(jc>>4&15),aa(jc&15),aa(kc>>4&15),aa(kc&15));break;case 23:let ve=d(),we=d();x[ve].fillStyle=ta[we];break;case 24:let xe=d(),ye=d();x[xe].strokeStyle=ta[ye];break;case 25:let ze=d(),Ae=f();x[ze].globalAlpha=Ae;break;case 26:let Be=d(),Ce=f(),De=f();x[Be].moveTo(Ce,De);break;case 27:let Ee=d(),Fe=f(),Ge=f();x[Ee].lineTo(Fe,Ge);break;case 28:let He=d(),Ie=f(),Je=f(),Ke=f(),Le=f();x[He].quadraticCurveTo(Ie,Je,
-Ke,Le);break;case 29:let Me=d(),Ne=f(),Oe=f(),Pe=f(),Qe=f(),Re=f(),Se=f();x[Me].bezierCurveTo(Ne,Oe,Pe,Qe,Re,Se);break;case 30:let Te=d(),Ue=f(),Ve=f(),We=f(),Xe=f(),Ye=f(),Ze=f(),$e=f(),af=f();Ia[0]=Ye;Ia[1]=Ze;Ia[2]=$e;Ia[3]=af;x[Te].roundRect(Ue,Ve,We,Xe,Ia);break;case 31:let bf=d(),cf=f(),df=f(),ef=f(),ff=f(),gf=f(),hf=c();x[bf].arc(cf,df,ef,ff,gf,!!(hf&1));break;case 32:let jf=d(),kf=f(),lf=f(),mf=f(),nf=f(),of=f(),pf=f(),qf=f(),rf=c();x[jf].ellipse(kf,lf,mf,nf,of,pf,qf,!!(rf&1));break;case 33:let sf=
-d(),tf=f();x[sf].lineWidth=tf;break;case 34:let uf=d(),vf=d(),wf=f(),xf=f();x[uf].drawImage(x[vf].canvas,wf,xf);break;case 35:let yf=d(),zf=d(),Af=f(),Bf=f(),Cf=f(),Df=f();x[yf].drawImage(x[zf].canvas,Af,Bf,Cf,Df);break;case 36:let Ef=d(),Ff=d(),Gf=f(),Hf=f(),If=f(),Jf=f(),Kf=f(),Lf=f(),Mf=f(),Nf=f();x[Ef].drawImage(x[Ff].canvas,Gf,Hf,If,Jf,Kf,Lf,Mf,Nf);break;case 37:let Of=d(),Pf=d(),Qf=f(),Rf=f();x[Of].drawImage(wa[Pf],Qf,Rf);break;case 38:let Sf=d(),Tf=d(),Uf=f(),Vf=f(),Wf=f(),Xf=f();x[Sf].drawImage(wa[Tf],
-Uf,Vf,Wf,Xf);break;case 39:let Yf=d(),Zf=d(),$f=f(),ag=f(),bg=f(),cg=f(),dg=f(),eg=f(),fg=f(),gg=f();x[Yf].drawImage(wa[Zf],$f,ag,bg,cg,dg,eg,fg,gg);break;case 40:let hg=d(),ig=f(),jg=f(),kg=h();x[hg].fillText(kg,ig,jg);break;case 41:let lg=d(),mg=f(),ng=f(),og=h();x[lg].strokeText(og,mg,ng);break;case 42:let pg=d(),qg=f();x[pg].font="700 "+(2048*qg|0)/2048+"px Game, Microsoft YaHei, sans-serif";break;case 43:let tb=d();switch(c()){default:case 0:x[tb].textAlign="left";break;case 1:x[tb].textAlign=
-"center";break;case 2:x[tb].textAlign="right"}break;case 44:let ub=d();switch(c()){case 0:x[ub].lineCap="butt";break;case 1:x[ub].lineCap="round";break;case 2:x[ub].lineCap="square"}break;case 45:let vb=d();switch(c()){case 0:x[vb].lineJoin="miter";break;case 1:x[vb].lineJoin="round";break;case 2:x[vb].lineJoin="bevel"}break;case 46:let rg=d(),sg=f();x[rg].miterLimit=sg;break;case 47:let tg=d(),ug=f(),vg=f();wb[0]=ug;wb[1]=vg;x[tg].setLineDash(wb);break;case 48:let wg=d();x[wg].setLineDash(xg);break;
-case 49:let yg=d(),zg=f();x[yg].lineDashOffset=zg;break;case 50:let da=d();switch(c()){case 0:x[da].globalCompositeOperation="source-over";break;case 1:x[da].globalCompositeOperation="source-in";break;case 2:x[da].globalCompositeOperation="source-atop";break;case 3:x[da].globalCompositeOperation="destination-over";break;case 4:x[da].globalCompositeOperation="destination-in";break;case 5:x[da].globalCompositeOperation="destination-out";break;case 6:x[da].globalCompositeOperation="screen";break;case 7:x[da].globalCompositeOperation=
-"copy";break;case 8:x[da].globalCompositeOperation="difference";break;case 9:x[da].globalCompositeOperation="lighter";break;case 10:x[da].globalCompositeOperation="multiply";break;case 11:x[da].globalCompositeOperation="saturation";break;case 12:x[da].globalCompositeOperation="hue";break;case 13:x[da].globalCompositeOperation="overlay";break;case 14:x[da].globalCompositeOperation="darken";break;case 15:x[da].globalCompositeOperation="hard-light";break;case 16:x[da].globalCompositeOperation="soft-light"}break;
-case 51:let Ag=d(),lc=d(),mc=d(),Bg=e(),Cg=e(),Dg=a,nc=4*lc*mc;a+=nc;x[Ag].putImageData(new ImageData(new Uint8ClampedArray(X.buffer,Dg,nc),lc,mc),Bg,Cg);break;case 52:let Eg=d(),Fg=c();x[Eg].imageSmoothingEnabled=!!Fg;break;case 53:let Gg=d(),oc=h(),Hg=c(),pc=document.getElementById(oc);if(!pc)throw Error("CanvasAllocFromElement: bad id "+oc);x[Gg]=pc.getContext("2d",{alpha:!!Hg,willReadFrequently:!1});break;case 54:d();let Ig=d(),Jg=d();x[Ig].createPattern(x[Jg].canvas,null);break;case 55:d();break;
-case 56:let Kg=d(),Lg=d(),Mg=f(),Ng=f(),Og=f(),Pg=f();ta[Kg]=x[Lg].createLinearGradient(Mg,Ng,Og,Pg);break;case 57:let Qg=d(),Rg=d(),Sg=f(),Tg=f(),Ug=f(),Vg=f(),Wg=f(),Xg=f();ta[Qg]=x[Rg].createRadialGradient(Sg,Tg,Ug,Vg,Wg,Xg);break;case 58:let Yg=d(),Zg=d(),$g=f(),ah=f(),bh=f();ta[Yg]=x[Zg].createConicGradient($g,ah,bh);break;case 59:let qc=d(),rc=f(),xb=c(),yb=c(),zb=c(),sc=c();255==sc?ta[qc].addColorStop(rc,String.fromCharCode(35,aa(xb>>4&15),aa(xb&15),aa(yb>>4&15),aa(yb&15),aa(zb>>4&15),aa(zb&
-15))):ta[qc].addColorStop(rc,"rgba("+xb+","+yb+","+zb+","+sc/255+")");break;case 60:ta[d()]=null;break;case 61:ma[d()]=new Path2D;break;case 62:ma[d()]=null;break;case 63:let ch=d(),dh=f(),eh=f();ma[ch].moveTo(dh,eh);break;case 64:let fh=d(),gh=f(),hh=f();ma[fh].lineTo(gh,hh);break;case 65:let ih=d(),jh=f(),kh=f(),lh=f(),mh=f();ma[ih].rect(jh,kh,lh,mh);break;case 66:let nh=d(),oh=f(),ph=f(),qh=f(),rh=f(),sh=f(),th=c();ma[nh].arc(oh,ph,qh,rh,sh,!!(th&1));break;case 67:let uh=d(),vh=f(),wh=f(),xh=f(),
-yh=f(),zh=f(),Ah=f(),Bh=f(),Ch=c();ma[uh].ellipse(vh,wh,xh,yh,zh,Ah,Bh,!!(Ch&1));break;case 68:let Dh=d(),Eh=f(),Fh=f(),Gh=f(),Hh=f();ma[Dh].quadraticCurveTo(Eh,Fh,Gh,Hh);break;case 69:let Ih=d(),Jh=f(),Kh=f(),Lh=f(),Mh=f(),Nh=f(),Oh=f();ma[Ih].bezierCurveTo(Jh,Kh,Lh,Mh,Nh,Oh);break;case 70:let Ph=d();ma[Ph].closePath();break;case 71:let Ab=d(),Bb=h(),Qh=d(),tc=n(Qh);var r=new Image;r.onload=function(){Ya();wa[Ab]==r&&uc(Ab,r.width,r.height)};r.onerror=function(){console.error("Failed to load image "+
-Bb)};if(0==Bb.indexOf("static/")){var H="application/octet-binary";60==tc[0]&&(H="image/svg+xml");r.src=window.URL.createObjectURL(new Blob([tc],{type:H}))}else r.src=Bb;wa[Ab]=r;break;case 72:let vc=d(),Za=wa[vc];0==Za.src.indexOf("blob:")&&window.URL.revokeObjectURL(Za.src);Za.onload=null;Za.onerror=null;wa[vc]=null;break;case 73:x[d()].beginLayer();break;case 74:x[d()].endLayer();break;case 75:let wc=d(),xc=e(),yc=e(),Rh=d(),Sh=d();x[wc]=window.__worldLocal.beginLayer(x[wc],xc,yc,Rh,Sh);break;case 76:let zc=d();x[zc]=window.__worldLocal.endLayer(x[zc]);break;default:throw Error("Bad cmd "+F+", last cmd: "+A+". Data: "+Th(P.slice(Math.max(q,a-64),t)));}A=F}}function Th(a){let b="";for(let c=0;c<a.length;c++){let d=a[c];0<c&&(b+=" ");b+=String.fromCharCode(aa(d>>4&15),aa(d&15))}return b}function aa(a){switch(a){case 0:return 48;
-case 1:return 49;case 2:return 50;case 3:return 51;case 4:return 52;case 5:return 53;case 6:return 54;case 7:return 55;case 8:return 56;case 9:return 57;case 10:return 65;case 11:return 66;case 12:return 67;case 13:return 68;case 14:return 69;case 15:return 70;default:return 63}}function Ac(a,b){$a.font="700 "+(2048*b|0)/2048+"px Game, Microsoft YaHei, sans-serif";return $a.measureText(a)}function Uh(a){return k.locateFile?k.locateFile(a,ya):ya+a}function Ca(a,b,c){var d=b+c;for(c=b;a[c]&&!(c>=d);)++c;
-if(16<c-b&&a.buffer&&Bc)return Bc.decode(a.subarray(b,c));for(d="";b<c;){var e=a[b++];if(e&128){var f=a[b++]&63;if(192==(e&224))d+=String.fromCharCode((e&31)<<6|f);else{var h=a[b++]&63;e=224==(e&240)?(e&15)<<12|f<<6|h:(e&7)<<18|f<<12|h<<6|a[b++]&63;65536>e?d+=String.fromCharCode(e):(e-=65536,d+=String.fromCharCode(55296|e>>10,56320|e&1023))}}else d+=String.fromCharCode(e)}return d}function y(a,b){return a?Ca(P,a,b):""}function Ka(a,b,c,d){if(!(0<d))return 0;var e=c;d=c+d-1;for(var f=0;f<a.length;++f){var h=
-a.charCodeAt(f);if(55296<=h&&57343>=h){var n=a.charCodeAt(++f);h=65536+((h&1023)<<10)|n&1023}if(127>=h){if(c>=d)break;b[c++]=h}else{if(2047>=h){if(c+1>=d)break;b[c++]=192|h>>6}else{if(65535>=h){if(c+2>=d)break;b[c++]=224|h>>12}else{if(c+3>=d)break;b[c++]=240|h>>18;b[c++]=128|h>>12&63}b[c++]=128|h>>6&63}b[c++]=128|h&63}}b[c]=0;return c-e}function Q(a,b,c){return Ka(a,P,b,c)}function La(a){for(var b=0,c=0;c<a.length;++c){var d=a.charCodeAt(c);127>=d?b++:2047>=d?b+=2:55296<=d&&57343>=d?(b+=4,++c):b+=
-3}return b}function ab(){za++;k.monitorRunDependencies&&k.monitorRunDependencies(za)}function Da(){za--;k.monitorRunDependencies&&k.monitorRunDependencies(za);if(0==za&&(null!==Db&&(clearInterval(Db),Db=null),Ma)){var a=Ma;Ma=null;a()}}function ka(a){if(k.onAbort)k.onAbort(a);a="Aborted("+a+")";ia(a);Ea=!0;bb=1;throw new WebAssembly.RuntimeError(a+". Build with -sASSERTIONS for more info.");}function Cc(a){return a.startsWith("data:application/octet-stream;base64,")}function Dc(a){try{if(a==oa&&Na)return new Uint8Array(Na);
-if(Ec)return Ec(a);throw"both async and sync fetching of the wasm failed";}catch(b){ka(b)}}function Vh(){return Na||"function"!=typeof fetch?Promise.resolve().then(function(){return Dc(oa)}):fetch(oa,{credentials:"same-origin"}).then(function(a){if(!a.ok)throw"failed to load wasm binary file at '"+oa+"'";return a.arrayBuffer()}).catch(function(){return Dc(oa)})}function Fc(a){this.name="ExitStatus";this.message="Program terminated with exit("+a+")";this.status=a}function Wh(a,b,c){a.addEventListener(b,
-c,{once:!0})}function Xh(a,b){b||(b=[document,document.getElementById("canvas")]);["keydown","mousedown","touchstart"].forEach(function(c){b.forEach(function(d){d&&Wh(d,c,()=>{"suspended"===a.state&&a.resume()})})})}function cb(a){for(;0<a.length;)a.shift()(k)}function Gc(a){var b=Hc();a=a();Ic(b);return a}function Y(a){var b=db[a];b||(a>=db.length&&(db.length=a+1),db[a]=b=Jc.get(a));return b}function Eb(a,b,c){a.includes("j")?(a=k["dynCall_"+a],b=c&&c.length?a.apply(null,[b].concat(c)):a.call(null,
-b)):b=Y(b).apply(null,c);return b}function Kc(a){if(a instanceof Fc||"unwind"==a)return bb;Fb(1,a)}function Lc(a,b,c="i8"){c.endsWith("*")&&(c="*");switch(c){case "i1":X[a>>0]=b;break;case "i8":X[a>>0]=b;break;case "i16":Fa[a>>1]=b;break;case "i32":m[a>>2]=b;break;case "i64":Z=[b>>>0,(J=b,1<=+Math.abs(J)?0<J?(Math.min(+Math.floor(J/4294967296),4294967295)|0)>>>0:~~+Math.ceil((J-+(~~J>>>0))/4294967296)>>>0:0)];m[a>>2]=Z[0];m[a+4>>2]=Z[1];break;case "float":L[a>>2]=b;break;case "double":la[a>>3]=b;
-break;case "*":C[a>>2]=b;break;default:ka("invalid type for setValue: "+c)}}function Mc(){if("object"==typeof crypto&&"function"==typeof crypto.getRandomValues){var a=new Uint8Array(1);return()=>{crypto.getRandomValues(a);return a[0]}}return()=>ka("randomDevice")}function Gb(a,b,c){c=0<c?c:La(a)+1;c=Array(c);a=Ka(a,c,0,c.length);b&&(c.length=a);return c}function Yh(a,b,c,d){var e=d?"":"al "+a;Zh(a,f=>{f||ka('Loading data file "'+a+'" failed (no arrayBuffer).');b(new Uint8Array(f));e&&Da(e)},()=>{if(c)c();
-else throw'Loading data file "'+a+'" failed.';});e&&ab(e)}function Oa(a,b){u.Kg.gj=a;u.Kg.hj=b;if(!u.Kg.Xh)return 1;u.Kg.Uj||(u.Kg.Uj=!0);if(0==a)u.Kg.Ih=function(){var d=Math.max(0,u.Kg.Am+b-Hb())|0;setTimeout(u.Kg.cj,d)},u.Kg.method="timeout";else if(1==a)u.Kg.Ih=function(){u.requestAnimationFrame(u.Kg.cj)},u.Kg.method="rAF";else if(2==a){if("undefined"==typeof setImmediate){var c=[];addEventListener("message",d=>{if("setimmediate"===d.data||"setimmediate"===d.data.target)d.stopPropagation(),c.shift()()},
-!0);setImmediate=function(d){c.push(d);postMessage("setimmediate","*")}}u.Kg.Ih=function(){setImmediate(u.Kg.cj)};u.Kg.method="immediate"}return 0}function Nc(a){bb=a;if(!$h){if(k.onExit)k.onExit(a);Ea=!0}Fb(a,new Fc(a))}function Oc(a){bb=a;Nc(a)}function Pc(a,b,c,d,e){!u.Kg.Xh||ka("emscripten_set_main_loop: there can only be one main loop function at once: call emscripten_cancel_main_loop to cancel the previous one before setting a new one with different parameters.");u.Kg.Xh=a;u.Kg.mj=d;var f=u.Kg.Wh;
-u.Kg.Uj=!1;u.Kg.cj=function(){if(!Ea)if(0<u.Kg.Qk.length){var h=Date.now(),n=u.Kg.Qk.shift();n.Xh(n.mj);if(u.Kg.Tj){var q=u.Kg.Tj,t=0==q%1?q-1:Math.floor(q);u.Kg.Tj=n.Pm?t:(8*q+(t+.5))/9}Pa('main loop blocker "'+n.name+'" took '+(Date.now()-h)+" ms");u.Kg.Hm();f<u.Kg.Wh||setTimeout(u.Kg.cj,0)}else f<u.Kg.Wh||(u.Kg.qj=u.Kg.qj+1|0,1==u.Kg.gj&&1<u.Kg.hj&&0!=u.Kg.qj%u.Kg.hj?u.Kg.Ih():(0==u.Kg.gj&&(u.Kg.Am=Hb()),u.Kg.tm(a),f<u.Kg.Wh||("object"==typeof SDL&&SDL.audio&&SDL.audio.lm&&SDL.audio.lm(),u.Kg.Ih())))};
-e||(b&&0<b?Oa(0,1E3/b):Oa(1,1),u.Kg.Ih());if(c)throw"unwind";}function eb(a){if(!Ea)try{a()}catch(b){Kc(b)}}function Qc(a,b){return setTimeout(function(){eb(a)},b)}function Qa(a){Qa.Wj||(Qa.Wj={});Qa.Wj[a]||(Qa.Wj[a]=1,ia(a))}function Aa(a){var b=La(a)+1,c=ba(b);c&&Ka(a,X,c,b);return c}function Rc(a,b){Ib.length=0;var c;for(b>>=2;c=P[a++];)b+=105!=c&b,Ib.push(105==c?m[b]:la[b++>>1]),++b;return Ib}function Sc(a,b,c){b=Rc(b,c);return Tc[a].apply(null,b)}function fa(a){a=2<a?y(a):a;return fb[a]||document.querySelector(a)}
-function Uc(a){return Gc(function(){var b=Ga(8),c=b+4,d=Ga(a.id.length+1);Q(a.id,d,a.id.length+1);if(d=fa(d))m[b>>2]=d.width,m[c>>2]=d.height;return[m[b>>2],m[c>>2]]})}function Vc(a,b,c){a=fa(a);if(!a)return-4;a.width=b;a.height=c;return 0}function Wc(a,b,c){a.Om?Gc(function(){var d=Ga(a.id.length+1);Q(a.id,d,a.id.length+1);Vc(d,b,c)}):(a.width=b,a.height=c)}function ai(a){function b(){document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement||(document.removeEventListener("fullscreenchange",
-b),document.removeEventListener("webkitfullscreenchange",b),Wc(a,d,e),a.style.width=f,a.style.height=h,a.style.backgroundColor=n,q||(document.body.style.backgroundColor="white"),document.body.style.backgroundColor=q,a.style.paddingLeft=t,a.style.paddingRight=v,a.style.paddingTop=A,a.style.paddingBottom=D,a.style.marginLeft=r,a.style.marginRight=H,a.style.marginTop=F,a.style.marginBottom=G,document.body.style.margin=I,document.documentElement.style.overflow=S,document.body.scroll=B,a.style.Hh=M,a.mi&&
-a.mi.Dh.viewport(0,0,d,e),gb.Mi&&Y(gb.Mi)(37,0,gb.gk))}var c=Uc(a),d=c[0],e=c[1],f=a.style.width,h=a.style.height,n=a.style.backgroundColor,q=document.body.style.backgroundColor,t=a.style.paddingLeft,v=a.style.paddingRight,A=a.style.paddingTop,D=a.style.paddingBottom,r=a.style.marginLeft,H=a.style.marginRight,F=a.style.marginTop,G=a.style.marginBottom,I=document.body.style.margin,S=document.documentElement.style.overflow,B=document.body.scroll,M=a.style.Hh;document.addEventListener("fullscreenchange",
-b);document.addEventListener("webkitfullscreenchange",b);return b}function Jb(a,b,c){a.style.paddingLeft=a.style.paddingRight=c+"px";a.style.paddingTop=a.style.paddingBottom=b+"px"}function hb(a){return 0>fb.indexOf(a)?a.getBoundingClientRect():{left:0,top:0}}function Kb(a,b){if(0!=b.Vj||0!=b.oj){ai(a);var c=b.ym?innerWidth:screen.width,d=b.ym?innerHeight:screen.height,e=hb(a),f=e.width;e=e.height;var h=Uc(a),n=h[0];h=h[1];3==b.Vj?(Jb(a,(d-e)/2,(c-f)/2),c=f,d=e):2==b.Vj&&(c*h<n*d?(f=h*c/n,Jb(a,(d-
-f)/2,0),d=f):(f=n*d/h,Jb(a,0,(c-f)/2),c=f));a.style.backgroundColor||(a.style.backgroundColor="black");document.body.style.backgroundColor||(document.body.style.backgroundColor="black");a.style.width=c+"px";a.style.height=d+"px";1==b.Il&&(a.style.Hh="optimizeSpeed",a.style.Hh="-moz-crisp-edges",a.style.Hh="-o-crisp-edges",a.style.Hh="-webkit-optimize-contrast",a.style.Hh="optimize-contrast",a.style.Hh="crisp-edges",a.style.Hh="pixelated");f=2==b.oj?devicePixelRatio:1;0!=b.oj&&(c=c*f|0,d=d*f|0,Wc(a,
-c,d),a.mi&&a.mi.Dh.viewport(0,0,c,d))}if(a.requestFullscreen)a.requestFullscreen();else if(a.webkitRequestFullscreen)a.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);else return w.fullscreenEnabled()?-3:-1;gb=b;b.Mi&&Y(b.Mi)(37,0,b.gk);return 0}function Lb(a){if(a.requestPointerLock)a.requestPointerLock();else if(a.bj)a.bj();else return document.body.requestPointerLock||document.body.bj?-3:-1;return 0}function Xc(a,b){la[a>>3]=b.timestamp;for(var c=0;c<b.axes.length;++c)la[a+8*c+16>>3]=b.axes[c];
-for(c=0;c<b.buttons.length;++c)la[a+8*c+528>>3]="object"==typeof b.buttons[c]?b.buttons[c].value:b.buttons[c];for(c=0;c<b.buttons.length;++c)m[a+4*c+1040>>2]="object"==typeof b.buttons[c]?b.buttons[c].pressed:1==b.buttons[c];m[a+1296>>2]=b.connected;m[a+1300>>2]=b.index;m[a+8>>2]=b.axes.length;m[a+12>>2]=b.buttons.length;Q(b.id,a+1304,64);Q(b.mapping,a+1368,64)}function qa(a,b,c,d){for(var e=0;e<a;e++){var f=l[c](),h=f&&p.Yh(d);f?(f.name=h,d[h]=f):p.Jg(1282);m[b+4*e>>2]=h}}function Yc(a,b,c,d,e,f,
-h,n){b=p.Pg[b];if(a=l[a](b,c))d=n&&Q(a.name,n,d),e&&(m[e>>2]=d),f&&(m[f>>2]=a.size),h&&(m[h>>2]=a.type)}function Ra(a,b){C[a>>2]=b;C[a+4>>2]=(b-C[a>>2])/4294967296}function ib(a,b,c){if(b){var d=E;switch(a){case 36346:d=1;break;case 36344:0!=c&&1!=c&&p.Jg(1280);return;case 34814:case 36345:d=0;break;case 34466:var e=l.getParameter(34467);d=e?e.length:0;break;case 33309:if(2>p.Xg.version){p.Jg(1282);return}d=2*(l.getSupportedExtensions()||[]).length;break;case 33307:case 33308:if(2>p.Xg.version){p.Jg(1280);
-return}d=33307==a?3:0}if(d===E)switch(e=l.getParameter(a),typeof e){case "number":d=e;break;case "boolean":d=e?1:0;break;case "string":p.Jg(1280);return;case "object":if(null===e)switch(a){case 34964:case 35725:case 34965:case 36006:case 36007:case 32873:case 34229:case 36662:case 36663:case 35053:case 35055:case 36010:case 35097:case 35869:case 32874:case 36389:case 35983:case 35368:case 34068:d=0;break;default:p.Jg(1280);return}else{if(e instanceof Float32Array||e instanceof Uint32Array||e instanceof
-Int32Array||e instanceof Array){for(a=0;a<e.length;++a)switch(c){case 0:m[b+4*a>>2]=e[a];break;case 2:L[b+4*a>>2]=e[a];break;case 4:X[b+a>>0]=e[a]?1:0}return}try{d=e.name|0}catch(f){p.Jg(1280);ia("GL_INVALID_ENUM in glGet"+c+"v: Unknown object returned from WebGL getParameter("+a+")! (error: "+f+")");return}}break;default:p.Jg(1280);ia("GL_INVALID_ENUM in glGet"+c+"v: Native code calling glGet"+c+"v("+a+") and it returns "+e+" of type "+typeof e+"!");return}switch(c){case 1:Ra(b,d);break;case 0:m[b>>
-2]=d;break;case 2:L[b>>2]=d;break;case 4:X[b>>0]=d?1:0}}else p.Jg(1281)}function Zc(a,b,c,d){if(c){b=l.getIndexedParameter(a,b);switch(typeof b){case "boolean":a=b?1:0;break;case "number":a=b;break;case "object":if(null===b)switch(a){case 35983:case 35368:a=0;break;default:p.Jg(1280);return}else if(b instanceof WebGLBuffer)a=b.name|0;else{p.Jg(1280);return}break;default:p.Jg(1280);return}switch(d){case 1:Ra(c,a);break;case 0:m[c>>2]=a;break;case 2:L[c>>2]=a;break;case 4:X[c>>0]=a?1:0;break;default:throw"internal emscriptenWebGLGetIndexed() error, bad type: "+
-d;}}else p.Jg(1281)}function Sa(a){var b=La(a)+1,c=ba(b);Q(a,c,b);return c}function $c(a){return"]"==a.slice(-1)&&a.lastIndexOf("[")}function ad(a){var b=a.Ii,c=a.bl,d;if(!b)for(a.Ii=b={},a.al={},d=0;d<l.getProgramParameter(a,35718);++d){var e=l.getActiveUniform(a,d);var f=e.name;e=e.size;var h=$c(f);h=0<h?f.slice(0,h):f;var n=a.$j;a.$j+=e;c[h]=[e,n];for(f=0;f<e;++f)b[n]=f,a.al[n++]=h}}function N(a){var b=l.ul;if(b){var c=b.Ii[a];"number"==typeof c&&(b.Ii[a]=c=l.getUniformLocation(b,b.al[a]+(0<c?
-"["+c+"]":"")));return c}p.Jg(1282)}function Mb(a,b,c,d){if(c)if(a=p.Pg[a],ad(a),a=l.getUniform(a,N(b)),"number"==typeof a||"boolean"==typeof a)switch(d){case 0:m[c>>2]=a;break;case 2:L[c>>2]=a}else for(b=0;b<a.length;b++)switch(d){case 0:m[c+4*b>>2]=a[b];break;case 2:L[c+4*b>>2]=a[b]}else p.Jg(1281)}function jb(a,b,c,d){if(c)if(a=l.getVertexAttrib(a,b),34975==b)m[c>>2]=a&&a.name;else if("number"==typeof a||"boolean"==typeof a)switch(d){case 0:m[c>>2]=a;break;case 2:L[c>>2]=a;break;case 5:m[c>>2]=
-Math.fround(a)}else for(b=0;b<a.length;b++)switch(d){case 0:m[c+4*b>>2]=a[b];break;case 2:L[c+4*b>>2]=a[b];break;case 5:m[c+4*b>>2]=Math.fround(a[b])}else p.Jg(1281)}function Ta(a){a-=5120;return 0==a?X:1==a?P:2==a?Fa:4==a?m:6==a?L:5==a||28922==a||28520==a||30779==a||30782==a?C:V}function Ua(a){return 31-Math.clz32(a.BYTES_PER_ELEMENT)}function bi(a,b){if(!w.fullscreenEnabled())return-1;a=fa(a);return a?a.requestFullscreen||a.webkitRequestFullscreen?w.nj()?Kb(a,b):b.Al?(w.pk(Kb,1,[a,b]),1):-2:-3:
--4}function ci(a,b,c,d,e,f){a={target:fa(a),Yg:f,hh:d,kh:function(h){h=h||event;var n=Y(d)(e,0,b);n&&(n=y(n));if(n)return h.preventDefault(),h.returnValue=n},gh:c};w.mh(a)}function bd(a,b,c,d,e,f){w.vk||(w.vk=ba(256));a={target:fa(a),Yg:f,hh:d,kh:function(h){h=h||event;var n=h.target.id?h.target.id:"",q=w.vk;Q(w.Aj(h.target),q+0,128);Q(n,q+128,128);Y(d)(e,q,b)&&h.preventDefault()},gh:c};w.mh(a)}function cd(a,b,c,d,e,f){w.wk||(w.wk=ba(280));w.mh({target:a,Yg:f,hh:d,kh:function(h){h=h||event;var n=
-w.wk,q=document.fullscreenElement||document.mozFullScreenElement||document.webkitFullscreenElement||document.msFullscreenElement,t=!!q;m[n>>2]=t;m[n+4>>2]=w.fullscreenEnabled();var v=t?q:w.km,A=v&&v.id?v.id:"";Q(w.Aj(v),n+8,128);Q(A,n+136,128);m[n+264>>2]=v?v.clientWidth:0;m[n+268>>2]=v?v.clientHeight:0;m[n+272>>2]=screen.width;m[n+276>>2]=screen.height;t&&(w.km=q);Y(d)(e,n,b)&&h.preventDefault()},gh:c})}function dd(a,b,c,d,e,f){w.yk||(w.yk=ba(1432));a={target:fa(a),oi:!0,Yg:f,hh:d,kh:function(h){h=
-h||event;var n=w.yk;Xc(n,h.gamepad);Y(d)(e,n,b)&&h.preventDefault()},gh:c};w.mh(a)}function Nb(a,b,c,d,e,f){w.Hk||(w.Hk=ba(176));a={target:fa(a),oi:!0,Yg:f,hh:d,kh:function(h){var n=w.Hk;la[n>>3]=h.timeStamp;var q=n>>2;m[q+2]=h.location;m[q+3]=h.ctrlKey;m[q+4]=h.shiftKey;m[q+5]=h.altKey;m[q+6]=h.metaKey;m[q+7]=h.repeat;m[q+8]=h.charCode;m[q+9]=h.keyCode;m[q+10]=h.which;Q(h.key||"",n+44,32);Q(h.code||"",n+76,32);Q(h.char||"",n+108,32);Q(h.locale||"",n+140,32);Y(d)(e,n,b)&&h.preventDefault()},gh:c};
-w.mh(a)}function ed(a,b,c){la[a>>3]=b.timeStamp;a>>=2;m[a+2]=b.screenX;m[a+3]=b.screenY;m[a+4]=b.clientX;m[a+5]=b.clientY;m[a+6]=b.ctrlKey;m[a+7]=b.shiftKey;m[a+8]=b.altKey;m[a+9]=b.metaKey;Fa[2*a+20]=b.button;Fa[2*a+21]=b.buttons;m[a+11]=b.movementX;m[a+12]=b.movementY;c=hb(c);m[a+13]=b.clientX-c.left;m[a+14]=b.clientY-c.top}function Va(a,b,c,d,e,f){w.Mj||(w.Mj=ba(72));a=fa(a);w.mh({target:a,oi:"mousemove"!=f&&"mouseenter"!=f&&"mouseleave"!=f,Yg:f,hh:d,kh:function(h){h=h||event;ed(w.Mj,h,a);Y(d)(e,
-w.Mj,b)&&h.preventDefault()},gh:c})}function kb(a,b,c,d,e,f){w.Ok||(w.Ok=ba(260));w.mh({target:a,Yg:f,hh:d,kh:function(h){h=h||event;var n=w.Ok,q=document.pointerLockElement||document.on||document.Kn||document.qn;m[n>>2]=!!q;var t=q&&q.id?q.id:"";Q(w.Aj(q),n+4,128);Q(t,n+132,128);Y(d)(e,n,b)&&h.preventDefault()},gh:c})}function di(a,b,c,d,e,f){w.$k||(w.$k=ba(36));a=fa(a);w.mh({target:a,Yg:f,hh:d,kh:function(h){h=h||event;if(h.target==a){var n=document.body;if(n){var q=w.$k;m[q>>2]=h.detail;m[q+4>>
-2]=n.clientWidth;m[q+8>>2]=n.clientHeight;m[q+12>>2]=innerWidth;m[q+16>>2]=innerHeight;m[q+20>>2]=outerWidth;m[q+24>>2]=outerHeight;m[q+28>>2]=pageXOffset;m[q+32>>2]=pageYOffset;Y(d)(e,q,b)&&h.preventDefault()}}},gh:c})}function lb(a,b,c,d,e,f){w.Yk||(w.Yk=ba(1696));a=fa(a);w.mh({target:a,oi:"touchstart"==f||"touchend"==f,Yg:f,hh:d,kh:function(h){for(var n,q={},t=h.touches,v=0;v<t.length;++v)n=t[v],n.Fk=n.Nk=0,q[n.identifier]=n;for(v=0;v<h.changedTouches.length;++v)n=h.changedTouches[v],n.Fk=1,q[n.identifier]=
-n;for(v=0;v<h.targetTouches.length;++v)q[h.targetTouches[v].identifier].Nk=1;t=w.Yk;la[t>>3]=h.timeStamp;var A=t>>2;m[A+3]=h.ctrlKey;m[A+4]=h.shiftKey;m[A+5]=h.altKey;m[A+6]=h.metaKey;A+=7;var D=hb(a),r=0;for(v in q)if(n=q[v],m[A+0]=n.identifier,m[A+1]=n.screenX,m[A+2]=n.screenY,m[A+3]=n.clientX,m[A+4]=n.clientY,m[A+5]=n.pageX,m[A+6]=n.pageY,m[A+7]=n.Fk,m[A+8]=n.Nk,m[A+9]=n.clientX-D.left,m[A+10]=n.clientY-D.top,A+=13,31<++r)break;m[t+8>>2]=r;Y(d)(e,t,b)&&h.preventDefault()},gh:c})}function ei(a,
-b,c,d,e,f){w.cl||(w.cl=ba(8));w.mh({target:a,Yg:f,hh:d,kh:function(h){h=h||event;var n=w.cl,q=["hidden","visible","prerender","unloaded"].indexOf(document.visibilityState);m[n>>2]=document.hidden;m[n+4>>2]=q;Y(d)(e,n,b)&&h.preventDefault()},gh:c})}function fi(a,b,c,d,e,f){w.dl||(w.dl=ba(104));w.mh({target:a,oi:!0,Yg:f,hh:d,kh:function(h){h=h||event;var n=w.dl;ed(n,h,a);la[n+72>>3]=h.deltaX;la[n+80>>3]=h.deltaY;la[n+88>>3]=h.deltaZ;m[n+96>>2]=h.deltaMode;Y(d)(e,n,b)&&h.preventDefault()},gh:c})}function Ob(a,
-b,c,d,e){function f(M){var W=0,ha=0;M&&(ha=B.response?B.response.byteLength:0,W=ba(ha),P.set(new Uint8Array(B.response),W));C[a+12>>2]=W;U.dh(a+16,ha)}var h=C[a+8>>2];if(h){var n=window.__worldLocal.http(y(h)),q=a+112,t=y(q);t||(t="GET");var v=C[q+52>>2],A=C[q+56>>2],D=!!C[q+60>>2],r=C[q+68>>2],H=C[q+72>>2];h=C[q+76>>2];var F=C[q+80>>2],G=C[q+84>>2];q=C[q+88>>2];var I=!!(v&1),S=!!(v&2);v=!!(v&64);r=r?y(r):E;H=H?y(H):E;var B=new XMLHttpRequest;B.withCredentials=D;B.open(t,n,!v,r,H);v||(B.timeout=A);B.In=n;B.responseType="arraybuffer";
-F&&(n=y(F),B.overrideMimeType(n));if(h)for(;;){t=C[h>>2];if(!t)break;n=C[h+4>>2];if(!n)break;h+=8;t=y(t);n=y(n);B.setRequestHeader(t,n)}U.bk.push(B);C[a+0>>2]=U.bk.length;h=G&&q?P.slice(G,G+q):null;B.onload=M=>{f(I&&!S);var W=B.response?B.response.byteLength:0;U.dh(a+24,0);W&&U.dh(a+32,W);V[a+40>>1]=B.readyState;V[a+42>>1]=B.status;B.statusText&&Q(B.statusText,a+44,64);200<=B.status&&300>B.status?b&&b(a,B,M):c&&c(a,B,M)};B.onerror=M=>{f(I);var W=B.status;U.dh(a+24,0);U.dh(a+32,B.response?B.response.byteLength:
-0);V[a+40>>1]=B.readyState;V[a+42>>1]=W;c&&c(a,B,M)};B.ontimeout=M=>{c&&c(a,B,M)};B.onprogress=M=>{var W=I&&S&&B.response?B.response.byteLength:0,ha=0;I&&S&&(ha=ba(W),P.set(new Uint8Array(B.response),ha));C[a+12>>2]=ha;U.dh(a+16,W);U.dh(a+24,M.loaded-W);U.dh(a+32,M.total);V[a+40>>1]=B.readyState;3<=B.readyState&&0===B.status&&0<M.loaded&&(B.status=200);V[a+42>>1]=B.status;B.statusText&&Q(B.statusText,a+44,64);d&&d(a,B,M);ha&&ra(ha)};B.onreadystatechange=M=>{V[a+40>>1]=B.readyState;2<=B.readyState&&
-(V[a+42>>1]=B.status);e&&e(a,B,M)};try{B.send(h)}catch(M){c&&c(a,B,M)}}else c(a,0,"no url specified!")}function fd(a,b,c,d,e){if(a){var f=C[b+112+64>>2];f||(f=C[b+8>>2]);var h=y(f);try{var n=a.transaction(["FILES"],"readwrite").objectStore("FILES").put(c,h);n.onsuccess=()=>{V[b+40>>1]=4;V[b+42>>1]=200;Q("OK",b+44,64);d(b,0,h)};n.onerror=q=>{V[b+40>>1]=4;V[b+42>>1]=413;Q("Payload Too Large",b+44,64);e(b,0,q)}}catch(q){e(b,0,q)}}else e(b,0,"IndexedDB not available!")}function gi(a,b,c,d){if(a){var e=
-C[b+112+64>>2];e||(e=C[b+8>>2]);e=y(e);try{var f=a.transaction(["FILES"],"readonly").objectStore("FILES").get(e);f.onsuccess=h=>{if(h.target.result){h=h.target.result;var n=h.byteLength||h.length,q=ba(n);P.set(new Uint8Array(h),q);C[b+12>>2]=q;U.dh(b+16,n);U.dh(b+24,0);U.dh(b+32,n);V[b+40>>1]=4;V[b+42>>1]=200;Q("OK",b+44,64);c(b,0,h)}else V[b+40>>1]=4,V[b+42>>1]=404,Q("Not Found",b+44,64),d(b,0,"no data")};f.onerror=h=>{V[b+40>>1]=4;V[b+42>>1]=404;Q("Not Found",b+44,64);d(b,0,h)}}catch(h){d(b,0,h)}}else d(b,
-0,"IndexedDB not available!")}function hi(a,b,c,d){if(a){var e=C[b+112+64>>2];e||(e=C[b+8>>2]);e=y(e);try{var f=a.transaction(["FILES"],"readwrite").objectStore("FILES").delete(e);f.onsuccess=h=>{h=h.target.result;C[b+12>>2]=0;U.dh(b+16,0);U.dh(b+24,0);U.dh(b+32,0);V[b+40>>1]=4;V[b+42>>1]=200;Q("OK",b+44,64);c(b,0,h)};f.onerror=h=>{V[b+40>>1]=4;V[b+42>>1]=404;Q("Not Found",b+44,64);d(b,0,h)}}catch(h){d(b,0,h)}}else d(b,0,"IndexedDB not available!")}function Wa(){if(!Wa.Wk){var a={USER:"web_user",
-LOGNAME:"web_user",PATH:"/",PWD:"/",HOME:"/home/web_user",LANG:("object"==typeof navigator&&navigator.languages&&navigator.languages[0]||"C").replace("-","_")+".UTF-8",_:Pb||"./this.program"},b;for(b in Qb)Qb[b]===E?delete a[b]:a[b]=Qb[b];var c=[];for(b in a)c.push(b+"="+a[b]);Wa.Wk=c}return Wa.Wk}function mb(a,b){mb.Rk||(mb.Rk=Mc());for(var c=0;c<b;c++)X[a+c>>0]=mb.Rk();return 0}function nb(a){return 0===a%4&&(0!==a%100||0===a%400)}function ii(a,b,c,d){function e(r,H,F){for(r="number"==typeof r?
-r.toString():r||"";r.length<H;)r=F[0]+r;return r}function f(r,H){return e(r,H,"0")}function h(r,H){function F(I){return 0>I?-1:0<I?1:0}var G;0===(G=F(r.getFullYear()-H.getFullYear()))&&0===(G=F(r.getMonth()-H.getMonth()))&&(G=F(r.getDate()-H.getDate()));return G}function n(r){switch(r.getDay()){case 0:return new Date(r.getFullYear()-1,11,29);case 1:return r;case 2:return new Date(r.getFullYear(),0,3);case 3:return new Date(r.getFullYear(),0,2);case 4:return new Date(r.getFullYear(),0,1);case 5:return new Date(r.getFullYear()-
-1,11,31);case 6:return new Date(r.getFullYear()-1,11,30)}}function q(r){var H=r.Uh;for(r=new Date((new Date(r.Vh+1900,0,1)).getTime());0<H;){var F=nb(r.getFullYear()),G=r.getMonth();F=(F?gd:hd)[G];if(H>F-r.getDate())H-=F-r.getDate()+1,r.setDate(1),11>G?r.setMonth(G+1):(r.setMonth(0),r.setFullYear(r.getFullYear()+1));else{r.setDate(r.getDate()+H);break}}G=new Date(r.getFullYear()+1,0,4);H=n(new Date(r.getFullYear(),0,4));G=n(G);return 0>=h(H,r)?0>=h(G,r)?r.getFullYear()+1:r.getFullYear():r.getFullYear()-
-1}var t=m[d+40>>2];d={Dm:m[d>>2],Cm:m[d+4>>2],ij:m[d+8>>2],Zj:m[d+12>>2],jj:m[d+16>>2],Vh:m[d+20>>2],xh:m[d+24>>2],Uh:m[d+28>>2],Fn:m[d+32>>2],Bm:m[d+36>>2],Em:t?y(t):""};c=y(c);t={"%c":"%a %b %d %H:%M:%S %Y","%D":"%m/%d/%y","%F":"%Y-%m-%d","%h":"%b","%r":"%I:%M:%S %p","%R":"%H:%M","%T":"%H:%M:%S","%x":"%m/%d/%y","%X":"%H:%M:%S","%Ec":"%c","%EC":"%C","%Ex":"%m/%d/%y","%EX":"%H:%M:%S","%Ey":"%y","%EY":"%Y","%Od":"%d","%Oe":"%e","%OH":"%H","%OI":"%I","%Om":"%m","%OM":"%M","%OS":"%S","%Ou":"%u","%OU":"%U",
-"%OV":"%V","%Ow":"%w","%OW":"%W","%Oy":"%y"};for(var v in t)c=c.replace(new RegExp(v,"g"),t[v]);var A="Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" "),D="January February March April May June July August September October November December".split(" ");t={"%a":function(r){return A[r.xh].substring(0,3)},"%A":function(r){return A[r.xh]},"%b":function(r){return D[r.jj].substring(0,3)},"%B":function(r){return D[r.jj]},"%C":function(r){return f((r.Vh+1900)/100|0,2)},"%d":function(r){return f(r.Zj,
-2)},"%e":function(r){return e(r.Zj,2," ")},"%g":function(r){return q(r).toString().substring(2)},"%G":function(r){return q(r)},"%H":function(r){return f(r.ij,2)},"%I":function(r){r=r.ij;0==r?r=12:12<r&&(r-=12);return f(r,2)},"%j":function(r){for(var H=r.Zj,F=nb(r.Vh+1900)?gd:hd,G=0,I=0;I<=r.jj-1;G+=F[I++]);return f(H+G,3)},"%m":function(r){return f(r.jj+1,2)},"%M":function(r){return f(r.Cm,2)},"%n":function(){return"\n"},"%p":function(r){return 0<=r.ij&&12>r.ij?"AM":"PM"},"%S":function(r){return f(r.Dm,
-2)},"%t":function(){return"\t"},"%u":function(r){return r.xh||7},"%U":function(r){return f(Math.floor((r.Uh+7-r.xh)/7),2)},"%V":function(r){var H=Math.floor((r.Uh+7-(r.xh+6)%7)/7);2>=(r.xh+371-r.Uh-2)%7&&H++;if(H)53==H&&(F=(r.xh+371-r.Uh)%7,4==F||3==F&&nb(r.Vh)||(H=1));else{H=52;var F=(r.xh+7-r.Uh-1)%7;(4==F||5==F&&nb(r.Vh%400-1))&&H++}return f(H,2)},"%w":function(r){return r.xh},"%W":function(r){return f(Math.floor((r.Uh+7-(r.xh+6)%7)/7),2)},"%y":function(r){return(r.Vh+1900).toString().substring(2)},
-"%Y":function(r){return r.Vh+1900},"%z":function(r){r=r.Bm;var H=0<=r;r=Math.abs(r)/60;return(H?"+":"-")+String("0000"+(r/60*100+r%60)).slice(-4)},"%Z":function(r){return r.Em},"%%":function(){return"%"}};c=c.replace(/%%/g,"\x00\x00");for(v in t)c.includes(v)&&(c=c.replace(new RegExp(v,"g"),t[v](d)));c=c.replace(/\0\0/g,"%");v=Gb(c,!1);if(v.length>b)return 0;X.set(v,a);return v.length-1}function ji(a){var b=k._main;a=a||[];a.unshift(Pb);var c=a.length,d=Ga(4*(c+1)),e=d>>2;a.forEach(h=>{var n=m,q=
-e++,t=La(h)+1,v=Ga(t);Ka(h,X,v,t);n[q]=v});m[e]=0;try{var f=b(c,d);Oc(f,!0);return f}catch(h){return Kc(h)}}function jd(a){function b(){if(!ob&&(ob=!0,k.calledRun=!0,!Ea)){k.noFSInit||g.Ah.Ej||g.Ah();g.Ek=!1;ua.Ah();cb(kd);cb(ki);if(k.onRuntimeInitialized)k.onRuntimeInitialized();ld&&ji(a);if(k.postRun)for("function"==typeof k.postRun&&(k.postRun=[k.postRun]);k.postRun.length;)md.unshift(k.postRun.shift());cb(md)}}a=a||nd;if(!(0<za)){if(k.preRun)for("function"==typeof k.preRun&&(k.preRun=[k.preRun]);k.preRun.length;)od.unshift(k.preRun.shift());
-cb(od);0<za||(k.setStatus?(k.setStatus("Running..."),setTimeout(function(){setTimeout(function(){k.setStatus("")},1);b()},1)):b())}}var pa=[],na=[],Rb=[],pb=[],Sb=[],ac=new TextDecoder("utf8"),rb=0,li=function(){}.toString;"undefined"!=typeof window&&(document.addEventListener("paste",function(a){var b=!0;a.target&&"textInput"==a.target.className&&(b=!1);if(b){a.preventDefault();try{var c=R(a.clipboardData.getData("text/plain"))}catch(d){return}pd(c);ra(c)}},{capture:!0}),window.onbeforeunload=function(){if(qd())return"Are you sure you want to leave?"},
-window.addEventListener("blur",function(){Tb()}),document.addEventListener("visibilitychange",function(){("hidden"===document.visibilityState||document.hidden)&&Tb()}),window.addEventListener("mousedown",function(a){a.preventDefault=function(){}},{capture:!0}),window.addEventListener("dragstart",function(a){a.preventDefault()},{capture:!0}),window.addEventListener("selectstart",function(a){var b=!0;a.target&&"textInput"==a.target.className&&(b=!1);b||(a.preventDefault=function(){});a.preventDefault()},
-{capture:!0}),window.addEventListener("keydown",function(a){var b=!0,c=a.keyCode;a.target&&"textInput"==a.target.className&&(b=!1);if(122==c||123==c)b=!1;(a.ctrlKey||a.metaKey)&&88==c&&(b=!1);(a.ctrlKey||a.metaKey)&&67==c&&(b=!1);(a.ctrlKey||a.metaKey)&&86==c&&(b=!1);9==c&&a.preventDefault();b?a.preventDefault():a.preventDefault=function(){}},{capture:!0}),window.addEventListener("keypress",function(a){var b=!0;a.target&&"textInput"==a.target.className&&(b=!1);b||(a.preventDefault=function(){})},
-{capture:!0}),document.addEventListener("copy",function(a){var b=!0;a.target&&"textInput"==a.target.className&&(b=!1);b&&(a.preventDefault(),b=rd())&&(a.clipboardData.setData("text/plain",y(b)),ra(b))},{capture:!0}),document.addEventListener("cut",function(a){var b=!0;a.target&&"textInput"==a.target.className&&(b=!1);b&&(a.preventDefault(),b=sd())&&(a.clipboardData.setData("text/plain",y(b)),ra(b))},{capture:!0}),window.addEventListener("wheel",function(a){var b=!1;a.wheelDeltaY?a.wheelDeltaY===-3*
-a.deltaY&&(b=!0):0===a.deltaMode&&(b=!0);var c=a.deltaY/175;b&&(c*=3);0!=a.deltaMode&&(1==a.deltaMode?c/=18:2==a.deltaMode&&(c/=1E3));td(c)}),window.cp6=window.cp6||{},window.cp6.disconnect=function(){ud()},window.cp6.forceServerID=function(a){(a=R(a))&&vd(a);ra(a)},window.cp6.simulateContextLoss=function(){wd()});k=k||{};var x=[],ma=[],ta=[],wa=[],xg=[],wb=[0,0];const Ia=[0,0,0,0];var $a="undefined"!=typeof OffscreenCanvas?(new OffscreenCanvas(1,1)).getContext("2d"):document.createElement("canvas").getContext("2d");
-$a.canvas.width=1;$a.canvas.height=1;var Ub={},qb={};"undefined"!=typeof window&&window.addEventListener("beforeunload",function(){for(var a in qb){var b=a;if(Ub[b]){try{Ub[b].close()}catch(c){console.error(c)}delete Ub[b]}if(qb[b]){try{qb[b].close()}catch(c){console.error(c)}delete qb[b]}xd(b,0)}});var yd=Object.assign({},k),nd=[],Pb="./this.program",Fb=(a,b)=>{throw b;},ya="",Ec;"undefined"!=typeof document&&document.currentScript&&(ya=document.currentScript.src);ya=0!==ya.indexOf("blob:")?ya.substr(0,
-ya.replace(/[?#].*/,"").lastIndexOf("/")+1):"";var zd=a=>{var b=new XMLHttpRequest;b.open("GET",a,!1);b.send(null);return b.responseText};var Zh=(a,b,c)=>{var d=new XMLHttpRequest;d.open("GET",a,!0);d.responseType="arraybuffer";d.onload=()=>{200==d.status||0==d.status&&d.response?b(d.response):c()};d.onerror=c;d.send(null)};var mi=a=>document.title=a;var Pa=k.print||console.log.bind(console),ia=k.printErr||console.warn.bind(console);Object.assign(k,yd);yd=null;k.arguments&&(nd=k.arguments);k.thisProgram&&
-(Pb=k.thisProgram);k.quit&&(Fb=k.quit);var Na;k.wasmBinary&&(Na=k.wasmBinary);var $h=k.noExitRuntime||!0;"object"!=typeof WebAssembly&&ka("no native wasm support detected");var Ad,Ea=!1,bb,Bc="undefined"!=typeof TextDecoder?new TextDecoder("utf8"):E,Bd,X,P,Fa,V,m,C,L,la,Jc,od=[],kd=[],ki=[],ni=[],md=[],za=0,Db=null,Ma=null;var oa="client.wasm";Cc(oa)||(oa=Uh(oa));var J,Z,Tc={4612512:a=>{a=window.__worldLocal.socket(y(a));var b=new WebSocket(a);(new URL(a)).hostname!=(new URL(b.url)).hostname&&(document.getElementById("loading").style.display=
-"none",document.getElementById("unsupported").style.display="none",document.getElementById("errorDialog").style.display="block",document.getElementById("canvas").style.display="none");b.binaryType="arraybuffer";b.zh=[];b.onopen=function(){b.zh.push([2,0,0]);Xa()};b.onerror=function(){b.zh.push([3,0,0]);Xa()};b.onclose=function(){b.zh.push([4,0,0]);Xa()};b.onmessage=function(c){c=new Uint8Array(c.data);var d=ba(c.length);X.set(c,d);b.zh.push([1,d,c.length]);Xa()};for(a=0;a<pa.length;++a)if(null==pa[a])return pa[a]=
-b,a;pa.push(b);return pa.length-1},4613265:a=>{var b=pa[a];b.onopen=b.onclose=b.onmessage=b.onerror=function(){};for(var c=0;c<b.zh.length;++c)ra(b.zh[c][1]);b.zh=null;try{b.close()}catch(d){}pa[a]=null},4613491:a=>1==pa[a].readyState,4613535:(a,b,c)=>{a=pa[a];if(1!=a.readyState)return 0;try{a.send(X.subarray(b,b+c))}catch(d){return 0}return 1},4613672:(a,b,c)=>{a=pa[a];if(0==a.zh.length)return 0;a=a.zh.shift();C[b>>2]=a[1];m[c>>2]=a[2];return a[0]},4613824:a=>{var b=y(a);setTimeout(function(){window.onbeforeunload=
-null;var c=new URL(window.location);c.hash="";c.searchParams.set("cp6_web_hash",b);window.location=c},500)},4614049:()=>{setTimeout(Gd,500)},4614082:()=>(new Date("August 1, 2000 00:00:00")).getTimezoneOffset(),4614152:a=>Aa(encodeURIComponent(y(a))),4614215:()=>"undefined"!=typeof performance&&performance.now,4614279:()=>performance.now(),4614309:()=>Date.now(),4614332:(a,b,c)=>{a=Ac("0aA-_",a);L[b>>2]=-a.fontBoundingBoxAscent;L[c>>2]=a.fontBoundingBoxDescent},4614462:(a,b,c)=>Ac($b(b,c),a).width,
-4614526:a=>R(x[a].canvas.toDataURL()),4614591:()=>!1,4614619:()=>/^((?!chrome|android|firefox|edge).)*safari/i.test(window.navigator.userAgent),4614710:()=>{if(!document.referrer)return!1;var a=(new URL(document.referrer)).host;if("florr.io"==a||-1==a.indexOf("florr"))return!1;window.top.location="https://florr.io/";return!0},4614936:()=>{if(window==window.top||window.parent==window.top)return!1;window.top.location="https://florr.io/";return!0},4615066:()=>{try{window.screen.orientation.lock("landscape").catch(function(){})}catch(a){}},
-4615153:()=>{function a(){console.log("%cDO NOT PASTE ANYTHING IN HERE. IF YOU DIDN'T WRITE THE CODE, YOU DON'T KNOW WHAT IT DOES. IT MIGHT CAUSE YOUR ACCOUNT TO GET BANNED. YOU HAVE BEEN WARNED. DO NOT TRUST OTHERS.","background: #f00; color: #fff; border-radius: 2px; padding: 2px;")}setInterval(a,5E3);a()},4615462:a=>{try{window.location=y(a)}catch(b){console.error(b)}},4615539:a=>{try{window.open(y(a),"_blank").focus()}catch(b){console.error(b)}},4615629:()=>R(window.location.hash.slice(1)),4615688:()=>
-{var a=document.getElementById("canvas"),b=document.createElement("canvas");b.id="canvasOverlay";a.parentNode.insertBefore(b,a.nextSibling)},4615897:()=>document.documentElement.clientWidth||window.innerWidth,4615967:()=>document.documentElement.clientHeight||window.innerHeight,4616039:()=>{var a=document.getElementById("canvas"),b=document.getElementById("canvasOverlay");b.width!=a.width&&(b.width=a.width);b.height!=a.height&&(b.height=a.height)},4616309:(a,b,c)=>{m[b>>2]=x[a].canvas.width;m[c>>
-2]=x[a].canvas.height},4616412:a=>{document.getElementById("canvas").dataset.fakeLandscape=a?"true":"false";document.getElementById("textInputContainer").dataset.fakeLandscape=a?"true":"false"},4616628:()=>"https:"==location.protocol,4616670:()=>"undefined"!==typeof window.PublicKeyCredential,4616735:(a,b,c,d,e,f,h,n,q,t,v,A,D)=>{function r(I){I=new Uint8Array(I);var S=ba(I.length||1);X.set(I,S);return[S,I.length]}function H(){Vb(a,0,0,0,0,0,0,0,0)}var F=E;try{var G=k.cp6AuthAbortController;G&&G.abort();
-F=(k.cp6AuthAbortController=new AbortController).signal}catch(I){}try{navigator.credentials.create({signal:F,publicKey:{authenticatorSelection:{userVerification:"discouraged",residentKey:"required",requireResidentKey:!0},attestation:"none",challenge:P.slice(t,t+v),pubKeyCredParams:[{alg:-7,type:"public-key"},{alg:-257,type:"public-key"}],rp:{id:y(b,c),name:y(d,e)},user:{id:P.slice(f,f+h),name:y(n,q),displayName:y(A,D)}}}).then(function(I){var S=0,B=null;try{var M=I.response,W=M.getPublicKey();S=M.getPublicKeyAlgorithm();
-W&&(B=[r(I.rawId),r(W),r(M.clientDataJSON)])}catch(ha){console.warn("[cp6::auth] Couldn't read the credential",ha),B=null}if(!B)return H();Vb(a,1,B[0][0],B[0][1],B[1][0],B[1][1],S,B[2][0],B[2][1]);for(I=0;I<B.length;++I)ra(B[I][0])},function(I){console.warn("[cp6::auth] Credential request was rejected",I);H()})}catch(I){console.warn("[cp6::auth] Credential request failed",I),H()}},4618435:(a,b,c,d,e)=>{function f(t){t=new Uint8Array(t||0);var v=ba(t.length||1);X.set(t,v);return[v,t.length]}function h(){Wb(a,
-0,0,0,0,0,0,0,0,0,0,0)}var n=E;try{var q=k.cp6AuthAbortController;q&&q.abort();n=(k.cp6AuthAbortController=new AbortController).signal}catch(t){}try{navigator.credentials.get({signal:n,mediation:"optional",publicKey:{challenge:P.slice(d,d+e),rpId:y(b,c),userVerification:"discouraged"}}).then(function(t){var v=null;try{var A=t.response;v=[f(A.clientDataJSON),f(A.authenticatorData),f(A.signature),f(A.userHandle),f(t.rawId)]}catch(D){console.warn("[cp6::auth] Couldn't read the credential",D),v=null}if(!v)return h();
-Wb(a,1,v[0][0],v[0][1],v[1][0],v[1][1],v[2][0],v[2][1],v[3][0],v[3][1],v[4][0],v[4][1]);for(t=0;t<v.length;++t)ra(v[t][0])},function(t){console.warn("[cp6::auth] Credential request was rejected",t);h()})}catch(t){console.warn("[cp6::auth] Credential request failed",t),h()}},4619823:()=>{try{navigator.credentials&&navigator.credentials.preventSilentAccess&&navigator.credentials.preventSilentAccess().catch(function(){})}catch(a){}},4619999:(a,b,c,d,e,f,h,n)=>{try{PublicKeyCredential.signalCurrentUserDetails&&
-PublicKeyCredential.signalCurrentUserDetails({rpId:y(a,b),userId:y(c,d),name:y(e,f),displayName:y(h,n)}).catch(function(){})}catch(q){}},4620284:(a,b,c,d)=>{try{PublicKeyCredential.signalUnknownCredential&&PublicKeyCredential.signalUnknownCredential({rpId:y(a,b),credentialId:y(c,d)}).catch(function(){})}catch(e){}},4620506:()=>{document.getElementById("canvas").style.cursor="default"},4620570:()=>{document.getElementById("canvas").style.cursor="pointer"},4620634:()=>{document.getElementById("canvas").style.cursor=
-"text"},4620695:a=>{na[a].blur()},4620727:a=>{na[a].focus()},4620760:a=>{var b=document.createElement("input");b.type="text";b.className="textInput";b.value=y(a);b.style.position="fixed";b.onfocus=function(){Cd(c)};document.getElementById("textInputContainer").appendChild(b);if(0<Rb.length){var c=Rb.pop();na[c]=b}else c=na.length,na.push(b);return c},4621192:(a,b,c,d,e,f,h,n,q,t,v,A,D)=>{a=na[a];v=document.getElementById("canvas").width/(v?window.innerHeight:window.innerWidth);a.maxLength=0>t?null:
-t;a.disabled=!D;a.style.left=b/v+"px";a.style.top=c/v+"px";a.style.width=(d-2*q)/v+"px";a.style.height=e/v+"px";a.style.fontSize=(2048*f|0)/2048/v+"px";a.style.color="rgb("+(h>>16)+", "+(h>>8&255)+", "+(h&255)+")";a.style.paddingLeft=q/v+"px";a.style.paddingRight=q/v+"px";a.style.textAlign=A?"center":"start";n?document.activeElement!=a&&a.focus():document.activeElement==a&&a.blur()},4621882:a=>{document.getElementById("textInputContainer").removeChild(na[a]);na[a]=null;Rb.push(a)},4622025:(a,b)=>
-{na[a].value=y(b)},4622086:(a,b,c)=>{a=na[a];"backward"==a.selectionDirection?(C[b>>2]=a.selectionEnd,C[c>>2]=a.selectionStart):(C[b>>2]=a.selectionStart,C[c>>2]=a.selectionEnd)},4622312:(a,b,c)=>{a=na[a];b>c?(a.selectionStart=c,a.selectionEnd=b,a.selectionDirection="backward"):b<c?(a.selectionStart=b,a.selectionEnd=c,a.selectionDirection="forward"):(a.selectionStart=a.selectionEnd=b,a.selectionDirection="none")},4622629:(a,b)=>{a=na[a];return a.value!=y(b)?R(a.value):0},4622740:a=>{a=na[a];document.activeElement!=
-a&&a.focus()},4622819:a=>!!(y(a)in window),4622862:(a,b,c)=>!!window[y(a)][y(b)][y(c)],4622937:(a,b,c)=>!!window[y(a)][y(b)][y(c)],4623012:(a,b,c)=>!!window[y(a)][y(b)][y(c)],4623087:(a,b,c)=>!!window[y(a)][y(b)][y(c)],4623162:(a,b,c)=>!!window[y(a)][y(b)](y(c)),4623237:(a,b,c)=>0<window[y(a)][y(b)](y(c)).length,4623321:a=>y(a)in window,4623362:a=>y(a)in window,4623403:a=>y(a)in window,4623444:(a,b,c)=>{a=x[a];if(!a)return!1;b=a[y(b)];if(!b)return!1;a=b.__proto__;try{b.__proto__=Object.create(b),
-b++}catch(d){return-1!=(d+"").indexOf(y(c))}finally{try{b.__proto__=a}catch(d){}}return!1},4623756:(a,b,c)=>{a=window[y(a)][y(b)][y(c)];return!("function"==typeof a&&li.apply(a).indexOf(!0))},4623848:(a,b,c)=>{window[y(c)](y(a),function(d){Xb(d[y(b)])})},4623944:(a,b,c)=>{window[y(c)](y(a),function(d){Xb(d[y(b)])})},4624040:a=>{a=new RegExp(y(a));for(var b in window)if(a.test(b))return!0;return!1},4624147:(a,b)=>!!window[y(a)][y(b)],4624204:()=>"https:"==location.protocol,4624246:()=>RegExp("Chrome/14[23].").test(window.navigator.userAgent),
-4624324:a=>{a=setTimeout(function(){pb[b]=null;Sb.push(b);Dd(b)},a);if(0<Sb.length){var b=Sb.pop();pb[b]=a}else b=pb.length,pb.push(a);return b},4624603:()=>!!(window.googletag&&"undefined"!=typeof window.google_srt&&window.aiptag&&window.aiptag.cmd&&window.aiptag.cmd.player&&window.aiptag.cmd.player.push&&window.aiptag.adplayer&&window.aiptag.adplayer.startPreRoll),4624894:(a,b)=>{window.localStorage[y(a)]=y(b)},4624956:a=>{delete window.localStorage[y(a)]},4625006:a=>R(window.localStorage[y(a)]||
-null),4625081:()=>R("localhost"),4625128:()=>"undefined"!=typeof window.Android,4625180:()=>-1!=window.navigator.userAgent.indexOf("Android")&&/\bwv\b/.test(window.navigator.userAgent),4625289:()=>/webview/i.test(window.navigator.userAgent),4625345:()=>/\(Linux; Android [0-9.]+; [^\)]*Build/i.test(window.navigator.userAgent),4625431:(a,b)=>{Hd(a,b)},4625461:()=>R((new URL(window.location)).searchParams.get("state")),4625543:()=>R((new URL(window.location)).searchParams.get("code")),4625624:a=>
-{a=new URL(y(a));var b=new URL(window.location),c=!1;a.searchParams.forEach(function(d,e){-1==b.searchParams.getAll(e).indexOf(d)&&(c=!0)});return c?!1:!0},4625892:()=>{try{var a=new URL(window.location);a.searchParams.delete("state");a.searchParams.delete("code");a.searchParams.delete("oauth2");window.history.replaceState({},document.title,a)}catch(b){console.error(b)}},4626125:()=>-1!=navigator.userAgent.indexOf("iPhone")||-1!=navigator.userAgent.indexOf("iPad")||-1!=navigator.userAgent.indexOf("Android")||
--1!=navigator.userAgent.indexOf("Mobile")||-1!=navigator.userAgent.indexOf("Tablet"),4626367:()=>-1!=navigator.userAgent.indexOf("iPad")||-1!=navigator.userAgent.indexOf("Tablet"),4626467:()=>-1!=navigator.userAgent.indexOf("iPhone")||-1!=navigator.userAgent.indexOf("iPad")||-1!=navigator.userAgent.indexOf("Macintosh"),4626617:()=>window.innerWidth<window.innerHeight,4626668:()=>R(navigator.userAgent),4626717:()=>R(document.referrer),4626764:()=>R(navigator.language),4626812:()=>{function a(n){b||
-(b=!0,Ed(n))}var b=!1;try{var c=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(c){var d=new c(1,5E3,44100),e=d.createOscillator();e.type="triangle";e.frequency.value=1E3;var f=d.createDynamicsCompressor();f.threshold.value=-50;f.knee.value=40;f.ratio.value=12;f.attack.value=0;f.release.value=.25;e.connect(f);f.connect(d.destination);e.start(0);d.oncomplete=function(n){try{var q=n.renderedBuffer.getChannelData(0);n=0;for(var t=4500;5E3>t;t++)n+=Math.abs(q[t]);a(n)}catch(v){a(-2)}};
-var h=d.startRendering();if(h&&h["catch"])h["catch"](function(){a(-2)});setTimeout(function(){a(-3)},3E3)}else a(-1)}catch(n){a(-2)}},4627841:()=>R(navigator.userAgent),4627890:()=>R(navigator.language),4627938:()=>R(navigator.vendor||""),4627990:()=>R((navigator.languages||[]).join(",")),4628057:()=>R(Array.prototype.slice.apply(window.navigator.mimeTypes).map(function(a){return a.type+","+a.suffixes}).join(";")),4628206:()=>R(Array.prototype.slice.apply(navigator.plugins).map(function(a){return a.name}).join(",")),
-4628327:()=>Math.round(screen.width*window.devicePixelRatio),4628390:()=>Math.round(screen.height*window.devicePixelRatio),4628454:()=>Math.tanh(.6),4628481:()=>Math.tanh(.7),4628508:()=>Math.tanh(.8),4628535:()=>R([navigator.hardwareConcurrency,navigator.deviceMemory].join("/")),4628636:()=>{var a="x";try{var b=window.Intl.DateTimeFormat().resolvedOptions(),c=(new window.Intl.DateTimeFormat(E,{hour:"numeric"})).resolvedOptions();a=[b.locale,b.calendar,b.numberingSystem,c.hourCycle,(1234567.891).toLocaleString()].join("/")}catch(d){}return R(a)},
-4629010:()=>{function a(G){for(var I=[],S=0;S<G.length;S++)I.push(G.charCodeAt(S));return b(I)}function b(G){for(var I=2166136261,S=0;S<G.length;S++)I=Math.imul(I^G[S],16777619);return(I>>>0).toString(16)}var c=null;try{var d=document.createElement("canvas");d.width=64;d.height=32;c=d.getContext("webgl")||d.getContext("experimental-webgl")}catch(G){}if(!c)return R("x");d=[];try{var e=c.getExtension("WEBGL_debug_renderer_info"),f=(""+(c.getParameter(e?e.UNMASKED_RENDERER_WEBGL:c.RENDERER)||"")).toLowerCase(),
-h=f.indexOf("angle ("),n=f.lastIndexOf(")");if(-1!=h&&n>h){var q=f.substring(h+7,n).split(", ");f=2<=q.length?q[1]:q[0]}f=f.replace("angle metal renderer: ","");f=f.replace(RegExp("s+(direct3d|opengl|vulkan|d3dd).*$"),"");f=f.replace(RegExp("s*\bd+.d+[d.]*\b","g"),"");d.push(f.trim())}catch(G){d.push("e")}try{var t=(c.getSupportedExtensions()||[]).sort();f="MAX_TEXTURE_SIZE MAX_CUBE_MAP_TEXTURE_SIZE MAX_RENDERBUFFER_SIZE MAX_VIEWPORT_DIMS MAX_VERTEX_ATTRIBS MAX_VERTEX_UNIFORM_VECTORS MAX_FRAGMENT_UNIFORM_VECTORS MAX_VARYING_VECTORS MAX_COMBINED_TEXTURE_IMAGE_UNITS MAX_VERTEX_TEXTURE_IMAGE_UNITS MAX_TEXTURE_IMAGE_UNITS ALIASED_LINE_WIDTH_RANGE ALIASED_POINT_SIZE_RANGE".split(" ");
-for(e=0;e<f.length;e++){var v=c.getParameter(c[f[e]]);t.push(v&&"object"==typeof v?Array.prototype.slice.call(v).join(","):""+v)}v=["VERTEX_SHADER","FRAGMENT_SHADER"];f="LOW_FLOAT MEDIUM_FLOAT HIGH_FLOAT LOW_INT MEDIUM_INT HIGH_INT".split(" ");for(e=0;e<v.length;e++)for(h=0;h<f.length;h++){var A=c.getShaderPrecisionFormat(c[v[e]],c[f[h]]);t.push(A?A.rangeMin+","+A.rangeMax+","+A.precision:"")}d.push(a(t.join("|")))}catch(G){d.push("e")}try{t=function(G,I){G=c.createShader(G);c.shaderSource(G,I);c.compileShader(G);
-return G};var D=c.createProgram();c.attachShader(D,t(c.VERTEX_SHADER,"attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.0,1.0);}"));c.attachShader(D,t(c.FRAGMENT_SHADER,"precision mediump float;varying vec2 v;void main(){gl_FragColor=vec4(sin(v.x*7.0)*0.5+0.5,pow(abs(v.y),1.7),fract(v.x*v.y*13.0),1.0);}"));c.linkProgram(D);c.useProgram(D);c.bindBuffer(c.ARRAY_BUFFER,c.createBuffer());c.bufferData(c.ARRAY_BUFFER,new Float32Array([-.9,-.8,.85,-.6,.1,.9]),c.STATIC_DRAW);var r=c.getAttribLocation(D,
-"p");c.enableVertexAttribArray(r);c.vertexAttribPointer(r,2,c.FLOAT,!1,0,0);c.clearColor(0,0,0,1);c.clear(c.COLOR_BUFFER_BIT);c.drawArrays(c.TRIANGLES,0,3);var H=new Uint8Array(8192);c.readPixels(0,0,64,32,c.RGBA,c.UNSIGNED_BYTE,H);d.push(b(H))}catch(G){d.push("e")}try{var F=c.getExtension("WEBGL_lose_context");F&&F.loseContext()}catch(G){}return R(d.join("\n"))},4632542:()=>"fontBoundingBoxDescent"in window.TextMetrics.prototype,4632611:()=>{var a=location.hostname;if("florr.io"==a||a.endsWith(".florr.io"))a=
-"florr.io";return R(a)},4632750:()=>"zh"==window.navigator.language.slice(0,2),4632807:()=>{try{return window.localStorage,!1}catch(a){return!0}},4632879:a=>{document.documentElement.lang=y(a).replace(/_/g,"-")},4632952:()=>R(window.navigator.languages.join(",")),4633018:a=>{document.documentElement.lang=y(a).replace(/_/g,"-")},4633091:()=>{window.florrio=window.florrio||{};window.florrio.utils=window.florrio.utils||{};window.florrio.utils.uploadCustomLang=function(){window.showOpenFilePicker({id:"custom-lang-upload",
-multiple:!0,excludeAcceptAllOption:!0,types:[{description:"Translation files",accept:{"text/plain":[".txt"]}}]}).then(async function(a){a=(await Promise.all(a.map(async function(b){b=await b.getFile();return"changelog.txt"==b.name?(localStorage.setItem("florrio_custom_changelog",await b.text()),""):await b.text()}))).join("\n");localStorage.setItem("florrio_custom_lang",a);window.location.reload(!0)}).catch(function(a){console.error(a)})}},4633884:()=>"https:"==location.protocol,4633926:()=>"undefined"!==
-typeof AudioContext||"undefined"!==typeof webkitAudioContext?!0:!1,4634073:()=>"undefined"!==typeof navigator.mediaDevices&&"undefined"!==typeof navigator.mediaDevices.getUserMedia||"undefined"!==typeof navigator.webkitGetUserMedia?!0:!1,4634307:a=>{"undefined"===typeof k.SDL2&&(k.SDL2={});var b=k.SDL2;a?b.capture={}:b.audio={};b.Ug||("undefined"!==typeof AudioContext?b.Ug=new AudioContext:"undefined"!==typeof webkitAudioContext&&(b.Ug=new webkitAudioContext),b.Ug&&Xh(b.Ug));return b.Ug===E?-1:0},
-4634800:()=>k.SDL2.Ug.sampleRate,4634868:(a,b,c,d)=>{function e(){}function f(n){h.capture.Gi!==E&&(clearTimeout(h.capture.Gi),h.capture.Gi=E);h.capture.$i=h.Ug.createMediaStreamSource(n);h.capture.fh=h.Ug.createScriptProcessor(b,a,1);h.capture.fh.onaudioprocess=function(q){h!==E&&h.capture!==E&&(q.outputBuffer.getChannelData(0).fill(0),h.capture.pj=q.inputBuffer,Eb("vi",c,[d]))};h.capture.$i.connect(h.capture.fh);h.capture.fh.connect(h.Ug.destination);h.capture.stream=n}var h=k.SDL2;h.capture.ej=
-h.Ug.createBuffer(a,b,h.Ug.sampleRate);h.capture.ej.getChannelData(0).fill(0);h.capture.Gi=setTimeout(function(){h.capture.pj=h.capture.ej;Eb("vi",c,[d])},b/h.Ug.sampleRate*1E3);navigator.mediaDevices!==E&&navigator.mediaDevices.getUserMedia!==E?navigator.mediaDevices.getUserMedia({audio:!0,video:!1}).then(f).catch(e):navigator.webkitGetUserMedia!==E&&navigator.webkitGetUserMedia({audio:!0,video:!1},f,e)},4636520:(a,b,c,d)=>{var e=k.SDL2;e.audio.fh=e.Ug.createScriptProcessor(b,0,a);e.audio.fh.onaudioprocess=
-function(f){e!==E&&e.audio!==E&&(e.audio.mk=f.outputBuffer,Eb("vi",c,[d]))};e.audio.fh.connect(e.Ug.destination)},4636930:(a,b)=>{for(var c=k.SDL2,d=c.capture.pj.numberOfChannels,e=0;e<d;++e){var f=c.capture.pj.getChannelData(e);if(f.length!=b)throw"Web Audio capture buffer length mismatch! Destination size: "+f.length+" samples vs expected "+b+" samples!";if(1==d)for(var h=0;h<b;++h)Lc(a+4*h,f[h],"float");else for(h=0;h<b;++h)Lc(a+4*(h*d+e),f[h],"float")}},4637535:(a,b)=>{for(var c=k.SDL2,d=c.audio.mk.numberOfChannels,
-e=0;e<d;++e){var f=c.audio.mk.getChannelData(e);if(f.length!=b)throw"Web Audio output buffer length mismatch! Destination size: "+f.length+" samples vs expected "+b+" samples!";for(var h=0;h<b;++h)f[h]=L[a+(h*d+e<<2)>>2]}},4638015:a=>{var b=k.SDL2;if(a){b.capture.Gi!==E&&clearTimeout(b.capture.Gi);if(b.capture.stream!==E){a=b.capture.stream.getAudioTracks();for(var c=0;c<a.length;c++)b.capture.stream.removeTrack(a[c]);b.capture.stream=E}b.capture.fh!==E&&(b.capture.fh.onaudioprocess=function(){},
-b.capture.fh.disconnect(),b.capture.fh=E);b.capture.$i!==E&&(b.capture.$i.disconnect(),b.capture.$i=E);b.capture.ej!==E&&(b.capture.ej=E);b.capture=E}else b.audio.fh!=E&&(b.audio.fh.disconnect(),b.audio.fh=E),b.audio=E;b.Ug!==E&&b.audio===E&&b.capture===E&&(b.Ug.close(),b.Ug=E)},4639187:(a,b,c)=>{k.SDL2||(k.SDL2={});var d=k.SDL2;d.sl!==k.canvas&&(d.ph=k.createContext(k.canvas,!1,!0),d.sl=k.canvas);if(d.w!==a||d.Ql!==b||d.Tl!==d.ph)d.image=d.ph.createImageData(a,b),d.w=a,d.Ql=b,d.Tl=d.ph;a=d.image.data;
-b=c>>2;var e=0;if("undefined"!==typeof CanvasPixelArray&&a instanceof CanvasPixelArray)for(c=a.length;e<c;){var f=m[b];a[e]=f&255;a[e+1]=f>>8&255;a[e+2]=f>>16&255;a[e+3]=255;b++;e+=4}else if(d.wl!==a&&(d.vl=new Int32Array(a.buffer),d.xl=new Uint8Array(a.buffer),d.wl=a),a=d.vl,c=a.length,a.set(m.subarray(b,b+c)),a=d.xl,b=3,e=b+4*c,0==c%8)for(;b<e;)a[b]=255,b=b+4|0,a[b]=255,b=b+4|0,a[b]=255,b=b+4|0,a[b]=255,b=b+4|0,a[b]=255,b=b+4|0,a[b]=255,b=b+4|0,a[b]=255,b=b+4|0,a[b]=255,b=b+4|0;else for(;b<e;)a[b]=
-255,b=b+4|0;d.ph.putImageData(d.image,0,0)},4640656:(a,b,c,d,e)=>{var f=document.createElement("canvas");f.width=a;f.height=b;var h=f.getContext("2d");a=h.createImageData(a,b);b=a.data;e>>=2;var n=0,q;if("undefined"!==typeof CanvasPixelArray&&b instanceof CanvasPixelArray)for(q=b.length;n<q;){var t=m[e];b[n]=t&255;b[n+1]=t>>8&255;b[n+2]=t>>16&255;b[n+3]=t>>24&255;e++;n+=4}else b=new Int32Array(b.buffer),q=b.length,b.set(m.subarray(e,e+q));h.putImageData(a,0,0);c=0===c&&0===d?"url("+f.toDataURL()+
-"), auto":"url("+f.toDataURL()+") "+c+" "+d+", auto";d=ba(c.length+1);Q(c,d,c.length+1);return d},4641645:a=>{k.canvas&&(k.canvas.style.cursor=y(a))},4641728:()=>{k.canvas&&(k.canvas.style.cursor="none")},4641797:()=>window.innerWidth,4641827:()=>window.innerHeight,4641858:(a,b)=>{alert(y(a)+"\n\n"+y(b))},4641915:()=>{var a=document.getElementById("xsolla-container");if(a){var b=document.getElementById("xsolla-container2");b&&(delete window.xsolla_window,delete a.dataset.active,b.removeChild(document.getElementById("xsolla-iframe")))}},
-4642221:()=>R(window.navigator.language||""),4642282:()=>R((window.navigator.languages||[]).join(",")),4642354:()=>(new Date).getTimezoneOffset(),4642397:()=>R(window.navigator.platform||""),4642458:()=>R((window.navigator.userAgent||"").replace(/[0-9.]/gm,"")),4642546:()=>R(window.navigator.vendor||""),4642605:()=>window.navigator.hardwareConcurrency,4642654:()=>{var a=document.getElementById("xsolla-container");return a?!!a.dataset.active:!1},4642783:a=>{var b=document.getElementById("xsolla-container");
-if(b){var c=document.getElementById("xsolla-container2");if(c){var d=document.createElement("iframe");d.setAttribute("id","xsolla-iframe");d.setAttribute("src",y(a));window.xsolla_window=d.contentWindow;window.xsolla_listener_setup||(window.xsolla_listener_setup=!0,window.addEventListener("message",function(e){e.source==window.xsolla_window&&console.log("Received xsolla message:",e)}),(a=document.getElementById("xsolla-close"))&&a.addEventListener("click",Fd));b.dataset.active="true";c.appendChild(d)}}}},
-db=[],O={Hj:a=>"/"===a.charAt(0),zm:a=>/^(\/?|)([\s\S]*?)((?:\.{1,2}|[^\/]+?|)(\.[^.\/]*|))(?:[\/]*)$/.exec(a).slice(1),Nj:(a,b)=>{for(var c=0,d=a.length-1;0<=d;d--){var e=a[d];"."===e?a.splice(d,1):".."===e?(a.splice(d,1),c++):c&&(a.splice(d,1),c--)}if(b)for(;c;c--)a.unshift("..");return a},normalize:a=>{var b=O.Hj(a),c="/"===a.substr(-1);(a=O.Nj(a.split("/").filter(d=>!!d),!b).join("/"))||b||(a=".");a&&c&&(a+="/");return(b?"/":"")+a},dirname:a=>{var b=O.zm(a);a=b[0];b=b[1];if(!a&&!b)return".";b&&
-(b=b.substr(0,b.length-1));return a+b},Eh:a=>{if("/"===a)return"/";a=O.normalize(a);a=a.replace(/\/$/,"");var b=a.lastIndexOf("/");return-1===b?a:a.substr(b+1)},join:function(){return O.normalize(Array.prototype.slice.call(arguments,0).join("/"))},Nh:(a,b)=>O.normalize(a+"/"+b)},sa={resolve:function(){for(var a="",b=!1,c=arguments.length-1;-1<=c&&!b;c--){b=0<=c?arguments[c]:g.Qi();if("string"!=typeof b)throw new TypeError("Arguments to path.resolve must be strings");if(!b)return"";a=b+"/"+a;b=O.Hj(b)}a=
-O.Nj(a.split("/").filter(d=>!!d),!b).join("/");return(b?"/":"")+a||"."},Sk:(a,b)=>{function c(h){for(var n=0;n<h.length&&""===h[n];n++);for(var q=h.length-1;0<=q&&""===h[q];q--);return n>q?[]:h.slice(n,q-n+1)}a=sa.resolve(a).substr(1);b=sa.resolve(b).substr(1);a=c(a.split("/"));b=c(b.split("/"));for(var d=Math.min(a.length,b.length),e=d,f=0;f<d;f++)if(a[f]!==b[f]){e=f;break}d=[];for(f=e;f<a.length;f++)d.push("..");d=d.concat(b.slice(e));return d.join("/")}},ua={Zk:[],Ah:function(){},En:function(){},
-register:function(a,b){ua.Zk[a]={input:[],bh:[],fi:b};g.Sj(a,ua.Og)},Og:{open:function(a){var b=ua.Zk[a.node.Ci];if(!b)throw new g.Ig(43);a.Tg=b;a.seekable=!1},close:function(a){a.Tg.fi.flush(a.Tg)},flush:function(a){a.Tg.fi.flush(a.Tg)},read:function(a,b,c,d){if(!a.Tg||!a.Tg.fi.Bk)throw new g.Ig(60);for(var e=0,f=0;f<d;f++){try{var h=a.Tg.fi.Bk(a.Tg)}catch(n){throw new g.Ig(29);}if(h===E&&0===e)throw new g.Ig(6);if(null===h||h===E)break;e++;b[c+f]=h}e&&(a.node.timestamp=Date.now());return e},write:function(a,
-b,c,d){if(!a.Tg||!a.Tg.fi.Pj)throw new g.Ig(60);try{for(var e=0;e<d;e++)a.Tg.fi.Pj(a.Tg,b[c+e])}catch(f){throw new g.Ig(29);}d&&(a.node.timestamp=Date.now());return e}},zl:{Bk:function(a){if(!a.input.length){var b=null;"undefined"!=typeof window&&"function"==typeof window.prompt?(b=window.prompt("Input: "),null!==b&&(b+="\n")):"function"==typeof readline&&(b=readline(),null!==b&&(b+="\n"));if(!b)return null;a.input=Gb(b,!0)}return a.input.shift()},Pj:function(a,b){null===b||10===b?(Pa(Ca(a.bh,0)),
-a.bh=[]):0!=b&&a.bh.push(b)},flush:function(a){a.bh&&0<a.bh.length&&(Pa(Ca(a.bh,0)),a.bh=[])}},yl:{Pj:function(a,b){null===b||10===b?(ia(Ca(a.bh,0)),a.bh=[]):0!=b&&a.bh.push(b)},flush:function(a){a.bh&&0<a.bh.length&&(ia(Ca(a.bh,0)),a.bh=[])}}},K={wh:null,Sg:function(){return K.createNode(null,"/",16895,0)},createNode:function(a,b,c,d){if(g.Xl(c)||g.Yl(c))throw new g.Ig(63);K.wh||(K.wh={dir:{node:{th:K.Lg.th,$g:K.Lg.$g,Oh:K.Lg.Oh,Ch:K.Lg.Ch,Ei:K.Lg.Ei,ji:K.Lg.ji,Fi:K.Lg.Fi,Di:K.Lg.Di,Jh:K.Lg.Jh},
-stream:{uh:K.Og.uh}},file:{node:{th:K.Lg.th,$g:K.Lg.$g},stream:{uh:K.Og.uh,read:K.Og.read,write:K.Og.write,ni:K.Og.ni,ai:K.Og.ai,di:K.Og.di}},link:{node:{th:K.Lg.th,$g:K.Lg.$g,Sh:K.Lg.Sh},stream:{}},ik:{node:{th:K.Lg.th,$g:K.Lg.$g},stream:g.ll}});c=g.createNode(a,b,c,d);g.Zg(c.mode)?(c.Lg=K.wh.dir.node,c.Og=K.wh.dir.stream,c.Ng={}):g.isFile(c.mode)?(c.Lg=K.wh.file.node,c.Og=K.wh.file.stream,c.Rg=0,c.Ng=null):g.wi(c.mode)?(c.Lg=K.wh.link.node,c.Og=K.wh.link.stream):g.Si(c.mode)&&(c.Lg=K.wh.ik.node,
-c.Og=K.wh.ik.stream);c.timestamp=Date.now();a&&(a.Ng[b]=c,a.timestamp=c.timestamp);return c},bn:function(a){return a.Ng?a.Ng.subarray?a.Ng.subarray(0,a.Rg):new Uint8Array(a.Ng):new Uint8Array(0)},tk:function(a,b){var c=a.Ng?a.Ng.length:0;c>=b||(b=Math.max(b,c*(1048576>c?2:1.125)>>>0),0!=c&&(b=Math.max(b,256)),c=a.Ng,a.Ng=new Uint8Array(b),0<a.Rg&&a.Ng.set(c.subarray(0,a.Rg),0))},rm:function(a,b){if(a.Rg!=b)if(0==b)a.Ng=null,a.Rg=0;else{var c=a.Ng;a.Ng=new Uint8Array(b);c&&a.Ng.set(c.subarray(0,Math.min(b,
-a.Rg)));a.Rg=b}},Lg:{th:function(a){var b={};b.Cl=g.Si(a.mode)?a.id:1;b.Fj=a.id;b.mode=a.mode;b.gm=1;b.uid=0;b.Pl=0;b.Ci=a.Ci;g.Zg(a.mode)?b.size=4096:g.isFile(a.mode)?b.size=a.Rg:b.size=g.wi(a.mode)?a.link.length:0;b.fk=new Date(a.timestamp);b.Lk=new Date(a.timestamp);b.lk=new Date(a.timestamp);b.gl=4096;b.hl=Math.ceil(b.size/b.gl);return b},$g:function(a,b){b.mode!==E&&(a.mode=b.mode);b.timestamp!==E&&(a.timestamp=b.timestamp);b.size!==E&&K.rm(a,b.size)},Oh:function(){throw g.xj[44];},Ch:function(a,
-b,c,d){return K.createNode(a,b,c,d)},Ei:function(a,b,c){if(g.Zg(a.mode)){try{var d=g.Bh(b,c)}catch(f){}if(d)for(var e in d.Ng)throw new g.Ig(55);}delete a.parent.Ng[a.name];a.parent.timestamp=Date.now();a.name=c;b.Ng[c]=a;b.timestamp=a.parent.timestamp;a.parent=b},ji:function(a,b){delete a.Ng[b];a.timestamp=Date.now()},Fi:function(a,b){var c=g.Bh(a,b),d;for(d in c.Ng)throw new g.Ig(55);delete a.Ng[b];a.timestamp=Date.now()},Di:function(a){var b=[".",".."],c;for(c in a.Ng)a.Ng.hasOwnProperty(c)&&b.push(c);
-return b},Jh:function(a,b,c){a=K.createNode(a,b,41471,0);a.link=c;return a},Sh:function(a){if(!g.wi(a.mode))throw new g.Ig(28);return a.link}},Og:{read:function(a,b,c,d,e){var f=a.node.Ng;if(e>=a.node.Rg)return 0;a=Math.min(a.node.Rg-e,d);if(8<a&&f.subarray)b.set(f.subarray(e,e+a),c);else for(d=0;d<a;d++)b[c+d]=f[e+d];return a},write:function(a,b,c,d,e,f){if(!d)return 0;a=a.node;a.timestamp=Date.now();if(b.subarray&&(!a.Ng||a.Ng.subarray)){if(f)return a.Ng=b.subarray(c,c+d),a.Rg=d;if(0===a.Rg&&0===
-e)return a.Ng=b.slice(c,c+d),a.Rg=d;if(e+d<=a.Rg)return a.Ng.set(b.subarray(c,c+d),e),d}K.tk(a,e+d);if(a.Ng.subarray&&b.subarray)a.Ng.set(b.subarray(c,c+d),e);else for(f=0;f<d;f++)a.Ng[e+f]=b[c+f];a.Rg=Math.max(a.Rg,e+d);return d},uh:function(a,b,c){1===c?b+=a.position:2===c&&g.isFile(a.node.mode)&&(b+=a.node.Rg);if(0>b)throw new g.Ig(28);return b},ni:function(a,b,c){K.tk(a.node,b+c);a.node.Rg=Math.max(a.node.Rg,b+c)},ai:function(a,b,c,d,e){if(!g.isFile(a.node.mode))throw new g.Ig(43);a=a.node.Ng;
-if(e&2||a.buffer!==Bd){if(0<c||c+b<a.length)a=a.subarray?a.subarray(c,c+b):Array.prototype.slice.call(a,c,c+b);c=!0;ka();b=void 0;if(!b)throw new g.Ig(48);X.set(a,b)}else c=!1,b=a.byteOffset;return{xn:b,Lm:c}},di:function(a,b,c,d,e){if(!g.isFile(a.node.mode))throw new g.Ig(43);if(e&2)return 0;K.Og.write(a,b,0,d,c,!1);return 0}}},g={root:null,zi:[],qk:{},streams:[],em:1,vh:null,nk:"/",Ej:!1,Ek:!0,Ig:null,xj:{},Hl:null,fj:0,Qg:(a,b={})=>{a=sa.resolve(g.Qi(),a);if(!a)return{path:"",node:null};b=Object.assign({vj:!0,
-Rj:0},b);if(8<b.Rj)throw new g.Ig(32);a=O.Nj(a.split("/").filter(h=>!!h),!1);for(var c=g.root,d="/",e=0;e<a.length;e++){var f=e===a.length-1;if(f&&b.parent)break;c=g.Bh(c,a[e]);d=O.Nh(d,a[e]);g.Mh(c)&&(!f||f&&b.vj)&&(c=c.yi.root);if(!f||b.sh)for(f=0;g.wi(c.mode);)if(c=g.Sh(d),d=sa.resolve(O.dirname(d),c),c=g.Qg(d,{Rj:b.Rj+1}).node,40<f++)throw new g.Ig(32);}return{path:d,node:c}},Gh:a=>{for(var b;;){if(g.Ti(a))return a=a.Sg.Kk,b?"/"!==a[a.length-1]?a+"/"+b:a+b:a;b=b?a.name+"/"+b:a.name;a=a.parent}},
-Cj:(a,b)=>{for(var c=0,d=0;d<b.length;d++)c=(c<<5)-c+b.charCodeAt(d)|0;return(a+c>>>0)%g.vh.length},Ck:a=>{var b=g.Cj(a.parent.id,a.name);a.Qh=g.vh[b];g.vh[b]=a},Dk:a=>{var b=g.Cj(a.parent.id,a.name);if(g.vh[b]===a)g.vh[b]=a.Qh;else for(b=g.vh[b];b;){if(b.Qh===a){b.Qh=a.Qh;break}b=b.Qh}},Bh:(a,b)=>{var c=g.$l(a);if(c)throw new g.Ig(c,a);for(c=g.vh[g.Cj(a.id,b)];c;c=c.Qh){var d=c.name;if(c.parent.id===a.id&&d===b)return c}return g.Oh(a,b)},createNode:(a,b,c,d)=>{a=new g.el(a,b,c,d);g.Ck(a);return a},
-tj:a=>{g.Dk(a)},Ti:a=>a===a.parent,Mh:a=>!!a.yi,isFile:a=>32768===(a&61440),Zg:a=>16384===(a&61440),wi:a=>40960===(a&61440),Si:a=>8192===(a&61440),Xl:a=>24576===(a&61440),Yl:a=>4096===(a&61440),en:a=>49152===(a&49152),Jl:{r:0,"r+":2,w:577,"w+":578,a:1089,"a+":1090},cm:a=>{var b=g.Jl[a];if("undefined"==typeof b)throw Error("Unknown file open mode: "+a);return b},uk:a=>{var b=["r","w","rw"][a&3];a&512&&(b+="w");return b},Rh:(a,b)=>{if(g.Ek)return 0;if(!b.includes("r")||a.mode&292){if(b.includes("w")&&
-!(a.mode&146)||b.includes("x")&&!(a.mode&73))return 2}else return 2;return 0},$l:a=>{var b=g.Rh(a,"x");return b?b:a.Lg.Oh?0:2},Lj:(a,b)=>{try{return g.Bh(a,b),20}catch(c){}return g.Rh(a,"wx")},Zi:(a,b,c)=>{try{var d=g.Bh(a,b)}catch(e){return e.rh}if(a=g.Rh(a,"wx"))return a;if(c){if(!g.Zg(d.mode))return 54;if(g.Ti(d)||g.Gh(d)===g.Qi())return 10}else if(g.Zg(d.mode))return 31;return 0},am:(a,b)=>a?g.wi(a.mode)?32:g.Zg(a.mode)&&("r"!==g.uk(b)||b&512)?31:g.Rh(a,g.uk(b)):44,fl:4096,fm:(a=0,b=g.fl)=>{for(;a<=
-b;a++)if(!g.streams[a])return a;throw new g.Ig(33);},Zh:a=>g.streams[a],kk:(a,b,c)=>{g.Ki||(g.Ki=function(){this.dj={}},g.Ki.prototype={},Object.defineProperties(g.Ki.prototype,{object:{get:function(){return this.node},set:function(d){this.node=d}},flags:{get:function(){return this.dj.flags},set:function(d){this.dj.flags=d}},position:{get:function(){return this.dj.position},set:function(d){this.dj.position=d}}}));a=Object.assign(new g.Ki,a);b=g.fm(b,c);a.si=b;return g.streams[b]=a},ml:a=>{g.streams[a]=
-null},ll:{open:a=>{a.Og=g.Kl(a.node.Ci).Og;a.Og.open&&a.Og.open(a)},uh:()=>{throw new g.Ig(70);}},Jj:a=>a>>8,mn:a=>a&255,Ph:(a,b)=>a<<8|b,Sj:(a,b)=>{g.qk[a]={Og:b}},Kl:a=>g.qk[a],Ak:a=>{var b=[];for(a=[a];a.length;){var c=a.pop();b.push(c);a.push.apply(a,c.zi)}return b},Xk:(a,b)=>{function c(h){g.fj--;return b(h)}function d(h){if(h){if(!d.Dl)return d.Dl=!0,c(h)}else++f>=e.length&&c(null)}"function"==typeof a&&(b=a,a=!1);g.fj++;1<g.fj&&ia("warning: "+g.fj+" FS.syncfs operations in flight at once, probably just doing extra work");
-var e=g.Ak(g.root.Sg),f=0;e.forEach(h=>{if(!h.type.Xk)return d(null);h.type.Xk(h,a,d)})},Sg:(a,b,c)=>{var d="/"===c,e=!c;if(d&&g.root)throw new g.Ig(10);if(!d&&!e){var f=g.Qg(c,{vj:!1});c=f.path;f=f.node;if(g.Mh(f))throw new g.Ig(10);if(!g.Zg(f.mode))throw new g.Ig(54);}b={type:a,vn:b,Kk:c,zi:[]};a=a.Sg(b);a.Sg=b;b.root=a;d?g.root=a:f&&(f.yi=b,f.Sg&&f.Sg.zi.push(b));return a},Hn:a=>{a=g.Qg(a,{vj:!1});if(!g.Mh(a.node))throw new g.Ig(28);a=a.node;var b=a.yi,c=g.Ak(b);Object.keys(g.vh).forEach(d=>{for(d=
-g.vh[d];d;){var e=d.Qh;c.includes(d.Sg)&&g.tj(d);d=e}});a.yi=null;a.Sg.zi.splice(a.Sg.zi.indexOf(b),1)},Oh:(a,b)=>a.Lg.Oh(a,b),Ch:(a,b,c)=>{var d=g.Qg(a,{parent:!0}).node;a=O.Eh(a);if(!a||"."===a||".."===a)throw new g.Ig(28);var e=g.Lj(d,a);if(e)throw new g.Ig(e);if(!d.Lg.Ch)throw new g.Ig(63);return d.Lg.Ch(d,a,b,c)},create:(a,b)=>{b=b!==E?b:438;return g.Ch(a,b&4095|32768,0)},lh:(a,b)=>{b=b!==E?b:511;return g.Ch(a,b&1023|16384,0)},nn:(a,b)=>{a=a.split("/");for(var c="",d=0;d<a.length;++d)if(a[d]){c+=
-"/"+a[d];try{g.lh(c,b)}catch(e){if(20!=e.rh)throw e;}}},aj:(a,b,c)=>{"undefined"==typeof c&&(c=b,b=438);return g.Ch(a,b|8192,c)},Jh:(a,b)=>{if(!sa.resolve(a))throw new g.Ig(44);var c=g.Qg(b,{parent:!0}).node;if(!c)throw new g.Ig(44);b=O.Eh(b);var d=g.Lj(c,b);if(d)throw new g.Ig(d);if(!c.Lg.Jh)throw new g.Ig(63);return c.Lg.Jh(c,b,a)},Ei:(a,b)=>{var c=O.dirname(a),d=O.dirname(b),e=O.Eh(a),f=O.Eh(b);var h=g.Qg(a,{parent:!0});var n=h.node;h=g.Qg(b,{parent:!0});h=h.node;if(!n||!h)throw new g.Ig(44);if(n.Sg!==
-h.Sg)throw new g.Ig(75);var q=g.Bh(n,e);a=sa.Sk(a,d);if("."!==a.charAt(0))throw new g.Ig(28);a=sa.Sk(b,c);if("."!==a.charAt(0))throw new g.Ig(55);try{var t=g.Bh(h,f)}catch(v){}if(q!==t){b=g.Zg(q.mode);if(e=g.Zi(n,e,b))throw new g.Ig(e);if(e=t?g.Zi(h,f,b):g.Lj(h,f))throw new g.Ig(e);if(!n.Lg.Ei)throw new g.Ig(63);if(g.Mh(q)||t&&g.Mh(t))throw new g.Ig(10);if(h!==n&&(e=g.Rh(n,"w")))throw new g.Ig(e);g.Dk(q);try{n.Lg.Ei(q,h,f)}catch(v){throw v;}finally{g.Ck(q)}}},Fi:a=>{var b=g.Qg(a,{parent:!0}).node;
-a=O.Eh(a);var c=g.Bh(b,a),d=g.Zi(b,a,!0);if(d)throw new g.Ig(d);if(!b.Lg.Fi)throw new g.Ig(63);if(g.Mh(c))throw new g.Ig(10);b.Lg.Fi(b,a);g.tj(c)},Di:a=>{a=g.Qg(a,{sh:!0}).node;if(!a.Lg.Di)throw new g.Ig(54);return a.Lg.Di(a)},ji:a=>{var b=g.Qg(a,{parent:!0}).node;if(!b)throw new g.Ig(44);a=O.Eh(a);var c=g.Bh(b,a),d=g.Zi(b,a,!1);if(d)throw new g.Ig(d);if(!b.Lg.ji)throw new g.Ig(63);if(g.Mh(c))throw new g.Ig(10);b.Lg.ji(b,a);g.tj(c)},Sh:a=>{a=g.Qg(a).node;if(!a)throw new g.Ig(44);if(!a.Lg.Sh)throw new g.Ig(28);
-return sa.resolve(g.Gh(a.parent),a.Lg.Sh(a))},stat:(a,b)=>{a=g.Qg(a,{sh:!b}).node;if(!a)throw new g.Ig(44);if(!a.Lg.th)throw new g.Ig(63);return a.Lg.th(a)},kn:a=>g.stat(a,!0),Ni:(a,b,c)=>{a="string"==typeof a?g.Qg(a,{sh:!c}).node:a;if(!a.Lg.$g)throw new g.Ig(63);a.Lg.$g(a,{mode:b&4095|a.mode&-4096,timestamp:Date.now()})},fn:(a,b)=>{g.Ni(a,b,!0)},Ym:(a,b)=>{a=g.Zh(a);if(!a)throw new g.Ig(8);g.Ni(a.node,b)},hk:(a,b,c,d)=>{a="string"==typeof a?g.Qg(a,{sh:!d}).node:a;if(!a.Lg.$g)throw new g.Ig(63);a.Lg.$g(a,
-{timestamp:Date.now()})},gn:(a,b,c)=>{g.hk(a,b,c,!0)},Zm:(a,b,c)=>{a=g.Zh(a);if(!a)throw new g.Ig(8);g.hk(a.node,b,c)},truncate:(a,b)=>{if(0>b)throw new g.Ig(28);a="string"==typeof a?g.Qg(a,{sh:!0}).node:a;if(!a.Lg.$g)throw new g.Ig(63);if(g.Zg(a.mode))throw new g.Ig(31);if(!g.isFile(a.mode))throw new g.Ig(28);var c=g.Rh(a,"w");if(c)throw new g.Ig(c);a.Lg.$g(a,{size:b,timestamp:Date.now()})},an:(a,b)=>{a=g.Zh(a);if(!a)throw new g.Ig(8);if(0===(a.flags&2097155))throw new g.Ig(28);g.truncate(a.node,
-b)},Jn:(a,b,c)=>{a=g.Qg(a,{sh:!0}).node;a.Lg.$g(a,{timestamp:Math.max(b,c)})},open:(a,b,c)=>{if(""===a)throw new g.Ig(44);b="string"==typeof b?g.cm(b):b;c=b&64?("undefined"==typeof c?438:c)&4095|32768:0;if("object"==typeof a)var d=a;else{a=O.normalize(a);try{d=g.Qg(a,{sh:!(b&131072)}).node}catch(f){}}var e=!1;if(b&64)if(d){if(b&128)throw new g.Ig(20);}else d=g.Ch(a,c,0),e=!0;if(!d)throw new g.Ig(44);g.Si(d.mode)&&(b&=-513);if(b&65536&&!g.Zg(d.mode))throw new g.Ig(54);if(!e&&(c=g.am(d,b)))throw new g.Ig(c);
-b&512&&!e&&g.truncate(d,0);b&=-131713;d=g.kk({node:d,path:g.Gh(d),flags:b,seekable:!0,position:0,Og:d.Og,Fm:[],error:!1});d.Og.open&&d.Og.open(d);!k.logReadFiles||b&1||(g.Qj||(g.Qj={}),a in g.Qj||(g.Qj[a]=1));return d},close:a=>{if(g.ui(a))throw new g.Ig(8);a.Bj&&(a.Bj=null);try{a.Og.close&&a.Og.close(a)}catch(b){throw b;}finally{g.ml(a.si)}a.si=null},ui:a=>null===a.si,uh:(a,b,c)=>{if(g.ui(a))throw new g.Ig(8);if(!a.seekable||!a.Og.uh)throw new g.Ig(70);if(0!=c&&1!=c&&2!=c)throw new g.Ig(28);a.position=
-a.Og.uh(a,b,c);a.Fm=[];return a.position},read:(a,b,c,d,e)=>{if(0>d||0>e)throw new g.Ig(28);if(g.ui(a))throw new g.Ig(8);if(1===(a.flags&2097155))throw new g.Ig(8);if(g.Zg(a.node.mode))throw new g.Ig(31);if(!a.Og.read)throw new g.Ig(28);var f="undefined"!=typeof e;if(!f)e=a.position;else if(!a.seekable)throw new g.Ig(70);b=a.Og.read(a,b,c,d,e);f||(a.position+=b);return b},write:(a,b,c,d,e,f)=>{if(0>d||0>e)throw new g.Ig(28);if(g.ui(a))throw new g.Ig(8);if(0===(a.flags&2097155))throw new g.Ig(8);if(g.Zg(a.node.mode))throw new g.Ig(31);
-if(!a.Og.write)throw new g.Ig(28);a.seekable&&a.flags&1024&&g.uh(a,0,2);var h="undefined"!=typeof e;if(!h)e=a.position;else if(!a.seekable)throw new g.Ig(70);b=a.Og.write(a,b,c,d,e,f);h||(a.position+=b);return b},ni:(a,b,c)=>{if(g.ui(a))throw new g.Ig(8);if(0>b||0>=c)throw new g.Ig(28);if(0===(a.flags&2097155))throw new g.Ig(8);if(!g.isFile(a.node.mode)&&!g.Zg(a.node.mode))throw new g.Ig(43);if(!a.Og.ni)throw new g.Ig(138);a.Og.ni(a,b,c)},ai:(a,b,c,d,e)=>{if(0!==(d&2)&&0===(e&2)&&2!==(a.flags&2097155))throw new g.Ig(2);
-if(1===(a.flags&2097155))throw new g.Ig(2);if(!a.Og.ai)throw new g.Ig(43);return a.Og.ai(a,b,c,d,e)},di:(a,b,c,d,e)=>a&&a.Og.di?a.Og.di(a,b,c,d,e):0,sn:()=>0,Gj:(a,b,c)=>{if(!a.Og.Gj)throw new g.Ig(59);return a.Og.Gj(a,b,c)},zn:(a,b={})=>{b.flags=b.flags||0;b.encoding=b.encoding||"binary";if("utf8"!==b.encoding&&"binary"!==b.encoding)throw Error('Invalid encoding type "'+b.encoding+'"');var c,d=g.open(a,b.flags);a=g.stat(a).size;var e=new Uint8Array(a);g.read(d,e,0,a,0);"utf8"===b.encoding?c=Ca(e,
-0):"binary"===b.encoding&&(c=e);g.close(d);return c},Pn:(a,b,c={})=>{c.flags=c.flags||577;a=g.open(a,c.flags,c.mode);if("string"==typeof b){var d=new Uint8Array(La(b)+1);b=Ka(b,d,0,d.length);g.write(a,d,0,b,E,c.jl)}else if(ArrayBuffer.isView(b))g.write(a,b,0,b.byteLength,E,c.jl);else throw Error("Unsupported data type");g.close(a)},Qi:()=>g.nk,Nm:a=>{a=g.Qg(a,{sh:!0});if(null===a.node)throw new g.Ig(44);if(!g.Zg(a.node.mode))throw new g.Ig(54);var b=g.Rh(a.node,"x");if(b)throw new g.Ig(b);g.nk=a.path},
-ol:()=>{g.lh("/tmp");g.lh("/home");g.lh("/home/web_user")},nl:()=>{g.lh("/dev");g.Sj(g.Ph(1,3),{read:()=>0,write:(b,c,d,e)=>e});g.aj("/dev/null",g.Ph(1,3));ua.register(g.Ph(5,0),ua.zl);ua.register(g.Ph(6,0),ua.yl);g.aj("/dev/tty",g.Ph(5,0));g.aj("/dev/tty1",g.Ph(6,0));var a=Mc();g.Fh("/dev","random",a);g.Fh("/dev","urandom",a);g.lh("/dev/shm");g.lh("/dev/shm/tmp")},ql:()=>{g.lh("/proc");var a=g.lh("/proc/self");g.lh("/proc/self/fd");g.Sg({Sg:()=>{var b=g.createNode(a,"fd",16895,73);b.Lg={Oh:(c,d)=>
-{var e=g.Zh(+d);if(!e)throw new g.Ig(8);c={parent:null,Sg:{Kk:"fake"},Lg:{Sh:()=>e.path}};return c.parent=c}};return b}},{},"/proc/self/fd")},rl:()=>{k.stdin?g.Fh("/dev","stdin",k.stdin):g.Jh("/dev/tty","/dev/stdin");k.stdout?g.Fh("/dev","stdout",null,k.stdout):g.Jh("/dev/tty","/dev/stdout");k.stderr?g.Fh("/dev","stderr",null,k.stderr):g.Jh("/dev/tty1","/dev/stderr");g.open("/dev/stdin",0);g.open("/dev/stdout",1);g.open("/dev/stderr",1)},sk:()=>{g.Ig||(g.Ig=function(a,b){this.node=b;this.vm=function(c){this.rh=
-c};this.vm(a);this.message="FS error"},g.Ig.prototype=Error(),g.Ig.prototype.constructor=g.Ig,[44].forEach(a=>{g.xj[a]=new g.Ig(a);g.xj[a].stack="<generic error, no stack>"}))},Xj:()=>{g.sk();g.vh=Array(4096);g.Sg(K,{},"/");g.ol();g.nl();g.ql();g.Hl={MEMFS:K}},Ah:(a,b,c)=>{g.Ah.Ej=!0;g.sk();k.stdin=a||k.stdin;k.stdout=b||k.stdout;k.stderr=c||k.stderr;g.rl()},yn:()=>{g.Ah.Ej=!1;for(var a=0;a<g.streams.length;a++){var b=g.streams[a];b&&g.close(b)}},zj:(a,b)=>{var c=0;a&&(c|=365);b&&(c|=146);return c},
-$m:(a,b)=>{a=g.lj(a,b);return a.uj?a.object:null},lj:(a,b)=>{try{var c=g.Qg(a,{sh:!b});a=c.path}catch(e){}var d={Ti:!1,uj:!1,error:0,name:null,path:null,object:null,hm:!1,jm:null,im:null};try{c=g.Qg(a,{parent:!0}),d.hm=!0,d.jm=c.path,d.im=c.node,d.name=O.Eh(a),c=g.Qg(a,{sh:!b}),d.uj=!0,d.path=c.path,d.object=c.node,d.name=c.node.name,d.Ti="/"===c.path}catch(e){d.error=e.rh}return d},Rm:(a,b)=>{a="string"==typeof a?a:g.Gh(a);for(b=b.split("/").reverse();b.length;){var c=b.pop();if(c){var d=O.Nh(a,
-c);try{g.lh(d)}catch(e){}a=d}}return d},pl:(a,b,c,d,e)=>{a=O.Nh("string"==typeof a?a:g.Gh(a),b);return g.create(a,g.zj(d,e))},jk:(a,b,c,d,e,f)=>{var h=b;a&&(a="string"==typeof a?a:g.Gh(a),h=b?O.Nh(a,b):a);a=g.zj(d,e);h=g.create(h,a);if(c){if("string"==typeof c){b=Array(c.length);d=0;for(e=c.length;d<e;++d)b[d]=c.charCodeAt(d);c=b}g.Ni(h,a|146);b=g.open(h,577);g.write(b,c,0,c.length,0,f);g.close(b);g.Ni(h,a)}return h},Fh:(a,b,c,d)=>{a=O.Nh("string"==typeof a?a:g.Gh(a),b);b=g.zj(!!c,!!d);g.Fh.Jj||(g.Fh.Jj=
-64);var e=g.Ph(g.Fh.Jj++,0);g.Sj(e,{open:f=>{f.seekable=!1},close:()=>{d&&d.buffer&&d.buffer.length&&d(10)},read:(f,h,n,q)=>{for(var t=0,v=0;v<q;v++){try{var A=c()}catch(D){throw new g.Ig(29);}if(A===E&&0===t)throw new g.Ig(6);if(null===A||A===E)break;t++;h[n+v]=A}t&&(f.node.timestamp=Date.now());return t},write:(f,h,n,q)=>{for(var t=0;t<q;t++)try{d(h[n+t])}catch(v){throw new g.Ig(29);}q&&(f.node.timestamp=Date.now());return t}});return g.aj(a,b,e)},wj:a=>{if(a.Gk||a.Zl||a.link||a.Ng)return!0;if("undefined"!=
-typeof XMLHttpRequest)throw Error("Lazy loading should have been performed (contents set) in createLazyFile, but it was not. Lazy loading only works in web workers. Use --embed-file or --preload-file in emcc on the main thread.");if(zd)try{a.Ng=Gb(zd(a.url),!0),a.Rg=a.Ng.length}catch(b){throw new g.Ig(29);}else throw Error("Cannot load without read() or XMLHttpRequest.");},Qm:(a,b,c,d,e)=>{if("undefined"!=typeof XMLHttpRequest)throw"Cannot do synchronous binary XHRs outside webworkers in modern browsers. Use --embed-file or --preload-file in emcc";
-c={Gk:!1,url:c};var f=g.pl(a,b,c,d,e);c.Ng?f.Ng=c.Ng:c.url&&(f.Ng=null,f.url=c.url);Object.defineProperties(f,{Rg:{get:function(){return this.Ng.length}}});var h={};Object.keys(f.Og).forEach(n=>{var q=f.Og[n];h[n]=function(){g.wj(f);return q.apply(null,arguments)}});h.read=(n,q,t,v,A)=>{g.wj(f);n=n.node.Ng;if(A>=n.length)q=0;else{v=Math.min(n.length-A,v);if(n.slice)for(var D=0;D<v;D++)q[t+D]=n[A+D];else for(D=0;D<v;D++)q[t+D]=n.get(A+D);q=v}return q};h.ai=()=>{g.wj(f);ka();throw new g.Ig(48);};f.Og=
-h;return f},Sm:(a,b,c,d,e,f,h,n,q,t)=>{function v(r){function H(F){t&&t();n||g.jk(a,b,F,d,e,q);f&&f();Da(D)}u.Rl(r,A,H,()=>{h&&h();Da(D)})||H(r)}var A=b?sa.resolve(O.Nh(a,b)):a,D="cp "+A;ab(D);"string"==typeof c?Yh(c,r=>v(r),h):v(c)},indexedDB:()=>window.indexedDB||window.mozIndexedDB||window.webkitIndexedDB||window.msIndexedDB,ck:()=>"EM_FS_"+window.location.pathname,dk:20,li:"FILE_DATA",Dn:(a,b,c)=>{b=b||(()=>{});c=c||(()=>{});var d=g.indexedDB();try{var e=d.open(g.ck(),g.dk)}catch(f){return c(f)}e.onupgradeneeded=
-()=>{Pa("creating db");e.result.createObjectStore(g.li)};e.onsuccess=()=>{var f=e.result.transaction([g.li],"readwrite"),h=f.objectStore(g.li),n=0,q=0,t=a.length;a.forEach(v=>{v=h.put(g.lj(v).object.Ng,v);v.onsuccess=()=>{n++;n+q==t&&(0==q?b():c())};v.onerror=()=>{q++;n+q==t&&(0==q?b():c())}});f.onerror=c};e.onerror=c},hn:(a,b,c)=>{b=b||(()=>{});c=c||(()=>{});var d=g.indexedDB();try{var e=d.open(g.ck(),g.dk)}catch(f){return c(f)}e.onupgradeneeded=c;e.onsuccess=()=>{var f=e.result;try{var h=f.transaction([g.li],
-"readonly")}catch(A){c(A);return}var n=h.objectStore(g.li),q=0,t=0,v=a.length;a.forEach(A=>{var D=n.get(A);D.onsuccess=()=>{g.lj(A).uj&&g.ji(A);g.jk(O.dirname(A),O.Eh(A),D.result,!0,!0,!0);q++;q+t==v&&(0==t?b():c())};D.onerror=()=>{t++;q+t==v&&(0==t?b():c())}});h.onerror=c};e.onerror=c}},ca={Km:5,il:function(a,b,c){if(O.Hj(b))return b;if(-100===a)a=g.Qi();else{a=g.Zh(a);if(!a)throw new g.Ig(8);a=a.path}if(0==b.length){if(!c)throw new g.Ig(44);return a}return O.Nh(a,b)},Wm:function(a,b,c){try{var d=
-a(b)}catch(e){if(e&&e.node&&O.normalize(b)!==O.normalize(g.Gh(e.node)))return-54;throw e;}m[c>>2]=d.Cl;m[c+4>>2]=0;m[c+8>>2]=d.Fj;m[c+12>>2]=d.mode;m[c+16>>2]=d.gm;m[c+20>>2]=d.uid;m[c+24>>2]=d.Pl;m[c+28>>2]=d.Ci;m[c+32>>2]=0;Z=[d.size>>>0,(J=d.size,1<=+Math.abs(J)?0<J?(Math.min(+Math.floor(J/4294967296),4294967295)|0)>>>0:~~+Math.ceil((J-+(~~J>>>0))/4294967296)>>>0:0)];m[c+40>>2]=Z[0];m[c+44>>2]=Z[1];m[c+48>>2]=4096;m[c+52>>2]=d.hl;Z=[Math.floor(d.fk.getTime()/1E3)>>>0,(J=Math.floor(d.fk.getTime()/
-1E3),1<=+Math.abs(J)?0<J?(Math.min(+Math.floor(J/4294967296),4294967295)|0)>>>0:~~+Math.ceil((J-+(~~J>>>0))/4294967296)>>>0:0)];m[c+56>>2]=Z[0];m[c+60>>2]=Z[1];m[c+64>>2]=0;Z=[Math.floor(d.Lk.getTime()/1E3)>>>0,(J=Math.floor(d.Lk.getTime()/1E3),1<=+Math.abs(J)?0<J?(Math.min(+Math.floor(J/4294967296),4294967295)|0)>>>0:~~+Math.ceil((J-+(~~J>>>0))/4294967296)>>>0:0)];m[c+72>>2]=Z[0];m[c+76>>2]=Z[1];m[c+80>>2]=0;Z=[Math.floor(d.lk.getTime()/1E3)>>>0,(J=Math.floor(d.lk.getTime()/1E3),1<=+Math.abs(J)?
-0<J?(Math.min(+Math.floor(J/4294967296),4294967295)|0)>>>0:~~+Math.ceil((J-+(~~J>>>0))/4294967296)>>>0:0)];m[c+88>>2]=Z[0];m[c+92>>2]=Z[1];m[c+96>>2]=0;Z=[d.Fj>>>0,(J=d.Fj,1<=+Math.abs(J)?0<J?(Math.min(+Math.floor(J/4294967296),4294967295)|0)>>>0:~~+Math.ceil((J-+(~~J>>>0))/4294967296)>>>0:0)];m[c+104>>2]=Z[0];m[c+108>>2]=Z[1];return 0},Vm:function(a,b,c,d,e){g.di(b,P.slice(a,a+c),e,c,d)},ki:E,get:function(){ca.ki+=4;return m[ca.ki-4>>2]},Ol:function(a){return y(a)},$h:function(a){a=g.Zh(a);if(!a)throw new g.Ig(8);
-return a}};var Hb=()=>performance.now();var u={Kg:{Uj:!1,Ih:null,method:"",Wh:0,Xh:null,mj:0,gj:0,hj:0,qj:0,Qk:[],pause:function(){u.Kg.Ih=null;u.Kg.Wh++},resume:function(){u.Kg.Wh++;var a=u.Kg.gj,b=u.Kg.hj,c=u.Kg.Xh;u.Kg.Xh=null;Pc(c,0,!1,u.Kg.mj,!0);Oa(a,b);u.Kg.Ih()},Hm:function(){if(k.setStatus){var a=k.statusMessage||"Please wait...",b=u.Kg.Tj,c=u.Kg.Xm;b?b<c?k.setStatus(a+" ("+(c-b)+"/"+c+")"):k.setStatus(a):k.setStatus("")}},tm:function(a){Ea||k.preMainLoop&&!1===k.preMainLoop()||(eb(a),k.postMainLoop&&
-k.postMainLoop())}},vi:!1,Oj:!1,Jk:[],On:[],Ah:function(){function a(){u.Oj=document.pointerLockElement===k.canvas||document.mozPointerLockElement===k.canvas||document.webkitPointerLockElement===k.canvas||document.msPointerLockElement===k.canvas}k.preloadPlugins||(k.preloadPlugins=[]);if(!u.Wl){u.Wl=!0;try{u.Ri=!0}catch(c){u.Ri=!1,ia("warning: no blob constructor, cannot create blobs with mimetypes")}u.BlobBuilder="undefined"!=typeof MozBlobBuilder?MozBlobBuilder:"undefined"!=typeof WebKitBlobBuilder?
-WebKitBlobBuilder:u.Ri?null:ia("warning: no BlobBuilder");u.Li="undefined"!=typeof window?window.URL?window.URL:window.webkitURL:E;k.Mk||"undefined"!=typeof u.Li||(ia("warning: Browser does not support creating object URLs. Built-in browser image decoding will not be available."),k.Mk=!0);k.preloadPlugins.push({canHandle:function(c){return!k.Mk&&/\.(jpg|jpeg|png|bmp)$/i.test(c)},handle:function(c,d,e,f){var h=null;if(u.Ri)try{h=new Blob([c],{type:u.yj(d)}),h.size!==c.length&&(h=new Blob([(new Uint8Array(c)).buffer],
-{type:u.yj(d)}))}catch(t){Qa("Blob constructor present but fails: "+t+"; falling back to blob builder")}h||(h=new u.BlobBuilder,h.append((new Uint8Array(c)).buffer),h=h.getBlob());var n=u.Li.createObjectURL(h),q=new Image;q.onload=()=>{q.complete||ka("Image "+d+" could not be decoded");var t=document.createElement("canvas");t.width=q.width;t.height=q.height;t.getContext("2d").drawImage(q,0,0);u.Li.revokeObjectURL(n);e&&e(c)};q.onerror=()=>{Pa("Image "+n+" could not be decoded");f&&f()};q.src=n}});
-k.preloadPlugins.push({canHandle:function(c){return!k.tn&&c.substr(-4)in{".ogg":1,".wav":1,".mp3":1}},handle:function(c,d,e,f){function h(){q||(q=!0,e&&e(c))}function n(){q||(q=!0,new Audio,f&&f())}var q=!1;if(u.Ri){try{var t=new Blob([c],{type:u.yj(d)})}catch(A){return n()}t=u.Li.createObjectURL(t);var v=new Audio;v.addEventListener("canplaythrough",()=>h(v),!1);v.onerror=function(){if(!q){ia("warning: browser could not fully decode audio "+d+", trying slower base64 approach");for(var A="",D=0,r=
-0,H=0;H<c.length;H++)for(D=D<<8|c[H],r+=8;6<=r;){var F=D>>r-6&63;r-=6;A+="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"[F]}2==r?(A+="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"[(D&3)<<4],A+="=="):4==r&&(A+="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"[(D&15)<<2],A+="=");v.src="data:audio/x-"+d.substr(-3)+";base64,"+A;h(v)}};v.src=t;Qc(function(){h(v)},1E4)}else return n()}});var b=k.canvas;b&&(b.requestPointerLock=b.requestPointerLock||
-b.mozRequestPointerLock||b.webkitRequestPointerLock||b.msRequestPointerLock||(()=>{}),b.exitPointerLock=document.exitPointerLock||document.mozExitPointerLock||document.webkitExitPointerLock||document.msExitPointerLock||(()=>{}),b.exitPointerLock=b.exitPointerLock.bind(document),document.addEventListener("pointerlockchange",a,!1),document.addEventListener("mozpointerlockchange",a,!1),document.addEventListener("webkitpointerlockchange",a,!1),document.addEventListener("mspointerlockchange",a,!1),k.elementPointerLock&&
-b.addEventListener("click",c=>{!u.Oj&&k.canvas.requestPointerLock&&(k.canvas.requestPointerLock(),c.preventDefault())},!1))}},Rl:function(a,b,c,d){u.Ah();var e=!1;k.preloadPlugins.forEach(function(f){!e&&f.canHandle(b)&&(f.handle(a,b,c,d),e=!0)});return e},pi:function(a,b,c,d){if(b&&k.ph&&a==k.canvas)return k.ph;var e;if(b){var f={antialias:!1,alpha:!1,Kj:2};if(d)for(var h in d)f[h]=d[h];if("undefined"!=typeof p&&(e=p.pi(a,f)))var n=p.getContext(e).Dh}else n=a.getContext("2d");if(!n)return null;c&&
-(b||"undefined"==typeof l||ka("cannot set in module if GLctx is used, but we are a non-GL context that would replace it"),k.ph=n,b&&p.xi(e),k.Im=b,u.Jk.forEach(function(q){q()}),u.Ah());return n},Tm:function(){},xk:!1,Vi:E,hi:E,requestFullscreen:function(a,b){function c(){u.vi=!1;var f=d.parentNode;(document.fullscreenElement||document.mozFullScreenElement||document.msFullscreenElement||document.webkitFullscreenElement||document.webkitCurrentFullScreenElement)===f?(d.exitFullscreen=u.exitFullscreen,
-u.Vi&&d.requestPointerLock(),u.vi=!0,u.hi?u.wm():u.Ji(d)):(f.parentNode.insertBefore(d,f),f.parentNode.removeChild(f),u.hi?u.xm():u.Ji(d));if(k.onFullScreen)k.onFullScreen(u.vi);if(k.onFullscreen)k.onFullscreen(u.vi)}u.Vi=a;u.hi=b;"undefined"==typeof u.Vi&&(u.Vi=!0);"undefined"==typeof u.hi&&(u.hi=!1);var d=k.canvas;u.xk||(u.xk=!0,document.addEventListener("fullscreenchange",c,!1),document.addEventListener("mozfullscreenchange",c,!1),document.addEventListener("webkitfullscreenchange",c,!1),document.addEventListener("MSFullscreenChange",
-c,!1));var e=document.createElement("div");d.parentNode.insertBefore(e,d);e.appendChild(d);e.requestFullscreen=e.requestFullscreen||e.mozRequestFullScreen||e.msRequestFullscreen||(e.webkitRequestFullscreen?()=>e.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT):null)||(e.webkitRequestFullScreen?()=>e.webkitRequestFullScreen(Element.ALLOW_KEYBOARD_INPUT):null);e.requestFullscreen()},exitFullscreen:function(){if(!u.vi)return!1;(document.exitFullscreen||document.cancelFullScreen||document.mozCancelFullScreen||
-document.msExitFullscreen||document.webkitCancelFullScreen||function(){}).apply(document,[]);return!0},ei:0,Gl:function(a){var b=Date.now();if(0===u.ei)u.ei=b+1E3/60;else for(;b+2>=u.ei;)u.ei+=1E3/60;setTimeout(a,Math.max(u.ei-b,0))},requestAnimationFrame:function(a){if("function"==typeof requestAnimationFrame)requestAnimationFrame(a);else{var b=u.Gl;b(a)}},Cn:function(a){return Qc(a)},Bn:function(a){return u.requestAnimationFrame(function(){eb(a)})},yj:function(a){return{jpg:"image/jpeg",jpeg:"image/jpeg",
-png:"image/png",bmp:"image/bmp",ogg:"audio/ogg",wav:"audio/wav",mp3:"audio/mpeg"}[a.substr(a.lastIndexOf(".")+1)]},getUserMedia:function(a){window.getUserMedia||(window.getUserMedia=navigator.getUserMedia||navigator.mozGetUserMedia);window.getUserMedia(a)},Ll:function(a){return a.movementX||a.mozMovementX||a.webkitMovementX||0},Ml:function(a){return a.movementY||a.mozMovementY||a.webkitMovementY||0},cn:function(a){switch(a.type){case "DOMMouseScroll":var b=a.detail/3;break;case "mousewheel":b=a.wheelDelta/
-120;break;case "wheel":b=a.deltaY;switch(a.deltaMode){case 0:b/=100;break;case 1:b/=3;break;case 2:b*=80;break;default:throw"unrecognized mouse wheel delta mode: "+a.deltaMode;}break;default:throw"unrecognized mouse wheel event: "+a.type;}return b},bi:0,ci:0,Ai:0,Bi:0,touches:{},Ik:{},Mm:function(a){if(u.Oj)"mousemove"!=a.type&&"mozMovementX"in a?u.Ai=u.Bi=0:(u.Ai=u.Ll(a),u.Bi=u.Ml(a)),"undefined"!=typeof SDL?(u.bi=SDL.bi+u.Ai,u.ci=SDL.ci+u.Bi):(u.bi+=u.Ai,u.ci+=u.Bi);else{var b=k.canvas.getBoundingClientRect(),
-c=k.canvas.width,d=k.canvas.height,e="undefined"!=typeof window.scrollX?window.scrollX:window.pageXOffset,f="undefined"!=typeof window.scrollY?window.scrollY:window.pageYOffset;if("touchstart"===a.type||"touchend"===a.type||"touchmove"===a.type){var h=a.Gn;if(h!==E)if(e=h.pageX-(e+b.left),f=h.pageY-(f+b.top),e*=c/b.width,f*=d/b.height,b={x:e,y:f},"touchstart"===a.type)u.Ik[h.identifier]=b,u.touches[h.identifier]=b;else if("touchend"===a.type||"touchmove"===a.type)(a=u.touches[h.identifier])||(a=b),
-u.Ik[h.identifier]=a,u.touches[h.identifier]=b}else h=a.pageX-(e+b.left),a=a.pageY-(f+b.top),h*=c/b.width,a*=d/b.height,u.Ai=h-u.bi,u.Bi=a-u.ci,u.bi=h,u.ci=a}},sm:[],ak:function(){var a=k.canvas;u.sm.forEach(function(b){b(a.width,a.height)})},um:function(a,b,c){u.Ji(k.canvas,a,b);c||u.ak()},Nn:0,Mn:0,wm:function(){"undefined"!=typeof SDL&&(m[SDL.screen>>2]=C[SDL.screen>>2]|8388608);u.Ji(k.canvas);u.ak()},xm:function(){"undefined"!=typeof SDL&&(m[SDL.screen>>2]=C[SDL.screen>>2]&-8388609);u.Ji(k.canvas);
-u.ak()},Ji:function(a,b,c){b&&c?(a.Jm=b,a.Sl=c):(b=a.Jm,c=a.Sl);var d=b,e=c;k.forcedAspectRatio&&0<k.forcedAspectRatio&&(d/e<k.forcedAspectRatio?d=Math.round(e*k.forcedAspectRatio):e=Math.round(d/k.forcedAspectRatio));if((document.fullscreenElement||document.mozFullScreenElement||document.msFullscreenElement||document.webkitFullscreenElement||document.webkitCurrentFullScreenElement)===a.parentNode&&"undefined"!=typeof screen){var f=Math.min(screen.width/d,screen.height/e);d=Math.round(d*f);e=Math.round(e*
-f)}u.hi?(a.width!=d&&(a.width=d),a.height!=e&&(a.height=e),"undefined"!=typeof a.style&&(a.style.removeProperty("width"),a.style.removeProperty("height"))):(a.width!=b&&(a.width=b),a.height!=c&&(a.height=c),"undefined"!=typeof a.style&&(d!=b||e!=c?(a.style.setProperty("width",d+"px","important"),a.style.setProperty("height",e+"px","important")):(a.style.removeProperty("width"),a.style.removeProperty("height"))))}},z={errorCode:12288,sj:!1,Xg:0,Pi:0,Oi:0,Wg:{alpha:!1,depth:!1,stencil:!1,antialias:!1},
-ii:{},Mg:function(a){z.errorCode=a},kl:function(a,b,c,d,e){if(62E3!=a)return z.Mg(12296),0;if(b)for(;;){a=m[b>>2];if(12321==a)z.Wg.alpha=0<m[b+4>>2];else if(12325==a)z.Wg.depth=0<m[b+4>>2];else if(12326==a)z.Wg.stencil=0<m[b+4>>2];else if(12337==a)a=m[b+4>>2],z.Wg.antialias=0<a;else if(12338==a)a=m[b+4>>2],z.Wg.antialias=1==a;else if(12544==a)z.Wg.jn=12547!=m[b+4>>2];else if(12344==a)break;b+=8}if(!(c&&d||e))return z.Mg(12300),0;e&&(m[e>>2]=1);c&&0<d&&(m[c>>2]=62002);z.Mg(12288);return 1}},p={counter:1,
-Lh:[],Pg:[],ti:[],gi:[],Th:[],ah:[],yh:[],oh:[],un:{},Vg:[],nh:[],Hi:[],Kh:[],ii:{},Vk:{},Gm:4,Jg:function(a){p.Ij||(p.Ij=a)},Yh:function(a){for(var b=p.counter++,c=a.length;c<b;c++)a[c]=null;return b},Nl:function(a,b,c,d){a="";for(var e=0;e<b;++e){var f=d?m[d+4*e>>2]:-1;a+=y(m[c+4*e>>2],0>f?E:f)}return a},pi:function(a,b){a.zk||(a.zk=a.getContext,a.getContext=function(d,e){e=a.zk(d,e);return"webgl"==d==e instanceof WebGLRenderingContext?e:null});var c=a.getContext("webgl2",b);return c?p.mm(c,b):
-0},mm:function(a,b){var c=p.Yh(p.oh),d={dn:c,attributes:b,version:b.Kj,Dh:a};a.canvas&&(a.canvas.mi=d);p.oh[c]=d;("undefined"==typeof b.rk||b.rk)&&p.Ul(d);return c},xi:function(a){p.Xg=p.oh[a];k.ph=l=p.Xg&&p.Xg.Dh;return!(a&&!l)},getContext:function(a){return p.oh[a]},Bl:function(a){p.Xg===p.oh[a]&&(p.Xg=null);"object"==typeof w&&w.pm(p.oh[a].Dh.canvas);p.oh[a]&&p.oh[a].Dh.canvas&&(p.oh[a].Dh.canvas.mi=E);p.oh[a]=null},Ul:function(a){a||(a=p.Xg);if(!a.Vl){a.Vl=!0;var b=a.Dh;b.Um=b.getExtension("WEBGL_draw_instanced_base_vertex_base_instance");
-b.ln=b.getExtension("WEBGL_multi_draw_instanced_base_vertex_base_instance");2<=a.version&&(b.eh=b.getExtension("EXT_disjoint_timer_query_webgl2"));if(2>a.version||!b.eh)b.eh=b.getExtension("EXT_disjoint_timer_query");b.rn=b.getExtension("WEBGL_multi_draw");(b.getSupportedExtensions()||[]).forEach(function(c){c.includes("lose_context")||c.includes("debug")||b.getExtension(c)})}}},Ib=[],w={Dj:0,om:function(){for(var a=w.jh.length-1;0<=a;--a)w.kj(a);w.jh=[];w.ih=[]},nm:function(){w.qm||(ni.push(w.om),
-w.qm=!0)},ih:[],pk:function(a,b,c){function d(h,n){if(h.length!=n.length)return!1;for(var q in h)if(h[q]!=n[q])return!1;return!0}for(var e in w.ih){var f=w.ih[e];if(f.Yj==a&&d(f.ek,c))return}w.ih.push({Yj:a,Pk:b,ek:c});w.ih.sort(function(h,n){return h.Pk<n.Pk})},Tk:function(a){for(var b=0;b<w.ih.length;++b)w.ih[b].Yj==a&&(w.ih.splice(b,1),--b)},nj:function(){return w.Dj&&w.tl.oi},Uk:function(){if(w.nj())for(var a=0;a<w.ih.length;++a){var b=w.ih[a];w.ih.splice(a,1);--a;b.Yj.apply(null,b.ek)}},jh:[],
-pm:function(a,b){for(var c=0;c<w.jh.length;++c)w.jh[c].target!=a||b&&b!=w.jh[c].Yg||w.kj(c--)},kj:function(a){var b=w.jh[a];b.target.removeEventListener(b.Yg,b.El,b.gh);w.jh.splice(a,1)},mh:function(a){function b(d){++w.Dj;w.tl=a;w.Uk();a.kh(d);w.Uk();--w.Dj}if(a.hh)a.El=b,a.target.addEventListener(a.Yg,b,a.gh),w.jh.push(a),w.nm();else for(var c=0;c<w.jh.length;++c)w.jh[c].target==a.target&&w.jh[c].Yg==a.Yg&&w.kj(c--)},Aj:function(a){return a?a==window?"#window":a==screen?"#screen":a&&a.nodeName?
-a.nodeName:"":""},fullscreenEnabled:function(){return document.fullscreenEnabled||document.webkitFullscreenEnabled}},gb={},fb=[0,document,window],Ha=[],U={bk:[],dh:function(a,b){C[a>>2]=b;C[a+4>>2]=b/4294967296|0},openDatabase:function(a,b,c,d){try{var e=indexedDB.open(a,b)}catch(f){return d(f)}e.onupgradeneeded=f=>{f=f.target.result;f.objectStoreNames.contains("FILES")&&f.deleteObjectStore("FILES");f.createObjectStore("FILES")};e.onsuccess=f=>c(f.target.result);e.onerror=f=>d(f)},Xj:function(){U.openDatabase("emscripten_filesystem",
-1,a=>{U.ri=a;Da("library_fetch_init")},()=>{U.ri=!1;Da("library_fetch_init")});"undefined"!=typeof ENVIRONMENT_IS_FETCH_WORKER&&ENVIRONMENT_IS_FETCH_WORKER||ab("library_fetch_init")}},oi=["default","low-power","high-performance"],Qb={},gd=[31,29,31,30,31,30,31,31,30,31,30,31],hd=[31,28,31,30,31,30,31,31,30,31,30,31];Object.defineProperties(Zb.prototype,{read:{get:function(){return 365===(this.mode&365)},set:function(a){a?this.mode|=365:this.mode&=-366}},write:{get:function(){return 146===(this.mode&
-146)},set:function(a){a?this.mode|=146:this.mode&=-147}},Zl:{get:function(){return g.Zg(this.mode)}},Gk:{get:function(){return g.Si(this.mode)}}});g.el=Zb;g.Xj();k.requestFullscreen=function(a,b){u.requestFullscreen(a,b)};k.requestAnimationFrame=function(a){u.requestAnimationFrame(a)};k.setCanvasSize=function(a,b,c){u.um(a,b,c)};k.pauseMainLoop=function(){u.Kg.pause()};k.resumeMainLoop=function(){u.Kg.resume()};k.getUserMedia=function(){u.getUserMedia()};k.createContext=function(a,b,c,d){return u.pi(a,
-b,c,d)};for(var l,Yb=0;32>Yb;++Yb)Ha.push(Array(Yb));U.Xj();var pi={M:function(a,b,c){ca.ki=c;try{var d=ca.$h(a);switch(b){case 0:var e=ca.get();return 0>e?-28:g.kk(d,e).si;case 1:case 2:return 0;case 3:return d.flags;case 4:return e=ca.get(),d.flags|=e,0;case 5:return e=ca.get(),Fa[e+0>>1]=2,0;case 6:case 7:return 0;case 16:case 8:return-28;case 9:return-1;default:return-28}}catch(f){if("undefined"==typeof g||!(f instanceof g.Ig))throw f;return-f.rh}},Na:function(a,b,c){ca.ki=c;try{var d=ca.$h(a);
-switch(b){case 21509:case 21505:return d.Tg?0:-59;case 21510:case 21511:case 21512:case 21506:case 21507:case 21508:return d.Tg?0:-59;case 21519:if(!d.Tg)return-59;var e=ca.get();return m[e>>2]=0;case 21520:return d.Tg?-28:-59;case 21531:return e=ca.get(),g.Gj(d,b,e);case 21523:return d.Tg?0:-59;case 21524:return d.Tg?0:-59;default:ka("bad ioctl syscall "+b)}}catch(f){if("undefined"==typeof g||!(f instanceof g.Ig))throw f;return-f.rh}},Pa:function(a,b,c,d){ca.ki=d;try{b=ca.Ol(b);b=ca.il(a,b);var e=
-d?ca.get():0;return g.open(b,c,e).si}catch(f){if("undefined"==typeof g||!(f instanceof g.Ig))throw f;return-f.rh}},N:function(){return Date.now()},e:function(a){delete U.bk[a-1]},Qa:function(){return!0},b:function(){ka("")},Da:function(a){if(12448==a)return z.Mg(12288),1;z.Mg(12300);return 0},Dc:function(a,b,c,d,e){return z.kl(a,b,c,d,e)},hc:function(a,b,c,d){if(62E3!=a)return z.Mg(12296),0;for(a=1;;){b=m[d>>2];if(12440==b)a=m[d+4>>2];else if(12344==b)break;else return z.Mg(12292),0;d+=8}if(2>a||
-3<a)return z.Mg(12293),0;z.Wg.Kj=a-1;z.Wg.bm=0;z.context=p.pi(k.canvas,z.Wg);if(0!=z.context)return z.Mg(12288),p.xi(z.context),k.Im=!0,u.Jk.forEach(function(e){e()}),p.xi(null),62004;z.Mg(12297);return 0},Mb:function(a,b){if(62E3!=a)return z.Mg(12296),0;if(62002!=b)return z.Mg(12293),0;z.Mg(12288);return 62006},Yb:function(a,b){if(62E3!=a)return z.Mg(12296),0;if(62004!=b)return z.Mg(12294),0;p.Bl(z.context);z.Mg(12288);z.Xg==b&&(z.Xg=0);return 1},Bb:function(a,b){if(62E3!=a)return z.Mg(12296),0;
-if(62006!=b)return z.Mg(12301),1;z.Pi==b&&(z.Pi=0);z.Oi==b&&(z.Oi=0);z.Mg(12288);return 1},sc:function(a,b,c,d){if(62E3!=a)return z.Mg(12296),0;if(62002!=b)return z.Mg(12293),0;if(!d)return z.Mg(12300),0;z.Mg(12288);switch(c){case 12320:return m[d>>2]=z.Wg.alpha?32:24,1;case 12321:return m[d>>2]=z.Wg.alpha?8:0,1;case 12322:return m[d>>2]=8,1;case 12323:return m[d>>2]=8,1;case 12324:return m[d>>2]=8,1;case 12325:return m[d>>2]=z.Wg.depth?24:0,1;case 12326:return m[d>>2]=z.Wg.stencil?8:0,1;case 12327:return m[d>>
-2]=12344,1;case 12328:return m[d>>2]=62002,1;case 12329:return m[d>>2]=0,1;case 12330:return m[d>>2]=4096,1;case 12331:return m[d>>2]=16777216,1;case 12332:return m[d>>2]=4096,1;case 12333:return m[d>>2]=0,1;case 12334:return m[d>>2]=0,1;case 12335:return m[d>>2]=12344,1;case 12337:return m[d>>2]=z.Wg.antialias?4:0,1;case 12338:return m[d>>2]=z.Wg.antialias?1:0,1;case 12339:return m[d>>2]=4,1;case 12340:return m[d>>2]=12344,1;case 12341:case 12342:case 12343:return m[d>>2]=-1,1;case 12345:case 12346:return m[d>>
-2]=0,1;case 12347:return m[d>>2]=0,1;case 12348:return m[d>>2]=1;case 12349:case 12350:return m[d>>2]=0,1;case 12351:return m[d>>2]=12430,1;case 12352:return m[d>>2]=4,1;case 12354:return m[d>>2]=0,1;default:return z.Mg(12292),0}},O:function(){z.Mg(12288);return 62E3},Ba:function(){return z.errorCode},Zc:function(a,b,c){if(62E3!=a)return z.Mg(12296),0;b&&(m[b>>2]=1);c&&(m[c>>2]=4);z.sj=!0;z.Mg(12288);return 1},qb:function(a,b,c,d){if(62E3!=a)return z.Mg(12296),0;if(0!=d&&62004!=d)return z.Mg(12294),
-0;if(0!=c&&62006!=c||0!=b&&62006!=b)return z.Mg(12301),0;p.xi(d?z.context:null);z.Xg=d;z.Oi=b;z.Pi=c;z.Mg(12288);return 1},Ca:function(a,b){if(62E3!=a)return z.Mg(12296),0;z.Mg(12288);if(z.ii[b])return z.ii[b];switch(b){case 12371:a=Aa("Emscripten");break;case 12372:a=Aa("1.4 Emscripten EGL");break;case 12373:a=Aa("");break;case 12429:a=Aa("OpenGL_ES");break;default:return z.Mg(12300),0}return z.ii[b]=a},fb:function(){if(z.sj)if(k.ph)if(k.ph.isContextLost())z.Mg(12302);else return z.Mg(12288),1;else z.Mg(12290);
-else z.Mg(12289);return 0},Wa:function(a,b){if(62E3!=a)return z.Mg(12296),0;0==b?Oa(0,0):Oa(1,b);z.Mg(12288);return 1},Oc:function(a){if(62E3!=a)return z.Mg(12296),0;z.Xg=0;z.Pi=0;z.Oi=0;z.sj=!1;z.Mg(12288);return 1},Fa:function(){z.Mg(12288);return 1},Oa:function(){z.Mg(12288);return 1},c:Sc,a:Sc,d:function(a,b,c){b=Rc(b,c);return Tc[a].apply(null,b)},ta:function(){if(!w.fullscreenEnabled())return-1;w.Tk(Kb);var a=fb[1];if(a.exitFullscreen)a.fullscreenElement&&a.exitFullscreen();else if(a.webkitExitFullscreen)a.webkitFullscreenElement&&
-a.webkitExitFullscreen();else return-1;return 0},ya:function(){w.Tk(Lb);if(document.exitPointerLock)document.exitPointerLock();else if(document.dm)document.dm();else return-1;return 0},Le:function(){throw"unwind";},h:function(){return devicePixelRatio},f:function(a,b,c){a=fa(a);if(!a)return-4;a=hb(a);la[b>>3]=a.width;la[c>>3]=a.height;return 0},Wd:function(a,b){if(0>a||a>=w.Ui.length)return-5;if(!w.Ui[a])return-7;Xc(b,w.Ui[a]);return 0},m:Hb,fe:function(){return w.Ui.length},za:function(a,b){m[a>>
-2]=screen.width;m[b>>2]=screen.height},X:function(a){l.activeTexture(a)},W:function(a,b){l.attachShader(p.Pg[a],p.ah[b])},Lc:function(a,b){l.beginQuery(a,p.Vg[b])},ma:function(a,b){l.eh.beginQueryEXT(a,p.Vg[b])},qc:function(a){l.beginTransformFeedback(a)},V:function(a,b,c){l.bindAttribLocation(p.Pg[a],b,y(c))},U:function(a,b){35051==a?l.rj=b:35052==a&&(l.qh=b);l.bindBuffer(a,p.Lh[b])},nc:function(a,b,c){l.bindBufferBase(a,b,p.Lh[c])},oc:function(a,b,c,d,e){l.bindBufferRange(a,b,p.Lh[c],d,e)},T:function(a,
-b){l.bindFramebuffer(a,p.ti[b])},S:function(a,b){l.bindRenderbuffer(a,p.gi[b])},pb:function(a,b){l.bindSampler(a,p.nh[b])},R:function(a,b){l.bindTexture(a,p.Th[b])},hb:function(a,b){l.bindTransformFeedback(a,p.Hi[b])},wc:function(a){l.bindVertexArray(p.yh[a])},da:function(a){l.bindVertexArray(p.yh[a])},Q:function(a,b,c,d){l.blendColor(a,b,c,d)},Lf:function(a){l.blendEquation(a)},Kf:function(a,b){l.blendEquationSeparate(a,b)},Jf:function(a,b){l.blendFunc(a,b)},If:function(a,b,c,d){l.blendFuncSeparate(a,
-b,c,d)},zc:function(a,b,c,d,e,f,h,n,q,t){l.blitFramebuffer(a,b,c,d,e,f,h,n,q,t)},Hf:function(a,b,c,d){c&&b?l.bufferData(a,P,d,c,b):l.bufferData(a,b,d)},Gf:function(a,b,c,d){c&&l.bufferSubData(a,b,P,d,c)},Ff:function(a){return l.checkFramebufferStatus(a)},Ef:function(a){l.clear(a)},Qb:function(a,b,c,d){l.clearBufferfi(a,b,c,d)},Rb:function(a,b,c){l.clearBufferfv(a,b,L,c>>2)},Tb:function(a,b,c){l.clearBufferiv(a,b,m,c>>2)},Sb:function(a,b,c){l.clearBufferuiv(a,b,C,c>>2)},Df:function(a,b,c,d){l.clearColor(a,
-b,c,d)},Cf:function(a){l.clearDepth(a)},Bf:function(a){l.clearStencil(a)},zb:function(a,b,c,d){return l.clientWaitSync(p.Kh[a],b,(c>>>0)+4294967296*d)},Af:function(a,b,c,d){l.colorMask(!!a,!!b,!!c,!!d)},zf:function(a){l.compileShader(p.ah[a])},yf:function(a,b,c,d,e,f,h,n){l.qh||!h?l.compressedTexImage2D(a,b,c,d,e,f,h,n):l.compressedTexImage2D(a,b,c,d,e,f,P,n,h)},Rc:function(a,b,c,d,e,f,h,n,q){l.qh?l.compressedTexImage3D(a,b,c,d,e,f,h,n,q):l.compressedTexImage3D(a,b,c,d,e,f,h,P,q,n)},xf:function(a,
-b,c,d,e,f,h,n,q){l.qh||!n?l.compressedTexSubImage2D(a,b,c,d,e,f,h,n,q):l.compressedTexSubImage2D(a,b,c,d,e,f,h,P,q,n)},Qc:function(a,b,c,d,e,f,h,n,q,t,v){l.qh?l.compressedTexSubImage3D(a,b,c,d,e,f,h,n,q,t,v):l.compressedTexSubImage3D(a,b,c,d,e,f,h,n,q,P,v,t)},Ob:function(a,b,c,d,e){l.copyBufferSubData(a,b,c,d,e)},wf:function(a,b,c,d,e,f,h,n){l.copyTexImage2D(a,b,c,d,e,f,h,n)},vf:function(a,b,c,d,e,f,h,n){l.copyTexSubImage2D(a,b,c,d,e,f,h,n)},Sc:function(a,b,c,d,e,f,h,n,q){l.copyTexSubImage3D(a,b,
-c,d,e,f,h,n,q)},uf:function(){var a=p.Yh(p.Pg),b=l.createProgram();b.name=a;b.Yi=b.Wi=b.Xi=0;b.$j=1;p.Pg[a]=b;return a},tf:function(a){var b=p.Yh(p.ah);p.ah[b]=l.createShader(a);return b},sf:function(a){l.cullFace(a)},qf:function(a,b){for(var c=0;c<a;c++){var d=m[b+4*c>>2],e=p.Lh[d];e&&(l.deleteBuffer(e),e.name=0,p.Lh[d]=null,d==l.rj&&(l.rj=0),d==l.qh&&(l.qh=0))}},pf:function(a,b){for(var c=0;c<a;++c){var d=m[b+4*c>>2],e=p.ti[d];e&&(l.deleteFramebuffer(e),e.name=0,p.ti[d]=null)}},of:function(a){if(a){var b=
-p.Pg[a];b?(l.deleteProgram(b),b.name=0,p.Pg[a]=null):p.Jg(1281)}},Nc:function(a,b){for(var c=0;c<a;c++){var d=m[b+4*c>>2],e=p.Vg[d];e&&(l.deleteQuery(e),p.Vg[d]=null)}},oa:function(a,b){for(var c=0;c<a;c++){var d=m[b+4*c>>2],e=p.Vg[d];e&&(l.eh.deleteQueryEXT(e),p.Vg[d]=null)}},nf:function(a,b){for(var c=0;c<a;c++){var d=m[b+4*c>>2],e=p.gi[d];e&&(l.deleteRenderbuffer(e),e.name=0,p.gi[d]=null)}},sb:function(a,b){for(var c=0;c<a;c++){var d=m[b+4*c>>2],e=p.nh[d];e&&(l.deleteSampler(e),e.name=0,p.nh[d]=
-null)}},mf:function(a){if(a){var b=p.ah[a];b?(l.deleteShader(b),p.ah[a]=null):p.Jg(1281)}},Ab:function(a){if(a){var b=p.Kh[a];b?(l.deleteSync(b),b.name=0,p.Kh[a]=null):p.Jg(1281)}},lf:function(a,b){for(var c=0;c<a;c++){var d=m[b+4*c>>2],e=p.Th[d];e&&(l.deleteTexture(e),e.name=0,p.Th[d]=null)}},gb:function(a,b){for(var c=0;c<a;c++){var d=m[b+4*c>>2],e=p.Hi[d];e&&(l.deleteTransformFeedback(e),e.name=0,p.Hi[d]=null)}},vc:function(a,b){for(var c=0;c<a;c++){var d=m[b+4*c>>2];l.deleteVertexArray(p.yh[d]);
-p.yh[d]=null}},ca:function(a,b){for(var c=0;c<a;c++){var d=m[b+4*c>>2];l.deleteVertexArray(p.yh[d]);p.yh[d]=null}},kf:function(a){l.depthFunc(a)},jf:function(a){l.depthMask(!!a)},hf:function(a,b){l.depthRange(a,b)},gf:function(a,b){l.detachShader(p.Pg[a],p.ah[b])},ef:function(a){l.disable(a)},df:function(a){l.disableVertexAttribArray(a)},cf:function(a,b,c){l.drawArrays(a,b,c)},Fb:function(a,b,c,d){l.drawArraysInstanced(a,b,c,d)},_:function(a,b,c,d){l.drawArraysInstanced(a,b,c,d)},ad:function(a,b,
-c,d){l.drawArraysInstanced(a,b,c,d)},bd:function(a,b,c,d){l.drawArraysInstanced(a,b,c,d)},Sa:function(a,b,c,d){l.drawArraysInstanced(a,b,c,d)},Hc:function(a,b){for(var c=Ha[a],d=0;d<a;d++)c[d]=m[b+4*d>>2];l.drawBuffers(c)},Xc:function(a,b){for(var c=Ha[a],d=0;d<a;d++)c[d]=m[b+4*d>>2];l.drawBuffers(c)},$:function(a,b){for(var c=Ha[a],d=0;d<a;d++)c[d]=m[b+4*d>>2];l.drawBuffers(c)},bf:function(a,b,c,d){l.drawElements(a,b,c,d)},Eb:function(a,b,c,d,e){l.drawElementsInstanced(a,b,c,d,e)},Z:function(a,b,
-c,d,e){l.drawElementsInstanced(a,b,c,d,e)},Yc:function(a,b,c,d,e){l.drawElementsInstanced(a,b,c,d,e)},_c:function(a,b,c,d,e){l.drawElementsInstanced(a,b,c,d,e)},$c:function(a,b,c,d,e){l.drawElementsInstanced(a,b,c,d,e)},Vc:function(a,b,c,d,e,f){l.drawElements(a,d,e,f)},af:function(a){l.enable(a)},$e:function(a){l.enableVertexAttribArray(a)},Kc:function(a){l.endQuery(a)},la:function(a){l.eh.endQueryEXT(a)},pc:function(){l.endTransformFeedback()},Db:function(a,b){return(a=l.fenceSync(a,b))?(b=p.Yh(p.Kh),
-a.name=b,p.Kh[b]=a,b):0},_e:function(){l.finish()},Ze:function(){l.flush()},Ye:function(a,b,c,d){l.framebufferRenderbuffer(a,b,c,p.gi[d])},Xe:function(a,b,c,d,e){l.framebufferTexture2D(a,b,c,p.Th[d],e)},xc:function(a,b,c,d,e){l.framebufferTextureLayer(a,b,p.Th[c],d,e)},Ve:function(a){l.frontFace(a)},Ue:function(a,b){qa(a,b,"createBuffer",p.Lh)},Se:function(a,b){qa(a,b,"createFramebuffer",p.ti)},Pc:function(a,b){qa(a,b,"createQuery",p.Vg)},pa:function(a,b){for(var c=0;c<a;c++){var d=l.eh.createQueryEXT();
-if(!d){for(p.Jg(1282);c<a;)m[b+4*c++>>2]=0;break}var e=p.Yh(p.Vg);d.name=e;p.Vg[e]=d;m[b+4*c>>2]=e}},Re:function(a,b){qa(a,b,"createRenderbuffer",p.gi)},tb:function(a,b){qa(a,b,"createSampler",p.nh)},Qe:function(a,b){qa(a,b,"createTexture",p.Th)},eb:function(a,b){qa(a,b,"createTransformFeedback",p.Hi)},uc:function(a,b){qa(a,b,"createVertexArray",p.yh)},ba:function(a,b){qa(a,b,"createVertexArray",p.yh)},Te:function(a){l.generateMipmap(a)},Pe:function(a,b,c,d,e,f,h){Yc("getActiveAttrib",a,b,c,d,e,f,
-h)},Oe:function(a,b,c,d,e,f,h){Yc("getActiveUniform",a,b,c,d,e,f,h)},Hb:function(a,b,c,d,e){a=p.Pg[a];if(a=l.getActiveUniformBlockName(a,b))e&&0<c?(c=Q(a,e,c),d&&(m[d>>2]=c)):d&&(m[d>>2]=0)},Ib:function(a,b,c,d){if(d)if(a=p.Pg[a],35393==c)c=l.getActiveUniformBlockName(a,b),m[d>>2]=c.length+1;else{if(a=l.getActiveUniformBlockParameter(a,b,c),null!==a)if(35395==c)for(c=0;c<a.length;c++)m[d+4*c>>2]=a[c];else m[d>>2]=a}else p.Jg(1281)},Kb:function(a,b,c,d,e){if(e)if(0<b&&0==c)p.Jg(1281);else{a=p.Pg[a];
-for(var f=[],h=0;h<b;h++)f.push(m[c+4*h>>2]);if(a=l.getActiveUniforms(a,f,d))for(b=a.length,h=0;h<b;h++)m[e+4*h>>2]=a[h]}else p.Jg(1281)},Ne:function(a,b,c,d){a=l.getAttachedShaders(p.Pg[a]);var e=a.length;e>b&&(e=b);m[c>>2]=e;for(b=0;b<e;++b)m[d+4*b>>2]=p.ah.indexOf(a[b])},Me:function(a,b){return l.getAttribLocation(p.Pg[a],y(b))},Ke:function(a,b){ib(a,b,4)},ub:function(a,b,c){c?Ra(c,l.getBufferParameter(a,b)):p.Jg(1281)},Je:function(a,b,c){c?m[c>>2]=l.getBufferParameter(a,b):p.Jg(1281)},Ie:function(){var a=
-l.getError()||p.Ij;p.Ij=0;return a},He:function(a,b){ib(a,b,2)},bc:function(a,b){return l.getFragDataLocation(p.Pg[a],y(b))},Ge:function(a,b,c,d){a=l.getFramebufferAttachmentParameter(a,b,c);if(a instanceof WebGLRenderbuffer||a instanceof WebGLTexture)a=a.name|0;m[d>>2]=a},vb:function(a,b,c){Zc(a,b,c,1)},xb:function(a,b){ib(a,b,1)},rc:function(a,b,c){Zc(a,b,c,0)},Fe:function(a,b){ib(a,b,0)},Ua:function(a,b,c,d,e){if(0>d)p.Jg(1281);else if(e){if(a=l.getInternalformatParameter(a,b,c),null!==a)for(b=
-0;b<a.length&&b<d;++b)m[e+4*b>>2]=a[b]}else p.Jg(1281)},ab:function(){p.Jg(1282)},De:function(a,b,c,d){a=l.getProgramInfoLog(p.Pg[a]);null===a&&(a="(unknown error)");b=0<b&&d?Q(a,d,b):0;c&&(m[c>>2]=b)},Ee:function(a,b,c){if(c)if(a>=p.counter)p.Jg(1281);else if(a=p.Pg[a],35716==b)a=l.getProgramInfoLog(a),null===a&&(a="(unknown error)"),m[c>>2]=a.length+1;else if(35719==b){if(!a.Yi)for(b=0;b<l.getProgramParameter(a,35718);++b)a.Yi=Math.max(a.Yi,l.getActiveUniform(a,b).name.length+1);m[c>>2]=a.Yi}else if(35722==
-b){if(!a.Wi)for(b=0;b<l.getProgramParameter(a,35721);++b)a.Wi=Math.max(a.Wi,l.getActiveAttrib(a,b).name.length+1);m[c>>2]=a.Wi}else if(35381==b){if(!a.Xi)for(b=0;b<l.getProgramParameter(a,35382);++b)a.Xi=Math.max(a.Xi,l.getActiveUniformBlockName(a,b).length+1);m[c>>2]=a.Xi}else m[c>>2]=l.getProgramParameter(a,b);else p.Jg(1281)},fa:function(a,b,c){c?(a=p.Vg[a],b=2>p.Xg.version?l.eh.getQueryObjectEXT(a,b):l.getQueryParameter(a,b),Ra(c,"boolean"==typeof b?b?1:0:b)):p.Jg(1281)},ha:function(a,b,c){c?
-(a=l.eh.getQueryObjectEXT(p.Vg[a],b),m[c>>2]="boolean"==typeof a?a?1:0:a):p.Jg(1281)},ea:function(a,b,c){c?(a=p.Vg[a],b=2>p.Xg.version?l.eh.getQueryObjectEXT(a,b):l.getQueryParameter(a,b),Ra(c,"boolean"==typeof b?b?1:0:b)):p.Jg(1281)},Ic:function(a,b,c){c?(a=l.getQueryParameter(p.Vg[a],b),m[c>>2]="boolean"==typeof a?a?1:0:a):p.Jg(1281)},ga:function(a,b,c){c?(a=l.eh.getQueryObjectEXT(p.Vg[a],b),m[c>>2]="boolean"==typeof a?a?1:0:a):p.Jg(1281)},Jc:function(a,b,c){c?m[c>>2]=l.getQuery(a,b):p.Jg(1281)},
-ja:function(a,b,c){c?m[c>>2]=l.eh.getQueryEXT(a,b):p.Jg(1281)},Ce:function(a,b,c){c?m[c>>2]=l.getRenderbufferParameter(a,b):p.Jg(1281)},jb:function(a,b,c){c?L[c>>2]=l.getSamplerParameter(p.nh[a],b):p.Jg(1281)},kb:function(a,b,c){c?m[c>>2]=l.getSamplerParameter(p.nh[a],b):p.Jg(1281)},Ae:function(a,b,c,d){a=l.getShaderInfoLog(p.ah[a]);null===a&&(a="(unknown error)");b=0<b&&d?Q(a,d,b):0;c&&(m[c>>2]=b)},ze:function(a,b,c,d){a=l.getShaderPrecisionFormat(a,b);m[c>>2]=a.rangeMin;m[c+4>>2]=a.rangeMax;m[d>>
-2]=a.precision},ye:function(a,b,c,d){if(a=l.getShaderSource(p.ah[a]))b=0<b&&d?Q(a,d,b):0,c&&(m[c>>2]=b)},Be:function(a,b,c){c?35716==b?(a=l.getShaderInfoLog(p.ah[a]),null===a&&(a="(unknown error)"),m[c>>2]=a?a.length+1:0):35720==b?(a=l.getShaderSource(p.ah[a]),m[c>>2]=a?a.length+1:0):m[c>>2]=l.getShaderParameter(p.ah[a],b):p.Jg(1281)},xe:function(a){var b=p.ii[a];if(!b){switch(a){case 7939:b=l.getSupportedExtensions()||[];b=b.concat(b.map(function(d){return"GL_"+d}));b=Sa(b.join(" "));break;case 7936:case 7937:case 37445:case 37446:(b=
-l.getParameter(a))||p.Jg(1280);b=b&&Sa(b);break;case 7938:b=Sa("OpenGL ES 3.0 ("+l.getParameter(7938)+")");break;case 35724:b=l.getParameter(35724);var c=b.match(/^WebGL GLSL ES ([0-9]\.[0-9][0-9]?)(?:$| .*)/);null!==c&&(3==c[1].length&&(c[1]+="0"),b="OpenGL ES GLSL ES "+c[1]+" ("+b+")");b=Sa(b);break;default:p.Jg(1280)}p.ii[a]=b}return b},Pb:function(a,b){if(2>p.Xg.version)return p.Jg(1282),0;var c=p.Vk[a];if(c)return 0>b||b>=c.length?(p.Jg(1281),0):c[b];switch(a){case 7939:return c=l.getSupportedExtensions()||
-[],c=c.concat(c.map(function(d){return"GL_"+d})),c=c.map(function(d){return Sa(d)}),c=p.Vk[a]=c,0>b||b>=c.length?(p.Jg(1281),0):c[b];default:return p.Jg(1280),0}},wb:function(a,b,c,d,e){0>c?p.Jg(1281):e?(a=l.getSyncParameter(p.Kh[a],b),null!==a&&(m[e>>2]=a,d&&(m[d>>2]=1))):p.Jg(1281)},we:function(a,b,c){c?L[c>>2]=l.getTexParameter(a,b):p.Jg(1281)},ve:function(a,b,c){c?m[c>>2]=l.getTexParameter(a,b):p.Jg(1281)},lc:function(a,b,c,d,e,f,h){a=p.Pg[a];if(a=l.getTransformFeedbackVarying(a,b))h&&0<c?(c=
-Q(a.name,h,c),d&&(m[d>>2]=c)):d&&(m[d>>2]=0),e&&(m[e>>2]=a.size),f&&(m[f>>2]=a.type)},Jb:function(a,b){return l.getUniformBlockIndex(p.Pg[a],y(b))},Lb:function(a,b,c,d){if(d)if(0<b&&(0==c||0==d))p.Jg(1281);else{a=p.Pg[a];for(var e=[],f=0;f<b;f++)e.push(y(m[c+4*f>>2]));if(a=l.getUniformIndices(a,e))for(b=a.length,f=0;f<b;f++)m[d+4*f>>2]=a[f]}else p.Jg(1281)},se:function(a,b){b=y(b);if(a=p.Pg[a]){ad(a);var c=a.Ii,d=0,e=b,f=$c(b);0<f&&(d=parseInt(b.slice(f+1))>>>0,e=b.slice(0,f));if((e=a.bl[e])&&d<e[0]&&
-(d+=e[1],c[d]=c[d]||l.getUniformLocation(a,b)))return d}else p.Jg(1281);return-1},ue:function(a,b,c){Mb(a,b,c,2)},te:function(a,b,c){Mb(a,b,c,0)},cc:function(a,b,c){Mb(a,b,c,0)},jc:function(a,b,c){jb(a,b,c,0)},ic:function(a,b,c){jb(a,b,c,0)},oe:function(a,b,c){c?m[c>>2]=l.getVertexAttribOffset(a,b):p.Jg(1281)},re:function(a,b,c){jb(a,b,c,2)},pe:function(a,b,c){jb(a,b,c,5)},ne:function(a,b){l.hint(a,b)},Za:function(a,b,c){for(var d=Ha[b],e=0;e<b;e++)d[e]=m[c+4*e>>2];l.invalidateFramebuffer(a,d)},Ya:function(a,
-b,c,d,e,f,h){for(var n=Ha[b],q=0;q<b;q++)n[q]=m[c+4*q>>2];l.invalidateSubFramebuffer(a,n,d,e,f,h)},me:function(a){return(a=p.Lh[a])?l.isBuffer(a):0},le:function(a){return l.isEnabled(a)},ke:function(a){return(a=p.ti[a])?l.isFramebuffer(a):0},je:function(a){return(a=p.Pg[a])?l.isProgram(a):0},Mc:function(a){return(a=p.Vg[a])?l.isQuery(a):0},na:function(a){return(a=p.Vg[a])?l.eh.isQueryEXT(a):0},ie:function(a){return(a=p.gi[a])?l.isRenderbuffer(a):0},rb:function(a){return(a=p.nh[a])?l.isSampler(a):
-0},he:function(a){return(a=p.ah[a])?l.isShader(a):0},Cb:function(a){return l.isSync(p.Kh[a])},ge:function(a){return(a=p.Th[a])?l.isTexture(a):0},db:function(a){return l.isTransformFeedback(p.Hi[a])},tc:function(a){return(a=p.yh[a])?l.isVertexArray(a):0},aa:function(a){return(a=p.yh[a])?l.isVertexArray(a):0},ee:function(a){l.lineWidth(a)},de:function(a){a=p.Pg[a];l.linkProgram(a);a.Ii=0;a.bl={}},cb:function(){l.pauseTransformFeedback()},ce:function(a,b){3317==a&&(p.Gm=b);l.pixelStorei(a,b)},be:function(a,
-b){l.polygonOffset(a,b)},$a:function(){p.Jg(1280)},_a:function(){p.Jg(1280)},ka:function(a,b){l.eh.queryCounterEXT(p.Vg[a],b)},Wc:function(a){l.readBuffer(a)},ae:function(a,b,c,d,e,f,h){if(l.rj)l.readPixels(a,b,c,d,e,f,h);else{var n=Ta(f);l.readPixels(a,b,c,d,e,f,n,h>>Ua(n))}},$d:function(){},_d:function(a,b,c,d){l.renderbufferStorage(a,b,c,d)},yc:function(a,b,c,d,e){l.renderbufferStorageMultisample(a,b,c,d,e)},bb:function(){l.resumeTransformFeedback()},Zd:function(a,b){l.sampleCoverage(a,!!b)},mb:function(a,
-b,c){l.samplerParameterf(p.nh[a],b,c)},lb:function(a,b,c){l.samplerParameterf(p.nh[a],b,L[c>>2])},ob:function(a,b,c){l.samplerParameteri(p.nh[a],b,c)},nb:function(a,b,c){l.samplerParameteri(p.nh[a],b,m[c>>2])},Yd:function(a,b,c,d){l.scissor(a,b,c,d)},Xd:function(){p.Jg(1280)},Vd:function(a,b,c,d){b=p.Nl(a,b,c,d);l.shaderSource(p.ah[a],b)},Ud:function(a,b,c){l.stencilFunc(a,b,c)},Td:function(a,b,c,d){l.stencilFuncSeparate(a,b,c,d)},Sd:function(a){l.stencilMask(a)},Rd:function(a,b){l.stencilMaskSeparate(a,
-b)},Qd:function(a,b,c){l.stencilOp(a,b,c)},Pd:function(a,b,c,d){l.stencilOpSeparate(a,b,c,d)},Od:function(a,b,c,d,e,f,h,n,q){if(l.qh)l.texImage2D(a,b,c,d,e,f,h,n,q);else if(q){var t=Ta(n);l.texImage2D(a,b,c,d,e,f,h,n,t,q>>Ua(t))}else l.texImage2D(a,b,c,d,e,f,h,n,null)},Uc:function(a,b,c,d,e,f,h,n,q,t){if(l.qh)l.texImage3D(a,b,c,d,e,f,h,n,q,t);else if(t){var v=Ta(q);l.texImage3D(a,b,c,d,e,f,h,n,q,v,t>>Ua(v))}else l.texImage3D(a,b,c,d,e,f,h,n,q,null)},Nd:function(a,b,c){l.texParameterf(a,b,c)},Md:function(a,
-b,c){l.texParameterf(a,b,L[c>>2])},Ld:function(a,b,c){l.texParameteri(a,b,c)},Kd:function(a,b,c){l.texParameteri(a,b,m[c>>2])},Xa:function(a,b,c,d,e){l.texStorage2D(a,b,c,d,e)},Va:function(a,b,c,d,e,f){l.texStorage3D(a,b,c,d,e,f)},Jd:function(a,b,c,d,e,f,h,n,q){if(l.qh)l.texSubImage2D(a,b,c,d,e,f,h,n,q);else if(q){var t=Ta(n);l.texSubImage2D(a,b,c,d,e,f,h,n,t,q>>Ua(t))}else l.texSubImage2D(a,b,c,d,e,f,h,n,null)},Tc:function(a,b,c,d,e,f,h,n,q,t,v){if(l.qh)l.texSubImage3D(a,b,c,d,e,f,h,n,q,t,v);else if(v){var A=
-Ta(t);l.texSubImage3D(a,b,c,d,e,f,h,n,q,t,A,v>>Ua(A))}else l.texSubImage3D(a,b,c,d,e,f,h,n,q,t,null)},mc:function(a,b,c,d){a=p.Pg[a];for(var e=[],f=0;f<b;f++)e.push(y(m[c+4*f>>2]));l.transformFeedbackVaryings(a,e,d)},Id:function(a,b){l.uniform1f(N(a),b)},Hd:function(a,b,c){b&&l.uniform1fv(N(a),L,c>>2,b)},Gd:function(a,b){l.uniform1i(N(a),b)},Fd:function(a,b,c){b&&l.uniform1iv(N(a),m,c>>2,b)},ac:function(a,b){l.uniform1ui(N(a),b)},Xb:function(a,b,c){b&&l.uniform1uiv(N(a),C,c>>2,b)},Ed:function(a,b,
-c){l.uniform2f(N(a),b,c)},Dd:function(a,b,c){b&&l.uniform2fv(N(a),L,c>>2,2*b)},Cd:function(a,b,c){l.uniform2i(N(a),b,c)},Bd:function(a,b,c){b&&l.uniform2iv(N(a),m,c>>2,2*b)},$b:function(a,b,c){l.uniform2ui(N(a),b,c)},Wb:function(a,b,c){b&&l.uniform2uiv(N(a),C,c>>2,2*b)},Ad:function(a,b,c,d){l.uniform3f(N(a),b,c,d)},zd:function(a,b,c){b&&l.uniform3fv(N(a),L,c>>2,3*b)},yd:function(a,b,c,d){l.uniform3i(N(a),b,c,d)},xd:function(a,b,c){b&&l.uniform3iv(N(a),m,c>>2,3*b)},_b:function(a,b,c,d){l.uniform3ui(N(a),
-b,c,d)},Vb:function(a,b,c){b&&l.uniform3uiv(N(a),C,c>>2,3*b)},wd:function(a,b,c,d,e){l.uniform4f(N(a),b,c,d,e)},vd:function(a,b,c){b&&l.uniform4fv(N(a),L,c>>2,4*b)},ud:function(a,b,c,d,e){l.uniform4i(N(a),b,c,d,e)},td:function(a,b,c){b&&l.uniform4iv(N(a),m,c>>2,4*b)},Zb:function(a,b,c,d,e){l.uniform4ui(N(a),b,c,d,e)},Ub:function(a,b,c){b&&l.uniform4uiv(N(a),C,c>>2,4*b)},Gb:function(a,b,c){a=p.Pg[a];l.uniformBlockBinding(a,b,c)},sd:function(a,b,c,d){b&&l.uniformMatrix2fv(N(a),!!c,L,d>>2,4*b)},Gc:function(a,
-b,c,d){b&&l.uniformMatrix2x3fv(N(a),!!c,L,d>>2,6*b)},Ec:function(a,b,c,d){b&&l.uniformMatrix2x4fv(N(a),!!c,L,d>>2,8*b)},rd:function(a,b,c,d){b&&l.uniformMatrix3fv(N(a),!!c,L,d>>2,9*b)},Fc:function(a,b,c,d){b&&l.uniformMatrix3x2fv(N(a),!!c,L,d>>2,6*b)},Bc:function(a,b,c,d){b&&l.uniformMatrix3x4fv(N(a),!!c,L,d>>2,12*b)},qd:function(a,b,c,d){b&&l.uniformMatrix4fv(N(a),!!c,L,d>>2,16*b)},Cc:function(a,b,c,d){b&&l.uniformMatrix4x2fv(N(a),!!c,L,d>>2,8*b)},Ac:function(a,b,c,d){b&&l.uniformMatrix4x3fv(N(a),
-!!c,L,d>>2,12*b)},pd:function(a){a=p.Pg[a];l.useProgram(a);l.ul=a},od:function(a){l.validateProgram(p.Pg[a])},nd:function(a,b){l.vertexAttrib1f(a,b)},md:function(a,b){l.vertexAttrib1f(a,L[b>>2])},ld:function(a,b,c){l.vertexAttrib2f(a,b,c)},kd:function(a,b){l.vertexAttrib2f(a,L[b>>2],L[b+4>>2])},jd:function(a,b,c,d){l.vertexAttrib3f(a,b,c,d)},id:function(a,b){l.vertexAttrib3f(a,L[b>>2],L[b+4>>2],L[b+8>>2])},hd:function(a,b,c,d,e){l.vertexAttrib4f(a,b,c,d,e)},gd:function(a,b){l.vertexAttrib4f(a,L[b>>
-2],L[b+4>>2],L[b+8>>2],L[b+12>>2])},ib:function(a,b){l.vertexAttribDivisor(a,b)},Y:function(a,b){l.vertexAttribDivisor(a,b)},cd:function(a,b){l.vertexAttribDivisor(a,b)},dd:function(a,b){l.vertexAttribDivisor(a,b)},Ta:function(a,b){l.vertexAttribDivisor(a,b)},gc:function(a,b,c,d,e){l.vertexAttribI4i(a,b,c,d,e)},ec:function(a,b){l.vertexAttribI4i(a,m[b>>2],m[b+4>>2],m[b+8>>2],m[b+12>>2])},fc:function(a,b,c,d,e){l.vertexAttribI4ui(a,b,c,d,e)},dc:function(a,b){l.vertexAttribI4ui(a,C[b>>2],C[b+4>>2],
-C[b+8>>2],C[b+12>>2])},kc:function(a,b,c,d,e){l.vertexAttribIPointer(a,b,c,d,e)},fd:function(a,b,c,d,e,f){l.vertexAttribPointer(a,b,c,!!d,e,f)},ed:function(a,b,c,d){l.viewport(a,b,c,d)},yb:function(a,b,c,d){l.waitSync(p.Kh[a],b,(c>>>0)+4294967296*d)},n:function(){return 0},ra:function(){return!0},Ka:function(a,b,c){P.copyWithin(a,b,b+c)},ua:function(a,b,c){return bi(a,{Vj:m[c>>2],oj:m[c+4>>2],Il:m[c+8>>2],Al:b,Mi:m[c+12>>2],gk:m[c+16>>2]})},J:function(a,b){a=fa(a);return a?a.requestPointerLock||a.bj?
-w.nj()?Lb(a):b?(w.pk(Lb,2,[a]),1):-2:-1:-4},l:function(){ka("OOM")},We:function(){},qe:function(){return(w.Ui=navigator.getGamepads?navigator.getGamepads():navigator.webkitGetGamepads?navigator.webkitGetGamepads():null)?0:-1},p:function(a,b,c){if("undefined"==typeof onbeforeunload)return-1;if(1!==c)return-5;ci(2,a,!0,b,28,"beforeunload");return 0},B:function(a,b,c,d,e){bd(a,b,c,d,12,"blur",e);return 0},g:Vc,k:function(a,b,c){a=fa(a);if(!a)return-4;a.style.width=b+"px";a.style.height=c+"px";return 0},
-C:function(a,b,c,d,e){bd(a,b,c,d,13,"focus",e);return 0},s:function(a,b,c,d,e){if(!w.fullscreenEnabled())return-1;a=fa(a);if(!a)return-4;cd(a,b,c,d,19,"fullscreenchange",e);cd(a,b,c,d,19,"webkitfullscreenchange",e);return 0},j:function(a,b,c,d){if(!navigator.getGamepads&&!navigator.webkitGetGamepads)return-1;dd(2,a,b,c,26,"gamepadconnected",d);return 0},i:function(a,b,c,d){if(!navigator.getGamepads&&!navigator.webkitGetGamepads)return-1;dd(2,a,b,c,27,"gamepaddisconnected",d);return 0},v:function(a,
-b,c,d,e){Nb(a,b,c,d,2,"keydown",e);return 0},t:function(a,b,c,d,e){Nb(a,b,c,d,1,"keypress",e);return 0},u:function(a,b,c,d,e){Nb(a,b,c,d,3,"keyup",e);return 0},ff:function(a,b,c){a=Y(a);Pc(a,b,c)},H:function(a,b,c,d,e){Va(a,b,c,d,5,"mousedown",e);return 0},F:function(a,b,c,d,e){Va(a,b,c,d,33,"mouseenter",e);return 0},E:function(a,b,c,d,e){Va(a,b,c,d,34,"mouseleave",e);return 0},I:function(a,b,c,d,e){Va(a,b,c,d,8,"mousemove",e);return 0},G:function(a,b,c,d,e){Va(a,b,c,d,6,"mouseup",e);return 0},w:function(a,
-b,c,d,e){if(!document||!document.body||!(document.body.requestPointerLock||document.body.pn||document.body.Ln||document.body.bj))return-1;a=fa(a);if(!a)return-4;kb(a,b,c,d,20,"pointerlockchange",e);kb(a,b,c,d,20,"mozpointerlockchange",e);kb(a,b,c,d,20,"webkitpointerlockchange",e);kb(a,b,c,d,20,"mspointerlockchange",e);return 0},r:function(a,b,c,d,e){di(a,b,c,d,10,"resize",e);return 0},x:function(a,b,c,d,e){lb(a,b,c,d,25,"touchcancel",e);return 0},z:function(a,b,c,d,e){lb(a,b,c,d,23,"touchend",e);
-return 0},y:function(a,b,c,d,e){lb(a,b,c,d,24,"touchmove",e);return 0},A:function(a,b,c,d,e){lb(a,b,c,d,22,"touchstart",e);return 0},q:function(a,b,c,d){ei(fb[1],a,b,c,21,"visibilitychange",d);return 0},D:function(a,b,c,d,e){a=fa(a);return"undefined"!=typeof a.onwheel?(fi(a,b,c,d,9,"wheel",e),0):-1},va:function(a){mi(y(a))},qa:function(a,b,c,d,e){function f(T){G?T():eb(T)}var h=a+112,n=y(h),q=C[h+36>>2],t=C[h+40>>2],v=C[h+44>>2],A=C[h+48>>2],D=C[h+52>>2],r=!!(D&4),H=!!(D&32),F=!!(D&16),G=!!(D&64),
-I=T=>{f(()=>{q?Y(q)(T):b&&b(T)})},S=T=>{f(()=>{v?Y(v)(T):d&&d(T)})},B=T=>{f(()=>{t?Y(t)(T):c&&c(T)})},M=T=>{f(()=>{A?Y(A)(T):e&&e(T)})};D=T=>{Ob(T,I,B,S,M)};var W=(T,sb)=>{fd(U.ri,T,sb.response,va=>{f(()=>{q?Y(q)(va):b&&b(va)})},va=>{f(()=>{q?Y(q)(va):b&&b(va)})})},ha=T=>{Ob(T,W,B,S,M)};if("EM_IDB_STORE"===n)n=C[h+84>>2],fd(U.ri,a,P.slice(n,n+C[h+88>>2]),I,B);else if("EM_IDB_DELETE"===n)hi(U.ri,a,I,B);else if(F){if(H)return 0;Ob(a,r?W:I,B,S,M)}else gi(U.ri,a,I,H?B:r?ha:D);return a},xa:function(a,
-b){b>>=2;b={alpha:!!m[b+0],depth:!!m[b+1],stencil:!!m[b+2],antialias:!!m[b+3],premultipliedAlpha:!!m[b+4],preserveDrawingBuffer:!!m[b+5],powerPreference:oi[m[b+6]],failIfMajorPerformanceCaveat:!!m[b+7],Kj:m[b+8],bm:m[b+9],rk:m[b+10],Fl:m[b+11],wn:m[b+12],An:m[b+13]};a=fa(a);return!a||b.Fl?0:p.pi(a,b)},Aa:function(a){a>>=2;for(var b=0;14>b;++b)m[a+b]=0;m[a+0]=m[a+1]=m[a+3]=m[a+4]=m[a+8]=m[a+10]=1},wa:function(a){return p.xi(a)?0:-5},Ia:function(a,b){var c=0;Wa().forEach(function(d,e){var f=b+c;e=C[a+
-4*e>>2]=f;for(f=0;f<d.length;++f)X[e++>>0]=d.charCodeAt(f);X[e>>0]=0;c+=d.length+1});return 0},Ja:function(a,b){var c=Wa();C[a>>2]=c.length;var d=0;c.forEach(function(e){d+=e.length+1});C[b>>2]=d;return 0},Nb:Oc,L:function(a){try{var b=ca.$h(a);g.close(b);return 0}catch(c){if("undefined"==typeof g||!(c instanceof g.Ig))throw c;return c.rh}},Ma:function(a,b,c,d){try{a:{var e=ca.$h(a);a=b;for(var f=b=0;f<c;f++){var h=C[a>>2],n=C[a+4>>2];a+=8;var q=g.read(e,X,h,n,void 0);if(0>q){var t=-1;break a}b+=
-q;if(q<n)break}t=b}m[d>>2]=t;return 0}catch(v){if("undefined"==typeof g||!(v instanceof g.Ig))throw v;return v.rh}},Ea:function(a,b,c,d,e){try{b=c+2097152>>>0<4194305-!!b?(b>>>0)+4294967296*c:NaN;if(isNaN(b))return 61;var f=ca.$h(a);g.uh(f,b,d);Z=[f.position>>>0,(J=f.position,1<=+Math.abs(J)?0<J?(Math.min(+Math.floor(J/4294967296),4294967295)|0)>>>0:~~+Math.ceil((J-+(~~J>>>0))/4294967296)>>>0:0)];m[e>>2]=Z[0];m[e+4>>2]=Z[1];f.Bj&&0===b&&0===d&&(f.Bj=null);return 0}catch(h){if("undefined"==typeof g||
-!(h instanceof g.Ig))throw h;return h.rh}},La:function(a,b,c,d){try{a:{var e=ca.$h(a);a=b;for(var f=b=0;f<c;f++){var h=C[a>>2],n=C[a+4>>2];a+=8;var q=g.write(e,X,h,n,void 0);if(0>q){var t=-1;break a}b+=q}t=b}C[d>>2]=t;return 0}catch(v){if("undefined"==typeof g||!(v instanceof g.Ig))throw v;return v.rh}},Ga:mb,rf:function(a){l.clear(a)},ia:function(a,b,c,d){l.clearColor(a,b,c,d)},Mf:function(a){l.clearDepth(a)},o:function(a){l.clearStencil(a)},P:function(a){l.depthMask(!!a)},sa:function(a,b,c,d){l.viewport(a,
-b,c,d)},Ra:Nc,K:function(){},Ha:function(a,b,c,d){return ii(a,b,c,d)}};(function(){function a(e){k.asm=e.exports;Ad=k.asm.Nf;Bd=e=Ad.buffer;k.HEAP8=X=new Int8Array(e);k.HEAP16=Fa=new Int16Array(e);k.HEAP32=m=new Int32Array(e);k.HEAPU8=P=new Uint8Array(e);k.HEAPU16=V=new Uint16Array(e);k.HEAPU32=C=new Uint32Array(e);k.HEAPF32=L=new Float32Array(e);k.HEAPF64=la=new Float64Array(e);Jc=k.asm.yg;kd.unshift(k.asm.Of);Da("wasm-instantiate")}function b(e){a(e.instance)}function c(e){return Vh().then(function(f){return WebAssembly.instantiate(f,
-d)}).then(function(f){return f}).then(e,function(f){ia("failed to asynchronously prepare wasm: "+f);ka(f)})}var d={a:pi};ab("wasm-instantiate");if(k.instantiateWasm)try{return k.instantiateWasm(d,a)}catch(e){return ia("Module.instantiateWasm callback failed with error: "+e),!1}(function(){return Na||"function"!=typeof WebAssembly.instantiateStreaming||Cc(oa)||"function"!=typeof fetch?c(b):fetch(oa,{credentials:"same-origin"}).then(function(e){return WebAssembly.instantiateStreaming(e,d).then(b,function(f){ia("wasm streaming compile failed: "+
-f);ia("falling back to ArrayBuffer instantiation");return c(b)})})})();return{}})();k.___wasm_call_ctors=function(){return(k.___wasm_call_ctors=k.asm.Of).apply(null,arguments)};var ra=k._free=function(){return(ra=k._free=k.asm.Pf).apply(null,arguments)},ba=k._malloc=function(){return(ba=k._malloc=k.asm.Qf).apply(null,arguments)},Xa=k._cp6_check_ws=function(){return(Xa=k._cp6_check_ws=k.asm.Rf).apply(null,arguments)},Ed=k._florr_fingerprint_audio_done=function(){return(Ed=k._florr_fingerprint_audio_done=
-k.asm.Sf).apply(null,arguments)},bc=k._cp6_canvas_context_lost=function(){return(bc=k._cp6_canvas_context_lost=k.asm.Tf).apply(null,arguments)},cc=k._cp6_canvas_context_restored=function(){return(cc=k._cp6_canvas_context_restored=k.asm.Uf).apply(null,arguments)},wd=k._cp6_simulate_context_loss=function(){return(wd=k._cp6_simulate_context_loss=k.asm.Vf).apply(null,arguments)},qd=k._cp6_browser_quit_confirmation=function(){return(qd=k._cp6_browser_quit_confirmation=k.asm.Wf).apply(null,arguments)};
-k._cp6_location_hash_changed=function(){return(k._cp6_location_hash_changed=k.asm.Xf).apply(null,arguments)};k._emscripten_sleep=function(){return(k._emscripten_sleep=k.asm.Yf).apply(null,arguments)};k._webRTCProxyOpen=function(){return(k._webRTCProxyOpen=k.asm.Zf).apply(null,arguments)};k._webRTCProxyMessage=function(){return(k._webRTCProxyMessage=k.asm._f).apply(null,arguments)};var xd=k._webRTCProxyClosed=function(){return(xd=k._webRTCProxyClosed=k.asm.$f).apply(null,arguments)};k._Util_GenerateMobImage=
-function(){return(k._Util_GenerateMobImage=k.asm.ag).apply(null,arguments)};k._Util_GeneratePetalImage=function(){return(k._Util_GeneratePetalImage=k.asm.bg).apply(null,arguments)};k._Util_GetMobs=function(){return(k._Util_GetMobs=k.asm.cg).apply(null,arguments)};k._Util_GetPetals=function(){return(k._Util_GetPetals=k.asm.dg).apply(null,arguments)};k._Util_GetTalents=function(){return(k._Util_GetTalents=k.asm.eg).apply(null,arguments)};k._Util_CalculateDropChance=function(){return(k._Util_CalculateDropChance=
-k.asm.fg).apply(null,arguments)};k._Util_GetAssemblerMatrix=function(){return(k._Util_GetAssemblerMatrix=k.asm.gg).apply(null,arguments)};var Fd=k._xsolla_close_iframe=function(){return(Fd=k._xsolla_close_iframe=k.asm.hg).apply(null,arguments)},Vb=k._cp6_auth_create_done=function(){return(Vb=k._cp6_auth_create_done=k.asm.ig).apply(null,arguments)},Wb=k._cp6_auth_get_done=function(){return(Wb=k._cp6_auth_get_done=k.asm.jg).apply(null,arguments)},Cd=k._cp6_text_input_focus=function(){return(Cd=k._cp6_text_input_focus=
-k.asm.kg).apply(null,arguments)},pd=k._cp6_on_paste=function(){return(pd=k._cp6_on_paste=k.asm.lg).apply(null,arguments)},rd=k._cp6_on_copy=function(){return(rd=k._cp6_on_copy=k.asm.mg).apply(null,arguments)},sd=k._cp6_on_cut=function(){return(sd=k._cp6_on_cut=k.asm.ng).apply(null,arguments)},Xb=k._le_check=function(){return(Xb=k._le_check=k.asm.og).apply(null,arguments)},ud=k._cp6_force_disconnect=function(){return(ud=k._cp6_force_disconnect=k.asm.pg).apply(null,arguments)},vd=k._cp6_force_server_id=
-function(){return(vd=k._cp6_force_server_id=k.asm.qg).apply(null,arguments)},Dd=k._cp6_timeout_fire=function(){return(Dd=k._cp6_timeout_fire=k.asm.rg).apply(null,arguments)},uc=k._cp6_image_loaded=function(){return(uc=k._cp6_image_loaded=k.asm.sg).apply(null,arguments)};k._aip_complete=function(){return(k._aip_complete=k.asm.tg).apply(null,arguments)};k._main=function(){return(k._main=k.asm.ug).apply(null,arguments)};var Ya=k._cp6_force_jsinterface_flush=function(){return(Ya=k._cp6_force_jsinterface_flush=
-k.asm.vg).apply(null,arguments)},td=k._cp6_mouse_wheel=function(){return(td=k._cp6_mouse_wheel=k.asm.wg).apply(null,arguments)},Tb=k._cp6_window_blur=function(){return(Tb=k._cp6_window_blur=k.asm.xg).apply(null,arguments)},Hc=k.stackSave=function(){return(Hc=k.stackSave=k.asm.zg).apply(null,arguments)},Ic=k.stackRestore=function(){return(Ic=k.stackRestore=k.asm.Ag).apply(null,arguments)},Ga=k.stackAlloc=function(){return(Ga=k.stackAlloc=k.asm.Bg).apply(null,arguments)};k.dynCall_jiji=function(){return(k.dynCall_jiji=
-k.asm.Cg).apply(null,arguments)};k.dynCall_ji=function(){return(k.dynCall_ji=k.asm.Dg).apply(null,arguments)};k.dynCall_viijii=function(){return(k.dynCall_viijii=k.asm.Eg).apply(null,arguments)};k.dynCall_iiiiij=function(){return(k.dynCall_iiiiij=k.asm.Fg).apply(null,arguments)};k.dynCall_iiiiijj=function(){return(k.dynCall_iiiiijj=k.asm.Gg).apply(null,arguments)};k.dynCall_iiiiiijj=function(){return(k.dynCall_iiiiiijj=k.asm.Hg).apply(null,arguments)};var ob;Ma=function b(){ob||jd();ob||(Ma=b)};if(k.preInit)for("function"==
-typeof k.preInit&&(k.preInit=[k.preInit]);0<k.preInit.length;)k.preInit.pop()();var ld=!0;k.noInitialRun&&(ld=!1);jd()})();
+null;
+var k;
+k || (k = typeof Module !== "undefined" ? Module : {});
+(function (undefinedSentinel) {
+function FSNode(parent, name, mode, device) {
+parent || (parent = this);
+this.parent = parent;
+this.Sg = parent.Sg;
+this.yi = null;
+this.id = FS.em++;
+this.name = name;
+this.mode = mode;
+this.Lg = {};
+this.Og = {};
+this.Ci = device;
+}
+function allocateStringIfValid(value) {
+return "string" != typeof value ? 0 : allocateUTF8(value);
+}
+function reloadPage() {
+window.onbeforeunload = null;
+location.reload(!0);
+}
+function decodeCanvasUtf8(ptr, length) {
+decodedCanvasBytes += length;
+10485760 < decodedCanvasBytes &&
+((decodedCanvasBytes = 0), (canvasTextDecoder = new TextDecoder("utf8")));
+return canvasTextDecoder.decode(HEAPU8.subarray(ptr, ptr + length));
+}
+function executeCanvasCommands(cursor, byteLength) {
+function readU8() {
+return HEAPU8[cursor++];
+}
+function readWordLE() {
+let word =
+HEAPU8[cursor] |
+(HEAPU8[cursor + 1] << 8) |
+(HEAPU8[cursor + 2] << 16) |
+(HEAPU8[cursor + 3] << 24);
+cursor += 4;
+return word;
+}
+function readSignedLE() {
+let signedWord = view.getInt32(cursor - bufferStart, !0);
+cursor += 4;
+return signedWord;
+}
+function readFloatLE() {
+let floatValue = view.getFloat32(cursor - bufferStart, !0);
+cursor += 4;
+return floatValue;
+}
+function readUtf8Z() {
+let end = cursor;
+for (; 0 != HEAPU8[end];) end++;
+let text = decodeCanvasUtf8(cursor, end - cursor);
+cursor = end + 1;
+return text;
+}
+function readBytes(length) {
+let start = cursor;
+cursor += length;
+return new Uint8Array(HEAPU8.buffer, start, length);
+}
+const bufferStart = cursor,
+bufferEnd = cursor + byteLength,
+view = new DataView(HEAPU8.buffer, cursor, byteLength);
+let previousOpcode = -1;
+for (; !(cursor >= bufferEnd);) {
+let opcode = readU8();
+switch (opcode) {
+case 0:
+let ctx0 = readWordLE(),
+width0 = readWordLE(),
+height0 = readWordLE(),
+flags0 = readU8();
+const newContext = window.__worldLocal.acquireCanvas(width0, height0, flags0),
+newCanvas = newContext.canvas;
+canvasContexts[ctx0] = newContext;
+newCanvas.oncontextlost = function () {
+_cp6_force_jsinterface_flush();
+canvasContexts[ctx0] == newContext && _cp6_canvas_context_lost(ctx0);
+};
+newCanvas.oncontextrestored = function () {
+_cp6_force_jsinterface_flush();
+canvasContexts[ctx0] == newContext && _cp6_canvas_context_restored(ctx0);
+};
+break;
+case 1:
+let ctx1 = readWordLE();
+window.__worldLocal.releaseCanvas(canvasContexts[ctx1]);
+canvasContexts[ctx1] = null;
+break;
+case 2:
+let ctx2 = readWordLE(),
+ltr2 = readU8();
+canvasContexts[ctx2].direction = ltr2 ? "ltr" : "rtl";
+break;
+case 3:
+canvasContexts[readWordLE()].save();
+break;
+case 4:
+canvasContexts[readWordLE()].restore();
+break;
+case 5:
+canvasContexts[readWordLE()].setTransform(1, 0, 0, 1, 0, 0);
+break;
+case 6:
+let ctx6 = readWordLE(),
+a6 = readFloatLE(),
+b6 = readFloatLE(),
+c6 = readFloatLE(),
+d6 = readFloatLE(),
+e6 = readFloatLE(),
+f6 = readFloatLE();
+canvasContexts[ctx6].setTransform(a6, b6, c6, d6, e6, f6);
+break;
+case 7:
+let ctx7 = readWordLE(),
+width7 = readWordLE(),
+height7 = readWordLE();
+var resizedCanvas = canvasContexts[ctx7].canvas;
+resizedCanvas.width = width7;
+resizedCanvas.height = height7;
+break;
+case 8:
+canvasContexts[readWordLE()].fill();
+break;
+case 9:
+canvasContexts[readWordLE()].stroke();
+break;
+case 10:
+let ctx10 = readWordLE(),
+path10 = readWordLE(),
+flags10 = readU8();
+canvasContexts[ctx10].fill(paths[path10], flags10 & 1 ? "nonzero" : "evenodd");
+break;
+case 11:
+let ctx11 = readWordLE(),
+path11 = readWordLE();
+canvasContexts[ctx11].stroke(paths[path11]);
+break;
+case 12:
+canvasContexts[readWordLE()].clip();
+break;
+case 13:
+let ctx13 = readWordLE(),
+path13 = readWordLE();
+canvasContexts[ctx13].clip(paths[path13]);
+break;
+case 14:
+canvasContexts[readWordLE()].beginPath();
+break;
+case 15:
+canvasContexts[readWordLE()].closePath();
+break;
+case 16:
+let ctx16 = readWordLE(),
+x16 = readFloatLE(),
+y16 = readFloatLE(),
+width16 = readFloatLE(),
+height16 = readFloatLE();
+canvasContexts[ctx16].rect(x16, y16, width16, height16);
+break;
+case 17:
+let ctx17 = readWordLE(),
+clearedContext = canvasContexts[ctx17],
+clearedCanvas = clearedContext.canvas;
+clearedContext.clearRect(0, 0, clearedCanvas.width, clearedCanvas.height);
+break;
+case 18:
+let ctx18 = readWordLE(),
+x18 = readFloatLE(),
+y18 = readFloatLE(),
+width18 = readFloatLE(),
+height18 = readFloatLE();
+canvasContexts[ctx18].clearRect(x18, y18, width18, height18);
+break;
+case 19:
+let ctx19 = readWordLE(),
+x19 = readFloatLE(),
+y19 = readFloatLE(),
+width19 = readFloatLE(),
+height19 = readFloatLE();
+canvasContexts[ctx19].fillRect(x19, y19, width19, height19);
+break;
+case 20:
+let ctx20 = readWordLE(),
+x20 = readFloatLE(),
+y20 = readFloatLE(),
+width20 = readFloatLE(),
+height20 = readFloatLE();
+canvasContexts[ctx20].strokeRect(x20, y20, width20, height20);
+break;
+case 21:
+let ctx21 = readWordLE(),
+red21 = readU8(),
+green21 = readU8(),
+blue21 = readU8();
+canvasContexts[ctx21].fillStyle = String.fromCharCode(
+35,
+hexDigitCode((red21 >> 4) & 15),
+hexDigitCode(red21 & 15),
+hexDigitCode((green21 >> 4) & 15),
+hexDigitCode(green21 & 15),
+hexDigitCode((blue21 >> 4) & 15),
+hexDigitCode(blue21 & 15)
+);
+break;
+case 22:
+let ctx22 = readWordLE(),
+red22 = readU8(),
+green22 = readU8(),
+blue22 = readU8();
+canvasContexts[ctx22].strokeStyle = String.fromCharCode(
+35,
+hexDigitCode((red22 >> 4) & 15),
+hexDigitCode(red22 & 15),
+hexDigitCode((green22 >> 4) & 15),
+hexDigitCode(green22 & 15),
+hexDigitCode((blue22 >> 4) & 15),
+hexDigitCode(blue22 & 15)
+);
+break;
+case 23:
+let ctx23 = readWordLE(),
+gradient23 = readWordLE();
+canvasContexts[ctx23].fillStyle = gradients[gradient23];
+break;
+case 24:
+let ctx24 = readWordLE(),
+gradient24 = readWordLE();
+canvasContexts[ctx24].strokeStyle = gradients[gradient24];
+break;
+case 25:
+let ctx25 = readWordLE(),
+alpha25 = readFloatLE();
+canvasContexts[ctx25].globalAlpha = alpha25;
+break;
+case 26:
+let ctx26 = readWordLE(),
+x26 = readFloatLE(),
+y26 = readFloatLE();
+canvasContexts[ctx26].moveTo(x26, y26);
+break;
+case 27:
+let ctx27 = readWordLE(),
+x27 = readFloatLE(),
+y27 = readFloatLE();
+canvasContexts[ctx27].lineTo(x27, y27);
+break;
+case 28:
+let ctx28 = readWordLE(),
+controlX28 = readFloatLE(),
+controlY28 = readFloatLE(),
+x28 = readFloatLE(),
+y28 = readFloatLE();
+canvasContexts[ctx28].quadraticCurveTo(controlX28, controlY28, x28, y28);
+break;
+case 29:
+let ctx29 = readWordLE(),
+firstX29 = readFloatLE(),
+firstY29 = readFloatLE(),
+secondX29 = readFloatLE(),
+secondY29 = readFloatLE(),
+x29 = readFloatLE(),
+y29 = readFloatLE();
+canvasContexts[ctx29].bezierCurveTo(firstX29, firstY29, secondX29, secondY29, x29, y29);
+break;
+case 30:
+let ctx30 = readWordLE(),
+x30 = readFloatLE(),
+y30 = readFloatLE(),
+width30 = readFloatLE(),
+height30 = readFloatLE(),
+topLeft30 = readFloatLE(),
+topRight30 = readFloatLE(),
+bottomRight30 = readFloatLE(),
+bottomLeft30 = readFloatLE();
+cornerRadii[0] = topLeft30;
+cornerRadii[1] = topRight30;
+cornerRadii[2] = bottomRight30;
+cornerRadii[3] = bottomLeft30;
+canvasContexts[ctx30].roundRect(x30, y30, width30, height30, cornerRadii);
+break;
+case 31:
+let ctx31 = readWordLE(),
+x31 = readFloatLE(),
+y31 = readFloatLE(),
+radius31 = readFloatLE(),
+startAngle31 = readFloatLE(),
+endAngle31 = readFloatLE(),
+flags31 = readU8();
+canvasContexts[ctx31].arc(x31, y31, radius31, startAngle31, endAngle31, !!(flags31 & 1));
+break;
+case 32:
+let ctx32 = readWordLE(),
+x32 = readFloatLE(),
+y32 = readFloatLE(),
+radiusX32 = readFloatLE(),
+radiusY32 = readFloatLE(),
+rotation32 = readFloatLE(),
+startAngle32 = readFloatLE(),
+endAngle32 = readFloatLE(),
+flags32 = readU8();
+canvasContexts[ctx32].ellipse(
+x32,
+y32,
+radiusX32,
+radiusY32,
+rotation32,
+startAngle32,
+endAngle32,
+!!(flags32 & 1)
+);
+break;
+case 33:
+let ctx33 = readWordLE(),
+width33 = readFloatLE();
+canvasContexts[ctx33].lineWidth = width33;
+break;
+case 34:
+let ctx34 = readWordLE(),
+sourceCtx34 = readWordLE(),
+x34 = readFloatLE(),
+y34 = readFloatLE();
+canvasContexts[ctx34].drawImage(canvasContexts[sourceCtx34].canvas, x34, y34);
+break;
+case 35:
+let ctx35 = readWordLE(),
+sourceCtx35 = readWordLE(),
+x35 = readFloatLE(),
+y35 = readFloatLE(),
+width35 = readFloatLE(),
+height35 = readFloatLE();
+canvasContexts[ctx35].drawImage(
+canvasContexts[sourceCtx35].canvas,
+x35,
+y35,
+width35,
+height35
+);
+break;
+case 36:
+let ctx36 = readWordLE(),
+sourceCtx36 = readWordLE(),
+srcX36 = readFloatLE(),
+srcY36 = readFloatLE(),
+srcWidth36 = readFloatLE(),
+srcHeight36 = readFloatLE(),
+x36 = readFloatLE(),
+y36 = readFloatLE(),
+width36 = readFloatLE(),
+height36 = readFloatLE();
+canvasContexts[ctx36].drawImage(
+canvasContexts[sourceCtx36].canvas,
+srcX36,
+srcY36,
+srcWidth36,
+srcHeight36,
+x36,
+y36,
+width36,
+height36
+);
+break;
+case 37:
+let ctx37 = readWordLE(),
+image37 = readWordLE(),
+x37 = readFloatLE(),
+y37 = readFloatLE();
+canvasContexts[ctx37].drawImage(images[image37], x37, y37);
+break;
+case 38:
+let ctx38 = readWordLE(),
+image38 = readWordLE(),
+x38 = readFloatLE(),
+y38 = readFloatLE(),
+width38 = readFloatLE(),
+height38 = readFloatLE();
+canvasContexts[ctx38].drawImage(images[image38], x38, y38, width38, height38);
+break;
+case 39:
+let ctx39 = readWordLE(),
+image39 = readWordLE(),
+srcX39 = readFloatLE(),
+srcY39 = readFloatLE(),
+srcWidth39 = readFloatLE(),
+srcHeight39 = readFloatLE(),
+x39 = readFloatLE(),
+y39 = readFloatLE(),
+width39 = readFloatLE(),
+height39 = readFloatLE();
+canvasContexts[ctx39].drawImage(
+images[image39],
+srcX39,
+srcY39,
+srcWidth39,
+srcHeight39,
+x39,
+y39,
+width39,
+height39
+);
+break;
+case 40:
+let ctx40 = readWordLE(),
+x40 = readFloatLE(),
+y40 = readFloatLE(),
+text40 = readUtf8Z();
+canvasContexts[ctx40].fillText(text40, x40, y40);
+break;
+case 41:
+let ctx41 = readWordLE(),
+x41 = readFloatLE(),
+y41 = readFloatLE(),
+text41 = readUtf8Z();
+canvasContexts[ctx41].strokeText(text41, x41, y41);
+break;
+case 42:
+let ctx42 = readWordLE(),
+size42 = readFloatLE();
+canvasContexts[ctx42].font =
+"700 " + ((2048 * size42) | 0) / 2048 + "px Game, Microsoft YaHei, sans-serif";
+break;
+case 43:
+let ctx43 = readWordLE();
+switch (readU8()) {
+default:
+case 0:
+canvasContexts[ctx43].textAlign = "left";
+break;
+case 1:
+canvasContexts[ctx43].textAlign = "center";
+break;
+case 2:
+canvasContexts[ctx43].textAlign = "right";
+}
+break;
+case 44:
+let ctx44 = readWordLE();
+switch (readU8()) {
+case 0:
+canvasContexts[ctx44].lineCap = "butt";
+break;
+case 1:
+canvasContexts[ctx44].lineCap = "round";
+break;
+case 2:
+canvasContexts[ctx44].lineCap = "square";
+}
+break;
+case 45:
+let ctx45 = readWordLE();
+switch (readU8()) {
+case 0:
+canvasContexts[ctx45].lineJoin = "miter";
+break;
+case 1:
+canvasContexts[ctx45].lineJoin = "round";
+break;
+case 2:
+canvasContexts[ctx45].lineJoin = "bevel";
+}
+break;
+case 46:
+let ctx46 = readWordLE(),
+limit46 = readFloatLE();
+canvasContexts[ctx46].miterLimit = limit46;
+break;
+case 47:
+let ctx47 = readWordLE(),
+dash47 = readFloatLE(),
+gap47 = readFloatLE();
+dashPair[0] = dash47;
+dashPair[1] = gap47;
+canvasContexts[ctx47].setLineDash(dashPair);
+break;
+case 48:
+let ctx48 = readWordLE();
+canvasContexts[ctx48].setLineDash(emptyDash);
+break;
+case 49:
+let ctx49 = readWordLE(),
+offset49 = readFloatLE();
+canvasContexts[ctx49].lineDashOffset = offset49;
+break;
+case 50:
+let ctx50 = readWordLE();
+switch (readU8()) {
+case 0:
+canvasContexts[ctx50].globalCompositeOperation = "source-over";
+break;
+case 1:
+canvasContexts[ctx50].globalCompositeOperation = "source-in";
+break;
+case 2:
+canvasContexts[ctx50].globalCompositeOperation = "source-atop";
+break;
+case 3:
+canvasContexts[ctx50].globalCompositeOperation = "destination-over";
+break;
+case 4:
+canvasContexts[ctx50].globalCompositeOperation = "destination-in";
+break;
+case 5:
+canvasContexts[ctx50].globalCompositeOperation = "destination-out";
+break;
+case 6:
+canvasContexts[ctx50].globalCompositeOperation = "screen";
+break;
+case 7:
+canvasContexts[ctx50].globalCompositeOperation = "copy";
+break;
+case 8:
+canvasContexts[ctx50].globalCompositeOperation = "difference";
+break;
+case 9:
+canvasContexts[ctx50].globalCompositeOperation = "lighter";
+break;
+case 10:
+canvasContexts[ctx50].globalCompositeOperation = "multiply";
+break;
+case 11:
+canvasContexts[ctx50].globalCompositeOperation = "saturation";
+break;
+case 12:
+canvasContexts[ctx50].globalCompositeOperation = "hue";
+break;
+case 13:
+canvasContexts[ctx50].globalCompositeOperation = "overlay";
+break;
+case 14:
+canvasContexts[ctx50].globalCompositeOperation = "darken";
+break;
+case 15:
+canvasContexts[ctx50].globalCompositeOperation = "hard-light";
+break;
+case 16:
+canvasContexts[ctx50].globalCompositeOperation = "soft-light";
+}
+break;
+case 51:
+let ctx51 = readWordLE(),
+width51 = readWordLE(),
+height51 = readWordLE(),
+x51 = readSignedLE(),
+y51 = readSignedLE(),
+pixelStart = cursor,
+pixelByteLength = 4 * width51 * height51;
+cursor += pixelByteLength;
+canvasContexts[ctx51].putImageData(
+new ImageData(
+new Uint8ClampedArray(HEAP8.buffer, pixelStart, pixelByteLength),
+width51,
+height51
+),
+x51,
+y51
+);
+break;
+case 52:
+let ctx52 = readWordLE(),
+enabled52 = readU8();
+canvasContexts[ctx52].imageSmoothingEnabled = !!enabled52;
+break;
+case 53:
+let ctx53 = readWordLE(),
+elementId53 = readUtf8Z(),
+alpha53 = readU8(),
+canvasElement = document.getElementById(elementId53);
+if (!canvasElement) throw Error("CanvasAllocFromElement: bad id " + elementId53);
+canvasContexts[ctx53] = canvasElement.getContext("2d", {
+alpha: !!alpha53,
+willReadFrequently: !1
+});
+break;
+case 54:
+readWordLE();
+let ctx54 = readWordLE(),
+sourceCtx54 = readWordLE();
+canvasContexts[ctx54].createPattern(canvasContexts[sourceCtx54].canvas, null);
+break;
+case 55:
+readWordLE();
+break;
+case 56:
+let gradient56 = readWordLE(),
+ctx56 = readWordLE(),
+startX56 = readFloatLE(),
+startY56 = readFloatLE(),
+endX56 = readFloatLE(),
+endY56 = readFloatLE();
+gradients[gradient56] = canvasContexts[ctx56].createLinearGradient(
+startX56,
+startY56,
+endX56,
+endY56
+);
+break;
+case 57:
+let gradient57 = readWordLE(),
+ctx57 = readWordLE(),
+startX57 = readFloatLE(),
+startY57 = readFloatLE(),
+startRadius57 = readFloatLE(),
+endX57 = readFloatLE(),
+endY57 = readFloatLE(),
+endRadius57 = readFloatLE();
+gradients[gradient57] = canvasContexts[ctx57].createRadialGradient(
+startX57,
+startY57,
+startRadius57,
+endX57,
+endY57,
+endRadius57
+);
+break;
+case 58:
+let gradient58 = readWordLE(),
+ctx58 = readWordLE(),
+angle58 = readFloatLE(),
+x58 = readFloatLE(),
+y58 = readFloatLE();
+gradients[gradient58] = canvasContexts[ctx58].createConicGradient(angle58, x58, y58);
+break;
+case 59:
+let gradient59 = readWordLE(),
+offset59 = readFloatLE(),
+red59 = readU8(),
+green59 = readU8(),
+blue59 = readU8(),
+alpha59 = readU8();
+255 == alpha59
+? gradients[gradient59].addColorStop(
+offset59,
+String.fromCharCode(
+35,
+hexDigitCode((red59 >> 4) & 15),
+hexDigitCode(red59 & 15),
+hexDigitCode((green59 >> 4) & 15),
+hexDigitCode(green59 & 15),
+hexDigitCode((blue59 >> 4) & 15),
+hexDigitCode(blue59 & 15)
+)
+)
+: gradients[gradient59].addColorStop(
+offset59,
+"rgba(" + red59 + "," + green59 + "," + blue59 + "," + alpha59 / 255 + ")"
+);
+break;
+case 60:
+gradients[readWordLE()] = null;
+break;
+case 61:
+paths[readWordLE()] = new Path2D();
+break;
+case 62:
+paths[readWordLE()] = null;
+break;
+case 63:
+let path63 = readWordLE(),
+x63 = readFloatLE(),
+y63 = readFloatLE();
+paths[path63].moveTo(x63, y63);
+break;
+case 64:
+let path64 = readWordLE(),
+x64 = readFloatLE(),
+y64 = readFloatLE();
+paths[path64].lineTo(x64, y64);
+break;
+case 65:
+let path65 = readWordLE(),
+x65 = readFloatLE(),
+y65 = readFloatLE(),
+width65 = readFloatLE(),
+height65 = readFloatLE();
+paths[path65].rect(x65, y65, width65, height65);
+break;
+case 66:
+let path66 = readWordLE(),
+x66 = readFloatLE(),
+y66 = readFloatLE(),
+radius66 = readFloatLE(),
+startAngle66 = readFloatLE(),
+endAngle66 = readFloatLE(),
+flags66 = readU8();
+paths[path66].arc(x66, y66, radius66, startAngle66, endAngle66, !!(flags66 & 1));
+break;
+case 67:
+let path67 = readWordLE(),
+x67 = readFloatLE(),
+y67 = readFloatLE(),
+radiusX67 = readFloatLE(),
+radiusY67 = readFloatLE(),
+rotation67 = readFloatLE(),
+startAngle67 = readFloatLE(),
+endAngle67 = readFloatLE(),
+flags67 = readU8();
+paths[path67].ellipse(
+x67,
+y67,
+radiusX67,
+radiusY67,
+rotation67,
+startAngle67,
+endAngle67,
+!!(flags67 & 1)
+);
+break;
+case 68:
+let path68 = readWordLE(),
+controlX68 = readFloatLE(),
+controlY68 = readFloatLE(),
+x68 = readFloatLE(),
+y68 = readFloatLE();
+paths[path68].quadraticCurveTo(controlX68, controlY68, x68, y68);
+break;
+case 69:
+let path69 = readWordLE(),
+firstX69 = readFloatLE(),
+firstY69 = readFloatLE(),
+secondX69 = readFloatLE(),
+secondY69 = readFloatLE(),
+x69 = readFloatLE(),
+y69 = readFloatLE();
+paths[path69].bezierCurveTo(firstX69, firstY69, secondX69, secondY69, x69, y69);
+break;
+case 70:
+let path70 = readWordLE();
+paths[path70].closePath();
+break;
+case 71:
+let image71 = readWordLE(),
+source71 = readUtf8Z(),
+byteLength71 = readWordLE(),
+payload71 = readBytes(byteLength71);
+var loadingImage = new Image();
+loadingImage.onload = function () {
+_cp6_force_jsinterface_flush();
+images[image71] == loadingImage &&
+_cp6_image_loaded(image71, loadingImage.width, loadingImage.height);
+};
+loadingImage.onerror = function () {
+console.error("Failed to load image " + source71);
+};
+if (0 == source71.indexOf("static/")) {
+var mimeType = "application/octet-binary";
+60 == payload71[0] && (mimeType = "image/svg+xml");
+loadingImage.src = window.URL.createObjectURL(new Blob([payload71], { type: mimeType }));
+} else loadingImage.src = source71;
+images[image71] = loadingImage;
+break;
+case 72:
+let image72 = readWordLE(),
+releasedImage = images[image72];
+0 == releasedImage.src.indexOf("blob:") && window.URL.revokeObjectURL(releasedImage.src);
+releasedImage.onload = null;
+releasedImage.onerror = null;
+images[image72] = null;
+break;
+case 73:
+canvasContexts[readWordLE()].beginLayer();
+break;
+case 74:
+canvasContexts[readWordLE()].endLayer();
+break;
+case 75:
+let ctx75 = readWordLE(),
+x75 = readSignedLE(),
+y75 = readSignedLE(),
+width75 = readWordLE(),
+height75 = readWordLE();
+canvasContexts[ctx75] = window.__worldLocal.beginLayer(
+canvasContexts[ctx75],
+x75,
+y75,
+width75,
+height75
+);
+break;
+case 76:
+let ctx76 = readWordLE();
+canvasContexts[ctx76] = window.__worldLocal.endLayer(canvasContexts[ctx76]);
+break;
+default:
+throw Error(
+"Bad cmd " +
+opcode +
+", last cmd: " +
+previousOpcode +
+". Data: " +
+dumpHex(HEAPU8.slice(Math.max(bufferStart, cursor - 64), bufferEnd))
+);
+}
+previousOpcode = opcode;
+}
+}
+function dumpHex(bytes) {
+let hex = "";
+for (let index = 0; index < bytes.length; index++) {
+let value = bytes[index];
+0 < index && (hex += " ");
+hex += String.fromCharCode(hexDigitCode((value >> 4) & 15), hexDigitCode(value & 15));
+}
+return hex;
+}
+function hexDigitCode(value) {
+switch (value) {
+case 0:
+return 48;
+case 1:
+return 49;
+case 2:
+return 50;
+case 3:
+return 51;
+case 4:
+return 52;
+case 5:
+return 53;
+case 6:
+return 54;
+case 7:
+return 55;
+case 8:
+return 56;
+case 9:
+return 57;
+case 10:
+return 65;
+case 11:
+return 66;
+case 12:
+return 67;
+case 13:
+return 68;
+case 14:
+return 69;
+case 15:
+return 70;
+default:
+return 63;
+}
+}
+function measureGameText(text, fontSize) {
+textMeasureContext.font =
+"700 " + ((2048 * fontSize) | 0) / 2048 + "px Game, Microsoft YaHei, sans-serif";
+return textMeasureContext.measureText(text);
+}
+function locateFile(filename) {
+return k.locateFile ? k.locateFile(filename, scriptDirectory) : scriptDirectory + filename;
+}
+function UTF8ArrayToString(heap, start, maxBytes) {
+var end = start + maxBytes;
+for (maxBytes = start; heap[maxBytes] && !(maxBytes >= end);) ++maxBytes;
+if (16 < maxBytes - start && heap.buffer && utf8Decoder)
+return utf8Decoder.decode(heap.subarray(start, maxBytes));
+for (end = ""; start < maxBytes;) {
+var codePoint = heap[start++];
+if (codePoint & 128) {
+var trailBits1 = heap[start++] & 63;
+if (192 == (codePoint & 224)) end += String.fromCharCode(((codePoint & 31) << 6) | trailBits1);
+else {
+var trailBits2 = heap[start++] & 63;
+codePoint =
+224 == (codePoint & 240)
+? ((codePoint & 15) << 12) | (trailBits1 << 6) | trailBits2
+: ((codePoint & 7) << 18) | (trailBits1 << 12) | (trailBits2 << 6) | (heap[start++] & 63);
+65536 > codePoint
+? (end += String.fromCharCode(codePoint))
+: ((codePoint -= 65536), (end += String.fromCharCode(55296 | (codePoint >> 10), 56320 | (codePoint & 1023))));
+}
+} else end += String.fromCharCode(codePoint);
+}
+return end;
+}
+function UTF8ToString(ptr, maxBytes) {
+return ptr ? UTF8ArrayToString(HEAPU8, ptr, maxBytes) : "";
+}
+function stringToUTF8Array(text, heap, start, maxBytes) {
+if (!(0 < maxBytes)) return 0;
+var initialOffset = start;
+maxBytes = start + maxBytes - 1;
+for (var charIndex = 0; charIndex < text.length; ++charIndex) {
+var codePoint = text.charCodeAt(charIndex);
+if (55296 <= codePoint && 57343 >= codePoint) {
+var lowSurrogate = text.charCodeAt(++charIndex);
+codePoint = (65536 + ((codePoint & 1023) << 10)) | (lowSurrogate & 1023);
+}
+if (127 >= codePoint) {
+if (start >= maxBytes) break;
+heap[start++] = codePoint;
+} else {
+if (2047 >= codePoint) {
+if (start + 1 >= maxBytes) break;
+heap[start++] = 192 | (codePoint >> 6);
+} else {
+if (65535 >= codePoint) {
+if (start + 2 >= maxBytes) break;
+heap[start++] = 224 | (codePoint >> 12);
+} else {
+if (start + 3 >= maxBytes) break;
+heap[start++] = 240 | (codePoint >> 18);
+heap[start++] = 128 | ((codePoint >> 12) & 63);
+}
+heap[start++] = 128 | ((codePoint >> 6) & 63);
+}
+heap[start++] = 128 | (codePoint & 63);
+}
+}
+heap[start] = 0;
+return start - initialOffset;
+}
+function stringToUTF8(text, ptr, maxBytes) {
+return stringToUTF8Array(text, HEAPU8, ptr, maxBytes);
+}
+function lengthBytesUTF8(text) {
+for (var length = 0, index = 0; index < text.length; ++index) {
+var codeUnit = text.charCodeAt(index);
+127 >= codeUnit
+? length++
+: 2047 >= codeUnit
+? (length += 2)
+: 55296 <= codeUnit && 57343 >= codeUnit
+? ((length += 4), ++index)
+: (length += 3);
+}
+return length;
+}
+function addRunDependency() {
+runDependencies++;
+k.monitorRunDependencies && k.monitorRunDependencies(runDependencies);
+}
+function removeRunDependency() {
+runDependencies--;
+k.monitorRunDependencies && k.monitorRunDependencies(runDependencies);
+if (
+0 == runDependencies &&
+(null !== runDependencyWatcher &&
+(clearInterval(runDependencyWatcher), (runDependencyWatcher = null)),
+dependenciesFulfilled)
+) {
+var onDependenciesReady = dependenciesFulfilled;
+dependenciesFulfilled = null;
+onDependenciesReady();
+}
+}
+function abortRuntime(reason) {
+if (k.onAbort) k.onAbort(reason);
+reason = "Aborted(" + reason + ")";
+printErr(reason);
+aborted = !0;
+exitStatus = 1;
+throw new WebAssembly.RuntimeError(reason + ". Build with -sASSERTIONS for more info.");
+}
+function isDataURI(filename) {
+return filename.startsWith("data:application/octet-stream;base64,");
+}
+function getBinarySync(filename) {
+try {
+if (filename == wasmBinaryFile && wasmBinary) return new Uint8Array(wasmBinary);
+if (readBinary) return readBinary(filename);
+throw "both async and sync fetching of the wasm failed";
+} catch (loadError) {
+abortRuntime(loadError);
+}
+}
+function getBinaryPromise() {
+return wasmBinary || "function" != typeof fetch
+? Promise.resolve().then(function () {
+return getBinarySync(wasmBinaryFile);
+})
+: fetch(wasmBinaryFile, { credentials: "same-origin" })
+.then(function (response) {
+if (!response.ok) throw "failed to load wasm binary file at '" + wasmBinaryFile + "'";
+return response.arrayBuffer();
+})
+.catch(function () {
+return getBinarySync(wasmBinaryFile);
+});
+}
+function ExitStatus(status) {
+this.name = "ExitStatus";
+this.message = "Program terminated with exit(" + status + ")";
+this.status = status;
+}
+function addOneShotListener(target, eventType, listener) {
+target.addEventListener(eventType, listener, { once: !0 });
+}
+function resumeAudioOnGesture(context, targets) {
+targets || (targets = [document, document.getElementById("canvas")]);
+["keydown", "mousedown", "touchstart"].forEach(function (eventType) {
+targets.forEach(function (target) {
+target &&
+addOneShotListener(target, eventType, () => {
+"suspended" === context.state && context.resume();
+});
+});
+});
+}
+function callRuntimeCallbacks(callbacks) {
+for (; 0 < callbacks.length;) callbacks.shift()(k);
+}
+function withStackSave(callbackOrResult) {
+var stackTop = stackSave();
+callbackOrResult = callbackOrResult();
+stackRestore(stackTop);
+return callbackOrResult;
+}
+function getWasmTableEntry(index) {
+var entry = wasmTableMirror[index];
+entry ||
+(index >= wasmTableMirror.length && (wasmTableMirror.length = index + 1),
+(wasmTableMirror[index] = entry = wasmTable.get(index)));
+return entry;
+}
+function dynCall(signatureOrFunction, indexOrResult, args) {
+signatureOrFunction.includes("j")
+? ((signatureOrFunction = k["dynCall_" + signatureOrFunction]),
+(indexOrResult =
+args && args.length
+? signatureOrFunction.apply(null, [indexOrResult].concat(args))
+: signatureOrFunction.call(null, indexOrResult)))
+: (indexOrResult = getWasmTableEntry(indexOrResult).apply(null, args));
+return indexOrResult;
+}
+function handleException(exception) {
+if (exception instanceof ExitStatus || "unwind" == exception) return exitStatus;
+quit(1, exception);
+}
+function setValue(ptr, value, type = "i8") {
+type.endsWith("*") && (type = "*");
+switch (type) {
+case "i1":
+HEAP8[ptr >> 0] = value;
+break;
+case "i8":
+HEAP8[ptr >> 0] = value;
+break;
+case "i16":
+HEAP16[ptr >> 1] = value;
+break;
+case "i32":
+HEAP32[ptr >> 2] = value;
+break;
+case "i64":
+i64Pair = [
+value >>> 0,
+((i64Scratch = value),
+1 <= +Math.abs(i64Scratch)
+? 0 < i64Scratch
+? (Math.min(+Math.floor(i64Scratch / 4294967296), 4294967295) | 0) >>> 0
+: ~~+Math.ceil((i64Scratch - +(~~i64Scratch >>> 0)) / 4294967296) >>> 0
+: 0)
+];
+HEAP32[ptr >> 2] = i64Pair[0];
+HEAP32[(ptr + 4) >> 2] = i64Pair[1];
+break;
+case "float":
+HEAPF32[ptr >> 2] = value;
+break;
+case "double":
+HEAPF64[ptr >> 3] = value;
+break;
+case "*":
+HEAPU32[ptr >> 2] = value;
+break;
+default:
+abortRuntime("invalid type for setValue: " + type);
+}
+}
+function initRandomByte() {
+if ("object" == typeof crypto && "function" == typeof crypto.getRandomValues) {
+var randomByteBuffer = new Uint8Array(1);
+return () => {
+crypto.getRandomValues(randomByteBuffer);
+return randomByteBuffer[0];
+};
+}
+return () => abortRuntime("randomDevice");
+}
+function intArrayFromString(textOrCount, omitNul, lengthOrArray) {
+lengthOrArray = 0 < lengthOrArray ? lengthOrArray : lengthBytesUTF8(textOrCount) + 1;
+lengthOrArray = Array(lengthOrArray);
+textOrCount = stringToUTF8Array(textOrCount, lengthOrArray, 0, lengthOrArray.length);
+omitNul && (lengthOrArray.length = textOrCount);
+return lengthOrArray;
+}
+function asyncLoad(url, onload, onerror, skipDependency) {
+var dependencyId = skipDependency ? "" : "al " + url;
+readAsync(
+url,
+(arrayBuffer) => {
+arrayBuffer || abortRuntime('Loading data file "' + url + '" failed (no arrayBuffer).');
+onload(new Uint8Array(arrayBuffer));
+dependencyId && removeRunDependency(dependencyId);
+},
+() => {
+if (onerror) onerror();
+else throw 'Loading data file "' + url + '" failed.';
+}
+);
+dependencyId && addRunDependency(dependencyId);
+}
+function setMainLoopTiming(mode, value) {
+Browser.Kg.gj = mode;
+Browser.Kg.hj = value;
+if (!Browser.Kg.Xh) return 1;
+Browser.Kg.Uj || (Browser.Kg.Uj = !0);
+if (0 == mode)
+((Browser.Kg.Ih = function () {
+var delayMs = Math.max(0, Browser.Kg.Am + value - getNow()) | 0;
+setTimeout(Browser.Kg.cj, delayMs);
+}),
+(Browser.Kg.method = "timeout"));
+else if (1 == mode)
+((Browser.Kg.Ih = function () {
+Browser.requestAnimationFrame(Browser.Kg.cj);
+}),
+(Browser.Kg.method = "rAF"));
+else if (2 == mode) {
+if ("undefined" == typeof setImmediate) {
+var immediateQueue = [];
+addEventListener(
+"message",
+(messageEvent) => {
+if ("setimmediate" === messageEvent.data || "setimmediate" === messageEvent.data.target)
+(messageEvent.stopPropagation(), immediateQueue.shift()());
+},
+!0
+);
+setImmediate = function (task) {
+immediateQueue.push(task);
+postMessage("setimmediate", "*");
+};
+}
+Browser.Kg.Ih = function () {
+setImmediate(Browser.Kg.cj);
+};
+Browser.Kg.method = "immediate";
+}
+return 0;
+}
+function procExit(status) {
+exitStatus = status;
+if (!noExitRuntime) {
+if (k.onExit) k.onExit(status);
+aborted = !0;
+}
+quit(status, new ExitStatus(status));
+}
+function exitRuntime(status) {
+exitStatus = status;
+procExit(status);
+}
+function setMainLoop(callback, fps, simulateInfiniteLoop, arg, skipScheduling) {
+!Browser.Kg.Xh ||
+abortRuntime(
+"emscripten_set_main_loop: there can only be one main loop function at once: call emscripten_cancel_main_loop to cancel the previous one before setting a new one with different parameters."
+);
+Browser.Kg.Xh = callback;
+Browser.Kg.mj = arg;
+var loopGeneration = Browser.Kg.Wh;
+Browser.Kg.Uj = !1;
+Browser.Kg.cj = function () {
+if (!aborted)
+if (0 < Browser.Kg.Qk.length) {
+var startedAt = Date.now(),
+blocker = Browser.Kg.Qk.shift();
+blocker.Xh(blocker.mj);
+if (Browser.Kg.Tj) {
+var remainingBlockers = Browser.Kg.Tj,
+nextRemaining = 0 == remainingBlockers % 1 ? remainingBlockers - 1 : Math.floor(remainingBlockers);
+Browser.Kg.Tj = blocker.Pm ? nextRemaining : (8 * remainingBlockers + (nextRemaining + 0.5)) / 9;
+}
+print('main loop blocker "' + blocker.name + '" took ' + (Date.now() - startedAt) + " ms");
+Browser.Kg.Hm();
+loopGeneration < Browser.Kg.Wh || setTimeout(Browser.Kg.cj, 0);
+} else
+loopGeneration < Browser.Kg.Wh ||
+((Browser.Kg.qj = (Browser.Kg.qj + 1) | 0),
+1 == Browser.Kg.gj && 1 < Browser.Kg.hj && 0 != Browser.Kg.qj % Browser.Kg.hj
+? Browser.Kg.Ih()
+: (0 == Browser.Kg.gj && (Browser.Kg.Am = getNow()),
+Browser.Kg.tm(callback),
+loopGeneration < Browser.Kg.Wh ||
+("object" == typeof SDL && SDL.audio && SDL.audio.lm && SDL.audio.lm(),
+Browser.Kg.Ih())));
+};
+skipScheduling ||
+(fps && 0 < fps ? setMainLoopTiming(0, 1e3 / fps) : setMainLoopTiming(1, 1), Browser.Kg.Ih());
+if (simulateInfiniteLoop) throw "unwind";
+}
+function callUserCallback(callback) {
+if (!aborted)
+try {
+callback();
+} catch (callbackError) {
+handleException(callbackError);
+}
+}
+function safeSetTimeout(callback, delay) {
+return setTimeout(function () {
+callUserCallback(callback);
+}, delay);
+}
+function warnOnce(message) {
+warnOnce.Wj || (warnOnce.Wj = {});
+warnOnce.Wj[message] || ((warnOnce.Wj[message] = 1), printErr(message));
+}
+function allocateUTF8(text) {
+var length = lengthBytesUTF8(text) + 1,
+ptr = _malloc(length);
+ptr && stringToUTF8Array(text, HEAP8, ptr, length);
+return ptr;
+}
+function readAsmConstArgs(sigPtr, argsPtr) {
+asmArgs.length = 0;
+var argType;
+for (argsPtr >>= 2; (argType = HEAPU8[sigPtr++]);)
+((argsPtr += (105 != argType) & argsPtr),
+asmArgs.push(105 == argType ? HEAP32[argsPtr] : HEAPF64[argsPtr++ >> 1]),
+++argsPtr);
+return asmArgs;
+}
+function invokeAsmConst(key, signatureOrArgs, argsPtr) {
+signatureOrArgs = readAsmConstArgs(signatureOrArgs, argsPtr);
+return asmConsts[key].apply(null, signatureOrArgs);
+}
+function findEventTarget(selectorOrId) {
+selectorOrId = 2 < selectorOrId ? UTF8ToString(selectorOrId) : selectorOrId;
+return specialEventTargets[selectorOrId] || document.querySelector(selectorOrId);
+}
+function getCanvasSize(canvas) {
+return withStackSave(function () {
+var widthPtr = stackAlloc(8),
+heightPtr = widthPtr + 4,
+canvasIdOrElement = stackAlloc(canvas.id.length + 1);
+stringToUTF8(canvas.id, canvasIdOrElement, canvas.id.length + 1);
+if ((canvasIdOrElement = findEventTarget(canvasIdOrElement))) ((HEAP32[widthPtr >> 2] = canvasIdOrElement.width), (HEAP32[heightPtr >> 2] = canvasIdOrElement.height));
+return [HEAP32[widthPtr >> 2], HEAP32[heightPtr >> 2]];
+});
+}
+function setCanvasElementSize(target, width, height) {
+target = findEventTarget(target);
+if (!target) return -4;
+target.width = width;
+target.height = height;
+return 0;
+}
+function setCanvasSize(canvas, width, height) {
+canvas.Om
+? withStackSave(function () {
+var canvasIdPtr = stackAlloc(canvas.id.length + 1);
+stringToUTF8(canvas.id, canvasIdPtr, canvas.id.length + 1);
+setCanvasElementSize(canvasIdPtr, width, height);
+})
+: ((canvas.width = width), (canvas.height = height));
+}
+function installFullscreenRestore(canvas) {
+function restoreCanvas() {
+document.fullscreenElement ||
+document.webkitFullscreenElement ||
+document.msFullscreenElement ||
+(document.removeEventListener("fullscreenchange", restoreCanvas),
+document.removeEventListener("webkitfullscreenchange", restoreCanvas),
+setCanvasSize(canvas, savedWidth, savedHeight),
+(canvas.style.width = cssWidth),
+(canvas.style.height = cssHeight),
+(canvas.style.backgroundColor = canvasBackground),
+bodyBackground || (document.body.style.backgroundColor = "white"),
+(document.body.style.backgroundColor = bodyBackground),
+(canvas.style.paddingLeft = paddingLeft),
+(canvas.style.paddingRight = paddingRight),
+(canvas.style.paddingTop = paddingTop),
+(canvas.style.paddingBottom = paddingBottom),
+(canvas.style.marginLeft = marginLeft),
+(canvas.style.marginRight = marginRight),
+(canvas.style.marginTop = marginTop),
+(canvas.style.marginBottom = marginBottom),
+(document.body.style.margin = bodyMargin),
+(document.documentElement.style.overflow = rootOverflow),
+(document.body.scroll = bodyScroll),
+(canvas.style.Hh = imageRendering),
+canvas.mi && canvas.mi.Dh.viewport(0, 0, savedWidth, savedHeight),
+currentFullscreenStrategy.Mi &&
+getWasmTableEntry(currentFullscreenStrategy.Mi)(37, 0, currentFullscreenStrategy.gk));
+}
+var savedSize = getCanvasSize(canvas),
+savedWidth = savedSize[0],
+savedHeight = savedSize[1],
+cssWidth = canvas.style.width,
+cssHeight = canvas.style.height,
+canvasBackground = canvas.style.backgroundColor,
+bodyBackground = document.body.style.backgroundColor,
+paddingLeft = canvas.style.paddingLeft,
+paddingRight = canvas.style.paddingRight,
+paddingTop = canvas.style.paddingTop,
+paddingBottom = canvas.style.paddingBottom,
+marginLeft = canvas.style.marginLeft,
+marginRight = canvas.style.marginRight,
+marginTop = canvas.style.marginTop,
+marginBottom = canvas.style.marginBottom,
+bodyMargin = document.body.style.margin,
+rootOverflow = document.documentElement.style.overflow,
+bodyScroll = document.body.scroll,
+imageRendering = canvas.style.Hh;
+document.addEventListener("fullscreenchange", restoreCanvas);
+document.addEventListener("webkitfullscreenchange", restoreCanvas);
+return restoreCanvas;
+}
+function setCanvasPadding(canvas, paddingTop, paddingLeft) {
+canvas.style.paddingLeft = canvas.style.paddingRight = paddingLeft + "px";
+canvas.style.paddingTop = canvas.style.paddingBottom = paddingTop + "px";
+}
+function getBoundingClientRect(target) {
+return 0 > specialEventTargets.indexOf(target)
+? target.getBoundingClientRect()
+: { left: 0, top: 0 };
+}
+function requestFullscreenNow(target, strategy) {
+if (0 != strategy.Vj || 0 != strategy.oj) {
+installFullscreenRestore(target);
+var outputWidth = strategy.ym ? innerWidth : screen.width,
+outputHeight = strategy.ym ? innerHeight : screen.height,
+boundsOrHeight = getBoundingClientRect(target),
+fitExtentOrScale = boundsOrHeight.width;
+boundsOrHeight = boundsOrHeight.height;
+var sizeOrHeight = getCanvasSize(target),
+canvasWidth = sizeOrHeight[0];
+sizeOrHeight = sizeOrHeight[1];
+3 == strategy.Vj
+? (setCanvasPadding(target, (outputHeight - boundsOrHeight) / 2, (outputWidth - fitExtentOrScale) / 2), (outputWidth = fitExtentOrScale), (outputHeight = boundsOrHeight))
+: 2 == strategy.Vj &&
+(outputWidth * sizeOrHeight < canvasWidth * outputHeight
+? ((fitExtentOrScale = (sizeOrHeight * outputWidth) / canvasWidth), setCanvasPadding(target, (outputHeight - fitExtentOrScale) / 2, 0), (outputHeight = fitExtentOrScale))
+: ((fitExtentOrScale = (canvasWidth * outputHeight) / sizeOrHeight), setCanvasPadding(target, 0, (outputWidth - fitExtentOrScale) / 2), (outputWidth = fitExtentOrScale)));
+target.style.backgroundColor || (target.style.backgroundColor = "black");
+document.body.style.backgroundColor || (document.body.style.backgroundColor = "black");
+target.style.width = outputWidth + "px";
+target.style.height = outputHeight + "px";
+1 == strategy.Il &&
+((target.style.Hh = "optimizeSpeed"),
+(target.style.Hh = "-moz-crisp-edges"),
+(target.style.Hh = "-o-crisp-edges"),
+(target.style.Hh = "-webkit-optimize-contrast"),
+(target.style.Hh = "optimize-contrast"),
+(target.style.Hh = "crisp-edges"),
+(target.style.Hh = "pixelated"));
+fitExtentOrScale = 2 == strategy.oj ? devicePixelRatio : 1;
+0 != strategy.oj &&
+((outputWidth = (outputWidth * fitExtentOrScale) | 0),
+(outputHeight = (outputHeight * fitExtentOrScale) | 0),
+setCanvasSize(target, outputWidth, outputHeight),
+target.mi && target.mi.Dh.viewport(0, 0, outputWidth, outputHeight));
+}
+if (target.requestFullscreen) target.requestFullscreen();
+else if (target.webkitRequestFullscreen)
+target.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+else return JSEvents.fullscreenEnabled() ? -3 : -1;
+currentFullscreenStrategy = strategy;
+strategy.Mi && getWasmTableEntry(strategy.Mi)(37, 0, strategy.gk);
+return 0;
+}
+function requestPointerLockNow(target) {
+if (target.requestPointerLock) target.requestPointerLock();
+else if (target.bj) target.bj();
+else return document.body.requestPointerLock || document.body.bj ? -3 : -1;
+return 0;
+}
+function fillGamepadEventData(dataPtr, gamepad) {
+HEAPF64[dataPtr >> 3] = gamepad.timestamp;
+for (var index = 0; index < gamepad.axes.length; ++index) HEAPF64[(dataPtr + 8 * index + 16) >> 3] = gamepad.axes[index];
+for (index = 0; index < gamepad.buttons.length; ++index)
+HEAPF64[(dataPtr + 8 * index + 528) >> 3] =
+"object" == typeof gamepad.buttons[index] ? gamepad.buttons[index].value : gamepad.buttons[index];
+for (index = 0; index < gamepad.buttons.length; ++index)
+HEAP32[(dataPtr + 4 * index + 1040) >> 2] =
+"object" == typeof gamepad.buttons[index] ? gamepad.buttons[index].pressed : 1 == gamepad.buttons[index];
+HEAP32[(dataPtr + 1296) >> 2] = gamepad.connected;
+HEAP32[(dataPtr + 1300) >> 2] = gamepad.index;
+HEAP32[(dataPtr + 8) >> 2] = gamepad.axes.length;
+HEAP32[(dataPtr + 12) >> 2] = gamepad.buttons.length;
+stringToUTF8(gamepad.id, dataPtr + 1304, 64);
+stringToUTF8(gamepad.mapping, dataPtr + 1368, 64);
+}
+function glGenerateObjects(count, outPtr, method, objects) {
+for (var index = 0; index < count; index++) {
+var object = GLctx[method](),
+handle = object && GL.Yh(objects);
+object ? ((object.name = handle), (objects[handle] = object)) : GL.Jg(1282);
+HEAP32[(outPtr + 4 * index) >> 2] = handle;
+}
+}
+function glGetActiveInfo(method, program, index, maxLength, lengthOut, sizeOut, typeOut, nameOut) {
+program = GL.Pg[program];
+if ((method = GLctx[method](program, index)))
+((maxLength = nameOut && stringToUTF8(method.name, nameOut, maxLength)),
+lengthOut && (HEAP32[lengthOut >> 2] = maxLength),
+sizeOut && (HEAP32[sizeOut >> 2] = method.size),
+typeOut && (HEAP32[typeOut >> 2] = method.type));
+}
+function writeI64(ptr, value) {
+HEAPU32[ptr >> 2] = value;
+HEAPU32[(ptr + 4) >> 2] = (value - HEAPU32[ptr >> 2]) / 4294967296;
+}
+function glGetParameter(pname, outPtr, type) {
+if (outPtr) {
+var scalarValue = undefinedSentinel;
+switch (pname) {
+case 36346:
+scalarValue = 1;
+break;
+case 36344:
+0 != type && 1 != type && GL.Jg(1280);
+return;
+case 34814:
+case 36345:
+scalarValue = 0;
+break;
+case 34466:
+var parameterValue = GLctx.getParameter(34467);
+scalarValue = parameterValue ? parameterValue.length : 0;
+break;
+case 33309:
+if (2 > GL.Xg.version) {
+GL.Jg(1282);
+return;
+}
+scalarValue = 2 * (GLctx.getSupportedExtensions() || []).length;
+break;
+case 33307:
+case 33308:
+if (2 > GL.Xg.version) {
+GL.Jg(1280);
+return;
+}
+scalarValue = 33307 == pname ? 3 : 0;
+}
+if (scalarValue === undefinedSentinel)
+switch (((parameterValue = GLctx.getParameter(pname)), typeof parameterValue)) {
+case "number":
+scalarValue = parameterValue;
+break;
+case "boolean":
+scalarValue = parameterValue ? 1 : 0;
+break;
+case "string":
+GL.Jg(1280);
+return;
+case "object":
+if (null === parameterValue)
+switch (pname) {
+case 34964:
+case 35725:
+case 34965:
+case 36006:
+case 36007:
+case 32873:
+case 34229:
+case 36662:
+case 36663:
+case 35053:
+case 35055:
+case 36010:
+case 35097:
+case 35869:
+case 32874:
+case 36389:
+case 35983:
+case 35368:
+case 34068:
+scalarValue = 0;
+break;
+default:
+GL.Jg(1280);
+return;
+}
+else {
+if (
+parameterValue instanceof Float32Array ||
+parameterValue instanceof Uint32Array ||
+parameterValue instanceof Int32Array ||
+parameterValue instanceof Array
+) {
+for (pname = 0; pname < parameterValue.length; ++pname)
+switch (type) {
+case 0:
+HEAP32[(outPtr + 4 * pname) >> 2] = parameterValue[pname];
+break;
+case 2:
+HEAPF32[(outPtr + 4 * pname) >> 2] = parameterValue[pname];
+break;
+case 4:
+HEAP8[(outPtr + pname) >> 0] = parameterValue[pname] ? 1 : 0;
+}
+return;
+}
+try {
+scalarValue = parameterValue.name | 0;
+} catch (parameterError) {
+GL.Jg(1280);
+printErr(
+"GL_INVALID_ENUM in glGet" +
+type +
+"v: Unknown object returned from WebGL getParameter(" +
+pname +
+")! (error: " +
+parameterError +
+")"
+);
+return;
+}
+}
+break;
+default:
+GL.Jg(1280);
+printErr(
+"GL_INVALID_ENUM in glGet" +
+type +
+"v: Native code calling glGet" +
+type +
+"v(" +
+pname +
+") and it returns " +
+parameterValue +
+" of type " +
+typeof parameterValue +
+"!"
+);
+return;
+}
+switch (type) {
+case 1:
+writeI64(outPtr, scalarValue);
+break;
+case 0:
+HEAP32[outPtr >> 2] = scalarValue;
+break;
+case 2:
+HEAPF32[outPtr >> 2] = scalarValue;
+break;
+case 4:
+HEAP8[outPtr >> 0] = scalarValue ? 1 : 0;
+}
+} else GL.Jg(1281);
+}
+function glGetIndexedParameter(pname, index, outPtr, type) {
+if (outPtr) {
+index = GLctx.getIndexedParameter(pname, index);
+switch (typeof index) {
+case "boolean":
+pname = index ? 1 : 0;
+break;
+case "number":
+pname = index;
+break;
+case "object":
+if (null === index)
+switch (pname) {
+case 35983:
+case 35368:
+pname = 0;
+break;
+default:
+GL.Jg(1280);
+return;
+}
+else if (index instanceof WebGLBuffer) pname = index.name | 0;
+else {
+GL.Jg(1280);
+return;
+}
+break;
+default:
+GL.Jg(1280);
+return;
+}
+switch (type) {
+case 1:
+writeI64(outPtr, pname);
+break;
+case 0:
+HEAP32[outPtr >> 2] = pname;
+break;
+case 2:
+HEAPF32[outPtr >> 2] = pname;
+break;
+case 4:
+HEAP8[outPtr >> 0] = pname ? 1 : 0;
+break;
+default:
+throw "internal emscriptenWebGLGetIndexed() error, bad type: " + type;
+}
+} else GL.Jg(1281);
+}
+function glAllocateString(text) {
+var bufferSize = lengthBytesUTF8(text) + 1,
+dataPtr = _malloc(bufferSize);
+stringToUTF8(text, dataPtr, bufferSize);
+return dataPtr;
+}
+function uniformSuffixOffset(name) {
+return "]" == name.slice(-1) && name.lastIndexOf("[");
+}
+function prepareUniformLocations(program) {
+var locations = program.Ii,
+uniformsByName = program.bl,
+uniformIndex;
+if (!locations)
+for (
+program.Ii = locations = {}, program.al = {}, uniformIndex = 0;
+uniformIndex < GLctx.getProgramParameter(program, 35718);
+++uniformIndex
+) {
+var activeOrSize = GLctx.getActiveUniform(program, uniformIndex);
+var nameOrIndex = activeOrSize.name;
+activeOrSize = activeOrSize.size;
+var suffixOrBase = uniformSuffixOffset(nameOrIndex);
+suffixOrBase = 0 < suffixOrBase ? nameOrIndex.slice(0, suffixOrBase) : nameOrIndex;
+var locationIndex = program.$j;
+program.$j += activeOrSize;
+uniformsByName[suffixOrBase] = [activeOrSize, locationIndex];
+for (nameOrIndex = 0; nameOrIndex < activeOrSize; ++nameOrIndex) ((locations[locationIndex] = nameOrIndex), (program.al[locationIndex++] = suffixOrBase));
+}
+}
+function resolveUniformLocation(index) {
+var program = GLctx.ul;
+if (program) {
+var location = program.Ii[index];
+"number" == typeof location &&
+(program.Ii[index] = location = GLctx.getUniformLocation(program, program.al[index] + (0 < location ? "[" + location + "]" : "")));
+return location;
+}
+GL.Jg(1282);
+}
+function glGetUniform(program, location, outPtr, type) {
+if (outPtr)
+if (
+((program = GL.Pg[program]),
+prepareUniformLocations(program),
+(program = GLctx.getUniform(program, resolveUniformLocation(location))),
+"number" == typeof program || "boolean" == typeof program)
+)
+switch (type) {
+case 0:
+HEAP32[outPtr >> 2] = program;
+break;
+case 2:
+HEAPF32[outPtr >> 2] = program;
+}
+else
+for (location = 0; location < program.length; location++)
+switch (type) {
+case 0:
+HEAP32[(outPtr + 4 * location) >> 2] = program[location];
+break;
+case 2:
+HEAPF32[(outPtr + 4 * location) >> 2] = program[location];
+}
+else GL.Jg(1281);
+}
+function glGetVertexAttrib(index, pname, outPtr, type) {
+if (outPtr)
+if (((index = GLctx.getVertexAttrib(index, pname)), 34975 == pname))
+HEAP32[outPtr >> 2] = index && index.name;
+else if ("number" == typeof index || "boolean" == typeof index)
+switch (type) {
+case 0:
+HEAP32[outPtr >> 2] = index;
+break;
+case 2:
+HEAPF32[outPtr >> 2] = index;
+break;
+case 5:
+HEAP32[outPtr >> 2] = Math.fround(index);
+}
+else
+for (pname = 0; pname < index.length; pname++)
+switch (type) {
+case 0:
+HEAP32[(outPtr + 4 * pname) >> 2] = index[pname];
+break;
+case 2:
+HEAPF32[(outPtr + 4 * pname) >> 2] = index[pname];
+break;
+case 5:
+HEAP32[(outPtr + 4 * pname) >> 2] = Math.fround(index[pname]);
+}
+else GL.Jg(1281);
+}
+function heapForGLType(type) {
+type -= 5120;
+return 0 == type
+? HEAP8
+: 1 == type
+? HEAPU8
+: 2 == type
+? HEAP16
+: 4 == type
+? HEAP32
+: 6 == type
+? HEAPF32
+: 5 == type || 28922 == type || 28520 == type || 30779 == type || 30782 == type
+? HEAPU32
+: HEAPU16;
+}
+function heapElementShift(heap) {
+return 31 - Math.clz32(heap.BYTES_PER_ELEMENT);
+}
+function requestFullscreenStrategy(target, strategy) {
+if (!JSEvents.fullscreenEnabled()) return -1;
+target = findEventTarget(target);
+return target
+? target.requestFullscreen || target.webkitRequestFullscreen
+? JSEvents.nj()
+? requestFullscreenNow(target, strategy)
+: strategy.Al
+? (JSEvents.pk(requestFullscreenNow, 1, [target, strategy]), 1)
+: -2
+: -3
+: -4;
+}
+function registerBeforeUnloadEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+target = {
+target: findEventTarget(target),
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+domEvent = domEvent || event;
+var returnMessage = getWasmTableEntry(callbackPtr)(eventTypeId, 0, userData);
+returnMessage && (returnMessage = UTF8ToString(returnMessage));
+if (returnMessage) return (domEvent.preventDefault(), (domEvent.returnValue = returnMessage));
+},
+gh: useCapture
+};
+JSEvents.mh(target);
+}
+function registerFocusEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+JSEvents.vk || (JSEvents.vk = _malloc(256));
+target = {
+target: findEventTarget(target),
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+domEvent = domEvent || event;
+var elementId = domEvent.target.id ? domEvent.target.id : "",
+eventPtr = JSEvents.vk;
+stringToUTF8(JSEvents.Aj(domEvent.target), eventPtr + 0, 128);
+stringToUTF8(elementId, eventPtr + 128, 128);
+getWasmTableEntry(callbackPtr)(eventTypeId, eventPtr, userData) && domEvent.preventDefault();
+},
+gh: useCapture
+};
+JSEvents.mh(target);
+}
+function registerFullscreenEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+JSEvents.wk || (JSEvents.wk = _malloc(280));
+JSEvents.mh({
+target: target,
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+domEvent = domEvent || event;
+var eventPtr = JSEvents.wk,
+fullscreenElement =
+document.fullscreenElement ||
+document.mozFullScreenElement ||
+document.webkitFullscreenElement ||
+document.msFullscreenElement,
+isFullscreen = !!fullscreenElement;
+HEAP32[eventPtr >> 2] = isFullscreen;
+HEAP32[(eventPtr + 4) >> 2] = JSEvents.fullscreenEnabled();
+var reportedElement = isFullscreen ? fullscreenElement : JSEvents.km,
+elementId = reportedElement && reportedElement.id ? reportedElement.id : "";
+stringToUTF8(JSEvents.Aj(reportedElement), eventPtr + 8, 128);
+stringToUTF8(elementId, eventPtr + 136, 128);
+HEAP32[(eventPtr + 264) >> 2] = reportedElement ? reportedElement.clientWidth : 0;
+HEAP32[(eventPtr + 268) >> 2] = reportedElement ? reportedElement.clientHeight : 0;
+HEAP32[(eventPtr + 272) >> 2] = screen.width;
+HEAP32[(eventPtr + 276) >> 2] = screen.height;
+isFullscreen && (JSEvents.km = fullscreenElement);
+getWasmTableEntry(callbackPtr)(eventTypeId, eventPtr, userData) && domEvent.preventDefault();
+},
+gh: useCapture
+});
+}
+function registerGamepadEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+JSEvents.yk || (JSEvents.yk = _malloc(1432));
+target = {
+target: findEventTarget(target),
+oi: !0,
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+domEvent = domEvent || event;
+var eventPtr = JSEvents.yk;
+fillGamepadEventData(eventPtr, domEvent.gamepad);
+getWasmTableEntry(callbackPtr)(eventTypeId, eventPtr, userData) && domEvent.preventDefault();
+},
+gh: useCapture
+};
+JSEvents.mh(target);
+}
+function registerKeyboardEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+JSEvents.Hk || (JSEvents.Hk = _malloc(176));
+target = {
+target: findEventTarget(target),
+oi: !0,
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+var eventPtr = JSEvents.Hk;
+HEAPF64[eventPtr >> 3] = domEvent.timeStamp;
+var wordIndex = eventPtr >> 2;
+HEAP32[wordIndex + 2] = domEvent.location;
+HEAP32[wordIndex + 3] = domEvent.ctrlKey;
+HEAP32[wordIndex + 4] = domEvent.shiftKey;
+HEAP32[wordIndex + 5] = domEvent.altKey;
+HEAP32[wordIndex + 6] = domEvent.metaKey;
+HEAP32[wordIndex + 7] = domEvent.repeat;
+HEAP32[wordIndex + 8] = domEvent.charCode;
+HEAP32[wordIndex + 9] = domEvent.keyCode;
+HEAP32[wordIndex + 10] = domEvent.which;
+stringToUTF8(domEvent.key || "", eventPtr + 44, 32);
+stringToUTF8(domEvent.code || "", eventPtr + 76, 32);
+stringToUTF8(domEvent.char || "", eventPtr + 108, 32);
+stringToUTF8(domEvent.locale || "", eventPtr + 140, 32);
+getWasmTableEntry(callbackPtr)(eventTypeId, eventPtr, userData) && domEvent.preventDefault();
+},
+gh: useCapture
+};
+JSEvents.mh(target);
+}
+function fillMouseEventData(dataPtr, mouseEvent, target) {
+HEAPF64[dataPtr >> 3] = mouseEvent.timeStamp;
+dataPtr >>= 2;
+HEAP32[dataPtr + 2] = mouseEvent.screenX;
+HEAP32[dataPtr + 3] = mouseEvent.screenY;
+HEAP32[dataPtr + 4] = mouseEvent.clientX;
+HEAP32[dataPtr + 5] = mouseEvent.clientY;
+HEAP32[dataPtr + 6] = mouseEvent.ctrlKey;
+HEAP32[dataPtr + 7] = mouseEvent.shiftKey;
+HEAP32[dataPtr + 8] = mouseEvent.altKey;
+HEAP32[dataPtr + 9] = mouseEvent.metaKey;
+HEAP16[2 * dataPtr + 20] = mouseEvent.button;
+HEAP16[2 * dataPtr + 21] = mouseEvent.buttons;
+HEAP32[dataPtr + 11] = mouseEvent.movementX;
+HEAP32[dataPtr + 12] = mouseEvent.movementY;
+target = getBoundingClientRect(target);
+HEAP32[dataPtr + 13] = mouseEvent.clientX - target.left;
+HEAP32[dataPtr + 14] = mouseEvent.clientY - target.top;
+}
+function registerMouseEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+JSEvents.Mj || (JSEvents.Mj = _malloc(72));
+target = findEventTarget(target);
+JSEvents.mh({
+target: target,
+oi: "mousemove" != eventType && "mouseenter" != eventType && "mouseleave" != eventType,
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+domEvent = domEvent || event;
+fillMouseEventData(JSEvents.Mj, domEvent, target);
+getWasmTableEntry(callbackPtr)(eventTypeId, JSEvents.Mj, userData) && domEvent.preventDefault();
+},
+gh: useCapture
+});
+}
+function registerPointerLockEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+JSEvents.Ok || (JSEvents.Ok = _malloc(260));
+JSEvents.mh({
+target: target,
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+domEvent = domEvent || event;
+var eventPtr = JSEvents.Ok,
+lockedElement = document.pointerLockElement || document.on || document.Kn || document.qn;
+HEAP32[eventPtr >> 2] = !!lockedElement;
+var elementId = lockedElement && lockedElement.id ? lockedElement.id : "";
+stringToUTF8(JSEvents.Aj(lockedElement), eventPtr + 4, 128);
+stringToUTF8(elementId, eventPtr + 132, 128);
+getWasmTableEntry(callbackPtr)(eventTypeId, eventPtr, userData) && domEvent.preventDefault();
+},
+gh: useCapture
+});
+}
+function registerUIEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+JSEvents.$k || (JSEvents.$k = _malloc(36));
+target = findEventTarget(target);
+JSEvents.mh({
+target: target,
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+domEvent = domEvent || event;
+if (domEvent.target == target) {
+var bodyElement = document.body;
+if (bodyElement) {
+var eventPtr = JSEvents.$k;
+HEAP32[eventPtr >> 2] = domEvent.detail;
+HEAP32[(eventPtr + 4) >> 2] = bodyElement.clientWidth;
+HEAP32[(eventPtr + 8) >> 2] = bodyElement.clientHeight;
+HEAP32[(eventPtr + 12) >> 2] = innerWidth;
+HEAP32[(eventPtr + 16) >> 2] = innerHeight;
+HEAP32[(eventPtr + 20) >> 2] = outerWidth;
+HEAP32[(eventPtr + 24) >> 2] = outerHeight;
+HEAP32[(eventPtr + 28) >> 2] = pageXOffset;
+HEAP32[(eventPtr + 32) >> 2] = pageYOffset;
+getWasmTableEntry(callbackPtr)(eventTypeId, eventPtr, userData) && domEvent.preventDefault();
+}
+}
+},
+gh: useCapture
+});
+}
+function registerTouchEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+JSEvents.Yk || (JSEvents.Yk = _malloc(1696));
+target = findEventTarget(target);
+JSEvents.mh({
+target: target,
+oi: "touchstart" == eventType || "touchend" == eventType,
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+for (var touch, byIdentifier = {}, touchesOrEventPtr = domEvent.touches, touchIndex = 0; touchIndex < touchesOrEventPtr.length; ++touchIndex)
+((touch = touchesOrEventPtr[touchIndex]), (touch.Fk = touch.Nk = 0), (byIdentifier[touch.identifier] = touch));
+for (touchIndex = 0; touchIndex < domEvent.changedTouches.length; ++touchIndex)
+((touch = domEvent.changedTouches[touchIndex]), (touch.Fk = 1), (byIdentifier[touch.identifier] = touch));
+for (touchIndex = 0; touchIndex < domEvent.targetTouches.length; ++touchIndex) byIdentifier[domEvent.targetTouches[touchIndex].identifier].Nk = 1;
+touchesOrEventPtr = JSEvents.Yk;
+HEAPF64[touchesOrEventPtr >> 3] = domEvent.timeStamp;
+var wordIndex = touchesOrEventPtr >> 2;
+HEAP32[wordIndex + 3] = domEvent.ctrlKey;
+HEAP32[wordIndex + 4] = domEvent.shiftKey;
+HEAP32[wordIndex + 5] = domEvent.altKey;
+HEAP32[wordIndex + 6] = domEvent.metaKey;
+wordIndex += 7;
+var targetBounds = getBoundingClientRect(target),
+count = 0;
+for (touchIndex in byIdentifier)
+if (
+((touch = byIdentifier[touchIndex]),
+(HEAP32[wordIndex + 0] = touch.identifier),
+(HEAP32[wordIndex + 1] = touch.screenX),
+(HEAP32[wordIndex + 2] = touch.screenY),
+(HEAP32[wordIndex + 3] = touch.clientX),
+(HEAP32[wordIndex + 4] = touch.clientY),
+(HEAP32[wordIndex + 5] = touch.pageX),
+(HEAP32[wordIndex + 6] = touch.pageY),
+(HEAP32[wordIndex + 7] = touch.Fk),
+(HEAP32[wordIndex + 8] = touch.Nk),
+(HEAP32[wordIndex + 9] = touch.clientX - targetBounds.left),
+(HEAP32[wordIndex + 10] = touch.clientY - targetBounds.top),
+(wordIndex += 13),
+31 < ++count)
+)
+break;
+HEAP32[(touchesOrEventPtr + 8) >> 2] = count;
+getWasmTableEntry(callbackPtr)(eventTypeId, touchesOrEventPtr, userData) && domEvent.preventDefault();
+},
+gh: useCapture
+});
+}
+function registerVisibilityEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+JSEvents.cl || (JSEvents.cl = _malloc(8));
+JSEvents.mh({
+target: target,
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+domEvent = domEvent || event;
+var eventPtr = JSEvents.cl,
+stateIndex = ["hidden", "visible", "prerender", "unloaded"].indexOf(document.visibilityState);
+HEAP32[eventPtr >> 2] = document.hidden;
+HEAP32[(eventPtr + 4) >> 2] = stateIndex;
+getWasmTableEntry(callbackPtr)(eventTypeId, eventPtr, userData) && domEvent.preventDefault();
+},
+gh: useCapture
+});
+}
+function registerWheelEvent(target, userData, useCapture, callbackPtr, eventTypeId, eventType) {
+JSEvents.dl || (JSEvents.dl = _malloc(104));
+JSEvents.mh({
+target: target,
+oi: !0,
+Yg: eventType,
+hh: callbackPtr,
+kh: function (domEvent) {
+domEvent = domEvent || event;
+var eventPtr = JSEvents.dl;
+fillMouseEventData(eventPtr, domEvent, target);
+HEAPF64[(eventPtr + 72) >> 3] = domEvent.deltaX;
+HEAPF64[(eventPtr + 80) >> 3] = domEvent.deltaY;
+HEAPF64[(eventPtr + 88) >> 3] = domEvent.deltaZ;
+HEAP32[(eventPtr + 96) >> 2] = domEvent.deltaMode;
+getWasmTableEntry(callbackPtr)(eventTypeId, eventPtr, userData) && domEvent.preventDefault();
+},
+gh: useCapture
+});
+}
+function fetchXHR(fetchPtr, onSuccess, onError, onProgress, onReadyStateChange) {
+function saveResponse(copyToMemory) {
+var dataPtr = 0,
+byteLength = 0;
+copyToMemory &&
+((byteLength = xhr.response ? xhr.response.byteLength : 0),
+(dataPtr = _malloc(byteLength)),
+HEAPU8.set(new Uint8Array(xhr.response), dataPtr));
+HEAPU32[(fetchPtr + 12) >> 2] = dataPtr;
+Fetch.dh(fetchPtr + 16, byteLength);
+}
+var urlPtrHeadersOrBody = HEAPU32[(fetchPtr + 8) >> 2];
+if (urlPtrHeadersOrBody) {
+var urlOrValue = window.__worldLocal.http(UTF8ToString(urlPtrHeadersOrBody)),
+attrsOrSize = fetchPtr + 112,
+methodOrHeader = UTF8ToString(attrsOrSize);
+methodOrHeader || (methodOrHeader = "GET");
+var flagsOrSync = HEAPU32[(attrsOrSize + 52) >> 2],
+timeoutMs = HEAPU32[(attrsOrSize + 56) >> 2],
+includeCredentials = !!HEAPU32[(attrsOrSize + 60) >> 2],
+username = HEAPU32[(attrsOrSize + 68) >> 2],
+password = HEAPU32[(attrsOrSize + 72) >> 2];
+urlPtrHeadersOrBody = HEAPU32[(attrsOrSize + 76) >> 2];
+var mimeTypePtr = HEAPU32[(attrsOrSize + 80) >> 2],
+requestDataPtr = HEAPU32[(attrsOrSize + 84) >> 2];
+attrsOrSize = HEAPU32[(attrsOrSize + 88) >> 2];
+var loadToMemory = !!(flagsOrSync & 1),
+streamData = !!(flagsOrSync & 2);
+flagsOrSync = !!(flagsOrSync & 64);
+username = username ? UTF8ToString(username) : undefinedSentinel;
+password = password ? UTF8ToString(password) : undefinedSentinel;
+var xhr = new XMLHttpRequest();
+xhr.withCredentials = includeCredentials;
+xhr.open(methodOrHeader, urlOrValue, !flagsOrSync, username, password);
+flagsOrSync || (xhr.timeout = timeoutMs);
+xhr.In = urlOrValue;
+xhr.responseType = "arraybuffer";
+mimeTypePtr && ((urlOrValue = UTF8ToString(mimeTypePtr)), xhr.overrideMimeType(urlOrValue));
+if (urlPtrHeadersOrBody)
+for (;;) {
+methodOrHeader = HEAPU32[urlPtrHeadersOrBody >> 2];
+if (!methodOrHeader) break;
+urlOrValue = HEAPU32[(urlPtrHeadersOrBody + 4) >> 2];
+if (!urlOrValue) break;
+urlPtrHeadersOrBody += 8;
+methodOrHeader = UTF8ToString(methodOrHeader);
+urlOrValue = UTF8ToString(urlOrValue);
+xhr.setRequestHeader(methodOrHeader, urlOrValue);
+}
+Fetch.bk.push(xhr);
+HEAPU32[(fetchPtr + 0) >> 2] = Fetch.bk.length;
+urlPtrHeadersOrBody = requestDataPtr && attrsOrSize ? HEAPU8.slice(requestDataPtr, requestDataPtr + attrsOrSize) : null;
+xhr.onload = (loadEvent) => {
+saveResponse(loadToMemory && !streamData);
+var byteLength = xhr.response ? xhr.response.byteLength : 0;
+Fetch.dh(fetchPtr + 24, 0);
+byteLength && Fetch.dh(fetchPtr + 32, byteLength);
+HEAPU16[(fetchPtr + 40) >> 1] = xhr.readyState;
+HEAPU16[(fetchPtr + 42) >> 1] = xhr.status;
+xhr.statusText && stringToUTF8(xhr.statusText, fetchPtr + 44, 64);
+200 <= xhr.status && 300 > xhr.status
+? onSuccess && onSuccess(fetchPtr, xhr, loadEvent)
+: onError && onError(fetchPtr, xhr, loadEvent);
+};
+xhr.onerror = (errorEvent) => {
+saveResponse(loadToMemory);
+var statusCode = xhr.status;
+Fetch.dh(fetchPtr + 24, 0);
+Fetch.dh(fetchPtr + 32, xhr.response ? xhr.response.byteLength : 0);
+HEAPU16[(fetchPtr + 40) >> 1] = xhr.readyState;
+HEAPU16[(fetchPtr + 42) >> 1] = statusCode;
+onError && onError(fetchPtr, xhr, errorEvent);
+};
+xhr.ontimeout = (timeoutEvent) => {
+onError && onError(fetchPtr, xhr, timeoutEvent);
+};
+xhr.onprogress = (progressEvent) => {
+var byteLength = loadToMemory && streamData && xhr.response ? xhr.response.byteLength : 0,
+chunkPtr = 0;
+loadToMemory && streamData && ((chunkPtr = _malloc(byteLength)), HEAPU8.set(new Uint8Array(xhr.response), chunkPtr));
+HEAPU32[(fetchPtr + 12) >> 2] = chunkPtr;
+Fetch.dh(fetchPtr + 16, byteLength);
+Fetch.dh(fetchPtr + 24, progressEvent.loaded - byteLength);
+Fetch.dh(fetchPtr + 32, progressEvent.total);
+HEAPU16[(fetchPtr + 40) >> 1] = xhr.readyState;
+3 <= xhr.readyState && 0 === xhr.status && 0 < progressEvent.loaded && (xhr.status = 200);
+HEAPU16[(fetchPtr + 42) >> 1] = xhr.status;
+xhr.statusText && stringToUTF8(xhr.statusText, fetchPtr + 44, 64);
+onProgress && onProgress(fetchPtr, xhr, progressEvent);
+chunkPtr && _free(chunkPtr);
+};
+xhr.onreadystatechange = (stateEvent) => {
+HEAPU16[(fetchPtr + 40) >> 1] = xhr.readyState;
+2 <= xhr.readyState && (HEAPU16[(fetchPtr + 42) >> 1] = xhr.status);
+onReadyStateChange && onReadyStateChange(fetchPtr, xhr, stateEvent);
+};
+try {
+xhr.send(urlPtrHeadersOrBody);
+} catch (sendError) {
+onError && onError(fetchPtr, xhr, sendError);
+}
+} else onError(fetchPtr, 0, "no url specified!");
+}
+function cacheFetchResult(database, fetchPtr, data, onSuccess, onError) {
+if (database) {
+var cacheKeyPtr = HEAPU32[(fetchPtr + 112 + 64) >> 2];
+cacheKeyPtr || (cacheKeyPtr = HEAPU32[(fetchPtr + 8) >> 2]);
+var cacheKey = UTF8ToString(cacheKeyPtr);
+try {
+var putRequest = database.transaction(["FILES"], "readwrite").objectStore("FILES").put(data, cacheKey);
+putRequest.onsuccess = () => {
+HEAPU16[(fetchPtr + 40) >> 1] = 4;
+HEAPU16[(fetchPtr + 42) >> 1] = 200;
+stringToUTF8("OK", fetchPtr + 44, 64);
+onSuccess(fetchPtr, 0, cacheKey);
+};
+putRequest.onerror = (errorEvent) => {
+HEAPU16[(fetchPtr + 40) >> 1] = 4;
+HEAPU16[(fetchPtr + 42) >> 1] = 413;
+stringToUTF8("Payload Too Large", fetchPtr + 44, 64);
+onError(fetchPtr, 0, errorEvent);
+};
+} catch (cacheError) {
+onError(fetchPtr, 0, cacheError);
+}
+} else onError(fetchPtr, 0, "IndexedDB not available!");
+}
+function loadCachedFetch(database, fetchPtr, onSuccess, onError) {
+if (database) {
+var cacheKey = HEAPU32[(fetchPtr + 112 + 64) >> 2];
+cacheKey || (cacheKey = HEAPU32[(fetchPtr + 8) >> 2]);
+cacheKey = UTF8ToString(cacheKey);
+try {
+var getRequest = database.transaction(["FILES"], "readonly").objectStore("FILES").get(cacheKey);
+getRequest.onsuccess = (eventOrData) => {
+if (eventOrData.target.result) {
+eventOrData = eventOrData.target.result;
+var byteLength = eventOrData.byteLength || eventOrData.length,
+dataPtr = _malloc(byteLength);
+HEAPU8.set(new Uint8Array(eventOrData), dataPtr);
+HEAPU32[(fetchPtr + 12) >> 2] = dataPtr;
+Fetch.dh(fetchPtr + 16, byteLength);
+Fetch.dh(fetchPtr + 24, 0);
+Fetch.dh(fetchPtr + 32, byteLength);
+HEAPU16[(fetchPtr + 40) >> 1] = 4;
+HEAPU16[(fetchPtr + 42) >> 1] = 200;
+stringToUTF8("OK", fetchPtr + 44, 64);
+onSuccess(fetchPtr, 0, eventOrData);
+} else
+((HEAPU16[(fetchPtr + 40) >> 1] = 4),
+(HEAPU16[(fetchPtr + 42) >> 1] = 404),
+stringToUTF8("Not Found", fetchPtr + 44, 64),
+onError(fetchPtr, 0, "no data"));
+};
+getRequest.onerror = (errorEvent) => {
+HEAPU16[(fetchPtr + 40) >> 1] = 4;
+HEAPU16[(fetchPtr + 42) >> 1] = 404;
+stringToUTF8("Not Found", fetchPtr + 44, 64);
+onError(fetchPtr, 0, errorEvent);
+};
+} catch (cacheError) {
+onError(fetchPtr, 0, cacheError);
+}
+} else onError(fetchPtr, 0, "IndexedDB not available!");
+}
+function deleteCachedFetch(database, fetchPtr, onSuccess, onError) {
+if (database) {
+var cacheKey = HEAPU32[(fetchPtr + 112 + 64) >> 2];
+cacheKey || (cacheKey = HEAPU32[(fetchPtr + 8) >> 2]);
+cacheKey = UTF8ToString(cacheKey);
+try {
+var deleteRequest = database.transaction(["FILES"], "readwrite").objectStore("FILES").delete(cacheKey);
+deleteRequest.onsuccess = (eventOrResult) => {
+eventOrResult = eventOrResult.target.result;
+HEAPU32[(fetchPtr + 12) >> 2] = 0;
+Fetch.dh(fetchPtr + 16, 0);
+Fetch.dh(fetchPtr + 24, 0);
+Fetch.dh(fetchPtr + 32, 0);
+HEAPU16[(fetchPtr + 40) >> 1] = 4;
+HEAPU16[(fetchPtr + 42) >> 1] = 200;
+stringToUTF8("OK", fetchPtr + 44, 64);
+onSuccess(fetchPtr, 0, eventOrResult);
+};
+deleteRequest.onerror = (errorEvent) => {
+HEAPU16[(fetchPtr + 40) >> 1] = 4;
+HEAPU16[(fetchPtr + 42) >> 1] = 404;
+stringToUTF8("Not Found", fetchPtr + 44, 64);
+onError(fetchPtr, 0, errorEvent);
+};
+} catch (cacheError) {
+onError(fetchPtr, 0, cacheError);
+}
+} else onError(fetchPtr, 0, "IndexedDB not available!");
+}
+function getEnvStrings() {
+if (!getEnvStrings.Wk) {
+var environment = {
+USER: "web_user",
+LOGNAME: "web_user",
+PATH: "/",
+PWD: "/",
+HOME: "/home/web_user",
+LANG:
+(
+("object" == typeof navigator && navigator.languages && navigator.languages[0]) ||
+"C"
+).replace("-", "_") + ".UTF-8",
+_: thisProgram || "./this.program"
+},
+key;
+for (key in ENV) ENV[key] === undefinedSentinel ? delete environment[key] : (environment[key] = ENV[key]);
+var entries = [];
+for (key in environment) entries.push(key + "=" + environment[key]);
+getEnvStrings.Wk = entries;
+}
+return getEnvStrings.Wk;
+}
+function randomGet(ptr, byteLength) {
+randomGet.Rk || (randomGet.Rk = initRandomByte());
+for (var byteIndex = 0; byteIndex < byteLength; byteIndex++) HEAP8[(ptr + byteIndex) >> 0] = randomGet.Rk();
+return 0;
+}
+function isLeapYear(year) {
+return 0 === year % 4 && (0 !== year % 100 || 0 === year % 400);
+}
+function strftime(destination, maxSize, formatPtr, timePtr) {
+function padLeft(value, width, fill) {
+for (value = "number" == typeof value ? value.toString() : value || ""; value.length < width;) value = fill[0] + value;
+return value;
+}
+function zeroPad(value, width) {
+return padLeft(value, width, "0");
+}
+function compareDates(leftDate, rightDate) {
+function sign(difference) {
+return 0 > difference ? -1 : 0 < difference ? 1 : 0;
+}
+var comparison;
+0 === (comparison = sign(leftDate.getFullYear() - rightDate.getFullYear())) &&
+0 === (comparison = sign(leftDate.getMonth() - rightDate.getMonth())) &&
+(comparison = sign(leftDate.getDate() - rightDate.getDate()));
+return comparison;
+}
+function isoWeekOneMonday(januaryFourth) {
+switch (januaryFourth.getDay()) {
+case 0:
+return new Date(januaryFourth.getFullYear() - 1, 11, 29);
+case 1:
+return januaryFourth;
+case 2:
+return new Date(januaryFourth.getFullYear(), 0, 3);
+case 3:
+return new Date(januaryFourth.getFullYear(), 0, 2);
+case 4:
+return new Date(januaryFourth.getFullYear(), 0, 1);
+case 5:
+return new Date(januaryFourth.getFullYear() - 1, 11, 31);
+case 6:
+return new Date(januaryFourth.getFullYear() - 1, 11, 30);
+}
+}
+function isoWeekYear(fieldsOrDate) {
+var dayCountOrWeekStart = fieldsOrDate.Uh;
+for (fieldsOrDate = new Date(new Date(fieldsOrDate.Vh + 1900, 0, 1).getTime()); 0 < dayCountOrWeekStart;) {
+var leapOrMonthDays = isLeapYear(fieldsOrDate.getFullYear()),
+monthOrNextWeekStart = fieldsOrDate.getMonth();
+leapOrMonthDays = (leapOrMonthDays ? leapYearDays : regularYearDays)[monthOrNextWeekStart];
+if (dayCountOrWeekStart > leapOrMonthDays - fieldsOrDate.getDate())
+((dayCountOrWeekStart -= leapOrMonthDays - fieldsOrDate.getDate() + 1),
+fieldsOrDate.setDate(1),
+11 > monthOrNextWeekStart ? fieldsOrDate.setMonth(monthOrNextWeekStart + 1) : (fieldsOrDate.setMonth(0), fieldsOrDate.setFullYear(fieldsOrDate.getFullYear() + 1)));
+else {
+fieldsOrDate.setDate(fieldsOrDate.getDate() + dayCountOrWeekStart);
+break;
+}
+}
+monthOrNextWeekStart = new Date(fieldsOrDate.getFullYear() + 1, 0, 4);
+dayCountOrWeekStart = isoWeekOneMonday(new Date(fieldsOrDate.getFullYear(), 0, 4));
+monthOrNextWeekStart = isoWeekOneMonday(monthOrNextWeekStart);
+return 0 >= compareDates(dayCountOrWeekStart, fieldsOrDate) ? (0 >= compareDates(monthOrNextWeekStart, fieldsOrDate) ? fieldsOrDate.getFullYear() + 1 : fieldsOrDate.getFullYear()) : fieldsOrDate.getFullYear() - 1;
+}
+var zonePtrOrFormats = HEAP32[(timePtr + 40) >> 2];
+timePtr = {
+Dm: HEAP32[timePtr >> 2],
+Cm: HEAP32[(timePtr + 4) >> 2],
+ij: HEAP32[(timePtr + 8) >> 2],
+Zj: HEAP32[(timePtr + 12) >> 2],
+jj: HEAP32[(timePtr + 16) >> 2],
+Vh: HEAP32[(timePtr + 20) >> 2],
+xh: HEAP32[(timePtr + 24) >> 2],
+Uh: HEAP32[(timePtr + 28) >> 2],
+Fn: HEAP32[(timePtr + 32) >> 2],
+Bm: HEAP32[(timePtr + 36) >> 2],
+Em: zonePtrOrFormats ? UTF8ToString(zonePtrOrFormats) : ""
+};
+formatPtr = UTF8ToString(formatPtr);
+zonePtrOrFormats = {
+"%c": "%a %b %d %H:%M:%S %Y",
+"%D": "%m/%d/%y",
+"%F": "%Y-%m-%d",
+"%h": "%b",
+"%r": "%I:%M:%S %p",
+"%R": "%H:%M",
+"%T": "%H:%M:%S",
+"%x": "%m/%d/%y",
+"%X": "%H:%M:%S",
+"%Ec": "%c",
+"%EC": "%C",
+"%Ex": "%m/%d/%y",
+"%EX": "%H:%M:%S",
+"%Ey": "%y",
+"%EY": "%Y",
+"%Od": "%d",
+"%Oe": "%e",
+"%OH": "%H",
+"%OI": "%I",
+"%Om": "%m",
+"%OM": "%M",
+"%OS": "%S",
+"%Ou": "%u",
+"%OU": "%U",
+"%OV": "%V",
+"%Ow": "%w",
+"%OW": "%W",
+"%Oy": "%y"
+};
+for (var tokenOrBytes in zonePtrOrFormats) formatPtr = formatPtr.replace(new RegExp(tokenOrBytes, "g"), zonePtrOrFormats[tokenOrBytes]);
+var weekdayNames = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" "),
+monthNames = "January February March April May June July August September October November December".split(
+" "
+);
+zonePtrOrFormats = {
+"%a": function (fields) {
+return weekdayNames[fields.xh].substring(0, 3);
+},
+"%A": function (fields) {
+return weekdayNames[fields.xh];
+},
+"%b": function (fields) {
+return monthNames[fields.jj].substring(0, 3);
+},
+"%B": function (fields) {
+return monthNames[fields.jj];
+},
+"%C": function (fields) {
+return zeroPad(((fields.Vh + 1900) / 100) | 0, 2);
+},
+"%d": function (fields) {
+return zeroPad(fields.Zj, 2);
+},
+"%e": function (fields) {
+return padLeft(fields.Zj, 2, " ");
+},
+"%g": function (fields) {
+return isoWeekYear(fields).toString().substring(2);
+},
+"%G": function (fields) {
+return isoWeekYear(fields);
+},
+"%H": function (fields) {
+return zeroPad(fields.ij, 2);
+},
+"%I": function (fieldsOrHour) {
+fieldsOrHour = fieldsOrHour.ij;
+0 == fieldsOrHour ? (fieldsOrHour = 12) : 12 < fieldsOrHour && (fieldsOrHour -= 12);
+return zeroPad(fieldsOrHour, 2);
+},
+"%j": function (fields) {
+for (
+var dayOfMonth = fields.Zj, monthDays = isLeapYear(fields.Vh + 1900) ? leapYearDays : regularYearDays, dayOffset = 0, monthIndex = 0;
+monthIndex <= fields.jj - 1;
+dayOffset += monthDays[monthIndex++]
+);
+return zeroPad(dayOfMonth + dayOffset, 3);
+},
+"%m": function (fields) {
+return zeroPad(fields.jj + 1, 2);
+},
+"%M": function (fields) {
+return zeroPad(fields.Cm, 2);
+},
+"%n": function () {
+return "\n";
+},
+"%p": function (fields) {
+return 0 <= fields.ij && 12 > fields.ij ? "AM" : "PM";
+},
+"%S": function (fields) {
+return zeroPad(fields.Dm, 2);
+},
+"%t": function () {
+return "\t";
+},
+"%u": function (fields) {
+return fields.xh || 7;
+},
+"%U": function (fields) {
+return zeroPad(Math.floor((fields.Uh + 7 - fields.xh) / 7), 2);
+},
+"%V": function (fields) {
+var week = Math.floor((fields.Uh + 7 - ((fields.xh + 6) % 7)) / 7);
+2 >= (fields.xh + 371 - fields.Uh - 2) % 7 && week++;
+if (week)
+53 == week && ((boundaryWeekday = (fields.xh + 371 - fields.Uh) % 7), 4 == boundaryWeekday || (3 == boundaryWeekday && isLeapYear(fields.Vh)) || (week = 1));
+else {
+week = 52;
+var boundaryWeekday = (fields.xh + 7 - fields.Uh - 1) % 7;
+(4 == boundaryWeekday || (5 == boundaryWeekday && isLeapYear((fields.Vh % 400) - 1))) && week++;
+}
+return zeroPad(week, 2);
+},
+"%w": function (fields) {
+return fields.xh;
+},
+"%W": function (fields) {
+return zeroPad(Math.floor((fields.Uh + 7 - ((fields.xh + 6) % 7)) / 7), 2);
+},
+"%y": function (fields) {
+return (fields.Vh + 1900).toString().substring(2);
+},
+"%Y": function (fields) {
+return fields.Vh + 1900;
+},
+"%z": function (fieldsOrOffset) {
+fieldsOrOffset = fieldsOrOffset.Bm;
+var nonnegative = 0 <= fieldsOrOffset;
+fieldsOrOffset = Math.abs(fieldsOrOffset) / 60;
+return (nonnegative ? "+" : "-") + String("0000" + ((fieldsOrOffset / 60) * 100 + (fieldsOrOffset % 60))).slice(-4);
+},
+"%Z": function (fields) {
+return fields.Em;
+},
+"%%": function () {
+return "%";
+}
+};
+formatPtr = formatPtr.replace(/%%/g, "\x00\x00");
+for (tokenOrBytes in zonePtrOrFormats)
+formatPtr.includes(tokenOrBytes) && (formatPtr = formatPtr.replace(new RegExp(tokenOrBytes, "g"), zonePtrOrFormats[tokenOrBytes](timePtr)));
+formatPtr = formatPtr.replace(/\0\0/g, "%");
+tokenOrBytes = intArrayFromString(formatPtr, !1);
+if (tokenOrBytes.length > maxSize) return 0;
+HEAP8.set(tokenOrBytes, destination);
+return tokenOrBytes.length - 1;
+}
+function callMain(args) {
+var mainFunction = k._main;
+args = args || [];
+args.unshift(thisProgram);
+var argc = args.length,
+argv = stackAlloc(4 * (argc + 1)),
+argvIndex = argv >> 2;
+args.forEach((arg) => {
+var pointerHeap = HEAP32,
+slot = argvIndex++,
+byteLength = lengthBytesUTF8(arg) + 1,
+argPtr = stackAlloc(byteLength);
+stringToUTF8Array(arg, HEAP8, argPtr, byteLength);
+pointerHeap[slot] = argPtr;
+});
+HEAP32[argvIndex] = 0;
+try {
+var result = mainFunction(argc, argv);
+exitRuntime(result, !0);
+return result;
+} catch (mainError) {
+return handleException(mainError);
+}
+}
+function run(args) {
+function doRun() {
+if (!calledRun && ((calledRun = !0), (k.calledRun = !0), !aborted)) {
+k.noFSInit || FS.Ah.Ej || FS.Ah();
+FS.Ek = !1;
+TTY.Ah();
+callRuntimeCallbacks(initCallbacks);
+callRuntimeCallbacks(preMainCallbacks);
+if (k.onRuntimeInitialized) k.onRuntimeInitialized();
+shouldRunNow && callMain(args);
+if (k.postRun)
+for ("function" == typeof k.postRun && (k.postRun = [k.postRun]); k.postRun.length;)
+postRunCallbacks.unshift(k.postRun.shift());
+callRuntimeCallbacks(postRunCallbacks);
+}
+}
+args = args || programArgs;
+if (!(0 < runDependencies)) {
+if (k.preRun)
+for ("function" == typeof k.preRun && (k.preRun = [k.preRun]); k.preRun.length;)
+preRunCallbacks.unshift(k.preRun.shift());
+callRuntimeCallbacks(preRunCallbacks);
+0 < runDependencies ||
+(k.setStatus
+? (k.setStatus("Running..."),
+setTimeout(function () {
+setTimeout(function () {
+k.setStatus("");
+}, 1);
+doRun();
+}, 1))
+: doRun());
+}
+}
+var sockets = [],
+textInputs = [],
+freeTextInputIds = [],
+timeoutHandles = [],
+freeTimeoutIds = [],
+canvasTextDecoder = new TextDecoder("utf8"),
+decodedCanvasBytes = 0,
+functionToString = function () {}.toString;
+"undefined" != typeof window &&
+(document.addEventListener(
+"paste",
+function (domEvent) {
+var handlePaste = !0;
+domEvent.target && "textInput" == domEvent.target.className && (handlePaste = !1);
+if (handlePaste) {
+domEvent.preventDefault();
+try {
+var clipboardPtr = allocateStringIfValid(domEvent.clipboardData.getData("text/plain"));
+} catch (clipboardError) {
+return;
+}
+_cp6_on_paste(clipboardPtr);
+_free(clipboardPtr);
+}
+},
+{ capture: !0 }
+),
+(window.onbeforeunload = function () {
+if (_cp6_browser_quit_confirmation()) return "Are you sure you want to leave?";
+}),
+window.addEventListener("blur", function () {
+_cp6_window_blur();
+}),
+document.addEventListener("visibilitychange", function () {
+("hidden" === document.visibilityState || document.hidden) && _cp6_window_blur();
+}),
+window.addEventListener(
+"mousedown",
+function (domEvent) {
+domEvent.preventDefault = function () {};
+},
+{ capture: !0 }
+),
+window.addEventListener(
+"dragstart",
+function (domEvent) {
+domEvent.preventDefault();
+},
+{ capture: !0 }
+),
+window.addEventListener(
+"selectstart",
+function (domEvent) {
+var intercept = !0;
+domEvent.target && "textInput" == domEvent.target.className && (intercept = !1);
+intercept || (domEvent.preventDefault = function () {});
+domEvent.preventDefault();
+},
+{ capture: !0 }
+),
+window.addEventListener(
+"keydown",
+function (domEvent) {
+var preventDefault = !0,
+keyCode = domEvent.keyCode;
+domEvent.target && "textInput" == domEvent.target.className && (preventDefault = !1);
+if (122 == keyCode || 123 == keyCode) preventDefault = !1;
+(domEvent.ctrlKey || domEvent.metaKey) && 88 == keyCode && (preventDefault = !1);
+(domEvent.ctrlKey || domEvent.metaKey) && 67 == keyCode && (preventDefault = !1);
+(domEvent.ctrlKey || domEvent.metaKey) && 86 == keyCode && (preventDefault = !1);
+9 == keyCode && domEvent.preventDefault();
+preventDefault ? domEvent.preventDefault() : (domEvent.preventDefault = function () {});
+},
+{ capture: !0 }
+),
+window.addEventListener(
+"keypress",
+function (domEvent) {
+var intercept = !0;
+domEvent.target && "textInput" == domEvent.target.className && (intercept = !1);
+intercept || (domEvent.preventDefault = function () {});
+},
+{ capture: !0 }
+),
+document.addEventListener(
+"copy",
+function (domEvent) {
+var handleOrPtr = !0;
+domEvent.target && "textInput" == domEvent.target.className && (handleOrPtr = !1);
+handleOrPtr &&
+(domEvent.preventDefault(), (handleOrPtr = _cp6_on_copy())) &&
+(domEvent.clipboardData.setData("text/plain", UTF8ToString(handleOrPtr)), _free(handleOrPtr));
+},
+{ capture: !0 }
+),
+document.addEventListener(
+"cut",
+function (domEvent) {
+var handleOrPtr = !0;
+domEvent.target && "textInput" == domEvent.target.className && (handleOrPtr = !1);
+handleOrPtr &&
+(domEvent.preventDefault(), (handleOrPtr = _cp6_on_cut())) &&
+(domEvent.clipboardData.setData("text/plain", UTF8ToString(handleOrPtr)), _free(handleOrPtr));
+},
+{ capture: !0 }
+),
+window.addEventListener("wheel", function (domEvent) {
+var scaleDelta = !1;
+domEvent.wheelDeltaY
+? domEvent.wheelDeltaY === -3 * domEvent.deltaY && (scaleDelta = !0)
+: 0 === domEvent.deltaMode && (scaleDelta = !0);
+var delta = domEvent.deltaY / 175;
+scaleDelta && (delta *= 3);
+0 != domEvent.deltaMode &&
+(1 == domEvent.deltaMode ? (delta /= 18) : 2 == domEvent.deltaMode && (delta /= 1e3));
+_cp6_mouse_wheel(delta);
+}),
+(window.cp6 = window.cp6 || {}),
+(window.cp6.disconnect = function () {
+_cp6_force_disconnect();
+}),
+(window.cp6.forceServerID = function (serverIdOrPtr) {
+(serverIdOrPtr = allocateStringIfValid(serverIdOrPtr)) && _cp6_force_server_id(serverIdOrPtr);
+_free(serverIdOrPtr);
+}),
+(window.cp6.simulateContextLoss = function () {
+_cp6_simulate_context_loss();
+}));
+k = k || {};
+var canvasContexts = [],
+paths = [],
+gradients = [],
+images = [],
+emptyDash = [],
+dashPair = [0, 0];
+const cornerRadii = [0, 0, 0, 0];
+var textMeasureContext =
+"undefined" != typeof OffscreenCanvas
+? new OffscreenCanvas(1, 1).getContext("2d")
+: document.createElement("canvas").getContext("2d");
+textMeasureContext.canvas.width = 1;
+textMeasureContext.canvas.height = 1;
+var rtcCompanions = {},
+rtcHandles = {};
+"undefined" != typeof window &&
+window.addEventListener("beforeunload", function () {
+for (var key in rtcHandles) {
+var handle = key;
+if (rtcCompanions[handle]) {
+try {
+rtcCompanions[handle].close();
+} catch (companionError) {
+console.error(companionError);
+}
+delete rtcCompanions[handle];
+}
+if (rtcHandles[handle]) {
+try {
+rtcHandles[handle].close();
+} catch (closeError) {
+console.error(closeError);
+}
+delete rtcHandles[handle];
+}
+_webRTCProxyClosed(handle, 0);
+}
+});
+var moduleOverrides = Object.assign({}, k),
+programArgs = [],
+thisProgram = "./this.program",
+quit = (status, exception) => {
+throw exception;
+},
+scriptDirectory = "",
+readBinary;
+"undefined" != typeof document &&
+document.currentScript &&
+(scriptDirectory = document.currentScript.src);
+scriptDirectory =
+0 !== scriptDirectory.indexOf("blob:")
+? scriptDirectory.substr(0, scriptDirectory.replace(/[?#].*/, "").lastIndexOf("/") + 1)
+: "";
+var readText = (url) => {
+var request = new XMLHttpRequest();
+request.open("GET", url, !1);
+request.send(null);
+return request.responseText;
+};
+var readAsync = (url, onload, onerror) => {
+var request = new XMLHttpRequest();
+request.open("GET", url, !0);
+request.responseType = "arraybuffer";
+request.onload = () => {
+200 == request.status || (0 == request.status && request.response) ? onload(request.response) : onerror();
+};
+request.onerror = onerror;
+request.send(null);
+};
+var setWindowTitle = (title) => (document.title = title);
+var print = k.print || console.log.bind(console),
+printErr = k.printErr || console.warn.bind(console);
+Object.assign(k, moduleOverrides);
+moduleOverrides = null;
+k.arguments && (programArgs = k.arguments);
+k.thisProgram && (thisProgram = k.thisProgram);
+k.quit && (quit = k.quit);
+var wasmBinary;
+k.wasmBinary && (wasmBinary = k.wasmBinary);
+var noExitRuntime = k.noExitRuntime || !0;
+"object" != typeof WebAssembly && abortRuntime("no native wasm support detected");
+var wasmMemory,
+aborted = !1,
+exitStatus,
+utf8Decoder = "undefined" != typeof TextDecoder ? new TextDecoder("utf8") : undefinedSentinel,
+memoryBuffer,
+HEAP8,
+HEAPU8,
+HEAP16,
+HEAPU16,
+HEAP32,
+HEAPU32,
+HEAPF32,
+HEAPF64,
+wasmTable,
+preRunCallbacks = [],
+initCallbacks = [],
+preMainCallbacks = [],
+exitCallbacks = [],
+postRunCallbacks = [],
+runDependencies = 0,
+runDependencyWatcher = null,
+dependenciesFulfilled = null;
+var wasmBinaryFile = "client.wasm";
+isDataURI(wasmBinaryFile) || (wasmBinaryFile = locateFile(wasmBinaryFile));
+var i64Scratch,
+i64Pair,
+asmConsts = {
+4612512: (urlOrSlot) => {
+urlOrSlot = window.__worldLocal.socket(UTF8ToString(urlOrSlot));
+var socket = new WebSocket(urlOrSlot);
+new URL(urlOrSlot).hostname != new URL(socket.url).hostname &&
+((document.getElementById("loading").style.display = "none"),
+(document.getElementById("unsupported").style.display = "none"),
+(document.getElementById("errorDialog").style.display = "block"),
+(document.getElementById("canvas").style.display = "none"));
+socket.binaryType = "arraybuffer";
+socket.zh = [];
+socket.onopen = function () {
+socket.zh.push([2, 0, 0]);
+_cp6_check_ws();
+};
+socket.onerror = function () {
+socket.zh.push([3, 0, 0]);
+_cp6_check_ws();
+};
+socket.onclose = function () {
+socket.zh.push([4, 0, 0]);
+_cp6_check_ws();
+};
+socket.onmessage = function (eventOrBytes) {
+eventOrBytes = new Uint8Array(eventOrBytes.data);
+var dataPtr = _malloc(eventOrBytes.length);
+HEAP8.set(eventOrBytes, dataPtr);
+socket.zh.push([1, dataPtr, eventOrBytes.length]);
+_cp6_check_ws();
+};
+for (urlOrSlot = 0; urlOrSlot < sockets.length; ++urlOrSlot)
+if (null == sockets[urlOrSlot]) return ((sockets[urlOrSlot] = socket), urlOrSlot);
+sockets.push(socket);
+return sockets.length - 1;
+},
+4613265: (slot) => {
+var socket = sockets[slot];
+socket.onopen = socket.onclose = socket.onmessage = socket.onerror = function () {};
+for (var index = 0; index < socket.zh.length; ++index) _free(socket.zh[index][1]);
+socket.zh = null;
+try {
+socket.close();
+} catch (closeError) {}
+sockets[slot] = null;
+},
+4613491: (slot) => 1 == sockets[slot].readyState,
+4613535: (slotOrSocket, dataPtr, byteLength) => {
+slotOrSocket = sockets[slotOrSocket];
+if (1 != slotOrSocket.readyState) return 0;
+try {
+slotOrSocket.send(HEAP8.subarray(dataPtr, dataPtr + byteLength));
+} catch (sendError) {
+return 0;
+}
+return 1;
+},
+4613672: (slotOrEvent, dataOut, lengthOut) => {
+slotOrEvent = sockets[slotOrEvent];
+if (0 == slotOrEvent.zh.length) return 0;
+slotOrEvent = slotOrEvent.zh.shift();
+HEAPU32[dataOut >> 2] = slotOrEvent[1];
+HEAP32[lengthOut >> 2] = slotOrEvent[2];
+return slotOrEvent[0];
+},
+4613824: (hashPtr) => {
+var webHash = UTF8ToString(hashPtr);
+setTimeout(function () {
+window.onbeforeunload = null;
+var destination = new URL(window.location);
+destination.hash = "";
+destination.searchParams.set("cp6_web_hash", webHash);
+window.location = destination;
+}, 500);
+},
+4614049: () => {
+setTimeout(reloadPage, 500);
+},
+4614082: () => new Date("August 1, 2000 00:00:00").getTimezoneOffset(),
+4614152: (textPtr) => allocateUTF8(encodeURIComponent(UTF8ToString(textPtr))),
+4614215: () => "undefined" != typeof performance && performance.now,
+4614279: () => performance.now(),
+4614309: () => Date.now(),
+4614332: (sizeOrMetrics, ascentOut, descentOut) => {
+sizeOrMetrics = measureGameText("0aA-_", sizeOrMetrics);
+HEAPF32[ascentOut >> 2] = -sizeOrMetrics.fontBoundingBoxAscent;
+HEAPF32[descentOut >> 2] = sizeOrMetrics.fontBoundingBoxDescent;
+},
+4614462: (fontSize, textPtr, byteLength) =>
+measureGameText(decodeCanvasUtf8(textPtr, byteLength), fontSize).width,
+4614526: (contextId) => allocateStringIfValid(canvasContexts[contextId].canvas.toDataURL()),
+4614591: () => !1,
+4614619: () => /^((?!chrome|android|firefox|edge).)*safari/i.test(window.navigator.userAgent),
+4614710: () => {
+if (!document.referrer) return !1;
+var referrerHost = new URL(document.referrer).host;
+if ("florr.io" == referrerHost || -1 == referrerHost.indexOf("florr")) return !1;
+window.top.location = "https://florr.io/";
+return !0;
+},
+4614936: () => {
+if (window == window.top || window.parent == window.top) return !1;
+window.top.location = "https://florr.io/";
+return !0;
+},
+4615066: () => {
+try {
+window.screen.orientation.lock("landscape").catch(function () {});
+} catch (orientationLockError) {}
+},
+4615153: () => {
+function logConsoleWarning() {
+console.log(
+"%cDO NOT PASTE ANYTHING IN HERE. IF YOU DIDN'T WRITE THE CODE, YOU DON'T KNOW WHAT IT DOES. IT MIGHT CAUSE YOUR ACCOUNT TO GET BANNED. YOU HAVE BEEN WARNED. DO NOT TRUST OTHERS.",
+"background: #f00; color: #fff; border-radius: 2px; padding: 2px;"
+);
+}
+setInterval(logConsoleWarning, 5e3);
+logConsoleWarning();
+},
+4615462: (urlPtr) => {
+try {
+window.location = UTF8ToString(urlPtr);
+} catch (navigationError) {
+console.error(navigationError);
+}
+},
+4615539: (urlPtr) => {
+try {
+window.open(UTF8ToString(urlPtr), "_blank").focus();
+} catch (newTabError) {
+console.error(newTabError);
+}
+},
+4615629: () => allocateStringIfValid(window.location.hash.slice(1)),
+4615688: () => {
+var mainCanvas = document.getElementById("canvas"),
+overlayCanvas = document.createElement("canvas");
+overlayCanvas.id = "canvasOverlay";
+mainCanvas.parentNode.insertBefore(overlayCanvas, mainCanvas.nextSibling);
+},
+4615897: () => document.documentElement.clientWidth || window.innerWidth,
+4615967: () => document.documentElement.clientHeight || window.innerHeight,
+4616039: () => {
+var mainCanvas = document.getElementById("canvas"),
+overlayCanvas = document.getElementById("canvasOverlay");
+overlayCanvas.width != mainCanvas.width && (overlayCanvas.width = mainCanvas.width);
+overlayCanvas.height != mainCanvas.height && (overlayCanvas.height = mainCanvas.height);
+},
+4616309: (contextId, widthOut, heightOut) => {
+HEAP32[widthOut >> 2] = canvasContexts[contextId].canvas.width;
+HEAP32[heightOut >> 2] = canvasContexts[contextId].canvas.height;
+},
+4616412: (enabled) => {
+document.getElementById("canvas").dataset.fakeLandscape = enabled ? "true" : "false";
+document.getElementById("textInputContainer").dataset.fakeLandscape = enabled ? "true" : "false";
+},
+4616628: () => "https:" == location.protocol,
+4616670: () => false,
+4616735: (registrationContext, rpIdPtr, rpIdLength, rpNamePtr, rpNameLength, userIdPtr, userIdLength, userNamePtr, userNameLength, challengePtr, challengeLength, displayNamePtr, displayNameLength) => {
+function copyRegistrationBytes(registrationBytes) {
+registrationBytes = new Uint8Array(registrationBytes);
+var allocatedPtr = _malloc(registrationBytes.length || 1);
+HEAP8.set(registrationBytes, allocatedPtr);
+return [allocatedPtr, registrationBytes.length];
+}
+function reportRegistrationFailure() {
+_cp6_auth_create_done(registrationContext, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+var registrationSignal = undefinedSentinel;
+try {
+var previousAuthController = k.cp6AuthAbortController;
+previousAuthController && previousAuthController.abort();
+registrationSignal = (k.cp6AuthAbortController = new AbortController()).signal;
+} catch (registrationAbortError) {}
+try {
+navigator.credentials
+.create({
+signal: registrationSignal,
+publicKey: {
+authenticatorSelection: {
+userVerification: "discouraged",
+residentKey: "required",
+requireResidentKey: !0
+},
+attestation: "none",
+challenge: HEAPU8.slice(challengePtr, challengePtr + challengeLength),
+pubKeyCredParams: [
+{ alg: -7, type: "public-key" },
+{ alg: -257, type: "public-key" }
+],
+rp: { id: UTF8ToString(rpIdPtr, rpIdLength), name: UTF8ToString(rpNamePtr, rpNameLength) },
+user: {
+id: HEAPU8.slice(userIdPtr, userIdPtr + userIdLength),
+name: UTF8ToString(userNamePtr, userNameLength),
+displayName: UTF8ToString(displayNamePtr, displayNameLength)
+}
+}
+})
+.then(
+function (credentialOrIndex) {
+var keyAlgorithm = 0,
+registrationBuffers = null;
+try {
+var attestationResponse = credentialOrIndex.response,
+encodedPublicKey = attestationResponse.getPublicKey();
+keyAlgorithm = attestationResponse.getPublicKeyAlgorithm();
+encodedPublicKey && (registrationBuffers = [copyRegistrationBytes(credentialOrIndex.rawId), copyRegistrationBytes(encodedPublicKey), copyRegistrationBytes(attestationResponse.clientDataJSON)]);
+} catch (registrationReadError) {
+(console.warn("[cp6::auth] Couldn't read the credential", registrationReadError), (registrationBuffers = null));
+}
+if (!registrationBuffers) return reportRegistrationFailure();
+_cp6_auth_create_done(registrationContext, 1, registrationBuffers[0][0], registrationBuffers[0][1], registrationBuffers[1][0], registrationBuffers[1][1], keyAlgorithm, registrationBuffers[2][0], registrationBuffers[2][1]);
+for (credentialOrIndex = 0; credentialOrIndex < registrationBuffers.length; ++credentialOrIndex) _free(registrationBuffers[credentialOrIndex][0]);
+},
+function (registrationRejection) {
+console.warn("[cp6::auth] Credential request was rejected", registrationRejection);
+reportRegistrationFailure();
+}
+);
+} catch (registrationRequestError) {
+(console.warn("[cp6::auth] Credential request failed", registrationRequestError), reportRegistrationFailure());
+}
+},
+4618435: (assertionContext, rpIdPtr, rpIdLength, challengePtr, challengeLength) => {
+function copyAssertionBytes(assertionBytes) {
+assertionBytes = new Uint8Array(assertionBytes || 0);
+var allocatedPtr = _malloc(assertionBytes.length || 1);
+HEAP8.set(assertionBytes, allocatedPtr);
+return [allocatedPtr, assertionBytes.length];
+}
+function reportAssertionFailure() {
+_cp6_auth_get_done(assertionContext, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+var assertionSignal = undefinedSentinel;
+try {
+var previousAuthController = k.cp6AuthAbortController;
+previousAuthController && previousAuthController.abort();
+assertionSignal = (k.cp6AuthAbortController = new AbortController()).signal;
+} catch (assertionAbortError) {}
+try {
+navigator.credentials
+.get({
+signal: assertionSignal,
+mediation: "optional",
+publicKey: {
+challenge: HEAPU8.slice(challengePtr, challengePtr + challengeLength),
+rpId: UTF8ToString(rpIdPtr, rpIdLength),
+userVerification: "discouraged"
+}
+})
+.then(
+function (credentialOrIndex) {
+var assertionBuffers = null;
+try {
+var assertionResponse = credentialOrIndex.response;
+assertionBuffers = [
+copyAssertionBytes(assertionResponse.clientDataJSON),
+copyAssertionBytes(assertionResponse.authenticatorData),
+copyAssertionBytes(assertionResponse.signature),
+copyAssertionBytes(assertionResponse.userHandle),
+copyAssertionBytes(credentialOrIndex.rawId)
+];
+} catch (assertionReadError) {
+(console.warn("[cp6::auth] Couldn't read the credential", assertionReadError), (assertionBuffers = null));
+}
+if (!assertionBuffers) return reportAssertionFailure();
+_cp6_auth_get_done(
+assertionContext,
+1,
+assertionBuffers[0][0],
+assertionBuffers[0][1],
+assertionBuffers[1][0],
+assertionBuffers[1][1],
+assertionBuffers[2][0],
+assertionBuffers[2][1],
+assertionBuffers[3][0],
+assertionBuffers[3][1],
+assertionBuffers[4][0],
+assertionBuffers[4][1]
+);
+for (credentialOrIndex = 0; credentialOrIndex < assertionBuffers.length; ++credentialOrIndex) _free(assertionBuffers[credentialOrIndex][0]);
+},
+function (assertionRejection) {
+console.warn("[cp6::auth] Credential request was rejected", assertionRejection);
+reportAssertionFailure();
+}
+);
+} catch (assertionRequestError) {
+(console.warn("[cp6::auth] Credential request failed", assertionRequestError), reportAssertionFailure());
+}
+},
+4619823: () => {
+try {
+navigator.credentials &&
+navigator.credentials.preventSilentAccess &&
+navigator.credentials.preventSilentAccess().catch(function () {});
+} catch (silentAccessError) {}
+},
+4619999: (rpIdPtr, rpIdLength, userIdPtr, userIdLength, userNamePtr, userNameLength, displayNamePtr, displayNameLength) => {
+try {
+PublicKeyCredential.signalCurrentUserDetails &&
+PublicKeyCredential.signalCurrentUserDetails({
+rpId: UTF8ToString(rpIdPtr, rpIdLength),
+userId: UTF8ToString(userIdPtr, userIdLength),
+name: UTF8ToString(userNamePtr, userNameLength),
+displayName: UTF8ToString(displayNamePtr, displayNameLength)
+}).catch(function () {});
+} catch (userDetailsSignalError) {}
+},
+4620284: (rpIdPtr, rpIdLength, credentialIdPtr, credentialIdLength) => {
+try {
+PublicKeyCredential.signalUnknownCredential &&
+PublicKeyCredential.signalUnknownCredential({
+rpId: UTF8ToString(rpIdPtr, rpIdLength),
+credentialId: UTF8ToString(credentialIdPtr, credentialIdLength)
+}).catch(function () {});
+} catch (unknownCredentialSignalError) {}
+},
+4620506: () => {
+document.getElementById("canvas").style.cursor = "default";
+},
+4620570: () => {
+document.getElementById("canvas").style.cursor = "pointer";
+},
+4620634: () => {
+document.getElementById("canvas").style.cursor = "text";
+},
+4620695: (inputId) => {
+textInputs[inputId].blur();
+},
+4620727: (inputId) => {
+textInputs[inputId].focus();
+},
+4620760: (textPtr) => {
+var input = document.createElement("input");
+input.type = "text";
+input.className = "textInput";
+input.value = UTF8ToString(textPtr);
+input.style.position = "fixed";
+input.onfocus = function () {
+_cp6_text_input_focus(inputId);
+};
+document.getElementById("textInputContainer").appendChild(input);
+if (0 < freeTextInputIds.length) {
+var inputId = freeTextInputIds.pop();
+textInputs[inputId] = input;
+} else ((inputId = textInputs.length), textInputs.push(input));
+return inputId;
+},
+4621192: (
+inputOrId,
+left,
+top,
+width,
+height,
+fontSize,
+rgb,
+shouldFocus,
+padding,
+maxLength,
+verticalOrScale,
+centered,
+enabled
+) => {
+inputOrId = textInputs[inputOrId];
+verticalOrScale =
+document.getElementById("canvas").width /
+(verticalOrScale ? window.innerHeight : window.innerWidth);
+inputOrId.maxLength = 0 > maxLength ? null : maxLength;
+inputOrId.disabled = !enabled;
+inputOrId.style.left = left / verticalOrScale + "px";
+inputOrId.style.top = top / verticalOrScale + "px";
+inputOrId.style.width = (width - 2 * padding) / verticalOrScale + "px";
+inputOrId.style.height = height / verticalOrScale + "px";
+inputOrId.style.fontSize = ((2048 * fontSize) | 0) / 2048 / verticalOrScale + "px";
+inputOrId.style.color =
+"rgb(" + (rgb >> 16) + ", " + ((rgb >> 8) & 255) + ", " + (rgb & 255) + ")";
+inputOrId.style.paddingLeft = padding / verticalOrScale + "px";
+inputOrId.style.paddingRight = padding / verticalOrScale + "px";
+inputOrId.style.textAlign = centered ? "center" : "start";
+shouldFocus
+? document.activeElement != inputOrId && inputOrId.focus()
+: document.activeElement == inputOrId && inputOrId.blur();
+},
+4621882: (inputId) => {
+document.getElementById("textInputContainer").removeChild(textInputs[inputId]);
+textInputs[inputId] = null;
+freeTextInputIds.push(inputId);
+},
+4622025: (inputId, textPtr) => {
+textInputs[inputId].value = UTF8ToString(textPtr);
+},
+4622086: (inputOrId, anchorOut, focusOut) => {
+inputOrId = textInputs[inputOrId];
+"backward" == inputOrId.selectionDirection
+? ((HEAPU32[anchorOut >> 2] = inputOrId.selectionEnd),
+(HEAPU32[focusOut >> 2] = inputOrId.selectionStart))
+: ((HEAPU32[anchorOut >> 2] = inputOrId.selectionStart),
+(HEAPU32[focusOut >> 2] = inputOrId.selectionEnd));
+},
+4622312: (inputOrId, anchor, focus) => {
+inputOrId = textInputs[inputOrId];
+anchor > focus
+? ((inputOrId.selectionStart = focus),
+(inputOrId.selectionEnd = anchor),
+(inputOrId.selectionDirection = "backward"))
+: anchor < focus
+? ((inputOrId.selectionStart = anchor),
+(inputOrId.selectionEnd = focus),
+(inputOrId.selectionDirection = "forward"))
+: ((inputOrId.selectionStart = inputOrId.selectionEnd = anchor),
+(inputOrId.selectionDirection = "none"));
+},
+4622629: (inputOrId, priorPtr) => {
+inputOrId = textInputs[inputOrId];
+return inputOrId.value != UTF8ToString(priorPtr) ? allocateStringIfValid(inputOrId.value) : 0;
+},
+4622740: (inputOrId) => {
+inputOrId = textInputs[inputOrId];
+document.activeElement != inputOrId && inputOrId.focus();
+},
+4622819: (globalNamePtr) => !!(UTF8ToString(globalNamePtr) in window),
+4622862: (globalNamePtr, memberNamePtr, propertyNamePtr) => !!window[UTF8ToString(globalNamePtr)][UTF8ToString(memberNamePtr)][UTF8ToString(propertyNamePtr)],
+4622937: (globalNamePtr, memberNamePtr, propertyNamePtr) => !!window[UTF8ToString(globalNamePtr)][UTF8ToString(memberNamePtr)][UTF8ToString(propertyNamePtr)],
+4623012: (globalNamePtr, memberNamePtr, propertyNamePtr) => !!window[UTF8ToString(globalNamePtr)][UTF8ToString(memberNamePtr)][UTF8ToString(propertyNamePtr)],
+4623087: (globalNamePtr, memberNamePtr, propertyNamePtr) => !!window[UTF8ToString(globalNamePtr)][UTF8ToString(memberNamePtr)][UTF8ToString(propertyNamePtr)],
+4623162: (globalNamePtr, methodNamePtr, argumentPtr) => !!window[UTF8ToString(globalNamePtr)][UTF8ToString(methodNamePtr)](UTF8ToString(argumentPtr)),
+4623237: (globalNamePtr, methodNamePtr, argumentPtr) => 0 < window[UTF8ToString(globalNamePtr)][UTF8ToString(methodNamePtr)](UTF8ToString(argumentPtr)).length,
+4623321: (globalNamePtr) => UTF8ToString(globalNamePtr) in window,
+4623362: (globalNamePtr) => UTF8ToString(globalNamePtr) in window,
+4623403: (globalNamePtr) => UTF8ToString(globalNamePtr) in window,
+4623444: (contextIdOrPrototype, propertyPtrOrValue, errorFragmentPtr) => {
+contextIdOrPrototype = canvasContexts[contextIdOrPrototype];
+if (!contextIdOrPrototype) return !1;
+propertyPtrOrValue = contextIdOrPrototype[UTF8ToString(propertyPtrOrValue)];
+if (!propertyPtrOrValue) return !1;
+contextIdOrPrototype = propertyPtrOrValue.__proto__;
+try {
+((propertyPtrOrValue.__proto__ = Object.create(propertyPtrOrValue)), propertyPtrOrValue++);
+} catch (coercionError) {
+return -1 != (coercionError + "").indexOf(UTF8ToString(errorFragmentPtr));
+} finally {
+try {
+propertyPtrOrValue.__proto__ = contextIdOrPrototype;
+} catch (prototypeRestoreError) {}
+}
+return !1;
+},
+4623756: (globalNamePtrOrFunction, memberNamePtr, propertyNamePtr) => {
+globalNamePtrOrFunction = window[UTF8ToString(globalNamePtrOrFunction)][UTF8ToString(memberNamePtr)][UTF8ToString(propertyNamePtr)];
+return !("function" == typeof globalNamePtrOrFunction && functionToString.apply(globalNamePtrOrFunction).indexOf(!0));
+},
+4623848: (eventTypePtr, eventFieldPtr, listenerMethodPtr) => {
+window[UTF8ToString(listenerMethodPtr)](UTF8ToString(eventTypePtr), function (browserEvent) {
+_le_check(browserEvent[UTF8ToString(eventFieldPtr)]);
+});
+},
+4623944: (eventTypePtr, eventFieldPtr, listenerMethodPtr) => {
+window[UTF8ToString(listenerMethodPtr)](UTF8ToString(eventTypePtr), function (browserEvent) {
+_le_check(browserEvent[UTF8ToString(eventFieldPtr)]);
+});
+},
+4624040: (patternPtrOrRegex) => {
+patternPtrOrRegex = new RegExp(UTF8ToString(patternPtrOrRegex));
+for (var globalProperty in window) if (patternPtrOrRegex.test(globalProperty)) return !0;
+return !1;
+},
+4624147: (globalNamePtr, propertyNamePtr) => !!window[UTF8ToString(globalNamePtr)][UTF8ToString(propertyNamePtr)],
+4624204: () => "https:" == location.protocol,
+4624246: () => RegExp("Chrome/14[23].").test(window.navigator.userAgent),
+4624324: (delayOrHandle) => {
+delayOrHandle = setTimeout(function () {
+timeoutHandles[timerId] = null;
+freeTimeoutIds.push(timerId);
+_cp6_timeout_fire(timerId);
+}, delayOrHandle);
+if (0 < freeTimeoutIds.length) {
+var timerId = freeTimeoutIds.pop();
+timeoutHandles[timerId] = delayOrHandle;
+} else ((timerId = timeoutHandles.length), timeoutHandles.push(delayOrHandle));
+return timerId;
+},
+4624603: () =>
+!!(
+window.googletag &&
+"undefined" != typeof window.google_srt &&
+window.aiptag &&
+window.aiptag.cmd &&
+window.aiptag.cmd.player &&
+window.aiptag.cmd.player.push &&
+window.aiptag.adplayer &&
+window.aiptag.adplayer.startPreRoll
+),
+4624894: (keyPtr, valuePtr) => {
+window.localStorage[UTF8ToString(keyPtr)] = UTF8ToString(valuePtr);
+},
+4624956: (keyPtr) => {
+delete window.localStorage[UTF8ToString(keyPtr)];
+},
+4625006: (keyPtr) => allocateStringIfValid(window.localStorage[UTF8ToString(keyPtr)] || null),
+4625081: () => allocateStringIfValid("localhost"),
+4625128: () => "undefined" != typeof window.Android,
+4625180: () =>
+-1 != window.navigator.userAgent.indexOf("Android") && /\bwv\b/.test(window.navigator.userAgent),
+4625289: () => /webview/i.test(window.navigator.userAgent),
+4625345: () => /\(Linux; Android [0-9.]+; [^\)]*Build/i.test(window.navigator.userAgent),
+4625431: (bufferPtr, byteLength) => {
+executeCanvasCommands(bufferPtr, byteLength);
+},
+4625461: () => allocateStringIfValid(new URL(window.location).searchParams.get("state")),
+4625543: () => allocateStringIfValid(new URL(window.location).searchParams.get("code")),
+4625624: (urlOrPtr) => {
+urlOrPtr = new URL(UTF8ToString(urlOrPtr));
+var currentPageUrl = new URL(window.location),
+hasNewParameter = !1;
+urlOrPtr.searchParams.forEach(function (parameterValue, parameterName) {
+-1 == currentPageUrl.searchParams.getAll(parameterName).indexOf(parameterValue) && (hasNewParameter = !0);
+});
+return hasNewParameter ? !1 : !0;
+},
+4625892: () => {
+try {
+var cleanedRedirectUrl = new URL(window.location);
+cleanedRedirectUrl.searchParams.delete("state");
+cleanedRedirectUrl.searchParams.delete("code");
+cleanedRedirectUrl.searchParams.delete("oauth2");
+window.history.replaceState({}, document.title, cleanedRedirectUrl);
+} catch (historyUpdateError) {
+console.error(historyUpdateError);
+}
+},
+4626125: () =>
+-1 != navigator.userAgent.indexOf("iPhone") ||
+-1 != navigator.userAgent.indexOf("iPad") ||
+-1 != navigator.userAgent.indexOf("Android") ||
+-1 != navigator.userAgent.indexOf("Mobile") ||
+-1 != navigator.userAgent.indexOf("Tablet"),
+4626367: () =>
+-1 != navigator.userAgent.indexOf("iPad") || -1 != navigator.userAgent.indexOf("Tablet"),
+4626467: () =>
+-1 != navigator.userAgent.indexOf("iPhone") ||
+-1 != navigator.userAgent.indexOf("iPad") ||
+-1 != navigator.userAgent.indexOf("Macintosh"),
+4626617: () => window.innerWidth < window.innerHeight,
+4626668: () => allocateStringIfValid(navigator.userAgent),
+4626717: () => allocateStringIfValid(document.referrer),
+4626764: () => allocateStringIfValid(navigator.language),
+4626812: () => {
+function finishAudioSample(audioResult) {
+didFinishAudio || ((didFinishAudio = !0), _florr_fingerprint_audio_done(audioResult));
+}
+var didFinishAudio = !1;
+try {
+var offlineContextConstructor = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+if (offlineContextConstructor) {
+var offlineContext = new offlineContextConstructor(1, 5e3, 44100),
+toneOscillator = offlineContext.createOscillator();
+toneOscillator.type = "triangle";
+toneOscillator.frequency.value = 1e3;
+var compressor = offlineContext.createDynamicsCompressor();
+compressor.threshold.value = -50;
+compressor.knee.value = 40;
+compressor.ratio.value = 12;
+compressor.attack.value = 0;
+compressor.release.value = 0.25;
+toneOscillator.connect(compressor);
+compressor.connect(offlineContext.destination);
+toneOscillator.start(0);
+offlineContext.oncomplete = function (renderEventOrSum) {
+try {
+var renderedSamples = renderEventOrSum.renderedBuffer.getChannelData(0);
+renderEventOrSum = 0;
+for (var sampleIndex = 4500; 5e3 > sampleIndex; sampleIndex++) renderEventOrSum += Math.abs(renderedSamples[sampleIndex]);
+finishAudioSample(renderEventOrSum);
+} catch (sampleReadError) {
+finishAudioSample(-2);
+}
+};
+var renderPromise = offlineContext.startRendering();
+if (renderPromise && renderPromise["catch"])
+renderPromise["catch"](function () {
+finishAudioSample(-2);
+});
+setTimeout(function () {
+finishAudioSample(-3);
+}, 3e3);
+} else finishAudioSample(-1);
+} catch (offlineAudioError) {
+finishAudioSample(-2);
+}
+},
+4627841: () => allocateStringIfValid(navigator.userAgent),
+4627890: () => allocateStringIfValid(navigator.language),
+4627938: () => allocateStringIfValid(navigator.vendor || ""),
+4627990: () => allocateStringIfValid((navigator.languages || []).join(",")),
+4628057: () =>
+allocateStringIfValid(
+Array.prototype.slice
+.apply(window.navigator.mimeTypes)
+.map(function (mimeEntry) {
+return mimeEntry.type + "," + mimeEntry.suffixes;
+})
+.join(";")
+),
+4628206: () =>
+allocateStringIfValid(
+Array.prototype.slice
+.apply(navigator.plugins)
+.map(function (pluginEntry) {
+return pluginEntry.name;
+})
+.join(",")
+),
+4628327: () => Math.round(screen.width * window.devicePixelRatio),
+4628390: () => Math.round(screen.height * window.devicePixelRatio),
+4628454: () => Math.tanh(0.6),
+4628481: () => Math.tanh(0.7),
+4628508: () => Math.tanh(0.8),
+4628535: () =>
+allocateStringIfValid([navigator.hardwareConcurrency, navigator.deviceMemory].join("/")),
+4628636: () => {
+var localeSummary = "x";
+try {
+var dateFormatOptions = window.Intl.DateTimeFormat().resolvedOptions(),
+hourFormatOptions = new window.Intl.DateTimeFormat(undefinedSentinel, { hour: "numeric" }).resolvedOptions();
+localeSummary = [
+dateFormatOptions.locale,
+dateFormatOptions.calendar,
+dateFormatOptions.numberingSystem,
+hourFormatOptions.hourCycle,
+(1234567.891).toLocaleString()
+].join("/");
+} catch (localeFormatError) {}
+return allocateStringIfValid(localeSummary);
+},
+4629010: () => {
+function digestText(inputText) {
+for (var utf16Units = [], unitIndex = 0; unitIndex < inputText.length; unitIndex++) utf16Units.push(inputText.charCodeAt(unitIndex));
+return digestValues(utf16Units);
+}
+function digestValues(numericValues) {
+for (var hashState = 2166136261, valueIndex = 0; valueIndex < numericValues.length; valueIndex++) hashState = Math.imul(hashState ^ numericValues[valueIndex], 16777619);
+return (hashState >>> 0).toString(16);
+}
+var graphicsContext = null;
+try {
+var canvasOrResults = document.createElement("canvas");
+canvasOrResults.width = 64;
+canvasOrResults.height = 32;
+graphicsContext = canvasOrResults.getContext("webgl") || canvasOrResults.getContext("experimental-webgl");
+} catch (graphicsContextError) {}
+if (!graphicsContext) return allocateStringIfValid("x");
+canvasOrResults = [];
+try {
+var rendererInfoOrIndex = graphicsContext.getExtension("WEBGL_debug_renderer_info"),
+rendererOrParameterNames = ("" + (graphicsContext.getParameter(rendererInfoOrIndex ? rendererInfoOrIndex.UNMASKED_RENDERER_WEBGL : graphicsContext.RENDERER) || "")).toLowerCase(),
+angleStartOrPrecisionIndex = rendererOrParameterNames.indexOf("angle ("),
+angleEnd = rendererOrParameterNames.lastIndexOf(")");
+if (-1 != angleStartOrPrecisionIndex && angleEnd > angleStartOrPrecisionIndex) {
+var rendererParts = rendererOrParameterNames.substring(angleStartOrPrecisionIndex + 7, angleEnd).split(", ");
+rendererOrParameterNames = 2 <= rendererParts.length ? rendererParts[1] : rendererParts[0];
+}
+rendererOrParameterNames = rendererOrParameterNames.replace("angle metal renderer: ", "");
+rendererOrParameterNames = rendererOrParameterNames.replace(RegExp("s+(direct3d|opengl|vulkan|d3dd).*$"), "");
+rendererOrParameterNames = rendererOrParameterNames.replace(RegExp("s*\bd+.d+[d.]*\b", "g"), "");
+canvasOrResults.push(rendererOrParameterNames.trim());
+} catch (rendererQueryError) {
+canvasOrResults.push("e");
+}
+try {
+var capabilitiesOrCompileShader = (graphicsContext.getSupportedExtensions() || []).sort();
+rendererOrParameterNames =
+"MAX_TEXTURE_SIZE MAX_CUBE_MAP_TEXTURE_SIZE MAX_RENDERBUFFER_SIZE MAX_VIEWPORT_DIMS MAX_VERTEX_ATTRIBS MAX_VERTEX_UNIFORM_VECTORS MAX_FRAGMENT_UNIFORM_VECTORS MAX_VARYING_VECTORS MAX_COMBINED_TEXTURE_IMAGE_UNITS MAX_VERTEX_TEXTURE_IMAGE_UNITS MAX_TEXTURE_IMAGE_UNITS ALIASED_LINE_WIDTH_RANGE ALIASED_POINT_SIZE_RANGE".split(
+" "
+);
+for (rendererInfoOrIndex = 0; rendererInfoOrIndex < rendererOrParameterNames.length; rendererInfoOrIndex++) {
+var parameterValueOrShaderTypes = graphicsContext.getParameter(graphicsContext[rendererOrParameterNames[rendererInfoOrIndex]]);
+capabilitiesOrCompileShader.push(parameterValueOrShaderTypes && "object" == typeof parameterValueOrShaderTypes ? Array.prototype.slice.call(parameterValueOrShaderTypes).join(",") : "" + parameterValueOrShaderTypes);
+}
+parameterValueOrShaderTypes = ["VERTEX_SHADER", "FRAGMENT_SHADER"];
+rendererOrParameterNames = "LOW_FLOAT MEDIUM_FLOAT HIGH_FLOAT LOW_INT MEDIUM_INT HIGH_INT".split(" ");
+for (rendererInfoOrIndex = 0; rendererInfoOrIndex < parameterValueOrShaderTypes.length; rendererInfoOrIndex++)
+for (angleStartOrPrecisionIndex = 0; angleStartOrPrecisionIndex < rendererOrParameterNames.length; angleStartOrPrecisionIndex++) {
+var precisionFormat = graphicsContext.getShaderPrecisionFormat(graphicsContext[parameterValueOrShaderTypes[rendererInfoOrIndex]], graphicsContext[rendererOrParameterNames[angleStartOrPrecisionIndex]]);
+capabilitiesOrCompileShader.push(precisionFormat ? precisionFormat.rangeMin + "," + precisionFormat.rangeMax + "," + precisionFormat.precision : "");
+}
+canvasOrResults.push(digestText(capabilitiesOrCompileShader.join("|")));
+} catch (capabilitiesQueryError) {
+canvasOrResults.push("e");
+}
+try {
+capabilitiesOrCompileShader = function (shaderTypeOrObject, shaderSourceText) {
+shaderTypeOrObject = graphicsContext.createShader(shaderTypeOrObject);
+graphicsContext.shaderSource(shaderTypeOrObject, shaderSourceText);
+graphicsContext.compileShader(shaderTypeOrObject);
+return shaderTypeOrObject;
+};
+var shaderProgram = graphicsContext.createProgram();
+graphicsContext.attachShader(
+shaderProgram,
+capabilitiesOrCompileShader(
+graphicsContext.VERTEX_SHADER,
+"attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.0,1.0);}"
+)
+);
+graphicsContext.attachShader(
+shaderProgram,
+capabilitiesOrCompileShader(
+graphicsContext.FRAGMENT_SHADER,
+"precision mediump float;varying vec2 v;void main(){gl_FragColor=vec4(sin(v.x*7.0)*0.5+0.5,pow(abs(v.y),1.7),fract(v.x*v.y*13.0),1.0);}"
+)
+);
+graphicsContext.linkProgram(shaderProgram);
+graphicsContext.useProgram(shaderProgram);
+graphicsContext.bindBuffer(graphicsContext.ARRAY_BUFFER, graphicsContext.createBuffer());
+graphicsContext.bufferData(
+graphicsContext.ARRAY_BUFFER,
+new Float32Array([-0.9, -0.8, 0.85, -0.6, 0.1, 0.9]),
+graphicsContext.STATIC_DRAW
+);
+var positionAttribute = graphicsContext.getAttribLocation(shaderProgram, "p");
+graphicsContext.enableVertexAttribArray(positionAttribute);
+graphicsContext.vertexAttribPointer(positionAttribute, 2, graphicsContext.FLOAT, !1, 0, 0);
+graphicsContext.clearColor(0, 0, 0, 1);
+graphicsContext.clear(graphicsContext.COLOR_BUFFER_BIT);
+graphicsContext.drawArrays(graphicsContext.TRIANGLES, 0, 3);
+var renderedPixels = new Uint8Array(8192);
+graphicsContext.readPixels(0, 0, 64, 32, graphicsContext.RGBA, graphicsContext.UNSIGNED_BYTE, renderedPixels);
+canvasOrResults.push(digestValues(renderedPixels));
+} catch (graphicsRenderError) {
+canvasOrResults.push("e");
+}
+try {
+var contextLossExtension = graphicsContext.getExtension("WEBGL_lose_context");
+contextLossExtension && contextLossExtension.loseContext();
+} catch (contextCleanupError) {}
+return allocateStringIfValid(canvasOrResults.join("\n"));
+},
+4632542: () => "fontBoundingBoxDescent" in window.TextMetrics.prototype,
+4632611: () => {
+var normalizedHostname = location.hostname;
+if ("florr.io" == normalizedHostname || normalizedHostname.endsWith(".florr.io")) normalizedHostname = "florr.io";
+return allocateStringIfValid(normalizedHostname);
+},
+4632750: () => "zh" == window.navigator.language.slice(0, 2),
+4632807: () => {
+try {
+return (window.localStorage, !1);
+} catch (storageAccessError) {
+return !0;
+}
+},
+4632879: (localePtr) => {
+document.documentElement.lang = UTF8ToString(localePtr).replace(/_/g, "-");
+},
+4632952: () => allocateStringIfValid(window.navigator.languages.join(",")),
+4633018: (localePtr) => {
+document.documentElement.lang = UTF8ToString(localePtr).replace(/_/g, "-");
+},
+4633091: () => {
+window.florrio = window.florrio || {};
+window.florrio.utils = window.florrio.utils || {};
+window.florrio.utils.uploadCustomLang = function () {
+window
+.showOpenFilePicker({
+id: "custom-lang-upload",
+multiple: !0,
+excludeAcceptAllOption: !0,
+types: [{ description: "Translation files", accept: { "text/plain": [".txt"] } }]
+})
+.then(async function (fileHandlesOrText) {
+fileHandlesOrText = (
+await Promise.all(
+fileHandlesOrText.map(async function (handleOrFile) {
+handleOrFile = await handleOrFile.getFile();
+return "changelog.txt" == handleOrFile.name
+? (localStorage.setItem("florrio_custom_changelog", await handleOrFile.text()), "")
+: await handleOrFile.text();
+})
+)
+).join("\n");
+localStorage.setItem("florrio_custom_lang", fileHandlesOrText);
+window.location.reload(!0);
+})
+.catch(function (languageUploadError) {
+console.error(languageUploadError);
+});
+};
+},
+4633884: () => "https:" == location.protocol,
+4633926: () =>
+"undefined" !== typeof AudioContext || "undefined" !== typeof webkitAudioContext ? !0 : !1,
+4634073: () =>
+("undefined" !== typeof navigator.mediaDevices &&
+"undefined" !== typeof navigator.mediaDevices.getUserMedia) ||
+"undefined" !== typeof navigator.webkitGetUserMedia
+? !0
+: !1,
+4634307: (isCapture) => {
+"undefined" === typeof k.SDL2 && (k.SDL2 = {});
+var sdl = k.SDL2;
+isCapture ? (sdl.capture = {}) : (sdl.audio = {});
+sdl.Ug ||
+("undefined" !== typeof AudioContext
+? (sdl.Ug = new AudioContext())
+: "undefined" !== typeof webkitAudioContext && (sdl.Ug = new webkitAudioContext()),
+sdl.Ug && resumeAudioOnGesture(sdl.Ug));
+return sdl.Ug === undefinedSentinel ? -1 : 0;
+},
+4634800: () => k.SDL2.Ug.sampleRate,
+4634868: (channels, frames, callbackPtr, userData) => {
+function ignoreCaptureError() {}
+function connectCaptureStream(captureStream) {
+sdlAudioState.capture.Gi !== undefinedSentinel &&
+(clearTimeout(sdlAudioState.capture.Gi), (sdlAudioState.capture.Gi = undefinedSentinel));
+sdlAudioState.capture.$i = sdlAudioState.Ug.createMediaStreamSource(captureStream);
+sdlAudioState.capture.fh = sdlAudioState.Ug.createScriptProcessor(frames, channels, 1);
+sdlAudioState.capture.fh.onaudioprocess = function (inputAudioEvent) {
+sdlAudioState !== undefinedSentinel &&
+sdlAudioState.capture !== undefinedSentinel &&
+(inputAudioEvent.outputBuffer.getChannelData(0).fill(0),
+(sdlAudioState.capture.pj = inputAudioEvent.inputBuffer),
+dynCall("vi", callbackPtr, [userData]));
+};
+sdlAudioState.capture.$i.connect(sdlAudioState.capture.fh);
+sdlAudioState.capture.fh.connect(sdlAudioState.Ug.destination);
+sdlAudioState.capture.stream = captureStream;
+}
+var sdlAudioState = k.SDL2;
+sdlAudioState.capture.ej = sdlAudioState.Ug.createBuffer(channels, frames, sdlAudioState.Ug.sampleRate);
+sdlAudioState.capture.ej.getChannelData(0).fill(0);
+sdlAudioState.capture.Gi = setTimeout(
+function () {
+sdlAudioState.capture.pj = sdlAudioState.capture.ej;
+dynCall("vi", callbackPtr, [userData]);
+},
+(frames / sdlAudioState.Ug.sampleRate) * 1e3
+);
+navigator.mediaDevices !== undefinedSentinel &&
+navigator.mediaDevices.getUserMedia !== undefinedSentinel
+? navigator.mediaDevices.getUserMedia({ audio: !0, video: !1 }).then(connectCaptureStream).catch(ignoreCaptureError)
+: navigator.webkitGetUserMedia !== undefinedSentinel &&
+navigator.webkitGetUserMedia({ audio: !0, video: !1 }, connectCaptureStream, ignoreCaptureError);
+},
+4636520: (channels, frames, callbackPtr, userData) => {
+var sdl = k.SDL2;
+sdl.audio.fh = sdl.Ug.createScriptProcessor(frames, 0, channels);
+sdl.audio.fh.onaudioprocess = function (outputAudioEvent) {
+sdl !== undefinedSentinel &&
+sdl.audio !== undefinedSentinel &&
+((sdl.audio.mk = outputAudioEvent.outputBuffer), dynCall("vi", callbackPtr, [userData]));
+};
+sdl.audio.fh.connect(sdl.Ug.destination);
+},
+4636930: (destination, frames) => {
+for (var sdlAudioState = k.SDL2, channelCount = sdlAudioState.capture.pj.numberOfChannels, channelIndex = 0; channelIndex < channelCount; ++channelIndex) {
+var channelSamples = sdlAudioState.capture.pj.getChannelData(channelIndex);
+if (channelSamples.length != frames)
+throw (
+"Web Audio capture buffer length mismatch! Destination size: " +
+channelSamples.length +
+" samples vs expected " +
+frames +
+" samples!"
+);
+if (1 == channelCount) for (var frameIndex = 0; frameIndex < frames; ++frameIndex) setValue(destination + 4 * frameIndex, channelSamples[frameIndex], "float");
+else for (frameIndex = 0; frameIndex < frames; ++frameIndex) setValue(destination + 4 * (frameIndex * channelCount + channelIndex), channelSamples[frameIndex], "float");
+}
+},
+4637535: (sourcePtr, frames) => {
+for (var sdlAudioState = k.SDL2, channelCount = sdlAudioState.audio.mk.numberOfChannels, channelIndex = 0; channelIndex < channelCount; ++channelIndex) {
+var channelSamples = sdlAudioState.audio.mk.getChannelData(channelIndex);
+if (channelSamples.length != frames)
+throw (
+"Web Audio output buffer length mismatch! Destination size: " +
+channelSamples.length +
+" samples vs expected " +
+frames +
+" samples!"
+);
+for (var frameIndex = 0; frameIndex < frames; ++frameIndex) channelSamples[frameIndex] = HEAPF32[(sourcePtr + ((frameIndex * channelCount + channelIndex) << 2)) >> 2];
+}
+},
+4638015: (captureOrTracks) => {
+var sdlAudioState = k.SDL2;
+if (captureOrTracks) {
+sdlAudioState.capture.Gi !== undefinedSentinel && clearTimeout(sdlAudioState.capture.Gi);
+if (sdlAudioState.capture.stream !== undefinedSentinel) {
+captureOrTracks = sdlAudioState.capture.stream.getAudioTracks();
+for (var trackIndex = 0; trackIndex < captureOrTracks.length; trackIndex++)
+sdlAudioState.capture.stream.removeTrack(captureOrTracks[trackIndex]);
+sdlAudioState.capture.stream = undefinedSentinel;
+}
+sdlAudioState.capture.fh !== undefinedSentinel &&
+((sdlAudioState.capture.fh.onaudioprocess = function () {}),
+sdlAudioState.capture.fh.disconnect(),
+(sdlAudioState.capture.fh = undefinedSentinel));
+sdlAudioState.capture.$i !== undefinedSentinel &&
+(sdlAudioState.capture.$i.disconnect(), (sdlAudioState.capture.$i = undefinedSentinel));
+sdlAudioState.capture.ej !== undefinedSentinel && (sdlAudioState.capture.ej = undefinedSentinel);
+sdlAudioState.capture = undefinedSentinel;
+} else
+(sdlAudioState.audio.fh != undefinedSentinel &&
+(sdlAudioState.audio.fh.disconnect(), (sdlAudioState.audio.fh = undefinedSentinel)),
+(sdlAudioState.audio = undefinedSentinel));
+sdlAudioState.Ug !== undefinedSentinel &&
+sdlAudioState.audio === undefinedSentinel &&
+sdlAudioState.capture === undefinedSentinel &&
+(sdlAudioState.Ug.close(), (sdlAudioState.Ug = undefinedSentinel));
+},
+4639187: (widthOrPixelView, heightOrReadIndex, sourcePtrOrLength) => {
+k.SDL2 || (k.SDL2 = {});
+var sdlVideoState = k.SDL2;
+sdlVideoState.sl !== k.canvas && ((sdlVideoState.ph = k.createContext(k.canvas, !1, !0)), (sdlVideoState.sl = k.canvas));
+if (sdlVideoState.w !== widthOrPixelView || sdlVideoState.Ql !== heightOrReadIndex || sdlVideoState.Tl !== sdlVideoState.ph)
+((sdlVideoState.image = sdlVideoState.ph.createImageData(widthOrPixelView, heightOrReadIndex)), (sdlVideoState.w = widthOrPixelView), (sdlVideoState.Ql = heightOrReadIndex), (sdlVideoState.Tl = sdlVideoState.ph));
+widthOrPixelView = sdlVideoState.image.data;
+heightOrReadIndex = sourcePtrOrLength >> 2;
+var byteIndexOrEnd = 0;
+if ("undefined" !== typeof CanvasPixelArray && widthOrPixelView instanceof CanvasPixelArray)
+for (sourcePtrOrLength = widthOrPixelView.length; byteIndexOrEnd < sourcePtrOrLength;) {
+var packedColor = HEAP32[heightOrReadIndex];
+widthOrPixelView[byteIndexOrEnd] = packedColor & 255;
+widthOrPixelView[byteIndexOrEnd + 1] = (packedColor >> 8) & 255;
+widthOrPixelView[byteIndexOrEnd + 2] = (packedColor >> 16) & 255;
+widthOrPixelView[byteIndexOrEnd + 3] = 255;
+heightOrReadIndex++;
+byteIndexOrEnd += 4;
+}
+else if (
+(sdlVideoState.wl !== widthOrPixelView &&
+((sdlVideoState.vl = new Int32Array(widthOrPixelView.buffer)), (sdlVideoState.xl = new Uint8Array(widthOrPixelView.buffer)), (sdlVideoState.wl = widthOrPixelView)),
+(widthOrPixelView = sdlVideoState.vl),
+(sourcePtrOrLength = widthOrPixelView.length),
+widthOrPixelView.set(HEAP32.subarray(heightOrReadIndex, heightOrReadIndex + sourcePtrOrLength)),
+(widthOrPixelView = sdlVideoState.xl),
+(heightOrReadIndex = 3),
+(byteIndexOrEnd = heightOrReadIndex + 4 * sourcePtrOrLength),
+0 == sourcePtrOrLength % 8)
+)
+for (; heightOrReadIndex < byteIndexOrEnd;)
+((widthOrPixelView[heightOrReadIndex] = 255),
+(heightOrReadIndex = (heightOrReadIndex + 4) | 0),
+(widthOrPixelView[heightOrReadIndex] = 255),
+(heightOrReadIndex = (heightOrReadIndex + 4) | 0),
+(widthOrPixelView[heightOrReadIndex] = 255),
+(heightOrReadIndex = (heightOrReadIndex + 4) | 0),
+(widthOrPixelView[heightOrReadIndex] = 255),
+(heightOrReadIndex = (heightOrReadIndex + 4) | 0),
+(widthOrPixelView[heightOrReadIndex] = 255),
+(heightOrReadIndex = (heightOrReadIndex + 4) | 0),
+(widthOrPixelView[heightOrReadIndex] = 255),
+(heightOrReadIndex = (heightOrReadIndex + 4) | 0),
+(widthOrPixelView[heightOrReadIndex] = 255),
+(heightOrReadIndex = (heightOrReadIndex + 4) | 0),
+(widthOrPixelView[heightOrReadIndex] = 255),
+(heightOrReadIndex = (heightOrReadIndex + 4) | 0));
+else for (; heightOrReadIndex < byteIndexOrEnd;) ((widthOrPixelView[heightOrReadIndex] = 255), (heightOrReadIndex = (heightOrReadIndex + 4) | 0));
+sdlVideoState.ph.putImageData(sdlVideoState.image, 0, 0);
+},
+4640656: (widthOrImageData, heightOrPixels, hotXOrCursorUrl, hotY, sourcePtrOrIndex) => {
+var cursorCanvas = document.createElement("canvas");
+cursorCanvas.width = widthOrImageData;
+cursorCanvas.height = heightOrPixels;
+var cursorContext = cursorCanvas.getContext("2d");
+widthOrImageData = cursorContext.createImageData(widthOrImageData, heightOrPixels);
+heightOrPixels = widthOrImageData.data;
+sourcePtrOrIndex >>= 2;
+var byteIndex = 0,
+pixelLength;
+if ("undefined" !== typeof CanvasPixelArray && heightOrPixels instanceof CanvasPixelArray)
+for (pixelLength = heightOrPixels.length; byteIndex < pixelLength;) {
+var packedColor = HEAP32[sourcePtrOrIndex];
+heightOrPixels[byteIndex] = packedColor & 255;
+heightOrPixels[byteIndex + 1] = (packedColor >> 8) & 255;
+heightOrPixels[byteIndex + 2] = (packedColor >> 16) & 255;
+heightOrPixels[byteIndex + 3] = (packedColor >> 24) & 255;
+sourcePtrOrIndex++;
+byteIndex += 4;
+}
+else ((heightOrPixels = new Int32Array(heightOrPixels.buffer)), (pixelLength = heightOrPixels.length), heightOrPixels.set(HEAP32.subarray(sourcePtrOrIndex, sourcePtrOrIndex + pixelLength)));
+cursorContext.putImageData(widthOrImageData, 0, 0);
+hotXOrCursorUrl =
+0 === hotXOrCursorUrl && 0 === hotY
+? "url(" + cursorCanvas.toDataURL() + "), auto"
+: "url(" + cursorCanvas.toDataURL() + ") " + hotXOrCursorUrl + " " + hotY + ", auto";
+hotY = _malloc(hotXOrCursorUrl.length + 1);
+stringToUTF8(hotXOrCursorUrl, hotY, hotXOrCursorUrl.length + 1);
+return hotY;
+},
+4641645: (cursorPtr) => {
+k.canvas && (k.canvas.style.cursor = UTF8ToString(cursorPtr));
+},
+4641728: () => {
+k.canvas && (k.canvas.style.cursor = "none");
+},
+4641797: () => window.innerWidth,
+4641827: () => window.innerHeight,
+4641858: (titlePtr, messagePtr) => {
+alert(UTF8ToString(titlePtr) + "\n\n" + UTF8ToString(messagePtr));
+},
+4641915: () => {
+var checkoutContainer = document.getElementById("xsolla-container");
+if (checkoutContainer) {
+var checkoutFrameHost = document.getElementById("xsolla-container2");
+checkoutFrameHost &&
+(delete window.xsolla_window,
+delete checkoutContainer.dataset.active,
+checkoutFrameHost.removeChild(document.getElementById("xsolla-iframe")));
+}
+},
+4642221: () => allocateStringIfValid(window.navigator.language || ""),
+4642282: () => allocateStringIfValid((window.navigator.languages || []).join(",")),
+4642354: () => new Date().getTimezoneOffset(),
+4642397: () => allocateStringIfValid(window.navigator.platform || ""),
+4642458: () => allocateStringIfValid((window.navigator.userAgent || "").replace(/[0-9.]/gm, "")),
+4642546: () => allocateStringIfValid(window.navigator.vendor || ""),
+4642605: () => window.navigator.hardwareConcurrency,
+4642654: () => {
+var checkoutContainer = document.getElementById("xsolla-container");
+return checkoutContainer ? !!checkoutContainer.dataset.active : !1;
+},
+4642783: (urlPtr) => {
+var checkoutContainer = document.getElementById("xsolla-container");
+if (checkoutContainer) {
+var checkoutFrameHost = document.getElementById("xsolla-container2");
+if (checkoutFrameHost) {
+var checkoutFrame = document.createElement("iframe");
+checkoutFrame.setAttribute("id", "xsolla-iframe");
+checkoutFrame.setAttribute("src", UTF8ToString(urlPtr));
+window.xsolla_window = checkoutFrame.contentWindow;
+window.xsolla_listener_setup ||
+((window.xsolla_listener_setup = !0),
+window.addEventListener("message", function (checkoutMessage) {
+checkoutMessage.source == window.xsolla_window && console.log("Received xsolla message:", checkoutMessage);
+}),
+(urlPtr = document.getElementById("xsolla-close")) &&
+urlPtr.addEventListener("click", _xsolla_close_iframe));
+checkoutContainer.dataset.active = "true";
+checkoutFrameHost.appendChild(checkoutFrame);
+}
+}
+}
+},
+wasmTableMirror = [],
+PATH = {
+Hj: (pathText) => "/" === pathText.charAt(0),
+zm: (pathText) => /^(\/?|)([\s\S]*?)((?:\.{1,2}|[^\/]+?|)(\.[^.\/]*|))(?:[\/]*)$/.exec(pathText).slice(1),
+Nj: (pathParts, allowAboveRoot) => {
+for (var upwardCount = 0, partIndex = pathParts.length - 1; 0 <= partIndex; partIndex--) {
+var pathPart = pathParts[partIndex];
+"." === pathPart ? pathParts.splice(partIndex, 1) : ".." === pathPart ? (pathParts.splice(partIndex, 1), upwardCount++) : upwardCount && (pathParts.splice(partIndex, 1), upwardCount--);
+}
+if (allowAboveRoot) for (; upwardCount; upwardCount--) pathParts.unshift("..");
+return pathParts;
+},
+normalize: (pathText) => {
+var absolutePath = PATH.Hj(pathText),
+trailingSlash = "/" === pathText.substr(-1);
+(pathText = PATH.Nj(
+pathText.split("/").filter((nonemptyPart) => !!nonemptyPart),
+!absolutePath
+).join("/")) ||
+absolutePath ||
+(pathText = ".");
+pathText && trailingSlash && (pathText += "/");
+return (absolutePath ? "/" : "") + pathText;
+},
+dirname: (pathText) => {
+var splitDirectory = PATH.zm(pathText);
+pathText = splitDirectory[0];
+splitDirectory = splitDirectory[1];
+if (!pathText && !splitDirectory) return ".";
+splitDirectory && (splitDirectory = splitDirectory.substr(0, splitDirectory.length - 1));
+return pathText + splitDirectory;
+},
+Eh: (pathText) => {
+if ("/" === pathText) return "/";
+pathText = PATH.normalize(pathText);
+pathText = pathText.replace(/\/$/, "");
+var lastSlash = pathText.lastIndexOf("/");
+return -1 === lastSlash ? pathText : pathText.substr(lastSlash + 1);
+},
+join: function () {
+return PATH.normalize(Array.prototype.slice.call(arguments, 0).join("/"));
+},
+Nh: (leftPath, rightPath) => PATH.normalize(leftPath + "/" + rightPath)
+},
+PATH_FS = {
+resolve: function () {
+for (var resolvedPath = "", absolutePart = !1, argumentIndex = arguments.length - 1; -1 <= argumentIndex && !absolutePart; argumentIndex--) {
+absolutePart = 0 <= argumentIndex ? arguments[argumentIndex] : FS.Qi();
+if ("string" != typeof absolutePart) throw new TypeError("Arguments to path.resolve must be strings");
+if (!absolutePart) return "";
+resolvedPath = absolutePart + "/" + resolvedPath;
+absolutePart = PATH.Hj(absolutePart);
+}
+resolvedPath = PATH.Nj(
+resolvedPath.split("/").filter((nonemptyPart) => !!nonemptyPart),
+!absolutePart
+).join("/");
+return (absolutePart ? "/" : "") + resolvedPath || ".";
+},
+Sk: (sourceParts, destinationParts) => {
+function trimEmptyParts(parts) {
+for (var firstNonempty = 0; firstNonempty < parts.length && "" === parts[firstNonempty]; firstNonempty++);
+for (var lastNonempty = parts.length - 1; 0 <= lastNonempty && "" === parts[lastNonempty]; lastNonempty--);
+return firstNonempty > lastNonempty ? [] : parts.slice(firstNonempty, lastNonempty - firstNonempty + 1);
+}
+sourceParts = PATH_FS.resolve(sourceParts).substr(1);
+destinationParts = PATH_FS.resolve(destinationParts).substr(1);
+sourceParts = trimEmptyParts(sourceParts.split("/"));
+destinationParts = trimEmptyParts(destinationParts.split("/"));
+for (var relativeParts = Math.min(sourceParts.length, destinationParts.length), commonLength = relativeParts, partIndex = 0; partIndex < relativeParts; partIndex++)
+if (sourceParts[partIndex] !== destinationParts[partIndex]) {
+commonLength = partIndex;
+break;
+}
+relativeParts = [];
+for (partIndex = commonLength; partIndex < sourceParts.length; partIndex++) relativeParts.push("..");
+relativeParts = relativeParts.concat(destinationParts.slice(commonLength));
+return relativeParts.join("/");
+}
+},
+TTY = {
+Zk: [],
+Ah: function () {},
+En: function () {},
+register: function (terminalDevice, terminalOps) {
+TTY.Zk[terminalDevice] = { input: [], bh: [], fi: terminalOps };
+FS.Sj(terminalDevice, TTY.Og);
+},
+Og: {
+open: function (terminalStream) {
+var terminalRecord = TTY.Zk[terminalStream.node.Ci];
+if (!terminalRecord) throw new FS.Ig(43);
+terminalStream.Tg = terminalRecord;
+terminalStream.seekable = !1;
+},
+close: function (terminalStream) {
+terminalStream.Tg.fi.flush(terminalStream.Tg);
+},
+flush: function (terminalStream) {
+terminalStream.Tg.fi.flush(terminalStream.Tg);
+},
+read: function (terminalStream, targetBytes, targetOffset, requestLength) {
+if (!terminalStream.Tg || !terminalStream.Tg.fi.Bk) throw new FS.Ig(60);
+for (var bytesRead = 0, readIndex = 0; readIndex < requestLength; readIndex++) {
+try {
+var inputByte = terminalStream.Tg.fi.Bk(terminalStream.Tg);
+} catch (terminalReadError) {
+throw new FS.Ig(29);
+}
+if (inputByte === undefinedSentinel && 0 === bytesRead) throw new FS.Ig(6);
+if (null === inputByte || inputByte === undefinedSentinel) break;
+bytesRead++;
+targetBytes[targetOffset + readIndex] = inputByte;
+}
+bytesRead && (terminalStream.node.timestamp = Date.now());
+return bytesRead;
+},
+write: function (terminalStream, sourceBytes, sourceOffset, requestLength) {
+if (!terminalStream.Tg || !terminalStream.Tg.fi.Pj) throw new FS.Ig(60);
+try {
+for (var bytesWritten = 0; bytesWritten < requestLength; bytesWritten++) terminalStream.Tg.fi.Pj(terminalStream.Tg, sourceBytes[sourceOffset + bytesWritten]);
+} catch (terminalWriteError) {
+throw new FS.Ig(29);
+}
+requestLength && (terminalStream.node.timestamp = Date.now());
+return bytesWritten;
+}
+},
+zl: {
+Bk: function (terminalRecord) {
+if (!terminalRecord.input.length) {
+var inputLine = null;
+"undefined" != typeof window && "function" == typeof window.prompt
+? ((inputLine = window.prompt("Input: ")), null !== inputLine && (inputLine += "\n"))
+: "function" == typeof readline && ((inputLine = readline()), null !== inputLine && (inputLine += "\n"));
+if (!inputLine) return null;
+terminalRecord.input = intArrayFromString(inputLine, !0);
+}
+return terminalRecord.input.shift();
+},
+Pj: function (terminalRecord, outputByte) {
+null === outputByte || 10 === outputByte
+? (print(UTF8ArrayToString(terminalRecord.bh, 0)), (terminalRecord.bh = []))
+: 0 != outputByte && terminalRecord.bh.push(outputByte);
+},
+flush: function (terminalRecord) {
+terminalRecord.bh && 0 < terminalRecord.bh.length && (print(UTF8ArrayToString(terminalRecord.bh, 0)), (terminalRecord.bh = []));
+}
+},
+yl: {
+Pj: function (terminalRecord, errorByte) {
+null === errorByte || 10 === errorByte
+? (printErr(UTF8ArrayToString(terminalRecord.bh, 0)), (terminalRecord.bh = []))
+: 0 != errorByte && terminalRecord.bh.push(errorByte);
+},
+flush: function (terminalRecord) {
+terminalRecord.bh && 0 < terminalRecord.bh.length && (printErr(UTF8ArrayToString(terminalRecord.bh, 0)), (terminalRecord.bh = []));
+}
+}
+},
+MEMFS = {
+wh: null,
+Sg: function () {
+return MEMFS.createNode(null, "/", 16895, 0);
+},
+createNode: function (parentNode, entryName, entryMode, deviceNumber) {
+if (FS.Xl(entryMode) || FS.Yl(entryMode)) throw new FS.Ig(63);
+MEMFS.wh ||
+(MEMFS.wh = {
+dir: {
+node: {
+th: MEMFS.Lg.th,
+$g: MEMFS.Lg.$g,
+Oh: MEMFS.Lg.Oh,
+Ch: MEMFS.Lg.Ch,
+Ei: MEMFS.Lg.Ei,
+ji: MEMFS.Lg.ji,
+Fi: MEMFS.Lg.Fi,
+Di: MEMFS.Lg.Di,
+Jh: MEMFS.Lg.Jh
+},
+stream: { uh: MEMFS.Og.uh }
+},
+file: {
+node: { th: MEMFS.Lg.th, $g: MEMFS.Lg.$g },
+stream: {
+uh: MEMFS.Og.uh,
+read: MEMFS.Og.read,
+write: MEMFS.Og.write,
+ni: MEMFS.Og.ni,
+ai: MEMFS.Og.ai,
+di: MEMFS.Og.di
+}
+},
+link: { node: { th: MEMFS.Lg.th, $g: MEMFS.Lg.$g, Sh: MEMFS.Lg.Sh }, stream: {} },
+ik: { node: { th: MEMFS.Lg.th, $g: MEMFS.Lg.$g }, stream: FS.ll }
+});
+entryMode = FS.createNode(parentNode, entryName, entryMode, deviceNumber);
+FS.Zg(entryMode.mode)
+? ((entryMode.Lg = MEMFS.wh.dir.node), (entryMode.Og = MEMFS.wh.dir.stream), (entryMode.Ng = {}))
+: FS.isFile(entryMode.mode)
+? ((entryMode.Lg = MEMFS.wh.file.node), (entryMode.Og = MEMFS.wh.file.stream), (entryMode.Rg = 0), (entryMode.Ng = null))
+: FS.wi(entryMode.mode)
+? ((entryMode.Lg = MEMFS.wh.link.node), (entryMode.Og = MEMFS.wh.link.stream))
+: FS.Si(entryMode.mode) && ((entryMode.Lg = MEMFS.wh.ik.node), (entryMode.Og = MEMFS.wh.ik.stream));
+entryMode.timestamp = Date.now();
+parentNode && ((parentNode.Ng[entryName] = entryMode), (parentNode.timestamp = entryMode.timestamp));
+return entryMode;
+},
+bn: function (fileNode) {
+return fileNode.Ng
+? fileNode.Ng.subarray
+? fileNode.Ng.subarray(0, fileNode.Rg)
+: new Uint8Array(fileNode.Ng)
+: new Uint8Array(0);
+},
+tk: function (fileNode, capacity) {
+var previousStorage = fileNode.Ng ? fileNode.Ng.length : 0;
+previousStorage >= capacity ||
+((capacity = Math.max(capacity, (previousStorage * (1048576 > previousStorage ? 2 : 1.125)) >>> 0)),
+0 != previousStorage && (capacity = Math.max(capacity, 256)),
+(previousStorage = fileNode.Ng),
+(fileNode.Ng = new Uint8Array(capacity)),
+0 < fileNode.Rg && fileNode.Ng.set(previousStorage.subarray(0, fileNode.Rg), 0));
+},
+rm: function (fileNode, requestedSize) {
+if (fileNode.Rg != requestedSize)
+if (0 == requestedSize) ((fileNode.Ng = null), (fileNode.Rg = 0));
+else {
+var previousStorage = fileNode.Ng;
+fileNode.Ng = new Uint8Array(requestedSize);
+previousStorage && fileNode.Ng.set(previousStorage.subarray(0, Math.min(requestedSize, fileNode.Rg)));
+fileNode.Rg = requestedSize;
+}
+},
+Lg: {
+th: function (entryNode) {
+var attributes = {};
+attributes.Cl = FS.Si(entryNode.mode) ? entryNode.id : 1;
+attributes.Fj = entryNode.id;
+attributes.mode = entryNode.mode;
+attributes.gm = 1;
+attributes.uid = 0;
+attributes.Pl = 0;
+attributes.Ci = entryNode.Ci;
+FS.Zg(entryNode.mode)
+? (attributes.size = 4096)
+: FS.isFile(entryNode.mode)
+? (attributes.size = entryNode.Rg)
+: (attributes.size = FS.wi(entryNode.mode) ? entryNode.link.length : 0);
+attributes.fk = new Date(entryNode.timestamp);
+attributes.Lk = new Date(entryNode.timestamp);
+attributes.lk = new Date(entryNode.timestamp);
+attributes.gl = 4096;
+attributes.hl = Math.ceil(attributes.size / attributes.gl);
+return attributes;
+},
+$g: function (entryNode, attributes) {
+attributes.mode !== undefinedSentinel && (entryNode.mode = attributes.mode);
+attributes.timestamp !== undefinedSentinel && (entryNode.timestamp = attributes.timestamp);
+attributes.size !== undefinedSentinel && MEMFS.rm(entryNode, attributes.size);
+},
+Oh: function () {
+throw FS.xj[44];
+},
+Ch: function (parentNode, entryName, entryMode, deviceNumber) {
+return MEMFS.createNode(parentNode, entryName, entryMode, deviceNumber);
+},
+Ei: function (movingNode, destinationParent, destinationName) {
+if (FS.Zg(movingNode.mode)) {
+try {
+var replacedNode = FS.Bh(destinationParent, destinationName);
+} catch (missingDestination) {}
+if (replacedNode) for (var childName in replacedNode.Ng) throw new FS.Ig(55);
+}
+delete movingNode.parent.Ng[movingNode.name];
+movingNode.parent.timestamp = Date.now();
+movingNode.name = destinationName;
+destinationParent.Ng[destinationName] = movingNode;
+destinationParent.timestamp = movingNode.parent.timestamp;
+movingNode.parent = destinationParent;
+},
+ji: function (parentNode, entryName) {
+delete parentNode.Ng[entryName];
+parentNode.timestamp = Date.now();
+},
+Fi: function (parentNode, entryName) {
+var directoryNode = FS.Bh(parentNode, entryName),
+childName;
+for (childName in directoryNode.Ng) throw new FS.Ig(55);
+delete parentNode.Ng[entryName];
+parentNode.timestamp = Date.now();
+},
+Di: function (directoryNode) {
+var names = [".", ".."],
+childName;
+for (childName in directoryNode.Ng) directoryNode.Ng.hasOwnProperty(childName) && names.push(childName);
+return names;
+},
+Jh: function (parentNode, linkName, targetPath) {
+parentNode = MEMFS.createNode(parentNode, linkName, 41471, 0);
+parentNode.link = targetPath;
+return parentNode;
+},
+Sh: function (linkNode) {
+if (!FS.wi(linkNode.mode)) throw new FS.Ig(28);
+return linkNode.link;
+}
+},
+Og: {
+read: function (fileStream, targetBytes, targetOffset, readLength, position) {
+var fileBytes = fileStream.node.Ng;
+if (position >= fileStream.node.Rg) return 0;
+fileStream = Math.min(fileStream.node.Rg - position, readLength);
+if (8 < fileStream && fileBytes.subarray) targetBytes.set(fileBytes.subarray(position, position + fileStream), targetOffset);
+else for (readLength = 0; readLength < fileStream; readLength++) targetBytes[targetOffset + readLength] = fileBytes[position + readLength];
+return fileStream;
+},
+write: function (fileStream, sourceBytes, sourceOffset, writeLength, position, canOwn) {
+if (!writeLength) return 0;
+fileStream = fileStream.node;
+fileStream.timestamp = Date.now();
+if (sourceBytes.subarray && (!fileStream.Ng || fileStream.Ng.subarray)) {
+if (canOwn) return ((fileStream.Ng = sourceBytes.subarray(sourceOffset, sourceOffset + writeLength)), (fileStream.Rg = writeLength));
+if (0 === fileStream.Rg && 0 === position) return ((fileStream.Ng = sourceBytes.slice(sourceOffset, sourceOffset + writeLength)), (fileStream.Rg = writeLength));
+if (position + writeLength <= fileStream.Rg) return (fileStream.Ng.set(sourceBytes.subarray(sourceOffset, sourceOffset + writeLength), position), writeLength);
+}
+MEMFS.tk(fileStream, position + writeLength);
+if (fileStream.Ng.subarray && sourceBytes.subarray) fileStream.Ng.set(sourceBytes.subarray(sourceOffset, sourceOffset + writeLength), position);
+else for (canOwn = 0; canOwn < writeLength; canOwn++) fileStream.Ng[position + canOwn] = sourceBytes[sourceOffset + canOwn];
+fileStream.Rg = Math.max(fileStream.Rg, position + writeLength);
+return writeLength;
+},
+uh: function (fileStream, offset, whence) {
+1 === whence ? (offset += fileStream.position) : 2 === whence && FS.isFile(fileStream.node.mode) && (offset += fileStream.node.Rg);
+if (0 > offset) throw new FS.Ig(28);
+return offset;
+},
+ni: function (fileStream, offset, length) {
+MEMFS.tk(fileStream.node, offset + length);
+fileStream.node.Rg = Math.max(fileStream.node.Rg, offset + length);
+},
+ai: function (fileStream, mappingLength, fileOffset, protection, mappingFlags) {
+if (!FS.isFile(fileStream.node.mode)) throw new FS.Ig(43);
+fileStream = fileStream.node.Ng;
+if (mappingFlags & 2 || fileStream.buffer !== memoryBuffer) {
+if (0 < fileOffset || fileOffset + mappingLength < fileStream.length)
+fileStream = fileStream.subarray ? fileStream.subarray(fileOffset, fileOffset + mappingLength) : Array.prototype.slice.call(fileStream, fileOffset, fileOffset + mappingLength);
+fileOffset = !0;
+abortRuntime();
+mappingLength = void 0;
+if (!mappingLength) throw new FS.Ig(48);
+HEAP8.set(fileStream, mappingLength);
+} else ((fileOffset = !1), (mappingLength = fileStream.byteOffset));
+return { xn: mappingLength, Lm: fileOffset };
+},
+di: function (fileStream, mappedBytes, fileOffset, syncLength, mappingFlags) {
+if (!FS.isFile(fileStream.node.mode)) throw new FS.Ig(43);
+if (mappingFlags & 2) return 0;
+MEMFS.Og.write(fileStream, mappedBytes, 0, syncLength, fileOffset, !1);
+return 0;
+}
+}
+},
+FS = {
+root: null,
+zi: [],
+qk: {},
+streams: [],
+em: 1,
+vh: null,
+nk: "/",
+Ej: !1,
+Ek: !0,
+Ig: null,
+xj: {},
+Hl: null,
+fj: 0,
+Qg: (requestedPath, lookupOptions = {}) => {
+requestedPath = PATH_FS.resolve(FS.Qi(), requestedPath);
+if (!requestedPath) return { path: "", node: null };
+lookupOptions = Object.assign({ vj: !0, Rj: 0 }, lookupOptions);
+if (8 < lookupOptions.Rj) throw new FS.Ig(32);
+requestedPath = PATH.Nj(
+requestedPath.split("/").filter((nonemptyPart) => !!nonemptyPart),
+!1
+);
+for (var resolvedNode = FS.root, resolvedPath = "/", partIndex = 0; partIndex < requestedPath.length; partIndex++) {
+var finalComponent = partIndex === requestedPath.length - 1;
+if (finalComponent && lookupOptions.parent) break;
+resolvedNode = FS.Bh(resolvedNode, requestedPath[partIndex]);
+resolvedPath = PATH.Nh(resolvedPath, requestedPath[partIndex]);
+FS.Mh(resolvedNode) && (!finalComponent || (finalComponent && lookupOptions.vj)) && (resolvedNode = resolvedNode.yi.root);
+if (!finalComponent || lookupOptions.sh)
+for (finalComponent = 0; FS.wi(resolvedNode.mode);)
+if (
+((resolvedNode = FS.Sh(resolvedPath)),
+(resolvedPath = PATH_FS.resolve(PATH.dirname(resolvedPath), resolvedNode)),
+(resolvedNode = FS.Qg(resolvedPath, { Rj: lookupOptions.Rj + 1 }).node),
+40 < finalComponent++)
+)
+throw new FS.Ig(32);
+}
+return { path: resolvedPath, node: resolvedNode };
+},
+Gh: (entryNode) => {
+for (var suffix; ;) {
+if (FS.Ti(entryNode)) return ((entryNode = entryNode.Sg.Kk), suffix ? ("/" !== entryNode[entryNode.length - 1] ? entryNode + "/" + suffix : entryNode + suffix) : entryNode);
+suffix = suffix ? entryNode.name + "/" + suffix : entryNode.name;
+entryNode = entryNode.parent;
+}
+},
+Cj: (parentId, entryName) => {
+for (var nameHash = 0, charIndex = 0; charIndex < entryName.length; charIndex++) nameHash = ((nameHash << 5) - nameHash + entryName.charCodeAt(charIndex)) | 0;
+return ((parentId + nameHash) >>> 0) % FS.vh.length;
+},
+Ck: (entryNode) => {
+var bucketIndex = FS.Cj(entryNode.parent.id, entryNode.name);
+entryNode.Qh = FS.vh[bucketIndex];
+FS.vh[bucketIndex] = entryNode;
+},
+Dk: (entryNode) => {
+var chainCursor = FS.Cj(entryNode.parent.id, entryNode.name);
+if (FS.vh[chainCursor] === entryNode) FS.vh[chainCursor] = entryNode.Qh;
+else
+for (chainCursor = FS.vh[chainCursor]; chainCursor;) {
+if (chainCursor.Qh === entryNode) {
+chainCursor.Qh = entryNode.Qh;
+break;
+}
+chainCursor = chainCursor.Qh;
+}
+},
+Bh: (parentNode, entryName) => {
+var candidateNode = FS.$l(parentNode);
+if (candidateNode) throw new FS.Ig(candidateNode, parentNode);
+for (candidateNode = FS.vh[FS.Cj(parentNode.id, entryName)]; candidateNode; candidateNode = candidateNode.Qh) {
+var candidateName = candidateNode.name;
+if (candidateNode.parent.id === parentNode.id && candidateName === entryName) return candidateNode;
+}
+return FS.Oh(parentNode, entryName);
+},
+createNode: (parentNode, entryName, entryMode, deviceNumber) => {
+parentNode = new FS.el(parentNode, entryName, entryMode, deviceNumber);
+FS.Ck(parentNode);
+return parentNode;
+},
+tj: (entryNode) => {
+FS.Dk(entryNode);
+},
+Ti: (entryNode) => entryNode === entryNode.parent,
+Mh: (entryNode) => !!entryNode.yi,
+isFile: (entryMode) => 32768 === (entryMode & 61440),
+Zg: (entryMode) => 16384 === (entryMode & 61440),
+wi: (entryMode) => 40960 === (entryMode & 61440),
+Si: (entryMode) => 8192 === (entryMode & 61440),
+Xl: (entryMode) => 24576 === (entryMode & 61440),
+Yl: (entryMode) => 4096 === (entryMode & 61440),
+en: (entryMode) => 49152 === (entryMode & 49152),
+Jl: { r: 0, "r+": 2, w: 577, "w+": 578, a: 1089, "a+": 1090 },
+cm: (modeString) => {
+var openFlags = FS.Jl[modeString];
+if ("undefined" == typeof openFlags) throw Error("Unknown file open mode: " + modeString);
+return openFlags;
+},
+uk: (openFlags) => {
+var accessString = ["r", "w", "rw"][openFlags & 3];
+openFlags & 512 && (accessString += "w");
+return accessString;
+},
+Rh: (entryNode, requestedAccess) => {
+if (FS.Ek) return 0;
+if (!requestedAccess.includes("r") || entryNode.mode & 292) {
+if ((requestedAccess.includes("w") && !(entryNode.mode & 146)) || (requestedAccess.includes("x") && !(entryNode.mode & 73))) return 2;
+} else return 2;
+return 0;
+},
+$l: (parentNode) => {
+var lookupError = FS.Rh(parentNode, "x");
+return lookupError ? lookupError : parentNode.Lg.Oh ? 0 : 2;
+},
+Lj: (parentNode, entryName) => {
+try {
+return (FS.Bh(parentNode, entryName), 20);
+} catch (missingEntry) {}
+return FS.Rh(parentNode, "wx");
+},
+Zi: (parentNode, entryName, expectDirectory) => {
+try {
+var targetNode = FS.Bh(parentNode, entryName);
+} catch (lookupFailure) {
+return lookupFailure.rh;
+}
+if ((parentNode = FS.Rh(parentNode, "wx"))) return parentNode;
+if (expectDirectory) {
+if (!FS.Zg(targetNode.mode)) return 54;
+if (FS.Ti(targetNode) || FS.Gh(targetNode) === FS.Qi()) return 10;
+} else if (FS.Zg(targetNode.mode)) return 31;
+return 0;
+},
+am: (entryNode, openFlags) =>
+entryNode
+? FS.wi(entryNode.mode)
+? 32
+: FS.Zg(entryNode.mode) && ("r" !== FS.uk(openFlags) || openFlags & 512)
+? 31
+: FS.Rh(entryNode, FS.uk(openFlags))
+: 44,
+fl: 4096,
+fm: (firstDescriptor = 0, lastDescriptor = FS.fl) => {
+for (; firstDescriptor <= lastDescriptor; firstDescriptor++) if (!FS.streams[firstDescriptor]) return firstDescriptor;
+throw new FS.Ig(33);
+},
+Zh: (descriptor) => FS.streams[descriptor],
+kk: (streamFields, firstDescriptor, lastDescriptor) => {
+FS.Ki ||
+((FS.Ki = function () {
+this.dj = {};
+}),
+(FS.Ki.prototype = {}),
+Object.defineProperties(FS.Ki.prototype, {
+object: {
+get: function () {
+return this.node;
+},
+set: function (newNode) {
+this.node = newNode;
+}
+},
+flags: {
+get: function () {
+return this.dj.flags;
+},
+set: function (newFlags) {
+this.dj.flags = newFlags;
+}
+},
+position: {
+get: function () {
+return this.dj.position;
+},
+set: function (newPosition) {
+this.dj.position = newPosition;
+}
+}
+}));
+streamFields = Object.assign(new FS.Ki(), streamFields);
+firstDescriptor = FS.fm(firstDescriptor, lastDescriptor);
+streamFields.si = firstDescriptor;
+return (FS.streams[firstDescriptor] = streamFields);
+},
+ml: (descriptor) => {
+FS.streams[descriptor] = null;
+},
+ll: {
+open: (deviceStream) => {
+deviceStream.Og = FS.Kl(deviceStream.node.Ci).Og;
+deviceStream.Og.open && deviceStream.Og.open(deviceStream);
+},
+uh: () => {
+throw new FS.Ig(70);
+}
+},
+Jj: (deviceNumber) => deviceNumber >> 8,
+mn: (deviceNumber) => deviceNumber & 255,
+Ph: (majorNumber, minorNumber) => (majorNumber << 8) | minorNumber,
+Sj: (deviceNumber, streamOps) => {
+FS.qk[deviceNumber] = { Og: streamOps };
+},
+Kl: (deviceNumber) => FS.qk[deviceNumber],
+Ak: (pendingMounts) => {
+var mountList = [];
+for (pendingMounts = [pendingMounts]; pendingMounts.length;) {
+var currentMount = pendingMounts.pop();
+mountList.push(currentMount);
+pendingMounts.push.apply(pendingMounts, currentMount.zi);
+}
+return mountList;
+},
+Xk: (populateFromStorage, onComplete) => {
+function finishSync(syncError) {
+FS.fj--;
+return onComplete(syncError);
+}
+function onMountSynced(mountError) {
+if (mountError) {
+if (!onMountSynced.Dl) return ((onMountSynced.Dl = !0), finishSync(mountError));
+} else ++completedMounts >= mountList.length && finishSync(null);
+}
+"function" == typeof populateFromStorage && ((onComplete = populateFromStorage), (populateFromStorage = !1));
+FS.fj++;
+1 < FS.fj &&
+printErr(
+"warning: " +
+FS.fj +
+" FS.syncfs operations in flight at once, probably just doing extra work"
+);
+var mountList = FS.Ak(FS.root.Sg),
+completedMounts = 0;
+mountList.forEach((mountedVolume) => {
+if (!mountedVolume.type.Xk) return onMountSynced(null);
+mountedVolume.type.Xk(mountedVolume, populateFromStorage, onMountSynced);
+});
+},
+Sg: (fileSystemType, mountOptions, mountPath) => {
+var isRoot = "/" === mountPath,
+detached = !mountPath;
+if (isRoot && FS.root) throw new FS.Ig(10);
+if (!isRoot && !detached) {
+var mountPointNode = FS.Qg(mountPath, { vj: !1 });
+mountPath = mountPointNode.path;
+mountPointNode = mountPointNode.node;
+if (FS.Mh(mountPointNode)) throw new FS.Ig(10);
+if (!FS.Zg(mountPointNode.mode)) throw new FS.Ig(54);
+}
+mountOptions = { type: fileSystemType, vn: mountOptions, Kk: mountPath, zi: [] };
+fileSystemType = fileSystemType.Sg(mountOptions);
+fileSystemType.Sg = mountOptions;
+mountOptions.root = fileSystemType;
+isRoot ? (FS.root = fileSystemType) : mountPointNode && ((mountPointNode.yi = mountOptions), mountPointNode.Sg && mountPointNode.Sg.zi.push(mountOptions));
+return fileSystemType;
+},
+Hn: (mountPath) => {
+mountPath = FS.Qg(mountPath, { vj: !1 });
+if (!FS.Mh(mountPath.node)) throw new FS.Ig(28);
+mountPath = mountPath.node;
+var mountedVolume = mountPath.yi,
+subtree = FS.Ak(mountedVolume);
+Object.keys(FS.vh).forEach((bucketCursor) => {
+for (bucketCursor = FS.vh[bucketCursor]; bucketCursor;) {
+var nextNode = bucketCursor.Qh;
+subtree.includes(bucketCursor.Sg) && FS.tj(bucketCursor);
+bucketCursor = nextNode;
+}
+});
+mountPath.yi = null;
+mountPath.Sg.zi.splice(mountPath.Sg.zi.indexOf(mountedVolume), 1);
+},
+Oh: (parentNode, entryName) => parentNode.Lg.Oh(parentNode, entryName),
+Ch: (entryPath, entryMode, deviceNumber) => {
+var parentNode = FS.Qg(entryPath, { parent: !0 }).node;
+entryPath = PATH.Eh(entryPath);
+if (!entryPath || "." === entryPath || ".." === entryPath) throw new FS.Ig(28);
+var creationError = FS.Lj(parentNode, entryPath);
+if (creationError) throw new FS.Ig(creationError);
+if (!parentNode.Lg.Ch) throw new FS.Ig(63);
+return parentNode.Lg.Ch(parentNode, entryPath, entryMode, deviceNumber);
+},
+create: (filePath, permissions) => {
+permissions = permissions !== undefinedSentinel ? permissions : 438;
+return FS.Ch(filePath, (permissions & 4095) | 32768, 0);
+},
+lh: (directoryPath, permissions) => {
+permissions = permissions !== undefinedSentinel ? permissions : 511;
+return FS.Ch(directoryPath, (permissions & 1023) | 16384, 0);
+},
+nn: (directoryPath, permissions) => {
+directoryPath = directoryPath.split("/");
+for (var partialPath = "", partIndex = 0; partIndex < directoryPath.length; ++partIndex)
+if (directoryPath[partIndex]) {
+partialPath += "/" + directoryPath[partIndex];
+try {
+FS.lh(partialPath, permissions);
+} catch (directoryError) {
+if (20 != directoryError.rh) throw directoryError;
+}
+}
+},
+aj: (devicePath, permissions, deviceNumber) => {
+"undefined" == typeof deviceNumber && ((deviceNumber = permissions), (permissions = 438));
+return FS.Ch(devicePath, permissions | 8192, deviceNumber);
+},
+Jh: (targetPath, linkPath) => {
+if (!PATH_FS.resolve(targetPath)) throw new FS.Ig(44);
+var parentNode = FS.Qg(linkPath, { parent: !0 }).node;
+if (!parentNode) throw new FS.Ig(44);
+linkPath = PATH.Eh(linkPath);
+var creationError = FS.Lj(parentNode, linkPath);
+if (creationError) throw new FS.Ig(creationError);
+if (!parentNode.Lg.Jh) throw new FS.Ig(63);
+return parentNode.Lg.Jh(parentNode, linkPath, targetPath);
+},
+Ei: (sourcePath, destinationPath) => {
+var sourceDirectory = PATH.dirname(sourcePath),
+destinationDirectory = PATH.dirname(destinationPath),
+sourceName = PATH.Eh(sourcePath),
+destinationName = PATH.Eh(destinationPath);
+var destinationParent = FS.Qg(sourcePath, { parent: !0 });
+var sourceParent = destinationParent.node;
+destinationParent = FS.Qg(destinationPath, { parent: !0 });
+destinationParent = destinationParent.node;
+if (!sourceParent || !destinationParent) throw new FS.Ig(44);
+if (sourceParent.Sg !== destinationParent.Sg) throw new FS.Ig(75);
+var sourceNode = FS.Bh(sourceParent, sourceName);
+sourcePath = PATH_FS.Sk(sourcePath, destinationDirectory);
+if ("." !== sourcePath.charAt(0)) throw new FS.Ig(28);
+sourcePath = PATH_FS.Sk(destinationPath, sourceDirectory);
+if ("." !== sourcePath.charAt(0)) throw new FS.Ig(55);
+try {
+var replacedNode = FS.Bh(destinationParent, destinationName);
+} catch (missingDestination) {}
+if (sourceNode !== replacedNode) {
+destinationPath = FS.Zg(sourceNode.mode);
+if ((sourceName = FS.Zi(sourceParent, sourceName, destinationPath))) throw new FS.Ig(sourceName);
+if ((sourceName = replacedNode ? FS.Zi(destinationParent, destinationName, destinationPath) : FS.Lj(destinationParent, destinationName))) throw new FS.Ig(sourceName);
+if (!sourceParent.Lg.Ei) throw new FS.Ig(63);
+if (FS.Mh(sourceNode) || (replacedNode && FS.Mh(replacedNode))) throw new FS.Ig(10);
+if (destinationParent !== sourceParent && (sourceName = FS.Rh(sourceParent, "w"))) throw new FS.Ig(sourceName);
+FS.Dk(sourceNode);
+try {
+sourceParent.Lg.Ei(sourceNode, destinationParent, destinationName);
+} catch (renameFailure) {
+throw renameFailure;
+} finally {
+FS.Ck(sourceNode);
+}
+}
+},
+Fi: (directoryPath) => {
+var parentNode = FS.Qg(directoryPath, { parent: !0 }).node;
+directoryPath = PATH.Eh(directoryPath);
+var directoryNode = FS.Bh(parentNode, directoryPath),
+removalError = FS.Zi(parentNode, directoryPath, !0);
+if (removalError) throw new FS.Ig(removalError);
+if (!parentNode.Lg.Fi) throw new FS.Ig(63);
+if (FS.Mh(directoryNode)) throw new FS.Ig(10);
+parentNode.Lg.Fi(parentNode, directoryPath);
+FS.tj(directoryNode);
+},
+Di: (directoryPath) => {
+directoryPath = FS.Qg(directoryPath, { sh: !0 }).node;
+if (!directoryPath.Lg.Di) throw new FS.Ig(54);
+return directoryPath.Lg.Di(directoryPath);
+},
+ji: (filePath) => {
+var parentNode = FS.Qg(filePath, { parent: !0 }).node;
+if (!parentNode) throw new FS.Ig(44);
+filePath = PATH.Eh(filePath);
+var fileNode = FS.Bh(parentNode, filePath),
+removalError = FS.Zi(parentNode, filePath, !1);
+if (removalError) throw new FS.Ig(removalError);
+if (!parentNode.Lg.ji) throw new FS.Ig(63);
+if (FS.Mh(fileNode)) throw new FS.Ig(10);
+parentNode.Lg.ji(parentNode, filePath);
+FS.tj(fileNode);
+},
+Sh: (linkPath) => {
+linkPath = FS.Qg(linkPath).node;
+if (!linkPath) throw new FS.Ig(44);
+if (!linkPath.Lg.Sh) throw new FS.Ig(28);
+return PATH_FS.resolve(FS.Gh(linkPath.parent), linkPath.Lg.Sh(linkPath));
+},
+stat: (entryPath, noFollow) => {
+entryPath = FS.Qg(entryPath, { sh: !noFollow }).node;
+if (!entryPath) throw new FS.Ig(44);
+if (!entryPath.Lg.th) throw new FS.Ig(63);
+return entryPath.Lg.th(entryPath);
+},
+kn: (linkPath) => FS.stat(linkPath, !0),
+Ni: (pathOrNode, permissions, noFollow) => {
+pathOrNode = "string" == typeof pathOrNode ? FS.Qg(pathOrNode, { sh: !noFollow }).node : pathOrNode;
+if (!pathOrNode.Lg.$g) throw new FS.Ig(63);
+pathOrNode.Lg.$g(pathOrNode, { mode: (permissions & 4095) | (pathOrNode.mode & -4096), timestamp: Date.now() });
+},
+fn: (linkPath, permissions) => {
+FS.Ni(linkPath, permissions, !0);
+},
+Ym: (descriptor, permissions) => {
+descriptor = FS.Zh(descriptor);
+if (!descriptor) throw new FS.Ig(8);
+FS.Ni(descriptor.node, permissions);
+},
+hk: (pathOrNode, ownerId, groupId, noFollow) => {
+pathOrNode = "string" == typeof pathOrNode ? FS.Qg(pathOrNode, { sh: !noFollow }).node : pathOrNode;
+if (!pathOrNode.Lg.$g) throw new FS.Ig(63);
+pathOrNode.Lg.$g(pathOrNode, { timestamp: Date.now() });
+},
+gn: (linkPath, ownerId, groupId) => {
+FS.hk(linkPath, ownerId, groupId, !0);
+},
+Zm: (descriptor, ownerId, groupId) => {
+descriptor = FS.Zh(descriptor);
+if (!descriptor) throw new FS.Ig(8);
+FS.hk(descriptor.node, ownerId, groupId);
+},
+truncate: (pathOrNode, requestedSize) => {
+if (0 > requestedSize) throw new FS.Ig(28);
+pathOrNode = "string" == typeof pathOrNode ? FS.Qg(pathOrNode, { sh: !0 }).node : pathOrNode;
+if (!pathOrNode.Lg.$g) throw new FS.Ig(63);
+if (FS.Zg(pathOrNode.mode)) throw new FS.Ig(31);
+if (!FS.isFile(pathOrNode.mode)) throw new FS.Ig(28);
+var accessError = FS.Rh(pathOrNode, "w");
+if (accessError) throw new FS.Ig(accessError);
+pathOrNode.Lg.$g(pathOrNode, { size: requestedSize, timestamp: Date.now() });
+},
+an: (descriptor, requestedSize) => {
+descriptor = FS.Zh(descriptor);
+if (!descriptor) throw new FS.Ig(8);
+if (0 === (descriptor.flags & 2097155)) throw new FS.Ig(28);
+FS.truncate(descriptor.node, requestedSize);
+},
+Jn: (entryPath, accessTime, modificationTime) => {
+entryPath = FS.Qg(entryPath, { sh: !0 }).node;
+entryPath.Lg.$g(entryPath, { timestamp: Math.max(accessTime, modificationTime) });
+},
+open: (pathOrNode, openFlags, creationMode) => {
+if ("" === pathOrNode) throw new FS.Ig(44);
+openFlags = "string" == typeof openFlags ? FS.cm(openFlags) : openFlags;
+creationMode = openFlags & 64 ? (("undefined" == typeof creationMode ? 438 : creationMode) & 4095) | 32768 : 0;
+if ("object" == typeof pathOrNode) var openedNode = pathOrNode;
+else {
+pathOrNode = PATH.normalize(pathOrNode);
+try {
+openedNode = FS.Qg(pathOrNode, { sh: !(openFlags & 131072) }).node;
+} catch (missingEntry) {}
+}
+var createdFile = !1;
+if (openFlags & 64)
+if (openedNode) {
+if (openFlags & 128) throw new FS.Ig(20);
+} else ((openedNode = FS.Ch(pathOrNode, creationMode, 0)), (createdFile = !0));
+if (!openedNode) throw new FS.Ig(44);
+FS.Si(openedNode.mode) && (openFlags &= -513);
+if (openFlags & 65536 && !FS.Zg(openedNode.mode)) throw new FS.Ig(54);
+if (!createdFile && (creationMode = FS.am(openedNode, openFlags))) throw new FS.Ig(creationMode);
+openFlags & 512 && !createdFile && FS.truncate(openedNode, 0);
+openFlags &= -131713;
+openedNode = FS.kk({
+node: openedNode,
+path: FS.Gh(openedNode),
+flags: openFlags,
+seekable: !0,
+position: 0,
+Og: openedNode.Og,
+Fm: [],
+error: !1
+});
+openedNode.Og.open && openedNode.Og.open(openedNode);
+!k.logReadFiles || openFlags & 1 || (FS.Qj || (FS.Qj = {}), pathOrNode in FS.Qj || (FS.Qj[pathOrNode] = 1));
+return openedNode;
+},
+close: (fileStream) => {
+if (FS.ui(fileStream)) throw new FS.Ig(8);
+fileStream.Bj && (fileStream.Bj = null);
+try {
+fileStream.Og.close && fileStream.Og.close(fileStream);
+} catch (closeError) {
+throw closeError;
+} finally {
+FS.ml(fileStream.si);
+}
+fileStream.si = null;
+},
+ui: (fileStream) => null === fileStream.si,
+uh: (fileStream, seekOffset, seekOrigin) => {
+if (FS.ui(fileStream)) throw new FS.Ig(8);
+if (!fileStream.seekable || !fileStream.Og.uh) throw new FS.Ig(70);
+if (0 != seekOrigin && 1 != seekOrigin && 2 != seekOrigin) throw new FS.Ig(28);
+fileStream.position = fileStream.Og.uh(fileStream, seekOffset, seekOrigin);
+fileStream.Fm = [];
+return fileStream.position;
+},
+read: (fileStream, readBuffer, bufferOffset, byteCount, filePosition) => {
+if (0 > byteCount || 0 > filePosition) throw new FS.Ig(28);
+if (FS.ui(fileStream)) throw new FS.Ig(8);
+if (1 === (fileStream.flags & 2097155)) throw new FS.Ig(8);
+if (FS.Zg(fileStream.node.mode)) throw new FS.Ig(31);
+if (!fileStream.Og.read) throw new FS.Ig(28);
+var hasExplicitPosition = "undefined" != typeof filePosition;
+if (!hasExplicitPosition) filePosition = fileStream.position;
+else if (!fileStream.seekable) throw new FS.Ig(70);
+readBuffer = fileStream.Og.read(fileStream, readBuffer, bufferOffset, byteCount, filePosition);
+hasExplicitPosition || (fileStream.position += readBuffer);
+return readBuffer;
+},
+write: (fileStream, writeBuffer, bufferOffset, byteCount, filePosition, canOwnBuffer) => {
+if (0 > byteCount || 0 > filePosition) throw new FS.Ig(28);
+if (FS.ui(fileStream)) throw new FS.Ig(8);
+if (0 === (fileStream.flags & 2097155)) throw new FS.Ig(8);
+if (FS.Zg(fileStream.node.mode)) throw new FS.Ig(31);
+if (!fileStream.Og.write) throw new FS.Ig(28);
+fileStream.seekable && fileStream.flags & 1024 && FS.uh(fileStream, 0, 2);
+var hasExplicitPosition = "undefined" != typeof filePosition;
+if (!hasExplicitPosition) filePosition = fileStream.position;
+else if (!fileStream.seekable) throw new FS.Ig(70);
+writeBuffer = fileStream.Og.write(fileStream, writeBuffer, bufferOffset, byteCount, filePosition, canOwnBuffer);
+hasExplicitPosition || (fileStream.position += writeBuffer);
+return writeBuffer;
+},
+ni: (fileStream, allocationOffset, allocationLength) => {
+if (FS.ui(fileStream)) throw new FS.Ig(8);
+if (0 > allocationOffset || 0 >= allocationLength) throw new FS.Ig(28);
+if (0 === (fileStream.flags & 2097155)) throw new FS.Ig(8);
+if (!FS.isFile(fileStream.node.mode) && !FS.Zg(fileStream.node.mode)) throw new FS.Ig(43);
+if (!fileStream.Og.ni) throw new FS.Ig(138);
+fileStream.Og.ni(fileStream, allocationOffset, allocationLength);
+},
+ai: (fileStream, mappingLength, filePosition, protectionFlags, mappingFlags) => {
+if (0 !== (protectionFlags & 2) && 0 === (mappingFlags & 2) && 2 !== (fileStream.flags & 2097155)) throw new FS.Ig(2);
+if (1 === (fileStream.flags & 2097155)) throw new FS.Ig(2);
+if (!fileStream.Og.ai) throw new FS.Ig(43);
+return fileStream.Og.ai(fileStream, mappingLength, filePosition, protectionFlags, mappingFlags);
+},
+di: (fileStream, mappedBytes, fileOffset, byteCount, syncFlags) => (fileStream && fileStream.Og.di ? fileStream.Og.di(fileStream, mappedBytes, fileOffset, byteCount, syncFlags) : 0),
+sn: () => 0,
+Gj: (fileStream, requestCode, requestArgument) => {
+if (!fileStream.Og.Gj) throw new FS.Ig(59);
+return fileStream.Og.Gj(fileStream, requestCode, requestArgument);
+},
+zn: (filePath, readOptions = {}) => {
+readOptions.flags = readOptions.flags || 0;
+readOptions.encoding = readOptions.encoding || "binary";
+if ("utf8" !== readOptions.encoding && "binary" !== readOptions.encoding)
+throw Error('Invalid encoding type "' + readOptions.encoding + '"');
+var fileContents,
+inputStream = FS.open(filePath, readOptions.flags);
+filePath = FS.stat(filePath).size;
+var fileBytes = new Uint8Array(filePath);
+FS.read(inputStream, fileBytes, 0, filePath, 0);
+"utf8" === readOptions.encoding ? (fileContents = UTF8ArrayToString(fileBytes, 0)) : "binary" === readOptions.encoding && (fileContents = fileBytes);
+FS.close(inputStream);
+return fileContents;
+},
+Pn: (filePath, fileData, writeOptions = {}) => {
+writeOptions.flags = writeOptions.flags || 577;
+filePath = FS.open(filePath, writeOptions.flags, writeOptions.mode);
+if ("string" == typeof fileData) {
+var encodedBytes = new Uint8Array(lengthBytesUTF8(fileData) + 1);
+fileData = stringToUTF8Array(fileData, encodedBytes, 0, encodedBytes.length);
+FS.write(filePath, encodedBytes, 0, fileData, undefinedSentinel, writeOptions.jl);
+} else if (ArrayBuffer.isView(fileData)) FS.write(filePath, fileData, 0, fileData.byteLength, undefinedSentinel, writeOptions.jl);
+else throw Error("Unsupported data type");
+FS.close(filePath);
+},
+Qi: () => FS.nk,
+Nm: (directoryPath) => {
+directoryPath = FS.Qg(directoryPath, { sh: !0 });
+if (null === directoryPath.node) throw new FS.Ig(44);
+if (!FS.Zg(directoryPath.node.mode)) throw new FS.Ig(54);
+var permissionError = FS.Rh(directoryPath.node, "x");
+if (permissionError) throw new FS.Ig(permissionError);
+FS.nk = directoryPath.path;
+},
+ol: () => {
+FS.lh("/tmp");
+FS.lh("/home");
+FS.lh("/home/web_user");
+},
+nl: () => {
+FS.lh("/dev");
+FS.Sj(FS.Ph(1, 3), { read: () => 0, write: (nullStream, discardedBytes, inputOffset, inputLength) => inputLength });
+FS.aj("/dev/null", FS.Ph(1, 3));
+TTY.register(FS.Ph(5, 0), TTY.zl);
+TTY.register(FS.Ph(6, 0), TTY.yl);
+FS.aj("/dev/tty", FS.Ph(5, 0));
+FS.aj("/dev/tty1", FS.Ph(6, 0));
+var randomByteReader = initRandomByte();
+FS.Fh("/dev", "random", randomByteReader);
+FS.Fh("/dev", "urandom", randomByteReader);
+FS.lh("/dev/shm");
+FS.lh("/dev/shm/tmp");
+},
+ql: () => {
+FS.lh("/proc");
+var procSelfNode = FS.lh("/proc/self");
+FS.lh("/proc/self/fd");
+FS.Sg(
+{
+Sg: () => {
+var descriptorDirectory = FS.createNode(procSelfNode, "fd", 16895, 73);
+descriptorDirectory.Lg = {
+Oh: (linkNode, descriptorName) => {
+var linkedStream = FS.Zh(+descriptorName);
+if (!linkedStream) throw new FS.Ig(8);
+linkNode = { parent: null, Sg: { Kk: "fake" }, Lg: { Sh: () => linkedStream.path } };
+return (linkNode.parent = linkNode);
+}
+};
+return descriptorDirectory;
+}
+},
+{},
+"/proc/self/fd"
+);
+},
+rl: () => {
+k.stdin ? FS.Fh("/dev", "stdin", k.stdin) : FS.Jh("/dev/tty", "/dev/stdin");
+k.stdout ? FS.Fh("/dev", "stdout", null, k.stdout) : FS.Jh("/dev/tty", "/dev/stdout");
+k.stderr ? FS.Fh("/dev", "stderr", null, k.stderr) : FS.Jh("/dev/tty1", "/dev/stderr");
+FS.open("/dev/stdin", 0);
+FS.open("/dev/stdout", 1);
+FS.open("/dev/stderr", 1);
+},
+sk: () => {
+FS.Ig ||
+((FS.Ig = function (errorNumber, errorNode) {
+this.node = errorNode;
+this.vm = function (nextErrorNumber) {
+this.rh = nextErrorNumber;
+};
+this.vm(errorNumber);
+this.message = "FS error";
+}),
+(FS.Ig.prototype = Error()),
+(FS.Ig.prototype.constructor = FS.Ig),
+[44].forEach((cachedErrorNumber) => {
+FS.xj[cachedErrorNumber] = new FS.Ig(cachedErrorNumber);
+FS.xj[cachedErrorNumber].stack = "<generic error, no stack>";
+}));
+},
+Xj: () => {
+FS.sk();
+FS.vh = Array(4096);
+FS.Sg(MEMFS, {}, "/");
+FS.ol();
+FS.nl();
+FS.ql();
+FS.Hl = { MEMFS: MEMFS };
+},
+Ah: (stdinHandler, stdoutHandler, stderrHandler) => {
+FS.Ah.Ej = !0;
+FS.sk();
+k.stdin = stdinHandler || k.stdin;
+k.stdout = stdoutHandler || k.stdout;
+k.stderr = stderrHandler || k.stderr;
+FS.rl();
+},
+yn: () => {
+FS.Ah.Ej = !1;
+for (var streamIndex = 0; streamIndex < FS.streams.length; streamIndex++) {
+var openStream = FS.streams[streamIndex];
+openStream && FS.close(openStream);
+}
+},
+zj: (allowRead, allowWrite) => {
+var permissionBits = 0;
+allowRead && (permissionBits |= 365);
+allowWrite && (permissionBits |= 146);
+return permissionBits;
+},
+$m: (lookupPath, skipFinalLink) => {
+lookupPath = FS.lj(lookupPath, skipFinalLink);
+return lookupPath.uj ? lookupPath.object : null;
+},
+lj: (requestedPath, skipFinalLink) => {
+try {
+var lookupResult = FS.Qg(requestedPath, { sh: !skipFinalLink });
+requestedPath = lookupResult.path;
+} catch (initialLookupError) {}
+var pathInfo = {
+Ti: !1,
+uj: !1,
+error: 0,
+name: null,
+path: null,
+object: null,
+hm: !1,
+jm: null,
+im: null
+};
+try {
+((lookupResult = FS.Qg(requestedPath, { parent: !0 })),
+(pathInfo.hm = !0),
+(pathInfo.jm = lookupResult.path),
+(pathInfo.im = lookupResult.node),
+(pathInfo.name = PATH.Eh(requestedPath)),
+(lookupResult = FS.Qg(requestedPath, { sh: !skipFinalLink })),
+(pathInfo.uj = !0),
+(pathInfo.path = lookupResult.path),
+(pathInfo.object = lookupResult.node),
+(pathInfo.name = lookupResult.node.name),
+(pathInfo.Ti = "/" === lookupResult.path));
+} catch (pathLookupError) {
+pathInfo.error = pathLookupError.rh;
+}
+return pathInfo;
+},
+Rm: (parentPath, relativePath) => {
+parentPath = "string" == typeof parentPath ? parentPath : FS.Gh(parentPath);
+for (relativePath = relativePath.split("/").reverse(); relativePath.length;) {
+var pathComponent = relativePath.pop();
+if (pathComponent) {
+var childPath = PATH.Nh(parentPath, pathComponent);
+try {
+FS.lh(childPath);
+} catch (directoryCreationError) {}
+parentPath = childPath;
+}
+}
+return childPath;
+},
+pl: (parentNode, fileName, initialProperties, allowRead, allowWrite) => {
+parentNode = PATH.Nh("string" == typeof parentNode ? parentNode : FS.Gh(parentNode), fileName);
+return FS.create(parentNode, FS.zj(allowRead, allowWrite));
+},
+jk: (parentNode, fileName, fileData, allowRead, allowWrite, canOwnBuffer) => {
+var dataFile = fileName;
+parentNode && ((parentNode = "string" == typeof parentNode ? parentNode : FS.Gh(parentNode)), (dataFile = fileName ? PATH.Nh(parentNode, fileName) : parentNode));
+parentNode = FS.zj(allowRead, allowWrite);
+dataFile = FS.create(dataFile, parentNode);
+if (fileData) {
+if ("string" == typeof fileData) {
+fileName = Array(fileData.length);
+allowRead = 0;
+for (allowWrite = fileData.length; allowRead < allowWrite; ++allowRead) fileName[allowRead] = fileData.charCodeAt(allowRead);
+fileData = fileName;
+}
+FS.Ni(dataFile, parentNode | 146);
+fileName = FS.open(dataFile, 577);
+FS.write(fileName, fileData, 0, fileData.length, 0, canOwnBuffer);
+FS.close(fileName);
+FS.Ni(dataFile, parentNode);
+}
+return dataFile;
+},
+Fh: (parentNode, deviceName, readByte, writeByte) => {
+parentNode = PATH.Nh("string" == typeof parentNode ? parentNode : FS.Gh(parentNode), deviceName);
+deviceName = FS.zj(!!readByte, !!writeByte);
+FS.Fh.Jj || (FS.Fh.Jj = 64);
+var deviceNumber = FS.Ph(FS.Fh.Jj++, 0);
+FS.Sj(deviceNumber, {
+open: (deviceStream) => {
+deviceStream.seekable = !1;
+},
+close: () => {
+writeByte && writeByte.buffer && writeByte.buffer.length && writeByte(10);
+},
+read: (deviceStream, targetBuffer, targetOffset, requestedLength) => {
+for (var bytesRead = 0, inputIndex = 0; inputIndex < requestedLength; inputIndex++) {
+try {
+var inputByte = readByte();
+} catch (deviceReadError) {
+throw new FS.Ig(29);
+}
+if (inputByte === undefinedSentinel && 0 === bytesRead) throw new FS.Ig(6);
+if (null === inputByte || inputByte === undefinedSentinel) break;
+bytesRead++;
+targetBuffer[targetOffset + inputIndex] = inputByte;
+}
+bytesRead && (deviceStream.node.timestamp = Date.now());
+return bytesRead;
+},
+write: (deviceStream, sourceBuffer, sourceOffset, requestedLength) => {
+for (var bytesWritten = 0; bytesWritten < requestedLength; bytesWritten++)
+try {
+writeByte(sourceBuffer[sourceOffset + bytesWritten]);
+} catch (deviceWriteError) {
+throw new FS.Ig(29);
+}
+requestedLength && (deviceStream.node.timestamp = Date.now());
+return bytesWritten;
+}
+});
+return FS.aj(parentNode, deviceName, deviceNumber);
+},
+wj: (lazyNode) => {
+if (lazyNode.Gk || lazyNode.Zl || lazyNode.link || lazyNode.Ng) return !0;
+if ("undefined" != typeof XMLHttpRequest)
+throw Error(
+"Lazy loading should have been performed (contents set) in createLazyFile, but it was not. Lazy loading only works in web workers. Use --embed-file or --preload-file in emcc on the main thread."
+);
+if (readText)
+try {
+((lazyNode.Ng = intArrayFromString(readText(lazyNode.url), !0)), (lazyNode.Rg = lazyNode.Ng.length));
+} catch (lazyLoadError) {
+throw new FS.Ig(29);
+}
+else throw Error("Cannot load without read() or XMLHttpRequest.");
+},
+Qm: (parentNode, fileName, resourceUrl, allowRead, allowWrite) => {
+if ("undefined" != typeof XMLHttpRequest)
+throw "Cannot do synchronous binary XHRs outside webworkers in modern browsers. Use --embed-file or --preload-file in emcc";
+resourceUrl = { Gk: !1, url: resourceUrl };
+var lazyFile = FS.pl(parentNode, fileName, resourceUrl, allowRead, allowWrite);
+resourceUrl.Ng ? (lazyFile.Ng = resourceUrl.Ng) : resourceUrl.url && ((lazyFile.Ng = null), (lazyFile.url = resourceUrl.url));
+Object.defineProperties(lazyFile, {
+Rg: {
+get: function () {
+return this.Ng.length;
+}
+}
+});
+var wrappedOperations = {};
+Object.keys(lazyFile.Og).forEach((operationName) => {
+var originalOperation = lazyFile.Og[operationName];
+wrappedOperations[operationName] = function () {
+FS.wj(lazyFile);
+return originalOperation.apply(null, arguments);
+};
+});
+wrappedOperations.read = (lazyStream, readBuffer, bufferOffset, readLength, filePosition) => {
+FS.wj(lazyFile);
+lazyStream = lazyStream.node.Ng;
+if (filePosition >= lazyStream.length) readBuffer = 0;
+else {
+readLength = Math.min(lazyStream.length - filePosition, readLength);
+if (lazyStream.slice) for (var byteIndex = 0; byteIndex < readLength; byteIndex++) readBuffer[bufferOffset + byteIndex] = lazyStream[filePosition + byteIndex];
+else for (byteIndex = 0; byteIndex < readLength; byteIndex++) readBuffer[bufferOffset + byteIndex] = lazyStream.get(filePosition + byteIndex);
+readBuffer = readLength;
+}
+return readBuffer;
+};
+wrappedOperations.ai = () => {
+FS.wj(lazyFile);
+abortRuntime();
+throw new FS.Ig(48);
+};
+lazyFile.Og = wrappedOperations;
+return lazyFile;
+},
+Sm: (parentPath, fileName, sourceData, allowRead, allowWrite, onPreloaded, onPreloadError, skipFileCreation, canOwnBuffer, beforeFileCreation) => {
+function processPreload(sourceBytes) {
+function finishPreload(processedBytes) {
+beforeFileCreation && beforeFileCreation();
+skipFileCreation || FS.jk(parentPath, fileName, processedBytes, allowRead, allowWrite, canOwnBuffer);
+onPreloaded && onPreloaded();
+removeRunDependency(dependencyId);
+}
+Browser.Rl(sourceBytes, resolvedPath, finishPreload, () => {
+onPreloadError && onPreloadError();
+removeRunDependency(dependencyId);
+}) || finishPreload(sourceBytes);
+}
+var resolvedPath = fileName ? PATH_FS.resolve(PATH.Nh(parentPath, fileName)) : parentPath,
+dependencyId = "cp " + resolvedPath;
+addRunDependency(dependencyId);
+"string" == typeof sourceData ? asyncLoad(sourceData, (downloadedBytes) => processPreload(downloadedBytes), onPreloadError) : processPreload(sourceData);
+},
+indexedDB: () =>
+window.indexedDB || window.mozIndexedDB || window.webkitIndexedDB || window.msIndexedDB,
+ck: () => "EM_FS_" + window.location.pathname,
+dk: 20,
+li: "FILE_DATA",
+Dn: (filePaths, onSaveComplete, onSaveError) => {
+onSaveComplete = onSaveComplete || (() => {});
+onSaveError = onSaveError || (() => {});
+var databaseFactory = FS.indexedDB();
+try {
+var openRequest = databaseFactory.open(FS.ck(), FS.dk);
+} catch (databaseOpenError) {
+return onSaveError(databaseOpenError);
+}
+openRequest.onupgradeneeded = () => {
+print("creating db");
+openRequest.result.createObjectStore(FS.li);
+};
+openRequest.onsuccess = () => {
+var writeTransaction = openRequest.result.transaction([FS.li], "readwrite"),
+fileStore = writeTransaction.objectStore(FS.li),
+savedCount = 0,
+failedCount = 0,
+fileCount = filePaths.length;
+filePaths.forEach((savePath) => {
+savePath = fileStore.put(FS.lj(savePath).object.Ng, savePath);
+savePath.onsuccess = () => {
+savedCount++;
+savedCount + failedCount == fileCount && (0 == failedCount ? onSaveComplete() : onSaveError());
+};
+savePath.onerror = () => {
+failedCount++;
+savedCount + failedCount == fileCount && (0 == failedCount ? onSaveComplete() : onSaveError());
+};
+});
+writeTransaction.onerror = onSaveError;
+};
+openRequest.onerror = onSaveError;
+},
+hn: (filePaths, onRestoreComplete, onRestoreError) => {
+onRestoreComplete = onRestoreComplete || (() => {});
+onRestoreError = onRestoreError || (() => {});
+var databaseFactory = FS.indexedDB();
+try {
+var openRequest = databaseFactory.open(FS.ck(), FS.dk);
+} catch (databaseOpenError) {
+return onRestoreError(databaseOpenError);
+}
+openRequest.onupgradeneeded = onRestoreError;
+openRequest.onsuccess = () => {
+var fileDatabase = openRequest.result;
+try {
+var readTransaction = fileDatabase.transaction([FS.li], "readonly");
+} catch (transactionError) {
+onRestoreError(transactionError);
+return;
+}
+var fileStore = readTransaction.objectStore(FS.li),
+restoredCount = 0,
+failedCount = 0,
+fileCount = filePaths.length;
+filePaths.forEach((restorePath) => {
+var readRequest = fileStore.get(restorePath);
+readRequest.onsuccess = () => {
+FS.lj(restorePath).uj && FS.ji(restorePath);
+FS.jk(PATH.dirname(restorePath), PATH.Eh(restorePath), readRequest.result, !0, !0, !0);
+restoredCount++;
+restoredCount + failedCount == fileCount && (0 == failedCount ? onRestoreComplete() : onRestoreError());
+};
+readRequest.onerror = () => {
+failedCount++;
+restoredCount + failedCount == fileCount && (0 == failedCount ? onRestoreComplete() : onRestoreError());
+};
+});
+readTransaction.onerror = onRestoreError;
+};
+openRequest.onerror = onRestoreError;
+}
+},
+SYSCALLS = {
+Km: 5,
+il: function (directoryDescriptor, relativePath, allowEmptyPath) {
+if (PATH.Hj(relativePath)) return relativePath;
+if (-100 === directoryDescriptor) directoryDescriptor = FS.Qi();
+else {
+directoryDescriptor = FS.Zh(directoryDescriptor);
+if (!directoryDescriptor) throw new FS.Ig(8);
+directoryDescriptor = directoryDescriptor.path;
+}
+if (0 == relativePath.length) {
+if (!allowEmptyPath) throw new FS.Ig(44);
+return directoryDescriptor;
+}
+return PATH.Nh(directoryDescriptor, relativePath);
+},
+Wm: function (statFunction, filePath, statBuffer) {
+try {
+var fileStats = statFunction(filePath);
+} catch (statError) {
+if (statError && statError.node && PATH.normalize(filePath) !== PATH.normalize(FS.Gh(statError.node))) return -54;
+throw statError;
+}
+HEAP32[statBuffer >> 2] = fileStats.Cl;
+HEAP32[(statBuffer + 4) >> 2] = 0;
+HEAP32[(statBuffer + 8) >> 2] = fileStats.Fj;
+HEAP32[(statBuffer + 12) >> 2] = fileStats.mode;
+HEAP32[(statBuffer + 16) >> 2] = fileStats.gm;
+HEAP32[(statBuffer + 20) >> 2] = fileStats.uid;
+HEAP32[(statBuffer + 24) >> 2] = fileStats.Pl;
+HEAP32[(statBuffer + 28) >> 2] = fileStats.Ci;
+HEAP32[(statBuffer + 32) >> 2] = 0;
+i64Pair = [
+fileStats.size >>> 0,
+((i64Scratch = fileStats.size),
+1 <= +Math.abs(i64Scratch)
+? 0 < i64Scratch
+? (Math.min(+Math.floor(i64Scratch / 4294967296), 4294967295) | 0) >>> 0
+: ~~+Math.ceil((i64Scratch - +(~~i64Scratch >>> 0)) / 4294967296) >>> 0
+: 0)
+];
+HEAP32[(statBuffer + 40) >> 2] = i64Pair[0];
+HEAP32[(statBuffer + 44) >> 2] = i64Pair[1];
+HEAP32[(statBuffer + 48) >> 2] = 4096;
+HEAP32[(statBuffer + 52) >> 2] = fileStats.hl;
+i64Pair = [
+Math.floor(fileStats.fk.getTime() / 1e3) >>> 0,
+((i64Scratch = Math.floor(fileStats.fk.getTime() / 1e3)),
+1 <= +Math.abs(i64Scratch)
+? 0 < i64Scratch
+? (Math.min(+Math.floor(i64Scratch / 4294967296), 4294967295) | 0) >>> 0
+: ~~+Math.ceil((i64Scratch - +(~~i64Scratch >>> 0)) / 4294967296) >>> 0
+: 0)
+];
+HEAP32[(statBuffer + 56) >> 2] = i64Pair[0];
+HEAP32[(statBuffer + 60) >> 2] = i64Pair[1];
+HEAP32[(statBuffer + 64) >> 2] = 0;
+i64Pair = [
+Math.floor(fileStats.Lk.getTime() / 1e3) >>> 0,
+((i64Scratch = Math.floor(fileStats.Lk.getTime() / 1e3)),
+1 <= +Math.abs(i64Scratch)
+? 0 < i64Scratch
+? (Math.min(+Math.floor(i64Scratch / 4294967296), 4294967295) | 0) >>> 0
+: ~~+Math.ceil((i64Scratch - +(~~i64Scratch >>> 0)) / 4294967296) >>> 0
+: 0)
+];
+HEAP32[(statBuffer + 72) >> 2] = i64Pair[0];
+HEAP32[(statBuffer + 76) >> 2] = i64Pair[1];
+HEAP32[(statBuffer + 80) >> 2] = 0;
+i64Pair = [
+Math.floor(fileStats.lk.getTime() / 1e3) >>> 0,
+((i64Scratch = Math.floor(fileStats.lk.getTime() / 1e3)),
+1 <= +Math.abs(i64Scratch)
+? 0 < i64Scratch
+? (Math.min(+Math.floor(i64Scratch / 4294967296), 4294967295) | 0) >>> 0
+: ~~+Math.ceil((i64Scratch - +(~~i64Scratch >>> 0)) / 4294967296) >>> 0
+: 0)
+];
+HEAP32[(statBuffer + 88) >> 2] = i64Pair[0];
+HEAP32[(statBuffer + 92) >> 2] = i64Pair[1];
+HEAP32[(statBuffer + 96) >> 2] = 0;
+i64Pair = [
+fileStats.Fj >>> 0,
+((i64Scratch = fileStats.Fj),
+1 <= +Math.abs(i64Scratch)
+? 0 < i64Scratch
+? (Math.min(+Math.floor(i64Scratch / 4294967296), 4294967295) | 0) >>> 0
+: ~~+Math.ceil((i64Scratch - +(~~i64Scratch >>> 0)) / 4294967296) >>> 0
+: 0)
+];
+HEAP32[(statBuffer + 104) >> 2] = i64Pair[0];
+HEAP32[(statBuffer + 108) >> 2] = i64Pair[1];
+return 0;
+},
+Vm: function (mappingAddress, mappedStream, mappingLength, syncFlags, fileOffset) {
+FS.di(mappedStream, HEAPU8.slice(mappingAddress, mappingAddress + mappingLength), fileOffset, mappingLength, syncFlags);
+},
+ki: undefinedSentinel,
+get: function () {
+SYSCALLS.ki += 4;
+return HEAP32[(SYSCALLS.ki - 4) >> 2];
+},
+Ol: function (stringPointer) {
+return UTF8ToString(stringPointer);
+},
+$h: function (fileDescriptor) {
+fileDescriptor = FS.Zh(fileDescriptor);
+if (!fileDescriptor) throw new FS.Ig(8);
+return fileDescriptor;
+}
+};
+var getNow = () => performance.now();
+var Browser = {
+Kg: {
+Uj: !1,
+Ih: null,
+method: "",
+Wh: 0,
+Xh: null,
+mj: 0,
+gj: 0,
+hj: 0,
+qj: 0,
+Qk: [],
+pause: function () {
+Browser.Kg.Ih = null;
+Browser.Kg.Wh++;
+},
+resume: function () {
+Browser.Kg.Wh++;
+var savedTimingMode = Browser.Kg.gj,
+savedTimingValue = Browser.Kg.hj,
+savedLoopCallback = Browser.Kg.Xh;
+Browser.Kg.Xh = null;
+setMainLoop(savedLoopCallback, 0, !1, Browser.Kg.mj, !0);
+setMainLoopTiming(savedTimingMode, savedTimingValue);
+Browser.Kg.Ih();
+},
+Hm: function () {
+if (k.setStatus) {
+var statusMessage = k.statusMessage || "Please wait...",
+remainingBlockers = Browser.Kg.Tj,
+expectedBlockers = Browser.Kg.Xm;
+remainingBlockers
+? remainingBlockers < expectedBlockers
+? k.setStatus(statusMessage + " (" + (expectedBlockers - remainingBlockers) + "/" + expectedBlockers + ")")
+: k.setStatus(statusMessage)
+: k.setStatus("");
+}
+},
+tm: function (loopIteration) {
+aborted ||
+(k.preMainLoop && !1 === k.preMainLoop()) ||
+(callUserCallback(loopIteration), k.postMainLoop && k.postMainLoop());
+}
+},
+vi: !1,
+Oj: !1,
+Jk: [],
+On: [],
+Ah: function () {
+function refreshPointerLock() {
+Browser.Oj =
+document.pointerLockElement === k.canvas ||
+document.mozPointerLockElement === k.canvas ||
+document.webkitPointerLockElement === k.canvas ||
+document.msPointerLockElement === k.canvas;
+}
+k.preloadPlugins || (k.preloadPlugins = []);
+if (!Browser.Wl) {
+Browser.Wl = !0;
+try {
+Browser.Ri = !0;
+} catch (blobSupportError) {
+((Browser.Ri = !1),
+printErr("warning: no blob constructor, cannot create blobs with mimetypes"));
+}
+Browser.BlobBuilder =
+"undefined" != typeof MozBlobBuilder
+? MozBlobBuilder
+: "undefined" != typeof WebKitBlobBuilder
+? WebKitBlobBuilder
+: Browser.Ri
+? null
+: printErr("warning: no BlobBuilder");
+Browser.Li =
+"undefined" != typeof window
+? window.URL
+? window.URL
+: window.webkitURL
+: undefinedSentinel;
+k.Mk ||
+"undefined" != typeof Browser.Li ||
+(printErr(
+"warning: Browser does not support creating object URLs. Built-in browser image decoding will not be available."
+),
+(k.Mk = !0));
+k.preloadPlugins.push({
+canHandle: function (imagePath) {
+return !k.Mk && /\.(jpg|jpeg|png|bmp)$/i.test(imagePath);
+},
+handle: function (imageBytes, imagePath, onImageReady, onImageError) {
+var imageBlob = null;
+if (Browser.Ri)
+try {
+((imageBlob = new Blob([imageBytes], { type: Browser.yj(imagePath) })),
+imageBlob.size !== imageBytes.length &&
+(imageBlob = new Blob([new Uint8Array(imageBytes).buffer], { type: Browser.yj(imagePath) })));
+} catch (imageBlobError) {
+warnOnce(
+"Blob constructor present but fails: " + imageBlobError + "; falling back to blob builder"
+);
+}
+imageBlob ||
+((imageBlob = new Browser.BlobBuilder()), imageBlob.append(new Uint8Array(imageBytes).buffer), (imageBlob = imageBlob.getBlob()));
+var imageObjectUrl = Browser.Li.createObjectURL(imageBlob),
+imageElement = new Image();
+imageElement.onload = () => {
+imageElement.complete || abortRuntime("Image " + imagePath + " could not be decoded");
+var decodedCanvas = document.createElement("canvas");
+decodedCanvas.width = imageElement.width;
+decodedCanvas.height = imageElement.height;
+decodedCanvas.getContext("2d").drawImage(imageElement, 0, 0);
+Browser.Li.revokeObjectURL(imageObjectUrl);
+onImageReady && onImageReady(imageBytes);
+};
+imageElement.onerror = () => {
+print("Image " + imageObjectUrl + " could not be decoded");
+onImageError && onImageError();
+};
+imageElement.src = imageObjectUrl;
+}
+});
+k.preloadPlugins.push({
+canHandle: function (audioPath) {
+return !k.tn && audioPath.substr(-4) in { ".ogg": 1, ".wav": 1, ".mp3": 1 };
+},
+handle: function (audioBytes, audioPath, onAudioReady, onAudioError) {
+function finishAudio() {
+audioSettled || ((audioSettled = !0), onAudioReady && onAudioReady(audioBytes));
+}
+function failAudio() {
+audioSettled || ((audioSettled = !0), new Audio(), onAudioError && onAudioError());
+}
+var audioSettled = !1;
+if (Browser.Ri) {
+try {
+var audioSource = new Blob([audioBytes], { type: Browser.yj(audioPath) });
+} catch (audioBlobError) {
+return failAudio();
+}
+audioSource = Browser.Li.createObjectURL(audioSource);
+var audioElement = new Audio();
+audioElement.addEventListener("canplaythrough", () => finishAudio(audioElement), !1);
+audioElement.onerror = function () {
+if (!audioSettled) {
+printErr(
+"warning: browser could not fully decode audio " +
+audioPath +
+", trying slower base64 approach"
+);
+for (var encodedAudio = "", bitBuffer = 0, bufferedBits = 0, audioByteIndex = 0; audioByteIndex < audioBytes.length; audioByteIndex++)
+for (bitBuffer = (bitBuffer << 8) | audioBytes[audioByteIndex], bufferedBits += 8; 6 <= bufferedBits;) {
+var alphabetIndex = (bitBuffer >> (bufferedBits - 6)) & 63;
+bufferedBits -= 6;
+encodedAudio += "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"[alphabetIndex];
+}
+2 == bufferedBits
+? ((encodedAudio += "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"[
+(bitBuffer & 3) << 4
+]),
+(encodedAudio += "=="))
+: 4 == bufferedBits &&
+((encodedAudio += "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"[
+(bitBuffer & 15) << 2
+]),
+(encodedAudio += "="));
+audioElement.src = "data:audio/x-" + audioPath.substr(-3) + ";base64," + encodedAudio;
+finishAudio(audioElement);
+}
+};
+audioElement.src = audioSource;
+safeSetTimeout(function () {
+finishAudio(audioElement);
+}, 1e4);
+} else return failAudio();
+}
+});
+var pointerCanvas = k.canvas;
+pointerCanvas &&
+((pointerCanvas.requestPointerLock =
+pointerCanvas.requestPointerLock ||
+pointerCanvas.mozRequestPointerLock ||
+pointerCanvas.webkitRequestPointerLock ||
+pointerCanvas.msRequestPointerLock ||
+(() => {})),
+(pointerCanvas.exitPointerLock =
+document.exitPointerLock ||
+document.mozExitPointerLock ||
+document.webkitExitPointerLock ||
+document.msExitPointerLock ||
+(() => {})),
+(pointerCanvas.exitPointerLock = pointerCanvas.exitPointerLock.bind(document)),
+document.addEventListener("pointerlockchange", refreshPointerLock, !1),
+document.addEventListener("mozpointerlockchange", refreshPointerLock, !1),
+document.addEventListener("webkitpointerlockchange", refreshPointerLock, !1),
+document.addEventListener("mspointerlockchange", refreshPointerLock, !1),
+k.elementPointerLock &&
+pointerCanvas.addEventListener(
+"click",
+(pointerClick) => {
+!Browser.Oj &&
+k.canvas.requestPointerLock &&
+(k.canvas.requestPointerLock(), pointerClick.preventDefault());
+},
+!1
+));
+}
+},
+Rl: function (resourceBytes, resourceName, onResourceReady, onResourceError) {
+Browser.Ah();
+var pluginFound = !1;
+k.preloadPlugins.forEach(function (preloadPlugin) {
+!pluginFound && preloadPlugin.canHandle(resourceName) && (preloadPlugin.handle(resourceBytes, resourceName, onResourceReady, onResourceError), (pluginFound = !0));
+});
+return pluginFound;
+},
+pi: function (contextCanvas, useWebGl, setInModule, requestedAttributes) {
+if (useWebGl && k.ph && contextCanvas == k.canvas) return k.ph;
+var contextHandle;
+if (useWebGl) {
+var contextAttributes = { antialias: !1, alpha: !1, Kj: 2 };
+if (requestedAttributes) for (var attributeName in requestedAttributes) contextAttributes[attributeName] = requestedAttributes[attributeName];
+if ("undefined" != typeof GL && (contextHandle = GL.pi(contextCanvas, contextAttributes))) var renderingContext = GL.getContext(contextHandle).Dh;
+} else renderingContext = contextCanvas.getContext("2d");
+if (!renderingContext) return null;
+setInModule &&
+(useWebGl ||
+"undefined" == typeof GLctx ||
+abortRuntime(
+"cannot set in module if GLctx is used, but we are a non-GL context that would replace it"
+),
+(k.ph = renderingContext),
+useWebGl && GL.xi(contextHandle),
+(k.Im = useWebGl),
+Browser.Jk.forEach(function (contextCreatedCallback) {
+contextCreatedCallback();
+}),
+Browser.Ah());
+return renderingContext;
+},
+Tm: function () {},
+xk: !1,
+Vi: undefinedSentinel,
+hi: undefinedSentinel,
+requestFullscreen: function (lockPointer, resizeCanvas) {
+function handleFullscreenChange() {
+Browser.vi = !1;
+var canvasParent = fullscreenCanvas.parentNode;
+(document.fullscreenElement ||
+document.mozFullScreenElement ||
+document.msFullscreenElement ||
+document.webkitFullscreenElement ||
+document.webkitCurrentFullScreenElement) === canvasParent
+? ((fullscreenCanvas.exitFullscreen = Browser.exitFullscreen),
+Browser.Vi && fullscreenCanvas.requestPointerLock(),
+(Browser.vi = !0),
+Browser.hi ? Browser.wm() : Browser.Ji(fullscreenCanvas))
+: (canvasParent.parentNode.insertBefore(fullscreenCanvas, canvasParent),
+canvasParent.parentNode.removeChild(canvasParent),
+Browser.hi ? Browser.xm() : Browser.Ji(fullscreenCanvas));
+if (k.onFullScreen) k.onFullScreen(Browser.vi);
+if (k.onFullscreen) k.onFullscreen(Browser.vi);
+}
+Browser.Vi = lockPointer;
+Browser.hi = resizeCanvas;
+"undefined" == typeof Browser.Vi && (Browser.Vi = !0);
+"undefined" == typeof Browser.hi && (Browser.hi = !1);
+var fullscreenCanvas = k.canvas;
+Browser.xk ||
+((Browser.xk = !0),
+document.addEventListener("fullscreenchange", handleFullscreenChange, !1),
+document.addEventListener("mozfullscreenchange", handleFullscreenChange, !1),
+document.addEventListener("webkitfullscreenchange", handleFullscreenChange, !1),
+document.addEventListener("MSFullscreenChange", handleFullscreenChange, !1));
+var fullscreenContainer = document.createElement("div");
+fullscreenCanvas.parentNode.insertBefore(fullscreenContainer, fullscreenCanvas);
+fullscreenContainer.appendChild(fullscreenCanvas);
+fullscreenContainer.requestFullscreen =
+fullscreenContainer.requestFullscreen ||
+fullscreenContainer.mozRequestFullScreen ||
+fullscreenContainer.msRequestFullscreen ||
+(fullscreenContainer.webkitRequestFullscreen
+? () => fullscreenContainer.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT)
+: null) ||
+(fullscreenContainer.webkitRequestFullScreen
+? () => fullscreenContainer.webkitRequestFullScreen(Element.ALLOW_KEYBOARD_INPUT)
+: null);
+fullscreenContainer.requestFullscreen();
+},
+exitFullscreen: function () {
+if (!Browser.vi) return !1;
+(
+document.exitFullscreen ||
+document.cancelFullScreen ||
+document.mozCancelFullScreen ||
+document.msExitFullscreen ||
+document.webkitCancelFullScreen ||
+function () {}
+).apply(document, []);
+return !0;
+},
+ei: 0,
+Gl: function (frameCallback) {
+var currentTimeMs = Date.now();
+if (0 === Browser.ei) Browser.ei = currentTimeMs + 1e3 / 60;
+else for (; currentTimeMs + 2 >= Browser.ei;) Browser.ei += 1e3 / 60;
+setTimeout(frameCallback, Math.max(Browser.ei - currentTimeMs, 0));
+},
+requestAnimationFrame: function (frameCallback) {
+if ("function" == typeof requestAnimationFrame) requestAnimationFrame(frameCallback);
+else {
+var fallbackScheduler = Browser.Gl;
+fallbackScheduler(frameCallback);
+}
+},
+Cn: function (timeoutCallback) {
+return safeSetTimeout(timeoutCallback);
+},
+Bn: function (frameCallback) {
+return Browser.requestAnimationFrame(function () {
+callUserCallback(frameCallback);
+});
+},
+yj: function (mediaPath) {
+return {
+jpg: "image/jpeg",
+jpeg: "image/jpeg",
+png: "image/png",
+bmp: "image/bmp",
+ogg: "audio/ogg",
+wav: "audio/wav",
+mp3: "audio/mpeg"
+}[mediaPath.substr(mediaPath.lastIndexOf(".") + 1)];
+},
+getUserMedia: function (mediaConstraints) {
+window.getUserMedia ||
+(window.getUserMedia = navigator.getUserMedia || navigator.mozGetUserMedia);
+window.getUserMedia(mediaConstraints);
+},
+Ll: function (mouseEvent) {
+return mouseEvent.movementX || mouseEvent.mozMovementX || mouseEvent.webkitMovementX || 0;
+},
+Ml: function (mouseEvent) {
+return mouseEvent.movementY || mouseEvent.mozMovementY || mouseEvent.webkitMovementY || 0;
+},
+cn: function (wheelEvent) {
+switch (wheelEvent.type) {
+case "DOMMouseScroll":
+var wheelDelta = wheelEvent.detail / 3;
+break;
+case "mousewheel":
+wheelDelta = wheelEvent.wheelDelta / 120;
+break;
+case "wheel":
+wheelDelta = wheelEvent.deltaY;
+switch (wheelEvent.deltaMode) {
+case 0:
+wheelDelta /= 100;
+break;
+case 1:
+wheelDelta /= 3;
+break;
+case 2:
+wheelDelta *= 80;
+break;
+default:
+throw "unrecognized mouse wheel delta mode: " + wheelEvent.deltaMode;
+}
+break;
+default:
+throw "unrecognized mouse wheel event: " + wheelEvent.type;
+}
+return wheelDelta;
+},
+bi: 0,
+ci: 0,
+Ai: 0,
+Bi: 0,
+touches: {},
+Ik: {},
+Mm: function (pointerEvent) {
+if (Browser.Oj)
+("mousemove" != pointerEvent.type && "mozMovementX" in pointerEvent
+? (Browser.Ai = Browser.Bi = 0)
+: ((Browser.Ai = Browser.Ll(pointerEvent)), (Browser.Bi = Browser.Ml(pointerEvent))),
+"undefined" != typeof SDL
+? ((Browser.bi = SDL.bi + Browser.Ai), (Browser.ci = SDL.ci + Browser.Bi))
+: ((Browser.bi += Browser.Ai), (Browser.ci += Browser.Bi)));
+else {
+var boundsOrPoint = k.canvas.getBoundingClientRect(),
+canvasWidth = k.canvas.width,
+canvasHeight = k.canvas.height,
+scrollOrTouchX = "undefined" != typeof window.scrollX ? window.scrollX : window.pageXOffset,
+scrollOrTouchY = "undefined" != typeof window.scrollY ? window.scrollY : window.pageYOffset;
+if ("touchstart" === pointerEvent.type || "touchend" === pointerEvent.type || "touchmove" === pointerEvent.type) {
+var touchOrMouseX = pointerEvent.Gn;
+if (touchOrMouseX !== undefinedSentinel)
+if (
+((scrollOrTouchX = touchOrMouseX.pageX - (scrollOrTouchX + boundsOrPoint.left)),
+(scrollOrTouchY = touchOrMouseX.pageY - (scrollOrTouchY + boundsOrPoint.top)),
+(scrollOrTouchX *= canvasWidth / boundsOrPoint.width),
+(scrollOrTouchY *= canvasHeight / boundsOrPoint.height),
+(boundsOrPoint = { x: scrollOrTouchX, y: scrollOrTouchY }),
+"touchstart" === pointerEvent.type)
+)
+((Browser.Ik[touchOrMouseX.identifier] = boundsOrPoint), (Browser.touches[touchOrMouseX.identifier] = boundsOrPoint));
+else if ("touchend" === pointerEvent.type || "touchmove" === pointerEvent.type)
+((pointerEvent = Browser.touches[touchOrMouseX.identifier]) || (pointerEvent = boundsOrPoint),
+(Browser.Ik[touchOrMouseX.identifier] = pointerEvent),
+(Browser.touches[touchOrMouseX.identifier] = boundsOrPoint));
+} else
+((touchOrMouseX = pointerEvent.pageX - (scrollOrTouchX + boundsOrPoint.left)),
+(pointerEvent = pointerEvent.pageY - (scrollOrTouchY + boundsOrPoint.top)),
+(touchOrMouseX *= canvasWidth / boundsOrPoint.width),
+(pointerEvent *= canvasHeight / boundsOrPoint.height),
+(Browser.Ai = touchOrMouseX - Browser.bi),
+(Browser.Bi = pointerEvent - Browser.ci),
+(Browser.bi = touchOrMouseX),
+(Browser.ci = pointerEvent));
+}
+},
+sm: [],
+ak: function () {
+var canvas = k.canvas;
+Browser.sm.forEach(function (listener) {
+listener(canvas.width, canvas.height);
+});
+},
+um: function (width, height, skipListeners) {
+Browser.Ji(k.canvas, width, height);
+skipListeners || Browser.ak();
+},
+Nn: 0,
+Mn: 0,
+wm: function () {
+"undefined" != typeof SDL && (HEAP32[SDL.screen >> 2] = HEAPU32[SDL.screen >> 2] | 8388608);
+Browser.Ji(k.canvas);
+Browser.ak();
+},
+xm: function () {
+"undefined" != typeof SDL && (HEAP32[SDL.screen >> 2] = HEAPU32[SDL.screen >> 2] & -8388609);
+Browser.Ji(k.canvas);
+Browser.ak();
+},
+Ji: function (canvas, nativeWidth, nativeHeight) {
+nativeWidth && nativeHeight ? ((canvas.Jm = nativeWidth), (canvas.Sl = nativeHeight)) : ((nativeWidth = canvas.Jm), (nativeHeight = canvas.Sl));
+var displayWidth = nativeWidth,
+displayHeight = nativeHeight;
+k.forcedAspectRatio &&
+0 < k.forcedAspectRatio &&
+(displayWidth / displayHeight < k.forcedAspectRatio
+? (displayWidth = Math.round(displayHeight * k.forcedAspectRatio))
+: (displayHeight = Math.round(displayWidth / k.forcedAspectRatio)));
+if (
+(document.fullscreenElement ||
+document.mozFullScreenElement ||
+document.msFullscreenElement ||
+document.webkitFullscreenElement ||
+document.webkitCurrentFullScreenElement) === canvas.parentNode &&
+"undefined" != typeof screen
+) {
+var scale = Math.min(screen.width / displayWidth, screen.height / displayHeight);
+displayWidth = Math.round(displayWidth * scale);
+displayHeight = Math.round(displayHeight * scale);
+}
+Browser.hi
+? (canvas.width != displayWidth && (canvas.width = displayWidth),
+canvas.height != displayHeight && (canvas.height = displayHeight),
+"undefined" != typeof canvas.style &&
+(canvas.style.removeProperty("width"), canvas.style.removeProperty("height")))
+: (canvas.width != nativeWidth && (canvas.width = nativeWidth),
+canvas.height != nativeHeight && (canvas.height = nativeHeight),
+"undefined" != typeof canvas.style &&
+(displayWidth != nativeWidth || displayHeight != nativeHeight
+? (canvas.style.setProperty("width", displayWidth + "px", "important"),
+canvas.style.setProperty("height", displayHeight + "px", "important"))
+: (canvas.style.removeProperty("width"), canvas.style.removeProperty("height"))));
+}
+},
+EGL = {
+errorCode: 12288,
+sj: !1,
+Xg: 0,
+Pi: 0,
+Oi: 0,
+Wg: { alpha: !1, depth: !1, stencil: !1, antialias: !1 },
+ii: {},
+Mg: function (errorCode) {
+EGL.errorCode = errorCode;
+},
+kl: function (displayOrAttribute, attributesPtr, configsOut, capacity, numConfigsOut) {
+if (62e3 != displayOrAttribute) return (EGL.Mg(12296), 0);
+if (attributesPtr)
+for (;;) {
+displayOrAttribute = HEAP32[attributesPtr >> 2];
+if (12321 == displayOrAttribute) EGL.Wg.alpha = 0 < HEAP32[(attributesPtr + 4) >> 2];
+else if (12325 == displayOrAttribute) EGL.Wg.depth = 0 < HEAP32[(attributesPtr + 4) >> 2];
+else if (12326 == displayOrAttribute) EGL.Wg.stencil = 0 < HEAP32[(attributesPtr + 4) >> 2];
+else if (12337 == displayOrAttribute) ((displayOrAttribute = HEAP32[(attributesPtr + 4) >> 2]), (EGL.Wg.antialias = 0 < displayOrAttribute));
+else if (12338 == displayOrAttribute) ((displayOrAttribute = HEAP32[(attributesPtr + 4) >> 2]), (EGL.Wg.antialias = 1 == displayOrAttribute));
+else if (12544 == displayOrAttribute) EGL.Wg.jn = 12547 != HEAP32[(attributesPtr + 4) >> 2];
+else if (12344 == displayOrAttribute) break;
+attributesPtr += 8;
+}
+if (!((configsOut && capacity) || numConfigsOut)) return (EGL.Mg(12300), 0);
+numConfigsOut && (HEAP32[numConfigsOut >> 2] = 1);
+configsOut && 0 < capacity && (HEAP32[configsOut >> 2] = 62002);
+EGL.Mg(12288);
+return 1;
+}
+},
+GL = {
+counter: 1,
+Lh: [],
+Pg: [],
+ti: [],
+gi: [],
+Th: [],
+ah: [],
+yh: [],
+oh: [],
+un: {},
+Vg: [],
+nh: [],
+Hi: [],
+Kh: [],
+ii: {},
+Vk: {},
+Gm: 4,
+Jg: function (errorCode) {
+GL.Ij || (GL.Ij = errorCode);
+},
+Yh: function (objects) {
+for (var handle = GL.counter++, index = objects.length; index < handle; index++) objects[index] = null;
+return handle;
+},
+Nl: function (shaderOrSource, count, stringsPtr, lengthsPtr) {
+shaderOrSource = "";
+for (var index = 0; index < count; ++index) {
+var byteLength = lengthsPtr ? HEAP32[(lengthsPtr + 4 * index) >> 2] : -1;
+shaderOrSource += UTF8ToString(HEAP32[(stringsPtr + 4 * index) >> 2], 0 > byteLength ? undefinedSentinel : byteLength);
+}
+return shaderOrSource;
+},
+pi: function (canvas, attributes) {
+canvas.zk ||
+((canvas.zk = canvas.getContext),
+(canvas.getContext = function (contextType, optionsOrContext) {
+optionsOrContext = canvas.zk(contextType, optionsOrContext);
+return ("webgl" == contextType) == optionsOrContext instanceof WebGLRenderingContext ? optionsOrContext : null;
+}));
+var context = canvas.getContext("webgl2", attributes);
+return context ? GL.mm(context, attributes) : 0;
+},
+mm: function (context, attributes) {
+var handle = GL.Yh(GL.oh),
+record = { dn: handle, attributes: attributes, version: attributes.Kj, Dh: context };
+context.canvas && (context.canvas.mi = record);
+GL.oh[handle] = record;
+("undefined" == typeof attributes.rk || attributes.rk) && GL.Ul(record);
+return handle;
+},
+xi: function (contextHandle) {
+GL.Xg = GL.oh[contextHandle];
+k.ph = GLctx = GL.Xg && GL.Xg.Dh;
+return !(contextHandle && !GLctx);
+},
+getContext: function (contextHandle) {
+return GL.oh[contextHandle];
+},
+Bl: function (contextHandle) {
+GL.Xg === GL.oh[contextHandle] && (GL.Xg = null);
+"object" == typeof JSEvents && JSEvents.pm(GL.oh[contextHandle].Dh.canvas);
+GL.oh[contextHandle] && GL.oh[contextHandle].Dh.canvas && (GL.oh[contextHandle].Dh.canvas.mi = undefinedSentinel);
+GL.oh[contextHandle] = null;
+},
+Ul: function (record) {
+record || (record = GL.Xg);
+if (!record.Vl) {
+record.Vl = !0;
+var context = record.Dh;
+context.Um = context.getExtension("WEBGL_draw_instanced_base_vertex_base_instance");
+context.ln = context.getExtension("WEBGL_multi_draw_instanced_base_vertex_base_instance");
+2 <= record.version && (context.eh = context.getExtension("EXT_disjoint_timer_query_webgl2"));
+if (2 > record.version || !context.eh) context.eh = context.getExtension("EXT_disjoint_timer_query");
+context.rn = context.getExtension("WEBGL_multi_draw");
+(context.getSupportedExtensions() || []).forEach(function (extension) {
+extension.includes("lose_context") || extension.includes("debug") || context.getExtension(extension);
+});
+}
+}
+},
+asmArgs = [],
+JSEvents = {
+Dj: 0,
+om: function () {
+for (var handlerIndex = JSEvents.jh.length - 1; 0 <= handlerIndex; --handlerIndex) JSEvents.kj(handlerIndex);
+JSEvents.jh = [];
+JSEvents.ih = [];
+},
+nm: function () {
+JSEvents.qm || (exitCallbacks.push(JSEvents.om), (JSEvents.qm = !0));
+},
+ih: [],
+pk: function (callback, precedence, args) {
+function sameArguments(leftArgs, rightArgs) {
+if (leftArgs.length != rightArgs.length) return !1;
+for (var argIndex in leftArgs) if (leftArgs[argIndex] != rightArgs[argIndex]) return !1;
+return !0;
+}
+for (var index in JSEvents.ih) {
+var deferred = JSEvents.ih[index];
+if (deferred.Yj == callback && sameArguments(deferred.ek, args)) return;
+}
+JSEvents.ih.push({ Yj: callback, Pk: precedence, ek: args });
+JSEvents.ih.sort(function (leftCall, rightCall) {
+return leftCall.Pk < rightCall.Pk;
+});
+},
+Tk: function (callback) {
+for (var index = 0; index < JSEvents.ih.length; ++index)
+JSEvents.ih[index].Yj == callback && (JSEvents.ih.splice(index, 1), --index);
+},
+nj: function () {
+return JSEvents.Dj && JSEvents.tl.oi;
+},
+Uk: function () {
+if (JSEvents.nj())
+for (var index = 0; index < JSEvents.ih.length; ++index) {
+var deferred = JSEvents.ih[index];
+JSEvents.ih.splice(index, 1);
+--index;
+deferred.Yj.apply(null, deferred.ek);
+}
+},
+jh: [],
+pm: function (target, eventType) {
+for (var index = 0; index < JSEvents.jh.length; ++index)
+JSEvents.jh[index].target != target || (eventType && eventType != JSEvents.jh[index].Yg) || JSEvents.kj(index--);
+},
+kj: function (handlerIndex) {
+var handler = JSEvents.jh[handlerIndex];
+handler.target.removeEventListener(handler.Yg, handler.El, handler.gh);
+JSEvents.jh.splice(handlerIndex, 1);
+},
+mh: function (handler) {
+function dispatchEventToHandler(domEvent) {
+++JSEvents.Dj;
+JSEvents.tl = handler;
+JSEvents.Uk();
+handler.kh(domEvent);
+JSEvents.Uk();
+--JSEvents.Dj;
+}
+if (handler.hh)
+((handler.El = dispatchEventToHandler), handler.target.addEventListener(handler.Yg, dispatchEventToHandler, handler.gh), JSEvents.jh.push(handler), JSEvents.nm());
+else
+for (var index = 0; index < JSEvents.jh.length; ++index)
+JSEvents.jh[index].target == handler.target && JSEvents.jh[index].Yg == handler.Yg && JSEvents.kj(index--);
+},
+Aj: function (target) {
+return target
+? target == window
+? "#window"
+: target == screen
+? "#screen"
+: target && target.nodeName
+? target.nodeName
+: ""
+: "";
+},
+fullscreenEnabled: function () {
+return document.fullscreenEnabled || document.webkitFullscreenEnabled;
+}
+},
+currentFullscreenStrategy = {},
+specialEventTargets = [0, document, window],
+glArrayCache = [],
+Fetch = {
+bk: [],
+dh: function (destination, value) {
+HEAPU32[destination >> 2] = value;
+HEAPU32[(destination + 4) >> 2] = (value / 4294967296) | 0;
+},
+openDatabase: function (name, version, onSuccess, onError) {
+try {
+var openRequest = indexedDB.open(name, version);
+} catch (openError) {
+return onError(openError);
+}
+openRequest.onupgradeneeded = (eventOrDatabase) => {
+eventOrDatabase = eventOrDatabase.target.result;
+eventOrDatabase.objectStoreNames.contains("FILES") && eventOrDatabase.deleteObjectStore("FILES");
+eventOrDatabase.createObjectStore("FILES");
+};
+openRequest.onsuccess = (successEvent) => onSuccess(successEvent.target.result);
+openRequest.onerror = (errorEvent) => onError(errorEvent);
+},
+Xj: function () {
+Fetch.openDatabase(
+"emscripten_filesystem",
+1,
+(database) => {
+Fetch.ri = database;
+removeRunDependency("library_fetch_init");
+},
+() => {
+Fetch.ri = !1;
+removeRunDependency("library_fetch_init");
+}
+);
+("undefined" != typeof ENVIRONMENT_IS_FETCH_WORKER && ENVIRONMENT_IS_FETCH_WORKER) ||
+addRunDependency("library_fetch_init");
+}
+},
+powerPreferences = ["default", "low-power", "high-performance"],
+ENV = {},
+leapYearDays = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+regularYearDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+Object.defineProperties(FSNode.prototype, {
+read: {
+get: function () {
+return 365 === (this.mode & 365);
+},
+set: function (readable) {
+readable ? (this.mode |= 365) : (this.mode &= -366);
+}
+},
+write: {
+get: function () {
+return 146 === (this.mode & 146);
+},
+set: function (writable) {
+writable ? (this.mode |= 146) : (this.mode &= -147);
+}
+},
+Zl: {
+get: function () {
+return FS.Zg(this.mode);
+}
+},
+Gk: {
+get: function () {
+return FS.Si(this.mode);
+}
+}
+});
+FS.el = FSNode;
+FS.Xj();
+k.requestFullscreen = function (lockPointer, resizeCanvas) {
+Browser.requestFullscreen(lockPointer, resizeCanvas);
+};
+k.requestAnimationFrame = function (callback) {
+Browser.requestAnimationFrame(callback);
+};
+k.setCanvasSize = function (width, height, skipListeners) {
+Browser.um(width, height, skipListeners);
+};
+k.pauseMainLoop = function () {
+Browser.Kg.pause();
+};
+k.resumeMainLoop = function () {
+Browser.Kg.resume();
+};
+k.getUserMedia = function () {
+Browser.getUserMedia();
+};
+k.createContext = function (canvas, useWebGL, setInModule, attributes) {
+return Browser.pi(canvas, useWebGL, setInModule, attributes);
+};
+for (var GLctx, arrayLength = 0; 32 > arrayLength; ++arrayLength)
+glArrayCache.push(Array(arrayLength));
+Fetch.Xj();
+var wasmImports = {
+M: function (fd, command, varargs) {
+SYSCALLS.ki = varargs;
+try {
+var stream = SYSCALLS.$h(fd);
+switch (command) {
+case 0:
+var argument = SYSCALLS.get();
+return 0 > argument ? -28 : FS.kk(stream, argument).si;
+case 1:
+case 2:
+return 0;
+case 3:
+return stream.flags;
+case 4:
+return ((argument = SYSCALLS.get()), (stream.flags |= argument), 0);
+case 5:
+return ((argument = SYSCALLS.get()), (HEAP16[(argument + 0) >> 1] = 2), 0);
+case 6:
+case 7:
+return 0;
+case 16:
+case 8:
+return -28;
+case 9:
+return -1;
+default:
+return -28;
+}
+} catch (fsError) {
+if ("undefined" == typeof FS || !(fsError instanceof FS.Ig)) throw fsError;
+return -fsError.rh;
+}
+},
+Na: function (fd, operation, varargs) {
+SYSCALLS.ki = varargs;
+try {
+var stream = SYSCALLS.$h(fd);
+switch (operation) {
+case 21509:
+case 21505:
+return stream.Tg ? 0 : -59;
+case 21510:
+case 21511:
+case 21512:
+case 21506:
+case 21507:
+case 21508:
+return stream.Tg ? 0 : -59;
+case 21519:
+if (!stream.Tg) return -59;
+var argument = SYSCALLS.get();
+return (HEAP32[argument >> 2] = 0);
+case 21520:
+return stream.Tg ? -28 : -59;
+case 21531:
+return ((argument = SYSCALLS.get()), FS.Gj(stream, operation, argument));
+case 21523:
+return stream.Tg ? 0 : -59;
+case 21524:
+return stream.Tg ? 0 : -59;
+default:
+abortRuntime("bad ioctl syscall " + operation);
+}
+} catch (fsError) {
+if ("undefined" == typeof FS || !(fsError instanceof FS.Ig)) throw fsError;
+return -fsError.rh;
+}
+},
+Pa: function (directoryFd, pathname, flags, varargs) {
+SYSCALLS.ki = varargs;
+try {
+pathname = SYSCALLS.Ol(pathname);
+pathname = SYSCALLS.il(directoryFd, pathname);
+var mode = varargs ? SYSCALLS.get() : 0;
+return FS.open(pathname, flags, mode).si;
+} catch (fsError) {
+if ("undefined" == typeof FS || !(fsError instanceof FS.Ig)) throw fsError;
+return -fsError.rh;
+}
+},
+N: function () {
+return Date.now();
+},
+e: function (handle) {
+delete Fetch.bk[handle - 1];
+},
+Qa: function () {
+return !0;
+},
+b: function () {
+abortRuntime("");
+},
+Da: function (api) {
+if (12448 == api) return (EGL.Mg(12288), 1);
+EGL.Mg(12300);
+return 0;
+},
+Dc: function (display, attribs, configs, configCount, countOut) {
+return EGL.kl(display, attribs, configs, configCount, countOut);
+},
+hc: function (display, config, sharedContext, attributes) {
+if (62e3 != display) return (EGL.Mg(12296), 0);
+for (display = 1; ;) {
+config = HEAP32[attributes >> 2];
+if (12440 == config) display = HEAP32[(attributes + 4) >> 2];
+else if (12344 == config) break;
+else return (EGL.Mg(12292), 0);
+attributes += 8;
+}
+if (2 > display || 3 < display) return (EGL.Mg(12293), 0);
+EGL.Wg.Kj = display - 1;
+EGL.Wg.bm = 0;
+EGL.context = GL.pi(k.canvas, EGL.Wg);
+if (0 != EGL.context)
+return (
+EGL.Mg(12288),
+GL.xi(EGL.context),
+(k.Im = !0),
+Browser.Jk.forEach(function (callback) {
+callback();
+}),
+GL.xi(null),
+62004
+);
+EGL.Mg(12297);
+return 0;
+},
+Mb: function (display, config) {
+if (62e3 != display) return (EGL.Mg(12296), 0);
+if (62002 != config) return (EGL.Mg(12293), 0);
+EGL.Mg(12288);
+return 62006;
+},
+Yb: function (display, context) {
+if (62e3 != display) return (EGL.Mg(12296), 0);
+if (62004 != context) return (EGL.Mg(12294), 0);
+GL.Bl(EGL.context);
+EGL.Mg(12288);
+EGL.Xg == context && (EGL.Xg = 0);
+return 1;
+},
+Bb: function (display, surface) {
+if (62e3 != display) return (EGL.Mg(12296), 0);
+if (62006 != surface) return (EGL.Mg(12301), 1);
+EGL.Pi == surface && (EGL.Pi = 0);
+EGL.Oi == surface && (EGL.Oi = 0);
+EGL.Mg(12288);
+return 1;
+},
+sc: function (display, config, attribute, valueOut) {
+if (62e3 != display) return (EGL.Mg(12296), 0);
+if (62002 != config) return (EGL.Mg(12293), 0);
+if (!valueOut) return (EGL.Mg(12300), 0);
+EGL.Mg(12288);
+switch (attribute) {
+case 12320:
+return ((HEAP32[valueOut >> 2] = EGL.Wg.alpha ? 32 : 24), 1);
+case 12321:
+return ((HEAP32[valueOut >> 2] = EGL.Wg.alpha ? 8 : 0), 1);
+case 12322:
+return ((HEAP32[valueOut >> 2] = 8), 1);
+case 12323:
+return ((HEAP32[valueOut >> 2] = 8), 1);
+case 12324:
+return ((HEAP32[valueOut >> 2] = 8), 1);
+case 12325:
+return ((HEAP32[valueOut >> 2] = EGL.Wg.depth ? 24 : 0), 1);
+case 12326:
+return ((HEAP32[valueOut >> 2] = EGL.Wg.stencil ? 8 : 0), 1);
+case 12327:
+return ((HEAP32[valueOut >> 2] = 12344), 1);
+case 12328:
+return ((HEAP32[valueOut >> 2] = 62002), 1);
+case 12329:
+return ((HEAP32[valueOut >> 2] = 0), 1);
+case 12330:
+return ((HEAP32[valueOut >> 2] = 4096), 1);
+case 12331:
+return ((HEAP32[valueOut >> 2] = 16777216), 1);
+case 12332:
+return ((HEAP32[valueOut >> 2] = 4096), 1);
+case 12333:
+return ((HEAP32[valueOut >> 2] = 0), 1);
+case 12334:
+return ((HEAP32[valueOut >> 2] = 0), 1);
+case 12335:
+return ((HEAP32[valueOut >> 2] = 12344), 1);
+case 12337:
+return ((HEAP32[valueOut >> 2] = EGL.Wg.antialias ? 4 : 0), 1);
+case 12338:
+return ((HEAP32[valueOut >> 2] = EGL.Wg.antialias ? 1 : 0), 1);
+case 12339:
+return ((HEAP32[valueOut >> 2] = 4), 1);
+case 12340:
+return ((HEAP32[valueOut >> 2] = 12344), 1);
+case 12341:
+case 12342:
+case 12343:
+return ((HEAP32[valueOut >> 2] = -1), 1);
+case 12345:
+case 12346:
+return ((HEAP32[valueOut >> 2] = 0), 1);
+case 12347:
+return ((HEAP32[valueOut >> 2] = 0), 1);
+case 12348:
+return (HEAP32[valueOut >> 2] = 1);
+case 12349:
+case 12350:
+return ((HEAP32[valueOut >> 2] = 0), 1);
+case 12351:
+return ((HEAP32[valueOut >> 2] = 12430), 1);
+case 12352:
+return ((HEAP32[valueOut >> 2] = 4), 1);
+case 12354:
+return ((HEAP32[valueOut >> 2] = 0), 1);
+default:
+return (EGL.Mg(12292), 0);
+}
+},
+O: function () {
+EGL.Mg(12288);
+return 62e3;
+},
+Ba: function () {
+return EGL.errorCode;
+},
+Zc: function (display, majorOut, minorOut) {
+if (62e3 != display) return (EGL.Mg(12296), 0);
+majorOut && (HEAP32[majorOut >> 2] = 1);
+minorOut && (HEAP32[minorOut >> 2] = 4);
+EGL.sj = !0;
+EGL.Mg(12288);
+return 1;
+},
+qb: function (display, drawSurface, readSurface, context) {
+if (62e3 != display) return (EGL.Mg(12296), 0);
+if (0 != context && 62004 != context) return (EGL.Mg(12294), 0);
+if ((0 != readSurface && 62006 != readSurface) || (0 != drawSurface && 62006 != drawSurface))
+return (EGL.Mg(12301), 0);
+GL.xi(context ? EGL.context : null);
+EGL.Xg = context;
+EGL.Oi = drawSurface;
+EGL.Pi = readSurface;
+EGL.Mg(12288);
+return 1;
+},
+Ca: function (display, key) {
+if (62e3 != display) return (EGL.Mg(12296), 0);
+EGL.Mg(12288);
+if (EGL.ii[key]) return EGL.ii[key];
+switch (key) {
+case 12371:
+display = allocateUTF8("Emscripten");
+break;
+case 12372:
+display = allocateUTF8("1.4 Emscripten EGL");
+break;
+case 12373:
+display = allocateUTF8("");
+break;
+case 12429:
+display = allocateUTF8("OpenGL_ES");
+break;
+default:
+return (EGL.Mg(12300), 0);
+}
+return (EGL.ii[key] = display);
+},
+fb: function () {
+if (EGL.sj)
+if (k.ph)
+if (k.ph.isContextLost()) EGL.Mg(12302);
+else return (EGL.Mg(12288), 1);
+else EGL.Mg(12290);
+else EGL.Mg(12289);
+return 0;
+},
+Wa: function (display, interval) {
+if (62e3 != display) return (EGL.Mg(12296), 0);
+0 == interval ? setMainLoopTiming(0, 0) : setMainLoopTiming(1, interval);
+EGL.Mg(12288);
+return 1;
+},
+Oc: function (display) {
+if (62e3 != display) return (EGL.Mg(12296), 0);
+EGL.Xg = 0;
+EGL.Pi = 0;
+EGL.Oi = 0;
+EGL.sj = !1;
+EGL.Mg(12288);
+return 1;
+},
+Fa: function () {
+EGL.Mg(12288);
+return 1;
+},
+Oa: function () {
+EGL.Mg(12288);
+return 1;
+},
+c: invokeAsmConst,
+a: invokeAsmConst,
+d: function (key, signatureOrArgs, argsPtr) {
+signatureOrArgs = readAsmConstArgs(signatureOrArgs, argsPtr);
+return asmConsts[key].apply(null, signatureOrArgs);
+},
+ta: function () {
+if (!JSEvents.fullscreenEnabled()) return -1;
+JSEvents.Tk(requestFullscreenNow);
+var documentTarget = specialEventTargets[1];
+if (documentTarget.exitFullscreen) documentTarget.fullscreenElement && documentTarget.exitFullscreen();
+else if (documentTarget.webkitExitFullscreen) documentTarget.webkitFullscreenElement && documentTarget.webkitExitFullscreen();
+else return -1;
+return 0;
+},
+ya: function () {
+JSEvents.Tk(requestPointerLockNow);
+if (document.exitPointerLock) document.exitPointerLock();
+else if (document.dm) document.dm();
+else return -1;
+return 0;
+},
+Le: function () {
+throw "unwind";
+},
+h: function () {
+return devicePixelRatio;
+},
+f: function (target, widthOut, heightOut) {
+target = findEventTarget(target);
+if (!target) return -4;
+target = getBoundingClientRect(target);
+HEAPF64[widthOut >> 3] = target.width;
+HEAPF64[heightOut >> 3] = target.height;
+return 0;
+},
+Wd: function (index, outPtr) {
+if (0 > index || index >= JSEvents.Ui.length) return -5;
+if (!JSEvents.Ui[index]) return -7;
+fillGamepadEventData(outPtr, JSEvents.Ui[index]);
+return 0;
+},
+m: getNow,
+fe: function () {
+return JSEvents.Ui.length;
+},
+za: function (widthOut, heightOut) {
+HEAP32[widthOut >> 2] = screen.width;
+HEAP32[heightOut >> 2] = screen.height;
+},
+X: function (unit) {
+GLctx.activeTexture(unit);
+},
+W: function (program, shader) {
+GLctx.attachShader(GL.Pg[program], GL.ah[shader]);
+},
+Lc: function (target, query) {
+GLctx.beginQuery(target, GL.Vg[query]);
+},
+ma: function (target, query) {
+GLctx.eh.beginQueryEXT(target, GL.Vg[query]);
+},
+qc: function (primitiveMode) {
+GLctx.beginTransformFeedback(primitiveMode);
+},
+V: function (program, index, namePtr) {
+GLctx.bindAttribLocation(GL.Pg[program], index, UTF8ToString(namePtr));
+},
+U: function (target, buffer) {
+35051 == target ? (GLctx.rj = buffer) : 35052 == target && (GLctx.qh = buffer);
+GLctx.bindBuffer(target, GL.Lh[buffer]);
+},
+nc: function (target, index, buffer) {
+GLctx.bindBufferBase(target, index, GL.Lh[buffer]);
+},
+oc: function (target, index, buffer, offset, size) {
+GLctx.bindBufferRange(target, index, GL.Lh[buffer], offset, size);
+},
+T: function (target, framebuffer) {
+GLctx.bindFramebuffer(target, GL.ti[framebuffer]);
+},
+S: function (target, renderbuffer) {
+GLctx.bindRenderbuffer(target, GL.gi[renderbuffer]);
+},
+pb: function (unit, sampler) {
+GLctx.bindSampler(unit, GL.nh[sampler]);
+},
+R: function (target, texture) {
+GLctx.bindTexture(target, GL.Th[texture]);
+},
+hb: function (target, id) {
+GLctx.bindTransformFeedback(target, GL.Hi[id]);
+},
+wc: function (arrayId) {
+GLctx.bindVertexArray(GL.yh[arrayId]);
+},
+da: function (arrayId) {
+GLctx.bindVertexArray(GL.yh[arrayId]);
+},
+Q: function (red, green, blue, alpha) {
+GLctx.blendColor(red, green, blue, alpha);
+},
+Lf: function (mode) {
+GLctx.blendEquation(mode);
+},
+Kf: function (rgbMode, alphaMode) {
+GLctx.blendEquationSeparate(rgbMode, alphaMode);
+},
+Jf: function (source, destination) {
+GLctx.blendFunc(source, destination);
+},
+If: function (srcRGB, dstRGB, srcAlpha, dstAlpha) {
+GLctx.blendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);
+},
+zc: function (srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter) {
+GLctx.blitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+},
+Hf: function (target, byteLength, dataPtr, usage) {
+dataPtr && byteLength
+? GLctx.bufferData(target, HEAPU8, usage, dataPtr, byteLength)
+: GLctx.bufferData(target, byteLength, usage);
+},
+Gf: function (target, offset, byteLength, dataPtr) {
+byteLength && GLctx.bufferSubData(target, offset, HEAPU8, dataPtr, byteLength);
+},
+Ff: function (target) {
+return GLctx.checkFramebufferStatus(target);
+},
+Ef: function (mask) {
+GLctx.clear(mask);
+},
+Qb: function (buffer, drawBuffer, depth, stencil) {
+GLctx.clearBufferfi(buffer, drawBuffer, depth, stencil);
+},
+Rb: function (buffer, drawBuffer, valuesPtr) {
+GLctx.clearBufferfv(buffer, drawBuffer, HEAPF32, valuesPtr >> 2);
+},
+Tb: function (buffer, drawBuffer, valuesPtr) {
+GLctx.clearBufferiv(buffer, drawBuffer, HEAP32, valuesPtr >> 2);
+},
+Sb: function (buffer, drawBuffer, valuesPtr) {
+GLctx.clearBufferuiv(buffer, drawBuffer, HEAPU32, valuesPtr >> 2);
+},
+Df: function (red, green, blue, alpha) {
+GLctx.clearColor(red, green, blue, alpha);
+},
+Cf: function (depth) {
+GLctx.clearDepth(depth);
+},
+Bf: function (stencil) {
+GLctx.clearStencil(stencil);
+},
+zb: function (syncId, flags, timeoutLow, timeoutHigh) {
+return GLctx.clientWaitSync(GL.Kh[syncId], flags, (timeoutLow >>> 0) + 4294967296 * timeoutHigh);
+},
+Af: function (red, green, blue, alpha) {
+GLctx.colorMask(!!red, !!green, !!blue, !!alpha);
+},
+zf: function (shader) {
+GLctx.compileShader(GL.ah[shader]);
+},
+yf: function (target, level, format, width, height, border, imageSize, dataPtr) {
+GLctx.qh || !imageSize
+? GLctx.compressedTexImage2D(target, level, format, width, height, border, imageSize, dataPtr)
+: GLctx.compressedTexImage2D(
+target,
+level,
+format,
+width,
+height,
+border,
+HEAPU8,
+dataPtr,
+imageSize
+);
+},
+Rc: function (target, level, format, width, height, depth, border, imageSize, dataPtr) {
+GLctx.qh
+? GLctx.compressedTexImage3D(
+target,
+level,
+format,
+width,
+height,
+depth,
+border,
+imageSize,
+dataPtr
+)
+: GLctx.compressedTexImage3D(
+target,
+level,
+format,
+width,
+height,
+depth,
+border,
+HEAPU8,
+dataPtr,
+imageSize
+);
+},
+xf: function (target, level, x, y, width, height, format, imageSize, dataPtr) {
+GLctx.qh || !imageSize
+? GLctx.compressedTexSubImage2D(target, level, x, y, width, height, format, imageSize, dataPtr)
+: GLctx.compressedTexSubImage2D(
+target,
+level,
+x,
+y,
+width,
+height,
+format,
+HEAPU8,
+dataPtr,
+imageSize
+);
+},
+Qc: function (target, level, x, y, z, width, height, depth, format, imageSize, dataPtr) {
+GLctx.qh
+? GLctx.compressedTexSubImage3D(
+target,
+level,
+x,
+y,
+z,
+width,
+height,
+depth,
+format,
+imageSize,
+dataPtr
+)
+: GLctx.compressedTexSubImage3D(
+target,
+level,
+x,
+y,
+z,
+width,
+height,
+depth,
+format,
+HEAPU8,
+dataPtr,
+imageSize
+);
+},
+Ob: function (readTarget, writeTarget, readOffset, writeOffset, size) {
+GLctx.copyBufferSubData(readTarget, writeTarget, readOffset, writeOffset, size);
+},
+wf: function (target, level, internalFormat, x, y, width, height, border) {
+GLctx.copyTexImage2D(target, level, internalFormat, x, y, width, height, border);
+},
+vf: function (target, level, xOffset, yOffset, x, y, width, height) {
+GLctx.copyTexSubImage2D(target, level, xOffset, yOffset, x, y, width, height);
+},
+Sc: function (target, level, xOffset, yOffset, zOffset, x, y, width, height) {
+GLctx.copyTexSubImage3D(target, level, xOffset, yOffset, zOffset, x, y, width, height);
+},
+uf: function () {
+var programId = GL.Yh(GL.Pg),
+program = GLctx.createProgram();
+program.name = programId;
+program.Yi = program.Wi = program.Xi = 0;
+program.$j = 1;
+GL.Pg[programId] = program;
+return programId;
+},
+tf: function (type) {
+var shaderId = GL.Yh(GL.ah);
+GL.ah[shaderId] = GLctx.createShader(type);
+return shaderId;
+},
+sf: function (mode) {
+GLctx.cullFace(mode);
+},
+qf: function (count, idsPtr) {
+for (var index = 0; index < count; index++) {
+var bufferId = HEAP32[(idsPtr + 4 * index) >> 2],
+buffer = GL.Lh[bufferId];
+buffer &&
+(GLctx.deleteBuffer(buffer),
+(buffer.name = 0),
+(GL.Lh[bufferId] = null),
+bufferId == GLctx.rj && (GLctx.rj = 0),
+bufferId == GLctx.qh && (GLctx.qh = 0));
+}
+},
+pf: function (count, idsPtr) {
+for (var index = 0; index < count; ++index) {
+var framebufferId = HEAP32[(idsPtr + 4 * index) >> 2],
+framebuffer = GL.ti[framebufferId];
+framebuffer && (GLctx.deleteFramebuffer(framebuffer), (framebuffer.name = 0), (GL.ti[framebufferId] = null));
+}
+},
+of: function (program) {
+if (program) {
+var programObject = GL.Pg[program];
+programObject ? (GLctx.deleteProgram(programObject), (programObject.name = 0), (GL.Pg[program] = null)) : GL.Jg(1281);
+}
+},
+Nc: function (count, idsPtr) {
+for (var index = 0; index < count; index++) {
+var queryId = HEAP32[(idsPtr + 4 * index) >> 2],
+query = GL.Vg[queryId];
+query && (GLctx.deleteQuery(query), (GL.Vg[queryId] = null));
+}
+},
+oa: function (count, idsPtr) {
+for (var index = 0; index < count; index++) {
+var queryId = HEAP32[(idsPtr + 4 * index) >> 2],
+query = GL.Vg[queryId];
+query && (GLctx.eh.deleteQueryEXT(query), (GL.Vg[queryId] = null));
+}
+},
+nf: function (count, idsPtr) {
+for (var index = 0; index < count; index++) {
+var renderbufferId = HEAP32[(idsPtr + 4 * index) >> 2],
+renderbuffer = GL.gi[renderbufferId];
+renderbuffer && (GLctx.deleteRenderbuffer(renderbuffer), (renderbuffer.name = 0), (GL.gi[renderbufferId] = null));
+}
+},
+sb: function (count, idsPtr) {
+for (var index = 0; index < count; index++) {
+var samplerId = HEAP32[(idsPtr + 4 * index) >> 2],
+sampler = GL.nh[samplerId];
+sampler && (GLctx.deleteSampler(sampler), (sampler.name = 0), (GL.nh[samplerId] = null));
+}
+},
+mf: function (shader) {
+if (shader) {
+var shaderObject = GL.ah[shader];
+shaderObject ? (GLctx.deleteShader(shaderObject), (GL.ah[shader] = null)) : GL.Jg(1281);
+}
+},
+Ab: function (syncId) {
+if (syncId) {
+var syncObject = GL.Kh[syncId];
+syncObject ? (GLctx.deleteSync(syncObject), (syncObject.name = 0), (GL.Kh[syncId] = null)) : GL.Jg(1281);
+}
+},
+lf: function (count, idsPtr) {
+for (var index = 0; index < count; index++) {
+var textureId = HEAP32[(idsPtr + 4 * index) >> 2],
+texture = GL.Th[textureId];
+texture && (GLctx.deleteTexture(texture), (texture.name = 0), (GL.Th[textureId] = null));
+}
+},
+gb: function (count, idsPtr) {
+for (var index = 0; index < count; index++) {
+var feedbackId = HEAP32[(idsPtr + 4 * index) >> 2],
+feedback = GL.Hi[feedbackId];
+feedback && (GLctx.deleteTransformFeedback(feedback), (feedback.name = 0), (GL.Hi[feedbackId] = null));
+}
+},
+vc: function (count, idsPtr) {
+for (var index = 0; index < count; index++) {
+var vertexArrayId = HEAP32[(idsPtr + 4 * index) >> 2];
+GLctx.deleteVertexArray(GL.yh[vertexArrayId]);
+GL.yh[vertexArrayId] = null;
+}
+},
+ca: function (count, idsPtr) {
+for (var index = 0; index < count; index++) {
+var vertexArrayId = HEAP32[(idsPtr + 4 * index) >> 2];
+GLctx.deleteVertexArray(GL.yh[vertexArrayId]);
+GL.yh[vertexArrayId] = null;
+}
+},
+kf: function (func) {
+GLctx.depthFunc(func);
+},
+jf: function (enabled) {
+GLctx.depthMask(!!enabled);
+},
+hf: function (near, far) {
+GLctx.depthRange(near, far);
+},
+gf: function (program, shader) {
+GLctx.detachShader(GL.Pg[program], GL.ah[shader]);
+},
+ef: function (capability) {
+GLctx.disable(capability);
+},
+df: function (index) {
+GLctx.disableVertexAttribArray(index);
+},
+cf: function (mode, first, count) {
+GLctx.drawArrays(mode, first, count);
+},
+Fb: function (mode, first, count, instanceCount) {
+GLctx.drawArraysInstanced(mode, first, count, instanceCount);
+},
+_: function (mode, first, count, instanceCount) {
+GLctx.drawArraysInstanced(mode, first, count, instanceCount);
+},
+ad: function (mode, first, count, instanceCount) {
+GLctx.drawArraysInstanced(mode, first, count, instanceCount);
+},
+bd: function (mode, first, count, instanceCount) {
+GLctx.drawArraysInstanced(mode, first, count, instanceCount);
+},
+Sa: function (mode, first, count, instanceCount) {
+GLctx.drawArraysInstanced(mode, first, count, instanceCount);
+},
+Hc: function (count, buffersPtr) {
+for (var buffers = glArrayCache[count], index = 0; index < count; index++) buffers[index] = HEAP32[(buffersPtr + 4 * index) >> 2];
+GLctx.drawBuffers(buffers);
+},
+Xc: function (count, buffersPtr) {
+for (var buffers = glArrayCache[count], index = 0; index < count; index++) buffers[index] = HEAP32[(buffersPtr + 4 * index) >> 2];
+GLctx.drawBuffers(buffers);
+},
+$: function (count, buffersPtr) {
+for (var buffers = glArrayCache[count], index = 0; index < count; index++) buffers[index] = HEAP32[(buffersPtr + 4 * index) >> 2];
+GLctx.drawBuffers(buffers);
+},
+bf: function (mode, count, type, indices) {
+GLctx.drawElements(mode, count, type, indices);
+},
+Eb: function (mode, count, type, indices, instanceCount) {
+GLctx.drawElementsInstanced(mode, count, type, indices, instanceCount);
+},
+Z: function (mode, count, type, indices, instanceCount) {
+GLctx.drawElementsInstanced(mode, count, type, indices, instanceCount);
+},
+Yc: function (mode, count, type, indices, instanceCount) {
+GLctx.drawElementsInstanced(mode, count, type, indices, instanceCount);
+},
+_c: function (mode, count, type, indices, instanceCount) {
+GLctx.drawElementsInstanced(mode, count, type, indices, instanceCount);
+},
+$c: function (mode, count, type, indices, instanceCount) {
+GLctx.drawElementsInstanced(mode, count, type, indices, instanceCount);
+},
+Vc: function (mode, start, end, count, type, indices) {
+GLctx.drawElements(mode, count, type, indices);
+},
+af: function (capability) {
+GLctx.enable(capability);
+},
+$e: function (index) {
+GLctx.enableVertexAttribArray(index);
+},
+Kc: function (target) {
+GLctx.endQuery(target);
+},
+la: function (target) {
+GLctx.eh.endQueryEXT(target);
+},
+pc: function () {
+GLctx.endTransformFeedback();
+},
+Db: function (condition, flags) {
+return (condition = GLctx.fenceSync(condition, flags))
+? ((flags = GL.Yh(GL.Kh)), (condition.name = flags), (GL.Kh[flags] = condition), flags)
+: 0;
+},
+_e: function () {
+GLctx.finish();
+},
+Ze: function () {
+GLctx.flush();
+},
+Ye: function (target, attachment, renderbufferTarget, renderbuffer) {
+GLctx.framebufferRenderbuffer(target, attachment, renderbufferTarget, GL.gi[renderbuffer]);
+},
+Xe: function (target, attachment, textureTarget, texture, level) {
+GLctx.framebufferTexture2D(target, attachment, textureTarget, GL.Th[texture], level);
+},
+xc: function (target, attachment, texture, level, layer) {
+GLctx.framebufferTextureLayer(target, attachment, GL.Th[texture], level, layer);
+},
+Ve: function (mode) {
+GLctx.frontFace(mode);
+},
+Ue: function (count, idsOut) {
+glGenerateObjects(count, idsOut, "createBuffer", GL.Lh);
+},
+Se: function (count, idsOut) {
+glGenerateObjects(count, idsOut, "createFramebuffer", GL.ti);
+},
+Pc: function (count, idsOut) {
+glGenerateObjects(count, idsOut, "createQuery", GL.Vg);
+},
+pa: function (count, idsOut) {
+for (var index = 0; index < count; index++) {
+var query = GLctx.eh.createQueryEXT();
+if (!query) {
+for (GL.Jg(1282); index < count;) HEAP32[(idsOut + 4 * index++) >> 2] = 0;
+break;
+}
+var queryId = GL.Yh(GL.Vg);
+query.name = queryId;
+GL.Vg[queryId] = query;
+HEAP32[(idsOut + 4 * index) >> 2] = queryId;
+}
+},
+Re: function (count, idsOut) {
+glGenerateObjects(count, idsOut, "createRenderbuffer", GL.gi);
+},
+tb: function (count, idsOut) {
+glGenerateObjects(count, idsOut, "createSampler", GL.nh);
+},
+Qe: function (count, idsOut) {
+glGenerateObjects(count, idsOut, "createTexture", GL.Th);
+},
+eb: function (count, idsOut) {
+glGenerateObjects(count, idsOut, "createTransformFeedback", GL.Hi);
+},
+uc: function (count, idsOut) {
+glGenerateObjects(count, idsOut, "createVertexArray", GL.yh);
+},
+ba: function (count, idsOut) {
+glGenerateObjects(count, idsOut, "createVertexArray", GL.yh);
+},
+Te: function (target) {
+GLctx.generateMipmap(target);
+},
+Pe: function (program, index, maxBytes, lengthOut, sizeOut, typeOut, nameOut) {
+glGetActiveInfo("getActiveAttrib", program, index, maxBytes, lengthOut, sizeOut, typeOut, nameOut);
+},
+Oe: function (program, index, maxBytes, lengthOut, sizeOut, typeOut, nameOut) {
+glGetActiveInfo(
+"getActiveUniform",
+program,
+index,
+maxBytes,
+lengthOut,
+sizeOut,
+typeOut,
+nameOut
+);
+},
+Hb: function (program, blockIndex, maxBytes, lengthOut, nameOut) {
+program = GL.Pg[program];
+if ((program = GLctx.getActiveUniformBlockName(program, blockIndex)))
+nameOut && 0 < maxBytes
+? ((maxBytes = stringToUTF8(program, nameOut, maxBytes)),
+lengthOut && (HEAP32[lengthOut >> 2] = maxBytes))
+: lengthOut && (HEAP32[lengthOut >> 2] = 0);
+},
+Ib: function (program, blockIndex, pname, outPtr) {
+if (outPtr)
+if (((program = GL.Pg[program]), 35393 == pname))
+((pname = GLctx.getActiveUniformBlockName(program, blockIndex)),
+(HEAP32[outPtr >> 2] = pname.length + 1));
+else {
+if (
+((program = GLctx.getActiveUniformBlockParameter(program, blockIndex, pname)),
+null !== program)
+)
+if (35395 == pname)
+for (pname = 0; pname < program.length; pname++)
+HEAP32[(outPtr + 4 * pname) >> 2] = program[pname];
+else HEAP32[outPtr >> 2] = program;
+}
+else GL.Jg(1281);
+},
+Kb: function (program, count, indicesPtr, pname, outPtr) {
+if (outPtr)
+if (0 < count && 0 == indicesPtr) GL.Jg(1281);
+else {
+program = GL.Pg[program];
+for (var indices = [], index = 0; index < count; index++) indices.push(HEAP32[(indicesPtr + 4 * index) >> 2]);
+if ((program = GLctx.getActiveUniforms(program, indices, pname)))
+for (count = program.length, index = 0; index < count; index++)
+HEAP32[(outPtr + 4 * index) >> 2] = program[index];
+}
+else GL.Jg(1281);
+},
+Ne: function (program, maxCount, countOut, shadersOut) {
+program = GLctx.getAttachedShaders(GL.Pg[program]);
+var count = program.length;
+count > maxCount && (count = maxCount);
+HEAP32[countOut >> 2] = count;
+for (maxCount = 0; maxCount < count; ++maxCount)
+HEAP32[(shadersOut + 4 * maxCount) >> 2] = GL.ah.indexOf(program[maxCount]);
+},
+Me: function (program, namePtr) {
+return GLctx.getAttribLocation(GL.Pg[program], UTF8ToString(namePtr));
+},
+Ke: function (pname, outPtr) {
+glGetParameter(pname, outPtr, 4);
+},
+ub: function (target, pname, outPtr) {
+outPtr ? writeI64(outPtr, GLctx.getBufferParameter(target, pname)) : GL.Jg(1281);
+},
+Je: function (target, pname, outPtr) {
+outPtr ? (HEAP32[outPtr >> 2] = GLctx.getBufferParameter(target, pname)) : GL.Jg(1281);
+},
+Ie: function () {
+var errorCode = GLctx.getError() || GL.Ij;
+GL.Ij = 0;
+return errorCode;
+},
+He: function (pname, outPtr) {
+glGetParameter(pname, outPtr, 2);
+},
+bc: function (program, namePtr) {
+return GLctx.getFragDataLocation(GL.Pg[program], UTF8ToString(namePtr));
+},
+Ge: function (target, attachment, pname, outPtr) {
+target = GLctx.getFramebufferAttachmentParameter(target, attachment, pname);
+if (target instanceof WebGLRenderbuffer || target instanceof WebGLTexture)
+target = target.name | 0;
+HEAP32[outPtr >> 2] = target;
+},
+vb: function (target, index, outPtr) {
+glGetIndexedParameter(target, index, outPtr, 1);
+},
+xb: function (pname, outPtr) {
+glGetParameter(pname, outPtr, 1);
+},
+rc: function (target, index, outPtr) {
+glGetIndexedParameter(target, index, outPtr, 0);
+},
+Fe: function (pname, outPtr) {
+glGetParameter(pname, outPtr, 0);
+},
+Ua: function (target, internalFormat, pname, count, outPtr) {
+if (0 > count) GL.Jg(1281);
+else if (outPtr) {
+if (
+((target = GLctx.getInternalformatParameter(target, internalFormat, pname)), null !== target)
+)
+for (
+internalFormat = 0;
+internalFormat < target.length && internalFormat < count;
+++internalFormat
+)
+HEAP32[(outPtr + 4 * internalFormat) >> 2] = target[internalFormat];
+} else GL.Jg(1281);
+},
+ab: function () {
+GL.Jg(1282);
+},
+De: function (program, maxBytes, lengthOut, logOut) {
+program = GLctx.getProgramInfoLog(GL.Pg[program]);
+null === program && (program = "(unknown error)");
+maxBytes = 0 < maxBytes && logOut ? stringToUTF8(program, logOut, maxBytes) : 0;
+lengthOut && (HEAP32[lengthOut >> 2] = maxBytes);
+},
+Ee: function (program, pname, outPtr) {
+if (outPtr)
+if (program >= GL.counter) GL.Jg(1281);
+else if (((program = GL.Pg[program]), 35716 == pname))
+((program = GLctx.getProgramInfoLog(program)),
+null === program && (program = "(unknown error)"),
+(HEAP32[outPtr >> 2] = program.length + 1));
+else if (35719 == pname) {
+if (!program.Yi)
+for (pname = 0; pname < GLctx.getProgramParameter(program, 35718); ++pname)
+program.Yi = Math.max(program.Yi, GLctx.getActiveUniform(program, pname).name.length + 1);
+HEAP32[outPtr >> 2] = program.Yi;
+} else if (35722 == pname) {
+if (!program.Wi)
+for (pname = 0; pname < GLctx.getProgramParameter(program, 35721); ++pname)
+program.Wi = Math.max(program.Wi, GLctx.getActiveAttrib(program, pname).name.length + 1);
+HEAP32[outPtr >> 2] = program.Wi;
+} else if (35381 == pname) {
+if (!program.Xi)
+for (pname = 0; pname < GLctx.getProgramParameter(program, 35382); ++pname)
+program.Xi = Math.max(
+program.Xi,
+GLctx.getActiveUniformBlockName(program, pname).length + 1
+);
+HEAP32[outPtr >> 2] = program.Xi;
+} else HEAP32[outPtr >> 2] = GLctx.getProgramParameter(program, pname);
+else GL.Jg(1281);
+},
+fa: function (query, pname, outPtr) {
+outPtr
+? ((query = GL.Vg[query]),
+(pname =
+2 > GL.Xg.version
+? GLctx.eh.getQueryObjectEXT(query, pname)
+: GLctx.getQueryParameter(query, pname)),
+writeI64(outPtr, "boolean" == typeof pname ? (pname ? 1 : 0) : pname))
+: GL.Jg(1281);
+},
+ha: function (query, pname, outPtr) {
+outPtr
+? ((query = GLctx.eh.getQueryObjectEXT(GL.Vg[query], pname)),
+(HEAP32[outPtr >> 2] = "boolean" == typeof query ? (query ? 1 : 0) : query))
+: GL.Jg(1281);
+},
+ea: function (query, pname, outPtr) {
+outPtr
+? ((query = GL.Vg[query]),
+(pname =
+2 > GL.Xg.version
+? GLctx.eh.getQueryObjectEXT(query, pname)
+: GLctx.getQueryParameter(query, pname)),
+writeI64(outPtr, "boolean" == typeof pname ? (pname ? 1 : 0) : pname))
+: GL.Jg(1281);
+},
+Ic: function (query, pname, outPtr) {
+outPtr
+? ((query = GLctx.getQueryParameter(GL.Vg[query], pname)),
+(HEAP32[outPtr >> 2] = "boolean" == typeof query ? (query ? 1 : 0) : query))
+: GL.Jg(1281);
+},
+ga: function (query, pname, outPtr) {
+outPtr
+? ((query = GLctx.eh.getQueryObjectEXT(GL.Vg[query], pname)),
+(HEAP32[outPtr >> 2] = "boolean" == typeof query ? (query ? 1 : 0) : query))
+: GL.Jg(1281);
+},
+Jc: function (target, pname, outPtr) {
+outPtr ? (HEAP32[outPtr >> 2] = GLctx.getQuery(target, pname)) : GL.Jg(1281);
+},
+ja: function (target, pname, outPtr) {
+outPtr ? (HEAP32[outPtr >> 2] = GLctx.eh.getQueryEXT(target, pname)) : GL.Jg(1281);
+},
+Ce: function (target, pname, outPtr) {
+outPtr ? (HEAP32[outPtr >> 2] = GLctx.getRenderbufferParameter(target, pname)) : GL.Jg(1281);
+},
+jb: function (sampler, pname, outPtr) {
+outPtr ? (HEAPF32[outPtr >> 2] = GLctx.getSamplerParameter(GL.nh[sampler], pname)) : GL.Jg(1281);
+},
+kb: function (sampler, pname, outPtr) {
+outPtr ? (HEAP32[outPtr >> 2] = GLctx.getSamplerParameter(GL.nh[sampler], pname)) : GL.Jg(1281);
+},
+Ae: function (shader, maxBytes, lengthOut, logOut) {
+shader = GLctx.getShaderInfoLog(GL.ah[shader]);
+null === shader && (shader = "(unknown error)");
+maxBytes = 0 < maxBytes && logOut ? stringToUTF8(shader, logOut, maxBytes) : 0;
+lengthOut && (HEAP32[lengthOut >> 2] = maxBytes);
+},
+ze: function (shaderType, precisionType, rangeOut, precisionOut) {
+shaderType = GLctx.getShaderPrecisionFormat(shaderType, precisionType);
+HEAP32[rangeOut >> 2] = shaderType.rangeMin;
+HEAP32[(rangeOut + 4) >> 2] = shaderType.rangeMax;
+HEAP32[precisionOut >> 2] = shaderType.precision;
+},
+ye: function (shader, maxBytes, lengthOut, sourceOut) {
+if ((shader = GLctx.getShaderSource(GL.ah[shader])))
+((maxBytes = 0 < maxBytes && sourceOut ? stringToUTF8(shader, sourceOut, maxBytes) : 0),
+lengthOut && (HEAP32[lengthOut >> 2] = maxBytes));
+},
+Be: function (shader, pname, outPtr) {
+outPtr
+? 35716 == pname
+? ((shader = GLctx.getShaderInfoLog(GL.ah[shader])),
+null === shader && (shader = "(unknown error)"),
+(HEAP32[outPtr >> 2] = shader ? shader.length + 1 : 0))
+: 35720 == pname
+? ((shader = GLctx.getShaderSource(GL.ah[shader])),
+(HEAP32[outPtr >> 2] = shader ? shader.length + 1 : 0))
+: (HEAP32[outPtr >> 2] = GLctx.getShaderParameter(GL.ah[shader], pname))
+: GL.Jg(1281);
+},
+xe: function (pname) {
+var valueOrPtr = GL.ii[pname];
+if (!valueOrPtr) {
+switch (pname) {
+case 7939:
+valueOrPtr = GLctx.getSupportedExtensions() || [];
+valueOrPtr = valueOrPtr.concat(
+valueOrPtr.map(function (extension) {
+return "GL_" + extension;
+})
+);
+valueOrPtr = glAllocateString(valueOrPtr.join(" "));
+break;
+case 7936:
+case 7937:
+case 37445:
+case 37446:
+(valueOrPtr = GLctx.getParameter(pname)) || GL.Jg(1280);
+valueOrPtr = valueOrPtr && glAllocateString(valueOrPtr);
+break;
+case 7938:
+valueOrPtr = glAllocateString("OpenGL ES 3.0 (" + GLctx.getParameter(7938) + ")");
+break;
+case 35724:
+valueOrPtr = GLctx.getParameter(35724);
+var versionMatch = valueOrPtr.match(/^WebGL GLSL ES ([0-9]\.[0-9][0-9]?)(?:$| .*)/);
+null !== versionMatch &&
+(3 == versionMatch[1].length && (versionMatch[1] += "0"), (valueOrPtr = "OpenGL ES GLSL ES " + versionMatch[1] + " (" + valueOrPtr + ")"));
+valueOrPtr = glAllocateString(valueOrPtr);
+break;
+default:
+GL.Jg(1280);
+}
+GL.ii[pname] = valueOrPtr;
+}
+return valueOrPtr;
+},
+Pb: function (pname, index) {
+if (2 > GL.Xg.version) return (GL.Jg(1282), 0);
+var extensions = GL.Vk[pname];
+if (extensions) return 0 > index || index >= extensions.length ? (GL.Jg(1281), 0) : extensions[index];
+switch (pname) {
+case 7939:
+return (
+(extensions = GLctx.getSupportedExtensions() || []),
+(extensions = extensions.concat(
+extensions.map(function (extension) {
+return "GL_" + extension;
+})
+)),
+(extensions = extensions.map(function (extension) {
+return glAllocateString(extension);
+})),
+(extensions = GL.Vk[pname] = extensions),
+0 > index || index >= extensions.length ? (GL.Jg(1281), 0) : extensions[index]
+);
+default:
+return (GL.Jg(1280), 0);
+}
+},
+wb: function (syncId, pname, count, lengthOut, valuesOut) {
+0 > count
+? GL.Jg(1281)
+: valuesOut
+? ((syncId = GLctx.getSyncParameter(GL.Kh[syncId], pname)),
+null !== syncId &&
+((HEAP32[valuesOut >> 2] = syncId), lengthOut && (HEAP32[lengthOut >> 2] = 1)))
+: GL.Jg(1281);
+},
+we: function (target, pname, outPtr) {
+outPtr ? (HEAPF32[outPtr >> 2] = GLctx.getTexParameter(target, pname)) : GL.Jg(1281);
+},
+ve: function (target, pname, outPtr) {
+outPtr ? (HEAP32[outPtr >> 2] = GLctx.getTexParameter(target, pname)) : GL.Jg(1281);
+},
+lc: function (program, index, maxBytes, lengthOut, sizeOut, typeOut, nameOut) {
+program = GL.Pg[program];
+if ((program = GLctx.getTransformFeedbackVarying(program, index)))
+(nameOut && 0 < maxBytes
+? ((maxBytes = stringToUTF8(program.name, nameOut, maxBytes)),
+lengthOut && (HEAP32[lengthOut >> 2] = maxBytes))
+: lengthOut && (HEAP32[lengthOut >> 2] = 0),
+sizeOut && (HEAP32[sizeOut >> 2] = program.size),
+typeOut && (HEAP32[typeOut >> 2] = program.type));
+},
+Jb: function (program, namePtr) {
+return GLctx.getUniformBlockIndex(GL.Pg[program], UTF8ToString(namePtr));
+},
+Lb: function (program, count, namesPtr, indicesOut) {
+if (indicesOut)
+if (0 < count && (0 == namesPtr || 0 == indicesOut)) GL.Jg(1281);
+else {
+program = GL.Pg[program];
+for (var uniformNames = [], index = 0; index < count; index++) uniformNames.push(UTF8ToString(HEAP32[(namesPtr + 4 * index) >> 2]));
+if ((program = GLctx.getUniformIndices(program, uniformNames)))
+for (count = program.length, index = 0; index < count; index++)
+HEAP32[(indicesOut + 4 * index) >> 2] = program[index];
+}
+else GL.Jg(1281);
+},
+se: function (program, namePtr) {
+namePtr = UTF8ToString(namePtr);
+if ((program = GL.Pg[program])) {
+prepareUniformLocations(program);
+var locations = program.Ii,
+elementOrLocation = 0,
+nameOrRange = namePtr,
+suffixOffset = uniformSuffixOffset(namePtr);
+0 < suffixOffset && ((elementOrLocation = parseInt(namePtr.slice(suffixOffset + 1)) >>> 0), (nameOrRange = namePtr.slice(0, suffixOffset)));
+if (
+(nameOrRange = program.bl[nameOrRange]) &&
+elementOrLocation < nameOrRange[0] &&
+((elementOrLocation += nameOrRange[1]), (locations[elementOrLocation] = locations[elementOrLocation] || GLctx.getUniformLocation(program, namePtr)))
+)
+return elementOrLocation;
+} else GL.Jg(1281);
+return -1;
+},
+ue: function (program, locationId, outPtr) {
+glGetUniform(program, locationId, outPtr, 2);
+},
+te: function (program, locationId, outPtr) {
+glGetUniform(program, locationId, outPtr, 0);
+},
+cc: function (program, locationId, outPtr) {
+glGetUniform(program, locationId, outPtr, 0);
+},
+jc: function (index, pname, outPtr) {
+glGetVertexAttrib(index, pname, outPtr, 0);
+},
+ic: function (index, pname, outPtr) {
+glGetVertexAttrib(index, pname, outPtr, 0);
+},
+oe: function (index, pname, outPtr) {
+outPtr ? (HEAP32[outPtr >> 2] = GLctx.getVertexAttribOffset(index, pname)) : GL.Jg(1281);
+},
+re: function (index, pname, outPtr) {
+glGetVertexAttrib(index, pname, outPtr, 2);
+},
+pe: function (index, pname, outPtr) {
+glGetVertexAttrib(index, pname, outPtr, 5);
+},
+ne: function (target, mode) {
+GLctx.hint(target, mode);
+},
+Za: function (target, count, attachmentsPtr) {
+for (var attachments = glArrayCache[count], index = 0; index < count; index++)
+attachments[index] = HEAP32[(attachmentsPtr + 4 * index) >> 2];
+GLctx.invalidateFramebuffer(target, attachments);
+},
+Ya: function (target, count, attachmentsPtr, x, y, width, height) {
+for (var attachments = glArrayCache[count], index = 0; index < count; index++)
+attachments[index] = HEAP32[(attachmentsPtr + 4 * index) >> 2];
+GLctx.invalidateSubFramebuffer(target, attachments, x, y, width, height);
+},
+me: function (objectId) {
+return (objectId = GL.Lh[objectId]) ? GLctx.isBuffer(objectId) : 0;
+},
+le: function (capability) {
+return GLctx.isEnabled(capability);
+},
+ke: function (objectId) {
+return (objectId = GL.ti[objectId]) ? GLctx.isFramebuffer(objectId) : 0;
+},
+je: function (objectId) {
+return (objectId = GL.Pg[objectId]) ? GLctx.isProgram(objectId) : 0;
+},
+Mc: function (objectId) {
+return (objectId = GL.Vg[objectId]) ? GLctx.isQuery(objectId) : 0;
+},
+na: function (objectId) {
+return (objectId = GL.Vg[objectId]) ? GLctx.eh.isQueryEXT(objectId) : 0;
+},
+ie: function (objectId) {
+return (objectId = GL.gi[objectId]) ? GLctx.isRenderbuffer(objectId) : 0;
+},
+rb: function (objectId) {
+return (objectId = GL.nh[objectId]) ? GLctx.isSampler(objectId) : 0;
+},
+he: function (objectId) {
+return (objectId = GL.ah[objectId]) ? GLctx.isShader(objectId) : 0;
+},
+Cb: function (objectId) {
+return GLctx.isSync(GL.Kh[objectId]);
+},
+ge: function (objectId) {
+return (objectId = GL.Th[objectId]) ? GLctx.isTexture(objectId) : 0;
+},
+db: function (objectId) {
+return GLctx.isTransformFeedback(GL.Hi[objectId]);
+},
+tc: function (objectId) {
+return (objectId = GL.yh[objectId]) ? GLctx.isVertexArray(objectId) : 0;
+},
+aa: function (objectId) {
+return (objectId = GL.yh[objectId]) ? GLctx.isVertexArray(objectId) : 0;
+},
+ee: function (width) {
+GLctx.lineWidth(width);
+},
+de: function (program) {
+program = GL.Pg[program];
+GLctx.linkProgram(program);
+program.Ii = 0;
+program.bl = {};
+},
+cb: function () {
+GLctx.pauseTransformFeedback();
+},
+ce: function (pname, value) {
+3317 == pname && (GL.Gm = value);
+GLctx.pixelStorei(pname, value);
+},
+be: function (factor, units) {
+GLctx.polygonOffset(factor, units);
+},
+$a: function () {
+GL.Jg(1280);
+},
+_a: function () {
+GL.Jg(1280);
+},
+ka: function (query, target) {
+GLctx.eh.queryCounterEXT(GL.Vg[query], target);
+},
+Wc: function (source) {
+GLctx.readBuffer(source);
+},
+ae: function (x, y, width, height, format, type, outPtr) {
+if (GLctx.rj) GLctx.readPixels(x, y, width, height, format, type, outPtr);
+else {
+var pixelHeap = heapForGLType(type);
+GLctx.readPixels(x, y, width, height, format, type, pixelHeap, outPtr >> heapElementShift(pixelHeap));
+}
+},
+$d: function () {},
+_d: function (target, internalFormat, width, height) {
+GLctx.renderbufferStorage(target, internalFormat, width, height);
+},
+yc: function (target, samples, internalFormat, width, height) {
+GLctx.renderbufferStorageMultisample(target, samples, internalFormat, width, height);
+},
+bb: function () {
+GLctx.resumeTransformFeedback();
+},
+Zd: function (value, invert) {
+GLctx.sampleCoverage(value, !!invert);
+},
+mb: function (sampler, pname, value) {
+GLctx.samplerParameterf(GL.nh[sampler], pname, value);
+},
+lb: function (sampler, pname, valuesPtr) {
+GLctx.samplerParameterf(GL.nh[sampler], pname, HEAPF32[valuesPtr >> 2]);
+},
+ob: function (sampler, pname, value) {
+GLctx.samplerParameteri(GL.nh[sampler], pname, value);
+},
+nb: function (sampler, pname, valuesPtr) {
+GLctx.samplerParameteri(GL.nh[sampler], pname, HEAP32[valuesPtr >> 2]);
+},
+Yd: function (x, y, width, height) {
+GLctx.scissor(x, y, width, height);
+},
+Xd: function () {
+GL.Jg(1280);
+},
+Vd: function (shader, count, stringsPtr, lengthsPtr) {
+count = GL.Nl(shader, count, stringsPtr, lengthsPtr);
+GLctx.shaderSource(GL.ah[shader], count);
+},
+Ud: function (func, reference, mask) {
+GLctx.stencilFunc(func, reference, mask);
+},
+Td: function (face, func, reference, mask) {
+GLctx.stencilFuncSeparate(face, func, reference, mask);
+},
+Sd: function (mask) {
+GLctx.stencilMask(mask);
+},
+Rd: function (face, mask) {
+GLctx.stencilMaskSeparate(face, mask);
+},
+Qd: function (fail, depthFail, pass) {
+GLctx.stencilOp(fail, depthFail, pass);
+},
+Pd: function (face, fail, depthFail, pass) {
+GLctx.stencilOpSeparate(face, fail, depthFail, pass);
+},
+Od: function (target, level, internalFormat, width, height, border, format, type, dataPtr) {
+if (GLctx.qh)
+GLctx.texImage2D(target, level, internalFormat, width, height, border, format, type, dataPtr);
+else if (dataPtr) {
+var pixelHeap = heapForGLType(type);
+GLctx.texImage2D(
+target,
+level,
+internalFormat,
+width,
+height,
+border,
+format,
+type,
+pixelHeap,
+dataPtr >> heapElementShift(pixelHeap)
+);
+} else GLctx.texImage2D(target, level, internalFormat, width, height, border, format, type, null);
+},
+Uc: function (target, level, internalFormat, width, height, depth, border, format, type, dataPtr) {
+if (GLctx.qh)
+GLctx.texImage3D(
+target,
+level,
+internalFormat,
+width,
+height,
+depth,
+border,
+format,
+type,
+dataPtr
+);
+else if (dataPtr) {
+var pixelHeap = heapForGLType(type);
+GLctx.texImage3D(
+target,
+level,
+internalFormat,
+width,
+height,
+depth,
+border,
+format,
+type,
+pixelHeap,
+dataPtr >> heapElementShift(pixelHeap)
+);
+} else
+GLctx.texImage3D(
+target,
+level,
+internalFormat,
+width,
+height,
+depth,
+border,
+format,
+type,
+null
+);
+},
+Nd: function (target, pname, value) {
+GLctx.texParameterf(target, pname, value);
+},
+Md: function (target, pname, valuesPtr) {
+GLctx.texParameterf(target, pname, HEAPF32[valuesPtr >> 2]);
+},
+Ld: function (target, pname, value) {
+GLctx.texParameteri(target, pname, value);
+},
+Kd: function (target, pname, valuesPtr) {
+GLctx.texParameteri(target, pname, HEAP32[valuesPtr >> 2]);
+},
+Xa: function (target, levels, internalFormat, width, height) {
+GLctx.texStorage2D(target, levels, internalFormat, width, height);
+},
+Va: function (target, levels, internalFormat, width, height, depth) {
+GLctx.texStorage3D(target, levels, internalFormat, width, height, depth);
+},
+Jd: function (target, level, x, y, width, height, format, type, dataPtr) {
+if (GLctx.qh) GLctx.texSubImage2D(target, level, x, y, width, height, format, type, dataPtr);
+else if (dataPtr) {
+var pixelHeap = heapForGLType(type);
+GLctx.texSubImage2D(
+target,
+level,
+x,
+y,
+width,
+height,
+format,
+type,
+pixelHeap,
+dataPtr >> heapElementShift(pixelHeap)
+);
+} else GLctx.texSubImage2D(target, level, x, y, width, height, format, type, null);
+},
+Tc: function (target, level, x, y, z, width, height, depth, format, type, dataPtr) {
+if (GLctx.qh)
+GLctx.texSubImage3D(target, level, x, y, z, width, height, depth, format, type, dataPtr);
+else if (dataPtr) {
+var pixelHeap = heapForGLType(type);
+GLctx.texSubImage3D(
+target,
+level,
+x,
+y,
+z,
+width,
+height,
+depth,
+format,
+type,
+pixelHeap,
+dataPtr >> heapElementShift(pixelHeap)
+);
+} else GLctx.texSubImage3D(target, level, x, y, z, width, height, depth, format, type, null);
+},
+mc: function (program, count, namesPtr, mode) {
+program = GL.Pg[program];
+for (var varyingNames = [], index = 0; index < count; index++) varyingNames.push(UTF8ToString(HEAP32[(namesPtr + 4 * index) >> 2]));
+GLctx.transformFeedbackVaryings(program, varyingNames, mode);
+},
+Id: function (locationId, xValue) {
+GLctx.uniform1f(resolveUniformLocation(locationId), xValue);
+},
+Hd: function (locationId, count, valuesPtr) {
+count && GLctx.uniform1fv(resolveUniformLocation(locationId), HEAPF32, valuesPtr >> 2, count);
+},
+Gd: function (locationId, xValue) {
+GLctx.uniform1i(resolveUniformLocation(locationId), xValue);
+},
+Fd: function (locationId, count, valuesPtr) {
+count && GLctx.uniform1iv(resolveUniformLocation(locationId), HEAP32, valuesPtr >> 2, count);
+},
+ac: function (locationId, xValue) {
+GLctx.uniform1ui(resolveUniformLocation(locationId), xValue);
+},
+Xb: function (locationId, count, valuesPtr) {
+count && GLctx.uniform1uiv(resolveUniformLocation(locationId), HEAPU32, valuesPtr >> 2, count);
+},
+Ed: function (locationId, xValue, yValue) {
+GLctx.uniform2f(resolveUniformLocation(locationId), xValue, yValue);
+},
+Dd: function (locationId, count, valuesPtr) {
+count && GLctx.uniform2fv(resolveUniformLocation(locationId), HEAPF32, valuesPtr >> 2, 2 * count);
+},
+Cd: function (locationId, xValue, yValue) {
+GLctx.uniform2i(resolveUniformLocation(locationId), xValue, yValue);
+},
+Bd: function (locationId, count, valuesPtr) {
+count && GLctx.uniform2iv(resolveUniformLocation(locationId), HEAP32, valuesPtr >> 2, 2 * count);
+},
+$b: function (locationId, xValue, yValue) {
+GLctx.uniform2ui(resolveUniformLocation(locationId), xValue, yValue);
+},
+Wb: function (locationId, count, valuesPtr) {
+count && GLctx.uniform2uiv(resolveUniformLocation(locationId), HEAPU32, valuesPtr >> 2, 2 * count);
+},
+Ad: function (locationId, xValue, yValue, zValue) {
+GLctx.uniform3f(resolveUniformLocation(locationId), xValue, yValue, zValue);
+},
+zd: function (locationId, count, valuesPtr) {
+count && GLctx.uniform3fv(resolveUniformLocation(locationId), HEAPF32, valuesPtr >> 2, 3 * count);
+},
+yd: function (locationId, xValue, yValue, zValue) {
+GLctx.uniform3i(resolveUniformLocation(locationId), xValue, yValue, zValue);
+},
+xd: function (locationId, count, valuesPtr) {
+count && GLctx.uniform3iv(resolveUniformLocation(locationId), HEAP32, valuesPtr >> 2, 3 * count);
+},
+_b: function (locationId, xValue, yValue, zValue) {
+GLctx.uniform3ui(resolveUniformLocation(locationId), xValue, yValue, zValue);
+},
+Vb: function (locationId, count, valuesPtr) {
+count && GLctx.uniform3uiv(resolveUniformLocation(locationId), HEAPU32, valuesPtr >> 2, 3 * count);
+},
+wd: function (locationId, xValue, yValue, zValue, wValue) {
+GLctx.uniform4f(resolveUniformLocation(locationId), xValue, yValue, zValue, wValue);
+},
+vd: function (locationId, count, valuesPtr) {
+count && GLctx.uniform4fv(resolveUniformLocation(locationId), HEAPF32, valuesPtr >> 2, 4 * count);
+},
+ud: function (locationId, xValue, yValue, zValue, wValue) {
+GLctx.uniform4i(resolveUniformLocation(locationId), xValue, yValue, zValue, wValue);
+},
+td: function (locationId, count, valuesPtr) {
+count && GLctx.uniform4iv(resolveUniformLocation(locationId), HEAP32, valuesPtr >> 2, 4 * count);
+},
+Zb: function (locationId, xValue, yValue, zValue, wValue) {
+GLctx.uniform4ui(resolveUniformLocation(locationId), xValue, yValue, zValue, wValue);
+},
+Ub: function (locationId, count, valuesPtr) {
+count && GLctx.uniform4uiv(resolveUniformLocation(locationId), HEAPU32, valuesPtr >> 2, 4 * count);
+},
+Gb: function (program, blockIndex, binding) {
+program = GL.Pg[program];
+GLctx.uniformBlockBinding(program, blockIndex, binding);
+},
+sd: function (locationId, count, transpose, valuesPtr) {
+count &&
+GLctx.uniformMatrix2fv(
+resolveUniformLocation(locationId),
+!!transpose,
+HEAPF32,
+valuesPtr >> 2,
+4 * count
+);
+},
+Gc: function (locationId, count, transpose, valuesPtr) {
+count &&
+GLctx.uniformMatrix2x3fv(
+resolveUniformLocation(locationId),
+!!transpose,
+HEAPF32,
+valuesPtr >> 2,
+6 * count
+);
+},
+Ec: function (locationId, count, transpose, valuesPtr) {
+count &&
+GLctx.uniformMatrix2x4fv(
+resolveUniformLocation(locationId),
+!!transpose,
+HEAPF32,
+valuesPtr >> 2,
+8 * count
+);
+},
+rd: function (locationId, count, transpose, valuesPtr) {
+count &&
+GLctx.uniformMatrix3fv(
+resolveUniformLocation(locationId),
+!!transpose,
+HEAPF32,
+valuesPtr >> 2,
+9 * count
+);
+},
+Fc: function (locationId, count, transpose, valuesPtr) {
+count &&
+GLctx.uniformMatrix3x2fv(
+resolveUniformLocation(locationId),
+!!transpose,
+HEAPF32,
+valuesPtr >> 2,
+6 * count
+);
+},
+Bc: function (locationId, count, transpose, valuesPtr) {
+count &&
+GLctx.uniformMatrix3x4fv(
+resolveUniformLocation(locationId),
+!!transpose,
+HEAPF32,
+valuesPtr >> 2,
+12 * count
+);
+},
+qd: function (locationId, count, transpose, valuesPtr) {
+count &&
+GLctx.uniformMatrix4fv(
+resolveUniformLocation(locationId),
+!!transpose,
+HEAPF32,
+valuesPtr >> 2,
+16 * count
+);
+},
+Cc: function (locationId, count, transpose, valuesPtr) {
+count &&
+GLctx.uniformMatrix4x2fv(
+resolveUniformLocation(locationId),
+!!transpose,
+HEAPF32,
+valuesPtr >> 2,
+8 * count
+);
+},
+Ac: function (locationId, count, transpose, valuesPtr) {
+count &&
+GLctx.uniformMatrix4x3fv(
+resolveUniformLocation(locationId),
+!!transpose,
+HEAPF32,
+valuesPtr >> 2,
+12 * count
+);
+},
+pd: function (program) {
+program = GL.Pg[program];
+GLctx.useProgram(program);
+GLctx.ul = program;
+},
+od: function (program) {
+GLctx.validateProgram(GL.Pg[program]);
+},
+nd: function (index, xValue) {
+GLctx.vertexAttrib1f(index, xValue);
+},
+md: function (index, valuesPtr) {
+GLctx.vertexAttrib1f(index, HEAPF32[valuesPtr >> 2]);
+},
+ld: function (index, xValue, yValue) {
+GLctx.vertexAttrib2f(index, xValue, yValue);
+},
+kd: function (index, valuesPtr) {
+GLctx.vertexAttrib2f(index, HEAPF32[valuesPtr >> 2], HEAPF32[(valuesPtr + 4) >> 2]);
+},
+jd: function (index, xValue, yValue, zValue) {
+GLctx.vertexAttrib3f(index, xValue, yValue, zValue);
+},
+id: function (index, valuesPtr) {
+GLctx.vertexAttrib3f(
+index,
+HEAPF32[valuesPtr >> 2],
+HEAPF32[(valuesPtr + 4) >> 2],
+HEAPF32[(valuesPtr + 8) >> 2]
+);
+},
+hd: function (index, xValue, yValue, zValue, wValue) {
+GLctx.vertexAttrib4f(index, xValue, yValue, zValue, wValue);
+},
+gd: function (index, valuesPtr) {
+GLctx.vertexAttrib4f(
+index,
+HEAPF32[valuesPtr >> 2],
+HEAPF32[(valuesPtr + 4) >> 2],
+HEAPF32[(valuesPtr + 8) >> 2],
+HEAPF32[(valuesPtr + 12) >> 2]
+);
+},
+ib: function (index, divisor) {
+GLctx.vertexAttribDivisor(index, divisor);
+},
+Y: function (index, divisor) {
+GLctx.vertexAttribDivisor(index, divisor);
+},
+cd: function (index, divisor) {
+GLctx.vertexAttribDivisor(index, divisor);
+},
+dd: function (index, divisor) {
+GLctx.vertexAttribDivisor(index, divisor);
+},
+Ta: function (index, divisor) {
+GLctx.vertexAttribDivisor(index, divisor);
+},
+gc: function (index, xValue, yValue, zValue, wValue) {
+GLctx.vertexAttribI4i(index, xValue, yValue, zValue, wValue);
+},
+ec: function (index, valuesPtr) {
+GLctx.vertexAttribI4i(
+index,
+HEAP32[valuesPtr >> 2],
+HEAP32[(valuesPtr + 4) >> 2],
+HEAP32[(valuesPtr + 8) >> 2],
+HEAP32[(valuesPtr + 12) >> 2]
+);
+},
+fc: function (index, xValue, yValue, zValue, wValue) {
+GLctx.vertexAttribI4ui(index, xValue, yValue, zValue, wValue);
+},
+dc: function (index, valuesPtr) {
+GLctx.vertexAttribI4ui(
+index,
+HEAPU32[valuesPtr >> 2],
+HEAPU32[(valuesPtr + 4) >> 2],
+HEAPU32[(valuesPtr + 8) >> 2],
+HEAPU32[(valuesPtr + 12) >> 2]
+);
+},
+kc: function (index, size, type, stride, ptr) {
+GLctx.vertexAttribIPointer(index, size, type, stride, ptr);
+},
+fd: function (index, size, type, normalized, stride, ptr) {
+GLctx.vertexAttribPointer(index, size, type, !!normalized, stride, ptr);
+},
+ed: function (x, y, width, height) {
+GLctx.viewport(x, y, width, height);
+},
+yb: function (syncId, flags, timeoutLow, timeoutHigh) {
+GLctx.waitSync(GL.Kh[syncId], flags, (timeoutLow >>> 0) + 4294967296 * timeoutHigh);
+},
+n: function () {
+return 0;
+},
+ra: function () {
+return !0;
+},
+Ka: function (destination, sourcePtr, byteLength) {
+HEAPU8.copyWithin(destination, sourcePtr, sourcePtr + byteLength);
+},
+ua: function (target, defer, strategyPtr) {
+return requestFullscreenStrategy(target, {
+Vj: HEAP32[strategyPtr >> 2],
+oj: HEAP32[(strategyPtr + 4) >> 2],
+Il: HEAP32[(strategyPtr + 8) >> 2],
+Al: defer,
+Mi: HEAP32[(strategyPtr + 12) >> 2],
+gk: HEAP32[(strategyPtr + 16) >> 2]
+});
+},
+J: function (target, defer) {
+target = findEventTarget(target);
+return target
+? target.requestPointerLock || target.bj
+? JSEvents.nj()
+? requestPointerLockNow(target)
+: defer
+? (JSEvents.pk(requestPointerLockNow, 2, [target]), 1)
+: -2
+: -1
+: -4;
+},
+l: function () {
+abortRuntime("OOM");
+},
+We: function () {},
+qe: function () {
+return (JSEvents.Ui = navigator.getGamepads
+? navigator.getGamepads()
+: navigator.webkitGetGamepads
+? navigator.webkitGetGamepads()
+: null)
+? 0
+: -1;
+},
+p: function (userData, callbackPtr, targetThread) {
+if ("undefined" == typeof onbeforeunload) return -1;
+if (1 !== targetThread) return -5;
+registerBeforeUnloadEvent(2, userData, !0, callbackPtr, 28, "beforeunload");
+return 0;
+},
+B: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerFocusEvent(target, userData, useCapture, callbackPtr, 12, "blur", targetThread);
+return 0;
+},
+g: setCanvasElementSize,
+k: function (target, width, height) {
+target = findEventTarget(target);
+if (!target) return -4;
+target.style.width = width + "px";
+target.style.height = height + "px";
+return 0;
+},
+C: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerFocusEvent(target, userData, useCapture, callbackPtr, 13, "focus", targetThread);
+return 0;
+},
+s: function (target, userData, useCapture, callbackPtr, targetThread) {
+if (!JSEvents.fullscreenEnabled()) return -1;
+target = findEventTarget(target);
+if (!target) return -4;
+registerFullscreenEvent(
+target,
+userData,
+useCapture,
+callbackPtr,
+19,
+"fullscreenchange",
+targetThread
+);
+registerFullscreenEvent(
+target,
+userData,
+useCapture,
+callbackPtr,
+19,
+"webkitfullscreenchange",
+targetThread
+);
+return 0;
+},
+j: function (userData, useCapture, callbackPtr, targetThread) {
+if (!navigator.getGamepads && !navigator.webkitGetGamepads) return -1;
+registerGamepadEvent(2, userData, useCapture, callbackPtr, 26, "gamepadconnected", targetThread);
+return 0;
+},
+i: function (userData, useCapture, callbackPtr, targetThread) {
+if (!navigator.getGamepads && !navigator.webkitGetGamepads) return -1;
+registerGamepadEvent(
+2,
+userData,
+useCapture,
+callbackPtr,
+27,
+"gamepaddisconnected",
+targetThread
+);
+return 0;
+},
+v: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerKeyboardEvent(target, userData, useCapture, callbackPtr, 2, "keydown", targetThread);
+return 0;
+},
+t: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerKeyboardEvent(target, userData, useCapture, callbackPtr, 1, "keypress", targetThread);
+return 0;
+},
+u: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerKeyboardEvent(target, userData, useCapture, callbackPtr, 3, "keyup", targetThread);
+return 0;
+},
+ff: function (callbackPtr, fps, simulateInfiniteLoop) {
+callbackPtr = getWasmTableEntry(callbackPtr);
+setMainLoop(callbackPtr, fps, simulateInfiniteLoop);
+},
+H: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerMouseEvent(target, userData, useCapture, callbackPtr, 5, "mousedown", targetThread);
+return 0;
+},
+F: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerMouseEvent(target, userData, useCapture, callbackPtr, 33, "mouseenter", targetThread);
+return 0;
+},
+E: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerMouseEvent(target, userData, useCapture, callbackPtr, 34, "mouseleave", targetThread);
+return 0;
+},
+I: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerMouseEvent(target, userData, useCapture, callbackPtr, 8, "mousemove", targetThread);
+return 0;
+},
+G: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerMouseEvent(target, userData, useCapture, callbackPtr, 6, "mouseup", targetThread);
+return 0;
+},
+w: function (target, userData, useCapture, callbackPtr, targetThread) {
+if (
+!document ||
+!document.body ||
+!(document.body.requestPointerLock || document.body.pn || document.body.Ln || document.body.bj)
+)
+return -1;
+target = findEventTarget(target);
+if (!target) return -4;
+registerPointerLockEvent(
+target,
+userData,
+useCapture,
+callbackPtr,
+20,
+"pointerlockchange",
+targetThread
+);
+registerPointerLockEvent(
+target,
+userData,
+useCapture,
+callbackPtr,
+20,
+"mozpointerlockchange",
+targetThread
+);
+registerPointerLockEvent(
+target,
+userData,
+useCapture,
+callbackPtr,
+20,
+"webkitpointerlockchange",
+targetThread
+);
+registerPointerLockEvent(
+target,
+userData,
+useCapture,
+callbackPtr,
+20,
+"mspointerlockchange",
+targetThread
+);
+return 0;
+},
+r: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerUIEvent(target, userData, useCapture, callbackPtr, 10, "resize", targetThread);
+return 0;
+},
+x: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerTouchEvent(target, userData, useCapture, callbackPtr, 25, "touchcancel", targetThread);
+return 0;
+},
+z: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerTouchEvent(target, userData, useCapture, callbackPtr, 23, "touchend", targetThread);
+return 0;
+},
+y: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerTouchEvent(target, userData, useCapture, callbackPtr, 24, "touchmove", targetThread);
+return 0;
+},
+A: function (target, userData, useCapture, callbackPtr, targetThread) {
+registerTouchEvent(target, userData, useCapture, callbackPtr, 22, "touchstart", targetThread);
+return 0;
+},
+q: function (userData, useCapture, callbackPtr, targetThread) {
+registerVisibilityEvent(
+specialEventTargets[1],
+userData,
+useCapture,
+callbackPtr,
+21,
+"visibilitychange",
+targetThread
+);
+return 0;
+},
+D: function (target, userData, useCapture, callbackPtr, targetThread) {
+target = findEventTarget(target);
+return "undefined" != typeof target.onwheel
+? (registerWheelEvent(target, userData, useCapture, callbackPtr, 9, "wheel", targetThread), 0)
+: -1;
+},
+va: function (titlePtr) {
+setWindowTitle(UTF8ToString(titlePtr));
+},
+qa: function (fetchPtr, onSuccess, onError, onProgress, onReadyStateChange) {
+function invokeCallback(callback) {
+synchronous ? callback() : callUserCallback(callback);
+}
+var attributesPtr = fetchPtr + 112,
+methodOrDataPtr = UTF8ToString(attributesPtr),
+successPtr = HEAPU32[(attributesPtr + 36) >> 2],
+errorPtr = HEAPU32[(attributesPtr + 40) >> 2],
+progressPtr = HEAPU32[(attributesPtr + 44) >> 2],
+stateChangePtr = HEAPU32[(attributesPtr + 48) >> 2],
+flagsOrFetch = HEAPU32[(attributesPtr + 52) >> 2],
+persistFile = !!(flagsOrFetch & 4),
+cacheOnly = !!(flagsOrFetch & 32),
+replaceCached = !!(flagsOrFetch & 16),
+synchronous = !!(flagsOrFetch & 64),
+reportSuccess = (resultPtr) => {
+invokeCallback(() => {
+successPtr ? getWasmTableEntry(successPtr)(resultPtr) : onSuccess && onSuccess(resultPtr);
+});
+},
+reportProgress = (resultPtr) => {
+invokeCallback(() => {
+progressPtr ? getWasmTableEntry(progressPtr)(resultPtr) : onProgress && onProgress(resultPtr);
+});
+},
+reportError = (resultPtr) => {
+invokeCallback(() => {
+errorPtr ? getWasmTableEntry(errorPtr)(resultPtr) : onError && onError(resultPtr);
+});
+},
+reportState = (resultPtr) => {
+invokeCallback(() => {
+stateChangePtr ? getWasmTableEntry(stateChangePtr)(resultPtr) : onReadyStateChange && onReadyStateChange(resultPtr);
+});
+};
+flagsOrFetch = (requestPtr) => {
+fetchXHR(requestPtr, reportSuccess, reportError, reportProgress, reportState);
+};
+var cacheAndReport = (requestPtr, xhr) => {
+cacheFetchResult(
+Fetch.ri,
+requestPtr,
+xhr.response,
+(resultPtr) => {
+invokeCallback(() => {
+successPtr ? getWasmTableEntry(successPtr)(resultPtr) : onSuccess && onSuccess(resultPtr);
+});
+},
+(resultPtr) => {
+invokeCallback(() => {
+successPtr ? getWasmTableEntry(successPtr)(resultPtr) : onSuccess && onSuccess(resultPtr);
+});
+}
+);
+},
+fetchAndCache = (requestPtr) => {
+fetchXHR(requestPtr, cacheAndReport, reportError, reportProgress, reportState);
+};
+if ("EM_IDB_STORE" === methodOrDataPtr)
+((methodOrDataPtr = HEAPU32[(attributesPtr + 84) >> 2]),
+cacheFetchResult(Fetch.ri, fetchPtr, HEAPU8.slice(methodOrDataPtr, methodOrDataPtr + HEAPU32[(attributesPtr + 88) >> 2]), reportSuccess, reportError));
+else if ("EM_IDB_DELETE" === methodOrDataPtr) deleteCachedFetch(Fetch.ri, fetchPtr, reportSuccess, reportError);
+else if (replaceCached) {
+if (cacheOnly) return 0;
+fetchXHR(fetchPtr, persistFile ? cacheAndReport : reportSuccess, reportError, reportProgress, reportState);
+} else loadCachedFetch(Fetch.ri, fetchPtr, reportSuccess, cacheOnly ? reportError : persistFile ? fetchAndCache : flagsOrFetch);
+return fetchPtr;
+},
+xa: function (target, attributes) {
+attributes >>= 2;
+attributes = {
+alpha: !!HEAP32[attributes + 0],
+depth: !!HEAP32[attributes + 1],
+stencil: !!HEAP32[attributes + 2],
+antialias: !!HEAP32[attributes + 3],
+premultipliedAlpha: !!HEAP32[attributes + 4],
+preserveDrawingBuffer: !!HEAP32[attributes + 5],
+powerPreference: powerPreferences[HEAP32[attributes + 6]],
+failIfMajorPerformanceCaveat: !!HEAP32[attributes + 7],
+Kj: HEAP32[attributes + 8],
+bm: HEAP32[attributes + 9],
+rk: HEAP32[attributes + 10],
+Fl: HEAP32[attributes + 11],
+wn: HEAP32[attributes + 12],
+An: HEAP32[attributes + 13]
+};
+target = findEventTarget(target);
+return !target || attributes.Fl ? 0 : GL.pi(target, attributes);
+},
+Aa: function (attributes) {
+attributes >>= 2;
+for (var wordIndex = 0; 14 > wordIndex; ++wordIndex) HEAP32[attributes + wordIndex] = 0;
+HEAP32[attributes + 0] =
+HEAP32[attributes + 1] =
+HEAP32[attributes + 3] =
+HEAP32[attributes + 4] =
+HEAP32[attributes + 8] =
+HEAP32[attributes + 10] =
+1;
+},
+wa: function (context) {
+return GL.xi(context) ? 0 : -5;
+},
+Ia: function (environPtr, bufferPtr) {
+var byteOffset = 0;
+getEnvStrings().forEach(function (entry, indexOrPtr) {
+var startOrIndex = bufferPtr + byteOffset;
+indexOrPtr = HEAPU32[(environPtr + 4 * indexOrPtr) >> 2] = startOrIndex;
+for (startOrIndex = 0; startOrIndex < entry.length; ++startOrIndex) HEAP8[indexOrPtr++ >> 0] = entry.charCodeAt(startOrIndex);
+HEAP8[indexOrPtr >> 0] = 0;
+byteOffset += entry.length + 1;
+});
+return 0;
+},
+Ja: function (countOut, sizeOut) {
+var entries = getEnvStrings();
+HEAPU32[countOut >> 2] = entries.length;
+var totalBytes = 0;
+entries.forEach(function (entry) {
+totalBytes += entry.length + 1;
+});
+HEAPU32[sizeOut >> 2] = totalBytes;
+return 0;
+},
+Nb: exitRuntime,
+L: function (fd) {
+try {
+var stream = SYSCALLS.$h(fd);
+FS.close(stream);
+return 0;
+} catch (fsError) {
+if ("undefined" == typeof FS || !(fsError instanceof FS.Ig)) throw fsError;
+return fsError.rh;
+}
+},
+Ma: function (fd, iov, iovCount, bytesReadOut) {
+try {
+a: {
+var stream = SYSCALLS.$h(fd);
+fd = iov;
+for (var index = (iov = 0); index < iovCount; index++) {
+var bufferPtr = HEAPU32[fd >> 2],
+length = HEAPU32[(fd + 4) >> 2];
+fd += 8;
+var bytesRead = FS.read(stream, HEAP8, bufferPtr, length, void 0);
+if (0 > bytesRead) {
+var result = -1;
+break a;
+}
+iov += bytesRead;
+if (bytesRead < length) break;
+}
+result = iov;
+}
+HEAP32[bytesReadOut >> 2] = result;
+return 0;
+} catch (fsError) {
+if ("undefined" == typeof FS || !(fsError instanceof FS.Ig)) throw fsError;
+return fsError.rh;
+}
+},
+Ea: function (fd, offsetLow, offsetHigh, whence, positionOut) {
+try {
+offsetLow =
+(offsetHigh + 2097152) >>> 0 < 4194305 - !!offsetLow
+? (offsetLow >>> 0) + 4294967296 * offsetHigh
+: NaN;
+if (isNaN(offsetLow)) return 61;
+var stream = SYSCALLS.$h(fd);
+FS.uh(stream, offsetLow, whence);
+i64Pair = [
+stream.position >>> 0,
+((i64Scratch = stream.position),
+1 <= +Math.abs(i64Scratch)
+? 0 < i64Scratch
+? (Math.min(+Math.floor(i64Scratch / 4294967296), 4294967295) | 0) >>> 0
+: ~~+Math.ceil((i64Scratch - +(~~i64Scratch >>> 0)) / 4294967296) >>> 0
+: 0)
+];
+HEAP32[positionOut >> 2] = i64Pair[0];
+HEAP32[(positionOut + 4) >> 2] = i64Pair[1];
+stream.Bj && 0 === offsetLow && 0 === whence && (stream.Bj = null);
+return 0;
+} catch (fsError) {
+if ("undefined" == typeof FS || !(fsError instanceof FS.Ig)) throw fsError;
+return fsError.rh;
+}
+},
+La: function (fd, iov, iovCount, bytesWrittenOut) {
+try {
+a: {
+var stream = SYSCALLS.$h(fd);
+fd = iov;
+for (var index = (iov = 0); index < iovCount; index++) {
+var bufferPtr = HEAPU32[fd >> 2],
+length = HEAPU32[(fd + 4) >> 2];
+fd += 8;
+var bytesWritten = FS.write(stream, HEAP8, bufferPtr, length, void 0);
+if (0 > bytesWritten) {
+var result = -1;
+break a;
+}
+iov += bytesWritten;
+}
+result = iov;
+}
+HEAPU32[bytesWrittenOut >> 2] = result;
+return 0;
+} catch (fsError) {
+if ("undefined" == typeof FS || !(fsError instanceof FS.Ig)) throw fsError;
+return fsError.rh;
+}
+},
+Ga: randomGet,
+rf: function (mask) {
+GLctx.clear(mask);
+},
+ia: function (red, green, blue, alpha) {
+GLctx.clearColor(red, green, blue, alpha);
+},
+Mf: function (depth) {
+GLctx.clearDepth(depth);
+},
+o: function (stencil) {
+GLctx.clearStencil(stencil);
+},
+P: function (enabled) {
+GLctx.depthMask(!!enabled);
+},
+sa: function (x, y, width, height) {
+GLctx.viewport(x, y, width, height);
+},
+Ra: procExit,
+K: function () {},
+Ha: function (destination, maxSize, formatPtr, timePtr) {
+return strftime(destination, maxSize, formatPtr, timePtr);
+}
+};
+(function () {
+function receiveInstance(instanceOrBuffer) {
+k.asm = instanceOrBuffer.exports;
+wasmMemory = k.asm.Nf;
+memoryBuffer = instanceOrBuffer = wasmMemory.buffer;
+k.HEAP8 = HEAP8 = new Int8Array(instanceOrBuffer);
+k.HEAP16 = HEAP16 = new Int16Array(instanceOrBuffer);
+k.HEAP32 = HEAP32 = new Int32Array(instanceOrBuffer);
+k.HEAPU8 = HEAPU8 = new Uint8Array(instanceOrBuffer);
+k.HEAPU16 = HEAPU16 = new Uint16Array(instanceOrBuffer);
+k.HEAPU32 = HEAPU32 = new Uint32Array(instanceOrBuffer);
+k.HEAPF32 = HEAPF32 = new Float32Array(instanceOrBuffer);
+k.HEAPF64 = HEAPF64 = new Float64Array(instanceOrBuffer);
+wasmTable = k.asm.yg;
+initCallbacks.unshift(k.asm.Of);
+removeRunDependency("wasm-instantiate");
+}
+function receiveResult(result) {
+receiveInstance(result.instance);
+}
+function instantiateArrayBuffer(onReady) {
+return getBinaryPromise()
+.then(function (wasmBytes) {
+return WebAssembly.instantiate(wasmBytes, importObject);
+})
+.then(function (result) {
+return result;
+})
+.then(onReady, function (instantiateError) {
+printErr("failed to asynchronously prepare wasm: " + instantiateError);
+abortRuntime(instantiateError);
+});
+}
+var importObject = { a: wasmImports };
+addRunDependency("wasm-instantiate");
+if (k.instantiateWasm)
+try {
+return k.instantiateWasm(importObject, receiveInstance);
+} catch (callbackError) {
+return (printErr("Module.instantiateWasm callback failed with error: " + callbackError), !1);
+}
+(function () {
+return wasmBinary ||
+"function" != typeof WebAssembly.instantiateStreaming ||
+isDataURI(wasmBinaryFile) ||
+"function" != typeof fetch
+? instantiateArrayBuffer(receiveResult)
+: fetch(wasmBinaryFile, { credentials: "same-origin" }).then(function (response) {
+return WebAssembly.instantiateStreaming(response, importObject).then(receiveResult, function (streamingError) {
+printErr("wasm streaming compile failed: " + streamingError);
+printErr("falling back to ArrayBuffer instantiation");
+return instantiateArrayBuffer(receiveResult);
+});
+});
+})();
+return {};
+})();
+k.___wasm_call_ctors = function () {
+return (k.___wasm_call_ctors = k.asm.Of).apply(null, arguments);
+};
+var _free = (k._free = function () {
+return (_free = k._free = k.asm.Pf).apply(null, arguments);
+}),
+_malloc = (k._malloc = function () {
+return (_malloc = k._malloc = k.asm.Qf).apply(null, arguments);
+}),
+_cp6_check_ws = (k._cp6_check_ws = function () {
+return (_cp6_check_ws = k._cp6_check_ws = k.asm.Rf).apply(null, arguments);
+}),
+_florr_fingerprint_audio_done = (k._florr_fingerprint_audio_done = function () {
+return (_florr_fingerprint_audio_done = k._florr_fingerprint_audio_done = k.asm.Sf).apply(
+null,
+arguments
+);
+}),
+_cp6_canvas_context_lost = (k._cp6_canvas_context_lost = function () {
+return (_cp6_canvas_context_lost = k._cp6_canvas_context_lost = k.asm.Tf).apply(null, arguments);
+}),
+_cp6_canvas_context_restored = (k._cp6_canvas_context_restored = function () {
+return (_cp6_canvas_context_restored = k._cp6_canvas_context_restored = k.asm.Uf).apply(
+null,
+arguments
+);
+}),
+_cp6_simulate_context_loss = (k._cp6_simulate_context_loss = function () {
+return (_cp6_simulate_context_loss = k._cp6_simulate_context_loss = k.asm.Vf).apply(
+null,
+arguments
+);
+}),
+_cp6_browser_quit_confirmation = (k._cp6_browser_quit_confirmation = function () {
+return (_cp6_browser_quit_confirmation = k._cp6_browser_quit_confirmation = k.asm.Wf).apply(
+null,
+arguments
+);
+});
+k._cp6_location_hash_changed = function () {
+return (k._cp6_location_hash_changed = k.asm.Xf).apply(null, arguments);
+};
+k._emscripten_sleep = function () {
+return (k._emscripten_sleep = k.asm.Yf).apply(null, arguments);
+};
+k._webRTCProxyOpen = function () {
+return (k._webRTCProxyOpen = k.asm.Zf).apply(null, arguments);
+};
+k._webRTCProxyMessage = function () {
+return (k._webRTCProxyMessage = k.asm._f).apply(null, arguments);
+};
+var _webRTCProxyClosed = (k._webRTCProxyClosed = function () {
+return (_webRTCProxyClosed = k._webRTCProxyClosed = k.asm.$f).apply(null, arguments);
+});
+k._Util_GenerateMobImage = function () {
+return (k._Util_GenerateMobImage = k.asm.ag).apply(null, arguments);
+};
+k._Util_GeneratePetalImage = function () {
+return (k._Util_GeneratePetalImage = k.asm.bg).apply(null, arguments);
+};
+k._Util_GetMobs = function () {
+return (k._Util_GetMobs = k.asm.cg).apply(null, arguments);
+};
+k._Util_GetPetals = function () {
+return (k._Util_GetPetals = k.asm.dg).apply(null, arguments);
+};
+k._Util_GetTalents = function () {
+return (k._Util_GetTalents = k.asm.eg).apply(null, arguments);
+};
+k._Util_CalculateDropChance = function () {
+return (k._Util_CalculateDropChance = k.asm.fg).apply(null, arguments);
+};
+k._Util_GetAssemblerMatrix = function () {
+return (k._Util_GetAssemblerMatrix = k.asm.gg).apply(null, arguments);
+};
+var _xsolla_close_iframe = (k._xsolla_close_iframe = function () {
+return (_xsolla_close_iframe = k._xsolla_close_iframe = k.asm.hg).apply(null, arguments);
+}),
+_cp6_auth_create_done = (k._cp6_auth_create_done = function () {
+return (_cp6_auth_create_done = k._cp6_auth_create_done = k.asm.ig).apply(null, arguments);
+}),
+_cp6_auth_get_done = (k._cp6_auth_get_done = function () {
+return (_cp6_auth_get_done = k._cp6_auth_get_done = k.asm.jg).apply(null, arguments);
+}),
+_cp6_text_input_focus = (k._cp6_text_input_focus = function () {
+return (_cp6_text_input_focus = k._cp6_text_input_focus = k.asm.kg).apply(null, arguments);
+}),
+_cp6_on_paste = (k._cp6_on_paste = function () {
+return (_cp6_on_paste = k._cp6_on_paste = k.asm.lg).apply(null, arguments);
+}),
+_cp6_on_copy = (k._cp6_on_copy = function () {
+return (_cp6_on_copy = k._cp6_on_copy = k.asm.mg).apply(null, arguments);
+}),
+_cp6_on_cut = (k._cp6_on_cut = function () {
+return (_cp6_on_cut = k._cp6_on_cut = k.asm.ng).apply(null, arguments);
+}),
+_le_check = (k._le_check = function () {
+return (_le_check = k._le_check = k.asm.og).apply(null, arguments);
+}),
+_cp6_force_disconnect = (k._cp6_force_disconnect = function () {
+return (_cp6_force_disconnect = k._cp6_force_disconnect = k.asm.pg).apply(null, arguments);
+}),
+_cp6_force_server_id = (k._cp6_force_server_id = function () {
+return (_cp6_force_server_id = k._cp6_force_server_id = k.asm.qg).apply(null, arguments);
+}),
+_cp6_timeout_fire = (k._cp6_timeout_fire = function () {
+return (_cp6_timeout_fire = k._cp6_timeout_fire = k.asm.rg).apply(null, arguments);
+}),
+_cp6_image_loaded = (k._cp6_image_loaded = function () {
+return (_cp6_image_loaded = k._cp6_image_loaded = k.asm.sg).apply(null, arguments);
+});
+k._aip_complete = function () {
+return (k._aip_complete = k.asm.tg).apply(null, arguments);
+};
+k._main = function () {
+return (k._main = k.asm.ug).apply(null, arguments);
+};
+var _cp6_force_jsinterface_flush = (k._cp6_force_jsinterface_flush = function () {
+return (_cp6_force_jsinterface_flush = k._cp6_force_jsinterface_flush = k.asm.vg).apply(
+null,
+arguments
+);
+}),
+_cp6_mouse_wheel = (k._cp6_mouse_wheel = function () {
+return (_cp6_mouse_wheel = k._cp6_mouse_wheel = k.asm.wg).apply(null, arguments);
+}),
+_cp6_window_blur = (k._cp6_window_blur = function () {
+return (_cp6_window_blur = k._cp6_window_blur = k.asm.xg).apply(null, arguments);
+}),
+stackSave = (k.stackSave = function () {
+return (stackSave = k.stackSave = k.asm.zg).apply(null, arguments);
+}),
+stackRestore = (k.stackRestore = function () {
+return (stackRestore = k.stackRestore = k.asm.Ag).apply(null, arguments);
+}),
+stackAlloc = (k.stackAlloc = function () {
+return (stackAlloc = k.stackAlloc = k.asm.Bg).apply(null, arguments);
+});
+k.dynCall_jiji = function () {
+return (k.dynCall_jiji = k.asm.Cg).apply(null, arguments);
+};
+k.dynCall_ji = function () {
+return (k.dynCall_ji = k.asm.Dg).apply(null, arguments);
+};
+k.dynCall_viijii = function () {
+return (k.dynCall_viijii = k.asm.Eg).apply(null, arguments);
+};
+k.dynCall_iiiiij = function () {
+return (k.dynCall_iiiiij = k.asm.Fg).apply(null, arguments);
+};
+k.dynCall_iiiiijj = function () {
+return (k.dynCall_iiiiijj = k.asm.Gg).apply(null, arguments);
+};
+k.dynCall_iiiiiijj = function () {
+return (k.dynCall_iiiiiijj = k.asm.Hg).apply(null, arguments);
+};
+var calledRun;
+dependenciesFulfilled = function retryRun() {
+calledRun || run();
+calledRun || (dependenciesFulfilled = retryRun);
+};
+if (k.preInit)
+for ("function" == typeof k.preInit && (k.preInit = [k.preInit]); 0 < k.preInit.length;)
+k.preInit.pop()();
+var shouldRunNow = !0;
+k.noInitialRun && (shouldRunNow = !1);
+run();
+})();
