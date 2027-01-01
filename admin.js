@@ -1,6 +1,20 @@
 import { gameIcon, loadGameIcons, mapName, rarities } from './game-icons.js';
 import { createSpawnEditor } from './admin-map.js';
 
+// Compat shim for older Android System WebViews (< Chrome 86) lacking ParentNode.replaceChildren.
+if (typeof Element !== 'undefined' && typeof Element.prototype.replaceChildren !== 'function') {
+  const replaceChildrenPolyfill = function (...nodes) {
+    while (this.firstChild) this.removeChild(this.firstChild);
+    for (const node of nodes) {
+      this.appendChild(typeof node === 'string' ? document.createTextNode(node) : node);
+    }
+  };
+  Element.prototype.replaceChildren = replaceChildrenPolyfill;
+  if (typeof DocumentFragment !== 'undefined' && typeof DocumentFragment.prototype.replaceChildren !== 'function') {
+    DocumentFragment.prototype.replaceChildren = replaceChildrenPolyfill;
+  }
+}
+
 const $ = (id) => document.getElementById(id);
 const state = {
   users: [],
@@ -3369,7 +3383,11 @@ async function refreshPerformance() {
   state.performanceLoading = true;
   updateRefresh();
   try {
-    const result = await api('performance', { signal: AbortSignal.timeout(10000) });
+    const perfOpts =
+      typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+        ? { signal: AbortSignal.timeout(10000) }
+        : {};
+    const result = await api('performance', perfOpts);
     if (!state.authorized) return;
     renderPerformance(result);
     state.syncedAt.performance =
@@ -8176,7 +8194,9 @@ async function loadActivity(append = false, resumePaused = false) {
       activityState.done = Boolean(data.done) || !activityState.nextCursor;
       activityState.hasMore = Boolean(data.hasMore) || !activityState.done;
       activityState.lastTs =
-        activityState.entries.length > 0 ? Number(activityState.entries.at(-1).ts || 0) : 0;
+        activityState.entries.length > 0
+          ? Number(activityState.entries[activityState.entries.length - 1].ts || 0)
+          : 0;
       renderActivityEntries();
 
       const forensicsStillRunning =

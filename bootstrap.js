@@ -171,10 +171,16 @@
             return reader.cancel(reason);
           },
         });
+        let cleanHeaders = response.headers;
+        if (encoding && encoding !== 'identity' && typeof Headers === 'function') {
+          cleanHeaders = new Headers(response.headers);
+          cleanHeaders.delete('content-encoding');
+          cleanHeaders.delete('content-length');
+        }
         return new Response(body, {
           status: response.status,
           statusText: response.statusText,
-          headers: response.headers,
+          headers: cleanHeaders,
         });
       } catch (error) {
         fail(new Error('Game resources could not load. Please reload to retry.'));
@@ -191,7 +197,12 @@
     };
     const abort = runtime.onAbort;
     runtime.onAbort = function (...args) {
-      fail(new Error('Client initialization failed. Please reload to retry.'));
+      const rawReason = args[0] === undefined || args[0] === null ? '' : String(args[0]).trim();
+      const shortReason = rawReason.replace(/\s+/g, ' ').slice(0, 140);
+      const msg = shortReason
+        ? `Client initialization failed. Please reload to retry. (${shortReason})`
+        : 'Client initialization failed. Please reload to retry.';
+      fail(new Error(msg));
       return abort?.apply(this, args);
     };
     const dependencies = runtime.monitorRunDependencies;

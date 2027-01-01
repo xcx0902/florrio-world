@@ -3,809 +3,6 @@
 (() => {
   'use strict';
 
-  // Shared zero-allocation local-space path bounds tracker + unified single-layer
-  // Canvas 2D hook dispatcher. In live gameplay (worldActive=1) when no modal UI
-  // panel (Settings/Talents/Guild), chat bar, or squad join/merge popup is active,
-  // ALL 19 main Canvas2D methods (14 shape/path methods + fillText, strokeText,
-  // roundRect, drawImage, plus never-wrapped arc) and offscreen text/roundRect
-  // methods are restored directly to their native prototype implementations,
-  // giving zero JS overhead under Super/Eternal/Unique Antennae (+900% FOV).
-  const canvasHooks = (() => {
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    let radius = 0;
-    let pathCanvas = null;
-    let pathActive = false;
-    let reentrantDepth = 0;
-    let mainCanvas = null;
-    let worldActiveFlag = false;
-    let panelHooksUntil = 0;
-    let textHooksUntil = 0;
-    let squadPopupHooksUntil = 0;
-    let panelMode = true;
-    let uiTextMode = true;
-    let strokeTextMode = true;
-    let squadTextMode = true;
-
-    const trackedOffscreens = new WeakSet();
-    const callbacks = {
-      guildFillRect: null,
-      guildFill: null,
-      guildStroke: null,
-      guildClip: null,
-      superCraftRoundRect: null,
-      guildStrokeTextMain: null,
-      guildStrokeTextOff: null,
-      guildFillTextMain: null,
-      guildFillTextOff: null,
-      superCraftFillTextMain: null,
-      superCraftFillTextOff: null,
-      guildDrawImageMain: null,
-      superCraftDrawImageMain: null,
-      clearMain: [],
-      clearOff: [],
-      resetPanelState: [],
-    };
-
-    const isMainCanvas = (ctx) => {
-      const c = ctx.canvas;
-      if (!c) return false;
-      if (c === mainCanvas) return true;
-      if (c.id === 'canvas') {
-        mainCanvas = c;
-        return true;
-      }
-      return false;
-    };
-
-    const resetPath = (c) => {
-      minX = Infinity;
-      minY = Infinity;
-      maxX = -Infinity;
-      maxY = -Infinity;
-      radius = 0;
-      pathCanvas = c;
-      pathActive = true;
-    };
-    const clearPathState = () => {
-      minX = Infinity;
-      minY = Infinity;
-      maxX = -Infinity;
-      maxY = -Infinity;
-      radius = 0;
-      pathCanvas = null;
-      pathActive = false;
-    };
-    const addPt = (x, y) => {
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    };
-
-    const projectUiBox = (ctx, x0, y0, x1, y1, localRadius) => {
-      const m = typeof ctx.getTransform === 'function'
-        ? ctx.getTransform()
-        : { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
-      if (Math.abs(m.b) > 1e-4 || Math.abs(m.c) > 1e-4 || m.a <= 0 || m.d <= 0) {
-        return null;
-      }
-      const px0 = m.a * x0 + m.e;
-      const px1 = m.a * x1 + m.e;
-      const py0 = m.d * y0 + m.f;
-      const py1 = m.d * y1 + m.f;
-      const left = px0 < px1 ? px0 : px1;
-      const right = px0 > px1 ? px0 : px1;
-      const top = py0 < py1 ? py0 : py1;
-      const bottom = py0 > py1 ? py0 : py1;
-      const width = right - left;
-      const height = bottom - top;
-      if (!(width > 0 && height > 0)) return null;
-      return {
-        left,
-        top,
-        right,
-        bottom,
-        width,
-        height,
-        scaleY: m.d,
-        radius: localRadius * m.d,
-      };
-    };
-
-    const hasPath = (c) => (
-      pathActive && pathCanvas === c && minX < maxX && minY < maxY &&
-      Number.isFinite(minX) && Number.isFinite(maxX)
-    );
-
-    const sharedCanvasPath = {
-      enterReentrant() { ++reentrantDepth; },
-      leaveReentrant() { if (reentrantDepth > 0) --reentrantDepth; },
-      isReentrant() { return reentrantDepth > 0; },
-      hasPath,
-      projectCurrent(ctx) {
-        if (!hasPath(ctx.canvas)) return null;
-        return projectUiBox(ctx, minX, minY, maxX, maxY, radius);
-      },
-      projectRect(ctx, x, y, w, h) {
-        return projectUiBox(ctx, x, y, x + w, y + h, 0);
-      },
-    };
-
-    const callDrawImage = (fn, ctx, argc, img, a1, a2, a3, a4, a5, a6, a7, a8) => {
-      if (argc === 3) return fn.call(ctx, img, a1, a2);
-      if (argc === 5) return fn.call(ctx, img, a1, a2, a3, a4);
-      if (argc === 9) return fn.call(ctx, img, a1, a2, a3, a4, a5, a6, a7, a8);
-      return fn.apply(ctx, Array.prototype.slice.call(arguments, 3));
-    };
-
-    const mainProto = typeof CanvasRenderingContext2D !== 'undefined'
-      ? CanvasRenderingContext2D.prototype
-      : null;
-    const offProto = typeof OffscreenCanvasRenderingContext2D !== 'undefined'
-      ? OffscreenCanvasRenderingContext2D.prototype
-      : null;
-
-    const orig = {};
-    const panelWrappers = {};
-    const textWrappers = {};
-    const strokeTextWrappers = {};
-    const installed = {};
-    const offOrig = {};
-    const offTextWrappers = {};
-    const offStrokeTextWrappers = {};
-    const offInstalled = {};
-
-    const setProtoMethod = (proto, origMap, installedMap, name, fn) => {
-      if (!proto || typeof origMap[name] !== 'function') return;
-      const prev = installedMap[name] || origMap[name];
-      if (proto[name] === prev) {
-        proto[name] = fn;
-        installedMap[name] = fn;
-      }
-    };
-
-    const hasActiveChatInput = () => {
-      if (typeof document === 'undefined') return false;
-      const ae = document.activeElement;
-      return Boolean(ae && ae.className === 'textInput');
-    };
-
-    const syncModes = (wantPanel, wantText, wantStrokeText, wantSquadText) => {
-      squadTextMode = Boolean(wantSquadText);
-      if (!mainProto) return;
-      if (wantPanel !== panelMode) {
-        panelMode = wantPanel;
-        for (const name of Object.keys(panelWrappers)) {
-          setProtoMethod(mainProto, orig, installed, name, panelMode ? panelWrappers[name] : orig[name]);
-        }
-        clearPathState();
-        for (let i = 0; i < callbacks.resetPanelState.length; ++i) {
-          callbacks.resetPanelState[i]();
-        }
-      }
-      if (wantText !== uiTextMode) {
-        uiTextMode = wantText;
-        for (const name of Object.keys(textWrappers)) {
-          setProtoMethod(mainProto, orig, installed, name, uiTextMode ? textWrappers[name] : orig[name]);
-        }
-        if (offProto) {
-          for (const name of Object.keys(offTextWrappers)) {
-            setProtoMethod(offProto, offOrig, offInstalled, name, uiTextMode ? offTextWrappers[name] : offOrig[name]);
-          }
-        }
-      }
-      if (wantStrokeText !== strokeTextMode) {
-        strokeTextMode = wantStrokeText;
-        for (const name of Object.keys(strokeTextWrappers)) {
-          setProtoMethod(mainProto, orig, installed, name, strokeTextMode ? strokeTextWrappers[name] : orig[name]);
-        }
-        if (offProto) {
-          for (const name of Object.keys(offStrokeTextWrappers)) {
-            setProtoMethod(
-              offProto, offOrig, offInstalled, name,
-              strokeTextMode ? offStrokeTextWrappers[name] : offOrig[name],
-            );
-          }
-        }
-      }
-    };
-
-    const wakePanelHooks = (now, durationMs = 450) => {
-      const target = (Number.isFinite(now) ? now : performance.now()) + durationMs;
-      if (target > panelHooksUntil) panelHooksUntil = target;
-    };
-
-    const wakeTextHooks = (now, durationMs = 600) => {
-      const target = (Number.isFinite(now) ? now : performance.now()) + durationMs;
-      if (target > textHooksUntil) textHooksUntil = target;
-    };
-
-    const wakeSquadPopupHooks = (now, durationMs = 16000) => {
-      const target = (Number.isFinite(now) ? now : performance.now()) + durationMs;
-      if (target > squadPopupHooksUntil) squadPopupHooksUntil = target;
-    };
-
-    const installTextAndClearOnProto = (proto, isMainProto) => {
-      if (!proto) return;
-      const origMap = isMainProto ? orig : offOrig;
-      const textMap = isMainProto ? textWrappers : offTextWrappers;
-      const strokeMap = isMainProto ? strokeTextWrappers : offStrokeTextWrappers;
-      const installedMap = isMainProto ? installed : offInstalled;
-
-      const origFillText = proto.fillText;
-      if (typeof origFillText === 'function') {
-        origMap.fillText = origFillText;
-        textMap.fillText = function (rawText, x, y, maxW) {
-          const argc = arguments.length;
-          if (reentrantDepth > 0 || !this.canvas) {
-            return argc <= 3 ? origFillText.call(this, rawText, x, y) : origFillText.call(this, rawText, x, y, maxW);
-          }
-          if (isMainProto && isMainCanvas(this)) {
-            const guildRes = (panelMode || squadTextMode) && callbacks.guildFillTextMain
-              ? callbacks.guildFillTextMain(this, rawText, x, y)
-              : null;
-            if (guildRes && guildRes.skip) return;
-            const drawText = guildRes && guildRes.text !== null && guildRes.text !== undefined
-              ? guildRes.text
-              : rawText;
-            const res = argc <= 3
-              ? origFillText.call(this, drawText, x, y)
-              : origFillText.call(this, drawText, x, y, maxW);
-            if (guildRes && guildRes.post) guildRes.post(this);
-            if (callbacks.superCraftFillTextMain) callbacks.superCraftFillTextMain(this, rawText, x, y);
-            return res;
-          }
-          const guildOff = (panelMode || squadTextMode) && callbacks.guildFillTextOff
-            ? callbacks.guildFillTextOff(this, rawText, x, y, true)
-            : null;
-          if (guildOff && guildOff.skip) return;
-          const drawText = guildOff && guildOff.text !== null && guildOff.text !== undefined
-            ? guildOff.text
-            : rawText;
-          const res = argc <= 3
-            ? origFillText.call(this, drawText, x, y)
-            : origFillText.call(this, drawText, x, y, maxW);
-          if (guildOff && guildOff.post) guildOff.post(this);
-          if (callbacks.superCraftFillTextOff) callbacks.superCraftFillTextOff(this, rawText, x, y);
-          return res;
-        };
-        proto.fillText = textMap.fillText;
-        installedMap.fillText = textMap.fillText;
-      }
-
-      const origStrokeText = proto.strokeText;
-      if (typeof origStrokeText === 'function') {
-        origMap.strokeText = origStrokeText;
-        strokeMap.strokeText = function (rawText, x, y, maxW) {
-          const argc = arguments.length;
-          if (reentrantDepth > 0 || !this.canvas) {
-            return argc <= 3 ? origStrokeText.call(this, rawText, x, y) : origStrokeText.call(this, rawText, x, y, maxW);
-          }
-          if (isMainProto && isMainCanvas(this)) {
-            const guildRes = (panelMode || squadTextMode) && callbacks.guildStrokeTextMain
-              ? callbacks.guildStrokeTextMain(this, rawText, x, y)
-              : null;
-            if (guildRes && guildRes.skip) return;
-            const drawText = guildRes && guildRes.text !== null && guildRes.text !== undefined
-              ? guildRes.text
-              : rawText;
-            return argc <= 3
-              ? origStrokeText.call(this, drawText, x, y)
-              : origStrokeText.call(this, drawText, x, y, maxW);
-          }
-          const guildOff = (panelMode || squadTextMode) && callbacks.guildStrokeTextOff
-            ? callbacks.guildStrokeTextOff(this, rawText, x, y, false)
-            : null;
-          if (guildOff && guildOff.skip) return;
-          const drawText = guildOff && guildOff.text !== null && guildOff.text !== undefined
-            ? guildOff.text
-            : rawText;
-          return argc <= 3
-            ? origStrokeText.call(this, drawText, x, y)
-            : origStrokeText.call(this, drawText, x, y, maxW);
-        };
-        proto.strokeText = strokeMap.strokeText;
-        installedMap.strokeText = strokeMap.strokeText;
-      }
-
-      const origClearRect = proto.clearRect;
-      if (typeof origClearRect === 'function') {
-        proto.clearRect = function (x, y, w, h) {
-          const res = origClearRect.call(this, x, y, w, h);
-          if (reentrantDepth > 0 || !this.canvas) return res;
-          if (isMainProto && isMainCanvas(this)) {
-            if (w >= this.canvas.width * 0.9 && h >= this.canvas.height * 0.9) {
-              clearPathState();
-              for (let i = 0; i < callbacks.clearMain.length; ++i) {
-                callbacks.clearMain[i]();
-              }
-            }
-          } else {
-            for (let i = 0; i < callbacks.clearOff.length; ++i) {
-              callbacks.clearOff[i](this, x, y, w, h);
-            }
-          }
-          return res;
-        };
-      }
-
-      const origRoundRect = proto.roundRect;
-      if (typeof origRoundRect === 'function') {
-        origMap.roundRect = origRoundRect;
-        textMap.roundRect = function (x, y, w, h, radii) {
-          if (isMainProto && panelMode && reentrantDepth === 0 && isMainCanvas(this)) {
-            if (!pathActive || pathCanvas !== this.canvas) {
-              pathCanvas = this.canvas;
-              pathActive = true;
-            }
-            addPt(x, y);
-            addPt(x + w, y + h);
-            const r = radii && typeof radii === 'object' && 'length' in radii
-              ? Number(radii[0])
-              : Number(radii);
-            if (r > 0 && Number.isFinite(r)) radius = r;
-          }
-          const res = origRoundRect.call(this, x, y, w, h, radii);
-          if (reentrantDepth === 0 && this.canvas && callbacks.superCraftRoundRect) {
-            callbacks.superCraftRoundRect(this, x, y, w, h, radii, isMainProto && isMainCanvas(this));
-          }
-          return res;
-        };
-        proto.roundRect = textMap.roundRect;
-        installedMap.roundRect = textMap.roundRect;
-      }
-    };
-
-    if (mainProto) {
-      const names = [
-        'beginPath', 'moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'arcTo',
-        'rect', 'clip', 'fillRect', 'fill',
-        'stroke', 'drawImage',
-      ];
-      for (const name of names) {
-        if (typeof mainProto[name] === 'function') orig[name] = mainProto[name];
-      }
-
-      if (orig.beginPath) {
-        panelWrappers.beginPath = function () {
-          if (reentrantDepth === 0 && isMainCanvas(this)) resetPath(this.canvas);
-          return orig.beginPath.call(this);
-        };
-      }
-      if (orig.moveTo) {
-        panelWrappers.moveTo = function (x, y) {
-          if (reentrantDepth === 0 && pathActive && this.canvas === pathCanvas) addPt(x, y);
-          return orig.moveTo.call(this, x, y);
-        };
-      }
-      if (orig.lineTo) {
-        panelWrappers.lineTo = function (x, y) {
-          if (reentrantDepth === 0 && pathActive && this.canvas === pathCanvas) addPt(x, y);
-          return orig.lineTo.call(this, x, y);
-        };
-      }
-      if (orig.quadraticCurveTo) {
-        panelWrappers.quadraticCurveTo = function (cpx, cpy, x, y) {
-          if (reentrantDepth === 0 && pathActive && this.canvas === pathCanvas) {
-            addPt(cpx, cpy);
-            addPt(x, y);
-            if (radius === 0) {
-              const rx = Math.abs(x - cpx);
-              const ry = Math.abs(y - cpy);
-              const r = rx > ry ? rx : ry;
-              if (r > 0 && Number.isFinite(r)) radius = r;
-            }
-          }
-          return orig.quadraticCurveTo.call(this, cpx, cpy, x, y);
-        };
-      }
-      if (orig.bezierCurveTo) {
-        panelWrappers.bezierCurveTo = function (cp1x, cp1y, cp2x, cp2y, x, y) {
-          if (reentrantDepth === 0 && pathActive && this.canvas === pathCanvas) {
-            addPt(cp1x, cp1y);
-            addPt(cp2x, cp2y);
-            addPt(x, y);
-          }
-          return orig.bezierCurveTo.call(this, cp1x, cp1y, cp2x, cp2y, x, y);
-        };
-      }
-      if (orig.arcTo) {
-        panelWrappers.arcTo = function (x1, y1, x2, y2, r) {
-          if (reentrantDepth === 0 && pathActive && this.canvas === pathCanvas) {
-            addPt(x1, y1);
-            addPt(x2, y2);
-            if (radius === 0 && r > 0 && Number.isFinite(r)) radius = r;
-          }
-          return orig.arcTo.call(this, x1, y1, x2, y2, r);
-        };
-      }
-      if (orig.rect) {
-        panelWrappers.rect = function (x, y, w, h) {
-          if (reentrantDepth === 0 && isMainCanvas(this)) {
-            if (!pathActive || pathCanvas !== this.canvas) {
-              pathCanvas = this.canvas;
-              pathActive = true;
-            }
-            addPt(x, y);
-            addPt(x + w, y + h);
-          }
-          return orig.rect.call(this, x, y, w, h);
-        };
-      }
-      if (orig.clip) {
-        panelWrappers.clip = function (a, b) {
-          const argc = arguments.length;
-          const res = argc === 0 ? orig.clip.call(this) : argc === 1 ? orig.clip.call(this, a) : orig.clip.call(this, a, b);
-          if (reentrantDepth === 0 && isMainCanvas(this)) {
-            if (callbacks.guildClip && (argc === 0 || typeof a === 'string')) callbacks.guildClip(this);
-          }
-          return res;
-        };
-      }
-      if (orig.fillRect) {
-        panelWrappers.fillRect = function (x, y, w, h) {
-          const res = orig.fillRect.call(this, x, y, w, h);
-          if (reentrantDepth === 0 && isMainCanvas(this)) {
-            const style = this.fillStyle;
-            if (callbacks.guildFillRect) callbacks.guildFillRect(this, x, y, w, h, style);
-          }
-          return res;
-        };
-      }
-      if (orig.stroke) {
-        panelWrappers.stroke = function (a) {
-          const argc = arguments.length;
-          const res = argc === 0 ? orig.stroke.call(this) : orig.stroke.call(this, a);
-          if (reentrantDepth === 0 && argc === 0 && isMainCanvas(this) && hasPath(this.canvas)) {
-            const style = this.strokeStyle;
-            if (callbacks.guildStroke) callbacks.guildStroke(this, style);
-          }
-          return res;
-        };
-      }
-      if (orig.fill) {
-        const dispatchPanelFill = (ctx) => {
-          if (!hasPath(ctx.canvas)) return;
-          const style = ctx.fillStyle;
-          if (callbacks.guildFill) callbacks.guildFill(ctx, style);
-        };
-        panelWrappers.fill = function (a, b) {
-          const argc = arguments.length;
-          const res = argc === 0 ? orig.fill.call(this) : argc === 1 ? orig.fill.call(this, a) : orig.fill.call(this, a, b);
-          if (reentrantDepth === 0 && (argc === 0 || typeof a === 'string') && isMainCanvas(this)) {
-            dispatchPanelFill(this);
-          }
-          return res;
-        };
-      }
-
-      // Install panel wrappers initially so synchronous unit tests that never
-      // invoke preMainLoop work identically out of the box.
-      for (const name of Object.keys(panelWrappers)) {
-        mainProto[name] = panelWrappers[name];
-        installed[name] = panelWrappers[name];
-      }
-
-      installTextAndClearOnProto(mainProto, true);
-      if (offProto) installTextAndClearOnProto(offProto, false);
-
-      if (orig.drawImage) {
-        textWrappers.drawImage = function (img, a1, a2, a3, a4, a5, a6, a7, a8) {
-          const argc = arguments.length;
-          if (reentrantDepth > 0 || !img || !trackedOffscreens.has(img) || !isMainCanvas(this)) {
-            return callDrawImage(orig.drawImage, this, argc, img, a1, a2, a3, a4, a5, a6, a7, a8);
-          }
-          const srcW = Number(img.width) || 0;
-          const srcH = Number(img.height) || 0;
-          if (srcW <= 0 || srcH <= 0) {
-            return callDrawImage(orig.drawImage, this, argc, img, a1, a2, a3, a4, a5, a6, a7, a8);
-          }
-          let sx = 0, sy = 0, sw = srcW, sh = srcH, dx, dy, dw, dh;
-          if (argc === 3) {
-            dx = a1; dy = a2; dw = srcW; dh = srcH;
-          } else if (argc === 5) {
-            dx = a1; dy = a2; dw = a3; dh = a4;
-          } else if (argc >= 9) {
-            sx = a1; sy = a2; sw = a3; sh = a4;
-            dx = a5; dy = a6; dw = a7; dh = a8;
-          } else {
-            return callDrawImage(orig.drawImage, this, argc, img, a1, a2, a3, a4, a5, a6, a7, a8);
-          }
-          if (!(sw > 0 && sh > 0 && dw > 0 && dh > 0)) {
-            return callDrawImage(orig.drawImage, this, argc, img, a1, a2, a3, a4, a5, a6, a7, a8);
-          }
-          const drawOrig = () => callDrawImage(orig.drawImage, this, argc, img, a1, a2, a3, a4, a5, a6, a7, a8);
-          let res;
-          let handledByGuild = false;
-          if ((panelMode || squadTextMode) && callbacks.guildDrawImageMain) {
-            const g = callbacks.guildDrawImageMain(this, img, sx, sy, sw, sh, dx, dy, dw, dh, drawOrig);
-            if (g && g.handled) {
-              handledByGuild = true;
-              res = g.res;
-            }
-          }
-          if (!handledByGuild) res = drawOrig();
-          if (callbacks.superCraftDrawImageMain) {
-            callbacks.superCraftDrawImageMain(this, img, argc, sx, sy, sw, sh, dx, dy, dw, dh);
-          }
-          return res;
-        };
-        mainProto.drawImage = textWrappers.drawImage;
-        installed.drawImage = textWrappers.drawImage;
-      }
-    }
-
-    // Wake panel or chat text hooks immediately before the next frame ONLY when
-    // clicking actual UI corner/rail strips or pressing UI/chat keys, so center
-    // playfield combat clicks never wake heavy Canvas2D hooks under Antennae.
-    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-      const onUiWakePointer = (event) => {
-        if (!worldActiveFlag || (panelMode && uiTextMode)) return;
-        const c = mainCanvas || document?.getElementById?.('canvas');
-        if (!c) return;
-        const pt = sharedEventToCanvasPoint(c, event);
-        if (!pt) return;
-        const leftRail = pt.x <= Math.max(110, c.width * 0.10);
-        const rightEdge = pt.x >= c.width - Math.max(110, c.width * 0.10);
-        const topEdge = pt.y <= Math.max(110, c.height * 0.14);
-        const bottomEdge = pt.y >= c.height - Math.max(110, c.height * 0.15);
-        const bottomLeftPanel = pt.x <= Math.max(180, c.width * 0.16) && bottomEdge;
-        if (!panelMode && (leftRail || bottomLeftPanel || (rightEdge && (topEdge || bottomEdge)))) {
-          const now = performance.now();
-          wakePanelHooks(now, 500);
-          syncModes(true, true, true, squadTextMode);
-          return;
-        }
-        const bottomLeftChat = pt.x <= Math.max(420, c.width * 0.36) &&
-          pt.y >= c.height - Math.max(140, c.height * 0.18);
-        if (!uiTextMode && bottomLeftChat) {
-          const now = performance.now();
-          wakeTextHooks(now, 800);
-          syncModes(panelMode, true, strokeTextMode, squadTextMode);
-        }
-      };
-      const onUiWakeKey = (event) => {
-        if (!worldActiveFlag) return;
-        const code = String(event?.code || '');
-        const key = String(event?.key || '');
-        if (!panelMode && (
-            code === 'Escape' || code === 'KeyX' || code === 'KeyC' ||
-            code === 'KeyZ' || code === 'KeyT' || code === 'KeyG' ||
-            code === 'KeyM' || code === 'KeyV' || code === 'KeyP' || code === 'KeyO')) {
-          const now = performance.now();
-          wakePanelHooks(now, 500);
-          syncModes(true, true, true, squadTextMode);
-        } else if (!uiTextMode && (code === 'Enter' || key === 'Enter' || event?.keyCode === 13)) {
-          const now = performance.now();
-          wakeTextHooks(now, 800);
-          syncModes(panelMode, true, strokeTextMode, squadTextMode);
-        }
-      };
-      window.addEventListener('pointerdown', onUiWakePointer, { capture: true, passive: true });
-      window.addEventListener('touchstart', onUiWakePointer, { capture: true, passive: true });
-      window.addEventListener('keydown', onUiWakeKey, { capture: true, passive: true });
-    }
-
-    return {
-      path: sharedCanvasPath,
-      callbacks,
-      orig,
-      isMainCanvas,
-      markOffscreen(c) { if (c) trackedOffscreens.add(c); },
-      notifyOffscreenCleared(ctx) {
-        const c = ctx?.canvas;
-        if (!c) return;
-        trackedOffscreens.delete(c);
-        if (reentrantDepth > 0) return;
-        const w = Number(c.width) || 0;
-        const h = Number(c.height) || 0;
-        for (let i = 0; i < callbacks.clearOff.length; ++i) {
-          callbacks.clearOff[i](ctx, 0, 0, w, h);
-        }
-      },
-      isWorldActive() { return worldActiveFlag; },
-      isPanelMode() { return panelMode; },
-      isUiTextMode() { return uiTextMode; },
-      isSquadPopupMode() { return squadTextMode; },
-      isChatActive(now) {
-        const t = Number.isFinite(now) ? now : performance.now();
-        return !worldActiveFlag || t <= textHooksUntil || hasActiveChatInput();
-      },
-      wakePanelHooks,
-      wakeTextHooks,
-      wakeSquadPopupHooks,
-      syncFrame(worldActive, now) {
-        worldActiveFlag = Boolean(worldActive);
-        const wantPanel = !worldActiveFlag || now <= panelHooksUntil;
-        const wantSquad = !worldActiveFlag || now <= squadPopupHooksUntil;
-        const wantText = wantPanel || wantSquad || now <= textHooksUntil || hasActiveChatInput();
-        const wantStrokeText = wantPanel || wantSquad;
-        syncModes(wantPanel, wantText, wantStrokeText, wantSquad);
-      },
-      getStats() {
-        return {
-          panelMode,
-          uiTextMode,
-          strokeTextMode,
-          squadTextMode,
-          minimapMode: false,
-          worldActive: worldActiveFlag,
-        };
-      },
-    };
-  })();
-  const sharedCanvasPath = canvasHooks.path;
-
-  // Convert pointer/touch/mouse client coordinates into canvas backing-store pixels,
-  // inverting the 90° clockwise CSS rotation applied in mobile portrait fake-landscape mode
-  // (#canvas[data-fake-landscape="true"] { transform: translate(100dvw, 0) rotate(90deg); }).
-  function sharedEventToCanvasPoint(canvas, event) {
-    if (!canvas || !event) return null;
-    const touch = event.changedTouches?.[0] ?? event.touches?.[0];
-    const clientX = event.clientX ?? touch?.clientX;
-    const clientY = event.clientY ?? touch?.clientY;
-    if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
-    const rect = typeof canvas.getBoundingClientRect === 'function' ? canvas.getBoundingClientRect() : null;
-    if (!rect || !rect.width || !rect.height) return null;
-    const fakeLandscape = canvas.dataset?.fakeLandscape === 'true' ||
-      (typeof canvas.getAttribute === 'function' && canvas.getAttribute('data-fake-landscape') === 'true');
-    if (fakeLandscape) {
-      return {
-        canvas,
-        x: (clientY - rect.top) * canvas.width / rect.height,
-        y: (rect.right - clientX) * canvas.height / rect.width,
-      };
-    }
-    return {
-      canvas,
-      x: (clientX - rect.left) * canvas.width / rect.width,
-      y: (clientY - rect.top) * canvas.height / rect.height,
-    };
-  }
-
-  // The frozen client draws its account and social controls on the canvas. Keep
-  // the original renderer, but remove the Apple/Discord targets from its output
-  // and input path before the client can expose them to the player.
-  function installSocialUiFilter() {
-    const hidden = [];
-    let loginBackground;
-    let loginBackgroundContext;
-    let copying = false;
-    const targetText = (value) =>
-      /(?:apple|discord|アップル|ディスコード)/i.test(String(value));
-    const point = (matrix, x, y) => ({
-      x: matrix.a * x + matrix.c * y + matrix.e,
-      y: matrix.b * x + matrix.d * y + matrix.f,
-    });
-    const rememberLoginBackground = (context) => {
-      if (copying || !context.canvas || context.canvas.id !== 'canvas') return;
-      if (!loginBackground || loginBackground.width !== context.canvas.width ||
-          loginBackground.height !== context.canvas.height) {
-        loginBackground = document.createElement('canvas');
-        loginBackground.width = context.canvas.width;
-        loginBackground.height = context.canvas.height;
-        loginBackgroundContext = loginBackground.getContext('2d');
-      }
-      copying = true;
-      loginBackgroundContext.setTransform(1, 0, 0, 1, 0, 0);
-      loginBackgroundContext.clearRect(0, 0, loginBackground.width, loginBackground.height);
-      loginBackgroundContext.drawImage(context.canvas, 0, 0);
-      copying = false;
-    };
-    const captureRegion = (context, region) => {
-      const x = Math.max(0, Math.floor(region.x));
-      const y = Math.max(0, Math.floor(region.y));
-      const right = Math.min(context.canvas.width, Math.ceil(region.x + region.width));
-      const bottom = Math.min(context.canvas.height, Math.ceil(region.y + region.height));
-      const width = right - x;
-      const height = bottom - y;
-      if (width <= 0 || height <= 0) return null;
-      const snapshot = document.createElement('canvas');
-      snapshot.width = width;
-      snapshot.height = height;
-      snapshot.getContext('2d').drawImage(
-        context.canvas, x, y, width, height, 0, 0, width, height,
-      );
-      return { x, y, width, height, snapshot };
-    };
-    const restore = (context, region, source) => {
-      if (!region || !source) return;
-      copying = true;
-      try {
-        context.save();
-        context.setTransform(1, 0, 0, 1, 0, 0);
-        context.drawImage(
-          source, region.x, region.y, region.width, region.height,
-          region.x, region.y, region.width, region.height,
-        );
-        context.restore();
-      } finally {
-        copying = false;
-      }
-    };
-    const hideTarget = function (text, x, y) {
-      if (this.canvas?.id !== 'canvas') return false;
-      const raw = typeof text === 'string' ? text : String(text ?? '');
-      if (raw.length < 5 || !targetText(raw)) return false;
-      const matrix = this.getTransform();
-      const metrics = this.measureText(String(text));
-      const center = point(matrix,
-        x + (metrics.actualBoundingBoxRight - metrics.actualBoundingBoxLeft) / 2,
-        y + (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2);
-      const scaleX = Math.max(0.01, Math.hypot(matrix.a, matrix.b));
-      const scaleY = Math.max(0.01, Math.hypot(matrix.c, matrix.d));
-      const loginButton = Boolean(loginBackground) && String(text).length <= 64 &&
-        Math.abs(center.x - this.canvas.width / 2) < this.canvas.width * .2 &&
-        center.y > this.canvas.height * .45 && center.y < this.canvas.height * .7;
-      const width = (loginButton ? 220 : metrics.width + 32) * scaleX;
-      const height = (loginButton ? 42 : 28) * scaleY;
-      const region = {
-        x: Math.max(0, (loginButton ? this.canvas.width / 2 : center.x) - width / 2),
-        y: Math.max(0, center.y - height / 2),
-        width: Math.min(this.canvas.width, width),
-        height: Math.min(this.canvas.height, height),
-      };
-      const captured = loginButton ? null : captureRegion(this, region);
-      if (!loginButton && !captured) return true;
-      const target = captured ?? {
-        x: Math.max(0, Math.floor(region.x)),
-        y: Math.max(0, Math.floor(region.y)),
-        width: Math.min(this.canvas.width, Math.ceil(region.x + region.width)) -
-          Math.max(0, Math.floor(region.x)),
-        height: Math.min(this.canvas.height, Math.ceil(region.y + region.height)) -
-          Math.max(0, Math.floor(region.y)),
-      };
-      hidden.push(target);
-      while (hidden.length > 64) hidden.shift();
-      restore(this, target, loginButton ? loginBackground : captured.snapshot);
-      return true;
-    };
-    const fillText = CanvasRenderingContext2D.prototype.fillText;
-    const strokeText = CanvasRenderingContext2D.prototype.strokeText;
-    const clearRect = CanvasRenderingContext2D.prototype.clearRect;
-    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
-      if (this.canvas?.id === 'canvas' && args[2] >= this.canvas.width * .9 &&
-          args[3] >= this.canvas.height * .9) {
-        hidden.length = 0;
-        loginBackground = undefined;
-        loginBackgroundContext = undefined;
-      }
-      return clearRect.apply(this, args);
-    };
-    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...rest) {
-      if (hideTarget.call(this, text, x, y)) return;
-      if (String(text) === 'florr.io') rememberLoginBackground(this);
-      return fillText.call(this, text, x, y, ...rest);
-    };
-    CanvasRenderingContext2D.prototype.strokeText = function (text, x, y, ...rest) {
-      if (hideTarget.call(this, text, x, y)) return;
-      if (String(text) === 'florr.io') rememberLoginBackground(this);
-      return strokeText.call(this, text, x, y, ...rest);
-    };
-    const block = (event) => {
-      const pt = sharedEventToCanvasPoint(event.currentTarget, event);
-      if (!pt) return;
-      const { x, y } = pt;
-      if (!hidden.some((region) => x >= region.x && x <= region.x + region.width &&
-          y >= region.y && y <= region.y + region.height)) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    };
-    const canvas = document.getElementById('canvas');
-    if (!canvas) return;
-    for (const type of [
-      'pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'click',
-      'touchstart', 'touchend',
-    ]) canvas.addEventListener(type, block, { capture: true, passive: false });
-    Object.defineProperty(window, '__worldSocialUiFilter', {
-      value: Object.freeze({ hidden }),
-      configurable: false,
-    });
-  }
-  // installSocialUiFilter();
   if (window.__worldLocal) throw new Error('World local adapter already installed');
   const local = new URL(window.location.href);
   if (!['http:', 'https:'].includes(local.protocol)) {
@@ -815,47 +12,180 @@
   window.localStorage?.setItem('florrio_tutorial', 'complete');
   const runtime = window.Module;
 
-  // Draw a native-styled "Super Craft" filter checkbox right after the chat
-  // channel toggles (Local / Squad / Guild / Whisper), filter Super craft
-  // notices live in the client chat buffer (matching Local/Squad/Guild/Whisper
-  // behavior), and sync the preference with /world/accounts/chat-preferences.
+  // Shared UTF-8 / SSO / locale / WASM bridge helpers (zero Canvas 2D prototype hooks).
+  const sharedUtf8Decoder = typeof TextDecoder === 'function' ? new TextDecoder('utf-8') : null;
+  const sharedUtf8Encoder = typeof TextEncoder === 'function' ? new TextEncoder() : null;
+  const sharedEncodeUtf8 = (str) => {
+    const text = String(str ?? '');
+    if (sharedUtf8Encoder) return sharedUtf8Encoder.encode(text);
+    const out = [];
+    for (let i = 0; i < text.length; ++i) {
+      const cp = text.codePointAt(i);
+      if (cp > 0xffff) ++i;
+      if (cp < 0x80) out.push(cp);
+      else if (cp < 0x800) out.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+      else if (cp < 0x10000) out.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      else out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    }
+    return Uint8Array.from(out);
+  };
+  const sharedDecodeUtf8 = (bytes, ptr, len) => {
+    if (!bytes || len <= 0 || ptr <= 0 || ptr + len > bytes.length) return '';
+    const slice = bytes.subarray(ptr, ptr + len);
+    if (sharedUtf8Decoder) return sharedUtf8Decoder.decode(slice);
+    let out = '';
+    for (let i = 0; i < slice.length; ++i) out += String.fromCharCode(slice[i]);
+    return out;
+  };
+  const sharedWriteBridgeCString = (bytes, offset, str, maxBytes = 250) => {
+    if (!bytes || offset <= 0 || offset + maxBytes + 1 > bytes.length) return;
+    const encoded = sharedEncodeUtf8(str);
+    const len = Math.min(encoded.length, maxBytes);
+    for (let i = 0; i < len; ++i) bytes[offset + i] = encoded[i];
+    bytes[offset + len] = 0;
+  };
+  const sharedReadSsoString = (bytes, words, addr) => {
+    if (!bytes || !words || addr <= 0 || addr + 12 > bytes.length) return '';
+    const tag = bytes[addr + 11];
+    if (tag & 0x80) {
+      const ptr = words[addr >>> 2];
+      const len = words[(addr + 4) >>> 2];
+      if (!ptr || len > 4096) return '';
+      return sharedDecodeUtf8(bytes, ptr, len);
+    }
+    return sharedDecodeUtf8(bytes, addr, tag);
+  };
+  const sharedNormalizeClientLang = (raw) => {
+    const lower = String(raw || '').trim().toLowerCase().replace(/_/g, '-');
+    if (!lower) return '';
+    if (lower.startsWith('zh-tw') || lower.startsWith('zh-hk') || lower.startsWith('zh-mo') ||
+        lower.startsWith('zh-hant')) return 'zh_TW';
+    if (lower.startsWith('zh')) return 'zh_CN';
+    if (lower.startsWith('ja')) return 'ja_JP';
+    if (lower.startsWith('pt')) return 'pt_BR';
+    if (lower.startsWith('ru')) return 'ru_RU';
+    if (lower.startsWith('vi')) return 'vi_VN';
+    if (lower.startsWith('en')) return 'en_US';
+    return 'en_US';
+  };
+  const sharedReadWasmLiveLang = () => {
+    const bytes = runtime?.HEAPU8;
+    const words = runtime?.HEAPU32;
+    if (!bytes || !words || bytes.length <= 5989568 || bytes[5989568] === 0) return '';
+    const flag = bytes[5989567];
+    const start = (flag & 0x80) ? words[5989556 >>> 2] : 5989556;
+    const len = (flag & 0x80) ? words[(5989556 + 4) >>> 2] : flag;
+    if (!len || len < 2 || len > 32 || !start || start + len > bytes.length) return '';
+    let raw = '';
+    for (let i = 0; i < len; ++i) {
+      const ch = bytes[start + i];
+      if (ch < 0x21 || ch > 0x7e) return '';
+      raw += String.fromCharCode(ch);
+    }
+    if (!raw.includes('-') && !raw.includes('_')) return '';
+    return sharedNormalizeClientLang(raw);
+  };
+  const sharedReadAuthoritativeClientLang = () => {
+    const wasmLang = sharedReadWasmLiveLang();
+    if (wasmLang) return wasmLang;
+    const raw = String(document?.documentElement?.lang || '').trim();
+    if (!raw || (!raw.includes('-') && !raw.includes('_'))) return '';
+    return sharedNormalizeClientLang(raw);
+  };
+  const sharedGuessBrowserLang = () => (
+    sharedNormalizeClientLang(typeof navigator !== 'undefined' ? navigator?.language : '') || 'en_US'
+  );
+  const sharedResolveClientLang = () => sharedReadAuthoritativeClientLang() || sharedGuessBrowserLang();
+
+  let cachedSharedUiBridgePtr = 0;
+  const getSharedUiBridgePtr = () => {
+    if (cachedSharedUiBridgePtr > 0) return cachedSharedUiBridgePtr;
+    const fn = runtime?.asm?.__world_ui_bridge_ptr;
+    if (typeof fn !== 'function') return 0;
+    const ptr = Number(fn()) >>> 0;
+    if (ptr > 0) cachedSharedUiBridgePtr = ptr;
+    return cachedSharedUiBridgePtr;
+  };
+  let cachedSharedGuildBridgePtr = 0;
+  const getSharedGuildBridgePtr = () => {
+    if (cachedSharedGuildBridgePtr > 0) return cachedSharedGuildBridgePtr;
+    const fn = runtime?.asm?.__world_guild_bridge_ptr;
+    if (typeof fn !== 'function') return 0;
+    const ptr = Number(fn()) >>> 0;
+    if (ptr > 0) cachedSharedGuildBridgePtr = ptr;
+    return cachedSharedGuildBridgePtr;
+  };
+
+  // Native WASM "Super Craft" chat filter pill & Squad Join/Merge popup bridge:
+  // 1. Syncs the Super Craft toggle pill (drawn natively in client.wasm after Whisper),
+  //    filters Super craft notices live in the client chat buffer, and persists to
+  //    /world/accounts/chat-preferences.
+  // 2. Detects Join Request / Squad Merge notices in the native chat buffer and pushes
+  //    localized title/subtext/button strings directly into the native Squad Invite popup.
   let syncSuperCraftChatEntries = () => {};
+  let syncSuperCraftAndSquadBridge = () => {};
   let getSquadRequestFromChat = () => null;
-  let recordSquadNoticeFallback = () => {};
   function installSuperCraftChatToggle() {
-    if (typeof CanvasRenderingContext2D === 'undefined') return;
     const storagePrefix = 'world_chat_super_craft';
     const tokenPattern = /^[0-9a-f]{64}$/;
-    const channelRoles = new Map([
-      ['Local', 0], ['附近', 0], ['地域', 0], ['Окр.', 0], ['Lân cận', 0],
-      ['Squad', 1], ['小队', 1], ['小隊', 1], ['スクワッド', 1], ['Time', 1], ['Команда', 1], ['Đội', 1],
-      ['Guild', 2], ['公会', 2], ['公會', 2], ['ギルド', 2], ['Clã', 2], ['Гильдия', 2], ['Hội', 2],
-      ['Whisper', 3], ['密语', 3], ['密語', 3], ['囁き', 3], ['Sussurro', 3], ['Шёпот', 3], ['Thì thầm', 3],
-    ]);
-    const labelByWhisper = new Map([
-      ['Whisper', 'Super Craft'],
-      ['密语', '超级合成'],
-      ['密語', '超級合成'],
-      ['囁き', 'スーパークラフト'],
-      ['Sussurro', 'Combinar Supremo'],
-      ['Шёпот', 'Супер крафт'],
-      ['Thì thầm', 'Chế tạo Siêu Đẳng'],
-    ]);
     const labelByLang = new Map([
-      ['zh-cn', '超级合成'],
-      ['zh-tw', '超級合成'],
-      ['ja-jp', 'スーパークラフト'],
-      ['pt-br', 'Combinar Supremo'],
-      ['ru-ru', 'Супер крафт'],
-      ['vi-vn', 'Chế tạo Siêu Đẳng'],
+      ['en_US', 'Super Craft'],
+      ['zh_CN', '超级合成'],
+      ['zh_TW', '超級合成'],
+      ['ja_JP', 'スーパークラフト'],
+      ['pt_BR', 'Combinar Supremo'],
+      ['ru_RU', 'Супер крафт'],
+      ['vi_VN', 'Chế tạo Siêu Đẳng'],
     ]);
     const superCraftNoticePattern =
       /(?:has been crafted|合成了|合成出了|クラフトされた|foi combinad[oa]|был[аои]?\s+скрафчен|đã được chế tạo)/i;
-    const resolveLabel = (whisperText) => {
-      const fromWhisper = labelByWhisper.get(whisperText);
-      if (fromWhisper) return fromWhisper;
-      const lang = String(document?.documentElement?.lang || '').toLowerCase();
-      return labelByLang.get(lang) || 'Super Craft';
+
+    const squadJoinReceivedSuffixes = [
+      ' requested to join your squad.',
+      '申请加入你的小队。',
+      '申請加入你的小隊。',
+      'がスクワッドへの参加を申請しています。',
+      ' pediu para entrar no seu time.',
+      ' просит принять в вашу команду.',
+      ' xin vào đội của bạn.',
+    ];
+    const squadMergeReceivedPatterns = [
+      /^(.+) requested to merge squads \((\d+\+\d+)\)\.$/,
+      /^(.+)申请合并小队（(\d+\+\d+)）。$/,
+      /^(.+)申請合併小隊（(\d+\+\d+)）。$/,
+      /^(.+)がスクワッドの統合を申請しています（(\d+\+\d+)）。$/,
+      /^(.+) pediu para mesclar os times \((\d+\+\d+)\)\.$/,
+      /^(.+) предлагает объединить команды \((\d+\+\d+)\)\.$/,
+      /^(.+) xin gộp đội \((\d+\+\d+)\)\.$/,
+    ];
+    const squadInvitedByMatchers = [
+      { prefix: 'Invited by: ', suffix: '' },
+      { prefix: '邀请者：', suffix: '' },
+      { prefix: '來自: ', suffix: ' 的小隊邀請' },
+      { prefix: '招待元: ', suffix: '' },
+      { prefix: 'Convidado por: ', suffix: '' },
+      { prefix: 'От игрока ', suffix: '' },
+      { prefix: 'Bạn được mời bởi: ', suffix: '' },
+    ];
+    const squadPopupLabels = {
+      join: {
+        en_US: { title: 'Join Request', sub: (s) => `Applicant: ${s}`, btn: 'Accept' },
+        zh_CN: { title: '入队申请', sub: (s) => `申请人：${s}`, btn: '同意' },
+        zh_TW: { title: '入隊申請', sub: (s) => `申請人：${s}`, btn: '同意' },
+        ja_JP: { title: '参加申請', sub: (s) => `申請者: ${s}`, btn: '承認' },
+        pt_BR: { title: 'Pedido de Entrada', sub: (s) => `Solicitante: ${s}`, btn: 'Aceitar' },
+        ru_RU: { title: 'Запрос в Команду', sub: (s) => `Запрос от: ${s}`, btn: 'Принять' },
+        vi_VN: { title: 'Xin vào Đội', sub: (s) => `Người xin: ${s}`, btn: 'Chấp nhận' },
+      },
+      merge: {
+        en_US: { title: 'Squad Merge', sub: (s, sz) => sz ? `Merge with: ${s} (${sz})` : `Merge with: ${s}`, btn: 'Merge' },
+        zh_CN: { title: '合并小队', sub: (s, sz) => sz ? `申请合并：${s}（${sz}）` : `申请合并：${s}`, btn: '合并' },
+        zh_TW: { title: '合併小隊', sub: (s, sz) => sz ? `申請合併：${s}（${sz}）` : `申請合併：${s}`, btn: '合併' },
+        ja_JP: { title: 'スクワッド統合', sub: (s, sz) => sz ? `統合申請: ${s}（${sz}）` : `統合申請: ${s}`, btn: '統合' },
+        pt_BR: { title: 'Mesclar Times', sub: (s, sz) => sz ? `Mesclar com: ${s} (${sz})` : `Mesclar com: ${s}`, btn: 'Mesclar' },
+        ru_RU: { title: 'Слияние Команд', sub: (s, sz) => sz ? `Слияние: ${s} (${sz})` : `Слияние: ${s}`, btn: 'Слить' },
+        vi_VN: { title: 'Gộp Đội', sub: (s, sz) => sz ? `Xin gộp: ${s} (${sz})` : `Xin gộp: ${s}`, btn: 'Gộp' },
+      },
     };
 
     const readStorage = (key) => {
@@ -903,35 +233,8 @@
     let dirtySync = false;
     let toggleVersion = 0;
 
-    // Native f2224 checkbox transition state (progress in [0, 1]).
-    let checkProgress = superCraftEnabled ? 1 : 0;
-    let checkAnimInit = false;
-    let lastAnimAt = 0;
-
     const hiddenChatEntries = new Map();
-    const utf8Decoder = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8') : null;
-    const decodeUtf8 = (bytes, ptr, len) => {
-      if (len === 0 || ptr <= 0 || ptr + len > bytes.length) return '';
-      const slice = bytes.subarray(ptr, ptr + len);
-      if (utf8Decoder) return utf8Decoder.decode(slice);
-      let out = '';
-      for (let i = 0; i < slice.length; ++i) out += String.fromCharCode(slice[i]);
-      return out;
-    };
-    const readSsoString = (bytes, words, addr) => {
-      if (addr <= 0 || addr + 12 > bytes.length) return '';
-      const tag = bytes[addr + 11];
-      if (tag & 0x80) {
-        const ptr = words[addr >>> 2];
-        const len = words[(addr + 4) >>> 2];
-        if (len > 4096) return '';
-        return decodeUtf8(bytes, ptr, len);
-      }
-      return decodeUtf8(bytes, addr, tag);
-    };
     const isSuperCraftChatEntry = (bytes, words, entry, lineCount) => {
-      // Build 52618cae f521 (opcode 78 localized notice) sets entry+19=1 and channel
-      // (entry+44)=6 while leaving entry+17=0; player chat uses channels 0..3.
       if (bytes[entry + 19] !== 1 || words[(entry + 44) >>> 2] !== 6) return false;
       const linesPtr = words[(entry + 12) >>> 2];
       if (!linesPtr || lineCount === 0 || lineCount > 16 || linesPtr + lineCount * 32 > bytes.length) {
@@ -957,7 +260,7 @@
           const r = bytes[textSpan + 32];
           const g = bytes[textSpan + 33];
           const b = bytes[textSpan + 34];
-          const chunk = readSsoString(bytes, words, textSpan + 20);
+          const chunk = sharedReadSsoString(bytes, words, textSpan + 20);
           if (!chunk) continue;
           if (r === 0x2b && g === 0xff && b === 0xa3) {
             hasSuperGreen = true;
@@ -972,106 +275,6 @@
         (superCraftNoticePattern.test(spacedText) || superCraftNoticePattern.test(rawText));
     };
 
-    // Build 52618cae. Chat history lives at 5818040 (stride 1632, count u8 at
-    // 5818032). Toggle entry.lines_size (+4) to 0 while Super Craft is off so
-    // f1959/f612/f3969 collapse the row to 0px immediately, and restore it when
-    // re-enabled (or right before ring-buffer eviction at slot 0 of 100).
-    let lastSyncedChatCount = -1;
-    let lastSyncedChatTailPtr = -1;
-    let lastSyncedChatEnabled = null;
-    let seenChatPtrs = new Set();
-    syncSuperCraftChatEntries = (now) => {
-      const bytes = runtime.HEAPU8;
-      const words = runtime.HEAPU32;
-      if (!bytes || !words || bytes.length < 5818040 + 1632 * 100) return;
-      const count = bytes[5818032];
-      if (count === 0 || count > 100) {
-        hiddenChatEntries.clear();
-        seenChatPtrs.clear();
-        lastSyncedChatCount = count;
-        lastSyncedChatTailPtr = -1;
-        lastSyncedChatEnabled = superCraftEnabled;
-        return;
-      }
-      const tailEntry = 5818040 + (count - 1) * 1632;
-      const tailPtr = words[(tailEntry + 12) >>> 2];
-      const chatChanged = count !== lastSyncedChatCount || tailPtr !== lastSyncedChatTailPtr;
-      if (!chatChanged && superCraftEnabled === lastSyncedChatEnabled) {
-        return;
-      }
-      lastSyncedChatCount = count;
-      lastSyncedChatTailPtr = tailPtr;
-      lastSyncedChatEnabled = superCraftEnabled;
-      const livePtrs = new Set();
-      let wokeSquadPopup = false;
-      const recentStart = Math.max(0, count - 6);
-      for (let i = 0; i < count; ++i) {
-        const entry = 5818040 + i * 1632;
-        const linesPtr = words[(entry + 12) >>> 2];
-        if (!linesPtr) continue;
-        livePtrs.add(linesPtr);
-        const lineCountAddr = (entry + 4) >>> 2;
-        const lineCount = words[lineCountAddr];
-        if (chatChanged && !wokeSquadPopup && i >= recentStart && lineCount > 0 && !seenChatPtrs.has(linesPtr)) {
-          const squadTexts = readSquadNoticeEntryText(bytes, words, entry, lineCount);
-          if (squadTexts) {
-            const parsed = parseSquadNoticeText(squadTexts.spacedText) ||
-              parseSquadNoticeText(squadTexts.rawText);
-            if (parsed && (parsed.kind === 'join' || parsed.kind === 'merge')) {
-              canvasHooks.wakeSquadPopupHooks(Number.isFinite(now) ? now : performance.now(), 16000);
-              wokeSquadPopup = true;
-            }
-          }
-        }
-        if (hiddenChatEntries.has(linesPtr)) {
-          if (superCraftEnabled || (count === 100 && i === 0)) {
-            words[lineCountAddr] = hiddenChatEntries.get(linesPtr);
-            hiddenChatEntries.delete(linesPtr);
-          }
-          continue;
-        }
-        if (!superCraftEnabled && lineCount > 0 && !(count === 100 && i === 0) &&
-            isSuperCraftChatEntry(bytes, words, entry, lineCount)) {
-          hiddenChatEntries.set(linesPtr, lineCount);
-          words[lineCountAddr] = 0;
-        }
-      }
-      seenChatPtrs = livePtrs;
-      for (const ptr of hiddenChatEntries.keys()) {
-        if (!livePtrs.has(ptr)) hiddenChatEntries.delete(ptr);
-      }
-    };
-
-    // Parse native squad invite/join-request/merge-request chat notices (all 7
-    // client languages) so the native Squad Invite popup card can distinguish
-    // "Join Request" and "Squad Merge" from a regular "Squad Invite".
-    const squadJoinReceivedSuffixes = [
-      ' requested to join your squad.',
-      '申请加入你的小队。',
-      '申請加入你的小隊。',
-      'がスクワッドへの参加を申請しています。',
-      ' pediu para entrar no seu time.',
-      ' просит принять в вашу команду.',
-      ' xin vào đội của bạn.',
-    ];
-    const squadMergeReceivedPatterns = [
-      /^(.+) requested to merge squads \((\d+\+\d+)\)\.$/,
-      /^(.+)申请合并小队（(\d+\+\d+)）。$/,
-      /^(.+)申請合併小隊（(\d+\+\d+)）。$/,
-      /^(.+)がスクワッドの統合を申請しています（(\d+\+\d+)）。$/,
-      /^(.+) pediu para mesclar os times \((\d+\+\d+)\)\.$/,
-      /^(.+) предлагает объединить команды \((\d+\+\d+)\)\.$/,
-      /^(.+) xin gộp đội \((\d+\+\d+)\)\.$/,
-    ];
-    const squadInvitedByMatchers = [
-      { prefix: 'Invited by: ', suffix: '' },
-      { prefix: '邀请者：', suffix: '' },
-      { prefix: '來自: ', suffix: ' 的小隊邀請' },
-      { prefix: '招待元: ', suffix: '' },
-      { prefix: 'Convidado por: ', suffix: '' },
-      { prefix: 'От игрока ', suffix: '' },
-      { prefix: 'Bạn được mời bởi: ', suffix: '' },
-    ];
     const parseSquadNoticeText = (text) => {
       if (!text) return null;
       for (let i = 0; i < squadJoinReceivedSuffixes.length; ++i) {
@@ -1097,6 +300,7 @@
       }
       return null;
     };
+
     const readSquadNoticeEntryText = (bytes, words, entry, lineCount) => {
       if (bytes[entry + 19] !== 1 || words[(entry + 44) >>> 2] !== 6) return null;
       const linesPtr = words[(entry + 12) >>> 2];
@@ -1121,7 +325,7 @@
           const r = bytes[textSpan + 32];
           const g = bytes[textSpan + 33];
           const b = bytes[textSpan + 34];
-          const chunk = readSsoString(bytes, words, textSpan + 20);
+          const chunk = sharedReadSsoString(bytes, words, textSpan + 20);
           if (!chunk) continue;
           if (r === 255 && g === 148 && b === 201) {
             hasSquadPink = true;
@@ -1135,18 +339,59 @@
       if (!hasSquadPink) return null;
       return { rawText: rawText.trim(), spacedText: spacedText.trim() };
     };
+
+    let lastSyncedChatCount = -1;
+    let lastSyncedChatTailPtr = -1;
+    let lastSyncedChatEnabled = null;
+    syncSuperCraftChatEntries = () => {
+      const bytes = runtime.HEAPU8;
+      const words = runtime.HEAPU32;
+      if (!bytes || !words || bytes.length < 5818040 + 1632 * 100) return;
+      const count = bytes[5818032];
+      if (count === 0 || count > 100) {
+        hiddenChatEntries.clear();
+        lastSyncedChatCount = count;
+        lastSyncedChatTailPtr = -1;
+        lastSyncedChatEnabled = superCraftEnabled;
+        return;
+      }
+      const tailEntry = 5818040 + (count - 1) * 1632;
+      const tailPtr = words[(tailEntry + 12) >>> 2];
+      const chatChanged = count !== lastSyncedChatCount || tailPtr !== lastSyncedChatTailPtr;
+      if (!chatChanged && superCraftEnabled === lastSyncedChatEnabled) return;
+      lastSyncedChatCount = count;
+      lastSyncedChatTailPtr = tailPtr;
+      lastSyncedChatEnabled = superCraftEnabled;
+      const livePtrs = new Set();
+      for (let i = 0; i < count; ++i) {
+        const entry = 5818040 + i * 1632;
+        const linesPtr = words[(entry + 12) >>> 2];
+        if (!linesPtr) continue;
+        livePtrs.add(linesPtr);
+        const lineCountAddr = (entry + 4) >>> 2;
+        const lineCount = words[lineCountAddr];
+        if (hiddenChatEntries.has(linesPtr)) {
+          if (superCraftEnabled || (count === 100 && i === 0)) {
+            words[lineCountAddr] = hiddenChatEntries.get(linesPtr);
+            hiddenChatEntries.delete(linesPtr);
+          }
+          continue;
+        }
+        if (!superCraftEnabled && lineCount > 0 && !(count === 100 && i === 0) &&
+            isSuperCraftChatEntry(bytes, words, entry, lineCount)) {
+          hiddenChatEntries.set(linesPtr, lineCount);
+          words[lineCountAddr] = 0;
+        }
+      }
+      for (const ptr of hiddenChatEntries.keys()) {
+        if (!livePtrs.has(ptr)) hiddenChatEntries.delete(ptr);
+      }
+    };
+
     let squadScanCount = -1;
     let squadScanTailPtr = -1;
     const squadLatestBySender = new Map();
     let squadLatestOverall = null;
-    const squadFallbackBySender = new Map();
-    let squadFallbackOverall = null;
-    recordSquadNoticeFallback = (text) => {
-      const parsed = parseSquadNoticeText(text);
-      if (!parsed || parsed.kind === 'invite') return;
-      squadFallbackBySender.set(parsed.sender, parsed);
-      squadFallbackOverall = parsed;
-    };
     getSquadRequestFromChat = (senderName) => {
       const bytes = runtime.HEAPU8;
       const words = runtime.HEAPU32;
@@ -1179,8 +424,7 @@
           return squadLatestOverall;
         }
       }
-      if (senderName) return squadFallbackBySender.get(senderName) || null;
-      return squadFallbackOverall;
+      return null;
     };
 
     async function flushPost() {
@@ -1246,7 +490,6 @@
         syncedToken = token;
         if (toggleVersion === version) {
           superCraftEnabled = data.superCraft;
-          if (!checkAnimInit) checkProgress = superCraftEnabled ? 1 : 0;
           writeStorage(storageKeyFor(token), superCraftEnabled ? '1' : '0');
           syncSuperCraftChatEntries();
         } else {
@@ -1259,8 +502,10 @@
       }
     }
 
-    function togglePreference() {
-      superCraftEnabled = !superCraftEnabled;
+    function applySuperCraftPreference(nextEnabled) {
+      const next = Boolean(nextEnabled);
+      if (next === superCraftEnabled) return;
+      superCraftEnabled = next;
       toggleVersion += 1;
       dirtySync = true;
       const token = readToken();
@@ -1269,685 +514,116 @@
       void flushPost();
     }
 
-    let reentrant = false;
-    let activeBoxRect = null;
-    let activePillRect = null;
-    let pointerX = -1;
-    let pointerY = -1;
-    let pointerOnCanvas = false;
-    let cursorForced = false;
-    let lastPointerDownAt = -1e9;
-    let lastPointerDownType = '';
-    let lastTouchStartAt = -1e9;
-    const recentRoundRects = [];
-    const offscreenLabels = new WeakMap();
-    const offscreenRoundRects = new WeakMap();
-    const row = {
-      count: 0,
-      lastRole: -1,
-      firstLeft: 0,
-      lastRight: 0,
-      centerY: 0,
-      lastPill: null,
-      gap: 0,
-      time: -1e9,
+    let lastScToggleSeq = 0;
+    let lastScLabelLang = '';
+    let scLabelGen = 0;
+    let lastPillSeenAt = 0;
+    let lastSquadPopupKey = '';
+
+    syncSuperCraftAndSquadBridge = (now) => {
+      const ptr = getSharedUiBridgePtr();
+      const bytes = runtime?.HEAPU8;
+      const words = runtime?.HEAPU32;
+      if (!ptr || !bytes || !words || ptr + 12288 > bytes.length) return;
+      const ts = Number.isFinite(now) ? now : performance.now();
+
+      // 1. Poll native Super Craft pill clicks (+10244) & mirror enabled byte (+10240).
+      const curToggleSeq = words[(ptr + 10244) >>> 2] >>> 0;
+      if (curToggleSeq !== lastScToggleSeq) {
+        lastScToggleSeq = curToggleSeq;
+        applySuperCraftPreference(bytes[ptr + 10240] !== 0);
+      } else {
+        bytes[ptr + 10240] = superCraftEnabled ? 1 : 0;
+      }
+
+      if (bytes[ptr + 10241] !== 0) {
+        bytes[ptr + 10241] = 0;
+        lastPillSeenAt = ts;
+        void ensureSynced();
+      }
+
+      const lang = sharedResolveClientLang();
+      if (lang !== lastScLabelLang) {
+        lastScLabelLang = lang;
+        sharedWriteBridgeCString(bytes, ptr + 10368, labelByLang.get(lang) || 'Super Craft', 60);
+        scLabelGen = (scLabelGen + 1) >>> 0;
+        words[(ptr + 10248) >>> 2] = scLabelGen;
+      }
+
+      // 2. Sync native Squad Join/Merge popup text override (+11264..12231).
+      const popupActive = bytes.length > 5482885 && bytes[5482885] !== 0;
+      if (!popupActive) {
+        if (bytes[ptr + 11264] !== 0) bytes[ptr + 11264] = 0;
+        lastSquadPopupKey = '';
+        return;
+      }
+      const senderLen = Math.min(126, words[(ptr + 12224) >>> 2] >>> 0);
+      const senderSeq = words[(ptr + 12228) >>> 2] >>> 0;
+      const sender = senderLen > 0 ? sharedDecodeUtf8(bytes, ptr + 12096, senderLen) : '';
+      const req = getSquadRequestFromChat(sender || null);
+      if (req && (req.kind === 'join' || req.kind === 'merge')) {
+        const table = squadPopupLabels[req.kind];
+        const loc = table[lang] || table.en_US;
+        const who = sender || req.sender;
+        const title = loc.title;
+        const sub = loc.sub(who, req.sizes || '');
+        const btn = loc.btn;
+        const key = `${senderSeq}|${req.kind}|${lang}|${title}|${sub}|${btn}`;
+        if (key !== lastSquadPopupKey) {
+          lastSquadPopupKey = key;
+          sharedWriteBridgeCString(bytes, ptr + 11328, title, 124);
+          sharedWriteBridgeCString(bytes, ptr + 11456, sub, 250);
+          sharedWriteBridgeCString(bytes, ptr + 11712, btn, 124);
+        }
+        bytes[ptr + 11264] = 1;
+      } else {
+        bytes[ptr + 11264] = 0;
+        lastSquadPopupKey = '';
+      }
     };
 
-    const parseFontSize = (font) => {
-      const match = /(\d+(?:\.\d+)?)px/.exec(String(font || ''));
-      const size = match ? Number(match[1]) : 14;
-      return Number.isFinite(size) && size > 0 ? size : 14;
-    };
-    const transformPoint = (m, x, y) => ({
-      x: m.a * x + m.c * y + m.e,
-      y: m.b * x + m.d * y + m.f,
-    });
-    const getMatrix = (ctx) => (
-      typeof ctx.getTransform === 'function'
-        ? ctx.getTransform()
-        : { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
-    );
-    const measureTextBox = (ctx, text, x, y, fontSize) => {
-      const m = getMatrix(ctx);
-      const scaleX = Math.max(0.01, Math.hypot(m.a, m.b));
-      const scaleY = Math.max(0.01, Math.hypot(m.c, m.d));
-      const metrics = typeof ctx.measureText === 'function' ? ctx.measureText(text) : null;
-      const width = Number.isFinite(metrics?.width) ? metrics.width : text.length * fontSize * 0.6;
-      let leftLocal = x;
-      if (ctx.textAlign === 'center') leftLocal = x - width / 2;
-      else if (ctx.textAlign === 'right' || ctx.textAlign === 'end') leftLocal = x - width;
-      const rightLocal = leftLocal + width;
-      const ascent = Number.isFinite(metrics?.actualBoundingBoxAscent) && metrics.actualBoundingBoxAscent > 0
-        ? metrics.actualBoundingBoxAscent
-        : fontSize * 0.75;
-      const descent = Number.isFinite(metrics?.actualBoundingBoxDescent) && metrics.actualBoundingBoxDescent >= 0
-        ? metrics.actualBoundingBoxDescent
-        : fontSize * 0.25;
-      let topLocal = y - ascent;
-      let bottomLocal = y + descent;
-      if (ctx.textBaseline === 'top' || ctx.textBaseline === 'hanging') {
-        topLocal = y;
-        bottomLocal = y + ascent + descent;
-      } else if (ctx.textBaseline === 'middle') {
-        const half = (ascent + descent) / 2;
-        topLocal = y - half;
-        bottomLocal = y + half;
-      } else if (ctx.textBaseline === 'bottom') {
-        topLocal = y - ascent - descent;
-        bottomLocal = y;
-      }
-      const p0 = transformPoint(m, leftLocal, topLocal);
-      const p1 = transformPoint(m, rightLocal, bottomLocal);
-      const left = Math.min(p0.x, p1.x);
-      const right = Math.max(p0.x, p1.x);
-      const top = Math.min(p0.y, p1.y);
-      const bottom = Math.max(p0.y, p1.y);
+    const readBridgeRect = (offset) => {
+      const ptr = getSharedUiBridgePtr();
+      const bytes = runtime?.HEAPU8;
+      const floats = runtime?.HEAPF32;
+      if (!ptr || !bytes || !floats || ((ptr + offset + 20) >>> 2) > floats.length) return null;
+      const visible = bytes[ptr + 10241] !== 0 ||
+        (lastPillSeenAt > 0 && performance.now() - lastPillSeenAt < 300);
+      if (!visible) return null;
+      const base = (ptr + offset) >>> 2;
+      if (!(floats[base + 4] > 0.5)) return null;
       return {
-        left,
-        top,
-        right,
-        bottom,
-        width: right - left,
-        height: bottom - top,
-        cx: (left + right) / 2,
-        cy: (top + bottom) / 2,
-        scaleX,
-        scaleY,
+        left: floats[base],
+        top: floats[base + 1],
+        right: floats[base + 2],
+        bottom: floats[base + 3],
       };
     };
-
-    const drawRoundedPath = (ctx, x, y, w, h, r) => {
-      const radius = Math.max(0, Math.min(r, w / 2, h / 2));
-      ctx.beginPath();
-      if (typeof ctx.roundRect === 'function') {
-        ctx.roundRect(x, y, w, h, radius);
-      } else {
-        ctx.moveTo(x + radius, y);
-        ctx.lineTo(x + w - radius, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-        ctx.lineTo(x + w, y + h - radius);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-        ctx.lineTo(x + radius, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-        ctx.lineTo(x, y + radius);
-        ctx.quadraticCurveTo(x, y, x + radius, y);
-        ctx.closePath();
-      }
-    };
-
-    const isTouchEvent = (event) => (
-      event.type === 'touchstart' || event.type === 'touchend' || event.pointerType === 'touch'
-    );
-
-    const hitTest = (x, y, touch = false) => {
-      const rect = touch ? (activePillRect || activeBoxRect) : activeBoxRect;
-      if (!rect) return false;
-      if (performance.now() - rect.time > 500) return false;
-      const padX = touch ? Math.max(2, (rect.bottom - rect.top) * 0.15) : 0;
-      const padY = touch ? Math.max(4, (rect.bottom - rect.top) * 0.25) : 0;
-      return x >= rect.left - padX && x <= rect.right + padX &&
-        y >= rect.top - padY && y <= rect.bottom + padY;
-    };
-
-    const findEnclosingPill = (textBox, scale, now, blitRect) => {
-      const minH = Math.max(10, 14 * scale);
-      const maxH = Math.max(36, 42 * scale);
-      for (let i = recentRoundRects.length - 1; i >= 0; --i) {
-        const rect = recentRoundRects[i];
-        if (now - rect.time > 35) break;
-        if (rect.height < minH || rect.height > maxH) continue;
-        if (textBox.cx >= rect.left && textBox.cx <= rect.right &&
-            textBox.cy >= rect.top && textBox.cy <= rect.bottom) {
-          return rect;
-        }
-      }
-      if (blitRect && blitRect.height >= minH && blitRect.height <= maxH &&
-          blitRect.width >= textBox.width + 12 * scale &&
-          textBox.cx >= blitRect.left && textBox.cx <= blitRect.right &&
-          textBox.cy >= blitRect.top && textBox.cy <= blitRect.bottom) {
-        return blitRect;
-      }
-      return null;
-    };
-
-    const drawSuperCraftPill = (ctx, pillRect, textBox, scale, now, whisperText) => {
-      const labelText = resolveLabel(whisperText);
-      let u;
-      let pillTop;
-      let pillHeight;
-      let pillRadius;
-      let pillLeft;
-      if (pillRect) {
-        pillHeight = pillRect.height;
-        u = Math.max(0.25, pillHeight / 24);
-        pillTop = pillRect.top;
-        pillRadius = pillRect.radius > 0 ? pillRect.radius : 3 * u;
-        const gap = row.gap > 0 ? row.gap : 8 * u;
-        pillLeft = pillRect.right + gap;
-      } else {
-        u = Math.max(0.25, scale);
-        pillHeight = 24 * u;
-        pillTop = textBox.cy - pillHeight / 2;
-        pillRadius = 3 * u;
-        const gap = 8 * u;
-        pillLeft = textBox.right + 6 * u + gap;
-      }
-
-      const alpha = Number.isFinite(ctx.globalAlpha) ? Math.max(0, Math.min(1, ctx.globalAlpha)) : 1;
-      if (alpha <= 0.01) return;
-
-      reentrant = true;
-      sharedCanvasPath.enterReentrant();
-      try {
-        const target = superCraftEnabled ? 1 : 0;
-        if (!checkAnimInit) {
-          checkProgress = target;
-          checkAnimInit = true;
-        } else {
-          const dt = Math.max(0, Math.min(250, now - lastAnimAt));
-          const decay = Math.exp(-0.030649537425959442 * dt);
-          checkProgress += (target - checkProgress) * (1 - decay);
-          if (Math.abs(target - checkProgress) < 0.0005) checkProgress = target;
-        }
-        lastAnimAt = now;
-
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        const fontSize = 14 * u;
-        ctx.font = `700 ${fontSize}px Game, Microsoft YaHei, sans-serif`;
-        const measured = typeof ctx.measureText === 'function' ? ctx.measureText(labelText) : null;
-        const labelWidth = Number.isFinite(measured?.width) ? measured.width : labelText.length * fontSize * 0.58;
-        const padLeft = 4 * u;
-        const boxOuter = 16 * u;
-        const textGap = 4.5 * u;
-        const padRight = 6 * u;
-        const pillWidth = padLeft + boxOuter + textGap + labelWidth + padRight;
-
-        if (pillLeft + pillWidth > ctx.canvas.width - 2 * u) {
-          const wrapGap = row.gap > 0 ? row.gap : 6 * u;
-          const wrappedLeft = row.firstLeft > 0 ? row.firstLeft : Math.max(2 * u, ctx.canvas.width - pillWidth - 2 * u);
-          const wrappedTop = pillTop - pillHeight - wrapGap;
-          if (wrappedTop < 2 * u || wrappedLeft + pillWidth > ctx.canvas.width - 2 * u) {
-            ctx.restore();
-            return;
-          }
-          pillLeft = wrappedLeft;
-          pillTop = wrappedTop;
-        }
-
-        // Native f2224 checkbox: 25x25 square with lineWidth=4 (total 29 units),
-        // #666666 background, #333333 stroke, and 20*progress #dddddd center square.
-        // Only the checkbox square itself is interactive (no pill hover highlight).
-        const cbScale = boxOuter / 29;
-        const boxCx = pillLeft + padLeft + boxOuter / 2;
-        const boxCy = pillTop + pillHeight / 2;
-        const halfBox = 12.5 * cbScale;
-        activePillRect = {
-          left: pillLeft,
-          top: pillTop,
-          right: pillLeft + pillWidth,
-          bottom: pillTop + pillHeight,
-          time: now,
-        };
-        activeBoxRect = {
-          left: boxCx - halfBox,
-          top: boxCy - halfBox,
-          right: boxCx + halfBox,
-          bottom: boxCy + halfBox,
-          time: now,
-        };
-
-        // Keep cursor in sync with checkbox hover (WASM resets cursor on canvas).
-        if (ctx.canvas.style) {
-          const overBox = pointerOnCanvas &&
-            pointerX >= activeBoxRect.left && pointerX <= activeBoxRect.right &&
-            pointerY >= activeBoxRect.top && pointerY <= activeBoxRect.bottom;
-          if (overBox) {
-            ctx.canvas.style.cursor = 'pointer';
-            cursorForced = true;
-          } else if (cursorForced) {
-            if (ctx.canvas.style.cursor === 'pointer') ctx.canvas.style.cursor = 'default';
-            cursorForced = false;
-          }
-        }
-
-        // Static pill background matching native Local / Squad / Guild / Whisper.
-        ctx.globalAlpha = alpha;
-        drawRoundedPath(ctx, pillLeft, pillTop, pillWidth, pillHeight, pillRadius);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
-        ctx.fill();
-
-        // Native f2224 square checkbox with smooth center-scale transition.
-        ctx.beginPath();
-        if (typeof ctx.rect === 'function') {
-          ctx.rect(boxCx - halfBox, boxCy - halfBox, 25 * cbScale, 25 * cbScale);
-        } else {
-          drawRoundedPath(ctx, boxCx - halfBox, boxCy - halfBox, 25 * cbScale, 25 * cbScale, 0);
-        }
-        ctx.fillStyle = '#666666';
-        ctx.fill();
-        ctx.lineWidth = 4 * cbScale;
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#333333';
-        ctx.stroke();
-        const inner = 20 * cbScale * checkProgress;
-        if (inner > 0.25) {
-          ctx.fillStyle = '#dddddd';
-          if (typeof ctx.fillRect === 'function') {
-            ctx.fillRect(boxCx - inner / 2, boxCy - inner / 2, inner, inner);
-          } else {
-            drawRoundedPath(ctx, boxCx - inner / 2, boxCy - inner / 2, inner, inner, 0);
-            ctx.fill();
-          }
-        }
-
-        // Label in Super rarity green with pure black outline (matching f401/f5306).
-        const textX = pillLeft + padLeft + boxOuter + textGap;
-        const textY = pillTop + pillHeight / 2 + 0.5 * u;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
-        ctx.miterLimit = 2;
-        ctx.lineWidth = Math.max(1.5, Math.trunc(fontSize * 0.24));
-        ctx.strokeStyle = '#000000';
-        ctx.strokeText(labelText, textX, textY);
-        ctx.fillStyle = '#2bffa3';
-        ctx.fillText(labelText, textX, textY);
-        ctx.restore();
-      } finally {
-        reentrant = false;
-        sharedCanvasPath.leaveReentrant();
-      }
-    };
-
-    const onChannelDrawn = (ctx, role, text, textBox, scale, blitRect = null) => {
-      const canvas = ctx.canvas;
-      if (!canvas || canvas.id !== 'canvas') return;
-      if (textBox.cy < 0 || textBox.left > canvas.width * 0.95) return;
-      const now = performance.now();
-      chatBarActiveUntil = Math.max(chatBarActiveUntil, now + 600);
-      canvasHooks.wakeTextHooks(now, 600);
-      const pillRect = findEnclosingPill(textBox, scale, now, blitRect);
-      const cy = pillRect ? (pillRect.top + pillRect.bottom) / 2 : textBox.cy;
-      const left = pillRect ? pillRect.left : textBox.left;
-      const right = pillRect ? pillRect.right : textBox.right;
-
-      if (role === 0) {
-        row.count = 1;
-        row.lastRole = 0;
-        row.firstLeft = left;
-        row.lastRight = right;
-        row.centerY = cy;
-        row.lastPill = pillRect;
-        row.gap = 0;
-        row.time = now;
-        return;
-      }
-
-      const aligned = row.count > 0 &&
-        now - row.time <= 45 &&
-        role > row.lastRole &&
-        Math.abs(cy - row.centerY) <= Math.max(10, 14 * scale) &&
-        left >= row.lastRight - Math.max(8, 10 * scale) &&
-        left - row.lastRight <= Math.max(80, 140 * scale);
-      if (!aligned) return;
-
-      if (pillRect && row.lastPill) {
-        const measuredGap = pillRect.left - row.lastPill.right;
-        if (measuredGap > 0 && measuredGap < 36 * scale) row.gap = measuredGap;
-      }
-      row.count += 1;
-      row.lastRole = role;
-      row.lastRight = right;
-      row.lastPill = pillRect;
-      row.time = now;
-
-      if (role === 3 && row.count >= 3) {
-        void ensureSynced();
-        drawSuperCraftPill(ctx, pillRect, textBox, scale, now, text);
-      }
-    };
-
-    let chatBarActiveUntil = 0;
-    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-      window.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.keyCode === 13) {
-          chatBarActiveUntil = Math.max(chatBarActiveUntil, performance.now() + 800);
-        }
-      }, { capture: true, passive: true });
-    }
-
-    const fastTrim = (raw) => {
-      if (typeof raw !== 'string') raw = String(raw ?? '');
-      const len = raw.length;
-      if (len === 0) return '';
-      return (raw.charCodeAt(0) <= 32 || raw.charCodeAt(len - 1) <= 32) ? raw.trim() : raw;
-    };
-
-    canvasHooks.callbacks.superCraftFillTextMain = (ctx, text, x, y) => {
-      if (reentrant) return;
-      const trimmed = fastTrim(text);
-      if (!trimmed) return;
-      const role = channelRoles.get(trimmed);
-      if (role === undefined) return;
-      chatBarActiveUntil = Math.max(chatBarActiveUntil, performance.now() + 600);
-      const fontSize = parseFontSize(ctx.font);
-      const box = measureTextBox(ctx, trimmed, x, y, fontSize);
-      const scale = box.scaleY * (fontSize / 14);
-      onChannelDrawn(ctx, role, trimmed, box, scale);
-    };
-
-    canvasHooks.callbacks.superCraftFillTextOff = (ctx, text, x, y) => {
-      if (reentrant) return;
-      const trimmed = fastTrim(text);
-      const role = trimmed ? channelRoles.get(trimmed) : undefined;
-      let entries = offscreenLabels.get(ctx.canvas);
-      if (role === undefined && !entries) return;
-      const fontSize = parseFontSize(ctx.font);
-      const box = measureTextBox(ctx, trimmed, x, y, fontSize);
-      if (entries) {
-        if (ctx.canvas.width <= 256 && ctx.canvas.height <= 64) {
-          entries.length = 0;
-        } else {
-          for (let i = entries.length - 1; i >= 0; --i) {
-            const prev = entries[i];
-            if (prev.cx >= box.left - 2 && prev.cx <= box.right + 2 &&
-                prev.cy >= box.top - 2 && prev.cy <= box.bottom + 2) {
-              entries.splice(i, 1);
-            }
-          }
-        }
-      }
-      if (role !== undefined) {
-        if (!entries) {
-          entries = [];
-          offscreenLabels.set(ctx.canvas, entries);
-        }
-        canvasHooks.markOffscreen(ctx.canvas);
-        let attachedPill = null;
-        const offRects = offscreenRoundRects.get(ctx.canvas);
-        if (offRects) {
-          const minH = Math.max(10, 14 * box.scaleY * (fontSize / 14));
-          const maxH = Math.max(36, 42 * box.scaleY * (fontSize / 14));
-          for (let i = offRects.length - 1; i >= 0; --i) {
-            const r = offRects[i];
-            if (r.height < minH || r.height > maxH) continue;
-            if (box.cx >= r.left && box.cx <= r.right && box.cy >= r.top && box.cy <= r.bottom) {
-              attachedPill = r;
-              break;
-            }
-          }
-        }
-        entries.push({
-          role,
-          text: trimmed,
-          left: box.left,
-          top: box.top,
-          right: box.right,
-          bottom: box.bottom,
-          cx: box.cx,
-          cy: box.cy,
-          fontSize,
-          scaleX: box.scaleX,
-          scaleY: box.scaleY,
-          pill: attachedPill,
-        });
-        if (entries.length > 64) entries.shift();
-      } else if (entries && entries.length === 0) {
-        offscreenLabels.delete(ctx.canvas);
-      }
-    };
-
-    canvasHooks.callbacks.clearMain.push(() => {
-      recentRoundRects.length = 0;
-      row.count = 0;
-    });
-
-    canvasHooks.callbacks.clearOff.push((ctx, x, y, w, h) => {
-      const full = w >= ctx.canvas.width * 0.9 && h >= ctx.canvas.height * 0.9;
-      if (full) {
-        offscreenLabels.delete(ctx.canvas);
-        offscreenRoundRects.delete(ctx.canvas);
-      } else {
-        const entries = offscreenLabels.get(ctx.canvas);
-        if (entries) {
-          const m = getMatrix(ctx);
-          const p0x = m.a * x + m.c * y + m.e;
-          const p0y = m.b * x + m.d * y + m.f;
-          const p1x = m.a * (x + w) + m.c * (y + h) + m.e;
-          const p1y = m.b * (x + w) + m.d * (y + h) + m.f;
-          const left = p0x < p1x ? p0x : p1x;
-          const right = p0x > p1x ? p0x : p1x;
-          const top = p0y < p1y ? p0y : p1y;
-          const bottom = p0y > p1y ? p0y : p1y;
-          for (let i = entries.length - 1; i >= 0; --i) {
-            const item = entries[i];
-            if (item.cx >= left && item.cx <= right && item.cy >= top && item.cy <= bottom) {
-              entries.splice(i, 1);
-            }
-          }
-          if (entries.length === 0) offscreenLabels.delete(ctx.canvas);
-        }
-      }
-    });
-
-    canvasHooks.callbacks.superCraftRoundRect = (ctx, x, y, w, h, radii, isMain) => {
-      if (reentrant) return;
-      if (isMain) {
-        const now = performance.now();
-        if (canvasHooks.isWorldActive() && now > chatBarActiveUntil && !canvasHooks.isChatActive(now)) return;
-      } else if (ctx.canvas.width > 640 || ctx.canvas.height > 200) {
-        return;
-      }
-      const m = getMatrix(ctx);
-      const p0x = m.a * x + m.c * y + m.e;
-      const p0y = m.b * x + m.d * y + m.f;
-      const p1x = m.a * (x + w) + m.c * (y + h) + m.e;
-      const p1y = m.b * (x + w) + m.d * (y + h) + m.f;
-      const left = p0x < p1x ? p0x : p1x;
-      const right = p0x > p1x ? p0x : p1x;
-      const top = p0y < p1y ? p0y : p1y;
-      const bottom = p0y > p1y ? p0y : p1y;
-      const width = right - left;
-      const height = bottom - top;
-      if (height >= 10 && height <= 120 && width >= 20 && width <= 480) {
-        const rawRadius = radii && typeof radii === 'object' && 'length' in radii ? Number(radii[0]) : Number(radii);
-        const scaleY = Math.max(0.01, Math.hypot(m.c, m.d));
-        const record = {
-          left,
-          top,
-          right,
-          bottom,
-          width,
-          height,
-          radius: Number.isFinite(rawRadius) && rawRadius > 0 ? rawRadius * scaleY : 0,
-          time: performance.now(),
-        };
-        if (isMain) {
-          recentRoundRects.push(record);
-          if (recentRoundRects.length > 32) recentRoundRects.shift();
-        } else {
-          let list = offscreenRoundRects.get(ctx.canvas);
-          if (!list) {
-            list = [];
-            offscreenRoundRects.set(ctx.canvas, list);
-          }
-          list.push(record);
-          if (list.length > 32) list.shift();
-        }
-      }
-    };
-
-    canvasHooks.callbacks.superCraftDrawImageMain = (ctx, source, argc, sx, sy, sw, sh, dx, dy, dw, dh) => {
-      if (reentrant) return;
-      const entries = offscreenLabels.get(source);
-      if (!entries || entries.length === 0) return;
-
-      const matchedList = [];
-      for (let i = 0; i < entries.length; ++i) {
-        const entry = entries[i];
-        if (entry.cx < sx - 4 || entry.cx > sx + sw + 4 ||
-            entry.cy < sy - 4 || entry.cy > sy + sh + 4) continue;
-        matchedList.push(entry);
-      }
-      if (matchedList.length === 0) return;
-      if (matchedList.length === 1 && argc >= 9) {
-        const entry = matchedList[0];
-        const ew = Math.max(1, entry.right - entry.left);
-        const eh = Math.max(1, entry.bottom - entry.top);
-        if (sw > ew * 4 + 48 || sh > eh * 4 + 48) return;
-      }
-
-      const m = getMatrix(ctx);
-      const rx = dw / sw;
-      const ry = dh / sh;
-      const blitP0 = transformPoint(m, dx, dy);
-      const blitP1 = transformPoint(m, dx + dw, dy + dh);
-      const bLeft = Math.min(blitP0.x, blitP1.x);
-      const bRight = Math.max(blitP0.x, blitP1.x);
-      const bTop = Math.min(blitP0.y, blitP1.y);
-      const bBottom = Math.max(blitP0.y, blitP1.y);
-      const blitRect = matchedList.length === 1 ? {
-        left: bLeft,
-        top: bTop,
-        right: bRight,
-        bottom: bBottom,
-        width: bRight - bLeft,
-        height: bBottom - bTop,
-        radius: 0,
-      } : null;
-
-      for (let i = 0; i < matchedList.length; ++i) {
-        const matched = matchedList[i];
-        const textP0 = transformPoint(m, dx + (matched.left - sx) * rx, dy + (matched.top - sy) * ry);
-        const textP1 = transformPoint(m, dx + (matched.right - sx) * rx, dy + (matched.bottom - sy) * ry);
-        const tLeft = Math.min(textP0.x, textP1.x);
-        const tRight = Math.max(textP0.x, textP1.x);
-        const tTop = Math.min(textP0.y, textP1.y);
-        const tBottom = Math.max(textP0.y, textP1.y);
-        const textBox = {
-          left: tLeft,
-          top: tTop,
-          right: tRight,
-          bottom: tBottom,
-          width: tRight - tLeft,
-          height: tBottom - tTop,
-          cx: (tLeft + tRight) / 2,
-          cy: (tTop + tBottom) / 2,
-        };
-        let mappedPill = blitRect;
-        if (matched.pill) {
-          const p0 = transformPoint(m, dx + (matched.pill.left - sx) * rx, dy + (matched.pill.top - sy) * ry);
-          const p1 = transformPoint(m, dx + (matched.pill.right - sx) * rx, dy + (matched.pill.bottom - sy) * ry);
-          const pLeft = Math.min(p0.x, p1.x);
-          const pRight = Math.max(p0.x, p1.x);
-          const pTop = Math.min(p0.y, p1.y);
-          const pBottom = Math.max(p0.y, p1.y);
-          mappedPill = {
-            left: pLeft,
-            top: pTop,
-            right: pRight,
-            bottom: pBottom,
-            width: pRight - pLeft,
-            height: pBottom - pTop,
-            radius: matched.pill.radius * Math.hypot(m.c, m.d) * ry,
-          };
-        }
-        const scale = Math.max(0.01, Math.hypot(m.c, m.d) * ry * matched.scaleY * (matched.fontSize / 14));
-        onChannelDrawn(ctx, matched.role, matched.text, textBox, scale, mappedPill);
-      }
-    };
-
-    const eventToCanvasPoint = (event) => (
-      sharedEventToCanvasPoint(document.getElementById('canvas'), event)
-    );
-
-    const handleMove = (event) => {
-      if (!activePillRect && !cursorForced) return;
-      const pt = eventToCanvasPoint(event);
-      if (!pt) {
-        pointerOnCanvas = false;
-        return;
-      }
-      pointerOnCanvas = true;
-      pointerX = pt.x;
-      pointerY = pt.y;
-      const over = hitTest(pt.x, pt.y);
-      if (over) {
-        if (pt.canvas.style) pt.canvas.style.cursor = 'pointer';
-        cursorForced = true;
-      } else if (cursorForced) {
-        if (pt.canvas.style && pt.canvas.style.cursor === 'pointer') pt.canvas.style.cursor = '';
-        cursorForced = false;
-      }
-    };
-
-    const handlePress = (event) => {
-      if (!activePillRect) return;
-      const pt = eventToCanvasPoint(event);
-      if (!pt) return;
-      const now = performance.now();
-      const touch = isTouchEvent(event);
-      const recentTouch = now - lastTouchStartAt <= 500 ||
-        (lastPointerDownType === 'touch' && now - lastPointerDownAt <= 500);
-      const useTouchHitbox = touch ||
-        (recentTouch && (event.type === 'mousedown' || event.type === 'mouseup' || event.type === 'click'));
-      if (!hitTest(pt.x, pt.y, useTouchHitbox)) return;
-
-      const isPrimary = event.type === 'touchstart' || event.button === undefined || event.button === 0;
-      if (isPrimary) {
-        if (event.type === 'pointerdown') {
-          const duplicateTouch = touch && now - lastTouchStartAt <= 80;
-          lastPointerDownAt = now;
-          lastPointerDownType = event.pointerType || 'mouse';
-          if (!duplicateTouch) togglePreference();
-        } else if (event.type === 'touchstart') {
-          const duplicatePointer = lastPointerDownType === 'touch' && now - lastPointerDownAt <= 80;
-          lastTouchStartAt = now;
-          if (!duplicatePointer) togglePreference();
-        } else if (event.type === 'mousedown' &&
-            now - lastPointerDownAt > 500 && now - lastTouchStartAt > 500) {
-          lastPointerDownAt = now;
-          lastPointerDownType = 'mouse';
-          togglePreference();
-        }
-      }
-      if (typeof event.preventDefault === 'function') event.preventDefault();
-      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
-    };
-
-    if (typeof window.addEventListener === 'function') {
-      window.addEventListener('pointermove', handleMove, { capture: true, passive: true });
-      window.addEventListener('mousemove', handleMove, { capture: true, passive: true });
-      window.addEventListener('blur', () => { pointerOnCanvas = false; }, { passive: true });
-      for (const type of [
-        'pointerdown', 'pointerup', 'pointercancel',
-        'mousedown', 'mouseup', 'click',
-        'touchstart', 'touchend',
-      ]) {
-        window.addEventListener(type, handlePress, { capture: true, passive: false });
-      }
-    }
 
     void ensureSynced();
     Object.defineProperty(window, '__worldSuperCraftChatToggle', {
       value: Object.freeze({
         isEnabled: () => superCraftEnabled,
-        getBoxRect: () => (activeBoxRect ? { ...activeBoxRect } : null),
-        getRect: () => (activePillRect ? { ...activePillRect } : null),
+        setEnabled: (v) => {
+          applySuperCraftPreference(Boolean(v));
+          syncSuperCraftAndSquadBridge(performance.now());
+        },
+        getBoxRect: () => readBridgeRect(10304),
+        getRect: () => readBridgeRect(10280),
       }),
       configurable: false,
     });
   }
   installSuperCraftChatToggle();
 
-  // Guild UI enhancer:
-  // 1. Replaces native UI/Guild/Leader text on Officer rows with localized "(Officer)"
-  //    across all 7 client languages while preserving exact native layout/outline/scroll.
-  // 2. Replaces native UI/Guild/Members count with the real total out of 200 and draws
-  //    Officer toggle buttons for guild leaders (all 200 members render natively without pagination).
+  // Native WASM Guild UI bridge:
+  // 1. Pushes authoritative /world/accounts/guild-ui state (Members N/200 header,
+  //    Leader vs Officer roles, officer cap) directly into client.wasm's native
+  //    Guild renderer (zero Canvas 2D text interception or overlay flicker).
+  // 2. Polls native UiControl clicks on the Leader's [Officer] toggle buttons and
+  //    keeps guild slash commands (/officer, /guild-merge, etc.) wired to HTTP.
+  let syncGuildUiBridge = () => {};
   function installGuildUiEnhancer() {
-    if (typeof CanvasRenderingContext2D === 'undefined') return;
     const tokenPattern = /^[0-9a-f]{64}$/;
     const initialUrlToken = local.searchParams.get('token');
     let tabToken = typeof initialUrlToken === 'string' && tokenPattern.test(initialUrlToken)
@@ -1965,14 +641,14 @@
       return '';
     };
 
-    const leaderToOfficer = new Map([
-      ['(Leader)', { officer: '(Officer)', lang: 'en_US' }],
-      ['（会长）', { officer: '（官员）', lang: 'zh_CN' }],
-      ['(公會會長)', { officer: '(公會官員)', lang: 'zh_TW' }],
-      ['（リーダー）', { officer: '（オフィサー）', lang: 'ja_JP' }],
-      ['(Líder)', { officer: '(Oficial)', lang: 'pt_BR' }],
-      ['(Лидер)', { officer: '(Офицер)', lang: 'ru_RU' }],
-      ['(Thủ Lĩnh)', { officer: '(Sĩ Quan)', lang: 'vi_VN' }],
+    const officerBadgeByLang = new Map([
+      ['en_US', '(Officer)'],
+      ['zh_CN', '（官员）'],
+      ['zh_TW', '(公會官員)'],
+      ['ja_JP', '（オフィサー）'],
+      ['pt_BR', '(Oficial)'],
+      ['ru_RU', '(Офицер)'],
+      ['vi_VN', '(Sĩ Quan)'],
     ]);
     const officerButtonLabelByLang = new Map([
       ['en_US', 'Officer'],
@@ -1983,52 +659,17 @@
       ['ru_RU', 'Офицер'],
       ['vi_VN', 'Sĩ Quan'],
     ]);
-    let activeGuildLang = 'en_US';
-    const leaderLabels = [...leaderToOfficer.keys()];
-    const memberHeaderPatterns = [
-      { lang: 'en_US', re: /^Members? \(\d+\)$/, format: (n, max) => `Members (${n}/${max})` },
-      { lang: 'zh_CN', re: /^共有\d+个成员$/, format: (n, max) => `共有${n}/${max}个成员` },
-      { lang: 'zh_TW', re: /^成員數量 \(\d+\)$/, format: (n, max) => `成員數量 (${n}/${max})` },
-      { lang: 'ja_JP', re: /^メンバー（\d+）$/, format: (n, max) => `メンバー（${n}/${max}）` },
-      { lang: 'pt_BR', re: /^Membros \(\d+\)$/, format: (n, max) => `Membros (${n}/${max})` },
-      { lang: 'ru_RU', re: /^Участник(?:и)? \(\d+\)$/, format: (n, max) => `Участники (${n}/${max})` },
-      { lang: 'vi_VN', re: /^Thành viên \(\d+\)$/, format: (n, max) => `Thành viên (${n}/${max})` },
-    ];
-
-    const leaveButtonLabels = new Set([
-      'Leave',
-      '离开',
-      '退出',
-      '脱退',
-      'Sair',
-      'Покинуть',
-      'Rời',
+    const membersHeaderFormatByLang = new Map([
+      ['en_US', (n, max) => `Members (${n}/${max})`],
+      ['zh_CN', (n, max) => `共有${n}/${max}个成员`],
+      ['zh_TW', (n, max) => `成員數量 (${n}/${max})`],
+      ['ja_JP', (n, max) => `メンバー（${n}/${max}）`],
+      ['pt_BR', (n, max) => `Membros (${n}/${max})`],
+      ['ru_RU', (n, max) => `Участники (${n}/${max})`],
+      ['vi_VN', (n, max) => `Thành viên (${n}/${max})`],
     ]);
     const guildSlashCommandRe =
       /^\/(officer|officers|promote|demote|gkick|guild-page|guild-leave|gleave|guild-merge|gmerge|guild-merge-accept|gmerge-accept|guild-merge-decline|gmerge-decline|guild-merge-cancel|gmerge-cancel|guild-unmerge|gunmerge|guild-squad|gsquad)(?:\s|$)/i;
-
-    const matchMembersHeader = (text) => {
-      for (let i = 0; i < memberHeaderPatterns.length; ++i) {
-        if (memberHeaderPatterns[i].re.test(text)) return memberHeaderPatterns[i];
-      }
-      return null;
-    };
-
-    const matchLeaderSuffix = (text) => {
-      for (let i = 0; i < leaderLabels.length; ++i) {
-        const label = leaderLabels[i];
-        if (text.endsWith(label)) {
-          const info = leaderToOfficer.get(label);
-          return {
-            prefix: text.slice(0, text.length - label.length).trim(),
-            leaderLabel: label,
-            officerLabel: info.officer,
-            lang: info.lang,
-          };
-        }
-      }
-      return null;
-    };
 
     let guildState = {
       inGuild: false,
@@ -2056,18 +697,19 @@
     let leaderNameSet = new Set();
     let officerNameSet = new Set();
     let memberNameMap = new Map();
-    let knownRowNameSet = new Set();
     let leaderNameLower = '';
     let guildStateLoaded = false;
+    let guildStateVersion = 0;
     let lastFetchAt = 0;
     let fetchInFlight = false;
     let officerPostInFlight = false;
     let guildMutationSeq = 0;
-    let lastGuildHeaderSeenAt = -Infinity;
+    let lastGuildPanelSeenAt = -Infinity;
 
     const applyGuildState = (data) => {
       if (!data || typeof data !== 'object') return;
       guildStateLoaded = true;
+      guildStateVersion += 1;
       const memberNames = Array.isArray(data.memberNames) ? data.memberNames.map(String) : [];
       const memberRawNames = Array.isArray(data.memberRawNames) ? data.memberRawNames.map(String) : [];
       const leaderNames = Array.isArray(data.leaderNames) && data.leaderNames.length > 0
@@ -2106,9 +748,6 @@
         const raw = guildState.memberRawNames[i] || shown;
         if (shown) memberNameMap.set(shown.toLowerCase(), raw);
       }
-      knownRowNameSet = new Set(memberNameMap.keys());
-      for (const n of leaderNameSet) if (n) knownRowNameSet.add(n);
-      for (const n of officerNameSet) if (n) knownRowNameSet.add(n);
       leaderNameLower = guildState.leaderName.toLowerCase();
       window.__worldGuildOfficerCanLeave = Boolean(
         guildState.inGuild && (
@@ -2116,6 +755,7 @@
           (guildState.isLeader && guildState.ownMembers <= 1)
         ),
       );
+      syncGuildUiBridge(1, performance.now());
     };
 
     async function refreshGuildState(force = false) {
@@ -2155,7 +795,7 @@
       const now = performance.now();
       const justWoke = now - lastLeavePredicateAt > 500;
       lastLeavePredicateAt = now;
-      const panelVisible = now - lastGuildHeaderSeenAt <= 500;
+      const panelVisible = now - lastGuildPanelSeenAt <= 500;
       if (force || !guildStateLoaded || justWoke || panelVisible) {
         void refreshGuildState(Boolean(force || justWoke));
       }
@@ -2251,1130 +891,173 @@
       } catch {}
     }
 
-    let reentrant = false;
-    let pointerX = -1;
-    let pointerY = -1;
-    let pointerOnCanvas = false;
-    let cursorForced = false;
-    let officerBtnRects = [];
-    let lastGuildHeader = null;
-    let lastScrollBox = null;
-    let lastScrollClip = null;
-    let lastLeaderColOffset = null;
-    let lastKickBtn = null;
-    let lastKickStroke = null;
-    let lastKickFont = null;
-    const kickButtonLabels = new Set([
-      'Kick', '踢出', '踢', '踢除', '追放', '추방', 'Expulsar', 'Exclure', 'Выгнать', 'Rauswerfen',
-    ]);
-    let lastFooterHeader = null;
-    let lastPointerDownAt = -1e9;
-    let lastPressAt = -1e9;
-    const recentRowNames = [];
-    const frameMemberRows = [];
-    const offscreenTexts = new WeakMap();
-    const offscreenRowNames = new WeakMap();
+    let lastClickSeq = 0;
+    let lastGuildPanelFrame = 0;
+    let lastKnownGuildPtr = 0;
+    let lastGuildStringsLang = '';
+    let guildStringsGen = 0;
+    let lastWrittenMembersHeader = '';
+    let lastSyncedStateVersion = -1;
+    let lastSlotScanAt = -Infinity;
+    const slotMembers = new Array(200).fill(null);
 
-    const parseRgb = (color) => {
-      const s = String(color || '').trim().toLowerCase();
-      if (s.startsWith('#')) {
-        let hex = s.slice(1);
-        if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
-        if (hex.length >= 6) {
-          return [
-            parseInt(hex.slice(0, 2), 16),
-            parseInt(hex.slice(2, 4), 16),
-            parseInt(hex.slice(4, 6), 16),
-          ];
+    const resolveActiveGuildPtr = (bytes, words, bridgePtr) => {
+      if (bytes.length > 5440336 + 1048 && bytes[5440332] !== 0) {
+        if (words[(5440336 + 1036) >>> 2] === 0) return 0;
+        const listPtr = words[(5440336 + 1044) >>> 2] >>> 0;
+        if (listPtr > 0 && listPtr + 4 <= bytes.length) {
+          const g = words[listPtr >>> 2] >>> 0;
+          if (g > 0) return g;
         }
       }
-      const m = /^rgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)/.exec(s);
-      if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
-      return null;
-    };
-    const isGuildScrollboxColor = (color) => {
-      const rgb = parseRgb(color);
-      if (!rgb) return false;
-      const [r, g, b] = rgb;
-      return r <= 48 && g >= 140 && g <= 195 && b >= 140 && b <= 195 && Math.abs(g - b) <= 18;
-    };
-    const classifyKickButtonColor = (color) => {
-      const rgb = parseRgb(color);
-      if (!rgb) return null;
-      const [r, g, b] = rgb;
-      if (r >= 130 && r <= 230 && r > g * 1.4 && r > b * 1.4 && Math.abs(g - b) <= 22) return 'red';
-      if (r >= 80 && r <= 150 && Math.abs(r - g) <= 8 && Math.abs(g - b) <= 8) return 'gray';
-      return null;
+      return words[(bridgePtr + 32) >>> 2] >>> 0;
     };
 
-    const parseFontSize = (font) => {
-      const m = /(\d+(?:\.\d+)?)px/.exec(String(font || ''));
-      const sz = m ? Number(m[1]) : 14;
-      return Number.isFinite(sz) && sz > 0 ? sz : 14;
+    const readGuildSlotName = (bytes, words, guildPtr, slot) => {
+      if (!guildPtr || slot < 0 || slot >= 200) return '';
+      const bank = slot >= 100 ? guildPtr + 6840 : guildPtr;
+      const s = slot >= 100 ? slot - 100 : slot;
+      if (bank + 2444 + s >= bytes.length) return '';
+      if ((bytes[bank + 2444 + s] & 1) === 0) return '';
+      return sharedReadSsoString(bytes, words, bank + 32 + s * 12);
     };
-    const getMatrix = (ctx) => (
-      typeof ctx.getTransform === 'function'
-        ? ctx.getTransform()
-        : { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
-    );
-    const transformPt = (m, x, y) => ({
-      x: m.a * x + m.c * y + m.e,
-      y: m.b * x + m.d * y + m.f,
-    });
-    const measureBox = (ctx, text, x, y, fontSize) => {
-      const m = getMatrix(ctx);
-      const scaleX = Math.max(0.01, Math.hypot(m.a, m.b));
-      const scaleY = Math.max(0.01, Math.hypot(m.c, m.d));
-      const metrics = typeof ctx.measureText === 'function' ? ctx.measureText(text) : null;
-      const width = Number.isFinite(metrics?.width) ? metrics.width : text.length * fontSize * 0.6;
-      let leftLocal = x;
-      if (ctx.textAlign === 'center') leftLocal = x - width / 2;
-      else if (ctx.textAlign === 'right' || ctx.textAlign === 'end') leftLocal = x - width;
-      const rightLocal = leftLocal + width;
-      const ascent = Number.isFinite(metrics?.actualBoundingBoxAscent) && metrics.actualBoundingBoxAscent > 0
-        ? metrics.actualBoundingBoxAscent
-        : fontSize * 0.75;
-      const descent = Number.isFinite(metrics?.actualBoundingBoxDescent) && metrics.actualBoundingBoxDescent >= 0
-        ? metrics.actualBoundingBoxDescent
-        : fontSize * 0.25;
-      let topLocal = y - ascent;
-      let bottomLocal = y + descent;
-      if (ctx.textBaseline === 'top' || ctx.textBaseline === 'hanging') {
-        topLocal = y;
-        bottomLocal = y + ascent + descent;
-      } else if (ctx.textBaseline === 'middle') {
-        const half = (ascent + descent) / 2;
-        topLocal = y - half;
-        bottomLocal = y + half;
-      } else if (ctx.textBaseline === 'bottom') {
-        topLocal = y - ascent - descent;
-        bottomLocal = y;
+
+    syncGuildUiBridge = (worldActive, now) => {
+      const ptr = getSharedGuildBridgePtr();
+      const bytes = runtime?.HEAPU8;
+      const words = runtime?.HEAPU32;
+      if (!ptr || !bytes || !words || ptr + 1024 > bytes.length) return;
+      const ts = Number.isFinite(now) ? now : performance.now();
+
+      const guildPtr = resolveActiveGuildPtr(bytes, words, ptr);
+      const seenFrame = words[(ptr + 36) >>> 2] >>> 0;
+      const panelDrew = seenFrame !== 0 && seenFrame !== lastGuildPanelFrame;
+      if (panelDrew) {
+        const panelReopened = lastGuildPanelFrame === 0 || (ts - lastGuildPanelSeenAt > 500);
+        lastGuildPanelFrame = seenFrame;
+        lastGuildPanelSeenAt = ts;
+        void refreshGuildState(panelReopened);
       }
-      const p0 = transformPt(m, leftLocal, topLocal);
-      const p1 = transformPt(m, rightLocal, bottomLocal);
-      const left = Math.min(p0.x, p1.x);
-      const right = Math.max(p0.x, p1.x);
-      const top = Math.min(p0.y, p1.y);
-      const bottom = Math.max(p0.y, p1.y);
-      return {
-        left, top, right, bottom,
-        width: right - left,
-        height: bottom - top,
-        cx: (left + right) / 2,
-        cy: (top + bottom) / 2,
-        scaleX, scaleY,
-      };
-    };
-
-    const drawRoundedPath = (ctx, x, y, w, h, r) => {
-      const radius = Math.max(0, Math.min(r, w / 2, h / 2));
-      ctx.beginPath();
-      if (typeof ctx.roundRect === 'function') {
-        ctx.roundRect(x, y, w, h, radius);
-      } else {
-        ctx.moveTo(x + radius, y);
-        ctx.lineTo(x + w - radius, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-        ctx.lineTo(x + w, y + h - radius);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-        ctx.lineTo(x + radius, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-        ctx.lineTo(x, y + radius);
-        ctx.quadraticCurveTo(x, y, x + radius, y);
-        ctx.closePath();
-      }
-    };
-
-    const recordRowName = (list, text, cy, right, now) => {
-      const lower = text.toLowerCase();
-      const isLeader = leaderNameSet.has(lower);
-      const isOfficer = !isLeader && officerNameSet.has(lower);
-      const isManageable = memberNameMap.has(lower) && lower !== leaderNameLower;
-      if (!isLeader && !isOfficer && !isManageable) return;
-      list.push({ isOfficer, isLeader, isManageable, cy, right, time: now });
-      if (list.length > 96) list.shift();
-    };
-
-    const recordMainMemberRow = (text, box, now) => {
-      if (!guildState.inGuild || !lastGuildHeader || now - lastGuildHeader.time > 80) return;
-      const lower = text.toLowerCase();
-      if (!knownRowNameSet.has(lower)) return;
-      if (box.cy <= lastGuildHeader.cy + 4) return;
-      if (box.left >= lastGuildHeader.cx - 8) return;
-      if (lastScrollBox && now - lastScrollBox.time <= 80) {
-        if (box.left < lastScrollBox.left - 4 || box.left > lastScrollBox.left + lastScrollBox.width * 0.55) return;
-        if (box.bottom < lastScrollBox.top - 4 || box.top > lastScrollBox.bottom + 4) return;
-      }
-      const isLeader = leaderNameSet.has(lower);
-      const isOfficer = !isLeader && officerNameSet.has(lower);
-      const canonical = memberNameMap.get(lower);
-      const isManageable = Boolean(canonical) && lower !== leaderNameLower;
-      recentRowNames.push({ isOfficer, isLeader, isManageable, cy: box.cy, right: box.right, time: now });
-      if (recentRowNames.length > 96) recentRowNames.shift();
-      if (!canonical) return;
-      for (let i = frameMemberRows.length - 1; i >= 0; --i) {
-        if (frameMemberRows[i].lower === lower && Math.abs(frameMemberRows[i].cy - box.cy) < 10) {
-          frameMemberRows[i].cy = box.cy;
-          frameMemberRows[i].time = now;
-          return;
-        }
-      }
-      frameMemberRows.push({
-        name: canonical,
-        displayName: text,
-        lower,
-        cy: box.cy,
-        height: box.height,
-        isLeader: lower === leaderNameLower,
-        isOfficer,
-        time: now,
-      });
-    };
-
-    const findRowEntry = (list, cy, fontSize, now) => {
-      const tol = Math.max(12, fontSize * 1.35);
-      let best = null;
-      let bestDist = Infinity;
-      for (let i = list.length - 1; i >= 0; --i) {
-        const entry = list[i];
-        if (now - entry.time > 60) break;
-        const dist = Math.abs(entry.cy - cy);
-        if (dist <= tol && dist < bestDist) {
-          best = entry;
-          bestDist = dist;
-        }
-      }
-      return best;
-    };
-
-    const isRowActualLeader = (list, cy, fontSize, now) => {
-      if (!guildState.inGuild) return true;
-      if (leaderNameSet.size === 0) return true;
-      const best = findRowEntry(list, cy, fontSize, now);
-      return Boolean(best && best.isLeader);
-    };
-
-    const isRowOfficer = (list, cy, fontSize, now) => {
-      if (!guildState.inGuild || officerNameSet.size === 0) return false;
-      const best = findRowEntry(list, cy, fontSize, now);
-      return Boolean(best && best.isOfficer && !best.isLeader);
-    };
-
-    const isRowManageable = (list, cy, fontSize, now) => {
-      if (!guildState.inGuild || !guildState.isLeader) return false;
-      const best = findRowEntry(list, cy, fontSize, now);
-      return Boolean(best && best.isManageable);
-    };
-
-    const drawOfficerToggleButtons = (ctx, leaveBox, now) => {
-      officerBtnRects = [];
-      if (!guildState.inGuild || !guildState.isLeader || !lastGuildHeader || frameMemberRows.length === 0) {
-        return false;
-      }
-      const alpha = Number.isFinite(ctx.globalAlpha) ? Math.max(0, Math.min(1, ctx.globalAlpha)) : 1;
-      if (alpha <= 0.05) return false;
-
-      const u = Math.max(0.45, lastGuildHeader.fontSize / 16);
-      const scrollValid = lastScrollBox && now - lastScrollBox.time <= 80 &&
-        lastScrollBox.top >= lastGuildHeader.cy && lastScrollBox.bottom <= leaveBox.top + 8 * u;
-      const clipValid = scrollValid && lastScrollClip && now - lastScrollClip.time <= 80 &&
-        lastScrollClip.top >= lastScrollBox.top - 4 && lastScrollClip.bottom <= lastScrollBox.bottom + 4;
-      const clipLeft = clipValid ? lastScrollClip.left : (scrollValid ? lastScrollBox.left : 0);
-      const clipTop = clipValid ? lastScrollClip.top : (scrollValid ? lastScrollBox.top : lastGuildHeader.cy + 11 * u);
-      const clipRight = clipValid ? lastScrollClip.right : (scrollValid ? lastScrollBox.right : ctx.canvas.width);
-      const clipBottom = clipValid ? lastScrollClip.bottom : (scrollValid ? lastScrollBox.bottom : leaveBox.top - 10 * u);
-      if (clipBottom <= clipTop + 10) return false;
-
-      const colCx = lastLeaderColOffset !== null
-        ? lastGuildHeader.cx + lastLeaderColOffset
-        : scrollValid
-          ? lastScrollBox.left + lastScrollBox.width * 0.672
-          : lastGuildHeader.cx + 60 * u;
-      const kickValid = lastKickBtn && now - lastKickBtn.time <= 80;
-      const kickFontValid = lastKickFont && now - lastKickFont.time <= 80;
-      const label = officerButtonLabelByLang.get(activeGuildLang) || 'Officer';
-      const labelSize = kickFontValid
-        ? Math.max(10, Math.round(lastKickFont.size))
-        : Math.max(10, Math.round(13.5 * u));
-      // Native florr.io buttons draw fill(), clip() to the rounded rect, then stroke() inward
-      // with lineWidth = 2 * visibleBorder so outer dimensions equal (btnW x btnH) exactly.
-      const borderW = kickValid && lastKickBtn.lineWidth > 0
-        ? lastKickBtn.lineWidth
-        : Math.max(4, 6.5 * u);
-      let minRowStep = Infinity;
-      let prevCy = NaN;
-      for (let i = 0; i < frameMemberRows.length; ++i) {
-        const cy = frameMemberRows[i].cy;
-        if (Number.isFinite(prevCy)) {
-          const dy = Math.abs(cy - prevCy);
-          if (dy > 8 * u && dy < minRowStep) minRowStep = dy;
-        }
-        prevCy = cy;
-      }
-      const maxRowBtnH = Number.isFinite(minRowStep)
-        ? Math.max(14, minRowStep - 4 * u)
-        : Math.round(26 * u);
-      const rawBtnH = kickValid
-        ? Math.max(16, lastKickBtn.height)
-        : Math.max(18, Math.round(21 * u));
-      const btnH = Math.min(rawBtnH, maxRowBtnH);
-      const btnR = kickValid && lastKickBtn.radius > 0
-        ? Math.min(lastKickBtn.radius, btnH * 0.5)
-        : Math.max(4, 5.5 * u);
-      const rects = [];
-      let anyHovered = false;
-
-      reentrant = true;
-      sharedCanvasPath.enterReentrant();
-      try {
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.rect(clipLeft, clipTop, clipRight - clipLeft, clipBottom - clipTop);
-        ctx.clip();
-
-        ctx.font = `700 ${labelSize}px Game, Ubuntu, Microsoft YaHei, sans-serif`;
-        const textW = ctx.measureText(label).width;
-        const minKickW = kickValid ? lastKickBtn.width : Math.round(56 * u);
-        const btnW = Math.max(minKickW, Math.ceil(textW + borderW + 12 * u));
-        const textStrokeW = kickFontValid && lastKickFont.lineWidth > 0
-          ? lastKickFont.lineWidth
-          : Math.max(1.8, labelSize * 0.22);
-
-        for (let i = 0; i < frameMemberRows.length; ++i) {
-          const row = frameMemberRows[i];
-          if (row.isLeader || now - row.time > 80) continue;
-          const left = colCx - btnW / 2;
-          const top = row.cy - btnH / 2;
-          const right = left + btnW;
-          const bottom = top + btnH;
-          if (bottom <= clipTop || top >= clipBottom) continue;
-
-          const hitLeft = left;
-          const hitRight = right;
-          const hitTop = Math.max(top, clipTop);
-          const hitBottom = Math.min(bottom, clipBottom);
-          const canToggle = row.isOfficer || guildState.officerCount < guildState.maxOfficers;
-          const hovered = pointerOnCanvas && canToggle &&
-            pointerX >= hitLeft && pointerX <= hitRight &&
-            pointerY >= hitTop && pointerY <= hitBottom;
-          if (hovered) anyHovered = true;
-
-          // Match native florr.io Kick button palette ratio (border ~= 0.805x fill).
-          const fill = row.isOfficer
-            ? (hovered ? '#efc44c' : '#e3b536')
-            : canToggle
-              ? (hovered ? '#6da9ae' : '#5d979c')
-              : '#777777';
-          const border = row.isOfficer
-            ? '#b7922b'
-            : canToggle
-              ? '#4b7a7e'
-              : '#606060';
-
-          ctx.save();
-          drawRoundedPath(ctx, left, top, btnW, btnH, btnR);
-          ctx.fillStyle = fill;
-          ctx.fill();
-          ctx.clip();
-          ctx.lineWidth = borderW;
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = border;
-          ctx.stroke();
-          ctx.restore();
-
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.lineJoin = 'round';
-          ctx.miterLimit = 2;
-          ctx.lineWidth = textStrokeW;
-          ctx.strokeStyle = '#000000';
-          ctx.fillStyle = row.isOfficer || canToggle ? '#ffffff' : '#d8d8d8';
-          ctx.strokeText(label, colCx, row.cy + 0.5 * u);
-          ctx.fillText(label, colCx, row.cy + 0.5 * u);
-
-          rects.push({
-            name: row.name,
-            displayName: row.displayName || row.name,
-            isOfficer: row.isOfficer,
-            enabled: canToggle,
-            left: hitLeft,
-            top: hitTop,
-            right: hitRight,
-            bottom: hitBottom,
-            time: now,
-          });
-        }
-        ctx.restore();
-      } finally {
-        reentrant = false;
-        sharedCanvasPath.leaveReentrant();
-      }
-      officerBtnRects = rects;
-      return anyHovered;
-    };
-
-    const maybeDrawGuildOverlays = (ctx, leaveBox, now) => {
-      if (!guildState.inGuild || !lastGuildHeader || now - lastGuildHeader.time > 100) return;
-      if (lastFooterHeader === lastGuildHeader) return;
-      const u = Math.max(0.45, lastGuildHeader.fontSize / 16);
-      if (leaveBox.cy <= lastGuildHeader.cy + 80 * u) return;
-      if (leaveBox.left <= lastGuildHeader.cx + 20 * u) return;
-      if (leaveBox.right > lastGuildHeader.cx + 380 * u) return;
-      lastFooterHeader = lastGuildHeader;
-      const overOfficer = drawOfficerToggleButtons(ctx, leaveBox, now);
-      if (ctx.canvas?.style) {
-        if (overOfficer) {
-          ctx.canvas.style.cursor = 'pointer';
-          cursorForced = true;
-        } else if (cursorForced) {
-          if (ctx.canvas.style.cursor === 'pointer') ctx.canvas.style.cursor = 'default';
-          cursorForced = false;
-        }
-      }
-    };
-
-    const drawStyledReplacement = (ctx, text, box, font, fillStyle, strokeStyle, lineWidth, align = 'left') => {
-      reentrant = true;
-      sharedCanvasPath.enterReentrant();
-      try {
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        const fontSize = Math.max(9, box.height * 0.92);
-        const family = font && font.includes('px') ? font.slice(font.indexOf('px') + 2).trim() : 'Game, Ubuntu, Microsoft YaHei, sans-serif';
-        ctx.font = `700 ${fontSize}px ${family || 'Game, Ubuntu, Microsoft YaHei, sans-serif'}`;
-        ctx.textAlign = align;
-        ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
-        ctx.miterLimit = 2;
-        const drawX = align === 'center' ? box.cx : box.left;
-        const drawY = box.cy;
-        ctx.lineWidth = Number.isFinite(lineWidth) && lineWidth > 0
-          ? lineWidth
-          : Math.max(1.5, fontSize * 0.22);
-        ctx.strokeStyle = strokeStyle || '#000000';
-        ctx.strokeText(text, drawX, drawY);
-        ctx.fillStyle = fillStyle || '#ffffff';
-        ctx.fillText(text, drawX, drawY);
-        const newWidth = ctx.measureText(text).width;
-        ctx.restore();
-        return {
-          right: align === 'center' ? box.cx + newWidth / 2 : box.left + newWidth,
-          fontSize,
-        };
-      } finally {
-        reentrant = false;
-        sharedCanvasPath.leaveReentrant();
-      }
-    };
-
-    const squadTitleToLang = new Map([
-      ['Squad Invite', 'en_US'],
-      ['小队邀请', 'zh_CN'],
-      ['小隊邀請', 'zh_TW'],
-      ['スクワッドの招待', 'ja_JP'],
-      ['Convite pro Time', 'pt_BR'],
-      ['Приглашение в Команду', 'ru_RU'],
-      ['Lời mời nhập đội', 'vi_VN'],
-    ]);
-    const squadInvitedByRules = [
-      { lang: 'en_US', prefix: 'Invited by: ', suffix: '' },
-      { lang: 'zh_CN', prefix: '邀请者：', suffix: '' },
-      { lang: 'zh_TW', prefix: '來自: ', suffix: ' 的小隊邀請' },
-      { lang: 'ja_JP', prefix: '招待元: ', suffix: '' },
-      { lang: 'pt_BR', prefix: 'Convidado por: ', suffix: '' },
-      { lang: 'ru_RU', prefix: 'От игрока ', suffix: '' },
-      { lang: 'vi_VN', prefix: 'Bạn được mời bởi: ', suffix: '' },
-    ];
-    const squadJoinBtnToLang = new Map([
-      ['Join', 'en_US'],
-      ['加入', 'zh_CN'],
-      ['参加', 'ja_JP'],
-      ['Entrar', 'pt_BR'],
-      ['Зайти', 'ru_RU'],
-      ['Tham gia', 'vi_VN'],
-    ]);
-    const squadPopupLabels = {
-      join: {
-        en_US: { title: 'Join Request', sub: (s) => `Applicant: ${s}`, btn: 'Accept' },
-        zh_CN: { title: '入队申请', sub: (s) => `申请人：${s}`, btn: '同意' },
-        zh_TW: { title: '入隊申請', sub: (s) => `申請人：${s}`, btn: '同意' },
-        ja_JP: { title: '参加申請', sub: (s) => `申請者: ${s}`, btn: '承認' },
-        pt_BR: { title: 'Pedido de Entrada', sub: (s) => `Solicitante: ${s}`, btn: 'Aceitar' },
-        ru_RU: { title: 'Запрос в Команду', sub: (s) => `Запрос от: ${s}`, btn: 'Принять' },
-        vi_VN: { title: 'Xin vào Đội', sub: (s) => `Người xin: ${s}`, btn: 'Chấp nhận' },
-      },
-      merge: {
-        en_US: { title: 'Squad Merge', sub: (s, sz) => sz ? `Merge with: ${s} (${sz})` : `Merge with: ${s}`, btn: 'Merge' },
-        zh_CN: { title: '合并小队', sub: (s, sz) => sz ? `申请合并：${s}（${sz}）` : `申请合并：${s}`, btn: '合并' },
-        zh_TW: { title: '合併小隊', sub: (s, sz) => sz ? `申請合併：${s}（${sz}）` : `申請合併：${s}`, btn: '合併' },
-        ja_JP: { title: 'スクワッド統合', sub: (s, sz) => sz ? `統合申請: ${s}（${sz}）` : `統合申請: ${s}`, btn: '統合' },
-        pt_BR: { title: 'Mesclar Times', sub: (s, sz) => sz ? `Mesclar com: ${s} (${sz})` : `Mesclar com: ${s}`, btn: 'Mesclar' },
-        ru_RU: { title: 'Слияние Команд', sub: (s, sz) => sz ? `Слияние: ${s} (${sz})` : `Слияние: ${s}`, btn: 'Слить' },
-        vi_VN: { title: 'Gộp Đội', sub: (s, sz) => sz ? `Xin gộp: ${s} (${sz})` : `Xin gộp: ${s}`, btn: 'Gộp' },
-      },
-    };
-    const matchSquadInvitedBy = (text) => {
-      for (let i = 0; i < squadInvitedByRules.length; ++i) {
-        const rule = squadInvitedByRules[i];
-        if (text.startsWith(rule.prefix) && (!rule.suffix || text.endsWith(rule.suffix)) &&
-            text.length > rule.prefix.length + rule.suffix.length) {
-          return {
-            lang: rule.lang,
-            sender: text.slice(rule.prefix.length, rule.suffix ? text.length - rule.suffix.length : text.length),
-          };
-        }
-      }
-      return null;
-    };
-    let activeSquadPopup = null;
-    const resolveSquadPopupText = (trimmed, box, now) => {
-      const titleLang = squadTitleToLang.get(trimmed);
-      if (titleLang) {
-        const latest = getSquadRequestFromChat(null);
-        const ctx = (activeSquadPopup && now - activeSquadPopup.time <= 80 &&
-          (!latest || latest.sender === activeSquadPopup.sender))
-          ? activeSquadPopup
-          : latest;
-        if (ctx && (ctx.kind === 'join' || ctx.kind === 'merge')) {
-          const table = squadPopupLabels[ctx.kind];
-          return (table[titleLang] || table.en_US).title;
-        }
-        return null;
-      }
-      const invitedBy = matchSquadInvitedBy(trimmed);
-      if (invitedBy) {
-        const ctx = getSquadRequestFromChat(invitedBy.sender);
-        if (ctx && (ctx.kind === 'join' || ctx.kind === 'merge')) {
-          activeSquadPopup = {
-            kind: ctx.kind,
-            lang: invitedBy.lang,
-            sender: invitedBy.sender,
-            sizes: ctx.sizes || '',
-            cx: box.cx,
-            cy: box.cy,
-            scaleX: box.scaleX || 1,
-            scaleY: box.scaleY || 1,
-            time: now,
-          };
-          const table = squadPopupLabels[ctx.kind];
-          return (table[invitedBy.lang] || table.en_US).sub(invitedBy.sender, ctx.sizes || '');
-        }
-        activeSquadPopup = null;
-        return null;
-      }
-      if (activeSquadPopup && now - activeSquadPopup.time <= 40 && squadJoinBtnToLang.has(trimmed)) {
-        const sx = activeSquadPopup.scaleX || 1;
-        const sy = activeSquadPopup.scaleY || 1;
-        if (box.cy >= activeSquadPopup.cy + 4 * sy &&
-            box.cy <= activeSquadPopup.cy + 140 * sy &&
-            Math.abs(box.cx - activeSquadPopup.cx) <= 180 * sx) {
-          const table = squadPopupLabels[activeSquadPopup.kind];
-          return (table[activeSquadPopup.lang] || table.en_US).btn;
-        }
-      }
-      return null;
-    };
-
-    const fastTrim = (raw) => {
-      if (typeof raw !== 'string') raw = String(raw ?? '');
-      const len = raw.length;
-      if (len === 0) return '';
-      return (raw.charCodeAt(0) <= 32 || raw.charCodeAt(len - 1) <= 32) ? raw.trim() : raw;
-    };
-    const isInvitedByStart = (c0) => (
-      c0 === 73 || c0 === 36992 || c0 === 20358 || c0 === 25307 || c0 === 67 || c0 === 1054 || c0 === 66
-    );
-    const isHeaderEnd = (ch) => ch === 41 || ch === 65289 || ch === 21592;
-    const isLeaderEnd = (ch) => ch === 41 || ch === 65289;
-
-    const resolveMainTextReplacement = (ctx, trimmed, x, y, isFill) => {
-      const len = trimmed.length;
-      const lastCh = trimmed.charCodeAt(len - 1);
-      if (isFill && len >= 12 && (lastCh === 46 || lastCh === 12290)) {
-        recordSquadNoticeFallback(trimmed);
+      if (guildPtr !== lastKnownGuildPtr) {
+        lastKnownGuildPtr = guildPtr;
+        lastSyncedStateVersion = -1;
+        if (guildPtr > 0) void refreshGuildState(true);
+      } else if (guildPtr > 0 && !guildStateLoaded && worldActive) {
+        void refreshGuildState(false);
       }
 
-      const isSquadTitle = squadTitleToLang.has(trimmed);
-      const isSquadJoin = activeSquadPopup !== null && squadJoinBtnToLang.has(trimmed);
-      const invitedBy = len >= 6 && isInvitedByStart(trimmed.charCodeAt(0))
-        ? matchSquadInvitedBy(trimmed)
-        : null;
-      if (isSquadTitle || isSquadJoin || invitedBy) {
-        const now = performance.now();
-        let box = null;
-        if (isSquadJoin || invitedBy) {
-          const fontSize = parseFontSize(ctx.font);
-          box = measureBox(ctx, trimmed, x, y, fontSize);
-        }
-        const squadReplacement = resolveSquadPopupText(trimmed, box, now);
-        if (squadReplacement !== null) {
-          return { text: squadReplacement };
-        }
-      }
-
-      if (len >= 6 && isHeaderEnd(lastCh)) {
-        const headerMatch = matchMembersHeader(trimmed);
-        if (headerMatch) {
-          const now = performance.now();
-          canvasHooks.wakePanelHooks(now);
-          activeGuildLang = headerMatch.lang;
-          const panelJustOpened = now - lastGuildHeaderSeenAt > 500;
-          lastGuildHeaderSeenAt = now;
-          void refreshGuildState(panelJustOpened);
-          if (guildState.inGuild && guildState.totalMembers > 0) {
-            const fontSize = parseFontSize(ctx.font);
-            const box = measureBox(ctx, trimmed, x, y, fontSize);
-            const replacement = headerMatch.format(guildState.totalMembers, guildState.maxMembers);
-            const replacedBox = measureBox(ctx, replacement, x, y, fontSize);
-            return {
-              text: replacement,
-              post: isFill
-                ? () => {
-                    lastGuildHeader = { cx: replacedBox.cx, cy: replacedBox.cy, fontSize: fontSize * box.scaleY, time: now };
-                    frameMemberRows.length = 0;
-                  }
-                : null,
-            };
-          }
-          return null;
-        }
-      }
-
-      if (!canvasHooks.isPanelMode()) return null;
-
-      if (isFill && leaveButtonLabels.has(trimmed)) {
-        const now = performance.now();
-        canvasHooks.wakePanelHooks(now);
-        if (guildState.inGuild && lastGuildHeader && now - lastGuildHeader.time <= 100) {
-          const fontSize = parseFontSize(ctx.font);
-          const box = measureBox(ctx, trimmed, x, y, fontSize);
-          return {
-            text: null,
-            post: (drawCtx) => { maybeDrawGuildOverlays(drawCtx, box, now); },
-          };
-        }
-        return null;
-      }
-
-      if (!guildState.inGuild) return null;
-
-      let now = -1;
-      let fontSize = 0;
-      let box = null;
-      const ensureBox = () => {
-        if (box === null) {
-          now = performance.now();
-          fontSize = parseFontSize(ctx.font);
-          box = measureBox(ctx, trimmed, x, y, fontSize);
-        }
-        return box;
-      };
-
-      if (isFill && lastGuildHeader !== null) {
-        const lower = trimmed.toLowerCase();
-        if (knownRowNameSet.has(lower)) {
-          // Fast-reject scrolled-out Guild rows before invoking expensive ctx.measureText().
-          let skipOffscreenRow = false;
-          if (lastScrollBox !== null) {
-            const m = getMatrix(ctx);
-            const approxY = m.b * x + m.d * y + m.f;
-            if (approxY < lastScrollBox.top - 32 || approxY > lastScrollBox.bottom + 32) {
-              skipOffscreenRow = true;
-            }
-          }
-          if (!skipOffscreenRow) {
-            ensureBox();
-            recordMainMemberRow(trimmed, box, now);
-          }
-        } else if (lastScrollBox !== null && kickButtonLabels.has(trimmed)) {
-          ensureBox();
-          if (now - lastScrollBox.time <= 80 && box.cx > lastScrollBox.left + lastScrollBox.width * 0.52) {
-            lastKickFont = {
-              size: fontSize * box.scaleY,
-              lineWidth: (Number(ctx.lineWidth) || 0) * box.scaleY,
-              time: now,
-            };
-          }
-        }
-      }
-
-      if (len >= 4 && isLeaderEnd(lastCh)) {
-        const suffix = matchLeaderSuffix(trimmed);
-        if (suffix) {
-          ensureBox();
-          canvasHooks.wakePanelHooks(now);
-          activeGuildLang = suffix.lang;
-          const prefixLower = suffix.prefix.length > 0 ? suffix.prefix.toLowerCase() : '';
-          const actualLeader = prefixLower
-            ? leaderNameSet.has(prefixLower)
-            : isRowActualLeader(recentRowNames, box.cy, fontSize * box.scaleY, now);
-          const isOfficer = prefixLower
-            ? (officerNameSet.has(prefixLower) && !leaderNameSet.has(prefixLower))
-            : isRowOfficer(recentRowNames, box.cy, fontSize * box.scaleY, now);
-          if (actualLeader && lastGuildHeader && now - lastGuildHeader.time <= 80) {
-            lastLeaderColOffset = box.cx - lastGuildHeader.cx;
-          }
-          if (guildState.isLeader && suffix.prefix.length === 0 && !actualLeader &&
-              isRowManageable(recentRowNames, box.cy, fontSize * box.scaleY, now)) {
-            return { skip: true };
-          }
-          if (isOfficer) {
-            return {
-              text: suffix.prefix.length > 0
-                ? trimmed.slice(0, trimmed.length - suffix.leaderLabel.length) + suffix.officerLabel
-                : suffix.officerLabel,
-            };
-          }
-        }
-      }
-      return null;
-    };
-
-    const guildStyleCache = new Map();
-    const classifyGuildStyle = (style) => {
-      if (typeof style !== 'string' || style.length === 0) return 0;
-      let tag = guildStyleCache.get(style);
-      if (tag !== undefined) return tag;
-      tag = 0;
-      if (isGuildScrollboxColor(style)) tag |= 1;
-      const kick = classifyKickButtonColor(style);
-      if (kick === 'red') tag |= 2;
-      else if (kick === 'gray') tag |= 4;
-      if (guildStyleCache.size > 512) guildStyleCache.clear();
-      guildStyleCache.set(style, tag);
-      return tag;
-    };
-
-    const maybeRecordScrollBox = (box) => {
-      if (!box || box.width < 180 || box.height < 100) return;
-      lastScrollBox = {
-        left: box.left, top: box.top, right: box.right, bottom: box.bottom,
-        width: box.width, height: box.height, time: performance.now(),
-      };
-    };
-    const maybeRecordKickBtn = (ctx, box, isStroke, styleTag) => {
-      if (!box || !lastScrollBox) return;
-      const now = performance.now();
-      if (now - lastScrollBox.time > 80) return;
-      const { left, top, right, bottom, width: w, height: h } = box;
-      const cy = (top + bottom) / 2;
-      const uScroll = Math.max(0.5, lastScrollBox.width / 360);
-      if (w < 20 * uScroll || w > 110 * uScroll || h < 10 * uScroll || h > 30 * uScroll) return;
-      if (left < lastScrollBox.left + lastScrollBox.width * 0.52 || right > lastScrollBox.right + 8) return;
-      // Strictly inside the member scrollbox so the taller gray Leave button below the list is never captured.
-      if (cy < lastScrollBox.top || cy > lastScrollBox.bottom) return;
-      if (top < lastScrollBox.top - 6 || bottom > lastScrollBox.bottom + 6) return;
-      const isRed = (styleTag & 2) !== 0;
-      const lw = (Number(ctx.lineWidth) || 0) * box.scaleY;
-      const rad = box.radius;
-      if (isStroke) {
-        if (!isRed && lastKickStroke && now - lastKickStroke.time <= 40 && lastKickStroke.isRed) return;
-        lastKickStroke = { left, top, width: w, height: h, lineWidth: lw, radius: rad, isRed, time: now };
-        if (lastKickBtn && now - lastKickBtn.time <= 25 &&
-            Math.abs(lastKickBtn.left - left) <= 2 && Math.abs(lastKickBtn.top - top) <= 2 &&
-            Math.abs(lastKickBtn.width - w) <= 2 && Math.abs(lastKickBtn.height - h) <= 2) {
-          lastKickBtn.lineWidth = lw;
-          lastKickBtn.strokeBeforeFill = false;
-          if (rad > 0 && !(lastKickBtn.radius > 0)) lastKickBtn.radius = rad;
-        }
-      } else {
-        if (!isRed && lastKickBtn && now - lastKickBtn.time <= 40 && lastKickBtn.isRed) return;
-        const matchedStroke = lastKickStroke && now - lastKickStroke.time <= 25 &&
-          Math.abs(lastKickStroke.left - left) <= 2 && Math.abs(lastKickStroke.top - top) <= 2 &&
-          Math.abs(lastKickStroke.width - w) <= 2 && Math.abs(lastKickStroke.height - h) <= 2;
-        lastKickBtn = {
-          left, top, width: w, height: h,
-          radius: rad > 0 ? rad : (matchedStroke ? lastKickStroke.radius : 0),
-          lineWidth: matchedStroke ? lastKickStroke.lineWidth : lw,
-          strokeBeforeFill: true,
-          isRed,
-          time: now,
-        };
-      }
-    };
-
-    canvasHooks.callbacks.guildFillRect = (ctx, x, y, w, h, style) => {
-      if (reentrant) return;
-      const tag = classifyGuildStyle(style);
-      if (tag & 1) {
-        maybeRecordScrollBox(sharedCanvasPath.projectRect(ctx, x, y, w, h));
-      }
-    };
-    canvasHooks.callbacks.guildFill = (ctx, style) => {
-      if (reentrant) return;
-      const tag = classifyGuildStyle(style);
-      if (tag === 0) return;
-      const needScroll = (tag & 1) !== 0;
-      const needKick = (tag & 6) !== 0 && lastScrollBox !== null;
-      if (needScroll || needKick) {
-        const box = sharedCanvasPath.projectCurrent(ctx);
-        if (box) {
-          if (needScroll) maybeRecordScrollBox(box);
-          if (needKick) maybeRecordKickBtn(ctx, box, false, tag);
-        }
-      }
-    };
-    canvasHooks.callbacks.guildStroke = (ctx, style) => {
-      if (reentrant || lastScrollBox === null) return;
-      const tag = classifyGuildStyle(style);
-      if (tag & 6) {
-        const box = sharedCanvasPath.projectCurrent(ctx);
-        if (box) maybeRecordKickBtn(ctx, box, true, tag);
-      }
-    };
-    canvasHooks.callbacks.guildClip = (ctx) => {
-      if (reentrant || lastScrollBox === null || !sharedCanvasPath.hasPath(ctx.canvas)) return;
-      const now = performance.now();
-      if (now - lastScrollBox.time <= 80) {
-        const box = sharedCanvasPath.projectCurrent(ctx);
-        if (box && box.width >= lastScrollBox.width * 0.8 && box.height >= lastScrollBox.height * 0.65 &&
-            box.left >= lastScrollBox.left - 8 && box.right <= lastScrollBox.right + 8 &&
-            box.top >= lastScrollBox.top - 4 && box.bottom <= lastScrollBox.bottom + 4) {
-          lastScrollClip = { left: box.left, top: box.top, right: box.right, bottom: box.bottom, time: now };
-        }
-      }
-    };
-
-    canvasHooks.callbacks.guildFillTextMain = (ctx, rawText, x, y) => {
-      if (reentrant) return null;
-      const trimmed = fastTrim(rawText);
-      if (!trimmed) return null;
-      return resolveMainTextReplacement(ctx, trimmed, x, y, true);
-    };
-    canvasHooks.callbacks.guildStrokeTextMain = (ctx, rawText, x, y) => {
-      if (reentrant) return null;
-      const trimmed = fastTrim(rawText);
-      if (!trimmed) return null;
-      return resolveMainTextReplacement(ctx, trimmed, x, y, false);
-    };
-
-    const handleOffscreenText = (ctx, rawText, x, y, isFill) => {
-      if (reentrant) return null;
-      const trimmed = fastTrim(rawText);
-      if (!trimmed) return null;
-      const len = trimmed.length;
-      const lastCh = trimmed.charCodeAt(len - 1);
-      const isSmallCache = ctx.canvas.width <= 320 && ctx.canvas.height <= 80;
-      const headerMatch = len >= 6 && isHeaderEnd(lastCh) ? matchMembersHeader(trimmed) : null;
-      const suffix = len >= 4 && isLeaderEnd(lastCh) ? matchLeaderSuffix(trimmed) : null;
-      const isLeaveButton = isFill && leaveButtonLabels.has(trimmed);
-      const isSquadTitle = isFill && squadTitleToLang.has(trimmed);
-      const isSquadInvitedBy = isFill && !isSquadTitle && len >= 6 && isInvitedByStart(trimmed.charCodeAt(0)) &&
-        matchSquadInvitedBy(trimmed) !== null;
-      const isSquadJoinBtn = isFill && !isSquadTitle && !isSquadInvitedBy && squadJoinBtnToLang.has(trimmed);
-      const lower = (guildState.inGuild && knownRowNameSet.size > 0 && len <= 40)
-        ? trimmed.toLowerCase()
-        : '';
-      const isRowName = lower.length > 0 && knownRowNameSet.has(lower);
-      const isSquadPopupText = (isSquadTitle || isSquadInvitedBy || isSquadJoinBtn) &&
-        ctx.canvas.width <= 640 && ctx.canvas.height <= 120;
-      const isPreloadShortLabel = isFill && !guildStateLoaded && !canvasHooks.isWorldActive() &&
-        isSmallCache && len >= 1 && len <= 32;
-
-      const needLargePanelRow = !isSmallCache && guildState.inGuild && (isRowName || suffix !== null);
-      if (!needLargePanelRow && !headerMatch && !suffix && !isLeaveButton &&
-          !isRowName && !isPreloadShortLabel && !isSquadPopupText) {
-        return null;
-      }
-
-      const now = performance.now();
-      const fontSize = parseFontSize(ctx.font);
-      const box = measureBox(ctx, trimmed, x, y, fontSize);
-
-      if (needLargePanelRow) {
-        let rowList = offscreenRowNames.get(ctx.canvas);
-        if (!rowList) {
-          rowList = [];
-          offscreenRowNames.set(ctx.canvas, rowList);
-        }
-        recordRowName(rowList, trimmed, box.cy, box.right, now);
-        if (suffix) {
-          if (suffix.prefix.length > 0) {
-            const pLower = suffix.prefix.toLowerCase();
-            if (officerNameSet.has(pLower) && !leaderNameSet.has(pLower)) {
-              return {
-                text: trimmed.slice(0, trimmed.length - suffix.leaderLabel.length) + suffix.officerLabel,
+      // 1. Poll native WASM clicks on Officer toggle buttons (+12 seq, +16 slot, +20 promote).
+      const curClickSeq = words[(ptr + 12) >>> 2] >>> 0;
+      if (curClickSeq !== lastClickSeq) {
+        lastClickSeq = curClickSeq;
+        const slot = words[(ptr + 16) >>> 2] >>> 0;
+        const promote = bytes[ptr + 20] !== 0;
+        if (slot < 200) {
+          let info = slotMembers[slot];
+          if (!info && guildPtr > 0) {
+            const shown = readGuildSlotName(bytes, words, guildPtr, slot);
+            if (shown) {
+              info = {
+                displayName: shown,
+                rawName: memberNameMap.get(shown.toLowerCase()) || shown,
               };
             }
-          } else if (guildState.isLeader &&
-                     !isRowActualLeader(rowList, box.cy, fontSize * box.scaleY, now) &&
-                     isRowManageable(rowList, box.cy, fontSize * box.scaleY, now)) {
-            return { skip: true };
-          } else if (isRowOfficer(rowList, box.cy, fontSize * box.scaleY, now)) {
-            return { text: suffix.officerLabel };
+          }
+          if (info && info.rawName) {
+            void requestSetOfficer(info.rawName, promote, info.displayName);
           }
         }
       }
 
-      if (!isFill) return null;
-      if (headerMatch || suffix || isLeaveButton || isRowName || isPreloadShortLabel || isSquadPopupText) {
-        return {
-          text: null,
-          post: (drawCtx) => {
-            let list = offscreenTexts.get(drawCtx.canvas);
-            if (!list) {
-              list = [];
-              offscreenTexts.set(drawCtx.canvas, list);
-            }
-            canvasHooks.markOffscreen(drawCtx.canvas);
-            if (isSmallCache || isSquadPopupText) {
-              list.length = 0;
-            } else if (headerMatch) {
-              for (let i = list.length - 1; i >= 0; --i) {
-                if (list[i].kind === 'members-header' &&
-                    Math.abs(list[i].cx - box.cx) <= 12 && Math.abs(list[i].cy - box.cy) <= 12) {
-                  list.splice(i, 1);
-                }
-              }
-            }
-            list.push({
-              kind: headerMatch
-                ? 'members-header'
-                : suffix
-                  ? 'leader-badge'
-                  : isLeaveButton
-                    ? 'leave-button'
-                    : isSquadPopupText
-                      ? 'squad-popup'
-                      : 'text',
-              text: trimmed,
-              lower,
-              headerMatch,
-              suffix,
-              font: drawCtx.font,
-              fillStyle: typeof drawCtx.fillStyle === 'string' ? drawCtx.fillStyle : '#ffffff',
-              strokeStyle: typeof drawCtx.strokeStyle === 'string' ? drawCtx.strokeStyle : '#000000',
-              lineWidth: drawCtx.lineWidth,
-              left: box.left,
-              top: box.top,
-              right: box.right,
-              bottom: box.bottom,
-              cx: box.cx,
-              cy: box.cy,
-              fontSize,
-              scaleX: box.scaleX,
-              scaleY: box.scaleY,
-            });
-            if (list.length > 96) list.shift();
-          },
-        };
-      }
-      return null;
-    };
-    canvasHooks.callbacks.guildFillTextOff = handleOffscreenText;
-    canvasHooks.callbacks.guildStrokeTextOff = handleOffscreenText;
+      // 2. Push guild metadata & localized strings into native WASM bridge.
+      const activeLoaded = guildStateLoaded && guildState.inGuild;
+      bytes[ptr + 8] = activeLoaded ? 1 : 0;
+      bytes[ptr + 9] = guildState.isLeader ? 1 : 0;
+      bytes[ptr + 10] = Math.min(255, Math.max(0, guildState.officerCount | 0));
+      bytes[ptr + 11] = Math.min(255, Math.max(1, guildState.maxOfficers | 0));
 
-    canvasHooks.callbacks.clearMain.push(() => {
-      recentRowNames.length = 0;
-      frameMemberRows.length = 0;
-      lastGuildHeader = null;
-    });
-    canvasHooks.callbacks.clearOff.push((ctx, x, y, w, h) => {
-      if (w >= ctx.canvas.width * 0.9 && h >= ctx.canvas.height * 0.9) {
-        offscreenTexts.delete(ctx.canvas);
-        offscreenRowNames.delete(ctx.canvas);
-        return;
-      }
-      const list = offscreenTexts.get(ctx.canvas);
-      if (list && list.length > 0) {
-        for (let i = list.length - 1; i >= 0; --i) {
-          const e = list[i];
-          if (e.cx >= x - 2 && e.cx <= x + w + 2 && e.cy >= y - 2 && e.cy <= y + h + 2) {
-            list.splice(i, 1);
-          }
-        }
-      }
-    });
-
-    canvasHooks.callbacks.guildDrawImageMain = (ctx, source, sx, sy, sw, sh, dx, dy, dw, dh, drawOrig) => {
-      if (reentrant) return null;
-      const entries = offscreenTexts.get(source);
-      if (!entries || entries.length === 0) return null;
-
-      let singleMatch = null;
-      let matched = null;
-      if (entries.length === 1) {
-        const e = entries[0];
-        if (e.cx >= sx - 4 && e.cx <= sx + sw + 4 && e.cy >= sy - 4 && e.cy <= sy + sh + 4) {
-          singleMatch = e;
-        } else {
-          return null;
-        }
-      } else {
-        for (let i = 0; i < entries.length; ++i) {
-          const e = entries[i];
-          if (e.cx >= sx - 4 && e.cx <= sx + sw + 4 && e.cy >= sy - 4 && e.cy <= sy + sh + 4) {
-            if (singleMatch === null && matched === null) {
-              singleMatch = e;
-            } else {
-              if (matched === null) matched = [singleMatch];
-              matched.push(e);
-              singleMatch = null;
-            }
-          }
-        }
-        if (singleMatch === null && matched === null) return null;
-      }
-      if (singleMatch !== null && singleMatch.kind === 'text' &&
-          (!guildState.inGuild || !lastGuildHeader || !knownRowNameSet.has(singleMatch.lower))) {
-        return null;
+      const lang = sharedResolveClientLang();
+      if (lang !== lastGuildStringsLang) {
+        lastGuildStringsLang = lang;
+        sharedWriteBridgeCString(bytes, ptr + 256, officerBadgeByLang.get(lang) || '(Officer)', 60);
+        sharedWriteBridgeCString(bytes, ptr + 320, officerButtonLabelByLang.get(lang) || 'Officer', 60);
+        guildStringsGen = (guildStringsGen + 1) >>> 0;
+        words[(ptr + 24) >>> 2] = guildStringsGen;
       }
 
-      const m = getMatrix(ctx);
-      const rx = dw / sw;
-      const ry = dh / sh;
-      const now = performance.now();
-      const mapBox = (entry) => {
-        const p0 = transformPt(m, dx + (entry.left - sx) * rx, dy + (entry.top - sy) * ry);
-        const p1 = transformPt(m, dx + (entry.right - sx) * rx, dy + (entry.bottom - sy) * ry);
-        const left = Math.min(p0.x, p1.x);
-        const right = Math.max(p0.x, p1.x);
-        const top = Math.min(p0.y, p1.y);
-        const bottom = Math.max(p0.y, p1.y);
-        return { left, top, right, bottom, width: right - left, height: bottom - top, cx: (left + right) / 2, cy: (top + bottom) / 2 };
-      };
-
-      if (singleMatch !== null) {
-        const entry = singleMatch;
-        const box = mapBox(entry);
-        if (entry.kind === 'text') {
-          if (guildState.inGuild && knownRowNameSet.has(entry.lower)) {
-            recordMainMemberRow(entry.text, box, now);
-          }
-          return null;
-        }
-        if (entry.kind === 'squad-popup') {
-          const replacement = resolveSquadPopupText(entry.text, box, now);
-          if (replacement !== null) {
-            drawStyledReplacement(
-              ctx, replacement, box, entry.font, entry.fillStyle, entry.strokeStyle, 0, 'center',
-            );
-            return { handled: true, res: undefined };
-          }
-          return null;
-        }
-        if (entry.kind === 'members-header') {
-          canvasHooks.wakePanelHooks(now);
-          activeGuildLang = entry.headerMatch.lang;
-          const panelJustOpened = now - lastGuildHeaderSeenAt > 500;
-          lastGuildHeaderSeenAt = now;
-          void refreshGuildState(panelJustOpened);
-          if (guildState.inGuild && guildState.totalMembers > 0) {
-            const replacement = entry.headerMatch.format(guildState.totalMembers, guildState.maxMembers);
-            const drawn = drawStyledReplacement(
-              ctx, replacement, box, entry.font, entry.fillStyle, entry.strokeStyle, 0, 'center',
-            );
-            lastGuildHeader = { cx: box.cx, cy: box.cy, fontSize: drawn.fontSize, time: now };
-            frameMemberRows.length = 0;
-            return { handled: true, res: undefined };
-          }
-          return null;
-        }
-        if (entry.kind === 'leave-button') {
-          canvasHooks.wakePanelHooks(now);
-          const res = drawOrig();
-          maybeDrawGuildOverlays(ctx, box, now);
-          return { handled: true, res };
-        }
-        if (entry.kind === 'leader-badge' && guildState.inGuild) {
-          canvasHooks.wakePanelHooks(now);
-          activeGuildLang = entry.suffix.lang;
-          const prefixLower = entry.suffix.prefix.length > 0 ? entry.suffix.prefix.toLowerCase() : '';
-          const actualLeader = prefixLower
-            ? leaderNameSet.has(prefixLower)
-            : isRowActualLeader(recentRowNames, box.cy, box.height, now);
-          const isOfficer = prefixLower
-            ? (officerNameSet.has(prefixLower) && !leaderNameSet.has(prefixLower))
-            : isRowOfficer(recentRowNames, box.cy, box.height, now);
-          if (actualLeader && lastGuildHeader && now - lastGuildHeader.time <= 80) {
-            lastLeaderColOffset = box.cx - lastGuildHeader.cx;
-          }
-          if (guildState.isLeader && entry.suffix.prefix.length === 0 && !actualLeader &&
-              isRowManageable(recentRowNames, box.cy, box.height, now)) {
-            return { handled: true, res: undefined };
-          }
-          if (isOfficer) {
-            const replacement = entry.suffix.prefix.length > 0
-              ? entry.text.slice(0, entry.text.length - entry.suffix.leaderLabel.length) + entry.suffix.officerLabel
-              : entry.suffix.officerLabel;
-            drawStyledReplacement(
-              ctx, replacement, box, entry.font, entry.fillStyle, entry.strokeStyle, 0, 'left',
-            );
-            return { handled: true, res: undefined };
-          }
-        }
-      } else {
-        const res = drawOrig();
-        for (let i = 0; i < matched.length; ++i) {
-          if (matched[i].kind === 'text') {
-            if (guildState.inGuild && knownRowNameSet.has(matched[i].lower)) {
-              recordMainMemberRow(matched[i].text, mapBox(matched[i]), now);
-            }
-          } else if (matched[i].kind === 'leave-button') {
-            canvasHooks.wakePanelHooks(now);
-            maybeDrawGuildOverlays(ctx, mapBox(matched[i]), now);
-          }
-        }
-        return { handled: true, res };
+      const headerFormatter = membersHeaderFormatByLang.get(lang) || membersHeaderFormatByLang.get('en_US');
+      const membersHeader = activeLoaded && guildState.totalMembers > 0
+        ? headerFormatter(guildState.totalMembers, guildState.maxMembers)
+        : '';
+      if (membersHeader !== lastWrittenMembersHeader) {
+        lastWrittenMembersHeader = membersHeader;
+        sharedWriteBridgeCString(bytes, ptr + 384, membersHeader, 124);
       }
-      return null;
+
+      // 3. Map every occupied member slot (0..199) to its authoritative native role byte:
+      //    0=none, 1=actual Leader, 2=Officer badge, 3=Officer btn (gold), 4=member btn (teal/gray).
+      if (!activeLoaded || !guildPtr || guildPtr + 6840 > bytes.length) return;
+      const needScan = panelDrew || guildStateVersion !== lastSyncedStateVersion || (ts - lastSlotScanAt >= 200);
+      if (!needScan) return;
+      lastSyncedStateVersion = guildStateVersion;
+      lastSlotScanAt = ts;
+
+      const maxSlots = guildPtr + 13680 <= bytes.length ? 200 : 100;
+      for (let slot = 0; slot < 200; ++slot) {
+        if (slot >= maxSlots) {
+          bytes[ptr + 512 + slot] = 0;
+          slotMembers[slot] = null;
+          continue;
+        }
+        const shown = readGuildSlotName(bytes, words, guildPtr, slot);
+        if (!shown) {
+          bytes[ptr + 512 + slot] = 0;
+          slotMembers[slot] = null;
+          continue;
+        }
+        const lower = shown.toLowerCase();
+        const isLeader = leaderNameSet.has(lower);
+        const isOfficer = !isLeader && officerNameSet.has(lower);
+        const canonical = memberNameMap.get(lower) || '';
+        const isManageable = guildState.isLeader && Boolean(canonical) && !isLeader && lower !== leaderNameLower;
+        let role = 0;
+        if (isLeader) role = 1;
+        else if (isManageable) role = isOfficer ? 3 : 4;
+        else if (isOfficer) role = 2;
+        bytes[ptr + 512 + slot] = role;
+        slotMembers[slot] = { displayName: shown, rawName: canonical || shown, isOfficer, role };
+      }
     };
 
-    const eventToPoint = (event) => (
-      sharedEventToCanvasPoint(document.getElementById('canvas'), event)
-    );
-
-    const hitBtn = (rect, x, y, touch) => {
-      if (!rect || performance.now() - rect.time > 500) return false;
-      const pad = touch ? 6 : 2;
-      return x >= rect.left - pad && x <= rect.right + pad &&
-        y >= rect.top - pad && y <= rect.bottom + pad;
-    };
-
-    const handleMove = (event) => {
-      if (!canvasHooks.isPanelMode() && officerBtnRects.length === 0) return;
-      const pt = eventToPoint(event);
-      if (!pt) {
-        pointerOnCanvas = false;
-        return;
+    const readOfficerButtonRects = () => {
+      const ptr = getSharedGuildBridgePtr();
+      const bytes = runtime?.HEAPU8;
+      const words = runtime?.HEAPU32;
+      const floats = runtime?.HEAPF32;
+      if (!ptr || !bytes || !words || !floats || ptr + 133024 > bytes.length) return [];
+      const curFrame = words[(ptr + 36) >>> 2] >>> 0;
+      if (!curFrame || (performance.now() - lastGuildPanelSeenAt > 300)) return [];
+      const out = [];
+      for (let slot = 0; slot < 200; ++slot) {
+        const role = bytes[ptr + 512 + slot];
+        if (role !== 3 && role !== 4) continue;
+        const bOff = ptr + 129024 + slot * 20;
+        if ((words[(bOff + 16) >>> 2] >>> 0) !== curFrame) continue;
+        const fBase = bOff >>> 2;
+        const info = slotMembers[slot];
+        out.push({
+          slot,
+          name: info?.rawName || '',
+          displayName: info?.displayName || '',
+          isOfficer: role === 3,
+          enabled: role === 3 || guildState.officerCount < guildState.maxOfficers,
+          left: floats[fBase],
+          top: floats[fBase + 1],
+          right: floats[fBase + 2],
+          bottom: floats[fBase + 3],
+        });
       }
-      pointerOnCanvas = true;
-      pointerX = pt.x;
-      pointerY = pt.y;
-    };
-
-    const handlePress = (event) => {
-      if (officerBtnRects.length === 0) return;
-      const pt = eventToPoint(event);
-      if (!pt) return;
-      const touch = event.type === 'touchstart' || event.type === 'touchend' || event.pointerType === 'touch';
-      let hitOfficer = null;
-      for (let i = 0; i < officerBtnRects.length; ++i) {
-        if (hitBtn(officerBtnRects[i], pt.x, pt.y, touch)) {
-          hitOfficer = officerBtnRects[i];
-          break;
-        }
-      }
-      if (!hitOfficer) return;
-      const now = performance.now();
-      let shouldTrigger = false;
-      if (event.type === 'pointerdown') {
-        lastPointerDownAt = now;
-        shouldTrigger = now - lastPressAt > 25;
-      } else if (event.type === 'touchstart' || event.type === 'mousedown') {
-        const ptrWindow = typeof window.PointerEvent === 'function' ? 500 : 80;
-        shouldTrigger = now - lastPointerDownAt > ptrWindow && now - lastPressAt > 25;
-      }
-      if (shouldTrigger) {
-        lastPressAt = now;
-        if (hitOfficer.enabled) {
-          void requestSetOfficer(hitOfficer.name, !hitOfficer.isOfficer, hitOfficer.displayName);
-        }
-      }
-      if (typeof event.preventDefault === 'function') event.preventDefault();
-      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+      return out;
     };
 
     const handleSlashKeydown = (event) => {
@@ -3392,9 +1075,6 @@
         }
       } catch {}
       void requestGuildCommand(trimmed);
-      // Wait two animation frames so client.wasm polls the cleared DOM input even at low FPS,
-      // then submit Enter on the empty input so native chat closes cleanly
-      // without ever dispatching Escape (which toggles the Settings menu).
       if (typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
@@ -3413,16 +1093,7 @@
     };
 
     if (typeof window.addEventListener === 'function') {
-      window.addEventListener('pointermove', handleMove, { capture: true, passive: true });
-      window.addEventListener('mousemove', handleMove, { capture: true, passive: true });
       window.addEventListener('keydown', handleSlashKeydown, { capture: true, passive: false });
-      for (const type of [
-        'pointerdown', 'pointerup', 'pointercancel',
-        'mousedown', 'mouseup', 'click',
-        'touchstart', 'touchend',
-      ]) {
-        window.addEventListener(type, handlePress, { capture: true, passive: false });
-      }
     }
 
     Object.defineProperty(window, '__worldGuildUi', {
@@ -3431,13 +1102,13 @@
         refresh: () => refreshGuildState(true),
         setOfficer: (name, promote) => requestSetOfficer(String(name || ''), Boolean(promote)),
         runCommand: (cmd) => requestGuildCommand(String(cmd || '')),
-        getOfficerButtons: () => officerBtnRects.map((r) => ({ ...r })),
+        getOfficerButtons: () => readOfficerButtonRects(),
+        getBridgePtr: () => getSharedGuildBridgePtr(),
       }),
       configurable: false,
     });
   }
   installGuildUiEnhancer();
-
   let resetReportedClientLang = null;
 
   function installExtendedSettingsAndTalentPresets() {
@@ -5029,7 +2700,8 @@
     const worldActive = runtime.HEAPU8 && runtime.HEAPU8.length > 5440332 ? runtime.HEAPU8[5440332] : 0;
     syncSplitMinimapDots(worldActive, now, false);
     syncSuperCraftChatEntries(now);
-    canvasHooks.syncFrame(worldActive, now);
+    syncSuperCraftAndSquadBridge(now);
+    syncGuildUiBridge(worldActive, now);
     syncPassiveMimics();
     syncShopPricing();
     syncGuildSlashCommands();
@@ -5151,8 +2823,6 @@
     const isLost = (ctx) => typeof ctx.isContextLost === 'function' && ctx.isContextLost();
 
     const resetContext = (ctx, clearW, clearH) => {
-      canvasHooks.path.enterReentrant();
-      try {
         if (typeof ctx.reset === 'function') {
           ctx.reset();
           return;
@@ -5177,9 +2847,6 @@
         if (typeof ctx.clearRect === 'function' && clearW > 0 && clearH > 0) {
           ctx.clearRect(0, 0, clearW, clearH);
         }
-      } finally {
-        canvasHooks.path.leaveReentrant();
-      }
     };
 
     const evictLayerEntry = (entry) => {
@@ -5261,7 +2928,6 @@
         canvas.oncontextlost = null;
         canvas.oncontextrestored = null;
       }
-      canvasHooks.notifyOffscreenCleared(ctx);
       const meta = offMeta.get(ctx);
       const w = canvas ? (canvas.width | 0) : 0;
       const h = canvas ? (canvas.height | 0) : 0;
@@ -5338,8 +3004,6 @@
         }
       }
 
-      canvasHooks.path.enterReentrant();
-      try {
         if (typeof ctx.save === 'function') ctx.save();
         if (rw > 0 && rh > 0 && (ctx.canvas.width !== rw || ctx.canvas.height !== rh)) {
           if (typeof ctx.beginPath === 'function') ctx.beginPath();
@@ -5347,9 +3011,6 @@
           if (typeof ctx.clip === 'function') ctx.clip();
           if (typeof ctx.beginPath === 'function') ctx.beginPath();
         }
-      } finally {
-        canvasHooks.path.leaveReentrant();
-      }
 
       ctx.direction = parentCtx.direction;
       ctx.fillStyle = parentCtx.fillStyle;
@@ -5391,7 +3052,6 @@
         }
         parent.restore();
       }
-      canvasHooks.notifyOffscreenCleared(layerCtx);
       const meta = layerMeta.get(layerCtx);
       if (!meta || !meta.pooled || meta.inPool || isLost(layerCtx) ||
           !layerCtx.canvas || layerCtx.canvas.width !== meta.bw || layerCtx.canvas.height !== meta.bh) {
@@ -5399,19 +3059,9 @@
         return parent;
       }
       if (typeof layerCtx.reset === 'function') {
-        canvasHooks.path.enterReentrant();
-        try {
-          layerCtx.reset();
-        } finally {
-          canvasHooks.path.leaveReentrant();
-        }
+        layerCtx.reset();
       } else {
-        canvasHooks.path.enterReentrant();
-        try {
-          if (typeof layerCtx.restore === 'function') layerCtx.restore();
-        } finally {
-          canvasHooks.path.leaveReentrant();
-        }
+        if (typeof layerCtx.restore === 'function') layerCtx.restore();
         resetContext(layerCtx, lw > 0 ? lw : meta.bw, lh > 0 ? lh : meta.bh);
       }
       while ((layerLru.size >= LAYER_MAX_COUNT ||
