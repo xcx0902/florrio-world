@@ -12,20 +12,20 @@
     {
       "path": "admin-map.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 69370,
-      "sha256": "555ee5fd9003cc898f5d190e852960a1868e669dc221ac98a5aee91009480b21"
+      "bytes": 69703,
+      "sha256": "1db8001215ea9f33b9c571506aa6baa0034a83fa12b1bba8694e87f17713fd89"
     },
     {
       "path": "admin.css",
       "contentType": "text/css; charset=utf-8",
-      "bytes": 111906,
-      "sha256": "ea37618efe501c48b05f405bcf52f65f511fb0281ef46721c2079aa80b9d3b4a"
+      "bytes": 112979,
+      "sha256": "5e996eb7566fa7aa2298c9675bfbca96d39ac3b4eeaf7336ca1522f88d5cce7f"
     },
     {
       "path": "admin.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 324058,
-      "sha256": "822fe70bc42d3db18be072a45b3357c11f8e2cbe223ab512eabeafd67ae793fc"
+      "bytes": 347457,
+      "sha256": "b42c76cca61d0905b2973c1ae331adba58d18afa394dbe8888b2ec0e0db905b6"
     },
     {
       "path": "android-chrome-192x192.png",
@@ -1710,8 +1710,8 @@
     {
       "path": "client.wasm",
       "contentType": "application/wasm",
-      "bytes": 10084720,
-      "sha256": "c63f4316c749f57f50fa7b9dac5e2d31d2e4c7e47a63486a70ac3cbabcf364c6"
+      "bytes": 10084714,
+      "sha256": "b4b113a36247ef7babdba0f0e9687176d150ed54ce42a339106de509921e4def"
     },
     {
       "path": "favicon-16x16.png",
@@ -1740,8 +1740,8 @@
     {
       "path": "local.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 273880,
-      "sha256": "8c1b1a06ff3f17d54baa614d6ebb9ef1f6ebc87cc10aadead5de7b9101034321"
+      "bytes": 274980,
+      "sha256": "36b92dba61ff0aed693cfd038d26de1cb4c409aa8979dc307a4a86d80cf607ac"
     },
     {
       "path": "manifest.json",

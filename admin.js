@@ -3556,9 +3556,47 @@ $('refresh-shop-now')?.addEventListener('click', () => triggerShopRefreshNow('sh
 $('shop-view-refresh-now')?.addEventListener('click', () => triggerShopRefreshNow('shop-view-refresh-status'));
 
 /* ==================== LIVE SHOP OFFERS & FREE PETAL PRICING ==================== */
-const shopTierLabels = ['Legendary', 'Mythic', 'Ultra', 'Super'];
+const allShopTierLabels = [
+  'Common',
+  'Unusual',
+  'Rare',
+  'Epic',
+  'Legendary',
+  'Mythic',
+  'Ultra',
+  'Super',
+  'Eternal',
+  'Unique',
+];
+const allShopTierShort = ['C', 'Un', 'R', 'E', 'L', 'M', 'U', 'S', 'Et', 'Q'];
 const shopPayLabels = ['100%', '90%', '80%', '50%'];
-const defaultShopBasePrices = [20, 400, 12000, 600000];
+const defaultAllShopBasePrices = [1, 2, 5, 10, 20, 400, 12000, 600000, 30000000, 100000000];
+const shopBaseIds = Array.from({ length: 10 }, (_, r) => 'shop-base-' + r);
+
+function petalAllPrices(petal) {
+  if (!petal) return Array(10).fill(0);
+  if (Array.isArray(petal.allPrices) && petal.allPrices.length === 10) return petal.allPrices;
+  const legacy = Array.isArray(petal.prices) ? petal.prices : [0, 0, 0, 0];
+  return [0, 0, 0, 0, legacy[0] || 0, legacy[1] || 0, legacy[2] || 0, legacy[3] || 0, 0, 0];
+}
+
+function petalAllExisting(petal) {
+  if (!petal) return Array(10).fill(false);
+  if (Array.isArray(petal.allExistingRarities) && petal.allExistingRarities.length === 10) {
+    return petal.allExistingRarities;
+  }
+  const legacy = Array.isArray(petal.existingRarities) ? petal.existingRarities : [false, false, false, false];
+  return [false, false, false, false, Boolean(legacy[0]), Boolean(legacy[1]), Boolean(legacy[2]), Boolean(legacy[3]), false, false];
+}
+
+function petalAllCustomRarityPrices(petal) {
+  if (!petal) return Array(10).fill(null);
+  if (Array.isArray(petal.allCustomRarityPrices) && petal.allCustomRarityPrices.length === 10) {
+    return petal.allCustomRarityPrices;
+  }
+  const legacy = Array.isArray(petal.customRarityPrices) ? petal.customRarityPrices : [null, null, null, null];
+  return [null, null, null, null, legacy[0] ?? null, legacy[1] ?? null, legacy[2] ?? null, legacy[3] ?? null, null, null];
+}
 
 function discountCodeToPercent(code) {
   const c = Number(code) || 0;
@@ -3603,25 +3641,28 @@ function clonePetalRarityPrices(raw) {
   const out = {};
   if (!raw || typeof raw !== 'object') return out;
   for (const [k, arr] of Object.entries(raw)) {
-    if (!Array.isArray(arr) || arr.length !== 4) continue;
-    const norm = arr.map((v) => {
-      if (v === null || v === undefined || v === '') return null;
+    if (!Array.isArray(arr) || (arr.length !== 4 && arr.length !== 10)) continue;
+    const norm = Array(10).fill(null);
+    const offset = arr.length === 4 ? 4 : 0;
+    for (let i = 0; i < arr.length; ++i) {
+      const v = arr[i];
+      if (v === null || v === undefined || v === '') continue;
       const n = Math.floor(Number(v));
-      return Number.isFinite(n) && n >= 0 && n <= 4294967294 ? n : null;
-    });
+      if (Number.isFinite(n) && n >= 0 && n <= 4294967294) norm[offset + i] = n;
+    }
     if (norm.some((v) => v !== null)) out[String(k)] = norm;
   }
   return out;
 }
 
-function setDraftRarityPrice(type, slot, value) {
+function setDraftRarityPrice(type, rarity, value) {
   if (!state.shopPricingDraft) return;
   if (!state.shopPricingDraft.petalRarityPrices) state.shopPricingDraft.petalRarityPrices = {};
   const key = String(type);
   const existing = state.shopPricingDraft.petalRarityPrices[key]
     ? [...state.shopPricingDraft.petalRarityPrices[key]]
-    : [null, null, null, null];
-  existing[slot] = value === null || value === undefined ? null : Math.floor(Number(value));
+    : Array(10).fill(null);
+  existing[rarity] = value === null || value === undefined ? null : Math.floor(Number(value));
   if (existing.every((v) => v === null)) {
     delete state.shopPricingDraft.petalRarityPrices[key];
   } else {
@@ -3670,12 +3711,14 @@ function updateShopOffersDirty() {
 }
 
 function effectivePetalPricesForDraft(petal, pricingDraft, overrideMult = undefined) {
-  const bases = pricingDraft?.rarityBasePrices || defaultShopBasePrices;
+  const bases = pricingDraft?.allRarityBasePrices || defaultAllShopBasePrices;
   const mults = pricingDraft?.petalMultipliers || {};
   const rarityMap = pricingDraft?.petalRarityPrices || {};
   const key = String(petal.type);
   const hasCustomMult = Object.prototype.hasOwnProperty.call(mults, key);
-  const rawRp = Array.isArray(rarityMap[key]) ? rarityMap[key] : [null, null, null, null];
+  const rawRp = Array.isArray(rarityMap[key]) && rarityMap[key].length === 10
+    ? rarityMap[key]
+    : Array(10).fill(null);
   const hasCustomRarity = rawRp.some((v) => v !== null && v !== undefined);
   const mult =
     overrideMult !== undefined
@@ -3689,18 +3732,20 @@ function effectivePetalPricesForDraft(petal, pricingDraft, overrideMult = undefi
         petal.defaultMultiplier === null ||
         Math.abs(mult - Math.fround(Number(petal.defaultMultiplier))) > 1e-6
       : hasCustomMult;
-  const prices = [0, 0, 0, 0];
-  for (let s = 0; s < 4; ++s) {
-    if (!petal.existingRarities[s]) continue;
-    const exact = rawRp[s];
+  const existing = petalAllExisting(petal);
+  const prices = Array(10).fill(0);
+  for (let r = 0; r < 10; ++r) {
+    if (!existing[r]) continue;
+    const exact = rawRp[r];
     if (exact !== null && exact !== undefined) {
-      prices[s] = exact === 0 ? 0 : Math.min(4294967294, Math.floor(Number(exact)));
+      prices[r] = exact === 0 ? 0 : Math.min(4294967294, Math.floor(Number(exact)));
       continue;
     }
-    if (mult > 0 && (useCustomMultGate || petal.nativeShoppable[s])) {
-      const raw = Math.floor(Number(bases[s]) * mult);
-      if (raw >= 1 && raw <= 4294967295) prices[s] = raw;
-    }
+    if (mult <= 0) continue;
+    const isRandomTier = r >= 4 && r <= 7;
+    if (isRandomTier && !useCustomMultGate && !petal.nativeShoppable?.[r - 4]) continue;
+    const raw = Math.floor(Number(bases[r]) * mult);
+    if (raw >= 1 && raw <= 4294967295) prices[r] = raw;
   }
   return {
     hasCustom: hasCustomMult || hasCustomRarity,
@@ -3735,17 +3780,17 @@ function renderShopLiveOffers() {
   container.replaceChildren();
   const petals = state.shopLive.petals || [];
   state.shopOffersDraft.forEach((offer, slotIndex) => {
-    const tier = offer.rarity - 4;
+    const r = Number(offer.rarity);
     let petal = shopPetalByType(offer.type);
-    if (!petal || petal.prices[tier] <= 0) {
-      const fallback = petals.find((p) => p.prices[tier] > 0);
+    if (!petal || petalAllPrices(petal)[r] <= 0) {
+      const fallback = petals.find((p) => petalAllPrices(p)[r] > 0);
       if (fallback) {
         offer.type = fallback.type;
         petal = fallback;
       }
     }
-    const rarityColor = rarityColors[offer.rarity] || '#888';
-    const base = petal ? petal.prices[tier] : 0;
+    const rarityColor = rarityColors[r] || '#888';
+    const base = petal ? petalAllPrices(petal)[r] : 0;
     const pct = discountCodeToPercent(offer.discount);
     const payPct = 100 - pct;
     const finalPrice = computeShopPrice(base, offer.discount);
@@ -3765,7 +3810,7 @@ function renderShopLiveOffers() {
 
     const rarityPill = document.createElement('span');
     rarityPill.className = 'shop-slot-rarity-pill';
-    rarityPill.textContent = shopTierLabels[tier] || `R${offer.rarity}`;
+    rarityPill.textContent = allShopTierLabels[r] || `R${r}`;
 
     head.append(badge, rarityPill);
 
@@ -3784,7 +3829,7 @@ function renderShopLiveOffers() {
     bodyBtn.className = 'shop-slot-body';
     bodyBtn.setAttribute(
       'aria-label',
-      `编辑第 ${slotIndex + 1} 格：${shopTierLabels[tier] || ''} ${def.name}，当前价格 ${finalPrice.toLocaleString('zh-CN')} Stars`,
+      `编辑第 ${slotIndex + 1} 格：${allShopTierLabels[r] || ''} ${def.name}，当前价格 ${finalPrice.toLocaleString('zh-CN')} Stars`,
     );
     bodyBtn.title = `点击可视化更换第 #${slotIndex + 1} 格商品`;
 
@@ -3921,16 +3966,14 @@ $('apply-shop-all-custom-discount')?.addEventListener('click', () => {
 let shopPicker = null;
 
 function shopEligiblePetalsForRarity(rarity) {
-  const tier = rarity - 4;
-  return (state.shopLive?.petals || []).filter((p) => p.prices[tier] > 0);
+  return (state.shopLive?.petals || []).filter((p) => petalAllPrices(p)[rarity] > 0);
 }
 
 function paintShopPickerRarities() {
   const container = $('shop-picker-rarities');
   if (!container || !shopPicker) return;
   container.replaceChildren(
-    ...shopTierLabels.map((label, idx) => {
-      const rarity = 4 + idx;
+    ...allShopTierLabels.map((label, rarity) => {
       const eligibleCount = shopEligiblePetalsForRarity(rarity).length;
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -3955,10 +3998,10 @@ function paintShopPickerRarities() {
 
 function paintShopPickerPreview() {
   if (!shopPicker) return;
-  const tier = shopPicker.rarity - 4;
+  const r = shopPicker.rarity;
   const petal = shopPetalByType(shopPicker.type);
   const def = shopPetalDefByType(shopPicker.type, petal?.name || '');
-  const base = petal ? petal.prices[tier] : 0;
+  const base = petal ? petalAllPrices(petal)[r] : 0;
   const pct = discountCodeToPercent(shopPicker.discount);
   const payPct = 100 - pct;
   const finalPrice = computeShopPrice(base, shopPicker.discount);
@@ -3966,7 +4009,7 @@ function paintShopPickerPreview() {
   const previewWrap = $('shop-picker-preview');
   if (previewWrap) {
     previewWrap.replaceChildren(
-      gameIcon('petals', { type: shopPicker.type, rarity: shopPicker.rarity, count: 1 }, def, { interactive: false }),
+      gameIcon('petals', { type: shopPicker.type, rarity: r, count: 1 }, def, { interactive: false }),
     );
     if (payPct < 100) {
       const tag = document.createElement('span');
@@ -3979,7 +4022,7 @@ function paintShopPickerPreview() {
     }
   }
   if ($('shop-picker-name')) {
-    $('shop-picker-name').textContent = `${shopTierLabels[tier] || ''} ${def.name || '#' + shopPicker.type} (#${shopPicker.type})`;
+    $('shop-picker-name').textContent = `${allShopTierLabels[r] || ''} ${def.name || '#' + shopPicker.type} (#${shopPicker.type})`;
   }
   const priceEl = $('shop-picker-price');
   if (priceEl) {
@@ -4018,12 +4061,12 @@ function paintShopPickerPreview() {
 
 function commitShopPickerToDraft() {
   if (!shopPicker || !state.shopOffersDraft[shopPicker.slotIndex]) return false;
-  const tier = shopPicker.rarity - 4;
+  const r = shopPicker.rarity;
   const petal = shopPetalByType(shopPicker.type);
-  if (!petal || petal.prices[tier] <= 0) return false;
+  if (!petal || petalAllPrices(petal)[r] <= 0) return false;
   state.shopOffersDraft[shopPicker.slotIndex] = {
     type: shopPicker.type,
-    rarity: shopPicker.rarity,
+    rarity: r,
     discount: shopPicker.discount,
   };
   renderShopLiveOffers();
@@ -4034,24 +4077,25 @@ function paintShopPickerCatalog() {
   const catalogEl = $('shop-picker-catalog');
   if (!catalogEl || !shopPicker) return;
   const query = ($('shop-picker-search')?.value || '').trim().toLowerCase();
-  const tier = shopPicker.rarity - 4;
-  const eligible = shopEligiblePetalsForRarity(shopPicker.rarity).filter(
+  const r = shopPicker.rarity;
+  const eligible = shopEligiblePetalsForRarity(r).filter(
     (p) => !query || p.name.toLowerCase().includes(query) || String(p.type) === query.replace(/^#/, ''),
   );
   catalogEl.replaceChildren(
     ...eligible.map((petal) => {
       const def = shopPetalDefByType(petal.type, petal.name);
+      const priceVal = petalAllPrices(petal)[r];
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.className = 'shop-picker-tile' + (petal.type === shopPicker.type ? ' selected' : '');
       tile.dataset.type = String(petal.type);
       tile.setAttribute('aria-pressed', String(petal.type === shopPicker.type));
-      tile.title = `${shopTierLabels[tier]} ${petal.name} (#${petal.type}) · 原价 ${petal.prices[tier].toLocaleString('zh-CN')} ★`;
+      tile.title = `${allShopTierLabels[r]} ${petal.name} (#${petal.type}) · 原价 ${priceVal.toLocaleString('zh-CN')} ★`;
 
       const iconWrap = document.createElement('span');
       iconWrap.className = 'shop-picker-tile-icon';
       iconWrap.append(
-        gameIcon('petals', { type: petal.type, rarity: shopPicker.rarity, count: 1 }, def, { interactive: false }),
+        gameIcon('petals', { type: petal.type, rarity: r, count: 1 }, def, { interactive: false }),
       );
 
       const name = document.createElement('span');
@@ -4060,12 +4104,11 @@ function paintShopPickerCatalog() {
 
       const price = document.createElement('span');
       price.className = 'shop-picker-tile-price';
-      price.textContent = `${formatCompactStars(petal.prices[tier])} ★`;
+      price.textContent = `${formatCompactStars(priceVal)} ★`;
 
       tile.append(iconWrap, name, price);
-      const hasCustomTier =
-        petal.customMultiplier !== null ||
-        (Array.isArray(petal.customRarityPrices) && petal.customRarityPrices[tier] !== null);
+      const customRp = petalAllCustomRarityPrices(petal);
+      const hasCustomTier = petal.customMultiplier !== null || customRp[r] !== null;
       if (hasCustomTier) {
         const customDot = document.createElement('span');
         customDot.className = 'shop-picker-custom-dot';
@@ -4174,8 +4217,12 @@ $('shop-offer-form')?.addEventListener('submit', (event) => {
 });
 
 function shopPetalPreviewRarity(petal) {
-  for (let i = 3; i >= 0; --i) {
-    if (petal?.existingRarities?.[i]) return 4 + i;
+  const existing = petalAllExisting(petal);
+  for (let r = 7; r >= 0; --r) {
+    if (existing[r]) return r;
+  }
+  for (let r = 9; r >= 8; --r) {
+    if (existing[r]) return r;
   }
   const def = state.catalog.find((c) => c.type === petal?.type);
   return def?.rarities?.[def.rarities.length - 1] ?? 4;
@@ -4191,16 +4238,34 @@ function makeShopPetalIcon(petal) {
   );
 }
 
+function savedAllShopBasePrices() {
+  if (Array.isArray(state.shopLive?.allRarityBasePrices) && state.shopLive.allRarityBasePrices.length === 10) {
+    return [...state.shopLive.allRarityBasePrices];
+  }
+  const out = [...defaultAllShopBasePrices];
+  const leg = state.shopLive?.rarityBasePrices;
+  if (Array.isArray(leg) && leg.length === 4) {
+    for (let i = 0; i < 4; ++i) out[4 + i] = leg[i];
+  }
+  return out;
+}
+
 function updateShopPricingDirty() {
   const el = $('shop-pricing-dirty');
   if (!el || !state.shopLive || !state.shopPricingDraft) return;
   const saved = {
-    rarityBasePrices: state.shopLive.rarityBasePrices,
+    allRarityBasePrices: savedAllShopBasePrices(),
     petalMultipliers: state.shopLive.petalMultipliers,
     petalRarityPrices: clonePetalRarityPrices(state.shopLive.petalRarityPrices || {}),
     customPricedPetalsInRandomShop: state.shopLive.customPricedPetalsInRandomShop,
   };
-  const changed = JSON.stringify(saved) !== JSON.stringify(state.shopPricingDraft);
+  const draft = {
+    allRarityBasePrices: state.shopPricingDraft.allRarityBasePrices,
+    petalMultipliers: state.shopPricingDraft.petalMultipliers,
+    petalRarityPrices: state.shopPricingDraft.petalRarityPrices,
+    customPricedPetalsInRandomShop: state.shopPricingDraft.customPricedPetalsInRandomShop,
+  };
+  const changed = JSON.stringify(saved) !== JSON.stringify(draft);
   el.textContent = changed ? '有未保存的定价修改' : '';
 }
 
@@ -4210,7 +4275,7 @@ function renderShopPetalGrid(preserveType) {
   const query = ($('shop-price-search')?.value || '').trim().toLowerCase();
   const mults = state.shopPricingDraft.petalMultipliers || {};
   const rarityPrices = state.shopPricingDraft.petalRarityPrices || {};
-  const allPetals = (state.shopLive.petals || []).filter((p) => p.existingRarities.some(Boolean));
+  const allPetals = (state.shopLive.petals || []).filter((p) => petalAllExisting(p).some(Boolean));
   const unpricedPetals = allPetals.filter((p) => p.defaultMultiplier === null);
   const customPetals = allPetals.filter(
     (p) =>
@@ -4326,19 +4391,20 @@ function buildShopTierCards(petal) {
   if (!tierCards) return;
   tierCards.replaceChildren();
   if (!petal) return;
-  const rp = state.shopPricingDraft?.petalRarityPrices?.[String(petal.type)] || [null, null, null, null];
-  shopTierLabels.forEach((label, idx) => {
-    const exists = Boolean(petal.existingRarities[idx]);
+  const rp = state.shopPricingDraft?.petalRarityPrices?.[String(petal.type)] || Array(10).fill(null);
+  const existing = petalAllExisting(petal);
+  allShopTierLabels.forEach((label, r) => {
+    const exists = Boolean(existing[r]);
     const card = document.createElement('div');
     card.className = 'shop-tier-card';
-    card.dataset.tierIdx = String(idx);
+    card.dataset.tierIdx = String(r);
 
     const top = document.createElement('div');
     top.className = 'shop-tier-card-top';
     const lbl = document.createElement('span');
     lbl.className = 'shop-tier-card-label';
     lbl.textContent = label;
-    lbl.style.color = rarityColors[4 + idx];
+    lbl.style.color = rarityColors[r];
     const modeTag = document.createElement('span');
     modeTag.className = 'shop-tier-card-mode';
     top.append(lbl, modeTag);
@@ -4357,16 +4423,16 @@ function buildShopTierCards(petal) {
       input.max = '4294967294';
       input.step = '1';
       input.placeholder = '按倍率';
-      input.value = rp[idx] !== null && rp[idx] !== undefined ? String(rp[idx]) : '';
+      input.value = rp[r] !== null && rp[r] !== undefined ? String(rp[r]) : '';
       input.setAttribute('aria-label', `${petal.name} ${label} 独立 Stars 价格（留空按倍率，0 单独禁售）`);
       input.addEventListener('input', () => {
         const raw = input.value.trim();
         if (raw === '') {
-          setDraftRarityPrice(petal.type, idx, null);
+          setDraftRarityPrice(petal.type, r, null);
         } else {
           const parsed = Math.floor(Number(raw));
           if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 4294967294) {
-            setDraftRarityPrice(petal.type, idx, parsed);
+            setDraftRarityPrice(petal.type, r, parsed);
           }
         }
         updateShopPricePreview();
@@ -4381,7 +4447,7 @@ function buildShopTierCards(petal) {
       resetBtn.textContent = '×';
       resetBtn.addEventListener('click', () => {
         input.value = '';
-        setDraftRarityPrice(petal.type, idx, null);
+        setDraftRarityPrice(petal.type, r, null);
         updateShopPricePreview();
         updateShopPricingDirty();
         renderShopPriceOverridesList();
@@ -4415,11 +4481,12 @@ function updateShopPricePreview() {
   const validMult = mult !== null && Number.isFinite(mult) && mult >= 0 && mult <= 100000;
   const f32 = validMult ? Math.fround(mult) : null;
   const info = effectivePetalPricesForDraft(petal, state.shopPricingDraft, f32 ?? 0);
+  const existing = petalAllExisting(petal);
 
   if (tierCards) {
     for (const card of tierCards.children) {
       const idx = Number(card.dataset.tierIdx);
-      const exists = Boolean(petal.existingRarities[idx]);
+      const exists = Boolean(existing[idx]);
       const exact = info.rarityPrices[idx];
       const hasOverride = exact !== null && exact !== undefined;
       const price = info.prices[idx];
@@ -4518,14 +4585,13 @@ function syncShopPriceEditorFromSelection() {
 
 async function saveShopPricingPayload(successText) {
   if (!state.shopPricingDraft) return false;
-  const bases = ['shop-base-l', 'shop-base-m', 'shop-base-u', 'shop-base-s'].map((id) =>
-    Math.floor(Number($(id)?.value)),
-  );
-  if (bases.some((v) => !Number.isInteger(v) || v < 1 || v > 100000000)) {
+  const bases = shopBaseIds.map((id) => Math.floor(Number($(id)?.value)));
+  if (bases.some((v) => !Number.isInteger(v) || v < 1 || v > 1000000000)) {
     message('shop-pricing-status', errors['invalid-shop-pricing'], true);
     return false;
   }
-  state.shopPricingDraft.rarityBasePrices = bases;
+  state.shopPricingDraft.allRarityBasePrices = bases;
+  state.shopPricingDraft.rarityBasePrices = bases.slice(4, 8);
   const buttons = ['save-shop-pricing', 'add-shop-price-override', 'disable-shop-price-petal', 'remove-shop-price-petal']
     .map((id) => $(id))
     .filter(Boolean);
@@ -4635,10 +4701,10 @@ function renderShopPriceOverridesList() {
       }
       const info = effectivePetalPricesForDraft(petal, state.shopPricingDraft);
       const parts = [];
-      shopTierLabels.forEach((label, idx) => {
-        if (info.prices[idx] > 0) {
-          const mark = info.rarityPrices[idx] !== null && info.rarityPrices[idx] !== undefined ? '*' : '';
-          parts.push(`${label[0]}${mark}: ${info.prices[idx].toLocaleString('zh-CN')}★`);
+      allShopTierShort.forEach((shortLbl, r) => {
+        if (info.prices[r] > 0) {
+          const mark = info.rarityPrices[r] !== null && info.rarityPrices[r] !== undefined ? '*' : '';
+          parts.push(`${shortLbl}${mark}:${formatCompactStars(info.prices[r])}★`);
         }
       });
       pricesEl.textContent = parts.length ? parts.join(' · ') : '商店禁售';
@@ -4697,8 +4763,10 @@ function applyShopLiveState(data) {
     rarity: offer.rarity,
     discount: offer.discount,
   }));
+  const allBases = savedAllShopBasePrices();
   state.shopPricingDraft = {
-    rarityBasePrices: [...(data.rarityBasePrices || defaultShopBasePrices)],
+    allRarityBasePrices: allBases,
+    rarityBasePrices: allBases.slice(4, 8),
     petalMultipliers: { ...(data.petalMultipliers || {}) },
     petalRarityPrices: clonePetalRarityPrices(data.petalRarityPrices || {}),
     customPricedPetalsInRandomShop: Boolean(data.customPricedPetalsInRandomShop),
@@ -4706,9 +4774,8 @@ function applyShopLiveState(data) {
   if (state.settings && data.settingsVersion) {
     state.settings.version = data.settingsVersion;
   }
-  const baseIds = ['shop-base-l', 'shop-base-m', 'shop-base-u', 'shop-base-s'];
-  baseIds.forEach((id, idx) => {
-    if ($(id)) $(id).value = String(state.shopPricingDraft.rarityBasePrices[idx]);
+  shopBaseIds.forEach((id, r) => {
+    if ($(id)) $(id).value = String(state.shopPricingDraft.allRarityBasePrices[r]);
   });
   if ($('shop-custom-in-random')) {
     $('shop-custom-in-random').checked = state.shopPricingDraft.customPricedPetalsInRandomShop;
@@ -4736,9 +4803,9 @@ function filteredLockedShopGroups() {
   const rawQuery = ($('locked-shop-search')?.value || '').trim().toLowerCase();
   const rarityVal = $('locked-shop-rarity')?.value || '';
   const discountVal = $('locked-shop-discount')?.value || '';
-  const wantRarity = rarityVal ? Number(rarityVal) : 0;
+  const wantRarity = rarityVal === '' ? -1 : Number(rarityVal);
   return groups.filter((group) => {
-    if (wantRarity && !(group.offers || []).some((o) => o.rarity === wantRarity)) {
+    if (wantRarity >= 0 && !(group.offers || []).some((o) => o.rarity === wantRarity)) {
       return false;
     }
     if (discountVal === 'all50') {
@@ -4799,7 +4866,7 @@ function renderLockedShops() {
   updateLockedShopActionBar();
   container.replaceChildren();
   if (emptyEl) emptyEl.hidden = filtered.length > 0;
-  const tierShort = ['L', 'M', 'U', 'S'];
+  const tierShort = allShopTierShort;
   for (const group of filtered) {
     const card = document.createElement('div');
     card.className = 'locked-shop-group';
@@ -4874,7 +4941,7 @@ function renderLockedShops() {
       const tierEl = document.createElement('span');
       tierEl.className = 'locked-shop-tier';
       tierEl.style.color = color;
-      tierEl.textContent = tierShort[offer.rarity - 4] || `R${offer.rarity}`;
+      tierEl.textContent = tierShort[offer.rarity] || `R${offer.rarity}`;
       topRow.append(tierEl);
       const pct = discountCodeToPercent(offer.discount);
       const payPct = 100 - pct;
@@ -4891,7 +4958,7 @@ function renderLockedShops() {
       const nameEl = document.createElement('div');
       nameEl.className = 'locked-shop-slot-name';
       nameEl.textContent = offer.name || def.name || `#${offer.type}`;
-      nameEl.title = `${shopTierLabels[offer.rarity - 4] || ''} ${nameEl.textContent}`;
+      nameEl.title = `${allShopTierLabels[offer.rarity] || ''} ${nameEl.textContent}`;
 
       const priceEl = document.createElement('div');
       priceEl.className = 'locked-shop-slot-price';
@@ -5040,12 +5107,13 @@ $('save-shop-offers')?.addEventListener('click', async () => {
   }
 });
 
-['shop-base-l', 'shop-base-m', 'shop-base-u', 'shop-base-s'].forEach((id, idx) => {
+shopBaseIds.forEach((id, r) => {
   $(id)?.addEventListener('input', () => {
     if (!state.shopPricingDraft) return;
     const val = Math.floor(Number($(id).value));
-    if (Number.isInteger(val) && val >= 1 && val <= 100000000) {
-      state.shopPricingDraft.rarityBasePrices[idx] = val;
+    if (Number.isInteger(val) && val >= 1 && val <= 1000000000) {
+      state.shopPricingDraft.allRarityBasePrices[r] = val;
+      state.shopPricingDraft.rarityBasePrices = state.shopPricingDraft.allRarityBasePrices.slice(4, 8);
       updateShopPricePreview();
       renderShopPriceOverridesList();
     }
@@ -5054,9 +5122,10 @@ $('save-shop-offers')?.addEventListener('click', async () => {
 
 $('reset-shop-base-prices')?.addEventListener('click', () => {
   if (!state.shopPricingDraft) return;
-  state.shopPricingDraft.rarityBasePrices = [...defaultShopBasePrices];
-  ['shop-base-l', 'shop-base-m', 'shop-base-u', 'shop-base-s'].forEach((id, idx) => {
-    if ($(id)) $(id).value = String(defaultShopBasePrices[idx]);
+  state.shopPricingDraft.allRarityBasePrices = [...defaultAllShopBasePrices];
+  state.shopPricingDraft.rarityBasePrices = defaultAllShopBasePrices.slice(4, 8);
+  shopBaseIds.forEach((id, r) => {
+    if ($(id)) $(id).value = String(defaultAllShopBasePrices[r]);
   });
   updateShopPricePreview();
   renderShopPriceOverridesList();
@@ -5094,7 +5163,7 @@ function applyTargetStarsToMult() {
   if (rawStars === '') return;
   const stars = Number(rawStars);
   const rarity = Number($('shop-price-target-rarity')?.value || 7);
-  const base = state.shopPricingDraft.rarityBasePrices[rarity - 4];
+  const base = state.shopPricingDraft.allRarityBasePrices[rarity];
   if (!Number.isFinite(stars) || stars < 0 || !base) return;
   const mult = stars === 0 ? 0 : Math.fround(stars / base);
   if ($('shop-price-mult')) $('shop-price-mult').value = String(mult);
@@ -5238,18 +5307,104 @@ $('open-batch-level')?.addEventListener('click', () => {
 });
 
 /* ==================== NOTICES ==================== */
+function noticeCharWidth(cp) {
+  if (
+    (cp >= 0x1100 && cp <= 0x115f) ||
+    (cp >= 0x2e80 && cp <= 0xa4cf) ||
+    (cp >= 0xac00 && cp <= 0xd7a3) ||
+    (cp >= 0xf900 && cp <= 0xfaff) ||
+    (cp >= 0xfe10 && cp <= 0xfe6f) ||
+    (cp >= 0xff00 && cp <= 0xff60) ||
+    (cp >= 0xffe0 && cp <= 0xffe6) ||
+    cp >= 0x1f300
+  ) {
+    return 2;
+  }
+  return 1;
+}
+
+function wrapNoticeLines(text, maxCols = 46) {
+  const normalized = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const rawParagraphs = normalized.split('\n');
+  const out = [];
+  const isBreakAfter = (ch) =>
+    ch === ' ' ||
+    ch === '，' ||
+    ch === '。' ||
+    ch === '、' ||
+    ch === '；' ||
+    ch === '：' ||
+    ch === '！' ||
+    ch === '？' ||
+    ch === '）' ||
+    ch === '】' ||
+    ch === ',' ||
+    ch === '.' ||
+    ch === ';' ||
+    ch === '!' ||
+    ch === '?';
+  for (const para of rawParagraphs) {
+    const trimmed = para.trimEnd();
+    if (!trimmed) continue;
+    const chars = [...trimmed];
+    let pos = 0;
+    while (pos < chars.length) {
+      let cols = 0;
+      let end = pos;
+      let lastBreak = -1;
+      while (end < chars.length) {
+        const w = noticeCharWidth(chars[end].codePointAt(0));
+        if (cols + w > maxCols && end > pos) break;
+        cols += w;
+        if (isBreakAfter(chars[end])) lastBreak = end + 1;
+        ++end;
+      }
+      if (end < chars.length && lastBreak > pos && lastBreak - pos >= Math.floor((end - pos) / 2)) {
+        end = lastBreak;
+      }
+      const line = chars.slice(pos, end).join('').trimEnd();
+      if (line) out.push(line);
+      pos = end;
+      while (pos < chars.length && chars[pos] === ' ') ++pos;
+    }
+  }
+  return out;
+}
+
 function updateNotice() {
   const text = $('notice-message').value;
   const bytes = new TextEncoder().encode(text).length;
-  const invalidText = !text.trim() || /[\u0000-\u0009\u000b-\u001f\u007f]/.test(text);
+  const lines = wrapNoticeLines(text, 46);
+  const invalidText = !text.trim() || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text);
+  const tooManyLines = lines.length > 16;
   const validColor = /^#[0-9a-fA-F]{6}$/.test($('notice-color-hex').value);
-  $('notice-length').textContent = `${bytes} / 512 字节`;
+  $('notice-length').textContent =
+    `${bytes} / 2048 字节 · ${lines.length} / 16 行` + (tooManyLines ? '（超出 16 行上限）' : '');
   $('notice-message').setCustomValidity(
-    bytes > 512 || (text && invalidText) ? errors['invalid-notice'] : '',
+    bytes > 2048 || tooManyLines || (text && invalidText) ? errors['invalid-notice'] : '',
   );
-  $('notice-preview').textContent = text || '通知预览';
-  $('notice-preview').style.color = $('notice-color').value;
-  $('send-notice').disabled = state.sendingNotice || invalidText || bytes > 512 || !validColor;
+  const preview = $('notice-preview');
+  if (preview) {
+    preview.style.color = $('notice-color').value;
+    if (lines.length === 0) {
+      preview.textContent = '通知预览';
+    } else {
+      preview.replaceChildren(
+        ...lines.map((line) => {
+          const span = document.createElement('span');
+          span.className = 'notice-preview-line';
+          span.textContent = line;
+          return span;
+        }),
+      );
+    }
+  }
+  if ($('notice-preview-lines')) {
+    $('notice-preview-lines').textContent =
+      lines.length > 1 ? `（自动拆分为 ${lines.length} 行依次发送，避免客户端超宽）` : '';
+  }
+  $('send-notice').disabled =
+    state.sendingNotice || invalidText || bytes > 2048 || tooManyLines || lines.length === 0 || !validColor;
 }
 $('notice-message').addEventListener('input', () => {
   message('notice-status', '');
@@ -5303,9 +5458,10 @@ $('notice-form').addEventListener('submit', async (event) => {
         color: $('notice-color-hex').value,
       }),
     });
+    const lineInfo = Number(result.lines) > 1 ? `（共 ${result.lines} 行）` : '';
     const text = result.recipients
-      ? `已发送至 ${result.recipients} 位在线玩家。`
-      : '当前没有在线玩家，未发送通知。';
+      ? `已发送至 ${result.recipients} 位在线玩家${lineInfo}。`
+      : `当前没有在线玩家，未发送通知${lineInfo}。`;
     message('notice-status', text);
     toast(text);
     if (result.recipients) $('notice-message').value = '';
@@ -6021,6 +6177,7 @@ const auditActionLabels = {
   reset_talents: '重置天赋',
   reset_password: '强制改密',
   snapshot_restore: '快照回档',
+  snapshot_bulk: '批量快照',
 };
 
 function formatAuditTime(raw) {
@@ -6712,6 +6869,41 @@ $('ops-reset-all-skins-btn')?.addEventListener('click', async () => {
   }
 });
 
+async function triggerBulkSnapshots(scope, note, statusId, btnEl) {
+  const scopeNames = { missing: '仅补缺无备份账号', online: '仅当前在线玩家', all: '全服全部账号' };
+  const label = scopeNames[scope] || scope;
+  if (!window.confirm(`确定执行一键批量快照（范围：${label}）吗？\n任务将在后台线程分批落库，不影响在线游戏帧率。`)) {
+    return;
+  }
+  if (btnEl) btnEl.disabled = true;
+  if (statusId) message(statusId, '正在后台分批创建快照，请稍候…');
+  try {
+    const res = await api('snapshots/bulk', {
+      method: 'POST',
+      body: JSON.stringify({ scope, note: (note || '').trim() }),
+    });
+    const text = `批量快照完成（${label}）：扫描 ${res.scanned} 人，新建 ${res.created} 份，跳过 ${res.skipped} 人（#${res.auditId}）。`;
+    if (statusId) message(statusId, text);
+    toast(text);
+    if (state.user?.id) void loadUserSnapshots(state.user.id);
+  } catch (error) {
+    if (statusId) message(statusId, error.message, true);
+    toast(error.message, true);
+  } finally {
+    if (btnEl) btnEl.disabled = false;
+  }
+}
+
+$('ops-bulk-snapshot-btn')?.addEventListener('click', () => {
+  const scope = $('ops-bulk-snapshot-scope')?.value || 'missing';
+  const note = $('ops-bulk-snapshot-note')?.value || '';
+  triggerBulkSnapshots(scope, note, 'ops-bulk-snapshot-status', $('ops-bulk-snapshot-btn'));
+});
+
+$('users-bulk-snapshot-btn')?.addEventListener('click', () => {
+  triggerBulkSnapshots('missing', '用户页一键补建初始快照', 'users-batch-status', $('users-bulk-snapshot-btn'));
+});
+
 /* ==================== MULTI-IP ALT INSPECTION & BATCH BAN ==================== */
 const multiIpDialog = $('multi-ip-dialog');
 const multiIpState = {
@@ -7033,6 +7225,8 @@ const snapshotReasonLabels = {
   pre_rollback: { label: '回档前留底', tone: 'accent' },
   periodic: { label: '在线定时', tone: 'neutral' },
   logout: { label: '离线快照', tone: 'neutral' },
+  initial: { label: '首次基线', tone: 'accent' },
+  bulk: { label: '批量备份', tone: 'accent' },
   manual: { label: '手动快照', tone: 'accent' },
 };
 
@@ -7360,7 +7554,36 @@ const activityState = {
   lastTs: 0,
   resolvedUser: null,
   availableDates: [],
+  scanRunId: 0,
+  nextCursor: '',
+  done: true,
+  paused: false,
+  scannedBytes: 0,
+  totalBytes: 0,
+  scannedLines: 0,
+  scannedFiles: 0,
+  forensicsRunId: 0,
+  forensicsMerged: null,
+  forensicsCursor: '',
+  forensicsDone: true,
+  suspectsRunId: 0,
+  suspectsCursor: '',
+  suspectsDone: true,
+  suspectsPaused: false,
+  suspectsMap: new Map(),
+  suspectsScannedLines: 0,
+  suspectsScannedFiles: 0,
+  suspectsScannedBytes: 0,
+  suspectsTotalBytes: 0,
 };
+
+function formatByteSize(bytes) {
+  const b = Number(bytes) || 0;
+  if (b >= 1073741824) return `${(b / 1073741824).toFixed(2)} GB`;
+  if (b >= 1048576) return `${(b / 1048576).toFixed(1)} MB`;
+  if (b >= 1024) return `${(b / 1024).toFixed(0)} KB`;
+  return `${b} B`;
+}
 
 function activityPetalLabel(type, rarity) {
   const def = state.catalog.find((p) => p.type === Number(type));
@@ -7376,12 +7599,21 @@ function activityMobLabel(type, rarity) {
   return rName ? `${rName} ${mName}` : mName;
 }
 
+const chatChannelNames = { 0: '本地', 1: '小队', 2: '公会', 3: '全服', 4: '私聊' };
+
 function formatActivityDetail(entry) {
   const ev = entry.event || '';
   const d = entry.detail && typeof entry.detail === 'object' ? entry.detail : {};
   if (ev === 'chat') {
-    const ch = d.channel ? `[${d.channel}] ` : '';
-    return `${ch}${d.text || ''}`;
+    const rawCh = d.channel;
+    const chLabel =
+      rawCh !== undefined && rawCh !== null && rawCh !== ''
+        ? (chatChannelNames[Number(rawCh)] ?? String(rawCh))
+        : '';
+    const target = d.target ? ` → ${d.target}` : '';
+    const prefix = chLabel ? `[${chLabel}${target}] ` : '';
+    const body = d.msg ?? d.text ?? '';
+    return `${prefix}${body}`;
   }
   if (ev === 'shop_buy') {
     const item = activityPetalLabel(d.petalType, d.rarity);
@@ -7507,7 +7739,7 @@ function renderActivityForensics(resolvedUser, forensics) {
       (suspiciousIps.length > 0
         ? ` · 检测到 ${suspiciousIps.length} 组非主 IP 存在登录/改密/商店/融卡等敏感操作（请重点核对同 IP 关联账号）`
         : ' · 暂未发现明显异地敏感切号') +
-      (forensics.truncated ? '（扫描达到上限已截断）' : '');
+      (!forensics.done ? '（正在后台分段继续深度扫描全量历史…）' : '');
   }
   const tbody = $('act-forensics-ips');
   if (tbody) {
@@ -7681,150 +7913,531 @@ function renderActivityEntries() {
   }
 }
 
-async function loadActivity(append = false) {
-  if (activityState.loading) return;
+function updateActivityScanBar(barId, fillId, textId, toggleId, { visible, scannedBytes, totalBytes, paused, done, extraText }) {
+  const bar = $(barId);
+  if (!bar) return;
+  bar.hidden = !visible;
+  if (!visible) return;
+  const pct = totalBytes > 0 ? Math.min(100, Math.round((scannedBytes / totalBytes) * 100)) : done ? 100 : 0;
+  const fill = $(fillId);
+  if (fill) fill.style.width = `${pct}%`;
+  const txt = $(textId);
+  if (txt) {
+    const prog = totalBytes > 0 ? `${formatByteSize(scannedBytes)} / ${formatByteSize(totalBytes)} (${pct}%)` : `${pct}%`;
+    const status = done ? '扫描完成' : paused ? '已暂停' : '正在分段扫描…';
+    txt.textContent = `${status} · ${prog}${extraText ? ' · ' + extraText : ''}`;
+  }
+  const btn = $(toggleId);
+  if (btn) {
+    btn.hidden = done;
+    btn.textContent = paused ? '继续扫描' : '暂停扫描';
+  }
+}
+
+function createForensicsAccumulator(initial) {
+  const acc = {
+    devMap: new Map(),
+    linkedMap: new Map(),
+    authSeen: new Set(),
+    authEvents: [],
+    scannedBytes: 0,
+    totalBytes: 0,
+    scannedLines: 0,
+    done: true,
+    nextCursor: '',
+  };
+  if (initial) mergeForensicsSlice(acc, initial);
+  return acc;
+}
+
+function mergeForensicsSlice(acc, slice) {
+  acc.scannedBytes = Math.max(acc.scannedBytes, Number(slice.scannedBytes) || 0);
+  acc.totalBytes = Math.max(acc.totalBytes, Number(slice.totalBytes) || 0);
+  acc.scannedLines += Number(slice.scannedLines) || 0;
+  acc.done = Boolean(slice.done);
+  acc.nextCursor = slice.nextCursor || '';
+
+  for (const d of slice.ipDevices || []) {
+    const key = `${d.ip || ''}|${d.os || ''}|${d.browser || ''}`;
+    const cur = acc.devMap.get(key);
+    if (!cur) {
+      acc.devMap.set(key, {
+        ip: d.ip || '',
+        browser: d.browser || '',
+        os: d.os || '',
+        firstTs: Number(d.firstTs) || 0,
+        lastTs: Number(d.lastTs) || 0,
+        count: Number(d.count) || 0,
+        hasSensitive: Boolean(d.isSuspicious || Object.keys(d.events || {}).some((e) =>
+          ['reset_password', 'account_login', 'account_login_failed', 'shop_buy', 'npc', 'register'].includes(e))),
+        events: { ...(d.events || {}) },
+      });
+    } else {
+      cur.count += Number(d.count) || 0;
+      if (d.firstTs && (!cur.firstTs || d.firstTs < cur.firstTs)) cur.firstTs = Number(d.firstTs);
+      if (d.lastTs && d.lastTs > cur.lastTs) cur.lastTs = Number(d.lastTs);
+      if (d.isSuspicious) cur.hasSensitive = true;
+      for (const [ev, cnt] of Object.entries(d.events || {})) {
+        cur.events[ev] = (cur.events[ev] || 0) + Number(cnt || 0);
+        if (['reset_password', 'account_login', 'account_login_failed', 'shop_buy', 'npc', 'register'].includes(ev)) {
+          cur.hasSensitive = true;
+        }
+      }
+    }
+    if (d.ip && Array.isArray(d.linkedAccounts)) {
+      let byId = acc.linkedMap.get(d.ip);
+      if (!byId) {
+        byId = new Map();
+        acc.linkedMap.set(d.ip, byId);
+      }
+      for (const la of d.linkedAccounts) byId.set(la.id, la);
+    }
+  }
+  for (const [ip, list] of Object.entries(slice.linkedByIp || {})) {
+    let byId = acc.linkedMap.get(ip);
+    if (!byId) {
+      byId = new Map();
+      acc.linkedMap.set(ip, byId);
+    }
+    for (const la of list || []) byId.set(la.id, la);
+  }
+  for (const ev of slice.authEvents || []) {
+    const sig = `${ev.ts}|${ev.event}|${ev.ip}|${ev.account}`;
+    if (!acc.authSeen.has(sig)) {
+      acc.authSeen.add(sig);
+      acc.authEvents.push(ev);
+    }
+  }
+  acc.authEvents.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  if (acc.authEvents.length > 60) acc.authEvents.length = 60;
+}
+
+function buildForensicsSnapshot(acc) {
+  const ipTotals = new Map();
+  for (const d of acc.devMap.values()) {
+    if (!d.ip) continue;
+    ipTotals.set(d.ip, (ipTotals.get(d.ip) || 0) + d.count);
+  }
+  let residentIp = '';
+  let maxCnt = 0;
+  for (const [ip, cnt] of ipTotals) {
+    if (cnt > maxCnt) {
+      maxCnt = cnt;
+      residentIp = ip;
+    }
+  }
+  const ipDevices = [...acc.devMap.values()]
+    .sort((a, b) => b.count - a.count || b.lastTs - a.lastTs)
+    .map((d) => {
+      const isResident = Boolean(residentIp && d.ip === residentIp);
+      const isSuspicious = Boolean(d.ip && !isResident && d.hasSensitive);
+      const linked = acc.linkedMap.get(d.ip) ? [...acc.linkedMap.get(d.ip).values()] : [];
+      const sortedEvents = Object.fromEntries(
+        Object.entries(d.events).sort((a, b) => b[1] - a[1]).slice(0, 8),
+      );
+      return {
+        ...d,
+        isResident,
+        isSuspicious,
+        events: sortedEvents,
+        linkedAccounts: linked,
+      };
+    });
+  return {
+    residentIp,
+    ipDevices,
+    authEvents: acc.authEvents,
+    scannedBytes: acc.scannedBytes,
+    totalBytes: acc.totalBytes,
+    done: acc.done,
+    nextCursor: acc.nextCursor,
+    truncated: !acc.done,
+  };
+}
+
+async function continueForensicsScan(runId, user, from, to) {
+  const acc = activityState.forensicsMerged;
+  if (!acc || acc.done || !acc.nextCursor) return;
+  while (runId === activityState.forensicsRunId && !activityState.paused && !acc.done && acc.nextCursor) {
+    const knownIps = [...new Set([...acc.devMap.values()].map((d) => d.ip).filter(Boolean))].slice(0, 128);
+    const params = new URLSearchParams({ mode: 'forensics', user, cursor: acc.nextCursor });
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    if (knownIps.length) params.set('knownIps', knownIps.join(','));
+    try {
+      const res = await api('activity?' + params.toString());
+      if (runId !== activityState.forensicsRunId) return;
+      if (res.forensics) {
+        mergeForensicsSlice(acc, res.forensics);
+        const snap = buildForensicsSnapshot(acc);
+        renderActivityForensics(activityState.resolvedUser, snap);
+        updateActivityScanBar('act-scan-bar', 'act-scan-fill', 'act-scan-text', 'act-scan-toggle', {
+          visible: true,
+          scannedBytes: snap.scannedBytes,
+          totalBytes: snap.totalBytes,
+          paused: activityState.paused,
+          done: snap.done && activityState.done,
+          extraText: `溯源扫描 ${acc.scannedLines.toLocaleString('zh-CN')} 行`,
+        });
+      } else {
+        acc.done = true;
+      }
+    } catch (error) {
+      if (runId === activityState.forensicsRunId) message('act-status', error.message, true);
+      return;
+    }
+  }
+}
+
+async function loadActivity(append = false, resumePaused = false) {
+  const runId = resumePaused ? activityState.scanRunId : ++activityState.scanRunId;
   activityState.loading = true;
+  activityState.paused = false;
   if ($('act-search-btn')) $('act-search-btn').disabled = true;
   if ($('act-load-more')) $('act-load-more').disabled = true;
   message('act-status', '');
+
+  const user = ($('act-user')?.value || '').trim();
+  const ip = ($('act-ip')?.value || '').trim();
+  const q = ($('act-q')?.value || '').trim();
+  const from = $('act-date-from')?.value || '';
+  const to = $('act-date-to')?.value || '';
+
+  if (!append && !resumePaused) {
+    activityState.entries = [];
+    activityState.seenEntryKeys = new Set();
+    activityState.nextCursor = '';
+    activityState.done = false;
+    activityState.hasMore = false;
+    activityState.lastTs = 0;
+    activityState.scannedBytes = 0;
+    activityState.totalBytes = 0;
+    activityState.scannedLines = 0;
+    activityState.scannedFiles = 0;
+    activityState.forensicsRunId = ++activityState.forensicsRunId;
+    activityState.forensicsMerged = null;
+  }
+
+  const targetCount = append ? activityState.entries.length + 150 : Math.max(150, activityState.entries.length || 150);
+  const useCursorAppend = append && Boolean(activityState.nextCursor) && !activityState.done;
+  let beforeTs = append && !useCursorAppend ? activityState.lastTs : 0;
+  let sliceIdx = 0;
+
   try {
-    const params = new URLSearchParams();
-    const user = ($('act-user')?.value || '').trim();
-    const ip = ($('act-ip')?.value || '').trim();
-    const q = ($('act-q')?.value || '').trim();
-    const from = $('act-date-from')?.value || '';
-    const to = $('act-date-to')?.value || '';
-    if (user) params.set('user', user);
-    if (ip) params.set('ip', ip);
-    if (q) params.set('q', q);
-    if (from) params.set('from', from);
-    if (to) params.set('to', to);
-    if (activityState.eventsFilter) params.set('events', activityState.eventsFilter);
-    params.set('limit', '150');
-    if (append && activityState.lastTs > 0) {
-      params.set('before', String(activityState.lastTs));
-      params.set('forensics', '0');
+    while (runId === activityState.scanRunId && !activityState.paused) {
+      const remaining = Math.max(1, targetCount - activityState.entries.length);
+      const params = new URLSearchParams();
+      if (user) params.set('user', user);
+      if (ip) params.set('ip', ip);
+      if (q) params.set('q', q);
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+      if (activityState.eventsFilter) params.set('events', activityState.eventsFilter);
+      params.set('limit', String(Math.min(150, remaining)));
+      if (activityState.nextCursor) {
+        params.set('cursor', activityState.nextCursor);
+        params.set('forensics', '0');
+      } else if (beforeTs > 0) {
+        params.set('before', String(beforeTs));
+        params.set('forensics', '0');
+      } else if (sliceIdx > 0 || append || resumePaused) {
+        params.set('forensics', '0');
+      }
+
+      const data = await api('activity?' + params.toString());
+      if (runId !== activityState.scanRunId) return;
+      activityState.loaded = true;
+      populateActivityDateSelects(data.availableDates || []);
+      const batch = data.entries || [];
+      if (batch.length > 0) {
+        if (!activityState.seenEntryKeys) activityState.seenEntryKeys = new Set();
+        for (const item of batch) {
+          const sig = `${item.ts}|${item.event}|${item.account}|${item.ip}|${JSON.stringify(item.detail || '')}`;
+          if (!activityState.seenEntryKeys.has(sig)) {
+            activityState.seenEntryKeys.add(sig);
+            activityState.entries.push(item);
+          }
+        }
+      }
+      if (!append && !resumePaused && sliceIdx === 0) {
+        activityState.resolvedUser = data.resolvedUser || null;
+        if (data.forensics) {
+          activityState.forensicsMerged = createForensicsAccumulator(data.forensics);
+          renderActivityForensics(data.resolvedUser, buildForensicsSnapshot(activityState.forensicsMerged));
+        } else {
+          renderActivityForensics(null, null);
+        }
+      }
+      activityState.scannedLines += Number(data.scannedLines) || 0;
+      activityState.scannedFiles = Math.max(activityState.scannedFiles, Number(data.scannedFiles) || 0);
+      activityState.scannedBytes = Math.max(activityState.scannedBytes, Number(data.scannedBytes) || 0);
+      activityState.totalBytes = Math.max(activityState.totalBytes, Number(data.totalBytes) || 0);
+      activityState.nextCursor = data.nextCursor || '';
+      activityState.done = Boolean(data.done) || !activityState.nextCursor;
+      activityState.hasMore = Boolean(data.hasMore) || !activityState.done;
+      activityState.lastTs =
+        activityState.entries.length > 0 ? Number(activityState.entries.at(-1).ts || 0) : 0;
+      renderActivityEntries();
+
+      const forensicsStillRunning =
+        Boolean(activityState.forensicsMerged && !activityState.forensicsMerged.done);
+      updateActivityScanBar('act-scan-bar', 'act-scan-fill', 'act-scan-text', 'act-scan-toggle', {
+        visible: activityState.totalBytes > 0 && (!activityState.done || sliceIdx > 0 || forensicsStillRunning),
+        scannedBytes: activityState.scannedBytes,
+        totalBytes: activityState.totalBytes,
+        paused: activityState.paused,
+        done: activityState.done && !forensicsStillRunning,
+        extraText: `已扫 ${activityState.scannedLines.toLocaleString('zh-CN')} 行 · 命中 ${activityState.entries.length} 条`,
+      });
+      if ($('act-meta-summary')) {
+        $('act-meta-summary').textContent =
+          `已扫描 ${activityState.scannedFiles} 个日志文件（${activityState.scannedLines.toLocaleString('zh-CN')} 行 / ${formatByteSize(activityState.scannedBytes)}），命中 ${activityState.entries.length} 条` +
+          (!activityState.done ? '（点击「加载更早记录」可继续无上限向更早历史扫描）' : '（已完整扫完所选日期）') +
+          '。';
+      }
+      ++sliceIdx;
+      if (activityState.done || activityState.entries.length >= targetCount) break;
     }
-    const data = await api('activity?' + params.toString());
-    activityState.loaded = true;
-    populateActivityDateSelects(data.availableDates || []);
-    const batch = data.entries || [];
-    if (append) {
-      activityState.entries = activityState.entries.concat(batch);
-    } else {
-      activityState.entries = batch;
-      activityState.resolvedUser = data.resolvedUser || null;
-      renderActivityForensics(data.resolvedUser, data.forensics);
-    }
-    activityState.hasMore = Boolean(data.hasMore);
-    activityState.lastTs =
-      activityState.entries.length > 0 ? Number(activityState.entries.at(-1).ts || 0) : 0;
-    renderActivityEntries();
-    if ($('act-meta-summary')) {
-      $('act-meta-summary').textContent =
-        `扫描 ${data.scannedFiles || 0} 个日志文件（${(data.scannedLines || 0).toLocaleString('zh-CN')} 行），命中 ${activityState.entries.length} 条` +
-        (data.truncated ? '（已达单次扫描上限，可缩小日期范围精查）' : '') +
-        '。';
+
+    if (
+      runId === activityState.scanRunId &&
+      !activityState.paused &&
+      user &&
+      activityState.forensicsMerged &&
+      !activityState.forensicsMerged.done
+    ) {
+      await continueForensicsScan(activityState.forensicsRunId, user, from, to);
     }
     state.syncedAt.activity = '更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
   } catch (error) {
-    message('act-status', error.message, true);
+    if (runId === activityState.scanRunId) message('act-status', error.message, true);
   } finally {
-    activityState.loading = false;
-    if ($('act-search-btn')) $('act-search-btn').disabled = false;
-    if ($('act-load-more')) $('act-load-more').disabled = false;
-    updateRefresh();
+    if (runId === activityState.scanRunId) {
+      activityState.loading = false;
+      if ($('act-search-btn')) $('act-search-btn').disabled = false;
+      if ($('act-load-more')) $('act-load-more').disabled = false;
+      updateRefresh();
+    }
   }
 }
 
-async function loadActivitySuspects() {
-  if (activityState.loading) return;
-  activityState.loading = true;
+function renderSuspectsTable() {
+  const rows = [...activityState.suspectsMap.values()].sort((a, b) => {
+    const sa = (a.failedLogins || 0) * 2 + (a.passwordResets || 0) * 5;
+    const sb = (b.failedLogins || 0) * 2 + (b.passwordResets || 0) * 5;
+    return sb - sa || (b.lastTs || 0) - (a.lastTs || 0);
+  });
+  const tbody = $('act-suspects-list');
+  const empty = $('act-suspects-empty');
+  if (tbody) tbody.replaceChildren();
+  if (empty) empty.hidden = rows.length > 0;
+  for (const row of rows) {
+    const tr = document.createElement('tr');
+    if (row.failedLogins >= 6 || row.passwordResets >= 1) tr.className = 'act-row-suspicious';
+
+    const ipTd = document.createElement('td');
+    const ipBtn = document.createElement('button');
+    ipBtn.type = 'button';
+    ipBtn.className = 'link-btn mono';
+    ipBtn.textContent = row.ip;
+    ipBtn.title = '点击查看该 IP 的全部行为日志';
+    ipBtn.addEventListener('click', () => {
+      setActivityMode('timeline');
+      if ($('act-user')) $('act-user').value = '';
+      if ($('act-ip')) $('act-ip').value = row.ip;
+      loadActivity(false);
+    });
+    ipTd.append(ipBtn);
+
+    const failTd = document.createElement('td');
+    failTd.className = 'number mono';
+    failTd.textContent = String(row.failedLogins || 0);
+
+    const thTd = document.createElement('td');
+    thTd.className = 'number mono';
+    thTd.textContent = String(row.throttledLogins || 0);
+
+    const resetTd = document.createElement('td');
+    resetTd.className = 'number mono';
+    resetTd.textContent = String(row.passwordResets || 0);
+
+    const targetTd = document.createElement('td');
+    targetTd.className = 'act-linked-cell';
+    for (const nm of [...row.targetNames].slice(0, 10)) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip-btn';
+      chip.textContent = nm;
+      chip.addEventListener('click', () => openPlayerActivity(nm));
+      targetTd.append(chip);
+    }
+
+    const linkedTd = document.createElement('td');
+    linkedTd.className = 'act-linked-cell';
+    for (const acc of [...row.linkedAccounts.values()].slice(0, 12)) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip-btn act-linked-chip' + (acc.banned ? ' danger' : '');
+      chip.textContent = `${acc.name || acc.id.slice(0, 8)} Lv.${acc.level}${acc.banned ? ' (封)' : ''}`;
+      chip.addEventListener('click', () => openPlayerActivity(acc.name || acc.id));
+      linkedTd.append(chip);
+    }
+
+    const lastTd = document.createElement('td');
+    lastTd.className = 'mono';
+    lastTd.textContent = formatSnapshotTime(row.lastTs);
+
+    tr.append(ipTd, failTd, thTd, resetTd, targetTd, linkedTd, lastTd);
+    tbody?.append(tr);
+  }
+  return rows.length;
+}
+
+async function loadActivitySuspects(resumePaused = false) {
+  const runId = resumePaused ? activityState.suspectsRunId : ++activityState.suspectsRunId;
+  activityState.suspectsPaused = false;
   if ($('act-suspects-reload')) $('act-suspects-reload').disabled = true;
   message('act-suspects-status', '');
+  const from = $('act-suspects-from')?.value || '';
+
+  if (!resumePaused) {
+    activityState.suspectsMap = new Map();
+    activityState.suspectsCursor = '';
+    activityState.suspectsDone = false;
+    activityState.suspectsScannedLines = 0;
+    activityState.suspectsScannedFiles = 0;
+    activityState.suspectsScannedBytes = 0;
+    activityState.suspectsTotalBytes = 0;
+  }
+
+  let sliceIdx = 0;
   try {
-    const params = new URLSearchParams({ mode: 'suspects' });
-    const from = $('act-suspects-from')?.value || '';
-    if (from) params.set('from', from);
-    const data = await api('activity?' + params.toString());
-    populateActivityDateSelects(data.availableDates || []);
-    const ips = data.ips || [];
-    const tbody = $('act-suspects-list');
-    const empty = $('act-suspects-empty');
-    if (tbody) tbody.replaceChildren();
-    if (empty) empty.hidden = ips.length > 0;
-    for (const row of ips) {
-      const tr = document.createElement('tr');
-      if (row.failedLogins >= 6 || row.passwordResets >= 1) tr.className = 'act-row-suspicious';
-
-      const ipTd = document.createElement('td');
-      const ipBtn = document.createElement('button');
-      ipBtn.type = 'button';
-      ipBtn.className = 'link-btn mono';
-      ipBtn.textContent = row.ip;
-      ipBtn.title = '点击查看该 IP 的全部行为日志';
-      ipBtn.addEventListener('click', () => {
-        setActivityMode('timeline');
-        if ($('act-user')) $('act-user').value = '';
-        if ($('act-ip')) $('act-ip').value = row.ip;
-        loadActivity(false);
-      });
-      ipTd.append(ipBtn);
-
-      const failTd = document.createElement('td');
-      failTd.className = 'number mono';
-      failTd.textContent = String(row.failedLogins || 0);
-
-      const thTd = document.createElement('td');
-      thTd.className = 'number mono';
-      thTd.textContent = String(row.throttledLogins || 0);
-
-      const resetTd = document.createElement('td');
-      resetTd.className = 'number mono';
-      resetTd.textContent = String(row.passwordResets || 0);
-
-      const targetTd = document.createElement('td');
-      targetTd.className = 'act-linked-cell';
-      for (const nm of (row.targetNames || []).slice(0, 10)) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'chip-btn';
-        chip.textContent = nm;
-        chip.addEventListener('click', () => openPlayerActivity(nm));
-        targetTd.append(chip);
+    while (runId === activityState.suspectsRunId && !activityState.suspectsPaused && !activityState.suspectsDone) {
+      const params = new URLSearchParams({ mode: 'suspects' });
+      if (from) params.set('from', from);
+      if (activityState.suspectsCursor) {
+        params.set('cursor', activityState.suspectsCursor);
+        const hot = [...activityState.suspectsMap.keys()].slice(0, 128);
+        if (hot.length) params.set('knownIps', hot.join(','));
       }
-
-      const linkedTd = document.createElement('td');
-      linkedTd.className = 'act-linked-cell';
-      for (const acc of (row.linkedAccounts || []).slice(0, 12)) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'chip-btn act-linked-chip' + (acc.banned ? ' danger' : '');
-        chip.textContent = `${acc.name || acc.id.slice(0, 8)} Lv.${acc.level}${acc.banned ? ' (封)' : ''}`;
-        chip.addEventListener('click', () => openPlayerActivity(acc.name || acc.id));
-        linkedTd.append(chip);
+      const data = await api('activity?' + params.toString());
+      if (runId !== activityState.suspectsRunId) return;
+      populateActivityDateSelects(data.availableDates || []);
+      for (const row of data.ips || []) {
+        let cur = activityState.suspectsMap.get(row.ip);
+        if (!cur) {
+          cur = {
+            ip: row.ip,
+            failedLogins: 0,
+            throttledLogins: 0,
+            passwordResets: 0,
+            lastTs: 0,
+            targetNames: new Set(),
+            linkedAccounts: new Map(),
+          };
+          activityState.suspectsMap.set(row.ip, cur);
+        }
+        cur.failedLogins += Number(row.failedLogins) || 0;
+        cur.throttledLogins += Number(row.throttledLogins) || 0;
+        cur.passwordResets += Number(row.passwordResets) || 0;
+        cur.lastTs = Math.max(cur.lastTs, Number(row.lastTs) || 0);
+        for (const nm of row.targetNames || []) cur.targetNames.add(nm);
+        for (const acc of row.linkedAccounts || []) cur.linkedAccounts.set(acc.id, acc);
       }
+      activityState.suspectsScannedLines += Number(data.scannedLines) || 0;
+      activityState.suspectsScannedFiles = Math.max(
+        activityState.suspectsScannedFiles,
+        Number(data.scannedFiles) || 0,
+      );
+      activityState.suspectsScannedBytes = Math.max(
+        activityState.suspectsScannedBytes,
+        Number(data.scannedBytes) || 0,
+      );
+      activityState.suspectsTotalBytes = Math.max(
+        activityState.suspectsTotalBytes,
+        Number(data.totalBytes) || 0,
+      );
+      activityState.suspectsCursor = data.nextCursor || '';
+      activityState.suspectsDone = Boolean(data.done) || !activityState.suspectsCursor;
 
-      const lastTd = document.createElement('td');
-      lastTd.className = 'mono';
-      lastTd.textContent = formatSnapshotTime(row.lastTs);
-
-      tr.append(ipTd, failTd, thTd, resetTd, targetTd, linkedTd, lastTd);
-      tbody?.append(tr);
-    }
-    if ($('act-suspects-meta')) {
-      $('act-suspects-meta').textContent =
-        `扫描 ${data.scannedFiles || 0} 个日志文件（${(data.scannedLines || 0).toLocaleString('zh-CN')} 行），检出 ${ips.length} 个存在登录失败或改密行为的 IP。`;
+      const count = renderSuspectsTable();
+      updateActivityScanBar(
+        'act-suspects-scan-bar',
+        'act-suspects-scan-fill',
+        'act-suspects-scan-text',
+        'act-suspects-scan-toggle',
+        {
+          visible: activityState.suspectsTotalBytes > 0 && (!activityState.suspectsDone || sliceIdx > 0),
+          scannedBytes: activityState.suspectsScannedBytes,
+          totalBytes: activityState.suspectsTotalBytes,
+          paused: activityState.suspectsPaused,
+          done: activityState.suspectsDone,
+          extraText: `已扫 ${activityState.suspectsScannedLines.toLocaleString('zh-CN')} 行 · 检出 ${count} 个 IP`,
+        },
+      );
+      if ($('act-suspects-meta')) {
+        $('act-suspects-meta').textContent =
+          `已扫描 ${activityState.suspectsScannedFiles} 个日志文件（${activityState.suspectsScannedLines.toLocaleString('zh-CN')} 行 / ${formatByteSize(activityState.suspectsScannedBytes)}），检出 ${count} 个存在登录失败或改密行为的 IP` +
+          (activityState.suspectsDone ? '（全量扫描完成）。' : '（后台分段扫描中…）');
+      }
+      ++sliceIdx;
     }
     state.syncedAt.activity = '更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
   } catch (error) {
-    message('act-suspects-status', error.message, true);
+    if (runId === activityState.suspectsRunId) message('act-suspects-status', error.message, true);
   } finally {
-    activityState.loading = false;
-    if ($('act-suspects-reload')) $('act-suspects-reload').disabled = false;
-    updateRefresh();
+    if (runId === activityState.suspectsRunId) {
+      if ($('act-suspects-reload')) $('act-suspects-reload').disabled = false;
+      updateRefresh();
+    }
   }
 }
+
+$('act-scan-toggle')?.addEventListener('click', () => {
+  if (activityState.paused) {
+    activityState.paused = false;
+    const user = ($('act-user')?.value || '').trim();
+    const from = $('act-date-from')?.value || '';
+    const to = $('act-date-to')?.value || '';
+    if (!activityState.done && activityState.nextCursor) {
+      loadActivity(true, true);
+    } else if (user && activityState.forensicsMerged && !activityState.forensicsMerged.done) {
+      continueForensicsScan(activityState.forensicsRunId, user, from, to);
+    }
+  } else {
+    activityState.paused = true;
+    updateActivityScanBar('act-scan-bar', 'act-scan-fill', 'act-scan-text', 'act-scan-toggle', {
+      visible: true,
+      scannedBytes: activityState.scannedBytes,
+      totalBytes: activityState.totalBytes,
+      paused: true,
+      done: false,
+      extraText: `已扫 ${activityState.scannedLines.toLocaleString('zh-CN')} 行 · 命中 ${activityState.entries.length} 条`,
+    });
+  }
+});
+
+$('act-suspects-scan-toggle')?.addEventListener('click', () => {
+  if (activityState.suspectsPaused) {
+    loadActivitySuspects(true);
+  } else {
+    activityState.suspectsPaused = true;
+    updateActivityScanBar(
+      'act-suspects-scan-bar',
+      'act-suspects-scan-fill',
+      'act-suspects-scan-text',
+      'act-suspects-scan-toggle',
+      {
+        visible: true,
+        scannedBytes: activityState.suspectsScannedBytes,
+        totalBytes: activityState.suspectsTotalBytes,
+        paused: true,
+        done: false,
+        extraText: `已扫 ${activityState.suspectsScannedLines.toLocaleString('zh-CN')} 行`,
+      },
+    );
+  }
+});
 
 function setActivityMode(mode) {
   activityState.mode = mode;
@@ -7852,8 +8465,8 @@ function openPlayerActivity(query) {
 
 $('act-mode-timeline')?.addEventListener('click', () => setActivityMode('timeline'));
 $('act-mode-suspects')?.addEventListener('click', () => setActivityMode('suspects'));
-$('act-suspects-reload')?.addEventListener('click', loadActivitySuspects);
-$('act-suspects-from')?.addEventListener('change', loadActivitySuspects);
+$('act-suspects-reload')?.addEventListener('click', () => loadActivitySuspects(false));
+$('act-suspects-from')?.addEventListener('change', () => loadActivitySuspects(false));
 $('act-filter-form')?.addEventListener('submit', (e) => {
   e.preventDefault();
   loadActivity(false);

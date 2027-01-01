@@ -1263,7 +1263,8 @@ export function createSpawnEditor({
           context.stroke();
         }
         const bw = (area.bounds.maxX - area.bounds.minX) * view.scale;
-        if (selected || hovered || overridden || bw >= 52) {
+        const showZoneLabels = $("map-show-zone-labels")?.checked !== false;
+        if (selected || hovered || (showZoneLabels && (overridden || bw >= 52))) {
           const cx = area.center[0] * view.scale + view.x;
           const cy = area.center[1] * view.scale + view.y;
           const suffix = area.capacity === 0
@@ -1300,10 +1301,12 @@ export function createSpawnEditor({
     for (const warp of map.warps) marker(warp, '#6552ac', 4);
     marker(map.spawn, '#f9fcfa', 5);
     for (const position of lastSpawn) marker(position, '#d35745', 4);
+    const showPlayerNames = $('map-show-players')?.checked !== false;
     for (const player of players) {
       const px = player.x * view.scale + view.x;
       const py = player.y * view.scale + view.y;
       marker(player, player.alive ? '#10b981' : '#8e9c95', 5.5);
+      if (!showPlayerNames) continue;
       const label = player.name || player.id.slice(0, 6);
       context.font = '600 11px system-ui, sans-serif';
       const w = context.measureText(label).width;
@@ -1494,6 +1497,8 @@ export function createSpawnEditor({
     if (!$('map-show-zones').checked && $('map-hover-hud')) $('map-hover-hud').hidden = true;
     redraw();
   });
+  $('map-show-zone-labels')?.addEventListener('change', redraw);
+  $('map-show-players')?.addEventListener('change', redraw);
   $('map-show-rare-mobs')?.addEventListener('change', () => {
     placeRareMobMarkers(viewport.view);
   });
