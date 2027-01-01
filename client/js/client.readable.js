@@ -3030,8 +3030,8 @@ k || (k = typeof Module !== "undefined" ? Module : {});
       },
       // [4616628] isSecureScheme · 检查HTTPS协议
       4616628: () => "https:" == location.protocol,
-      // [4616670] hasPublicKeyCredential · 检查通行密钥接口是否可用
-      4616670: () => "undefined" !== typeof window.PublicKeyCredential,
+      // [4616670] hasPublicKeyCredential · 禁用原版通行密钥按钮（走站内账密登录体系）
+      4616670: () => false,
       // [4616735] createPublicKeyCredential · 请求浏览器创建通行密钥
       4616735: (registrationContext, rpIdPtr, rpIdLength, rpNamePtr, rpNameLength, userIdPtr, userIdLength, userNamePtr, userNameLength, challengePtr, challengeLength, displayNamePtr, displayNameLength) => {
         function copyRegistrationBytes(registrationBytes) {
