@@ -37,7 +37,7 @@ const state = {
   opsLoading: false,
   view: 'users',
   performanceLoading: false,
-  syncedAt: { users: '', shop: '', performance: '', settings: '', audit: '', ops: '' },
+  syncedAt: { users: '', shop: '', performance: '', settings: '', audit: '', ops: '', activity: '' },
 };
 const errors = {
   'invalid-token': '当前账号未登录或已失效，请先在同一地址登录游戏。',
@@ -78,6 +78,7 @@ const errors = {
   'spawn-capacity': '当前地图的怪物数量已达上限。',
   'no-recipients': '当前范围内没有可发放的目标玩家。',
   'unknown-audit': '操作记录不存在。',
+  'unknown-snapshot': '该快照不存在或已被清理。',
   'not-undoable': '该操作不支持撤销。',
   'already-undone': '该操作已被撤销。',
   'not-confined': '该玩家当前未被禁足，也不在地狱中。',
@@ -1854,6 +1855,8 @@ function renderUserOps() {
   $('user-op-reset-talents').disabled = state.saving;
   if ($('user-op-reset-skin')) $('user-op-reset-skin').disabled = state.saving;
   if ($('user-op-lookup-ip')) $('user-op-lookup-ip').disabled = state.saving;
+  if ($('user-op-activity')) $('user-op-activity').disabled = state.saving;
+  if ($('user-op-snapshots')) $('user-op-snapshots').disabled = state.saving;
   const toggleAdmin = $('user-op-toggle-admin');
   toggleAdmin.textContent = user.isAdmin ? '撤销管理员' : '设为管理员';
   toggleAdmin.classList.toggle('danger', Boolean(user.isAdmin));
@@ -2086,7 +2089,8 @@ function renderPasswordResetPanel(resetInputs = false) {
     } else {
       const pwText = hasPw ? '已设密码' : '未设密码(游客)';
       const pkText = passkeys > 0 ? `Passkey ×${passkeys}` : '无 Passkey';
-      pill.textContent = `${pwText} · ${pkText}`;
+      const rotText = user.tokenRotated ? ' · 曾改密/轮换 Token' : '';
+      pill.textContent = `${pwText} · ${pkText}${rotText}`;
       pill.classList.toggle('has-passkey', passkeys > 0);
       pill.classList.toggle('no-password', !hasPw);
       pill.title =
@@ -2279,6 +2283,7 @@ async function loadUser(id) {
     renderHel();
     renderUserOps();
     renderPasswordResetPanel(switching);
+    loadUserSnapshots(user.id);
     renderForgedUniques(user.forgedUniques);
     $('editor-placeholder').hidden = true;
     $('editor-content').hidden = false;
@@ -2637,22 +2642,25 @@ function updateRefresh() {
   const shop = state.view === 'shop';
   const settings = state.view === 'settings';
   const audit = state.view === 'audit';
+  const activity = state.view === 'activity';
   const ops = state.view === 'ops';
   const label = performance ? '刷新性能数据'
     : spawn ? '刷新地图'
       : shop ? '刷新商店数据'
         : settings ? '刷新全局设置'
           : ops ? '刷新运维状态'
-            : audit ? '刷新操作记录' : '刷新用户列表';
+            : audit ? '刷新操作记录'
+              : activity ? '刷新玩家日志' : '刷新用户列表';
   $('refresh').disabled = performance ? state.performanceLoading
     : spawn ? spawnEditor.loading
       : ops ? state.opsLoading
-        : audit ? state.auditLoading : state.loading;
+        : audit ? state.auditLoading
+          : activity ? activityState.loading : state.loading;
   $('refresh').title = label;
   $('refresh').setAttribute('aria-label', label);
   $('sync-time').textContent = spawn
     ? ''
-    : state.syncedAt[performance ? 'performance' : shop ? 'shop' : settings ? 'settings' : ops ? 'ops' : audit ? 'audit' : 'users'];
+    : state.syncedAt[performance ? 'performance' : shop ? 'shop' : settings ? 'settings' : ops ? 'ops' : audit ? 'audit' : activity ? 'activity' : 'users'];
 }
 
 /* ==================== PERFORMANCE & TREND CHART ==================== */
@@ -6012,6 +6020,7 @@ const auditActionLabels = {
   admin_role: '管理员权限',
   reset_talents: '重置天赋',
   reset_password: '强制改密',
+  snapshot_restore: '快照回档',
 };
 
 function formatAuditTime(raw) {
@@ -7013,10 +7022,884 @@ $('mip-submit')?.addEventListener('click', async () => {
   }
 });
 
+/* ==================== PROFILE SNAPSHOTS & ROLLBACK ==================== */
+const snapshotReasonLabels = {
+  pre_absorb: { label: '水晶融卡前', tone: 'warn' },
+  pre_craft_high: { label: '高阶合卡前', tone: 'warn' },
+  pre_shop_high: { label: '高阶商店前', tone: 'warn' },
+  pre_forge: { label: 'Unique 锻造前', tone: 'accent' },
+  pre_password_reset: { label: '改密前留底', tone: 'danger' },
+  pre_admin_edit: { label: '管理修改前', tone: 'neutral' },
+  pre_rollback: { label: '回档前留底', tone: 'accent' },
+  periodic: { label: '在线定时', tone: 'neutral' },
+  logout: { label: '离线快照', tone: 'neutral' },
+  manual: { label: '手动快照', tone: 'accent' },
+};
+
+const snapshotDialogState = {
+  userId: '',
+  snapshotId: 0,
+  detail: null,
+  filter: 'all',
+  restoring: false,
+};
+
+function formatSnapshotTime(ms) {
+  if (!Number.isFinite(Number(ms)) || Number(ms) <= 0) return '—';
+  const d = new Date(Number(ms));
+  if (Number.isNaN(d.getTime())) return '—';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+async function loadUserSnapshots(userId) {
+  const listEl = $('user-snapshots-list');
+  const emptyEl = $('user-snapshots-empty');
+  const countEl = $('user-snapshots-count');
+  if (!listEl || !userId) return;
+  message('user-snapshots-status', '');
+  listEl.replaceChildren();
+  if (countEl) countEl.textContent = '…';
+  try {
+    const data = await api(`users/${userId}/snapshots`);
+    if (state.user?.id !== userId) return;
+    const snaps = data.snapshots || [];
+    if (countEl) countEl.textContent = String(snaps.length);
+    if (emptyEl) emptyEl.hidden = snaps.length > 0;
+    for (const snap of snaps) {
+      const row = document.createElement('div');
+      row.className = 'snapshot-row';
+      const meta = snapshotReasonLabels[snap.reason] || { label: snap.reason || '快照', tone: 'neutral' };
+
+      const left = document.createElement('div');
+      left.className = 'snapshot-row-main';
+
+      const top = document.createElement('div');
+      top.className = 'snapshot-row-top';
+      const badge = document.createElement('span');
+      badge.className = `snap-reason-badge tone-${meta.tone}`;
+      badge.textContent = meta.label;
+      const time = document.createElement('span');
+      time.className = 'mono snapshot-row-time';
+      time.textContent = `#${snap.id} · ${formatSnapshotTime(snap.createdAtMs)}`;
+      const storage = document.createElement('span');
+      storage.className = 'snap-storage-pill' + (snap.isDelta ? ' is-delta' : '');
+      const bytes = Number(snap.storedBytes || 0);
+      const sizeStr = bytes >= 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${bytes} B`;
+      storage.textContent = `${snap.isDelta ? '增量' : '基线'} · ${sizeStr}`;
+      storage.title = snap.isDelta ? '相对前一份快照的增量差分存储' : '完整基线快照（每 10 份或淘汰旧基线时自动生成）';
+      top.append(badge, time, storage);
+
+      const sub = document.createElement('div');
+      sub.className = 'snapshot-row-sub muted';
+      sub.textContent =
+        `Lv.${snap.level} · ★ ${formatCompactStars(snap.stars)} · Super+ ×${snap.highRarityPetals} · 共 ${snap.uniqueStacks} 种` +
+        (snap.summary ? ` · ${snap.summary}` : '');
+      left.append(top, sub);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn accent';
+      btn.textContent = '对比 / 回档';
+      btn.addEventListener('click', () => openSnapshotRestoreDialog(userId, snap.id));
+
+      row.append(left, btn);
+      listEl.append(row);
+    }
+  } catch (error) {
+    if (state.user?.id !== userId) return;
+    if (countEl) countEl.textContent = '!';
+    message('user-snapshots-status', error.message, true);
+  }
+}
+
+function renderSnapshotDiffGrid() {
+  const grid = $('snap-diff-grid');
+  const empty = $('snap-diff-empty');
+  const countEl = $('snap-diff-count');
+  if (!grid || !snapshotDialogState.detail) return;
+  const allDiffs = snapshotDialogState.detail.diff?.inventory || [];
+  const sorted = [...allDiffs].sort((a, b) => {
+    if (b.rarity !== a.rarity) return b.rarity - a.rarity;
+    return Math.abs(b.delta) - Math.abs(a.delta);
+  });
+  const filtered = sorted.filter((item) => {
+    if (snapshotDialogState.filter === 'high') return item.rarity >= 7;
+    if (snapshotDialogState.filter === 'gain') return item.delta > 0;
+    if (snapshotDialogState.filter === 'loss') return item.delta < 0;
+    return true;
+  });
+  const gainCount = allDiffs.filter((d) => d.delta > 0).length;
+  const lossCount = allDiffs.filter((d) => d.delta < 0).length;
+  if (countEl) {
+    countEl.textContent = `共 ${allDiffs.length} 项花瓣变化（补回 +${gainCount} / 扣回 -${lossCount}），当前显示 ${filtered.length} 项`;
+  }
+  grid.replaceChildren();
+  if (empty) empty.hidden = filtered.length > 0;
+  for (const item of filtered) {
+    const def = state.catalog.find((p) => p.type === item.type) || { type: item.type, name: `#${item.type}` };
+    const card = document.createElement('div');
+    card.className = 'snap-diff-item ' + (item.delta > 0 ? 'is-gain' : 'is-loss');
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'snap-diff-icon';
+    iconWrap.append(
+      gameIcon('petals', { type: item.type, rarity: item.rarity, count: 1 }, def, { interactive: false }),
+    );
+    const info = document.createElement('div');
+    info.className = 'snap-diff-info';
+    const title = document.createElement('div');
+    title.className = 'snap-diff-name';
+    title.textContent = `${rarities[item.rarity] || `R${item.rarity}`} ${def.name}`;
+    const counts = document.createElement('div');
+    counts.className = 'snap-diff-counts mono';
+    counts.textContent = `${item.currentCount} → ${item.snapshotCount}`;
+    const delta = document.createElement('span');
+    delta.className = 'snap-diff-delta ' + (item.delta > 0 ? 'gain' : 'loss');
+    delta.textContent = item.delta > 0 ? `+${item.delta}` : String(item.delta);
+    info.append(title, counts);
+    card.append(iconWrap, info, delta);
+    grid.append(card);
+  }
+}
+
+async function openSnapshotRestoreDialog(userId, snapshotId) {
+  const dialog = $('snapshot-restore-dialog');
+  if (!dialog) return;
+  snapshotDialogState.userId = userId;
+  snapshotDialogState.snapshotId = snapshotId;
+  snapshotDialogState.detail = null;
+  snapshotDialogState.filter = 'all';
+  for (const b of document.querySelectorAll('[data-snap-filter]')) {
+    b.classList.toggle('active', b.dataset.snapFilter === 'all');
+  }
+  if ($('snap-opt-inventory')) $('snap-opt-inventory').checked = true;
+  if ($('snap-opt-stars')) $('snap-opt-stars').checked = true;
+  if ($('snap-opt-exp')) $('snap-opt-exp').checked = false;
+  if ($('snap-opt-talents')) $('snap-opt-talents').checked = false;
+  if ($('snap-restore-note')) $('snap-restore-note').value = '';
+  message('snap-dialog-status', '');
+  if ($('snap-dialog-title')) $('snap-dialog-title').textContent = `快照对比与回档 (#${snapshotId})`;
+  if ($('snap-dialog-meta')) $('snap-dialog-meta').textContent = '正在加载快照差异…';
+  if ($('snap-diff-summary')) $('snap-diff-summary').replaceChildren();
+  if ($('snap-diff-grid')) $('snap-diff-grid').replaceChildren();
+  if ($('snap-restore-submit')) $('snap-restore-submit').disabled = true;
+  if (!dialog.open) dialog.showModal();
+
+  try {
+    const detail = await api(`users/${userId}/snapshots/${snapshotId}`);
+    snapshotDialogState.detail = detail;
+    const snap = detail.snapshot;
+    const cur = detail.current;
+    const diff = detail.diff;
+    const rMeta = snapshotReasonLabels[snap.reason] || { label: snap.reason };
+    if ($('snap-dialog-meta')) {
+      $('snap-dialog-meta').textContent =
+        `玩家 ${detail.name || detail.id.slice(0, 12)} · ${formatSnapshotTime(snap.createdAtMs)} · ${rMeta.label}` +
+        (snap.summary ? `（${snap.summary}）` : '');
+    }
+    const summaryEl = $('snap-diff-summary');
+    if (summaryEl) {
+      const mkBox = (label, value, deltaText, tone) => {
+        const box = document.createElement('div');
+        box.className = 'snap-summary-box';
+        const l = document.createElement('span');
+        l.className = 'muted';
+        l.textContent = label;
+        const v = document.createElement('strong');
+        v.textContent = value;
+        const d = document.createElement('span');
+        d.className = `snap-summary-delta ${tone}`;
+        d.textContent = deltaText;
+        box.append(l, v, d);
+        return box;
+      };
+      const starsTone = diff.starsDelta > 0 ? 'gain' : diff.starsDelta < 0 ? 'loss' : 'neutral';
+      const starsDeltaTxt =
+        diff.starsDelta === 0
+          ? '无变化'
+          : `${diff.starsDelta > 0 ? '+' : ''}${diff.starsDelta.toLocaleString('zh-CN')} ★`;
+      const lvTone = diff.levelTo > diff.levelFrom ? 'gain' : diff.levelTo < diff.levelFrom ? 'loss' : 'neutral';
+      summaryEl.replaceChildren(
+        mkBox('Stars 变化', `${cur.stars.toLocaleString('zh-CN')} → ${snap.stars.toLocaleString('zh-CN')}`, starsDeltaTxt, starsTone),
+        mkBox('等级变化', `Lv.${diff.levelFrom} → Lv.${diff.levelTo}`, diff.expDelta === 0 ? '无变化' : `${diff.expDelta > 0 ? '+' : ''}${diff.expDelta.toLocaleString('zh-CN')} XP`, lvTone),
+        mkBox('高阶花瓣 (Super+)', `${cur.highRarityPetals} → ${snap.highRarityPetals}`, `${snap.highRarityPetals - cur.highRarityPetals >= 0 ? '+' : ''}${snap.highRarityPetals - cur.highRarityPetals}`, snap.highRarityPetals > cur.highRarityPetals ? 'gain' : snap.highRarityPetals < cur.highRarityPetals ? 'loss' : 'neutral'),
+        mkBox('天赋差异', `${cur.talentCount} → ${snap.talentCount}`, `+${diff.talentsAdded} / -${diff.talentsRemoved}`, 'neutral'),
+      );
+    }
+    renderSnapshotDiffGrid();
+    if ($('snap-restore-submit')) $('snap-restore-submit').disabled = false;
+  } catch (error) {
+    message('snap-dialog-status', error.message, true);
+  }
+}
+
+$('user-snapshot-refresh')?.addEventListener('click', () => {
+  if (state.user) loadUserSnapshots(state.user.id);
+});
+$('user-snapshot-create')?.addEventListener('click', async () => {
+  const user = state.user;
+  if (!user || state.saving) return;
+  const note = window.prompt(`为 ${user.name || user.id.slice(0, 12)} 创建手动快照的备注（可留空）：`, '手动备份');
+  if (note === null) return;
+  message('user-snapshots-status', '');
+  try {
+    const res = await api(`users/${user.id}/snapshots`, {
+      method: 'POST',
+      body: JSON.stringify({ note: note.trim() }),
+    });
+    toast(`已创建快照 #${res.snapshotId}`);
+    await loadUserSnapshots(user.id);
+  } catch (error) {
+    message('user-snapshots-status', error.message, true);
+  }
+});
+$('snap-dialog-close')?.addEventListener('click', () => $('snapshot-restore-dialog')?.close());
+$('snap-dialog-cancel')?.addEventListener('click', () => $('snapshot-restore-dialog')?.close());
+for (const btn of document.querySelectorAll('[data-snap-filter]')) {
+  btn.addEventListener('click', () => {
+    snapshotDialogState.filter = btn.dataset.snapFilter || 'all';
+    for (const b of document.querySelectorAll('[data-snap-filter]')) {
+      b.classList.toggle('active', b === btn);
+    }
+    renderSnapshotDiffGrid();
+  });
+}
+$('snap-restore-submit')?.addEventListener('click', async () => {
+  const { userId, snapshotId, detail, restoring } = snapshotDialogState;
+  if (!userId || !snapshotId || !detail || restoring) return;
+  const restoreInventory = Boolean($('snap-opt-inventory')?.checked);
+  const restoreStars = Boolean($('snap-opt-stars')?.checked);
+  const restoreExperience = Boolean($('snap-opt-exp')?.checked);
+  const restoreTalents = Boolean($('snap-opt-talents')?.checked);
+  if (!restoreInventory && !restoreStars && !restoreExperience && !restoreTalents) {
+    message('snap-dialog-status', '请至少勾选一项要恢复的内容。', true);
+    return;
+  }
+  const chosen = [
+    restoreInventory ? '花瓣背包与装备栏' : '',
+    restoreStars ? 'Stars' : '',
+    restoreExperience ? '经验与等级' : '',
+    restoreTalents ? '已点天赋' : '',
+  ].filter(Boolean);
+  if (
+    !window.confirm(
+      `确定将 ${detail.name || userId.slice(0, 12)} 的「${chosen.join('、')}」回档至快照 #${snapshotId} 吗？\n\n系统会先自动保存一份「回档前留底」快照，且本次回档可在「操作记录」中一键撤销。`,
+    )
+  ) {
+    return;
+  }
+  snapshotDialogState.restoring = true;
+  if ($('snap-restore-submit')) $('snap-restore-submit').disabled = true;
+  message('snap-dialog-status', '');
+  try {
+    const note = ($('snap-restore-note')?.value || '').trim();
+    const res = await api(`users/${userId}/snapshots/${snapshotId}/restore`, {
+      method: 'POST',
+      body: JSON.stringify({
+        restoreInventory,
+        restoreStars,
+        restoreExperience,
+        restoreTalents,
+        note,
+      }),
+    });
+    const text = `回档成功（记录 #${res.auditId}，已留底快照 #${res.preRollbackSnapshotId}，变更花瓣 ${res.changedStacks} 项，可在操作记录中一键撤销）。`;
+    toast(text);
+    $('snapshot-restore-dialog')?.close();
+    await Promise.all([refreshUsers(), loadUser(userId)]);
+    message('user-snapshots-status', text);
+  } catch (error) {
+    message('snap-dialog-status', error.message, true);
+  } finally {
+    snapshotDialogState.restoring = false;
+    if ($('snap-restore-submit')) $('snap-restore-submit').disabled = false;
+  }
+});
+
+/* ==================== PLAYER ACTIVITY LOGS & THEFT FORENSICS ==================== */
+const activityEventMeta = {
+  login: { label: '进入连接', tone: 'neutral' },
+  resume: { label: '断线重连', tone: 'neutral' },
+  disconnect: { label: '断开连接', tone: 'neutral' },
+  logout: { label: '会话离线', tone: 'neutral' },
+  register: { label: '注册账号', tone: 'accent' },
+  account_login: { label: '密码登录', tone: 'accent' },
+  account_login_failed: { label: '登录失败', tone: 'danger' },
+  reset_password: { label: '重设密码', tone: 'danger' },
+  chat: { label: '聊天', tone: 'chat' },
+  npc: { label: '水晶 / NPC', tone: 'warn' },
+  craft: { label: '高阶合卡', tone: 'warn' },
+  craft_agg: { label: '合卡汇总', tone: 'neutral' },
+  shop_buy: { label: '商店购买', tone: 'warn' },
+  shop_lock: { label: '商店锁定', tone: 'neutral' },
+  pickup: { label: '高阶拾取', tone: 'accent' },
+  pickup_agg: { label: '拾取汇总', tone: 'neutral' },
+  km: { label: '高阶击杀', tone: 'accent' },
+  km_agg: { label: '击杀汇总', tone: 'neutral' },
+  equipment: { label: '装备变更', tone: 'neutral' },
+  equipment_agg: { label: '装备汇总', tone: 'neutral' },
+  talents: { label: '天赋变更', tone: 'neutral' },
+  talents_agg: { label: '天赋汇总', tone: 'neutral' },
+  enter_map: { label: '进入地图', tone: 'neutral' },
+  leave_run: { label: '退出地图', tone: 'neutral' },
+  plinko: { label: 'Plinko', tone: 'neutral' },
+  guild_merge: { label: '公会合并', tone: 'accent' },
+  guild_unmerge: { label: '公会拆离', tone: 'accent' },
+  guild_squad_policy: { label: '公会组队策略', tone: 'neutral' },
+  admin_cmd: { label: '聊天管理命令', tone: 'danger' },
+  admin_api: { label: '后台写接口', tone: 'danger' },
+};
+
+const activityState = {
+  mode: 'timeline',
+  loaded: false,
+  loading: false,
+  eventsFilter: '',
+  entries: [],
+  hasMore: false,
+  lastTs: 0,
+  resolvedUser: null,
+  availableDates: [],
+};
+
+function activityPetalLabel(type, rarity) {
+  const def = state.catalog.find((p) => p.type === Number(type));
+  const rName = rarities[Number(rarity)] || (rarity !== undefined ? `R${rarity}` : '');
+  const pName = def ? def.name : `#${type}`;
+  return rName ? `${rName} ${pName}` : pName;
+}
+
+function activityMobLabel(type, rarity) {
+  const def = state.mobs.find((m) => m.type === Number(type));
+  const rName = rarities[Number(rarity)] || (rarity !== undefined ? `R${rarity}` : '');
+  const mName = def ? def.name : `Mob #${type}`;
+  return rName ? `${rName} ${mName}` : mName;
+}
+
+function formatActivityDetail(entry) {
+  const ev = entry.event || '';
+  const d = entry.detail && typeof entry.detail === 'object' ? entry.detail : {};
+  if (ev === 'chat') {
+    const ch = d.channel ? `[${d.channel}] ` : '';
+    return `${ch}${d.text || ''}`;
+  }
+  if (ev === 'shop_buy') {
+    const item = activityPetalLabel(d.petalType, d.rarity);
+    const payPct = discountCodeToPayPercent(d.discount);
+    return `购买 ${item}（${payPct}% 价）`;
+  }
+  if (ev === 'shop_lock') {
+    return d.locked ? '锁定当前商店货架' : '解除商店锁定';
+  }
+  if (ev === 'craft' || ev === 'craft_agg') {
+    const item = activityPetalLabel(d.petalType, d.rarity);
+    const nextR = rarities[Number(d.rarity) + 1] || '';
+    return `${item}${nextR ? ` → ${nextR}` : ''} · 尝试 ${d.attempts ?? 1} 次，成功 ${d.successes ?? 0}，消耗 ${d.consumed ?? 0}，产出 ${d.produced ?? 0}`;
+  }
+  if (ev === 'npc') {
+    const npcNames = { absorb: '水晶融卡', trade: 'NPC 交易', oracle: '预言机合成', forge: 'Unique 锻造', assemble: '组装台' };
+    const npcKey = d.npc || d.action;
+    const head = npcNames[npcKey] || `NPC(${npcKey || '?'})`;
+    const item = d.petalType ? ` · ${activityPetalLabel(d.petalType, d.rarity)}` : d.recipe !== undefined ? ` · 配方 #${d.recipe}` : '';
+    const extra = [];
+    if (d.consumed) extra.push(`消耗 ${d.consumed}`);
+    if (d.produced) extra.push(`产出 ${d.produced}`);
+    if (d.xp) extra.push(`+${Number(d.xp).toLocaleString('zh-CN')} XP`);
+    if (d.success === false) extra.push('失败');
+    return `${head}${item}${extra.length ? '（' + extra.join('，') + '）' : ''}`;
+  }
+  if (ev === 'pickup') {
+    return `拾取 ${activityPetalLabel(d.petalType, d.rarity)} ×${d.count ?? 1}`;
+  }
+  if (ev === 'pickup_agg') {
+    return `拾取 ${d.stacks ?? 0} 堆（共 ${d.totalCount ?? 0} 个花瓣）`;
+  }
+  if (ev === 'km') {
+    return `击杀 ${activityMobLabel(d.mobType, d.rarity)}（+${Number(d.xp || 0).toLocaleString('zh-CN')} XP）`;
+  }
+  if (ev === 'km_agg') {
+    return `击杀 ${d.kills ?? 0} 只怪物（+${Number(d.xp || 0).toLocaleString('zh-CN')} XP）`;
+  }
+  if (ev === 'account_login_failed') {
+    return `密码登录失败 HTTP ${d.status || 401}${Number(d.status) === 429 ? '（已触发防爆破限流）' : ''}`;
+  }
+  if (ev === 'reset_password') {
+    return `通过旧 Token 重设密码并轮换登录凭证（HTTP ${d.status || 200}）`;
+  }
+  if (ev === 'account_login') {
+    return `密码登录成功（HTTP ${d.status || 200}）`;
+  }
+  if (ev === 'register') {
+    return `新注册账号（HTTP ${d.status || 201}）`;
+  }
+  if (ev === 'admin_cmd') {
+    return d.cmd || '';
+  }
+  if (ev === 'admin_api') {
+    return `${d.method || ''} ${d.path || ''} (${d.status || ''})`;
+  }
+  if (ev === 'login' || ev === 'resume') {
+    return `${ev === 'resume' ? '断线恢复' : '新会话登录'}${d.admin ? '（管理员）' : ''}`;
+  }
+  if (ev === 'disconnect' || ev === 'logout') {
+    return d.playing ? '游戏中断开/离线' : '大厅断开/离线';
+  }
+  const raw = JSON.stringify(d);
+  return raw === '{}' ? '' : raw;
+}
+
+function populateActivityDateSelects(dates) {
+  if (!Array.isArray(dates) || !dates.length) return;
+  activityState.availableDates = dates;
+  for (const [id, placeholder] of [
+    ['act-date-from', '起始日期（默认近期）'],
+    ['act-date-to', '结束日期（默认最新）'],
+    ['act-suspects-from', '最近 3 天'],
+  ]) {
+    const sel = $(id);
+    if (!sel) continue;
+    const prev = sel.value;
+    sel.replaceChildren();
+    const defOpt = document.createElement('option');
+    defOpt.value = '';
+    defOpt.textContent = placeholder;
+    sel.append(defOpt);
+    for (const d of dates) {
+      const opt = document.createElement('option');
+      opt.value = d;
+      opt.textContent = d;
+      sel.append(opt);
+    }
+    if (prev && dates.includes(prev)) sel.value = prev;
+  }
+}
+
+function renderActivityForensics(resolvedUser, forensics) {
+  const card = $('act-forensics-card');
+  if (!card) return;
+  if (!resolvedUser || !forensics) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  if ($('act-forensics-title')) {
+    $('act-forensics-title').textContent = `${resolvedUser.name || resolvedUser.id.slice(0, 12)} · 常驻 IP 与盗号溯源`;
+  }
+  const badgesEl = $('act-forensics-badges');
+  if (badgesEl) {
+    const items = [];
+    const mk = (cls, text) => {
+      const s = document.createElement('span');
+      s.className = cls;
+      s.textContent = text;
+      return s;
+    };
+    items.push(mk('count-pill', `Lv.${resolvedUser.level} · ★ ${formatCompactStars(resolvedUser.stars)}`));
+    if (resolvedUser.tokenRotated) items.push(mk('hel-mark', '曾改过密 (Token 已轮换)'));
+    if (resolvedUser.passkeyCount > 0) items.push(mk('hel-mark', `Passkey ×${resolvedUser.passkeyCount}`));
+    if (resolvedUser.banned) items.push(mk('ban-mark', '已封禁'));
+    badgesEl.replaceChildren(...items);
+  }
+  const suspiciousIps = (forensics.ipDevices || []).filter((d) => d.isSuspicious);
+  if ($('act-forensics-summary')) {
+    $('act-forensics-summary').textContent =
+      `常驻 IP：${forensics.residentIp || '未确定'} · 共发现 ${(forensics.ipDevices || []).length} 组 IP/设备记录` +
+      (suspiciousIps.length > 0
+        ? ` · 检测到 ${suspiciousIps.length} 组非主 IP 存在登录/改密/商店/融卡等敏感操作（请重点核对同 IP 关联账号）`
+        : ' · 暂未发现明显异地敏感切号') +
+      (forensics.truncated ? '（扫描达到上限已截断）' : '');
+  }
+  const tbody = $('act-forensics-ips');
+  if (tbody) {
+    tbody.replaceChildren();
+    for (const dev of forensics.ipDevices || []) {
+      const tr = document.createElement('tr');
+      if (dev.isSuspicious) tr.className = 'act-row-suspicious';
+      else if (dev.isResident) tr.className = 'act-row-resident';
+
+      const ipTd = document.createElement('td');
+      const ipBtn = document.createElement('button');
+      ipBtn.type = 'button';
+      ipBtn.className = 'link-btn mono';
+      ipBtn.textContent = dev.ip || '—';
+      ipBtn.title = '点击仅筛选此 IP 的行为日志';
+      if (dev.ip) {
+        ipBtn.addEventListener('click', () => {
+          if ($('act-ip')) $('act-ip').value = dev.ip;
+          loadActivity(false);
+        });
+      }
+      ipTd.append(ipBtn);
+      if (dev.isResident) {
+        const tag = document.createElement('span');
+        tag.className = 'act-ip-tag resident';
+        tag.textContent = '常驻 IP';
+        ipTd.append(' ', tag);
+      } else if (dev.isSuspicious) {
+        const tag = document.createElement('span');
+        tag.className = 'act-ip-tag suspicious';
+        tag.textContent = '异地敏感';
+        ipTd.append(' ', tag);
+      }
+
+      const devTd = document.createElement('td');
+      devTd.textContent = `${dev.os || 'Unknown'} / ${dev.browser || 'Unknown'}`;
+
+      const spanTd = document.createElement('td');
+      spanTd.className = 'mono';
+      spanTd.textContent = `${formatSnapshotTime(dev.firstTs)} ~ ${formatSnapshotTime(dev.lastTs)}`;
+
+      const cntTd = document.createElement('td');
+      cntTd.className = 'number mono';
+      cntTd.textContent = String(dev.count || 0);
+
+      const evTd = document.createElement('td');
+      evTd.className = 'act-ev-summary';
+      evTd.textContent = Object.entries(dev.events || {})
+        .slice(0, 5)
+        .map(([k, v]) => `${activityEventMeta[k]?.label || k}×${v}`)
+        .join(' · ');
+
+      const linkTd = document.createElement('td');
+      linkTd.className = 'act-linked-cell';
+      const linked = dev.linkedAccounts || [];
+      if (!linked.length) {
+        const none = document.createElement('span');
+        none.className = 'muted';
+        none.textContent = '无其他账号';
+        linkTd.append(none);
+      } else {
+        for (const acc of linked.slice(0, 14)) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip-btn act-linked-chip' + (acc.banned ? ' danger' : '');
+          chip.textContent = `${acc.name || acc.id.slice(0, 8)} Lv.${acc.level}${acc.banned ? ' (封)' : ''}`;
+          chip.title = `点击溯源查看 ${acc.name || acc.id} 的常驻 IP 与日志`;
+          chip.addEventListener('click', () => openPlayerActivity(acc.name || acc.id));
+          linkTd.append(chip);
+        }
+        if (linked.length > 14) {
+          const more = document.createElement('span');
+          more.className = 'muted';
+          more.textContent = ` +${linked.length - 14}`;
+          linkTd.append(more);
+        }
+      }
+
+      tr.append(ipTd, devTd, spanTd, cntTd, evTd, linkTd);
+      tbody.append(tr);
+    }
+  }
+
+  const authWrap = $('act-forensics-auth-wrap');
+  const authList = $('act-forensics-auth-list');
+  const authEvents = forensics.authEvents || [];
+  if (authWrap && authList) {
+    authWrap.hidden = authEvents.length === 0;
+    if ($('act-forensics-auth-count')) $('act-forensics-auth-count').textContent = String(authEvents.length);
+    authList.replaceChildren();
+    for (const item of authEvents) {
+      const row = document.createElement('div');
+      row.className = 'act-auth-row';
+      const meta = activityEventMeta[item.event] || { label: item.event, tone: 'neutral' };
+      const b = document.createElement('span');
+      b.className = `act-ev-badge tone-${meta.tone}`;
+      b.textContent = meta.label;
+      const t = document.createElement('span');
+      t.className = 'mono';
+      t.textContent = formatSnapshotTime(item.ts);
+      const who = document.createElement('strong');
+      who.textContent = item.name || (item.account ? item.account.slice(0, 10) : '—');
+      const info = document.createElement('span');
+      info.className = 'muted';
+      info.textContent = `IP ${item.ip || '—'} · ${item.os || '?'}/${item.browser || '?'} · ${formatActivityDetail(item)}`;
+      row.append(t, b, who, info);
+      authList.append(row);
+    }
+  }
+}
+
+function renderActivityEntries() {
+  const tbody = $('act-list');
+  const empty = $('act-empty');
+  if (!tbody) return;
+  tbody.replaceChildren();
+  const entries = activityState.entries;
+  if (empty) empty.hidden = entries.length > 0;
+  for (const item of entries) {
+    const tr = document.createElement('tr');
+    const meta = activityEventMeta[item.event] || { label: item.event || '事件', tone: 'neutral' };
+
+    const timeTd = document.createElement('td');
+    timeTd.className = 'mono act-col-time';
+    timeTd.textContent = formatSnapshotTime(item.ts);
+
+    const userTd = document.createElement('td');
+    if (item.account || item.name) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'link-btn';
+      btn.textContent = item.name || item.account.slice(0, 10);
+      btn.title = `点击溯源 ${item.name || item.account}`;
+      btn.addEventListener('click', () => openPlayerActivity(item.name || item.account));
+      userTd.append(btn);
+    } else {
+      userTd.textContent = '—';
+    }
+
+    const evTd = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = `act-ev-badge tone-${meta.tone}`;
+    badge.textContent = meta.label;
+    evTd.append(badge);
+
+    const detailTd = document.createElement('td');
+    detailTd.className = 'act-col-detail';
+    detailTd.textContent = formatActivityDetail(item) || '—';
+
+    const ipTd = document.createElement('td');
+    ipTd.className = 'mono act-col-ip';
+    const ipMain = document.createElement('div');
+    ipMain.textContent = item.ip || '—';
+    const ipSub = document.createElement('div');
+    ipSub.className = 'muted act-device-sub';
+    ipSub.textContent = `${item.os || '?'}/${item.browser || '?'}`;
+    ipTd.append(ipMain, ipSub);
+
+    const mapTd = document.createElement('td');
+    mapTd.textContent = item.map ? mapName(item.map) : '—';
+
+    tr.append(timeTd, userTd, evTd, detailTd, ipTd, mapTd);
+    tbody.append(tr);
+  }
+  if ($('act-count')) {
+    $('act-count').textContent = `已加载 ${entries.length} 条记录`;
+  }
+  if ($('act-load-more')) {
+    $('act-load-more').hidden = !activityState.hasMore;
+    $('act-load-more').disabled = activityState.loading;
+  }
+}
+
+async function loadActivity(append = false) {
+  if (activityState.loading) return;
+  activityState.loading = true;
+  if ($('act-search-btn')) $('act-search-btn').disabled = true;
+  if ($('act-load-more')) $('act-load-more').disabled = true;
+  message('act-status', '');
+  try {
+    const params = new URLSearchParams();
+    const user = ($('act-user')?.value || '').trim();
+    const ip = ($('act-ip')?.value || '').trim();
+    const q = ($('act-q')?.value || '').trim();
+    const from = $('act-date-from')?.value || '';
+    const to = $('act-date-to')?.value || '';
+    if (user) params.set('user', user);
+    if (ip) params.set('ip', ip);
+    if (q) params.set('q', q);
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    if (activityState.eventsFilter) params.set('events', activityState.eventsFilter);
+    params.set('limit', '150');
+    if (append && activityState.lastTs > 0) {
+      params.set('before', String(activityState.lastTs));
+      params.set('forensics', '0');
+    }
+    const data = await api('activity?' + params.toString());
+    activityState.loaded = true;
+    populateActivityDateSelects(data.availableDates || []);
+    const batch = data.entries || [];
+    if (append) {
+      activityState.entries = activityState.entries.concat(batch);
+    } else {
+      activityState.entries = batch;
+      activityState.resolvedUser = data.resolvedUser || null;
+      renderActivityForensics(data.resolvedUser, data.forensics);
+    }
+    activityState.hasMore = Boolean(data.hasMore);
+    activityState.lastTs =
+      activityState.entries.length > 0 ? Number(activityState.entries.at(-1).ts || 0) : 0;
+    renderActivityEntries();
+    if ($('act-meta-summary')) {
+      $('act-meta-summary').textContent =
+        `扫描 ${data.scannedFiles || 0} 个日志文件（${(data.scannedLines || 0).toLocaleString('zh-CN')} 行），命中 ${activityState.entries.length} 条` +
+        (data.truncated ? '（已达单次扫描上限，可缩小日期范围精查）' : '') +
+        '。';
+    }
+    state.syncedAt.activity = '更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  } catch (error) {
+    message('act-status', error.message, true);
+  } finally {
+    activityState.loading = false;
+    if ($('act-search-btn')) $('act-search-btn').disabled = false;
+    if ($('act-load-more')) $('act-load-more').disabled = false;
+    updateRefresh();
+  }
+}
+
+async function loadActivitySuspects() {
+  if (activityState.loading) return;
+  activityState.loading = true;
+  if ($('act-suspects-reload')) $('act-suspects-reload').disabled = true;
+  message('act-suspects-status', '');
+  try {
+    const params = new URLSearchParams({ mode: 'suspects' });
+    const from = $('act-suspects-from')?.value || '';
+    if (from) params.set('from', from);
+    const data = await api('activity?' + params.toString());
+    populateActivityDateSelects(data.availableDates || []);
+    const ips = data.ips || [];
+    const tbody = $('act-suspects-list');
+    const empty = $('act-suspects-empty');
+    if (tbody) tbody.replaceChildren();
+    if (empty) empty.hidden = ips.length > 0;
+    for (const row of ips) {
+      const tr = document.createElement('tr');
+      if (row.failedLogins >= 6 || row.passwordResets >= 1) tr.className = 'act-row-suspicious';
+
+      const ipTd = document.createElement('td');
+      const ipBtn = document.createElement('button');
+      ipBtn.type = 'button';
+      ipBtn.className = 'link-btn mono';
+      ipBtn.textContent = row.ip;
+      ipBtn.title = '点击查看该 IP 的全部行为日志';
+      ipBtn.addEventListener('click', () => {
+        setActivityMode('timeline');
+        if ($('act-user')) $('act-user').value = '';
+        if ($('act-ip')) $('act-ip').value = row.ip;
+        loadActivity(false);
+      });
+      ipTd.append(ipBtn);
+
+      const failTd = document.createElement('td');
+      failTd.className = 'number mono';
+      failTd.textContent = String(row.failedLogins || 0);
+
+      const thTd = document.createElement('td');
+      thTd.className = 'number mono';
+      thTd.textContent = String(row.throttledLogins || 0);
+
+      const resetTd = document.createElement('td');
+      resetTd.className = 'number mono';
+      resetTd.textContent = String(row.passwordResets || 0);
+
+      const targetTd = document.createElement('td');
+      targetTd.className = 'act-linked-cell';
+      for (const nm of (row.targetNames || []).slice(0, 10)) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip-btn';
+        chip.textContent = nm;
+        chip.addEventListener('click', () => openPlayerActivity(nm));
+        targetTd.append(chip);
+      }
+
+      const linkedTd = document.createElement('td');
+      linkedTd.className = 'act-linked-cell';
+      for (const acc of (row.linkedAccounts || []).slice(0, 12)) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip-btn act-linked-chip' + (acc.banned ? ' danger' : '');
+        chip.textContent = `${acc.name || acc.id.slice(0, 8)} Lv.${acc.level}${acc.banned ? ' (封)' : ''}`;
+        chip.addEventListener('click', () => openPlayerActivity(acc.name || acc.id));
+        linkedTd.append(chip);
+      }
+
+      const lastTd = document.createElement('td');
+      lastTd.className = 'mono';
+      lastTd.textContent = formatSnapshotTime(row.lastTs);
+
+      tr.append(ipTd, failTd, thTd, resetTd, targetTd, linkedTd, lastTd);
+      tbody?.append(tr);
+    }
+    if ($('act-suspects-meta')) {
+      $('act-suspects-meta').textContent =
+        `扫描 ${data.scannedFiles || 0} 个日志文件（${(data.scannedLines || 0).toLocaleString('zh-CN')} 行），检出 ${ips.length} 个存在登录失败或改密行为的 IP。`;
+    }
+    state.syncedAt.activity = '更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  } catch (error) {
+    message('act-suspects-status', error.message, true);
+  } finally {
+    activityState.loading = false;
+    if ($('act-suspects-reload')) $('act-suspects-reload').disabled = false;
+    updateRefresh();
+  }
+}
+
+function setActivityMode(mode) {
+  activityState.mode = mode;
+  $('act-timeline-panel').hidden = mode !== 'timeline';
+  $('act-suspects-panel').hidden = mode !== 'suspects';
+  $('act-mode-timeline')?.classList.toggle('active', mode === 'timeline');
+  $('act-mode-timeline')?.setAttribute('aria-pressed', String(mode === 'timeline'));
+  $('act-mode-suspects')?.classList.toggle('active', mode === 'suspects');
+  $('act-mode-suspects')?.setAttribute('aria-pressed', String(mode === 'suspects'));
+  if (mode === 'suspects') loadActivitySuspects();
+}
+
+function openPlayerActivity(query) {
+  switchTab('activity');
+  setActivityMode('timeline');
+  if ($('act-user')) $('act-user').value = query || '';
+  if ($('act-ip')) $('act-ip').value = '';
+  if ($('act-q')) $('act-q').value = '';
+  activityState.eventsFilter = '';
+  for (const b of document.querySelectorAll('[data-act-events]')) {
+    b.classList.toggle('active', b.dataset.actEvents === '');
+  }
+  loadActivity(false);
+}
+
+$('act-mode-timeline')?.addEventListener('click', () => setActivityMode('timeline'));
+$('act-mode-suspects')?.addEventListener('click', () => setActivityMode('suspects'));
+$('act-suspects-reload')?.addEventListener('click', loadActivitySuspects);
+$('act-suspects-from')?.addEventListener('change', loadActivitySuspects);
+$('act-filter-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  loadActivity(false);
+});
+$('act-load-more')?.addEventListener('click', () => loadActivity(true));
+$('act-clear-filters')?.addEventListener('click', () => {
+  if ($('act-user')) $('act-user').value = '';
+  if ($('act-ip')) $('act-ip').value = '';
+  if ($('act-q')) $('act-q').value = '';
+  if ($('act-date-from')) $('act-date-from').value = '';
+  if ($('act-date-to')) $('act-date-to').value = '';
+  activityState.eventsFilter = '';
+  for (const b of document.querySelectorAll('[data-act-events]')) {
+    b.classList.toggle('active', b.dataset.actEvents === '');
+  }
+  loadActivity(false);
+});
+for (const btn of document.querySelectorAll('[data-act-events]')) {
+  btn.addEventListener('click', () => {
+    activityState.eventsFilter = btn.dataset.actEvents || '';
+    for (const b of document.querySelectorAll('[data-act-events]')) {
+      b.classList.toggle('active', b === btn);
+    }
+    loadActivity(false);
+  });
+}
+$('act-forensics-open-user')?.addEventListener('click', () => {
+  const id = activityState.resolvedUser?.id;
+  if (!id) return;
+  switchTab('users');
+  selectUser(id);
+});
+$('user-op-activity')?.addEventListener('click', () => {
+  if (!state.user) return;
+  openPlayerActivity(state.user.name || state.user.id);
+});
+$('user-op-snapshots')?.addEventListener('click', () => {
+  const panel = $('user-snapshots-panel');
+  panel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  pulseHighlight(panel);
+});
+
 /* ==================== TABS & EVENTS ==================== */
 function switchTab(view) {
   state.view = view;
-  for (const name of ['users', 'shop', 'broadcast', 'spawn', 'notices', 'settings', 'ops', 'audit', 'performance']) {
+  for (const name of ['users', 'shop', 'broadcast', 'spawn', 'notices', 'settings', 'ops', 'audit', 'activity', 'performance']) {
     $(`${name}-view`).hidden = name !== view;
     $(`${name}-tab`).setAttribute('aria-pressed', String(name === view));
   }
@@ -7037,6 +7920,9 @@ function switchTab(view) {
     loadOpsUpdateStatus();
   }
   if (view === 'audit') loadAudit();
+  if (view === 'activity' && !activityState.loaded) {
+    loadActivity(false);
+  }
   if (view === 'performance') {
     refreshPerformance();
     requestAnimationFrame(() => {
@@ -7055,6 +7941,7 @@ $('notices-tab').addEventListener('click', () => switchTab('notices'));
 $('settings-tab').addEventListener('click', () => switchTab('settings'));
 $('ops-tab').addEventListener('click', () => switchTab('ops'));
 $('audit-tab').addEventListener('click', () => switchTab('audit'));
+$('activity-tab').addEventListener('click', () => switchTab('activity'));
 $('performance-tab').addEventListener('click', () => switchTab('performance'));
 
 const debouncedUserSearch = debounce(() => {
@@ -7094,6 +7981,10 @@ $('refresh').addEventListener('click', () => {
     loadOpsUpdateStatus();
   }
   else if (state.view === 'audit') loadAudit();
+  else if (state.view === 'activity') {
+    if (activityState.mode === 'suspects') loadActivitySuspects();
+    else loadActivity(false);
+  }
   else if (state.view === 'settings') {
     loadSettings();
     loadStarter();

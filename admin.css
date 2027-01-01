@@ -1222,6 +1222,469 @@ tr.selected:hover {
   user-select: all;
 }
 
+/* ==================== PROFILE SNAPSHOTS & ROLLBACK ==================== */
+.snapshots-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.snapshots-hint {
+  margin: 6px 0 10px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.snapshots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.snapshot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.snapshot-row-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.snapshot-row-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.snapshot-row-time {
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.snapshot-row-sub {
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.snap-reason-badge,
+.act-ev-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.snap-reason-badge.tone-warn,
+.act-ev-badge.tone-warn {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.snap-reason-badge.tone-danger,
+.act-ev-badge.tone-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.snap-reason-badge.tone-accent,
+.act-ev-badge.tone-accent {
+  background: var(--accent-soft, rgba(46, 139, 87, 0.14));
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.act-ev-badge.tone-chat {
+  background: rgba(59, 130, 246, 0.12);
+  color: #1d4ed8;
+  border-color: rgba(59, 130, 246, 0.32);
+}
+
+[data-theme='dark'] .snap-reason-badge.tone-warn,
+[data-theme='dark'] .act-ev-badge.tone-warn {
+  color: #fbbf24;
+}
+
+[data-theme='dark'] .act-ev-badge.tone-chat {
+  color: #60a5fa;
+}
+
+.snapshot-restore-dialog {
+  width: min(860px, 94vw);
+  max-height: 88vh;
+}
+
+.snapshot-restore-dialog .dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.snapshot-restore-dialog .dialog-header h3 {
+  margin: 0;
+}
+
+.snapshot-restore-dialog .dialog-header p {
+  margin: 4px 0 0;
+}
+
+.snap-storage-pill {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.snap-storage-pill.is-delta {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.snap-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.snap-diff-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .snap-diff-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.snap-summary-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.snap-summary-box strong {
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.snap-summary-delta {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.snap-summary-delta.gain,
+.snap-diff-delta.gain {
+  color: #15803d;
+}
+
+.snap-summary-delta.loss,
+.snap-diff-delta.loss {
+  color: var(--danger);
+}
+
+[data-theme='dark'] .snap-summary-delta.gain,
+[data-theme='dark'] .snap-diff-delta.gain {
+  color: #4ade80;
+}
+
+.snap-restore-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.snap-diff-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+
+.snap-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.snap-diff-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.snap-diff-item.is-gain {
+  border-color: rgba(21, 128, 61, 0.32);
+}
+
+.snap-diff-item.is-loss {
+  border-color: var(--danger-border);
+}
+
+.snap-diff-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+}
+
+.snap-diff-icon .game-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.snap-diff-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.snap-diff-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.snap-diff-counts {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.snap-diff-delta {
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== PLAYER ACTIVITY & FORENSICS VIEW ==================== */
+.activity-mode-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.act-filter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.act-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.4fr) minmax(140px, 1fr) minmax(150px, 1fr) minmax(130px, 0.85fr) minmax(130px, 0.85fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 1040px) {
+  .act-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .act-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.act-meta-bar,
+.act-footer,
+.act-suspects-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+
+.act-forensics-card {
+  margin-bottom: 14px;
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.act-forensics-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.act-forensics-summary {
+  margin: 6px 0 12px;
+  font-size: 12.5px;
+}
+
+.act-forensics-table,
+.act-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.act-forensics-table th,
+.act-forensics-table td,
+.act-table th,
+.act-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.act-row-resident {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.act-row-suspicious {
+  background: color-mix(in srgb, var(--danger-bg) 55%, transparent);
+}
+
+.act-ip-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.act-ip-tag.resident {
+  background: rgba(21, 128, 61, 0.14);
+  color: #15803d;
+}
+
+.act-ip-tag.suspicious {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+[data-theme='dark'] .act-ip-tag.resident {
+  color: #4ade80;
+}
+
+.act-linked-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 380px;
+}
+
+.act-linked-chip {
+  font-size: 11.5px;
+  padding: 2px 7px;
+}
+
+.act-forensics-auth {
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+
+.act-forensics-auth summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.act-auth-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.act-auth-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  font-size: 12px;
+}
+
+.act-col-time {
+  white-space: nowrap;
+}
+
+.act-col-detail {
+  max-width: 420px;
+  word-break: break-word;
+}
+
+.act-device-sub {
+  font-size: 11px;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link-btn:hover {
+  opacity: 0.8;
+}
+
 .ban-controls {
   display: flex;
   flex-wrap: wrap;
@@ -3067,6 +3530,7 @@ dialog::backdrop {
 
 .ops-update-card,
 .ops-lifecycle-card,
+.ops-appearance-card,
 .ops-maps-card {
   margin-top: 16px;
 }
