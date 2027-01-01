@@ -89,18 +89,22 @@ export function classifyChangedFiles(files) {
     }
     if (
       file.startsWith('web/') ||
+      file.startsWith('client/') ||
       file.startsWith('reference/') ||
       file === 'data/client.json' ||
-      /^tools\/client\/(?:adapt|wasm-shop-patch|resources|cdn-fallback|export-cdn|verify|protocol)\.mjs$/.test(file)
+      /^tools\/client\/(?:adapt|build-client|wasm-shop-patch|resources|cdn-fallback|export-cdn|verify|protocol)\.(?:mjs|py)$/.test(file) ||
+      file === 'tools/client/wat.py'
     ) {
       touchesClientAssets = true;
     }
     if (
       /^web\/.*\.(?:js|css)$/.test(file) ||
       file.startsWith('web/assets/') ||
+      file.startsWith('client/') ||
       file.startsWith('reference/') ||
       file === 'data/client.json' ||
-      /^tools\/client\/(?:adapt|wasm-shop-patch|resources|cdn-fallback|export-cdn|verify|protocol)\.mjs$/.test(file)
+      /^tools\/client\/(?:adapt|build-client|wasm-shop-patch|resources|cdn-fallback|export-cdn|verify|protocol)\.(?:mjs|py)$/.test(file) ||
+      file === 'tools/client/wat.py'
     ) {
       touchesCdn = true;
       if (file.startsWith('web/')) cdnFiles.push(file.slice('web/'.length));
@@ -450,8 +454,13 @@ export function createUpdater({
     const wanted = new Set();
     for (const file of changedFiles) {
       if (file.startsWith('web/')) wanted.add(file.slice('web/'.length));
+      if (file.startsWith('client/')) {
+        wanted.add('client.js');
+        wanted.add('client.wasm');
+      }
       if (file.startsWith('tools/client/') || file.startsWith('reference/') || file === 'data/client.json') {
         wanted.add('client.js');
+        wanted.add('client.wasm');
         wanted.add('local.js');
       }
     }

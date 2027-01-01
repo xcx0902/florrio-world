@@ -6,7 +6,7 @@
 namespace florr::wire::limits {
 
 inline constexpr std::size_t squad_capacity = 4;
-inline constexpr std::size_t guild_capacity = 100;
+inline constexpr std::size_t guild_capacity = 200;
 inline constexpr std::size_t scoreboard_capacity = 10;
 inline constexpr std::size_t shop_offer_count = 10;
 inline constexpr std::size_t maximum_loadout_slots = 20;

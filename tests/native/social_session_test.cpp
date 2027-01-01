@@ -2864,31 +2864,28 @@ void guild_officers_and_paging(const std::filesystem::path& path) {
               !guests.guild(member->identity).has_value(),
           "Officers must be able to kick regular members");
 
-  // Check guild_ui_state and native paging (104 remaining members -> 2 pages).
+  // Check guild_ui_state and native 200-member projection (104 remaining members fit on 1 native page).
   const auto ui1 = sessions.guild_ui_state(leader->identity);
   require(ui1.in_guild && ui1.total_members == 104 && ui1.max_members == 200 &&
-              ui1.page_size == 100 && ui1.page == 0 && ui1.page_count == 2 &&
+              ui1.page_size == 200 && ui1.page == 0 && ui1.page_count == 1 &&
               ui1.leader_name == "GuildBoss" && ui1.officer_names.size() == 2 &&
               ui1.member_names.size() == 104 && ui1.is_leader && !ui1.is_officer,
-          "Guild UI state must report 104/200 members, 2 pages and 2 officers");
+          "Guild UI state must report 104/200 members on 1 native page and 2 officers");
   const auto ui_off = sessions.guild_ui_state(officer->identity);
   require(ui_off.in_guild && !ui_off.is_leader && ui_off.is_officer,
           "Guild UI state must report officer viewer role");
 
-  // Switch page via set_guild_page and via /guild-page command.
+  // With native 200-member capacity, set_guild_page clamps to page 0 and /officers lists officers.
   const auto ui2 = sessions.set_guild_page(leader->identity, 1);
-  require(ui2.in_guild && ui2.page == 1 && ui2.page_count == 2,
-          "set_guild_page must advance active page to index 1");
-  const auto frames_page2 = leader->poll();
-  require(!frames_page2.empty(), "Changing guild page must emit a fresh social guild delta");
+  require(ui2.in_guild && ui2.page == 0 && ui2.page_count == 1,
+          "set_guild_page must clamp to single native page for <=200 members");
 
   clear({leader.get()});
-  leader->chat("/guild-page 1", 2);
   leader->chat("/officers", 2);
   drain({leader.get()});
   require(sessions.guild_ui_state(leader->identity).page == 0 &&
-              leader->consumer.has("1/2") && leader->consumer.has("GuildOff"),
-          "/guild-page and /officers commands must switch pages and list officers");
+              leader->consumer.has("GuildOff"),
+          "/officers command must list officers");
 
   // Leader demotes GuildOff2 via /officer remove and toggles via set_guild_officer_by_name.
   clear({leader.get(), officer2.get()});

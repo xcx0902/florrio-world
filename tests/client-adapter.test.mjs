@@ -57,7 +57,7 @@ test('local frames suppress the Passkey reminder after account resets and heap g
   assert.equal(calls, 2);
 });
 
-test('only the frozen JS can produce an auditable network adaptation', () => {
+test('source-built v3 client produces an auditable network and canvas adaptation', () => {
   const { source, audit } = adaptClient();
   assert.equal(audit.changes.length, 5);
   assert.deepEqual(
@@ -70,11 +70,11 @@ test('only the frozen JS can produce an auditable network adaptation', () => {
       'pooled-layer-canvases',
     ],
   );
-  assert.match(source, /new URL\(a\)\)\.hostname!=\s*\(new URL\(b.url\)\)\.hostname/);
-  assert.ok(source.includes('window.__worldLocal.acquireCanvas(I,S,B)'));
-  assert.ok(source.includes('window.__worldLocal.releaseCanvas(x[ha])'));
-  assert.ok(source.includes('window.__worldLocal.beginLayer(x[wc],xc,yc,Rh,Sh)'));
-  assert.ok(source.includes('window.__worldLocal.endLayer(x[zc])'));
+  assert.match(source, /new URL\(urlOrSlot\)\.hostname\s*!=\s*new URL\(socket\.url\)\.hostname/);
+  assert.ok(source.includes('window.__worldLocal.acquireCanvas(width0, height0, flags0)'));
+  assert.ok(source.includes('window.__worldLocal.releaseCanvas(canvasContexts[ctx1])'));
+  assert.ok(source.includes('window.__worldLocal.beginLayer('));
+  assert.ok(source.includes('window.__worldLocal.endLayer(canvasContexts[ctx76])'));
   const original = readFileSync(
     new URL(`../reference/${buildHash.slice(0, 8)}/client.js`, import.meta.url),
   );
@@ -96,7 +96,7 @@ test('IP pages use their own origin while only the startup hostname bridge is no
     const { window } = environment(origin);
     const page = new URL(origin);
     const methods = vm.runInNewContext('({' + source.slice(begin, end) + '})', {
-      R: (value) => value,
+      allocateStringIfValid: (value) => value,
       location: page,
     });
     assert.equal(methods[bridgeIds.startupHostname](), 'localhost');
@@ -109,8 +109,8 @@ test('IP pages use their own origin while only the startup hostname bridge is no
     assert.equal(window.__worldLocal.socket('ws://127.0.0.1:443/'), socket.href);
     assert.equal(page.href, origin);
   }
-  // This separate frozen bridge must keep the actual hostname for Passkey RP selection.
-  assert.ok(source.includes('4632611:()=>{var a=location.hostname;'));
+  // This separate bridge must keep the actual hostname for Passkey RP selection.
+  assert.match(source, /4632611:\s*\(\)\s*=>\s*\{\s*var normalizedHostname = location\.hostname;/);
   assert.throws(() => environment('file:///tmp/index.html'), /requires HTTP or HTTPS/);
 });
 
@@ -168,8 +168,8 @@ test('the actual adapted socket bridge retains hostname validation and message q
   const { window } = environment();
   const original = adaptClient().source;
   const begin = original.indexOf(`${bridgeIds.websocketConstruct}:`);
-  const end = original.indexOf(`,${bridgeIds.websocketClose}:`, begin);
-  const bridge = original.slice(begin, end);
+  const end = original.indexOf(`${bridgeIds.websocketClose}:`, begin);
+  const bridge = original.slice(begin, end).replace(/,\s*$/, '');
   const buffers = new Uint8Array(64);
   const sockets = [];
   let signals = 0;
@@ -189,11 +189,12 @@ test('the actual adapted socket bridge retains hostname validation and message q
     URL,
     WebSocket: Socket,
     document,
-    pa: [],
-    y: (v) => v,
-    ba: () => 8,
-    X: buffers,
-    Xa: () => signals++,
+    sockets: [],
+    UTF8ToString: (v) => v,
+    _malloc: () => 8,
+    HEAP8: buffers,
+    HEAPU8: buffers,
+    _cp6_check_ws: () => signals++,
   };
   const methods = vm.runInNewContext('({' + bridge + '})', context);
   assert.equal(methods[bridgeIds.websocketConstruct]('ws://127.0.0.1:443'), 0);
@@ -977,16 +978,31 @@ test('mobile fake-landscape touch taps hit rotated overlays, checkboxes animate 
   HEAPU32[(guild + 3568) >>> 2] = ent0;
   writeSso(guild + 32, 'SplitMate');
 
+  const uiBridgePtr = 5620000;
+  const readBridgeCString = (offset) => {
+    let end = offset;
+    while (end < HEAPU8.length && HEAPU8[end] !== 0) ++end;
+    return Buffer.from(HEAPU8.subarray(offset, end)).toString('utf8');
+  };
   const token = 'b'.repeat(64);
   const prefs = { autoSwitchTalents: false, hideLowRarityDrops: false };
   const presets = { activeSlot: -1, slots: Array.from({ length: 5 }, (_, slot) => ({ slot, saved: false, count: 0 })) };
   const prefPosts = [];
   const langPosts = [];
   const presetPosts = [];
-  const runtime = { HEAPU8, HEAPU32, HEAPF32, HEAPF64 };
+  const runtime = {
+    HEAPU8,
+    HEAPU32,
+    HEAPF32,
+    HEAPF64,
+    asm: { __world_ui_bridge_ptr: () => uiBridgePtr },
+  };
   const guildCmdPosts = [];
   const dispatchedWinEvents = [];
   const origArcFn = FakeCanvasRenderingContext2D.prototype.arc;
+  const origSaveFn = FakeCanvasRenderingContext2D.prototype.save;
+  const origRestoreFn = FakeCanvasRenderingContext2D.prototype.restore;
+  const origStrokeRectFn = FakeCanvasRenderingContext2D.prototype.strokeRect;
   const window = {
     devicePixelRatio: 2,
     __worldSplitMinimapBuf: splitBuf,
@@ -1027,6 +1043,11 @@ test('mobile fake-landscape touch taps hit rotated overlays, checkboxes animate 
           if (body.action === 'save') {
             presets.slots[body.slot] = { slot: body.slot, saved: true, count: 4 };
             presets.activeSlot = body.slot;
+          } else if (body.action === 'load') {
+            presets.activeSlot = body.slot;
+          } else if (body.action === 'delete') {
+            presets.slots[body.slot] = { slot: body.slot, saved: false, count: 0 };
+            if (presets.activeSlot === body.slot) presets.activeSlot = -1;
           }
         }
         return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(presets)) };
@@ -1051,89 +1072,74 @@ test('mobile fake-landscape touch taps hit rotated overlays, checkboxes animate 
     fetch: window.fetch,
     CanvasRenderingContext2D: FakeCanvasRenderingContext2D,
     TextDecoder,
+    TextEncoder,
   });
   await new Promise((resolve) => setTimeout(resolve, 15));
 
-  const ctx = new FakeCanvasRenderingContext2D(mainCanvas);
-  const drawSettingsFrame = () => {
-    drawnFillRects.length = 0;
-    ctx.save();
-    ctx.fillStyle = '#aaaaaa';
-    ctx.fillRect(100, 100, 560, 420);
-    ctx.fillStyle = '#666666';
-    ctx.fillRect(140, 320, 44, 44); // DPR=2 checkbox (>56px on DPR=3, 44px on DPR=2)
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 28px Game';
-    ctx.fillText('Hide other petals', 200, 290);
-    ctx.fillText('Equip drops', 200, 342);
-    ctx.restore();
-  };
-  drawSettingsFrame();
+  // Native WASM UI controls: save/restore/strokeRect/arc are never wrapped on Canvas2D.
+  assert.strictEqual(FakeCanvasRenderingContext2D.prototype.save, origSaveFn);
+  assert.strictEqual(FakeCanvasRenderingContext2D.prototype.restore, origRestoreFn);
+  assert.strictEqual(FakeCanvasRenderingContext2D.prototype.strokeRect, origStrokeRectFn);
+  assert.equal(window.__worldExtendedUi.getBridgePtr(), uiBridgePtr);
 
-  // Tap "Auto-switch talents" via rotated fake-landscape portrait touch coordinates!
-  const rowTapCanvas = { x: 240, y: 394 };
-  const rowTapClient = canvasToFakeLandscapeClient(rowTapCanvas.x, rowTapCanvas.y);
-  for (const fn of listeners.get('touchstart') || []) {
-    fn({
-      type: 'touchstart',
-      touches: [rowTapClient],
-      changedTouches: [rowTapClient],
-      preventDefault: () => {},
-      stopPropagation: () => {},
-      stopImmediatePropagation: () => {},
-    });
-  }
+  const ctx = new FakeCanvasRenderingContext2D(mainCanvas);
+  // First preMainLoop pushes localized en_US Settings checkbox labels into the WASM UI bridge.
+  runtime.preMainLoop();
+  assert.equal(HEAPU32[(uiBridgePtr + 24) >>> 2], 1, 'Expected initial stringsGen = 1');
+  assert.equal(readBridgeCString(uiBridgePtr + 256), 'Auto-switch talents');
+  assert.equal(readBridgeCString(uiBridgePtr + 512), 'Hide drops below Legendary');
+
+  // Simulate native WASM Game Settings drawing both checkboxes + user toggling autoSwitchTalents.
+  HEAPU8[uiBridgePtr + 23] = 1; // settingsVisibleFlag
+  HEAPF32.set([140, 380, 360, 409, 1.0, 140, 425, 420, 454, 1.0], (uiBridgePtr + 64) >>> 2);
+  HEAPU8[uiBridgePtr + 8] = 1; // autoSwitchTalents toggled by WASM UiControl
+  HEAPU32[(uiBridgePtr + 12) >>> 2] = 1; // settingsDirtySeq++
+  runtime.preMainLoop();
   await new Promise((resolve) => setTimeout(resolve, 5));
   assert.equal(prefPosts.length, 1);
   assert.equal(prefPosts[0].autoSwitchTalents, true);
+  assert.equal(window.__worldExtendedUi.getSettingsRows().length, 2);
 
-  // Immediately on the next frame (10ms later), the checkbox inner square must animate smoothly
-  // (strictly between 0 and full 20*s), NOT snap instantly to full width!
-  await new Promise((resolve) => setTimeout(resolve, 12));
-  drawSettingsFrame();
-  const innerCheckRects = drawnFillRects.filter((r) => r.fillStyle === '#dddddd');
-  assert.equal(innerCheckRects.length, 1);
-  const fullInnerW = (44 + 4) * (20 / 29);
-  assert.ok(innerCheckRects[0].w > 0.25 && innerCheckRects[0].w < fullInnerW * 0.95,
-    `Expected smooth animated checkbox width between 0 and full, got ${innerCheckRects[0].w}`);
-
-  // Draw Talents panel at high DPR (close button 64x64 > old 44/56px caps!) and tap preset 1 in fake-landscape.
-  ctx.save();
-  ctx.fillStyle = '#bb5555';
-  ctx.fillRect(100, 80, 1160, 620);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 32px Game';
-  ctx.fillText('Talents', 680, 115);
-  ctx.fillStyle = '#cc5555';
-  ctx.fillRect(1176, 100, 64, 64); // 64x64 close button on DPR=2.5+
-  ctx.restore();
-  // Button 1 sits directly below the close X (~cx=1208, y around 185..245).
-  const talentTapClient = canvasToFakeLandscapeClient(1208, 215);
-  for (const fn of listeners.get('pointerdown') || []) {
-    fn({
-      type: 'pointerdown',
-      pointerType: 'touch',
-      button: 0,
-      ...talentTapClient,
-      preventDefault: () => {},
-      stopPropagation: () => {},
-      stopImmediatePropagation: () => {},
-    });
+  // Simulate native WASM Talents panel drawing 5 preset buttons (left-click only, no hover/right-click):
+  // left-click empty slot 0 -> save, left-click active slot 0 -> no-op,
+  // left-click empty slot 1 -> save, left-click saved slot 0 -> load, right-click (kind=2) ignored.
+  HEAPU8[uiBridgePtr + 22] = 1; // talentsVisibleFlag
+  for (let slot = 0; slot < 5; ++slot) {
+    HEAPF32.set([1176, 180 + slot * 33, 1201, 205 + slot * 33, 1.0], (uiBridgePtr + 112 + slot * 20) >>> 2);
   }
-  for (const fn of listeners.get('pointerup') || []) {
-    fn({
-      type: 'pointerup',
-      pointerType: 'touch',
-      button: 0,
-      ...talentTapClient,
-      preventDefault: () => {},
-      stopPropagation: () => {},
-      stopImmediatePropagation: () => {},
-    });
-  }
+  HEAPU8[uiBridgePtr + 20] = 1; // kind=1 (left click)
+  HEAPU8[uiBridgePtr + 21] = 0; // slot=0 (empty -> save)
+  HEAPU32[(uiBridgePtr + 16) >>> 2] = 1;
+  runtime.preMainLoop();
   await new Promise((resolve) => setTimeout(resolve, 10));
   assert.equal(presetPosts.length, 1);
   assert.deepEqual(presetPosts[0], { action: 'save', slot: 0 });
+  assert.equal(window.__worldExtendedUi.getTalentButtons().length, 5);
+
+  // Next preMainLoop syncs activeSlot=0 and savedMask=0b00001 into WASM bridge.
+  runtime.preMainLoop();
+  assert.equal(HEAPU8[uiBridgePtr + 10], 0);
+  assert.equal(HEAPU8[uiBridgePtr + 11], 1);
+
+  // Clicking already-active slot 0 is a no-op; right-click (kind=2) is ignored;
+  // left-click empty slot 1 saves slot 1; left-click saved slot 0 loads slot 0.
+  HEAPU8[uiBridgePtr + 20] = 1; HEAPU8[uiBridgePtr + 21] = 0; HEAPU32[(uiBridgePtr + 16) >>> 2] = 2;
+  runtime.preMainLoop();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  HEAPU8[uiBridgePtr + 20] = 2; HEAPU8[uiBridgePtr + 21] = 1; HEAPU32[(uiBridgePtr + 16) >>> 2] = 3;
+  runtime.preMainLoop();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  HEAPU8[uiBridgePtr + 20] = 1; HEAPU8[uiBridgePtr + 21] = 1; HEAPU32[(uiBridgePtr + 16) >>> 2] = 4;
+  runtime.preMainLoop();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  HEAPU8[uiBridgePtr + 20] = 1; HEAPU8[uiBridgePtr + 21] = 0; HEAPU32[(uiBridgePtr + 16) >>> 2] = 5;
+  runtime.preMainLoop();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.deepEqual(presetPosts, [
+    { action: 'save', slot: 0 },
+    { action: 'save', slot: 1 },
+    { action: 'load', slot: 0 },
+  ]);
 
   // Minimap dot sync: CanvasRenderingContext2D.prototype.arc must NEVER be wrapped,
   // and preMainLoop writes SplitMate's missing sibling Part 1 handle (0x10002, guild=0)
@@ -1196,10 +1202,15 @@ test('mobile fake-landscape touch taps hit rotated overlays, checkboxes animate 
   assert.ok(langPosts.length >= 1 && langPosts.every((lang) => lang === 'en_US'),
     `Expected only en_US language posts while documentElement.lang=en-US, got ${JSON.stringify(langPosts)}`);
   document.documentElement.lang = 'zh-CN';
+  const genBeforeZh = HEAPU32[(uiBridgePtr + 24) >>> 2];
   runtime.preMainLoop();
   await new Promise((resolve) => setTimeout(resolve, 10));
   assert.equal(langPosts.at(-1), 'zh_CN',
     `Expected language sync to switch to zh_CN when documentElement.lang updates, got ${JSON.stringify(langPosts)}`);
+  assert.ok(HEAPU32[(uiBridgePtr + 24) >>> 2] > genBeforeZh,
+    'Expected stringsGen to increment when language switches to zh_CN');
+  assert.equal(readBridgeCString(uiBridgePtr + 256), '联动切换天赋');
+  assert.equal(readBridgeCString(uiBridgePtr + 512), '隐藏传奇以下花瓣掉落');
 });
 
 test('authoritative WASM locale sync retries non-200 & reconnects, and live Antennae world frames incur zero Canvas hook overhead', async () => {
@@ -1469,52 +1480,43 @@ test('authoritative WASM locale sync retries non-200 & reconnects, and live Ante
     assert.ok(drawnTexts.some((e) => e.text === 'Accept'));
   }
 
-  // 6. Clicking the top-left Settings icon wakes panel hooks immediately so Frame 1 renders custom settings!
+  // 6. Clicking the top-left UI corner wakes panel hooks for Guild Officer controls,
+  //    while save/restore/strokeRect stay permanently native (Settings & Talents now live in WASM).
   for (const fn of listeners.get('pointerdown') || []) {
     fn({ type: 'pointerdown', clientX: 30, clientY: 30, button: 0 });
   }
   assert.notStrictEqual(BenchCtx.prototype.fillRect, nativeMethods.fillRect,
     'Clicking UI corner must wake panel hooks immediately before Frame 1');
-  drawnFillRects.length = 0;
-  ctx.save();
-  ctx.fillStyle = '#aaaaaa';
-  ctx.fillRect(100, 100, 320, 300);
-  ctx.fillStyle = '#666666';
-  ctx.fillRect(130, 260, 24, 24);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 15px Game';
-  ctx.fillText('Hide other petals', 170, 240);
-  ctx.fillText('Equip drops', 170, 272);
-  ctx.restore();
-  assert.ok(window.__worldExtendedUi.getSettingsRows().length === 2,
-    'Custom Settings checkboxes must render immediately on Frame 1 after UI wake');
+  assert.strictEqual(BenchCtx.prototype.save, nativeMethods.save);
+  assert.strictEqual(BenchCtx.prototype.restore, nativeMethods.restore);
+  assert.strictEqual(BenchCtx.prototype.strokeRect, nativeMethods.strokeRect);
 });
 
-test('Guild UI pager resists stale GET overwrites, per-frame fetch spam, and rapid multi-page clicks', async () => {
+test('Native 200-member Guild UI deduplicates fetches, hides pagination, and resists stale GET overwrites during Officer updates', async () => {
   let nowMs = 10000;
   let getCount = 0;
   const pendingGets = [];
   const pendingPosts = [];
-  const guildPayload = (page) => ({
+  const guildPayload = (officerNames = []) => ({
     inGuild: true,
     name: 'MainGuild',
     tag: 'MN',
     leaderName: 'Crystal_awa',
-    totalMembers: 250,
+    totalMembers: 150,
     ownMembers: 150,
     maxMembers: 200,
-    page,
-    pageCount: 3,
-    pageSize: 100,
-    officerCount: 0,
+    page: 0,
+    pageCount: 1,
+    pageSize: 200,
+    officerCount: officerNames.length,
     maxOfficers: 10,
     isLeader: true,
     isOfficer: false,
-    subGuildNames: ['IX', 'Tomo'],
+    subGuildNames: [],
     leaderNames: ['Crystal_awa'],
-    officerNames: [],
-    memberNames: ['Crystal_awa'],
-    memberRawNames: ['Crystal_awa'],
+    officerNames,
+    memberNames: ['Crystal_awa', 'Member101'],
+    memberRawNames: ['Crystal_awa', 'Member101'],
   });
   class FakeCtx {
     constructor(canvas) {
@@ -1611,46 +1613,38 @@ test('Guild UI pager resists stale GET overwrites, per-frame fetch spam, and rap
   // 1. Opening Guild panel across 10 consecutive animation frames (each calling clearRect)
   //    must trigger ONLY 1 GET /world/accounts/guild-ui, never hammering every frame!
   ctx.clearRect(0, 0, 1280, 720);
-  ctx.fillText('Members (100)', 640, 140);
+  ctx.fillText('Members (150)', 640, 140);
   assert.equal(getCount, 1, 'First guild header draw should issue 1 GET');
-  pendingGets.shift()({ ok: true, json: async () => guildPayload(0) });
+  pendingGets.shift()({ ok: true, json: async () => guildPayload([]) });
   await new Promise((r) => setTimeout(r, 5));
-  assert.equal(window.__worldGuildUi.getState().page, 0);
+  assert.equal(window.__worldGuildUi.getState().pageSize, 200);
+  assert.equal(window.__worldGuildUi.getState().pageCount, 1);
+  assert.equal('setPage' in window.__worldGuildUi, false, 'Pagination API must be removed for native 200-member guilds');
 
   for (let frame = 0; frame < 10; ++frame) {
     nowMs += 16;
     ctx.clearRect(0, 0, 1280, 720);
-    ctx.fillText('Members (100)', 640, 140);
+    ctx.fillText('Members (150)', 640, 140);
   }
   assert.equal(getCount, 1, 'Subsequent frames within 1500ms must NOT re-fire GET after clearRect');
 
-  // 2. Stale in-flight GET returning old page=0 must NOT overwrite optimistic page=1 after clicking Next!
+  // 2. Stale in-flight GET returning old officerNames=[] must NOT overwrite optimistic Officer toggle!
   nowMs += 2000;
   ctx.clearRect(0, 0, 1280, 720);
-  ctx.fillText('Members (100)', 640, 140);
+  ctx.fillText('Members (150)', 640, 140);
   assert.equal(getCount, 2, 'Periodic refresh after 2000ms should start a GET');
   const staleGet = pendingGets.shift();
 
-  const p1 = window.__worldGuildUi.setPage(1);
-  assert.equal(window.__worldGuildUi.getState().page, 1, 'Optimistic page must move to 1 immediately');
-  // Resolve the stale GET from BEFORE the click: page MUST remain 1 (no jump back to 0)!
-  staleGet({ ok: true, json: async () => guildPayload(0) });
+  const promotePromise = window.__worldGuildUi.setOfficer('Member101', true);
+  assert.deepEqual([...window.__worldGuildUi.getState().officerNames], ['Member101']);
+  staleGet({ ok: true, json: async () => guildPayload([]) });
   await new Promise((r) => setTimeout(r, 5));
-  assert.equal(window.__worldGuildUi.getState().page, 1, 'Stale GET must NOT bounce page back to 0');
-
-  // 3. Rapid click from page 1 -> page 2 while POST(1) is still in-flight:
-  //    optimistic page advances smoothly to 2, resolving POST(1) must NOT jump back to 1!
-  const p2 = window.__worldGuildUi.setPage(2);
-  assert.equal(window.__worldGuildUi.getState().page, 2, 'Second rapid click must optimistically advance to 2');
-  assert.equal(pendingPosts.length, 1, 'Second POST should queue until first completes');
-  pendingPosts.shift().resolve({ ok: true, json: async () => guildPayload(1) });
-  await new Promise((r) => setTimeout(r, 5));
-  assert.equal(window.__worldGuildUi.getState().page, 2, 'Resolving POST(1) must NOT jump back to 1 while page=2 is queued');
-  assert.equal(pendingPosts.length, 1, 'Queued POST(2) must be dispatched automatically');
-  assert.deepEqual(pendingPosts[0].body, { page: 2 });
-  pendingPosts.shift().resolve({ ok: true, json: async () => guildPayload(2) });
-  await Promise.all([p1, p2]);
-  assert.equal(window.__worldGuildUi.getState().page, 2, 'Final page must settle cleanly on 2');
+  assert.deepEqual([...window.__worldGuildUi.getState().officerNames], ['Member101'], 'Stale GET must NOT clear optimistic officer');
+  assert.equal(pendingPosts.length, 1);
+  assert.deepEqual(pendingPosts[0].body, { action: 'set-officer', name: 'Member101', officer: true });
+  pendingPosts.shift().resolve({ ok: true, json: async () => guildPayload(['Member101']) });
+  await promotePromise;
+  assert.deepEqual([...window.__worldGuildUi.getState().officerNames], ['Member101']);
 });
 
 test('GPU canvas pools reuse case 75/76 layers and case 0/1 offscreens with strict state, clip, and eviction safety', () => {

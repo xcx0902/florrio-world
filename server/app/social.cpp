@@ -546,8 +546,7 @@ std::vector<core::AccountId> Sessions::guild_map_members(const LogicalSession& s
     return found == roster->playing.end() ? std::vector<core::AccountId>{} : found->second;
   }
   // Only project minimap flowers for members on the viewer's current guild page
-  // (max 100 slots in Component 22), avoiding phantom off-page player entities
-  // on 100-200 member guild alliances.
+  // (max 200 slots in Component 22), avoiding phantom off-page player entities.
   const auto page_count = std::max<std::size_t>(
       1, (total + wire::limits::guild_capacity - 1) / wire::limits::guild_capacity);
   const auto page = std::min(state.guild_page, page_count - 1);

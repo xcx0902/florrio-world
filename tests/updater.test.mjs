@@ -325,9 +325,14 @@ test('updater dynamically reloads updated tools/client/adapt.mjs when computing 
     );
     writeFileSync(path.join(tmpRoot, 'reference/client-manifest.json'), realManifest);
     const updatedClientSource = '// freshly pulled adapted client.js v2\n';
+    const updatedClientWasm = Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
     const expectedClientHash = createHash('sha256').update(updatedClientSource).digest('hex');
+    const expectedWasmHash = createHash('sha256').update(updatedClientWasm).digest('hex');
     const adaptFile = path.join(tmpRoot, 'tools/client/adapt.mjs');
-    writeFileSync(adaptFile, `export function adaptClient() { return { source: ${JSON.stringify(updatedClientSource)} }; }\n`);
+    writeFileSync(
+      adaptFile,
+      `export function adaptClient() { return { source: ${JSON.stringify(updatedClientSource)}, wasm: Buffer.from(${JSON.stringify([...updatedClientWasm])}) }; }\n`,
+    );
 
     const targetSha = '6666666666666666666666666666666666666666';
     const env = createMockGitEnv({
@@ -346,7 +351,7 @@ test('updater dynamically reloads updated tools/client/adapt.mjs when computing 
         if (url.includes('api.github.com')) {
           return { ok: true, status: 200, json: async () => ({ sha: targetSha, commit: { message: 'Update adapt.mjs' } }) };
         }
-        // Return the dynamically-reloaded client.js hash + current real local.js hash.
+        // Return the dynamically-reloaded client.js + client.wasm hashes + current real local.js hash.
         const localBody = await import('node:fs/promises').then((fs) =>
           fs.readFile(path.join(process.cwd(), 'web/local.js')),
         );
@@ -357,6 +362,7 @@ test('updater dynamically reloads updated tools/client/adapt.mjs when computing 
           json: async () => ({
             files: [
               { path: 'client.js', sha256: expectedClientHash },
+              { path: 'client.wasm', sha256: expectedWasmHash },
               { path: 'local.js', sha256: localHash },
             ],
           }),

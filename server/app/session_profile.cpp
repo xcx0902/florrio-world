@@ -952,7 +952,7 @@ Sessions::TalentPresetsState Sessions::mutate_talent_preset(const std::string& i
   } else if (action == "load") {
     const auto prefs = guests_.ui_preferences(identity);
     const auto existing = guests_.talent_presets(identity);
-    if (guests_.settings(identity).auto_save && prefs.active_talent_preset >= 0 &&
+    if (prefs.active_talent_preset >= 0 &&
         prefs.active_talent_preset < static_cast<int>(kMaxTalentPresetSlots) &&
         static_cast<std::uint32_t>(prefs.active_talent_preset) != slot) {
       const bool active_saved = std::any_of(existing.begin(), existing.end(), [&](const auto& p) {

@@ -666,6 +666,12 @@ void Session::handle_request(const wire::ClientRequest& request, Feedback& feedb
               talent);
         }
         state_->last_auto_saved_loadout.reset();
+        const int active_slot = state_->ui_preferences.active_talent_preset;
+        if (active_slot >= 0 && active_slot < 20) {
+          sessions_.guests_.save_talent_preset(state_->identity,
+                                               static_cast<std::uint32_t>(active_slot),
+                                               std::nullopt, false);
+        }
         if (state_->world) {
           state_->world->enqueue_talents(state_->account,
                                          sessions_.guests_.talents(state_->identity));
@@ -1276,6 +1282,12 @@ bool Session::handle_split_talents(const wire::ClientRequest& request,
         state_->identity, key, talent, request.command != client_command::refund_talent,
         locked_minimum_slots(locked));
     if (outcome.committed) {
+      const int active_slot = state_->ui_preferences.active_talent_preset;
+      if (active_slot >= 0 && active_slot < 20) {
+        sessions_.guests_.save_talent_preset(state_->identity,
+                                             static_cast<std::uint32_t>(active_slot),
+                                             std::nullopt, false);
+      }
       const auto updated_talents = sessions_.guests_.talents(state_->identity);
       state_->split_parts[0].talents = updated_talents;
       if (state_->world) {
