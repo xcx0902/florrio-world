@@ -1072,6 +1072,9 @@ const defaultGameplayTuning = Object.freeze({
   spawnExclusionRadius: 500,
   allowSplitSquads: true,
   splitSingleSquadSlot: true,
+  dailyStarsMinLevel: 0,
+  dailyStarsMaxPerIp: 0,
+  maxPlayingPerIp: 0,
 });
 
 const gameplayTuningFields = [
@@ -1093,6 +1096,9 @@ const gameplayTuningFields = [
   ['gt-spawn-exclusion', 'spawnExclusionRadius', 'num'],
   ['gt-allow-split-squads', 'allowSplitSquads', 'bool'],
   ['gt-split-single-slot', 'splitSingleSquadSlot', 'bool'],
+  ['gt-daily-stars-min-level', 'dailyStarsMinLevel', 'int'],
+  ['gt-daily-stars-max-per-ip', 'dailyStarsMaxPerIp', 'int'],
+  ['gt-max-playing-per-ip', 'maxPlayingPerIp', 'int'],
   ['gt-qcorr-locks-slot', 'uniqueCorruptionLocksSlot', 'bool'],
   ['gt-qcorr-cancels-bandage', 'uniqueCorruptionCancelsBandage', 'bool'],
   ['gt-ucorr-pvp', 'ultraCorruptionPvpEnabled', 'bool'],
@@ -1832,10 +1838,11 @@ function renderUserOps() {
   if (!user || !$('user-ops-panel')) return;
   const isSelf = Boolean(state.selfId && user.id === state.selfId);
   const online = Boolean(user.online);
+  const ipTag = user.ip ? ` · IP ${user.ip}` : '';
   $('user-ops-hint').textContent = isSelf
-    ? '当前账号（自己）'
+    ? `当前账号（自己）${ipTag}`
     : online
-      ? `在线 · ${user.map ? mapName(user.map) : '大厅'}`
+      ? `在线 · ${user.map ? mapName(user.map) : '大厅'}${ipTag}`
       : '离线（仅账号级操作可用）';
   $('user-op-heal').disabled = state.saving || !online;
   $('user-op-kill').disabled = state.saving || !online;
@@ -1843,6 +1850,8 @@ function renderUserOps() {
   $('user-op-map').disabled = state.saving || !online;
   $('user-op-teleport').disabled = state.saving || !online;
   $('user-op-reset-talents').disabled = state.saving;
+  if ($('user-op-reset-skin')) $('user-op-reset-skin').disabled = state.saving;
+  if ($('user-op-lookup-ip')) $('user-op-lookup-ip').disabled = state.saving;
   const toggleAdmin = $('user-op-toggle-admin');
   toggleAdmin.textContent = user.isAdmin ? '撤销管理员' : '设为管理员';
   toggleAdmin.classList.toggle('danger', Boolean(user.isAdmin));
@@ -1921,6 +1930,37 @@ $('user-op-reset-talents')?.addEventListener('click', () =>
     (r) => `已重置玩家天赋（#${r.auditId}，可在操作记录中撤销）。`,
   ),
 );
+$('user-op-reset-skin')?.addEventListener('click', async () => {
+  const user = state.user;
+  if (!user || state.saving) return;
+  if (!window.confirm(`确定重置 ${user.name || user.id} 的自定义皮肤吗？（含离线及所有地图残留）`)) {
+    return;
+  }
+  state.saving = true;
+  renderUserOps();
+  message('user-ops-status', '');
+  try {
+    const r = await api('skins/reset', {
+      method: 'POST',
+      body: JSON.stringify({ userId: user.id }),
+    });
+    const note = r.cleared > 0
+      ? `已重置皮肤，清除 ${r.cleared} 条地图记录（覆盖 ${r.worlds} 张地图，#${r.auditId}）。`
+      : `已扫描全部 ${r.worlds} 张地图，该玩家当前无自定义皮肤记录（#${r.auditId}）。`;
+    message('user-ops-status', note);
+    toast(note);
+  } catch (error) {
+    message('user-ops-status', error.message, true);
+  } finally {
+    state.saving = false;
+    renderUserOps();
+  }
+});
+$('user-op-lookup-ip')?.addEventListener('click', () => {
+  const user = state.user;
+  if (!user) return;
+  openMultiIpDialog(user.ip || user.name || user.id);
+});
 $('user-op-toggle-admin')?.addEventListener('click', () => {
   const user = state.user;
   if (!user) return;
@@ -3869,7 +3909,270 @@ function applyShopLiveState(data) {
   renderShopLiveOffers();
   renderShopPetalGrid(state.shopSelectedPetalType);
   renderShopPriceOverridesList();
+  state.lockedShops = Array.isArray(data.lockedGroups) ? data.lockedGroups : [];
+  state.lockedShopsTotal = Number(data.totalLockedAccounts || 0);
+  pruneLockedShopSelection();
+  renderLockedShops();
 }
+
+const lockedShopSelected = new Set();
+
+function pruneLockedShopSelection() {
+  const valid = new Set((state.lockedShops || []).map((g) => g.signature));
+  for (const sig of [...lockedShopSelected]) {
+    if (!valid.has(sig)) lockedShopSelected.delete(sig);
+  }
+}
+
+function filteredLockedShopGroups() {
+  const groups = state.lockedShops || [];
+  const rawQuery = ($('locked-shop-search')?.value || '').trim().toLowerCase();
+  const rarityVal = $('locked-shop-rarity')?.value || '';
+  const discountVal = $('locked-shop-discount')?.value || '';
+  const wantRarity = rarityVal ? Number(rarityVal) : 0;
+  return groups.filter((group) => {
+    if (wantRarity && !(group.offers || []).some((o) => o.rarity === wantRarity)) {
+      return false;
+    }
+    if (discountVal === 'all50') {
+      if (!group.offers?.length || group.halfOffCount !== group.offers.length) return false;
+    } else if (discountVal === 'has50') {
+      if (!group.halfOffCount) return false;
+    } else if (discountVal === 'none') {
+      if ((group.offers || []).some((o) => o.discount > 0)) return false;
+    }
+    if (rawQuery) {
+      const rotStr = `#${group.rotation}`;
+      const matchRot = rotStr.includes(rawQuery) || String(group.rotation).includes(rawQuery);
+      const matchOffer = (group.offers || []).some(
+        (o) => (o.name || '').toLowerCase().includes(rawQuery) || `#${o.type}` === rawQuery,
+      );
+      const matchName = (group.sampleNames || []).some((n) => n.toLowerCase().includes(rawQuery));
+      const matchId = (group.sampleIds || []).some((id) => id.toLowerCase().includes(rawQuery));
+      if (!matchRot && !matchOffer && !matchName && !matchId) return false;
+    }
+    return true;
+  });
+}
+
+function updateLockedShopActionBar() {
+  const groups = state.lockedShops || [];
+  const totalAccounts = groups.reduce((acc, g) => acc + (g.accountCount || 0), 0);
+  const filtered = filteredLockedShopGroups();
+  if ($('locked-shops-summary')) {
+    $('locked-shops-summary').textContent =
+      filtered.length === groups.length
+        ? `${groups.length} 个排版 · ${totalAccounts} 人`
+        : `筛选 ${filtered.length}/${groups.length} 排版 · 共 ${totalAccounts} 人`;
+  }
+  let selAccounts = 0;
+  for (const g of groups) {
+    if (lockedShopSelected.has(g.signature)) selAccounts += g.accountCount || 0;
+  }
+  const btn = $('locked-shop-unlock-selected');
+  if (btn) {
+    btn.disabled = lockedShopSelected.size === 0;
+    btn.textContent =
+      lockedShopSelected.size > 0
+        ? `一键解锁已选（${lockedShopSelected.size} 排版 / ${selAccounts} 人）`
+        : '一键解锁已选';
+  }
+}
+
+function renderLockedShops() {
+  const container = $('locked-shop-groups');
+  const emptyEl = $('locked-shop-empty');
+  if (!container) return;
+  const filtered = filteredLockedShopGroups();
+  updateLockedShopActionBar();
+  container.replaceChildren();
+  if (emptyEl) emptyEl.hidden = filtered.length > 0;
+  const discountBadgeText = ['', '-10%', '-20%', '-50%'];
+  const tierShort = ['L', 'M', 'U', 'S'];
+  for (const group of filtered) {
+    const card = document.createElement('div');
+    card.className = 'locked-shop-group';
+    if (lockedShopSelected.has(group.signature)) card.classList.add('selected');
+
+    const head = document.createElement('div');
+    head.className = 'locked-shop-group-head';
+
+    const left = document.createElement('label');
+    left.className = 'locked-shop-group-check';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = lockedShopSelected.has(group.signature);
+    cb.addEventListener('change', () => {
+      if (cb.checked) lockedShopSelected.add(group.signature);
+      else lockedShopSelected.delete(group.signature);
+      card.classList.toggle('selected', cb.checked);
+      updateLockedShopActionBar();
+    });
+    const title = document.createElement('strong');
+    title.textContent = `第 #${group.rotation} 轮 · ${group.accountCount} 人锁定`;
+    left.append(cb, title);
+
+    if (group.halfOffCount > 0) {
+      const tag = document.createElement('span');
+      tag.className =
+        group.halfOffCount === (group.offers || []).length
+          ? 'locked-shop-badge danger'
+          : 'locked-shop-badge accent';
+      tag.textContent =
+        group.halfOffCount === (group.offers || []).length
+          ? `全部 -50% (${group.halfOffCount}/${group.offers.length})`
+          : `含 ${group.halfOffCount} 格 -50%`;
+      left.append(tag);
+    }
+
+    const unlockOneBtn = document.createElement('button');
+    unlockOneBtn.type = 'button';
+    unlockOneBtn.className = 'chip-btn danger';
+    unlockOneBtn.textContent = `仅解锁此排版（${group.accountCount} 人）`;
+    unlockOneBtn.addEventListener('click', () => {
+      unlockLockedShopSignatures(
+        [group.signature],
+        `第 #${group.rotation} 轮排版（${group.accountCount} 人）`,
+      );
+    });
+
+    head.append(left, unlockOneBtn);
+
+    const grid = document.createElement('div');
+    grid.className = 'locked-shop-grid';
+    for (const offer of group.offers || []) {
+      const slotEl = document.createElement('div');
+      slotEl.className = 'locked-shop-slot';
+      const color = rarityColors[offer.rarity] || '#888';
+      slotEl.style.borderColor = color;
+
+      const topRow = document.createElement('div');
+      topRow.className = 'locked-shop-slot-top';
+      const tierEl = document.createElement('span');
+      tierEl.className = 'locked-shop-tier';
+      tierEl.style.color = color;
+      tierEl.textContent = tierShort[offer.rarity - 4] || `R${offer.rarity}`;
+      topRow.append(tierEl);
+      if (offer.discount > 0 && discountBadgeText[offer.discount]) {
+        const disc = document.createElement('span');
+        disc.className = 'locked-shop-disc' + (offer.discount === 3 ? ' half-off' : '');
+        disc.textContent = discountBadgeText[offer.discount];
+        topRow.append(disc);
+      }
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'locked-shop-slot-name';
+      nameEl.textContent = offer.name || `#${offer.type}`;
+      nameEl.title = `${shopTierLabels[offer.rarity - 4] || ''} ${offer.name || ''}`;
+
+      const priceEl = document.createElement('div');
+      priceEl.className = 'locked-shop-slot-price';
+      priceEl.textContent = offer.price > 0 ? `${offer.price.toLocaleString('zh-CN')}★` : '—';
+
+      slotEl.append(topRow, nameEl, priceEl);
+      grid.append(slotEl);
+    }
+
+    const playersEl = document.createElement('div');
+    playersEl.className = 'locked-shop-players muted';
+    const samples = group.sampleNames || [];
+    const shown = samples.slice(0, 12).join('、');
+    const extra = group.accountCount > samples.slice(0, 12).length
+      ? ` 等共 ${group.accountCount} 人`
+      : `（共 ${group.accountCount} 人）`;
+    playersEl.textContent = samples.length ? `锁定玩家：${shown}${extra}` : `共 ${group.accountCount} 人锁定`;
+
+    card.append(head, grid, playersEl);
+    container.append(card);
+  }
+}
+
+async function loadLockedShops() {
+  if (!$('locked-shops-section') || !state.authorized) return;
+  try {
+    const data = await api('shop/locked');
+    state.lockedShops = Array.isArray(data.lockedGroups) ? data.lockedGroups : [];
+    state.lockedShopsTotal = Number(data.totalLockedAccounts || 0);
+    pruneLockedShopSelection();
+    renderLockedShops();
+    message('locked-shop-status', '');
+  } catch (error) {
+    message('locked-shop-status', error.message, true);
+  }
+}
+
+async function unlockLockedShopSignatures(signatures, label) {
+  if (!signatures.length) return;
+  const note = window.prompt(
+    `确定强制解锁「${label}」的个人锁定商店吗？\n解锁后这些玩家将立即同步最新公共商店，其他锁定商店不受影响，且支持一键撤销。\n\n可填写备注（留空跳过）：`,
+    '',
+  );
+  if (note === null) return;
+  const btn = $('locked-shop-unlock-selected');
+  if (btn) btn.disabled = true;
+  message('locked-shop-status', '');
+  try {
+    const res = await api('shop/unlock-locked', {
+      method: 'POST',
+      body: JSON.stringify({ signatures, note: note.trim() }),
+    });
+    for (const sig of signatures) lockedShopSelected.delete(sig);
+    state.lastShopUnlock = {
+      auditId: res.auditId,
+      matchedGroups: res.matchedGroups,
+      unlockedAccounts: res.unlockedAccounts,
+    };
+    const banner = $('locked-shop-last-undo');
+    if (banner) {
+      banner.hidden = false;
+      $('locked-shop-last-undo-text').textContent =
+        `刚刚解锁了 ${res.matchedGroups} 个排版（${res.unlockedAccounts} 人已同步新商店 · 记录 #${res.auditId}）`;
+    }
+    const text = `已精准解锁 ${res.matchedGroups} 个排版，共 ${res.unlockedAccounts} 名玩家已切换至当前商店（#${res.auditId}，可撤销）。`;
+    message('locked-shop-status', text);
+    toast(text);
+    await loadLockedShops();
+  } catch (error) {
+    message('locked-shop-status', error.message, true);
+    toast(error.message, true);
+  } finally {
+    updateLockedShopActionBar();
+  }
+}
+
+$('reload-locked-shops')?.addEventListener('click', loadLockedShops);
+$('locked-shop-search')?.addEventListener('input', renderLockedShops);
+$('locked-shop-rarity')?.addEventListener('change', renderLockedShops);
+$('locked-shop-discount')?.addEventListener('change', renderLockedShops);
+$('locked-shop-select-all')?.addEventListener('click', () => {
+  for (const g of filteredLockedShopGroups()) lockedShopSelected.add(g.signature);
+  renderLockedShops();
+});
+$('locked-shop-clear-sel')?.addEventListener('click', () => {
+  lockedShopSelected.clear();
+  renderLockedShops();
+});
+$('locked-shop-unlock-selected')?.addEventListener('click', () => {
+  const sigs = [...lockedShopSelected];
+  if (!sigs.length) return;
+  const accounts = (state.lockedShops || [])
+    .filter((g) => lockedShopSelected.has(g.signature))
+    .reduce((sum, g) => sum + (g.accountCount || 0), 0);
+  unlockLockedShopSignatures(sigs, `已选 ${sigs.length} 个排版（${accounts} 人）`);
+});
+$('locked-shop-last-undo-btn')?.addEventListener('click', async () => {
+  if (!state.lastShopUnlock?.auditId) return;
+  const ok = await undoAuditEntry(state.lastShopUnlock.auditId);
+  if (ok) {
+    state.lastShopUnlock = null;
+    if ($('locked-shop-last-undo')) $('locked-shop-last-undo').hidden = true;
+    await loadLockedShops();
+  }
+});
+$('open-locked-shops')?.addEventListener('click', () => {
+  if (!state.shopLive) loadShopLive();
+  $('locked-shops-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 async function loadShopLive() {
   if (!$('shop-live-card') || !state.authorized) return;
@@ -4822,7 +5125,9 @@ updateBatchLevelSummary();
 
 /* ==================== AUDIT LOG & UNDO ==================== */
 const auditActionLabels = {
-  spawn: '刷怪',
+  spawn: '控制台刷怪',
+  spawn_mob: '聊天刷怪',
+  spawn_sacrifice: '血祭召唤',
   broadcast_grant: '全服发放',
   broadcast_level: '批量调级',
   bulk_grant: '单人批量发放',
@@ -4837,6 +5142,8 @@ const auditActionLabels = {
   settings: '全局设置',
   shop_refresh: '商店刷新',
   shop_edit: '商店编辑',
+  shop_unlock: '解锁锁定商店',
+  skin_reset: '重置皮肤',
   unique_cooldown: 'Unique 冷却',
   server_restart: '计划重启',
   server_shutdown: '计划关服',
@@ -4972,11 +5279,17 @@ async function undoAuditEntry(id) {
   message('audit-status', '');
   try {
     const result = await api(`audit/${id}/undo`, { method: 'POST', body: '{}' });
-    const doneText = result.action === 'spawn'
-      ? `已撤销刷怪 #${id}，共清除 ${result.despawned} 只存活怪物。`
-      : result.action === 'starter_grant'
-        ? `已撤销初始花瓣修改 #${id}。`
-        : `已撤销操作 #${id}，共回滚 ${result.restoredAccounts} 个账号，在线玩家已同步。`;
+    const isSpawnUndo =
+      result.action === 'spawn' ||
+      result.action === 'spawn_mob' ||
+      result.action === 'spawn_sacrifice';
+    const doneText = isSpawnUndo
+      ? `已撤销刷怪 #${id}，共清除 ${result.despawned} 只存活怪物（含衍生蛋与召唤物）。`
+      : result.action === 'shop_unlock'
+        ? `已撤销锁定商店解锁 #${id}，共恢复 ${result.restoredAccounts} 名玩家的个人锁定商店。`
+        : result.action === 'starter_grant'
+          ? `已撤销初始花瓣修改 #${id}。`
+          : `已撤销操作 #${id}，共回滚 ${result.restoredAccounts} 个账号，在线玩家已同步。`;
     toast(doneText);
     if (state.view === 'audit') message('audit-status', doneText);
     if (state.view === 'broadcast') message('broadcast-status', doneText);
@@ -4989,6 +5302,11 @@ async function undoAuditEntry(id) {
       state.lastBatchLevel = null;
       if ($('blvl-last-card')) $('blvl-last-card').hidden = true;
     }
+    if (state.lastShopUnlock?.auditId === id) {
+      state.lastShopUnlock = null;
+      if ($('locked-shop-last-undo')) $('locked-shop-last-undo').hidden = true;
+    }
+    if (result.action === 'shop_unlock') await loadLockedShops();
     if (state.user) loadUser(state.user.id);
     if (result.action === 'starter_grant' && state.starter) loadStarter();
     await Promise.all([loadAudit(), refreshUsers()]);
@@ -5505,6 +5823,336 @@ $('ops-cancel-lifecycle')?.addEventListener('click', async () => {
   } catch (error) {
     message('ops-status', error.message, true);
     toast(error.message, true);
+  }
+});
+
+$('ops-reset-all-skins-btn')?.addEventListener('click', async () => {
+  if (!window.confirm('确定一键重置全服所有玩家的自定义花朵皮肤吗？（包含已离线或切图残留的玩家，立即生效）')) {
+    return;
+  }
+  const btn = $('ops-reset-all-skins-btn');
+  btn.disabled = true;
+  message('ops-skins-status', '');
+  try {
+    const res = await api('skins/reset', { method: 'POST', body: '{}' });
+    const text = `已重置全服自定义皮肤，共清除 ${res.cleared} 条皮肤记录（覆盖 ${res.worlds} 张地图，#${res.auditId}）。`;
+    message('ops-skins-status', text);
+    toast(text);
+  } catch (error) {
+    message('ops-skins-status', error.message, true);
+    toast(error.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ==================== MULTI-IP ALT INSPECTION & BATCH BAN ==================== */
+const multiIpDialog = $('multi-ip-dialog');
+const multiIpState = {
+  groups: [],
+  meta: null,
+  selected: new Set(),
+  loading: false,
+};
+
+function visibleMultiIpGroups() {
+  const hideBanned = Boolean($('mip-hide-banned')?.checked);
+  return (multiIpState.groups || []).filter((g) => !hideBanned || g.unbannedCount > 0);
+}
+
+function updateMultiIpSubmitState() {
+  const btn = $('mip-submit');
+  if (!btn) return;
+  const dur = $('mip-duration')?.value || 'permanent';
+  const count = multiIpState.selected.size;
+  btn.disabled = count === 0 || multiIpState.loading;
+  btn.textContent =
+    dur === '0'
+      ? `确认批量解封 (${count} 人)`
+      : `确认批量封禁 (${count} 人)`;
+  btn.classList.toggle('danger', dur !== '0');
+}
+
+function renderMultiIp() {
+  const container = $('mip-groups');
+  const emptyEl = $('mip-empty');
+  if (!container) return;
+  const groups = visibleMultiIpGroups();
+  const meta = multiIpState.meta;
+  if ($('mip-summary')) {
+    if (multiIpState.loading) {
+      $('mip-summary').textContent = '正在扫描在线会话与近期活动日志…';
+    } else if (meta) {
+      const scanInfo =
+        meta.hours > 0
+          ? `扫描 ${meta.scannedFiles} 个日志文件 / ${Number(meta.scannedLines || 0).toLocaleString('zh-CN')} 行${meta.scanTruncated ? '（已截断）' : ''}`
+          : '仅实时在线会话';
+      $('mip-summary').textContent =
+        `共命中 ${meta.totalGroups} 个 IP 簇（当前显示 ${groups.length} 个） · 已勾选 ${multiIpState.selected.size} 个账号 · ${scanInfo}`;
+    }
+  }
+  container.replaceChildren();
+  if (emptyEl) emptyEl.hidden = multiIpState.loading || groups.length > 0;
+  for (const group of groups) {
+    const card = document.createElement('div');
+    card.className = 'mip-group';
+
+    const head = document.createElement('div');
+    head.className = 'mip-group-head';
+
+    const info = document.createElement('div');
+    info.className = 'mip-group-info';
+    const ipEl = document.createElement('strong');
+    ipEl.className = 'mono';
+    ipEl.textContent = group.ip;
+    const statsEl = document.createElement('span');
+    statsEl.className = 'muted';
+    statsEl.textContent =
+      `${group.accountCount} 账号 · 在图 ${group.playingCount} · 在线 ${group.onlineCount} · 0击杀 ${group.zeroKillCount} · 合计 ${Number(group.totalStars || 0).toLocaleString('zh-CN')}★`;
+    info.append(ipEl, statsEl);
+
+    const actions = document.createElement('div');
+    actions.className = 'shop-actions-row';
+    const keepMainBtn = document.createElement('button');
+    keepMainBtn.type = 'button';
+    keepMainBtn.className = 'chip-btn accent';
+    keepMainBtn.textContent = '保大号选小号';
+    keepMainBtn.addEventListener('click', () => {
+      const elig = (group.accounts || []).filter((a) => !a.isAdmin && !a.banned);
+      if (elig.length > 1) {
+        multiIpState.selected.delete(elig[0].id);
+        for (let i = 1; i < elig.length; ++i) multiIpState.selected.add(elig[i].id);
+      }
+      renderMultiIp();
+    });
+    const selAllBtn = document.createElement('button');
+    selAllBtn.type = 'button';
+    selAllBtn.className = 'chip-btn';
+    selAllBtn.textContent = '全选此 IP';
+    selAllBtn.addEventListener('click', () => {
+      for (const a of group.accounts || []) {
+        if (!a.isAdmin) multiIpState.selected.add(a.id);
+      }
+      renderMultiIp();
+    });
+    actions.append(keepMainBtn, selAllBtn);
+    head.append(info, actions);
+
+    const list = document.createElement('div');
+    list.className = 'mip-account-list';
+    (group.accounts || []).forEach((acc, idx) => {
+      const row = document.createElement('label');
+      row.className = 'mip-account-row';
+      if (acc.banned) row.classList.add('is-banned');
+      if (multiIpState.selected.has(acc.id)) row.classList.add('is-selected');
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.disabled = Boolean(acc.isAdmin);
+      cb.checked = !acc.isAdmin && multiIpState.selected.has(acc.id);
+      cb.addEventListener('change', () => {
+        if (cb.checked) multiIpState.selected.add(acc.id);
+        else multiIpState.selected.delete(acc.id);
+        row.classList.toggle('is-selected', cb.checked);
+        updateMultiIpSubmitState();
+        if ($('mip-summary') && multiIpState.meta) {
+          renderMultiIpSummaryOnly();
+        }
+      });
+
+      const nameWrap = document.createElement('span');
+      nameWrap.className = 'mip-acc-name';
+      nameWrap.textContent = acc.name || acc.id;
+      nameWrap.title = `${acc.name || '(未命名)'} · ID: ${acc.id} · 创建: ${acc.createdAt || '—'}`;
+
+      const lvlEl = document.createElement('span');
+      lvlEl.className = 'mip-tag' + (idx === 0 && !acc.banned ? ' main' : '');
+      lvlEl.textContent = `Lv.${acc.level}` + (idx === 0 && group.accounts.length > 1 ? ' 主号' : '');
+
+      const starsEl = document.createElement('span');
+      const suspiciousStars = !acc.hasGameplay && acc.stars >= 10000;
+      starsEl.className = 'mip-tag' + (suspiciousStars ? ' warn' : '');
+      starsEl.textContent = `${Number(acc.stars || 0).toLocaleString('zh-CN')}★`;
+
+      row.append(cb, nameWrap, lvlEl, starsEl);
+
+      if (acc.playing) {
+        const t = document.createElement('span');
+        t.className = 'mip-tag online';
+        t.textContent = `在图·${mapName(acc.map)}`;
+        row.append(t);
+      } else if (acc.online) {
+        const t = document.createElement('span');
+        t.className = 'mip-tag';
+        t.textContent = '大厅在线';
+        row.append(t);
+      }
+      if (!acc.hasGameplay) {
+        const t = document.createElement('span');
+        t.className = 'mip-tag warn';
+        t.textContent = '0击杀';
+        row.append(t);
+      }
+      if (acc.banned) {
+        const t = document.createElement('span');
+        t.className = 'mip-tag danger';
+        t.textContent = '已封禁';
+        row.append(t);
+      }
+      if (acc.isAdmin) {
+        const t = document.createElement('span');
+        t.className = 'mip-tag accent';
+        t.textContent = '管理员';
+        row.append(t);
+      }
+      if (acc.device) {
+        const dev = document.createElement('span');
+        dev.className = 'mip-acc-meta muted';
+        dev.textContent = acc.device;
+        row.append(dev);
+      }
+      if (acc.lastSeenMs) {
+        const ts = document.createElement('span');
+        ts.className = 'mip-acc-meta muted';
+        ts.textContent = new Date(acc.lastSeenMs).toLocaleString('zh-CN', {
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        });
+        row.append(ts);
+      }
+      list.append(row);
+    });
+
+    card.append(head, list);
+    container.append(card);
+  }
+  updateMultiIpSubmitState();
+}
+
+function renderMultiIpSummaryOnly() {
+  const meta = multiIpState.meta;
+  if (!meta || !$('mip-summary')) return;
+  const groups = visibleMultiIpGroups();
+  const scanInfo =
+    meta.hours > 0
+      ? `扫描 ${meta.scannedFiles} 个日志文件 / ${Number(meta.scannedLines || 0).toLocaleString('zh-CN')} 行${meta.scanTruncated ? '（已截断）' : ''}`
+      : '仅实时在线会话';
+  $('mip-summary').textContent =
+    `共命中 ${meta.totalGroups} 个 IP 簇（当前显示 ${groups.length} 个） · 已勾选 ${multiIpState.selected.size} 个账号 · ${scanInfo}`;
+}
+
+async function loadMultiIp() {
+  if (!state.authorized) return;
+  multiIpState.loading = true;
+  message('mip-status', '');
+  renderMultiIp();
+  try {
+    const hours = Number($('mip-hours')?.value ?? 24);
+    const minAccounts = Number($('mip-min')?.value ?? 2);
+    const query = ($('mip-query')?.value || '').trim();
+    const qs = new URLSearchParams({
+      hours: String(hours),
+      minAccounts: String(minAccounts),
+    });
+    if (query) qs.set('query', query);
+    const data = await api(`users/multi-accounts?${qs.toString()}`);
+    multiIpState.groups = data.groups || [];
+    multiIpState.meta = data;
+    const valid = new Set();
+    for (const g of multiIpState.groups) {
+      for (const a of g.accounts || []) valid.add(a.id);
+    }
+    for (const id of [...multiIpState.selected]) {
+      if (!valid.has(id)) multiIpState.selected.delete(id);
+    }
+  } catch (error) {
+    message('mip-status', error.message, true);
+  } finally {
+    multiIpState.loading = false;
+    renderMultiIp();
+  }
+}
+
+function openMultiIpDialog(initialQuery = '') {
+  if (!multiIpDialog) return;
+  multiIpState.selected.clear();
+  if ($('mip-query')) $('mip-query').value = initialQuery || '';
+  if (initialQuery && $('mip-min')) {
+    $('mip-min').value = '2';
+  }
+  multiIpDialog.showModal();
+  loadMultiIp();
+}
+
+$('open-multi-ip')?.addEventListener('click', () => openMultiIpDialog(''));
+$('mip-close')?.addEventListener('click', () => multiIpDialog?.close());
+$('mip-cancel')?.addEventListener('click', () => multiIpDialog?.close());
+$('mip-reload')?.addEventListener('click', loadMultiIp);
+$('mip-hours')?.addEventListener('change', loadMultiIp);
+$('mip-min')?.addEventListener('change', loadMultiIp);
+$('mip-hide-banned')?.addEventListener('change', renderMultiIp);
+$('mip-duration')?.addEventListener('change', updateMultiIpSubmitState);
+$('mip-query')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    loadMultiIp();
+  }
+});
+$('mip-keep-main-all')?.addEventListener('click', () => {
+  for (const g of visibleMultiIpGroups()) {
+    const elig = (g.accounts || []).filter((a) => !a.isAdmin && !a.banned);
+    if (elig.length > 1) {
+      multiIpState.selected.delete(elig[0].id);
+      for (let i = 1; i < elig.length; ++i) multiIpState.selected.add(elig[i].id);
+    }
+  }
+  renderMultiIp();
+});
+$('mip-select-zero-kill')?.addEventListener('click', () => {
+  for (const g of visibleMultiIpGroups()) {
+    for (const a of g.accounts || []) {
+      if (!a.isAdmin && !a.banned && !a.hasGameplay) {
+        multiIpState.selected.add(a.id);
+      }
+    }
+  }
+  renderMultiIp();
+});
+$('mip-clear-sel')?.addEventListener('click', () => {
+  multiIpState.selected.clear();
+  renderMultiIp();
+});
+$('mip-submit')?.addEventListener('click', async () => {
+  const userIds = [...multiIpState.selected];
+  if (!userIds.length || multiIpState.loading) return;
+  const durRaw = $('mip-duration')?.value || 'permanent';
+  const durationSeconds = durRaw === 'permanent' ? null : Number(durRaw);
+  const note = ($('mip-note')?.value || '').trim();
+  const actionLabel = durationSeconds === 0 ? '批量解除封禁' : '批量封禁并立即踢下线';
+  if (!window.confirm(`确定对已勾选的 ${userIds.length} 个账号执行「${actionLabel}」吗？（自动跳过管理员，可在操作记录中一键撤销）`)) {
+    return;
+  }
+  multiIpState.loading = true;
+  updateMultiIpSubmitState();
+  message('mip-status', '');
+  try {
+    const res = await api('batch-ban', {
+      method: 'POST',
+      body: JSON.stringify({ userIds, durationSeconds, note }),
+    });
+    const text = `已完成：影响 ${res.affectedAccounts} 个账号${res.skippedAdmins ? `（跳过 ${res.skippedAdmins} 名管理员）` : ''} · 记录 #${res.auditId}（可撤销）。`;
+    message('mip-status', text);
+    toast(text);
+    multiIpState.selected.clear();
+    await Promise.all([loadMultiIp(), refreshUsers()]);
+  } catch (error) {
+    message('mip-status', error.message, true);
+  } finally {
+    multiIpState.loading = false;
+    updateMultiIpSubmitState();
   }
 });
 
