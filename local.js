@@ -5592,6 +5592,7 @@
     let latestData = null;
     let appliedVersion = '';
     let appliedBuffer = null;
+    let shopTablePtr = 0;
     let inFlight = false;
     let disabled = false;
     let lastSuccessAt = 0;
@@ -5664,10 +5665,16 @@
     };
 
     const applyIfReady = () => {
-      const { HEAPU8: bytes, HEAPF32: floats, HEAPF64: doubles } = runtime;
+      let { HEAPU8: bytes, HEAPU32: words, HEAPF32: floats, HEAPF64: doubles } = runtime;
       if (!bytes || !floats || !doubles || !latestData) return;
       if (bytes.length <= PETAL_PRICE_INIT_FLAG || bytes[PETAL_PRICE_INIT_FLAG] === 0) return;
+      const tableGlobal = runtime.asm && runtime.asm.__world_shop_table_ptr;
+      const hasTableGlobal =
+        typeof tableGlobal === 'object' && tableGlobal !== null && 'value' in tableGlobal;
       let needsReapply = appliedVersion !== latestData.version || appliedBuffer !== bytes.buffer;
+      if (!needsReapply && hasTableGlobal && Number(tableGlobal.value) === 0 && typeof runtime.asm?.Qf === 'function') {
+        needsReapply = true;
+      }
       if (!needsReapply && latestData.petalMultipliers &&
           Object.prototype.hasOwnProperty.call(latestData.petalMultipliers, String(SACRIFICE_PETAL_TYPE))) {
         const expectedSac = Math.fround(Number(latestData.petalMultipliers[String(SACRIFICE_PETAL_TYPE)]));
@@ -5677,6 +5684,16 @@
         }
       }
       if (!needsReapply) return;
+      if (hasTableGlobal && typeof runtime.asm?.Qf === 'function') {
+        if (!shopTablePtr) {
+          shopTablePtr = runtime.asm.Qf((PETAL_MAX_TYPE + 1) * 4 * 4) >>> 0;
+          // Re-read heap views in case malloc triggered memory.grow.
+          ({ HEAPU8: bytes, HEAPU32: words, HEAPF32: floats, HEAPF64: doubles } = runtime);
+        }
+        if (shopTablePtr) {
+          tableGlobal.value = shopTablePtr;
+        }
+      }
       snapshotOriginals(floats, doubles);
       const bases =
         Array.isArray(latestData.rarityBasePrices) && latestData.rarityBasePrices.length === 4
@@ -5700,6 +5717,32 @@
           if (Number.isFinite(parsed) && parsed >= 0) value = Math.fround(parsed);
         }
         floats[(PETAL_PRICE_BASE_ADDR + type * PETAL_PRICE_STRIDE) >>> 2] = value;
+      }
+      if (shopTablePtr && words && shopTablePtr + (PETAL_MAX_TYPE + 1) * 4 * 4 <= bytes.length) {
+        const baseIdx = shopTablePtr >>> 2;
+        words.fill(0, baseIdx, baseIdx + (PETAL_MAX_TYPE + 1) * 4);
+        const rarityMap =
+          latestData.petalRarityPrices && typeof latestData.petalRarityPrices === 'object'
+            ? latestData.petalRarityPrices
+            : null;
+        if (rarityMap) {
+          for (let type = 1; type <= PETAL_MAX_TYPE; ++type) {
+            const arr = rarityMap[String(type)];
+            if (!Array.isArray(arr)) continue;
+            for (let slot = 0; slot < 4; ++slot) {
+              const raw = arr[slot];
+              if (raw === null || raw === undefined) continue;
+              const parsed = Number(raw);
+              if (!Number.isFinite(parsed) || parsed < 0) continue;
+              const entryIdx = baseIdx + type * 4 + slot;
+              if (parsed === 0) {
+                words[entryIdx] = 0xFFFFFFFF;
+              } else {
+                words[entryIdx] = Math.min(0xFFFFFFFE, Math.floor(parsed)) >>> 0;
+              }
+            }
+          }
+        }
       }
       appliedVersion = latestData.version;
       appliedBuffer = bytes.buffer;
@@ -5758,12 +5801,14 @@
           const version = String(payload.version ?? '') + '|' +
             JSON.stringify(payload.rarityBasePrices ?? []) + '|' +
             JSON.stringify(payload.craftChances ?? []) + '|' +
-            JSON.stringify(payload.petalMultipliers ?? {});
+            JSON.stringify(payload.petalMultipliers ?? {}) + '|' +
+            JSON.stringify(payload.petalRarityPrices ?? {});
           latestData = {
             version,
             rarityBasePrices: payload.rarityBasePrices,
             craftChances: payload.craftChances,
             petalMultipliers: payload.petalMultipliers,
+            petalRarityPrices: payload.petalRarityPrices,
           };
           applyIfReady();
           syncCraftChanceTable();

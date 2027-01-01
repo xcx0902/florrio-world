@@ -37,7 +37,7 @@ const state = {
   opsLoading: false,
   view: 'users',
   performanceLoading: false,
-  syncedAt: { users: '', performance: '', settings: '', audit: '', ops: '' },
+  syncedAt: { users: '', shop: '', performance: '', settings: '', audit: '', ops: '' },
 };
 const errors = {
   'invalid-token': '当前账号未登录或已失效，请先在同一地址登录游戏。',
@@ -92,6 +92,8 @@ const errors = {
   'cdn-sync-timeout': 'Cloudflare Pages CDN 同步超时，请稍后重试。',
   'cannot-demote-self': '不能撤销自己的管理员权限。',
   'cannot-kick-self': '不能踢出当前正在操作的自己。',
+  'cannot-reset-self-password': '不能在后台强改自己的密码，请前往 /register 页面自助重设。',
+  'invalid-password': '密码长度须为 8 至 128 个 UTF-8 字节，且不能包含空字符。',
   'player-offline': '目标玩家当前不在线。',
   'player-not-playing': '目标玩家尚未进入地图。',
   'player-not-alive': '目标玩家当前未处于存活状态。',
@@ -2055,6 +2057,198 @@ $('ban-form').addEventListener('submit', (event) => {
 });
 $('unban-user').addEventListener('click', () => saveBan(0));
 
+function generateStrongPassword(length = 12) {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const bytes = new Uint8Array(length);
+  if (window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < length; ++i) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  let out = '';
+  for (let i = 0; i < length; ++i) out += alphabet[bytes[i] % alphabet.length];
+  return out;
+}
+
+function renderPasswordResetPanel(resetInputs = false) {
+  const form = $('password-reset-form');
+  const fields = $('password-reset-fields');
+  if (!form || !fields) return;
+  const user = state.user;
+  const isSelf = Boolean(user && state.selfId && user.id === state.selfId);
+  const passkeys = Math.max(0, Number(user?.passkeyCount) || 0);
+  const hasPw = Boolean(user?.hasPassword);
+  const pill = $('password-auth-pill');
+  if (pill) {
+    if (!user) {
+      pill.textContent = '';
+      pill.classList.remove('has-passkey', 'no-password');
+    } else {
+      const pwText = hasPw ? '已设密码' : '未设密码(游客)';
+      const pkText = passkeys > 0 ? `Passkey ×${passkeys}` : '无 Passkey';
+      pill.textContent = `${pwText} · ${pkText}`;
+      pill.classList.toggle('has-passkey', passkeys > 0);
+      pill.classList.toggle('no-password', !hasPw);
+      pill.title =
+        passkeys > 0
+          ? '该账号已绑定 Passkey；若疑似被盗号，请保持勾选「同时清除 Passkey」以防盗号者回登。'
+          : '该账号当前未绑定 Passkey。';
+    }
+  }
+  const hint = $('password-reset-hint');
+  if (hint) {
+    hint.textContent = isSelf
+      ? '当前为自己账号，不能在管理页强制改密；请前往 /register 页面自助重设密码。'
+      : '强制改密会立即轮换登录 Token 并踢出该账号所有在线会话；审计记录不保存明文密码。';
+  }
+  fields.disabled = state.saving || !user || isSelf;
+  if (resetInputs) {
+    const input = $('admin-reset-password');
+    if (input) {
+      input.value = '';
+      input.type = 'password';
+    }
+    const toggle = $('admin-reset-pw-toggle');
+    if (toggle) {
+      toggle.textContent = '显示';
+      toggle.setAttribute('aria-pressed', 'false');
+    }
+    if ($('admin-reset-pw-note')) $('admin-reset-pw-note').value = '';
+    if ($('admin-reset-clear-passkeys')) $('admin-reset-clear-passkeys').checked = true;
+    if ($('admin-reset-pw-result')) $('admin-reset-pw-result').hidden = true;
+    if ($('admin-reset-pw-output')) $('admin-reset-pw-output').textContent = '';
+    message('password-reset-status', '');
+  }
+}
+
+$('admin-reset-pw-toggle')?.addEventListener('click', (event) => {
+  const input = $('admin-reset-password');
+  if (!input) return;
+  const shown = input.type === 'password';
+  input.type = shown ? 'text' : 'password';
+  event.currentTarget.textContent = shown ? '隐藏' : '显示';
+  event.currentTarget.setAttribute('aria-pressed', String(shown));
+});
+
+$('admin-reset-pw-gen')?.addEventListener('click', () => {
+  const input = $('admin-reset-password');
+  if (!input) return;
+  input.value = generateStrongPassword(12);
+  input.type = 'text';
+  const toggle = $('admin-reset-pw-toggle');
+  if (toggle) {
+    toggle.textContent = '隐藏';
+    toggle.setAttribute('aria-pressed', 'true');
+  }
+  input.focus();
+  input.select();
+  message('password-reset-status', '');
+});
+
+$('admin-reset-pw-copy')?.addEventListener('click', async () => {
+  const val = $('admin-reset-password')?.value || '';
+  if (!val) {
+    toast('请先输入或随机生成新密码');
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(val);
+    toast('已复制新密码');
+  } catch {
+    toast('复制失败，请手动选中复制');
+  }
+});
+
+$('admin-reset-pw-copy-out')?.addEventListener('click', async () => {
+  const val = $('admin-reset-pw-output')?.textContent || '';
+  if (!val) return;
+  try {
+    await navigator.clipboard.writeText(val);
+    toast('已复制生效密码');
+  } catch {
+    toast('复制失败，请手动选中复制');
+  }
+});
+
+$('admin-reset-pw-dismiss')?.addEventListener('click', () => {
+  if ($('admin-reset-pw-result')) $('admin-reset-pw-result').hidden = true;
+  if ($('admin-reset-pw-output')) $('admin-reset-pw-output').textContent = '';
+});
+
+$('password-reset-form')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const user = state.user;
+  if (!user || state.saving) return;
+  const password = $('admin-reset-password')?.value || '';
+  const byteLen = new TextEncoder().encode(password).length;
+  if (byteLen < 8 || byteLen > 128 || password.includes('\0')) {
+    message('password-reset-status', errors['invalid-password'], true);
+    return;
+  }
+  const clearPasskeys = Boolean($('admin-reset-clear-passkeys')?.checked);
+  const note = ($('admin-reset-pw-note')?.value || '').trim();
+  const targetLabel = user.name || user.id.slice(0, 12);
+  const confirmMsg =
+    `确定强制重设 ${targetLabel} 的密码吗？\n\n` +
+    `• 原密码和旧登录 Token 会立即失效\n` +
+    `• 当前在线连接会立即被踢下线\n` +
+    (clearPasskeys ? '• 该账号已绑定的 Passkey 将被一并清除\n' : '• 保留该账号已绑定的 Passkey\n') +
+    `• 审计日志不记录明文密码，请妥善将新密码发给玩家本人`;
+  if (!window.confirm(confirmMsg)) return;
+
+  state.saving = true;
+  renderPasswordResetPanel(false);
+  renderUserOps();
+  if ($('ban-fields')) $('ban-fields').disabled = true;
+  if ($('user-fields')) $('user-fields').disabled = true;
+  if ($('close-editor')) $('close-editor').disabled = true;
+  message('password-reset-status', '');
+  try {
+    const body = { password, clearPasskeys };
+    if (note) body.note = note;
+    const result = await api(`users/${user.id}/reset-password`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    const parts = [
+      '已强制改密并轮换 Token',
+      result.kicked > 0 ? `踢出 ${result.kicked} 个在线连接` : '目标当前离线',
+      clearPasskeys
+        ? result.clearedPasskeys > 0
+          ? `清除 ${result.clearedPasskeys} 个 Passkey`
+          : '无绑定 Passkey'
+        : '保留原 Passkey',
+      `#${result.auditId}`,
+    ];
+    const summary = parts.join(' · ') + '。';
+    message('password-reset-status', summary);
+    toast(summary);
+    if ($('admin-reset-pw-output')) $('admin-reset-pw-output').textContent = password;
+    if ($('admin-reset-pw-result')) $('admin-reset-pw-result').hidden = false;
+    if ($('admin-reset-password')) $('admin-reset-password').value = '';
+    if ($('admin-reset-pw-note')) $('admin-reset-pw-note').value = '';
+    await refreshUsers();
+    if (state.user?.id === user.id) {
+      const refreshed = await api('users/' + user.id);
+      state.user = { ...state.user, ...refreshed };
+      $('editor-meta').textContent =
+        `${state.user.online ? '在线' : '离线'} · ${state.user.map ? mapName(state.user.map) : '无地图'} · ${state.user.guild?.name || '无公会'}`;
+      renderBan();
+      renderHel();
+    }
+  } catch (error) {
+    message('password-reset-status', error.message, true);
+  } finally {
+    state.saving = false;
+    if ($('ban-fields')) $('ban-fields').disabled = false;
+    if ($('user-fields')) $('user-fields').disabled = false;
+    if ($('close-editor')) $('close-editor').disabled = false;
+    renderPasswordResetPanel(false);
+    renderUserOps();
+    renderUsers(false);
+  }
+});
+
 function selectUser(id) {
   if (state.user && state.user.id !== id && $('user-dirty').textContent) {
     if (!window.confirm('当前用户有未保存修改，确定切换并放弃未保存的草稿吗？')) return;
@@ -2084,6 +2278,7 @@ async function loadUser(id) {
     renderBan();
     renderHel();
     renderUserOps();
+    renderPasswordResetPanel(switching);
     renderForgedUniques(user.forgedUniques);
     $('editor-placeholder').hidden = true;
     $('editor-content').hidden = false;
@@ -2368,6 +2563,7 @@ function applyMaxLevelBounds(cap) {
 
 async function loadSettings() {
   $('settings-fields').disabled = true;
+  if ($('shop-rules-fields')) $('shop-rules-fields').disabled = true;
   try {
     state.settings = await api('settings');
     $('allow-guests').checked = state.settings.allowGuests;
@@ -2395,16 +2591,20 @@ async function loadSettings() {
     renderUniqueCooldowns(state.settings);
     renderInventory('settings', state.settings.bugRewardPool);
     $('settings-dirty').textContent = '';
+    if ($('shop-rules-dirty')) $('shop-rules-dirty').textContent = '';
     state.syncedAt.settings = '更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
     updateRefresh();
     message('settings-status', '');
-    loadShopLive();
+    message('shop-rules-status', '');
+    if (!state.shopLive) loadShopLive();
     return true;
   } catch (error) {
     message('settings-status', error.message, true);
+    message('shop-rules-status', error.message, true);
     return false;
   } finally {
     $('settings-fields').disabled = false;
+    if ($('shop-rules-fields')) $('shop-rules-fields').disabled = false;
   }
 }
 
@@ -2434,14 +2634,16 @@ async function refreshUsers() {
 function updateRefresh() {
   const performance = state.view === 'performance';
   const spawn = state.view === 'spawn';
+  const shop = state.view === 'shop';
   const settings = state.view === 'settings';
   const audit = state.view === 'audit';
   const ops = state.view === 'ops';
   const label = performance ? '刷新性能数据'
     : spawn ? '刷新地图'
-      : settings ? '刷新全局设置'
-        : ops ? '刷新运维状态'
-          : audit ? '刷新操作记录' : '刷新用户列表';
+      : shop ? '刷新商店数据'
+        : settings ? '刷新全局设置'
+          : ops ? '刷新运维状态'
+            : audit ? '刷新操作记录' : '刷新用户列表';
   $('refresh').disabled = performance ? state.performanceLoading
     : spawn ? spawnEditor.loading
       : ops ? state.opsLoading
@@ -2450,7 +2652,7 @@ function updateRefresh() {
   $('refresh').setAttribute('aria-label', label);
   $('sync-time').textContent = spawn
     ? ''
-    : state.syncedAt[performance ? 'performance' : settings ? 'settings' : ops ? 'ops' : audit ? 'audit' : 'users'];
+    : state.syncedAt[performance ? 'performance' : shop ? 'shop' : settings ? 'settings' : ops ? 'ops' : audit ? 'audit' : 'users'];
 }
 
 /* ==================== PERFORMANCE & TREND CHART ==================== */
@@ -3260,113 +3462,246 @@ $('starter-form').addEventListener('submit', async (event) => {
   }
 });
 
-$('settings-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
+function buildSettingsPayload() {
+  return {
+    version: state.settings.version,
+    allowGuests: $('allow-guests').checked,
+    cancelMarkConfinement: $('cancel-mark-confinement').checked,
+    baseDropMultiplier: Number($('base-drop-multiplier').value),
+    dailyLoginStars: $('daily-login-stars').valueAsNumber,
+    shopRarityCounts: shopCounts(),
+    shopRefreshSeconds: $('shop-refresh-seconds').valueAsNumber,
+    areaPerMob: $('area-per-mob').valueAsNumber,
+    areaPerMobOverrides: [...$('area-per-mob-overrides').querySelectorAll('input')]
+      .filter((field) => field.value !== '')
+      .map((field) => ({ map: field.dataset.map, areaPerMob: field.valueAsNumber })),
+    superSpawnCooldownSeconds: $('super-spawn-cooldown').valueAsNumber,
+    superSpawnCooldowns: [...$('super-spawn-overrides').querySelectorAll('input')]
+      .filter((field) => field.value !== '')
+      .map((field) => ({ type: Number(field.dataset.type), seconds: field.valueAsNumber })),
+    initialLevel: Number($('initial-level').value),
+    squadLevelLimit: Number($('squad-level-limit').value),
+    levelCap: Number($('level-cap')?.value || state.maxLevel),
+    tpMultiplier: Number($('tp-multiplier')?.value || 1),
+    forgeMinSeconds: $('forge-min-seconds').valueAsNumber,
+    forgeMaxSeconds: $('forge-max-seconds').valueAsNumber,
+    uniqueFixedCooldowns: [...$('unique-fixed-cooldowns').querySelectorAll('input')]
+      .filter((field) => field.value !== '')
+      .map((field) => ({ type: Number(field.dataset.type), seconds: field.valueAsNumber })),
+    gameplayTuning: readGameplayTuningFromForm(),
+    bugRewardPool: inventoryInput('settings'),
+  };
+}
+
+async function submitSettingsUpdate({ statusId = 'settings-status', successText = '全局设置已保存。' } = {}) {
   if (!state.settings) return;
   if ($('forge-min-seconds').valueAsNumber > $('forge-max-seconds').valueAsNumber) {
-    message('settings-status', errors['invalid-forge-cooldown'], true);
+    message(statusId, errors['invalid-forge-cooldown'], true);
     return;
   }
   $('settings-fields').disabled = true;
+  if ($('shop-rules-fields')) $('shop-rules-fields').disabled = true;
   try {
     await api('settings', {
       method: 'PUT',
-      body: JSON.stringify({
-        version: state.settings.version,
-        allowGuests: $('allow-guests').checked,
-        cancelMarkConfinement: $('cancel-mark-confinement').checked,
-        baseDropMultiplier: Number($('base-drop-multiplier').value),
-        dailyLoginStars: $('daily-login-stars').valueAsNumber,
-        shopRarityCounts: shopCounts(),
-        shopRefreshSeconds: $('shop-refresh-seconds').valueAsNumber,
-        areaPerMob: $('area-per-mob').valueAsNumber,
-        areaPerMobOverrides: [...$('area-per-mob-overrides').querySelectorAll('input')]
-          .filter((field) => field.value !== '')
-          .map((field) => ({ map: field.dataset.map, areaPerMob: field.valueAsNumber })),
-        superSpawnCooldownSeconds: $('super-spawn-cooldown').valueAsNumber,
-        superSpawnCooldowns: [...$('super-spawn-overrides').querySelectorAll('input')]
-          .filter((field) => field.value !== '')
-          .map((field) => ({ type: Number(field.dataset.type), seconds: field.valueAsNumber })),
-        initialLevel: Number($('initial-level').value),
-        squadLevelLimit: Number($('squad-level-limit').value),
-        levelCap: Number($('level-cap')?.value || state.maxLevel),
-        tpMultiplier: Number($('tp-multiplier')?.value || 1),
-        forgeMinSeconds: $('forge-min-seconds').valueAsNumber,
-        forgeMaxSeconds: $('forge-max-seconds').valueAsNumber,
-        uniqueFixedCooldowns: [...$('unique-fixed-cooldowns').querySelectorAll('input')]
-          .filter((field) => field.value !== '')
-          .map((field) => ({ type: Number(field.dataset.type), seconds: field.valueAsNumber })),
-        gameplayTuning: readGameplayTuningFromForm(),
-        bugRewardPool: inventoryInput('settings'),
-      }),
+      body: JSON.stringify(buildSettingsPayload()),
     });
     if (await loadSettings()) {
-      message('settings-status', '全局设置已保存。');
-      toast('全局设置已保存。');
+      message(statusId, successText);
+      toast(successText);
     }
   } catch (error) {
-    message('settings-status', error.message, true);
+    message(statusId, error.message, true);
   } finally {
     $('settings-fields').disabled = false;
+    if ($('shop-rules-fields')) $('shop-rules-fields').disabled = false;
   }
+}
+
+$('settings-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  await submitSettingsUpdate({ statusId: 'settings-status', successText: '全局设置已保存。' });
 });
 
-$('refresh-shop-now').addEventListener('click', async () => {
-  $('refresh-shop-now').disabled = true;
+$('shop-rules-form')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  await submitSettingsUpdate({ statusId: 'shop-rules-status', successText: '商店轮换规则已保存。' });
+});
+
+async function triggerShopRefreshNow(statusId) {
+  const btns = [$('refresh-shop-now'), $('shop-view-refresh-now')].filter(Boolean);
+  btns.forEach((b) => { b.disabled = true; });
   try {
     await api('shop/refresh', { method: 'POST', body: JSON.stringify({}) });
-    message('shop-refresh-status', '商店已刷新，倒计时已重置。');
-    toast('商店已刷新。');
+    message(statusId, '商店已随机刷新，倒计时已重置。');
+    toast('商店已随机刷新。');
     await loadShopLive();
   } catch (error) {
-    message('shop-refresh-status', error.message, true);
+    message(statusId, error.message, true);
+    toast(error.message, true);
   } finally {
-    $('refresh-shop-now').disabled = false;
+    btns.forEach((b) => { b.disabled = false; });
   }
-});
+}
 
-$('open-shop-live')?.addEventListener('click', () => {
-  const card = $('shop-live-card');
-  card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  pulseHighlight(card);
-});
+$('refresh-shop-now')?.addEventListener('click', () => triggerShopRefreshNow('shop-refresh-status'));
+$('shop-view-refresh-now')?.addEventListener('click', () => triggerShopRefreshNow('shop-view-refresh-status'));
 
 /* ==================== LIVE SHOP OFFERS & FREE PETAL PRICING ==================== */
 const shopTierLabels = ['Legendary', 'Mythic', 'Ultra', 'Super'];
-const shopDiscountLabels = ['原价', '-10%', '-20%', '-50%'];
+const shopPayLabels = ['100%', '90%', '80%', '50%'];
 const defaultShopBasePrices = [20, 400, 12000, 600000];
+
+function discountCodeToPercent(code) {
+  const c = Number(code) || 0;
+  if (c === 1) return 10;
+  if (c === 2) return 20;
+  if (c === 3) return 50;
+  if (c >= 101 && c <= 199) return c - 100;
+  return 0;
+}
+
+function percentToDiscountCode(percent) {
+  const p = Math.round(Number(percent) || 0);
+  if (p <= 0) return 0;
+  if (p === 10) return 1;
+  if (p === 20) return 2;
+  if (p === 50) return 3;
+  return 100 + Math.min(99, Math.max(1, p));
+}
+
+function discountCodeToPayPercent(code) {
+  return 100 - discountCodeToPercent(code);
+}
+
+function payPercentToDiscountCode(payPercent) {
+  const p = Math.round(Number(payPercent));
+  if (!Number.isFinite(p) || p >= 100) return 0;
+  const clamped = Math.min(100, Math.max(1, p));
+  return percentToDiscountCode(100 - clamped);
+}
+
+function formatDiscountBadge(code) {
+  const payPct = discountCodeToPayPercent(code);
+  return payPct < 100 ? `${payPct}% 价` : '100% 原价';
+}
+
+function isCustomDiscountCode(code) {
+  const c = Number(code) || 0;
+  return c >= 101 && c <= 199;
+}
+
+function clonePetalRarityPrices(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, arr] of Object.entries(raw)) {
+    if (!Array.isArray(arr) || arr.length !== 4) continue;
+    const norm = arr.map((v) => {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Math.floor(Number(v));
+      return Number.isFinite(n) && n >= 0 && n <= 4294967294 ? n : null;
+    });
+    if (norm.some((v) => v !== null)) out[String(k)] = norm;
+  }
+  return out;
+}
+
+function setDraftRarityPrice(type, slot, value) {
+  if (!state.shopPricingDraft) return;
+  if (!state.shopPricingDraft.petalRarityPrices) state.shopPricingDraft.petalRarityPrices = {};
+  const key = String(type);
+  const existing = state.shopPricingDraft.petalRarityPrices[key]
+    ? [...state.shopPricingDraft.petalRarityPrices[key]]
+    : [null, null, null, null];
+  existing[slot] = value === null || value === undefined ? null : Math.floor(Number(value));
+  if (existing.every((v) => v === null)) {
+    delete state.shopPricingDraft.petalRarityPrices[key];
+  } else {
+    state.shopPricingDraft.petalRarityPrices[key] = existing;
+  }
+}
+
+function formatCompactStars(amount) {
+  const n = Math.floor(Number(amount) || 0);
+  if (n <= 0) return '—';
+  if (n >= 1000000000) return `${(n / 1000000000).toFixed(2).replace(/\.?0+$/, '')}b`;
+  if (n >= 1000000) return `${(n / 1000000).toFixed(2).replace(/\.?0+$/, '')}m`;
+  if (n >= 10000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  return n.toLocaleString('zh-CN');
+}
 
 function computeShopPrice(basePrice, discount) {
   const b = Math.floor(Number(basePrice) || 0);
   if (b <= 0) return 0;
-  if (discount === 1) return Math.floor((b * 9) / 10);
-  if (discount === 2) return Math.floor((b * 4) / 5);
-  if (discount === 3) return Math.floor(b / 2);
-  return b;
+  const pct = discountCodeToPercent(discount);
+  if (pct <= 0) return b;
+  return Math.max(1, Math.floor((b * (100 - pct)) / 100));
 }
 
 function shopPetalByType(type) {
   return state.shopLive?.petals?.find((p) => p.type === type) || null;
 }
 
-function effectivePetalPricesForDraft(petal, pricingDraft) {
+function shopPetalDefByType(type, fallbackName = '') {
+  return (
+    state.catalog.find((c) => c.type === type) ||
+    shopPetalByType(type) || { type, name: fallbackName || `#${type}` }
+  );
+}
+
+function updateShopOffersDirty() {
+  const el = $('shop-offers-dirty');
+  if (!el || !state.shopLive) return;
+  const saved = state.shopLive.offers || [];
+  const changed =
+    saved.length !== state.shopOffersDraft.length ||
+    state.shopOffersDraft.some(
+      (o, i) => !saved[i] || o.type !== saved[i].type || o.rarity !== saved[i].rarity || o.discount !== saved[i].discount,
+    );
+  el.textContent = changed ? '有未保存的商品修改' : '';
+}
+
+function effectivePetalPricesForDraft(petal, pricingDraft, overrideMult = undefined) {
   const bases = pricingDraft?.rarityBasePrices || defaultShopBasePrices;
   const mults = pricingDraft?.petalMultipliers || {};
+  const rarityMap = pricingDraft?.petalRarityPrices || {};
   const key = String(petal.type);
-  const hasCustom = Object.prototype.hasOwnProperty.call(mults, key);
-  const mult = hasCustom
-    ? Math.fround(Number(mults[key]))
-    : Math.fround(petal.defaultMultiplier == null ? 0 : Number(petal.defaultMultiplier));
+  const hasCustomMult = Object.prototype.hasOwnProperty.call(mults, key);
+  const rawRp = Array.isArray(rarityMap[key]) ? rarityMap[key] : [null, null, null, null];
+  const hasCustomRarity = rawRp.some((v) => v !== null && v !== undefined);
+  const mult =
+    overrideMult !== undefined
+      ? Math.fround(Number(overrideMult))
+      : hasCustomMult
+        ? Math.fround(Number(mults[key]))
+        : Math.fround(petal.defaultMultiplier == null ? 0 : Number(petal.defaultMultiplier));
+  const useCustomMultGate =
+    overrideMult !== undefined
+      ? hasCustomMult ||
+        petal.defaultMultiplier === null ||
+        Math.abs(mult - Math.fround(Number(petal.defaultMultiplier))) > 1e-6
+      : hasCustomMult;
   const prices = [0, 0, 0, 0];
-  if (mult > 0) {
-    for (let s = 0; s < 4; ++s) {
-      if (!petal.existingRarities[s]) continue;
-      if (!hasCustom && !petal.nativeShoppable[s]) continue;
+  for (let s = 0; s < 4; ++s) {
+    if (!petal.existingRarities[s]) continue;
+    const exact = rawRp[s];
+    if (exact !== null && exact !== undefined) {
+      prices[s] = exact === 0 ? 0 : Math.min(4294967294, Math.floor(Number(exact)));
+      continue;
+    }
+    if (mult > 0 && (useCustomMultGate || petal.nativeShoppable[s])) {
       const raw = Math.floor(Number(bases[s]) * mult);
       if (raw >= 1 && raw <= 4294967295) prices[s] = raw;
     }
   }
-  return { hasCustom, mult, prices };
+  return {
+    hasCustom: hasCustomMult || hasCustomRarity,
+    hasCustomMult,
+    hasCustomRarity,
+    mult,
+    rarityPrices: rawRp,
+    prices,
+  };
 }
 
 function formatShopCountdown(nextRefreshAt, now) {
@@ -3392,102 +3727,443 @@ function renderShopLiveOffers() {
   container.replaceChildren();
   const petals = state.shopLive.petals || [];
   state.shopOffersDraft.forEach((offer, slotIndex) => {
-    const row = document.createElement('div');
-    row.className = 'shop-offer-row';
+    const tier = offer.rarity - 4;
+    let petal = shopPetalByType(offer.type);
+    if (!petal || petal.prices[tier] <= 0) {
+      const fallback = petals.find((p) => p.prices[tier] > 0);
+      if (fallback) {
+        offer.type = fallback.type;
+        petal = fallback;
+      }
+    }
+    const rarityColor = rarityColors[offer.rarity] || '#888';
+    const base = petal ? petal.prices[tier] : 0;
+    const pct = discountCodeToPercent(offer.discount);
+    const payPct = 100 - pct;
+    const finalPrice = computeShopPrice(base, offer.discount);
+    const def = shopPetalDefByType(offer.type, petal?.name || '');
+
+    const card = document.createElement('div');
+    card.className = 'shop-slot-card';
+    card.style.setProperty('--slot-rarity', rarityColor);
+    if (base <= 0) card.classList.add('is-invalid');
+
+    const head = document.createElement('div');
+    head.className = 'shop-slot-head';
 
     const badge = document.createElement('span');
     badge.className = 'shop-slot-badge';
     badge.textContent = `#${slotIndex + 1}`;
 
-    const raritySel = document.createElement('select');
-    raritySel.className = 'shop-offer-rarity';
-    raritySel.setAttribute('aria-label', `第 ${slotIndex + 1} 格稀有度`);
-    shopTierLabels.forEach((label, idx) => {
-      const opt = document.createElement('option');
-      opt.value = String(4 + idx);
-      opt.textContent = label;
-      if (offer.rarity === 4 + idx) opt.selected = true;
-      raritySel.append(opt);
-    });
+    const rarityPill = document.createElement('span');
+    rarityPill.className = 'shop-slot-rarity-pill';
+    rarityPill.textContent = shopTierLabels[tier] || `R${offer.rarity}`;
 
-    const petalSel = document.createElement('select');
-    petalSel.className = 'shop-offer-petal';
-    petalSel.setAttribute('aria-label', `第 ${slotIndex + 1} 格花瓣`);
+    head.append(badge, rarityPill);
 
-    const discountSel = document.createElement('select');
-    discountSel.className = 'shop-offer-discount';
-    discountSel.setAttribute('aria-label', `第 ${slotIndex + 1} 格折扣`);
-    shopDiscountLabels.forEach((label, idx) => {
-      const opt = document.createElement('option');
-      opt.value = String(idx);
-      opt.textContent = label;
-      if (offer.discount === idx) opt.selected = true;
-      discountSel.append(opt);
-    });
+    if (payPct < 100) {
+      const ribbon = document.createElement('span');
+      ribbon.className =
+        'shop-slot-ribbon' +
+        (payPct <= 50 ? ' half-off' : isCustomDiscountCode(offer.discount) ? ' custom-disc' : '');
+      ribbon.textContent = `${payPct}% 价`;
+      ribbon.title = `按原价的 ${payPct}% 出售（游戏内角标显示 -${pct}%）`;
+      head.append(ribbon);
+    }
 
-    const priceEl = document.createElement('span');
-    priceEl.className = 'shop-offer-price';
+    const bodyBtn = document.createElement('button');
+    bodyBtn.type = 'button';
+    bodyBtn.className = 'shop-slot-body';
+    bodyBtn.setAttribute(
+      'aria-label',
+      `编辑第 ${slotIndex + 1} 格：${shopTierLabels[tier] || ''} ${def.name}，当前价格 ${finalPrice.toLocaleString('zh-CN')} Stars`,
+    );
+    bodyBtn.title = `点击可视化更换第 #${slotIndex + 1} 格商品`;
 
-    const populatePetals = () => {
-      const tier = offer.rarity - 4;
-      const eligible = petals.filter((p) => p.prices[tier] > 0);
-      petalSel.replaceChildren();
-      let foundCurrent = false;
-      for (const p of eligible) {
-        const opt = document.createElement('option');
-        opt.value = String(p.type);
-        const tag = p.customMultiplier !== null ? ' [自定义]' : p.defaultMultiplier === null ? ' [原版未定价]' : '';
-        opt.textContent = `${p.name} (#${p.type}) · ${p.prices[tier].toLocaleString('zh-CN')}★${tag}`;
-        if (p.type === offer.type) {
-          opt.selected = true;
-          foundCurrent = true;
-        }
-        petalSel.append(opt);
-      }
-      if (!foundCurrent && eligible.length > 0) {
-        offer.type = eligible[0].type;
-        petalSel.value = String(offer.type);
-      }
-    };
+    const iconStage = document.createElement('div');
+    iconStage.className = 'shop-slot-icon';
+    iconStage.append(
+      gameIcon('petals', { type: offer.type, rarity: offer.rarity, count: 1 }, def, { interactive: false }),
+    );
 
-    const updatePriceBadge = () => {
-      const tier = offer.rarity - 4;
-      const p = shopPetalByType(offer.type);
-      const base = p ? p.prices[tier] : 0;
-      const finalPrice = computeShopPrice(base, offer.discount);
-      priceEl.replaceChildren();
-      if (base <= 0 || finalPrice <= 0) {
-        priceEl.textContent = '不可售';
-      } else if (offer.discount > 0 && finalPrice < base) {
+    const nameEl = document.createElement('div');
+    nameEl.className = 'shop-slot-name';
+    nameEl.textContent = def.name || `#${offer.type}`;
+
+    const idEl = document.createElement('span');
+    idEl.className = 'shop-slot-id';
+    idEl.textContent = `#${offer.type}`;
+
+    const titleLine = document.createElement('div');
+    titleLine.className = 'shop-slot-title-line';
+    titleLine.append(nameEl, idEl);
+
+    const pricePill = document.createElement('div');
+    pricePill.className = 'shop-slot-price-pill';
+    if (base <= 0 || finalPrice <= 0) {
+      pricePill.classList.add('is-blocked');
+      pricePill.textContent = '不可售';
+    } else {
+      pricePill.title =
+        payPct < 100 && finalPrice < base
+          ? `原价 ${base.toLocaleString('zh-CN')} ★ × ${payPct}% = ${finalPrice.toLocaleString('zh-CN')} ★（游戏内 -${pct}%）`
+          : `${finalPrice.toLocaleString('zh-CN')} ★`;
+      const star = document.createElement('span');
+      star.className = 'shop-star-glyph';
+      star.textContent = '★';
+      if (payPct < 100 && finalPrice < base) {
         const struck = document.createElement('s');
-        struck.textContent = base.toLocaleString('zh-CN');
-        priceEl.append(struck, `${finalPrice.toLocaleString('zh-CN')} ★`);
+        struck.textContent = formatCompactStars(base);
+        const nowVal = document.createElement('strong');
+        nowVal.textContent = formatCompactStars(finalPrice);
+        pricePill.append(star, struck, nowVal);
       } else {
-        priceEl.textContent = `${finalPrice.toLocaleString('zh-CN')} ★`;
+        const nowVal = document.createElement('strong');
+        nowVal.textContent = formatCompactStars(finalPrice);
+        pricePill.append(star, nowVal);
       }
-    };
+    }
 
-    populatePetals();
-    updatePriceBadge();
+    const editHint = document.createElement('span');
+    editHint.className = 'shop-slot-edit-hint';
+    editHint.textContent = '点击更换';
 
-    raritySel.addEventListener('change', () => {
-      offer.rarity = Number(raritySel.value);
-      populatePetals();
-      updatePriceBadge();
-    });
-    petalSel.addEventListener('change', () => {
-      offer.type = Number(petalSel.value);
-      updatePriceBadge();
-    });
-    discountSel.addEventListener('change', () => {
-      offer.discount = Number(discountSel.value);
-      updatePriceBadge();
+    bodyBtn.append(iconStage, titleLine, pricePill, editHint);
+    bodyBtn.addEventListener('click', () => openShopOfferPicker(slotIndex));
+
+    const discWrap = document.createElement('div');
+    discWrap.className = 'shop-slot-discounts-wrap';
+
+    const discBar = document.createElement('div');
+    discBar.className = 'shop-slot-discounts';
+    discBar.setAttribute('role', 'group');
+    discBar.setAttribute('aria-label', `第 ${slotIndex + 1} 格快捷售价比例`);
+    shopPayLabels.forEach((label, discIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shop-disc-btn' + (offer.discount === discIdx ? ' active' : '');
+      btn.textContent = label;
+      btn.title = discIdx === 0 ? '100% 原价' : `按原价的 ${label} 出售`;
+      btn.setAttribute('aria-pressed', String(offer.discount === discIdx));
+      btn.addEventListener('click', () => {
+        offer.discount = discIdx;
+        renderShopLiveOffers();
+      });
+      discBar.append(btn);
     });
 
-    row.append(badge, raritySel, petalSel, discountSel, priceEl);
-    container.append(row);
+    const customRow = document.createElement('label');
+    customRow.className = 'shop-slot-custom-disc';
+    const customPrefix = document.createElement('span');
+    customPrefix.textContent = '售价';
+    const customInput = document.createElement('input');
+    customInput.type = 'number';
+    customInput.min = '1';
+    customInput.max = '100';
+    customInput.step = '1';
+    customInput.placeholder = '1~100';
+    customInput.value = String(payPct);
+    customInput.setAttribute('aria-label', `第 ${slotIndex + 1} 格自定义售价百分比（1~100%）`);
+    const customSuffix = document.createElement('span');
+    customSuffix.textContent = '%';
+    customInput.addEventListener('change', () => {
+      const raw = customInput.value.trim();
+      const val = raw === '' ? 100 : Math.floor(Number(raw));
+      if (!Number.isFinite(val) || val < 1 || val > 100) {
+        customInput.value = String(payPct);
+        return;
+      }
+      offer.discount = payPercentToDiscountCode(val);
+      renderShopLiveOffers();
+    });
+    customRow.append(customPrefix, customInput, customSuffix);
+
+    discWrap.append(discBar, customRow);
+    card.append(head, bodyBtn, discWrap);
+    container.append(card);
+  });
+  updateShopOffersDirty();
+}
+
+for (const btn of document.querySelectorAll('[data-shop-all-discount]')) {
+  btn.addEventListener('click', () => {
+    if (!state.shopOffersDraft?.length) return;
+    const disc = Number(btn.dataset.shopAllDiscount);
+    if (!Number.isInteger(disc) || disc < 0 || disc > 3) return;
+    for (const offer of state.shopOffersDraft) offer.discount = disc;
+    renderShopLiveOffers();
   });
 }
+
+$('apply-shop-all-custom-discount')?.addEventListener('click', () => {
+  if (!state.shopOffersDraft?.length) return;
+  const raw = ($('shop-all-custom-discount')?.value || '').trim();
+  const payPct = raw === '' ? 100 : Math.floor(Number(raw));
+  if (!Number.isFinite(payPct) || payPct < 1 || payPct > 100) {
+    message('shop-offers-status', '售价比例请输入 1 ~ 100 之间的整数百分比（如 50 = 半价，100 = 原价）。', true);
+    return;
+  }
+  const code = payPercentToDiscountCode(payPct);
+  for (const offer of state.shopOffersDraft) offer.discount = code;
+  renderShopLiveOffers();
+  message('shop-offers-status', '');
+});
+
+/* ==================== VISUAL SHOP OFFER PICKER DIALOG ==================== */
+let shopPicker = null;
+
+function shopEligiblePetalsForRarity(rarity) {
+  const tier = rarity - 4;
+  return (state.shopLive?.petals || []).filter((p) => p.prices[tier] > 0);
+}
+
+function paintShopPickerRarities() {
+  const container = $('shop-picker-rarities');
+  if (!container || !shopPicker) return;
+  container.replaceChildren(
+    ...shopTierLabels.map((label, idx) => {
+      const rarity = 4 + idx;
+      const eligibleCount = shopEligiblePetalsForRarity(rarity).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.rarity = String(rarity);
+      btn.style.setProperty('--rarity-color', rarityColors[rarity]);
+      btn.setAttribute('aria-pressed', String(shopPicker.rarity === rarity));
+      btn.disabled = eligibleCount === 0;
+      btn.textContent = `${label} (${eligibleCount})`;
+      btn.addEventListener('click', () => {
+        shopPicker.rarity = rarity;
+        const pool = shopEligiblePetalsForRarity(rarity);
+        if (!pool.some((p) => p.type === shopPicker.type) && pool.length > 0) {
+          shopPicker.type = pool[0].type;
+        }
+        paintShopPickerRarities();
+        paintShopPickerCatalog();
+      });
+      return btn;
+    }),
+  );
+}
+
+function paintShopPickerPreview() {
+  if (!shopPicker) return;
+  const tier = shopPicker.rarity - 4;
+  const petal = shopPetalByType(shopPicker.type);
+  const def = shopPetalDefByType(shopPicker.type, petal?.name || '');
+  const base = petal ? petal.prices[tier] : 0;
+  const pct = discountCodeToPercent(shopPicker.discount);
+  const payPct = 100 - pct;
+  const finalPrice = computeShopPrice(base, shopPicker.discount);
+
+  const previewWrap = $('shop-picker-preview');
+  if (previewWrap) {
+    previewWrap.replaceChildren(
+      gameIcon('petals', { type: shopPicker.type, rarity: shopPicker.rarity, count: 1 }, def, { interactive: false }),
+    );
+    if (payPct < 100) {
+      const tag = document.createElement('span');
+      tag.className =
+        'shop-slot-ribbon' +
+        (payPct <= 50 ? ' half-off' : isCustomDiscountCode(shopPicker.discount) ? ' custom-disc' : '');
+      tag.textContent = `${payPct}% 价`;
+      tag.title = `按原价的 ${payPct}% 出售（游戏内角标显示 -${pct}%）`;
+      previewWrap.append(tag);
+    }
+  }
+  if ($('shop-picker-name')) {
+    $('shop-picker-name').textContent = `${shopTierLabels[tier] || ''} ${def.name || '#' + shopPicker.type} (#${shopPicker.type})`;
+  }
+  const priceEl = $('shop-picker-price');
+  if (priceEl) {
+    priceEl.replaceChildren();
+    if (base <= 0 || finalPrice <= 0) {
+      priceEl.textContent = '不可售';
+    } else if (payPct < 100 && finalPrice < base) {
+      const s = document.createElement('s');
+      s.textContent = `${base.toLocaleString('zh-CN')} ★`;
+      const strong = document.createElement('strong');
+      strong.textContent = `${finalPrice.toLocaleString('zh-CN')} ★`;
+      const hint = document.createElement('span');
+      hint.className = 'muted';
+      hint.textContent = `（${payPct}% 价 · 游戏内 -${pct}%）`;
+      priceEl.append(s, ' → ', strong, hint);
+    } else {
+      const strong = document.createElement('strong');
+      strong.textContent = `${finalPrice.toLocaleString('zh-CN')} ★`;
+      priceEl.append(strong);
+    }
+  }
+  for (const btn of document.querySelectorAll('[data-shop-picker-discount]')) {
+    const active = Number(btn.dataset.shopPickerDiscount) === shopPicker.discount;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  const customDiscInput = $('shop-picker-custom-discount');
+  if (customDiscInput && document.activeElement !== customDiscInput) {
+    customDiscInput.value = String(payPct);
+  }
+  if ($('shop-picker-apply')) {
+    $('shop-picker-apply').disabled = base <= 0 || finalPrice <= 0;
+    $('shop-picker-apply').textContent = `应用到第 #${shopPicker.slotIndex + 1} 格`;
+  }
+}
+
+function commitShopPickerToDraft() {
+  if (!shopPicker || !state.shopOffersDraft[shopPicker.slotIndex]) return false;
+  const tier = shopPicker.rarity - 4;
+  const petal = shopPetalByType(shopPicker.type);
+  if (!petal || petal.prices[tier] <= 0) return false;
+  state.shopOffersDraft[shopPicker.slotIndex] = {
+    type: shopPicker.type,
+    rarity: shopPicker.rarity,
+    discount: shopPicker.discount,
+  };
+  renderShopLiveOffers();
+  return true;
+}
+
+function paintShopPickerCatalog() {
+  const catalogEl = $('shop-picker-catalog');
+  if (!catalogEl || !shopPicker) return;
+  const query = ($('shop-picker-search')?.value || '').trim().toLowerCase();
+  const tier = shopPicker.rarity - 4;
+  const eligible = shopEligiblePetalsForRarity(shopPicker.rarity).filter(
+    (p) => !query || p.name.toLowerCase().includes(query) || String(p.type) === query.replace(/^#/, ''),
+  );
+  catalogEl.replaceChildren(
+    ...eligible.map((petal) => {
+      const def = shopPetalDefByType(petal.type, petal.name);
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'shop-picker-tile' + (petal.type === shopPicker.type ? ' selected' : '');
+      tile.dataset.type = String(petal.type);
+      tile.setAttribute('aria-pressed', String(petal.type === shopPicker.type));
+      tile.title = `${shopTierLabels[tier]} ${petal.name} (#${petal.type}) · 原价 ${petal.prices[tier].toLocaleString('zh-CN')} ★`;
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'shop-picker-tile-icon';
+      iconWrap.append(
+        gameIcon('petals', { type: petal.type, rarity: shopPicker.rarity, count: 1 }, def, { interactive: false }),
+      );
+
+      const name = document.createElement('span');
+      name.className = 'shop-picker-tile-name';
+      name.textContent = petal.name;
+
+      const price = document.createElement('span');
+      price.className = 'shop-picker-tile-price';
+      price.textContent = `${formatCompactStars(petal.prices[tier])} ★`;
+
+      tile.append(iconWrap, name, price);
+      const hasCustomTier =
+        petal.customMultiplier !== null ||
+        (Array.isArray(petal.customRarityPrices) && petal.customRarityPrices[tier] !== null);
+      if (hasCustomTier) {
+        const customDot = document.createElement('span');
+        customDot.className = 'shop-picker-custom-dot';
+        customDot.title = '自定义定价';
+        tile.append(customDot);
+      }
+
+      tile.addEventListener('click', () => {
+        shopPicker.type = petal.type;
+        for (const node of catalogEl.children) {
+          const isSel = Number(node.dataset.type) === petal.type;
+          node.classList.toggle('selected', isSel);
+          node.setAttribute('aria-pressed', String(isSel));
+        }
+        paintShopPickerPreview();
+      });
+      tile.addEventListener('dblclick', () => {
+        shopPicker.type = petal.type;
+        if (commitShopPickerToDraft()) $('shop-offer-dialog')?.close();
+      });
+      return tile;
+    }),
+  );
+  if ($('shop-picker-empty')) $('shop-picker-empty').hidden = eligible.length > 0;
+  paintShopPickerPreview();
+}
+
+function loadShopPickerSlot(slotIndex) {
+  const offer = state.shopOffersDraft[slotIndex];
+  if (!offer) return;
+  shopPicker = {
+    slotIndex,
+    rarity: offer.rarity,
+    type: offer.type,
+    discount: offer.discount,
+  };
+  if ($('shop-picker-title')) $('shop-picker-title').textContent = `选择第 #${slotIndex + 1} 格商品`;
+  if ($('shop-picker-prev')) $('shop-picker-prev').disabled = slotIndex <= 0;
+  if ($('shop-picker-next')) $('shop-picker-next').disabled = slotIndex >= state.shopOffersDraft.length - 1;
+  paintShopPickerRarities();
+  paintShopPickerCatalog();
+}
+
+function openShopOfferPicker(slotIndex) {
+  const dialog = $('shop-offer-dialog');
+  if (!dialog || !state.shopLive || !state.shopOffersDraft[slotIndex]) return;
+  if ($('shop-picker-search')) $('shop-picker-search').value = '';
+  loadShopPickerSlot(slotIndex);
+  if (!dialog.open) dialog.showModal();
+  $('shop-picker-search')?.focus();
+}
+
+$('shop-picker-search')?.addEventListener('input', paintShopPickerCatalog);
+for (const btn of document.querySelectorAll('[data-shop-picker-discount]')) {
+  btn.addEventListener('click', () => {
+    if (!shopPicker) return;
+    shopPicker.discount = Number(btn.dataset.shopPickerDiscount);
+    if ($('shop-picker-custom-discount')) {
+      $('shop-picker-custom-discount').value = String(discountCodeToPayPercent(shopPicker.discount));
+    }
+    paintShopPickerPreview();
+  });
+}
+$('shop-picker-custom-discount')?.addEventListener('input', () => {
+  if (!shopPicker) return;
+  const raw = ($('shop-picker-custom-discount')?.value || '').trim();
+  if (raw === '') {
+    shopPicker.discount = 0;
+    paintShopPickerPreview();
+    return;
+  }
+  const payPct = Math.floor(Number(raw));
+  if (Number.isFinite(payPct) && payPct >= 1 && payPct <= 100) {
+    shopPicker.discount = payPercentToDiscountCode(payPct);
+    paintShopPickerPreview();
+  }
+});
+$('shop-picker-edit-pricing')?.addEventListener('click', () => {
+  if (!shopPicker) return;
+  const targetType = shopPicker.type;
+  $('shop-offer-dialog')?.close();
+  state.shopPriceFilter = 'all';
+  if ($('shop-price-search')) $('shop-price-search').value = '';
+  state.shopSelectedPetalType = targetType;
+  renderShopPetalGrid(targetType);
+  const card = $('shop-pricing-card');
+  card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  pulseHighlight(card);
+});
+$('shop-picker-prev')?.addEventListener('click', () => {
+  if (!shopPicker || shopPicker.slotIndex <= 0) return;
+  commitShopPickerToDraft();
+  loadShopPickerSlot(shopPicker.slotIndex - 1);
+});
+$('shop-picker-next')?.addEventListener('click', () => {
+  if (!shopPicker || shopPicker.slotIndex >= state.shopOffersDraft.length - 1) return;
+  commitShopPickerToDraft();
+  loadShopPickerSlot(shopPicker.slotIndex + 1);
+});
+for (const id of ['shop-picker-close', 'shop-picker-cancel']) {
+  $(id)?.addEventListener('click', () => $('shop-offer-dialog')?.close());
+}
+$('shop-offer-form')?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (commitShopPickerToDraft()) $('shop-offer-dialog')?.close();
+});
 
 function shopPetalPreviewRarity(petal) {
   for (let i = 3; i >= 0; --i) {
@@ -3513,6 +4189,7 @@ function updateShopPricingDirty() {
   const saved = {
     rarityBasePrices: state.shopLive.rarityBasePrices,
     petalMultipliers: state.shopLive.petalMultipliers,
+    petalRarityPrices: clonePetalRarityPrices(state.shopLive.petalRarityPrices || {}),
     customPricedPetalsInRandomShop: state.shopLive.customPricedPetalsInRandomShop,
   };
   const changed = JSON.stringify(saved) !== JSON.stringify(state.shopPricingDraft);
@@ -3524,9 +4201,14 @@ function renderShopPetalGrid(preserveType) {
   if (!grid || !state.shopLive || !state.shopPricingDraft) return;
   const query = ($('shop-price-search')?.value || '').trim().toLowerCase();
   const mults = state.shopPricingDraft.petalMultipliers || {};
+  const rarityPrices = state.shopPricingDraft.petalRarityPrices || {};
   const allPetals = (state.shopLive.petals || []).filter((p) => p.existingRarities.some(Boolean));
   const unpricedPetals = allPetals.filter((p) => p.defaultMultiplier === null);
-  const customPetals = allPetals.filter((p) => Object.prototype.hasOwnProperty.call(mults, String(p.type)));
+  const customPetals = allPetals.filter(
+    (p) =>
+      Object.prototype.hasOwnProperty.call(mults, String(p.type)) ||
+      Object.prototype.hasOwnProperty.call(rarityPrices, String(p.type)),
+  );
 
   if ($('shop-filter-count-unpriced')) $('shop-filter-count-unpriced').textContent = `(${unpricedPetals.length})`;
   if ($('shop-filter-count-custom')) $('shop-filter-count-custom').textContent = `(${customPetals.length})`;
@@ -3570,8 +4252,9 @@ function renderShopPetalGrid(preserveType) {
 
   for (const p of filtered) {
     const key = String(p.type);
-    const hasCustom = Object.prototype.hasOwnProperty.call(mults, key);
-    const effMult = hasCustom ? Number(mults[key]) : (p.defaultMultiplier == null ? 0 : Number(p.defaultMultiplier));
+    const hasCustomMult = Object.prototype.hasOwnProperty.call(mults, key);
+    const hasCustomRarity = Object.prototype.hasOwnProperty.call(rarityPrices, key);
+    const effMult = hasCustomMult ? Number(mults[key]) : (p.defaultMultiplier == null ? 0 : Number(p.defaultMultiplier));
 
     const tile = document.createElement('button');
     tile.type = 'button';
@@ -3592,7 +4275,13 @@ function renderShopPetalGrid(preserveType) {
 
     const badge = document.createElement('span');
     badge.className = 'shop-petal-tile-badge';
-    if (hasCustom) {
+    if (hasCustomRarity && hasCustomMult) {
+      badge.classList.add('custom');
+      badge.textContent = `×${effMult} + 独立价`;
+    } else if (hasCustomRarity) {
+      badge.classList.add('custom');
+      badge.textContent = '独立稀有度价';
+    } else if (hasCustomMult) {
       if (effMult <= 0) {
         badge.classList.add('disabled');
         badge.textContent = '禁售 (0)';
@@ -3624,6 +4313,79 @@ function renderShopPetalGrid(preserveType) {
   syncShopPriceEditorFromSelection();
 }
 
+function buildShopTierCards(petal) {
+  const tierCards = $('shop-price-tier-cards');
+  if (!tierCards) return;
+  tierCards.replaceChildren();
+  if (!petal) return;
+  const rp = state.shopPricingDraft?.petalRarityPrices?.[String(petal.type)] || [null, null, null, null];
+  shopTierLabels.forEach((label, idx) => {
+    const exists = Boolean(petal.existingRarities[idx]);
+    const card = document.createElement('div');
+    card.className = 'shop-tier-card';
+    card.dataset.tierIdx = String(idx);
+
+    const top = document.createElement('div');
+    top.className = 'shop-tier-card-top';
+    const lbl = document.createElement('span');
+    lbl.className = 'shop-tier-card-label';
+    lbl.textContent = label;
+    lbl.style.color = rarityColors[4 + idx];
+    const modeTag = document.createElement('span');
+    modeTag.className = 'shop-tier-card-mode';
+    top.append(lbl, modeTag);
+
+    const val = document.createElement('div');
+    val.className = 'shop-tier-card-price';
+
+    card.append(top, val);
+
+    if (exists) {
+      const inputWrap = document.createElement('div');
+      inputWrap.className = 'shop-tier-card-input-wrap';
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.max = '4294967294';
+      input.step = '1';
+      input.placeholder = '按倍率';
+      input.value = rp[idx] !== null && rp[idx] !== undefined ? String(rp[idx]) : '';
+      input.setAttribute('aria-label', `${petal.name} ${label} 独立 Stars 价格（留空按倍率，0 单独禁售）`);
+      input.addEventListener('input', () => {
+        const raw = input.value.trim();
+        if (raw === '') {
+          setDraftRarityPrice(petal.type, idx, null);
+        } else {
+          const parsed = Math.floor(Number(raw));
+          if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 4294967294) {
+            setDraftRarityPrice(petal.type, idx, parsed);
+          }
+        }
+        updateShopPricePreview();
+        updateShopPricingDirty();
+        renderShopPriceOverridesList();
+      });
+
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'shop-tier-reset-btn';
+      resetBtn.title = '清空独立价，恢复按倍率计算';
+      resetBtn.textContent = '×';
+      resetBtn.addEventListener('click', () => {
+        input.value = '';
+        setDraftRarityPrice(petal.type, idx, null);
+        updateShopPricePreview();
+        updateShopPricingDirty();
+        renderShopPriceOverridesList();
+      });
+
+      inputWrap.append(input, resetBtn);
+      card.append(inputWrap);
+    }
+    tierCards.append(card);
+  });
+}
+
 function updateShopPricePreview() {
   const preview = $('shop-price-preview');
   const tierCards = $('shop-price-tier-cards');
@@ -3642,48 +4404,59 @@ function updateShopPricePreview() {
     chip.classList.toggle('active', mult !== null && Number.isFinite(mult) && Math.abs(mult - chipVal) < 1e-6);
   }
 
-  const bases = state.shopPricingDraft.rarityBasePrices;
   const validMult = mult !== null && Number.isFinite(mult) && mult >= 0 && mult <= 100000;
   const f32 = validMult ? Math.fround(mult) : null;
+  const info = effectivePetalPricesForDraft(petal, state.shopPricingDraft, f32 ?? 0);
 
   if (tierCards) {
-    tierCards.replaceChildren();
-    shopTierLabels.forEach((label, idx) => {
-      const card = document.createElement('div');
-      card.className = 'shop-tier-card';
+    for (const card of tierCards.children) {
+      const idx = Number(card.dataset.tierIdx);
       const exists = Boolean(petal.existingRarities[idx]);
-      const price = exists && f32 !== null && f32 > 0 ? Math.floor(Number(bases[idx]) * f32) : 0;
+      const exact = info.rarityPrices[idx];
+      const hasOverride = exact !== null && exact !== undefined;
+      const price = info.prices[idx];
       const blocked = !exists || price <= 0;
-      if (blocked) card.classList.add('blocked');
-      const lbl = document.createElement('span');
-      lbl.className = 'shop-tier-card-label';
-      lbl.textContent = label;
-      lbl.style.color = rarityColors[4 + idx];
-      const val = document.createElement('span');
-      val.className = 'shop-tier-card-price';
-      if (!exists) val.textContent = '无此稀有度';
-      else if (f32 === null) val.textContent = '—';
-      else if (f32 === 0 || price <= 0) val.textContent = '不可购买';
-      else val.textContent = `${price.toLocaleString('zh-CN')} ★`;
-      card.append(lbl, val);
-      tierCards.append(card);
-    });
+      card.classList.toggle('blocked', blocked);
+      card.classList.toggle('is-override', exists && hasOverride);
+
+      const modeTag = card.querySelector('.shop-tier-card-mode');
+      if (modeTag) {
+        if (!exists) modeTag.textContent = '无此级';
+        else if (hasOverride) modeTag.textContent = exact === 0 ? '单独禁售' : '独立价';
+        else modeTag.textContent = '按倍率';
+      }
+      const val = card.querySelector('.shop-tier-card-price');
+      if (val) {
+        if (!exists) val.textContent = '—';
+        else if (price <= 0) val.textContent = '不可购买';
+        else val.textContent = `${price.toLocaleString('zh-CN')} ★`;
+      }
+      const resetBtn = card.querySelector('.shop-tier-reset-btn');
+      if (resetBtn) resetBtn.hidden = !hasOverride;
+    }
+  }
+
+  if ($('remove-shop-price-petal')) {
+    $('remove-shop-price-petal').disabled = !info.hasCustom;
   }
 
   if (!preview) return;
-  if (!validMult) {
-    preview.textContent = `${petal.name} (#${petal.type})：请输入 0 ~ 100000 之间的价格倍率。`;
+  if (!validMult && !info.hasCustomRarity) {
+    preview.textContent = `${petal.name} (#${petal.type})：请输入 0 ~ 100000 之间的价格倍率，或直接为单个稀有度填入独立 Stars 价格。`;
     return;
   }
-  if (f32 === 0) {
-    preview.textContent = `${petal.name} (#${petal.type})：倍率 0 → 不可购买 / 商店禁售（不会进入随机商店，也不可上架）。`;
+  const anySellable = info.prices.some((p) => p > 0);
+  if (!anySellable) {
+    preview.textContent = `${petal.name} (#${petal.type})：当前全稀有度均不可购买 / 商店禁售。`;
     return;
   }
-  const hasCustom = Object.prototype.hasOwnProperty.call(state.shopPricingDraft.petalMultipliers, String(petal.type));
-  const randomNote = petal.defaultMultiplier === null && !state.shopPricingDraft.customPricedPetalsInRandomShop
-    ? '（保存后可手动上架到实时商店；若要进入随机轮换请勾选上方随机轮换开关）'
-    : '（点击下方「保存此花瓣定价」后即时生效）';
-  preview.textContent = `${petal.name} (#${petal.type}) 倍率 ×${f32}${hasCustom ? '' : ' · 待保存'} ${randomNote}`;
+  const overrideCount = info.rarityPrices.filter((v) => v !== null && v !== undefined).length;
+  const overrideNote = overrideCount > 0 ? ` · 已独立设定 ${overrideCount} 个稀有度价格` : '';
+  const randomNote =
+    petal.defaultMultiplier === null && !state.shopPricingDraft.customPricedPetalsInRandomShop
+      ? '（保存后可手动上架；若需参与随机轮换请勾选上方随机轮换开关）'
+      : '（点击下方「保存此花瓣定价」后即时生效并同步客户端）';
+  preview.textContent = `${petal.name} (#${petal.type}) 通用倍率 ×${f32 ?? 0}${overrideNote} ${randomNote}`;
 }
 
 function syncShopPriceEditorFromSelection() {
@@ -3696,6 +4469,7 @@ function syncShopPriceEditorFromSelection() {
     if (iconEl) iconEl.replaceChildren();
     if (titleEl) titleEl.textContent = '请选择左侧花瓣';
     if (badgesEl) badgesEl.replaceChildren();
+    buildShopTierCards(null);
     updateShopPricePreview();
     return;
   }
@@ -3703,8 +4477,9 @@ function syncShopPriceEditorFromSelection() {
   if (titleEl) titleEl.textContent = `${petal.name} (#${petal.type})`;
   const mults = state.shopPricingDraft.petalMultipliers;
   const key = String(petal.type);
-  const hasCustom = Object.prototype.hasOwnProperty.call(mults, key);
-  const value = hasCustom
+  const hasCustomMult = Object.prototype.hasOwnProperty.call(mults, key);
+  const hasCustomRarity = Object.prototype.hasOwnProperty.call(state.shopPricingDraft.petalRarityPrices || {}, key);
+  const value = hasCustomMult
     ? mults[key]
     : petal.defaultMultiplier == null
       ? 0
@@ -3719,13 +4494,17 @@ function syncShopPriceEditorFromSelection() {
     };
     if (petal.defaultMultiplier === null) addBadge('原版未定价（默认不可购）', 'shop-tag');
     else addBadge(`原版默认 ×${petal.defaultMultiplier}`, 'shop-tag');
-    if (hasCustom) {
-      addBadge(Number(mults[key]) === 0 ? '当前自定义：禁售' : `当前自定义：×${mults[key]}`, Number(mults[key]) === 0 ? 'shop-tag disabled' : 'shop-tag');
+    if (hasCustomMult) {
+      addBadge(Number(mults[key]) === 0 ? '自定义倍率：禁售' : `自定义倍率：×${mults[key]}`, Number(mults[key]) === 0 ? 'shop-tag disabled' : 'shop-tag');
+    }
+    if (hasCustomRarity) {
+      addBadge('含独立稀有度价', 'shop-tag');
     }
   }
   if ($('shop-price-mult')) $('shop-price-mult').value = String(value);
   if ($('shop-price-target-stars')) $('shop-price-target-stars').value = '';
-  if ($('remove-shop-price-petal')) $('remove-shop-price-petal').disabled = !hasCustom;
+  if ($('remove-shop-price-petal')) $('remove-shop-price-petal').disabled = !(hasCustomMult || hasCustomRarity);
+  buildShopTierCards(petal);
   updateShopPricePreview();
 }
 
@@ -3768,13 +4547,14 @@ function renderShopPriceOverridesList() {
   const container = $('shop-price-overrides');
   const countEl = $('shop-overrides-count');
   if (!container || !state.shopLive || !state.shopPricingDraft) return;
-  const mults = state.shopPricingDraft.petalMultipliers;
-  const entries = Object.entries(mults)
-    .map(([k, v]) => [Number(k), Number(v)])
-    .sort((a, b) => a[0] - b[0]);
-  if (countEl) countEl.textContent = entries.length ? `${entries.length} 项` : '0 项';
+  const mults = state.shopPricingDraft.petalMultipliers || {};
+  const rarityMap = state.shopPricingDraft.petalRarityPrices || {};
+  const allTypes = [...new Set([...Object.keys(mults), ...Object.keys(rarityMap)].map(Number))]
+    .filter((n) => Number.isInteger(n) && n >= 1)
+    .sort((a, b) => a - b);
+  if (countEl) countEl.textContent = allTypes.length ? `${allTypes.length} 项` : '0 项';
   container.replaceChildren();
-  if (entries.length === 0) {
+  if (allTypes.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'muted';
     empty.textContent = '暂无自定义花瓣定价（原版未定价花瓣默认不可购买）。';
@@ -3782,8 +4562,17 @@ function renderShopPriceOverridesList() {
     updateShopPricingDirty();
     return;
   }
-  for (const [type, mult] of entries) {
+  for (const type of allTypes) {
+    const key = String(type);
     const petal = shopPetalByType(type);
+    const hasCustomMult = Object.prototype.hasOwnProperty.call(mults, key);
+    const hasCustomRarity = Object.prototype.hasOwnProperty.call(rarityMap, key);
+    const mult = hasCustomMult
+      ? Number(mults[key])
+      : petal?.defaultMultiplier == null
+        ? 0
+        : Number(petal.defaultMultiplier);
+
     const row = document.createElement('div');
     row.className = 'shop-override-row';
 
@@ -3797,6 +4586,7 @@ function renderShopPriceOverridesList() {
     nameEl.style.cursor = 'pointer';
     nameEl.title = '点击在上方编辑此花瓣';
     nameEl.addEventListener('click', () => {
+      state.shopPriceFilter = 'custom';
       state.shopSelectedPetalType = type;
       renderShopPetalGrid(type);
     });
@@ -3806,7 +4596,13 @@ function renderShopPriceOverridesList() {
       tag.textContent = '原版未定价';
       nameEl.append(tag);
     }
-    if (mult === 0) {
+    if (hasCustomRarity) {
+      const tag = document.createElement('span');
+      tag.className = 'shop-tag';
+      tag.textContent = '独立稀有度价';
+      nameEl.append(tag);
+    }
+    if (hasCustomMult && mult === 0 && !hasCustomRarity) {
       const tag = document.createElement('span');
       tag.className = 'shop-tag disabled';
       tag.textContent = '禁售';
@@ -3830,22 +4626,21 @@ function renderShopPriceOverridesList() {
         return;
       }
       const info = effectivePetalPricesForDraft(petal, state.shopPricingDraft);
-      if (info.mult <= 0) {
-        pricesEl.textContent = '商店禁售';
-      } else {
-        const parts = [];
-        shopTierLabels.forEach((label, idx) => {
-          if (info.prices[idx] > 0) parts.push(`${label[0]}: ${info.prices[idx].toLocaleString('zh-CN')}★`);
-        });
-        pricesEl.textContent = parts.join(' · ');
-      }
+      const parts = [];
+      shopTierLabels.forEach((label, idx) => {
+        if (info.prices[idx] > 0) {
+          const mark = info.rarityPrices[idx] !== null && info.rarityPrices[idx] !== undefined ? '*' : '';
+          parts.push(`${label[0]}${mark}: ${info.prices[idx].toLocaleString('zh-CN')}★`);
+        }
+      });
+      pricesEl.textContent = parts.length ? parts.join(' · ') : '商店禁售';
     };
     paintRowPrices();
 
     multInput.addEventListener('input', () => {
       const parsed = Number(multInput.value);
       if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 100000) {
-        state.shopPricingDraft.petalMultipliers[String(type)] = Math.fround(parsed);
+        state.shopPricingDraft.petalMultipliers[key] = Math.fround(parsed);
         paintRowPrices();
         updateShopPricingDirty();
         if (state.shopSelectedPetalType === type && $('shop-price-mult')) {
@@ -3865,8 +4660,10 @@ function renderShopPriceOverridesList() {
         message('shop-pricing-status', errors['invalid-shop-pricing'], true);
         return;
       }
-      state.shopPricingDraft.petalMultipliers[String(type)] = Math.fround(parsed);
-      saveShopPricingPayload(`已保存 ${petal ? petal.name : '#' + type} 定价（×${Math.fround(parsed)}）。`);
+      if (hasCustomMult || !hasCustomRarity || Math.abs(Math.fround(parsed) - mult) > 1e-6) {
+        state.shopPricingDraft.petalMultipliers[key] = Math.fround(parsed);
+      }
+      saveShopPricingPayload(`已保存 ${petal ? petal.name : '#' + type} 定价。`);
     });
 
     const removeBtn = document.createElement('button');
@@ -3874,7 +4671,8 @@ function renderShopPriceOverridesList() {
     removeBtn.className = 'chip-btn';
     removeBtn.textContent = '恢复默认';
     removeBtn.addEventListener('click', () => {
-      delete state.shopPricingDraft.petalMultipliers[String(type)];
+      delete state.shopPricingDraft.petalMultipliers[key];
+      delete state.shopPricingDraft.petalRarityPrices[key];
       saveShopPricingPayload(`已将 ${petal ? petal.name : '#' + type} 恢复为原版默认定价。`);
     });
 
@@ -3894,6 +4692,7 @@ function applyShopLiveState(data) {
   state.shopPricingDraft = {
     rarityBasePrices: [...(data.rarityBasePrices || defaultShopBasePrices)],
     petalMultipliers: { ...(data.petalMultipliers || {}) },
+    petalRarityPrices: clonePetalRarityPrices(data.petalRarityPrices || {}),
     customPricedPetalsInRandomShop: Boolean(data.customPricedPetalsInRandomShop),
   };
   if (state.settings && data.settingsVersion) {
@@ -3938,8 +4737,10 @@ function filteredLockedShopGroups() {
       if (!group.offers?.length || group.halfOffCount !== group.offers.length) return false;
     } else if (discountVal === 'has50') {
       if (!group.halfOffCount) return false;
+    } else if (discountVal === 'custom') {
+      if (!(group.offers || []).some((o) => isCustomDiscountCode(o.discount))) return false;
     } else if (discountVal === 'none') {
-      if ((group.offers || []).some((o) => o.discount > 0)) return false;
+      if ((group.offers || []).some((o) => discountCodeToPercent(o.discount) > 0)) return false;
     }
     if (rawQuery) {
       const rotStr = `#${group.rotation}`;
@@ -3965,6 +4766,9 @@ function updateLockedShopActionBar() {
         ? `${groups.length} 个排版 · ${totalAccounts} 人`
         : `筛选 ${filtered.length}/${groups.length} 排版 · 共 ${totalAccounts} 人`;
   }
+  if ($('shop-nav-locked-count')) {
+    $('shop-nav-locked-count').textContent = groups.length > 0 ? String(groups.length) : '';
+  }
   let selAccounts = 0;
   for (const g of groups) {
     if (lockedShopSelected.has(g.signature)) selAccounts += g.accountCount || 0;
@@ -3987,7 +4791,6 @@ function renderLockedShops() {
   updateLockedShopActionBar();
   container.replaceChildren();
   if (emptyEl) emptyEl.hidden = filtered.length > 0;
-  const discountBadgeText = ['', '-10%', '-20%', '-50%'];
   const tierShort = ['L', 'M', 'U', 'S'];
   for (const group of filtered) {
     const card = document.createElement('div');
@@ -4013,6 +4816,8 @@ function renderLockedShops() {
     left.append(cb, title);
 
     if (group.halfOffCount > 0) {
+      const hasUnder50 = (group.offers || []).some((o) => discountCodeToPayPercent(o.discount) < 50);
+      const discWord = hasUnder50 ? '≤50% 价' : '50% 价';
       const tag = document.createElement('span');
       tag.className =
         group.halfOffCount === (group.offers || []).length
@@ -4020,8 +4825,8 @@ function renderLockedShops() {
           : 'locked-shop-badge accent';
       tag.textContent =
         group.halfOffCount === (group.offers || []).length
-          ? `全部 -50% (${group.halfOffCount}/${group.offers.length})`
-          : `含 ${group.halfOffCount} 格 -50%`;
+          ? `全部 ${discWord} (${group.halfOffCount}/${group.offers.length})`
+          : `含 ${group.halfOffCount} 格 ${discWord}`;
       left.append(tag);
     }
 
@@ -4044,7 +4849,17 @@ function renderLockedShops() {
       const slotEl = document.createElement('div');
       slotEl.className = 'locked-shop-slot';
       const color = rarityColors[offer.rarity] || '#888';
-      slotEl.style.borderColor = color;
+      slotEl.style.setProperty('--slot-rarity', color);
+      const def = shopPetalDefByType(offer.type, offer.name || '');
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'locked-shop-slot-icon';
+      iconWrap.append(
+        gameIcon('petals', { type: offer.type, rarity: offer.rarity, count: 1 }, def, { interactive: false }),
+      );
+
+      const info = document.createElement('div');
+      info.className = 'locked-shop-slot-info';
 
       const topRow = document.createElement('div');
       topRow.className = 'locked-shop-slot-top';
@@ -4053,23 +4868,30 @@ function renderLockedShops() {
       tierEl.style.color = color;
       tierEl.textContent = tierShort[offer.rarity - 4] || `R${offer.rarity}`;
       topRow.append(tierEl);
-      if (offer.discount > 0 && discountBadgeText[offer.discount]) {
+      const pct = discountCodeToPercent(offer.discount);
+      const payPct = 100 - pct;
+      if (payPct < 100) {
         const disc = document.createElement('span');
-        disc.className = 'locked-shop-disc' + (offer.discount === 3 ? ' half-off' : '');
-        disc.textContent = discountBadgeText[offer.discount];
+        disc.className =
+          'locked-shop-disc' +
+          (payPct <= 50 ? ' half-off' : isCustomDiscountCode(offer.discount) ? ' custom-disc' : '');
+        disc.textContent = `${payPct}%`;
+        disc.title = `按原价的 ${payPct}% 出售（游戏内 -${pct}%）`;
         topRow.append(disc);
       }
 
       const nameEl = document.createElement('div');
       nameEl.className = 'locked-shop-slot-name';
-      nameEl.textContent = offer.name || `#${offer.type}`;
-      nameEl.title = `${shopTierLabels[offer.rarity - 4] || ''} ${offer.name || ''}`;
+      nameEl.textContent = offer.name || def.name || `#${offer.type}`;
+      nameEl.title = `${shopTierLabels[offer.rarity - 4] || ''} ${nameEl.textContent}`;
 
       const priceEl = document.createElement('div');
       priceEl.className = 'locked-shop-slot-price';
-      priceEl.textContent = offer.price > 0 ? `${offer.price.toLocaleString('zh-CN')}★` : '—';
+      priceEl.textContent = offer.price > 0 ? `${formatCompactStars(offer.price)} ★` : '—';
+      if (offer.price > 0) priceEl.title = `${offer.price.toLocaleString('zh-CN')} ★`;
 
-      slotEl.append(topRow, nameEl, priceEl);
+      info.append(topRow, nameEl, priceEl);
+      slotEl.append(iconWrap, info);
       grid.append(slotEl);
     }
 
@@ -4169,16 +4991,14 @@ $('locked-shop-last-undo-btn')?.addEventListener('click', async () => {
     await loadLockedShops();
   }
 });
-$('open-locked-shops')?.addEventListener('click', () => {
-  if (!state.shopLive) loadShopLive();
-  $('locked-shops-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
 
 async function loadShopLive() {
   if (!$('shop-live-card') || !state.authorized) return;
   try {
     const data = await api('shop');
     applyShopLiveState(data);
+    state.syncedAt.shop = '更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    updateRefresh();
     message('shop-offers-status', '');
     message('shop-pricing-status', '');
   } catch (error) {
@@ -4278,18 +5098,37 @@ $('shop-price-target-rarity')?.addEventListener('change', applyTargetStarsToMult
 $('add-shop-price-override')?.addEventListener('click', async () => {
   if (!state.shopPricingDraft) return;
   const type = Number(state.shopSelectedPetalType);
-  const mult = Number($('shop-price-mult')?.value);
+  const rawMult = $('shop-price-mult')?.value ?? '';
+  const mult = rawMult === '' ? 0 : Number(rawMult);
   if (!Number.isInteger(type) || type < 1 || type > 118 || !Number.isFinite(mult) || mult < 0 || mult > 100000) {
     message('shop-pricing-status', errors['invalid-shop-pricing'], true);
     return;
   }
   const petal = shopPetalByType(type);
+  const key = String(type);
   const f32 = Math.fround(mult);
-  state.shopPricingDraft.petalMultipliers[String(type)] = f32;
+  const hasCustomRarity = Object.prototype.hasOwnProperty.call(
+    state.shopPricingDraft.petalRarityPrices || {},
+    key,
+  );
+  const defaultMult = petal?.defaultMultiplier == null ? null : Math.fround(Number(petal.defaultMultiplier));
+  const multChangedFromDefault =
+    defaultMult === null ? f32 > 0 || !hasCustomRarity : Math.abs(f32 - defaultMult) > 1e-6;
+  if (multChangedFromDefault) {
+    state.shopPricingDraft.petalMultipliers[key] = f32;
+  } else if (hasCustomRarity && !Object.prototype.hasOwnProperty.call(state.shopPricingDraft.petalMultipliers, key)) {
+    // Keep only petalRarityPrices when multiplier stays at vanilla default.
+  } else if (defaultMult !== null && Math.abs(f32 - defaultMult) <= 1e-6) {
+    delete state.shopPricingDraft.petalMultipliers[key];
+  } else {
+    state.shopPricingDraft.petalMultipliers[key] = f32;
+  }
   await saveShopPricingPayload(
-    f32 === 0
-      ? `已将 ${petal ? petal.name : '#' + type} 设为禁售并保存生效。`
-      : `已保存 ${petal ? petal.name : '#' + type} 定价（×${f32}）并同步客户端商店。`,
+    hasCustomRarity
+      ? `已保存 ${petal ? petal.name : '#' + type} 定价（含独立稀有度价格）并同步客户端商店。`
+      : f32 === 0
+        ? `已将 ${petal ? petal.name : '#' + type} 设为禁售并保存生效。`
+        : `已保存 ${petal ? petal.name : '#' + type} 定价（×${f32}）并同步客户端商店。`,
   );
 });
 
@@ -4298,7 +5137,9 @@ $('disable-shop-price-petal')?.addEventListener('click', async () => {
   const type = Number(state.shopSelectedPetalType);
   if (!Number.isInteger(type) || type < 1 || type > 118) return;
   const petal = shopPetalByType(type);
-  state.shopPricingDraft.petalMultipliers[String(type)] = 0;
+  const key = String(type);
+  state.shopPricingDraft.petalMultipliers[key] = 0;
+  delete state.shopPricingDraft.petalRarityPrices[key];
   if ($('shop-price-mult')) $('shop-price-mult').value = '0';
   await saveShopPricingPayload(`已将 ${petal ? petal.name : '#' + type} 设为禁售并保存生效。`);
 });
@@ -4308,15 +5149,23 @@ $('remove-shop-price-petal')?.addEventListener('click', async () => {
   const type = Number(state.shopSelectedPetalType);
   if (!Number.isInteger(type) || type < 1 || type > 118) return;
   const petal = shopPetalByType(type);
-  delete state.shopPricingDraft.petalMultipliers[String(type)];
+  const key = String(type);
+  delete state.shopPricingDraft.petalMultipliers[key];
+  delete state.shopPricingDraft.petalRarityPrices[key];
   await saveShopPricingPayload(`已将 ${petal ? petal.name : '#' + type} 恢复为原版默认定价。`);
 });
 
 $('clear-shop-price-overrides')?.addEventListener('click', async () => {
   if (!state.shopPricingDraft) return;
-  if (Object.keys(state.shopPricingDraft.petalMultipliers).length === 0) return;
-  if (!window.confirm('确定清空全部自定义花瓣定价并立即保存生效吗？')) return;
+  if (
+    Object.keys(state.shopPricingDraft.petalMultipliers).length === 0 &&
+    Object.keys(state.shopPricingDraft.petalRarityPrices || {}).length === 0
+  ) {
+    return;
+  }
+  if (!window.confirm('确定清空全部自定义花瓣定价（含独立稀有度价格）并立即保存生效吗？')) return;
   state.shopPricingDraft.petalMultipliers = {};
+  state.shopPricingDraft.petalRarityPrices = {};
   await saveShopPricingPayload('已清空全部自定义花瓣定价并恢复默认。');
 });
 
@@ -4327,8 +5176,12 @@ $('save-shop-pricing')?.addEventListener('click', async () => {
 shopCountIds.forEach((id) => $(id).addEventListener('input', () => {
   updateShopCountTotal();
   dirty('settings');
+  if ($('shop-rules-dirty')) $('shop-rules-dirty').textContent = '有未保存的轮换规则修改';
 }));
-$('shop-refresh-seconds').addEventListener('input', () => dirty('settings'));
+$('shop-refresh-seconds').addEventListener('input', () => {
+  dirty('settings');
+  if ($('shop-rules-dirty')) $('shop-rules-dirty').textContent = '有未保存的轮换规则修改';
+});
 for (const [id, , type] of gameplayTuningFields) {
   $(id)?.addEventListener(type === 'bool' || id === 'gt-crown-rarity' ? 'change' : 'input', () => dirty('settings'));
 }
@@ -5158,6 +6011,7 @@ const auditActionLabels = {
   teleport: '传送玩家',
   admin_role: '管理员权限',
   reset_talents: '重置天赋',
+  reset_password: '强制改密',
 };
 
 function formatAuditTime(raw) {
@@ -6162,9 +7016,13 @@ $('mip-submit')?.addEventListener('click', async () => {
 /* ==================== TABS & EVENTS ==================== */
 function switchTab(view) {
   state.view = view;
-  for (const name of ['users', 'broadcast', 'spawn', 'notices', 'settings', 'ops', 'audit', 'performance']) {
+  for (const name of ['users', 'shop', 'broadcast', 'spawn', 'notices', 'settings', 'ops', 'audit', 'performance']) {
     $(`${name}-view`).hidden = name !== view;
     $(`${name}-tab`).setAttribute('aria-pressed', String(name === view));
+  }
+  if (view === 'shop') {
+    loadShopLive();
+    if (!state.settings) loadSettings();
   }
   if (view === 'broadcast') {
     paintInventory('broadcast');
@@ -6190,6 +7048,7 @@ function switchTab(view) {
   updateRefresh();
 }
 $('users-tab').addEventListener('click', () => switchTab('users'));
+$('shop-tab').addEventListener('click', () => switchTab('shop'));
 $('broadcast-tab').addEventListener('click', () => switchTab('broadcast'));
 $('spawn-tab').addEventListener('click', () => switchTab('spawn'));
 $('notices-tab').addEventListener('click', () => switchTab('notices'));
@@ -6229,6 +7088,7 @@ $('users-next-page').addEventListener('click', () => {
 $('refresh').addEventListener('click', () => {
   if (state.view === 'performance') refreshPerformance();
   else if (state.view === 'spawn') spawnEditor.load(true);
+  else if (state.view === 'shop') loadShopLive();
   else if (state.view === 'ops') {
     loadOpsStatus();
     loadOpsUpdateStatus();

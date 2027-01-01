@@ -37,7 +37,260 @@ export function createSpawnEditor({
   let hoveredZoneId = '';
   let sidebarMode = 'mob';
   let activeMobChipQuery = '';
+  let zoneMobWeightsZoneId = '';
+  let zoneMobWeightsDraft = [];
   const recent = [];
+
+  function initZoneMobWeightsDraft(area) {
+    zoneMobWeightsZoneId = area ? area.id : '';
+    if (!area || !Array.isArray(area.mobs)) {
+      zoneMobWeightsDraft = [];
+      return;
+    }
+    zoneMobWeightsDraft = [...area.mobs]
+      .sort((a, b) => (b.weight || 0) - (a.weight || 0) || (b.defaultWeight || 0) - (a.defaultWeight || 0))
+      .map((m) => ({
+        sid: m.sid,
+        name: m.name || m.sid,
+        weight: Number(m.weight ?? 0),
+        defaultWeight: Number(m.defaultWeight ?? m.weight ?? 0),
+        added: Boolean(m.added),
+      }));
+  }
+
+  function buildMobWeightsOverrideFromDraft() {
+    const out = {};
+    for (const row of zoneMobWeightsDraft) {
+      const w = Number(row.weight);
+      if (!Number.isFinite(w) || w < 0 || w > 100000) return null;
+      if (row.added) {
+        if (w > 0) out[row.sid] = w;
+      } else if (Math.abs(w - row.defaultWeight) > 1e-6) {
+        out[row.sid] = w;
+      }
+    }
+    return out;
+  }
+
+  function updateZoneMobWeightDisplays(container) {
+    if (!container) return;
+    const total = zoneMobWeightsDraft.reduce((s, r) => s + (r.weight > 0 ? r.weight : 0), 0);
+    const totalEl = container.querySelector('.zi-mob-total');
+    if (totalEl) {
+      const customCount = zoneMobWeightsDraft.filter((r) =>
+        r.added ? r.weight > 0 : Math.abs(r.weight - r.defaultWeight) > 1e-6,
+      ).length;
+      totalEl.textContent =
+        total <= 0
+          ? '总权重 0（全禁刷）'
+          : customCount > 0
+            ? `已改 ${customCount} 项 · 自动归一化 100%`
+            : '默认占比';
+      totalEl.classList.toggle('is-custom', customCount > 0 || total <= 0);
+    }
+    for (const rowEl of container.querySelectorAll('.zi-mob-row')) {
+      const sid = rowEl.dataset.sid;
+      const entry = zoneMobWeightsDraft.find((r) => r.sid === sid);
+      if (!entry) continue;
+      const pct = total > 0 && entry.weight > 0 ? (entry.weight / total) * 100 : 0;
+      const pctText = entry.weight <= 0 ? '禁刷' : `${pct >= 10 || pct === 0 ? Math.round(pct) : pct.toFixed(1)}%`;
+      const pctEl = rowEl.querySelector('.zi-mob-pct');
+      if (pctEl) {
+        pctEl.textContent = pctText;
+        pctEl.classList.toggle('is-zero', entry.weight <= 0);
+      }
+      const barFill = rowEl.querySelector('.zi-mob-bar-fill');
+      if (barFill) {
+        barFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+      const isDiff = entry.added ? entry.weight > 0 : Math.abs(entry.weight - entry.defaultWeight) > 1e-6;
+      rowEl.classList.toggle('is-modified', isDiff);
+      rowEl.classList.toggle('is-disabled', entry.weight <= 0);
+    }
+  }
+
+  function renderZoneMobEditor(container, area) {
+    if (!container || !area) return;
+    if (zoneMobWeightsZoneId !== area.id) {
+      initZoneMobWeightsDraft(area);
+    }
+    const defTotal = zoneMobWeightsDraft.reduce((s, r) => s + (r.defaultWeight > 0 ? r.defaultWeight : 0), 0) || 1;
+    container.replaceChildren();
+
+    const editor = document.createElement('div');
+    editor.className = 'zi-mob-editor';
+
+    const head = document.createElement('div');
+    head.className = 'zi-mob-head';
+    const headLeft = document.createElement('div');
+    headLeft.className = 'zi-mob-head-left';
+    const headTitle = document.createElement('span');
+    headTitle.className = 'zi-mob-title';
+    headTitle.textContent = '刷怪占比（按权重）';
+    const totalEl = document.createElement('span');
+    totalEl.className = 'zi-mob-total';
+    headLeft.append(headTitle, totalEl);
+
+    const headBtns = document.createElement('div');
+    headBtns.className = 'zi-mob-head-btns';
+    const eqBtn = document.createElement('button');
+    eqBtn.type = 'button';
+    eqBtn.className = 'chip-btn';
+    eqBtn.textContent = '均分';
+    eqBtn.title = '将当前列表中所有怪物的刷怪占比设为均等';
+    eqBtn.addEventListener('click', () => {
+      for (const r of zoneMobWeightsDraft) r.weight = 10;
+      renderZoneMobEditor(container, area);
+    });
+    const resetMobBtn = document.createElement('button');
+    resetMobBtn.type = 'button';
+    resetMobBtn.className = 'chip-btn';
+    resetMobBtn.textContent = '默认占比';
+    resetMobBtn.title = '恢复此区域的原版默认怪物刷怪占比';
+    resetMobBtn.addEventListener('click', () => {
+      zoneMobWeightsDraft = zoneMobWeightsDraft
+        .filter((r) => !r.added)
+        .map((r) => ({ ...r, weight: r.defaultWeight }));
+      renderZoneMobEditor(container, area);
+    });
+    headBtns.append(eqBtn, resetMobBtn);
+    head.append(headLeft, headBtns);
+
+    const listEl = document.createElement('div');
+    listEl.className = 'zi-mob-list';
+
+    for (const entry of zoneMobWeightsDraft) {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'zi-mob-row';
+      rowEl.dataset.sid = entry.sid;
+
+      const topRow = document.createElement('div');
+      topRow.className = 'zi-mob-row-top';
+
+      const nameWrap = document.createElement('div');
+      nameWrap.className = 'zi-mob-name-wrap';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'zi-mob-name';
+      nameEl.textContent = entry.name;
+      nameEl.title = entry.added
+        ? `${entry.sid}（新增自定义怪物）`
+        : `${entry.sid} · 默认权重 ${entry.defaultWeight}（约 ${Math.round((entry.defaultWeight / defTotal) * 100)}%）`;
+      nameWrap.append(nameEl);
+      if (entry.added) {
+        const tag = document.createElement('span');
+        tag.className = 'zi-mob-added-tag';
+        tag.textContent = '新增';
+        nameWrap.append(tag);
+      }
+
+      const controls = document.createElement('div');
+      controls.className = 'zi-mob-row-controls';
+
+      const pctEl = document.createElement('span');
+      pctEl.className = 'zi-mob-pct';
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.max = '100000';
+      input.step = 'any';
+      input.className = 'zi-mob-weight-input';
+      input.value = String(entry.weight);
+      input.setAttribute('aria-label', `${entry.name} 刷怪权重`);
+      input.title = '输入任意相对权重（0 = 不刷此怪，数值按比例自动换算百分比）';
+      input.addEventListener('input', () => {
+        const v = Number(input.value);
+        if (input.value.trim() === '') {
+          entry.weight = 0;
+        } else if (Number.isFinite(v) && v >= 0 && v <= 100000) {
+          entry.weight = v;
+        }
+        updateZoneMobWeightDisplays(editor);
+      });
+
+      const actBtn = document.createElement('button');
+      actBtn.type = 'button';
+      actBtn.className = 'zi-mob-act-btn';
+      if (entry.added) {
+        actBtn.textContent = '×';
+        actBtn.title = '移除此新增怪物';
+        actBtn.addEventListener('click', () => {
+          zoneMobWeightsDraft = zoneMobWeightsDraft.filter((r) => r.sid !== entry.sid);
+          renderZoneMobEditor(container, area);
+        });
+      } else {
+        actBtn.textContent = entry.weight <= 0 ? '↺' : '0';
+        actBtn.title = entry.weight <= 0 ? '恢复默认权重' : '设为 0（禁刷此怪）';
+        actBtn.addEventListener('click', () => {
+          entry.weight = entry.weight <= 0 ? entry.defaultWeight : 0;
+          input.value = String(entry.weight);
+          actBtn.textContent = entry.weight <= 0 ? '↺' : '0';
+          actBtn.title = entry.weight <= 0 ? '恢复默认权重' : '设为 0（禁刷此怪）';
+          updateZoneMobWeightDisplays(editor);
+        });
+      }
+
+      controls.append(pctEl, input, actBtn);
+      topRow.append(nameWrap, controls);
+
+      const bar = document.createElement('div');
+      bar.className = 'zi-mob-bar';
+      const fill = document.createElement('div');
+      fill.className = 'zi-mob-bar-fill';
+      bar.append(fill);
+
+      rowEl.append(topRow, bar);
+      listEl.append(rowEl);
+    }
+
+    const addRow = document.createElement('div');
+    addRow.className = 'zi-mob-add-row';
+    const select = document.createElement('select');
+    select.className = 'zi-mob-add-select';
+    select.setAttribute('aria-label', '添加怪物到此刷怪区');
+    const existingSids = new Set(zoneMobWeightsDraft.map((r) => r.sid));
+    const availableMobs = (getMobs() || [])
+      .filter((m) => m.sid && !existingSids.has(m.sid))
+      .sort((a, b) => (a.name || a.sid).localeCompare(b.name || b.sid, 'en'));
+    const placeholderOpt = document.createElement('option');
+    placeholderOpt.value = '';
+    placeholderOpt.textContent = '添加新怪物到此区域…';
+    select.append(placeholderOpt);
+    for (const m of availableMobs) {
+      const opt = document.createElement('option');
+      opt.value = m.sid;
+      opt.textContent = `${m.name || m.sid} (${m.sid})`;
+      select.append(opt);
+    }
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'chip-btn';
+    addBtn.textContent = '+ 添加';
+    addBtn.disabled = true;
+    select.addEventListener('change', () => {
+      addBtn.disabled = !select.value;
+    });
+    addBtn.addEventListener('click', () => {
+      const sid = select.value;
+      if (!sid) return;
+      const def = availableMobs.find((m) => m.sid === sid);
+      const curTotal = zoneMobWeightsDraft.reduce((s, r) => s + (r.weight > 0 ? r.weight : 0), 0);
+      const defaultNewWeight = curTotal > 0 ? Math.max(1, Math.round(curTotal * 0.1)) : 10;
+      zoneMobWeightsDraft.push({
+        sid,
+        name: def?.name || sid,
+        weight: defaultNewWeight,
+        defaultWeight: 0,
+        added: true,
+      });
+      renderZoneMobEditor(container, area);
+    });
+    addRow.append(select, addBtn);
+
+    editor.append(head, listEl, addRow);
+    container.append(editor);
+    updateZoneMobWeightDisplays(editor);
+  }
 
   function reportZoneStatus(text, error = false) {
     zoneMessage(text, error);
@@ -197,18 +450,7 @@ export function createSpawnEditor({
         statsEl.append(st);
       }
       if (mobsEl) {
-        const totalW = area.mobs.reduce((s, m) => s + (m.weight || 0), 0) || 1;
-        const sorted = [...area.mobs].sort((a, b) => b.weight - a.weight);
-        mobsEl.replaceChildren(
-          ...sorted.map((m) => {
-            const pill = document.createElement('span');
-            pill.className = 'zi-mob-pill';
-            const pct = Math.round(((m.weight || 0) / totalW) * 100);
-            pill.textContent = `${m.name || m.sid} ${pct}%`;
-            pill.title = `${m.sid} · 权重 ${m.weight}`;
-            return pill;
-          }),
-        );
+        renderZoneMobEditor(mobsEl, area);
       }
       const ov = area.override || {};
       if (densInput) {
@@ -474,8 +716,11 @@ export function createSpawnEditor({
 
   function formatMobs(mobs) {
     if (!Array.isArray(mobs) || !mobs.length) return '—';
-    const sorted = [...mobs].sort((a, b) => b.weight - a.weight);
-    const shown = sorted.slice(0, 4).map((m) => `${m.name || m.sid}`);
+    const active = mobs.filter((m) => (m.weight || 0) > 0);
+    if (!active.length) return '已全禁刷';
+    const total = active.reduce((s, m) => s + m.weight, 0) || 1;
+    const sorted = [...active].sort((a, b) => b.weight - a.weight);
+    const shown = sorted.slice(0, 4).map((m) => `${m.name || m.sid} ${Math.round((m.weight / total) * 100)}%`);
     return sorted.length > 4 ? `${shown.join('、')} 等 ${sorted.length} 种` : shown.join('、');
   }
 
@@ -632,6 +877,9 @@ export function createSpawnEditor({
           if (capacityOverride !== null) payload.capacityOverride = Math.trunc(capacityOverride);
           if (extraSpawnDelay !== null) payload.extraSpawnDelay = extraSpawnDelay;
           if (difficultyOffset !== null) payload.difficultyOffset = difficultyOffset;
+          if (ov.mobWeights && Object.keys(ov.mobWeights).length > 0) {
+            payload.mobWeights = ov.mobWeights;
+          }
           saveZoneChanges({
             updates: [payload],
             trimExcess: Boolean($('zone-batch-trim')?.checked),
@@ -665,6 +913,7 @@ export function createSpawnEditor({
       const data = await api('maps/' + encodeURIComponent(mapId) + '/spawn-areas');
       if (map?.id !== mapId) return;
       zoneData = data;
+      zoneMobWeightsZoneId = '';
       const validIds = new Set((data.areas || []).map((a) => a.id));
       selectedZoneIds = new Set([...selectedZoneIds].filter((id) => validIds.has(id)));
       if (selectedZoneId && !validIds.has(selectedZoneId)) {
@@ -1168,6 +1417,14 @@ export function createSpawnEditor({
       reportZoneStatus('请输入有效的数字。', true);
       return;
     }
+    let singleMobWeights = null;
+    if (selected.length === 1) {
+      singleMobWeights = buildMobWeightsOverrideFromDraft();
+      if (singleMobWeights === null) {
+        reportZoneStatus('刷怪权重请输入 0 ~ 100000 之间的有效数字。', true);
+        return;
+      }
+    }
     if (selected.length > 1 && densityScale === null && capacityOverride === null &&
         extraSpawnDelay === null && difficultyOffset === null) {
       reportZoneStatus('批量调整请至少填写或点击一项参数（如密度倍率）。', true);
@@ -1184,6 +1441,13 @@ export function createSpawnEditor({
       if (c !== null) next.capacityOverride = c;
       if (dl !== null) next.extraSpawnDelay = dl;
       if (df !== null) next.difficultyOffset = df;
+      if (selected.length === 1) {
+        if (singleMobWeights && Object.keys(singleMobWeights).length > 0) {
+          next.mobWeights = singleMobWeights;
+        }
+      } else if (ov.mobWeights && Object.keys(ov.mobWeights).length > 0) {
+        next.mobWeights = ov.mobWeights;
+      }
       return next;
     });
     const okMsg = selected.length === 1
@@ -1286,6 +1550,9 @@ export function createSpawnEditor({
       if (c !== null) next.capacityOverride = c;
       if (dl !== null) next.extraSpawnDelay = dl;
       if (df !== null) next.difficultyOffset = df;
+      if (ov.mobWeights && Object.keys(ov.mobWeights).length > 0) {
+        next.mobWeights = ov.mobWeights;
+      }
       return next;
     });
     saveZoneChanges({
@@ -1309,6 +1576,8 @@ export function createSpawnEditor({
     players = [];
     rareMobs = [];
     zoneData = null;
+    zoneMobWeightsZoneId = '';
+    zoneMobWeightsDraft = [];
     selectedZoneId = '';
     selectedZoneIds.clear();
     hoveredZoneId = '';
