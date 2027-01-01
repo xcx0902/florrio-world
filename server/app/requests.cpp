@@ -200,7 +200,7 @@ Result Session::receive_reliable(const Bytes& frame) {
   const auto batch = wire::parse_client_requests(frame);
   // Reserve the entire batch before changing its cumulative ACK or applying
   // any prefix. Movement and telemetry stay independent of the WAL writer.
-  std::unique_lock<std::mutex> admission;
+  store::Guests::WriteLock admission;
   if (std::ranges::any_of(batch.records, [&](const auto& request) {
         return request.sequence > state_->request_ack &&
                request.command != client_command::input &&
@@ -277,13 +277,25 @@ Result Session::receive_reliable(const Bytes& frame) {
     if (!sessions_.guests_.transient() && !state_->identity.empty()) {
       const auto now_ms = static_cast<std::int64_t>(sessions_.unix_seconds() * 1000.0);
       constexpr std::int64_t kPeriodicSnapshotIntervalMs = 30LL * 60 * 1000;
-      if (state_->last_snapshot_ms == 0) {
-        state_->last_snapshot_ms = now_ms;
-      } else if (now_ms - state_->last_snapshot_ms >= kPeriodicSnapshotIntervalMs) {
-        state_->last_snapshot_ms = now_ms;
-        (void)sessions_.guests_.capture_profile_snapshot(
-            state_->identity, "periodic", "在线定时自动快照", now_ms,
-            kPeriodicSnapshotIntervalMs, false);
+      const bool need_initial = state_->last_snapshot_ms == 0;
+      const bool need_periodic =
+          !need_initial && (now_ms - state_->last_snapshot_ms >= kPeriodicSnapshotIntervalMs);
+      if (need_initial || need_periodic) {
+        store::Guests::WriteLock snap_admission;
+        if (!admission) snap_admission = sessions_.guests_.try_write_access();
+        if (admission || snap_admission) {
+          try {
+            if (need_initial) {
+              (void)sessions_.guests_.ensure_initial_profile_snapshot(state_->identity, now_ms);
+            } else {
+              (void)sessions_.guests_.capture_profile_snapshot(
+                  state_->identity, "periodic", "在线定时自动快照", now_ms,
+                  kPeriodicSnapshotIntervalMs, false);
+            }
+            state_->last_snapshot_ms = now_ms;
+          } catch (const std::exception&) {
+          }
+        }
       }
     }
   }

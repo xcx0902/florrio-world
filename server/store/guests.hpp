@@ -648,9 +648,10 @@ class Guests {
   std::unique_ptr<Guests> open_account_store();
   // Enable once on the host connection after migration. Hold the returned
   // lock for the full request, including post-commit cache publication.
+  using WriteLock = std::unique_lock<std::recursive_mutex>;
   void enable_nonblocking_writes();
-  [[nodiscard]] std::unique_lock<std::mutex> try_write_access();
-  [[nodiscard]] std::unique_lock<std::mutex> background_write_access();
+  [[nodiscard]] WriteLock try_write_access();
+  [[nodiscard]] WriteLock background_write_access();
   Guest identify(const std::string& token, bool allow_create = true);
   [[nodiscard]] std::uint32_t stars(const std::string& token) const;
   // The date is computed with a fixed UTC+8 offset, independently of host TZ.
@@ -757,10 +758,26 @@ class Guests {
     std::int64_t stars_delta{};
     std::int64_t exp_delta{};
   };
+  struct BulkSnapshotResult {
+    bool committed{};
+    std::string error;
+    std::int64_t audit_id{};
+    std::size_t scanned{};
+    std::size_t created{};
+    std::size_t skipped{};
+  };
   std::int64_t capture_profile_snapshot(const std::string& account, std::string_view reason,
                                         std::string_view summary = {}, std::int64_t now_ms = 0,
                                         std::int64_t min_interval_ms = 0,
                                         bool force_if_same_version = false);
+  std::int64_t ensure_initial_profile_snapshot(const std::string& account,
+                                               std::int64_t now_ms = 0);
+  BulkSnapshotResult admin_bulk_capture_snapshots(const std::string& actor,
+                                                  const std::vector<std::string>& accounts,
+                                                  bool only_missing,
+                                                  const std::string& scope_label,
+                                                  const std::string& note = {},
+                                                  std::int64_t now_ms = 0);
   [[nodiscard]] std::vector<ProfileSnapshotMeta> admin_profile_snapshots(
       const std::string& account, std::size_t limit = 40) const;
   [[nodiscard]] std::optional<ProfileSnapshotDetail> admin_profile_snapshot_detail(

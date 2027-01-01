@@ -1185,9 +1185,11 @@ void Connection::dispatch_request(std::chrono::steady_clock::time_point retry_un
   }
   const bool bug_route = florr::net::is_bug_route(target);
   const bool admin_route = florr::net::is_admin_route(target);
-  std::unique_lock<std::mutex> admission;
-  if ((bug_route || admin_route || guild_ui_route || chat_preferences_route || preferences_route ||
-       talent_presets_route) &&
+  const bool background_admin_write =
+      admin_route && method == "POST" && path == "/world/admin/snapshots/bulk";
+  florr::store::Guests::WriteLock admission;
+  if ((bug_route || (admin_route && !background_admin_write) || guild_ui_route ||
+       chat_preferences_route || preferences_route || talent_presets_route) &&
       method != "GET" && method != "HEAD") {
     // Preserve the previous writer timeout without sleeping on the I/O loop.
     try {
@@ -1259,6 +1261,36 @@ void Connection::dispatch_request(std::chrono::steady_clock::time_point retry_un
     } catch (const std::exception&) {
       self->respond(503, "{\"error\":\"bugs-unavailable\"}");
     }
+    return;
+  }
+  if (admin_route && method == "POST" && path == "/world/admin/snapshots/bulk") {
+    if (self->host.account_requests >= 8) {
+      self->respond(429, "{\"error\":\"too-many-requests\"}");
+      return;
+    }
+    ++self->host.account_requests;
+    const std::string auth_copy(authorization);
+    const std::string type_copy(type);
+    const std::string body_copy(request.body());
+    auto online_ids = self->host.sessions.online_identities();
+    asio::post(self->host.account_workers,
+               [self, auth_copy, type_copy, body_copy, online_ids = std::move(online_ids)]() {
+      florr::net::AccountResponse result;
+      try {
+        auto& host = self->host;
+        auto& store = host.account_store ? *host.account_store : host.guests;
+        result = florr::net::handle_admin_bulk_snapshots_request(
+            auth_copy, type_copy, body_copy, store, online_ids);
+      } catch (const std::exception&) {
+        result = {503, "{\"error\":\"admin-unavailable\"}"};
+      }
+      asio::post(self->host.io, [self, result = std::move(result)]() mutable {
+        --self->host.account_requests;
+        if (!self->stopped) {
+          self->respond(result.status, std::move(result.body));
+        }
+      });
+    });
     return;
   }
   if (admin_route && method == "GET" && path == "/world/admin/activity") {
@@ -1808,7 +1840,7 @@ int main(int argc, char** argv) {
     host.finish();
     return host.exit_code;
   } catch (const std::exception& error) {
-    std::cerr << error.what() << std::endl;
+    std::cerr << "[world_host] Fatal uncaught exception: " << error.what() << std::endl;
     return 1;
   }
 }

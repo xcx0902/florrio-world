@@ -1877,8 +1877,8 @@ bool Sessions::handle_native_admin_slash_command(LogicalSession& state, std::str
         return true;
       }
       const auto r = rarity_part ? parse_rarity(*rarity_part) : std::optional{world::Rarity::super};
-      if (!r || world::client_rarity(*r) < 4 || world::client_rarity(*r) > 7) {
-        reply("[ADMIN] 商店花瓣稀有度须为 Legendary(4) ~ Super(7)。");
+      if (!r || world::client_rarity(*r) > 9) {
+        reply("[ADMIN] 商店花瓣稀有度须为 Common(0) ~ Unique(9)。");
         return true;
       }
       offers.push_back({world::client_petal(found.match->kind),

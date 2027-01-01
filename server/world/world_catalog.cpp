@@ -471,18 +471,21 @@ WorldCatalog WorldCatalog::load(const std::filesystem::path& path,
     core::ShopPetalRules shop;
     shop.magic = petal.magic;
     bool shoppable{};
-    constexpr std::array<double, 4> shop_prices{20, 400, 12000, 600000};
+    constexpr std::array<double, core::shop_rarity_count> shop_prices{
+        1, 2, 5, 10, 20, 400, 12000, 600000, 30000000, 100000000};
     if (petal.premium_price.has_value() && *petal.premium_price > 0.0) {
-      for (int tier = 0; tier <= 7; ++tier) {
+      const double mult = static_cast<double>(static_cast<float>(*petal.premium_price));
+      for (int tier = 0; tier < static_cast<int>(core::shop_rarity_count); ++tier) {
         const auto& row = petal.rarities[static_cast<Rarity>(tier)];
         if (row && row->has_shoppable) shoppable = row->shoppable;
-        if (tier < 4 || !row || !shoppable) continue;
-        const auto slot = static_cast<std::size_t>(tier - 4);
-        const auto price = std::floor(shop_prices[slot] *
-                                      static_cast<double>(static_cast<float>(*petal.premium_price)));
+        if (!row) continue;
+        if (tier >= 4 && tier <= 7 && !shoppable) continue;
+        const auto price = std::floor(shop_prices[static_cast<std::size_t>(tier)] * mult);
         if (price > 0 && price <= std::numeric_limits<std::uint32_t>::max()) {
-          shop.prices[slot] = static_cast<std::uint32_t>(price);
-          shop.random_eligible[slot] = true;
+          shop.prices[static_cast<std::size_t>(tier)] = static_cast<std::uint32_t>(price);
+          if (tier >= 4 && tier <= 7 && shoppable) {
+            shop.random_eligible[static_cast<std::size_t>(tier - 4)] = true;
+          }
         }
       }
     }
@@ -665,28 +668,35 @@ core::ShopRules WorldCatalog::effective_shop_rules(const core::GameplayTuning& t
     const float multiplier =
         has_custom ? static_cast<float>(custom->second)
                    : static_cast<float>(petal.premium_price.value_or(0.0));
-    for (int tier = 4; tier <= 7; ++tier) {
-      const auto slot = static_cast<std::size_t>(tier - 4);
+    for (int tier = 0; tier < static_cast<int>(core::shop_rarity_count); ++tier) {
+      const auto r_idx = static_cast<std::size_t>(tier);
       const auto& row = petal.rarities[static_cast<Rarity>(tier)];
       if (!row) continue;
-      if (has_rarity_override && rarity_override->second[slot].has_value()) {
-        const std::uint32_t exact = *rarity_override->second[slot];
+      const bool is_random_tier = tier >= 4 && tier <= 7;
+      const auto random_slot = is_random_tier ? static_cast<std::size_t>(tier - 4) : 0u;
+      if (has_rarity_override && rarity_override->second[r_idx].has_value()) {
+        const std::uint32_t exact = *rarity_override->second[r_idx];
         if (exact >= 1) {
-          shop.prices[slot] = exact;
-          shop.random_eligible[slot] =
-              native_shoppable[slot] || tuning.custom_priced_petals_in_random_shop;
+          shop.prices[r_idx] = exact;
+          if (is_random_tier) {
+            shop.random_eligible[random_slot] =
+                native_shoppable[random_slot] || tuning.custom_priced_petals_in_random_shop;
+          }
         }
         continue;
       }
       if (multiplier <= 0.0f) continue;
-      if (!has_custom && !native_shoppable[slot]) continue;
+      if (is_random_tier && !has_custom && !native_shoppable[random_slot]) continue;
       const double raw = std::floor(
-          static_cast<double>(tuning.shop_rarity_base_prices[slot]) *
+          static_cast<double>(tuning.shop_rarity_base_prices[r_idx]) *
           static_cast<double>(multiplier));
       if (raw >= 1.0 && raw <= static_cast<double>(std::numeric_limits<std::uint32_t>::max())) {
-        shop.prices[slot] = static_cast<std::uint32_t>(raw);
-        shop.random_eligible[slot] =
-            native_shoppable[slot] || (has_custom && tuning.custom_priced_petals_in_random_shop);
+        shop.prices[r_idx] = static_cast<std::uint32_t>(raw);
+        if (is_random_tier) {
+          shop.random_eligible[random_slot] =
+              native_shoppable[random_slot] ||
+              (has_custom && tuning.custom_priced_petals_in_random_shop);
+        }
       }
     }
     rules.emplace(type, shop);

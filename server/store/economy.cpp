@@ -206,12 +206,13 @@ void ensure_shop(sqlite3* db, const core::ShopRules& rules, double now, bool for
     const auto count = sqlite3_column_int(settings.value, static_cast<int>(tier));
     if (count <= 0) continue;
     std::vector<std::uint32_t> candidates;
+    const auto r_idx = static_cast<std::size_t>(rarity);
     for (const auto& [type, petal] : rules) {
-      if (petal.prices[tier] && petal.random_eligible[tier]) candidates.push_back(type);
+      if (petal.prices[r_idx] && petal.random_eligible[tier]) candidates.push_back(type);
     }
     if (candidates.empty()) {
       for (const auto& [type, petal] : rules) {
-        if (petal.prices[tier]) candidates.push_back(type);
+        if (petal.prices[r_idx]) candidates.push_back(type);
       }
     }
     if (candidates.empty()) {
@@ -871,14 +872,14 @@ std::uint32_t Guests::stars(const std::string& token) const {
 }
 
 std::uint32_t shop_price(const ShopOffer& offer, const core::ShopRules& rules) {
-  if (offer.rarity < 4 || offer.rarity > limits::maximum_droppable_rarity ||
+  if (offer.rarity < 0 || offer.rarity > limits::maximum_rarity ||
       !limits::is_valid_shop_discount(offer.discount)) {
     return 0;
   }
   const auto petal = rules.find(offer.type);
   if (petal == rules.end()) return 0;
   const auto base = static_cast<std::uint64_t>(
-      petal->second.prices[static_cast<std::size_t>(offer.rarity - 4)]);
+      petal->second.prices[static_cast<std::size_t>(offer.rarity)]);
   if (base == 0) return 0;
   const auto pct = static_cast<std::uint64_t>(limits::shop_discount_percent(offer.discount));
   if (pct == 0) return static_cast<std::uint32_t>(base);
@@ -948,7 +949,7 @@ AdminResult Guests::admin_set_shop_offers(const std::string& actor,
     return {false, "invalid-shop-offers"};
   }
   for (const auto& offer : offers) {
-    if (offer.rarity < 4 || offer.rarity > limits::maximum_droppable_rarity ||
+    if (offer.rarity < 0 || offer.rarity > limits::maximum_rarity ||
         !limits::is_valid_shop_discount(offer.discount) || shop_price(offer, rules) == 0) {
       return {false, "invalid-shop-offers"};
     }
@@ -1205,7 +1206,11 @@ EconomyResult Guests::buy_shop_petal(const std::string& token, const std::string
     if (mana.step() != SQLITE_ROW) return rejected("mana-orb-required");
   }
   const auto owned_count = owned(db_, token, offer.type, offer.rarity);
-  if (owned_count >= std::numeric_limits<std::uint32_t>::max()) return rejected("inventory-overflow");
+  if (owned_count >= std::numeric_limits<std::uint32_t>::max() ||
+      (offer.rarity == 9 &&
+       usable_owned(db_, token, offer.type, 9) >= std::numeric_limits<std::uint32_t>::max())) {
+    return rejected("inventory-overflow");
+  }
   if (offer.rarity >= 6) {
     capture_profile_snapshot_locked(db_, token, "pre_shop_high", "商店高阶花瓣购买前自动备份",
                                     static_cast<std::int64_t>(now * 1000.0), 120000, false);

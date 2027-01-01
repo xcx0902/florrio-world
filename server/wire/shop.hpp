@@ -23,7 +23,7 @@ using ShopOffers = std::array<ShopOffer, limits::shop_offer_count>;
 inline void write_shop_offers(Writer& writer, const ShopOffers& offers) {
   for (const auto& offer : offers) {
     if (offer.type < 1 || offer.type > limits::maximum_item_type ||
-        offer.rarity < 4 || offer.rarity > limits::maximum_droppable_rarity ||
+        offer.rarity > limits::maximum_rarity ||
         !limits::is_valid_shop_discount(offer.discount)) {
       throw std::runtime_error("Invalid shop offer");
     }

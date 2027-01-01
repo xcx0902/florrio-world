@@ -21,6 +21,9 @@ namespace florr::net {
 [[nodiscard]] AccountResponse handle_admin_activity_request(
     std::string_view target, std::string_view authorization, store::Guests& guests,
     const core::ActivityLog* activity_log);
+[[nodiscard]] AccountResponse handle_admin_bulk_snapshots_request(
+    std::string_view authorization, std::string_view content_type, std::string_view body,
+    store::Guests& guests, const std::vector<std::string>& online_identities);
 [[nodiscard]] AccountResponse handle_admin_request(std::string_view method, std::string_view target,
                                                    std::string_view authorization,
                                                    std::string_view content_type,

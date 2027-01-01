@@ -821,10 +821,11 @@ test('shop pricing sync populates per-(petal, rarity) WASM table and patched cli
           json: async () => ({
             version: '99',
             rarityBasePrices: [20, 400, 12000, 600000],
+            allRarityBasePrices: [1, 2, 5, 10, 20, 400, 12000, 600000, 30000000, 100000000],
             craftChances: [0.64, 0.32, 0.16, 0.08, 0.04, 0.02, 0.01, 0.001],
             petalMultipliers: {},
             petalRarityPrices: {
-              3: [null, 0, 50000, 1000000],
+              3: [7, null, null, null, null, 0, 50000, 1000000, 888888, null],
             },
           }),
         };
@@ -837,28 +838,34 @@ test('shop pricing sync populates per-(petal, rarity) WASM table and patched cli
   runtime.preMainLoop();
   assert.ok(tableGlobal.value >= 5900000);
   const baseIdx = tableGlobal.value >>> 2;
-  assert.equal(HEAPU32[baseIdx + 3 * 4 + 0], 0);           // L fallback
-  assert.equal(HEAPU32[baseIdx + 3 * 4 + 1], 0xFFFFFFFF);  // M disabled
-  assert.equal(HEAPU32[baseIdx + 3 * 4 + 2], 50000);       // U exact
-  assert.equal(HEAPU32[baseIdx + 3 * 4 + 3], 1000000);     // S exact
+  assert.equal(HEAPU32[baseIdx + 3 * 10 + 0], 7);           // Common exact
+  assert.equal(HEAPU32[baseIdx + 3 * 10 + 4], 0);           // L fallback
+  assert.equal(HEAPU32[baseIdx + 3 * 10 + 5], 0xFFFFFFFF);  // M disabled
+  assert.equal(HEAPU32[baseIdx + 3 * 10 + 6], 50000);       // U exact
+  assert.equal(HEAPU32[baseIdx + 3 * 10 + 7], 1000000);     // S exact
+  assert.equal(HEAPU32[baseIdx + 3 * 10 + 8], 888888);      // Et exact
 
-  // Also test the live WASM helper with the exact same table layout inside real WASM memory.
+  // Also test the live WASM helper with the exact same 10-rarity table layout inside real WASM memory.
   const mem = Object.values(exp).find((v) => v instanceof WebAssembly.Memory);
   assert.ok(mem);
   const tableOff = 6000000;
-  if (mem.buffer.byteLength <= tableOff + 4096) mem.grow(64);
+  if (mem.buffer.byteLength <= tableOff + 8192) mem.grow(64);
   const u32 = new Uint32Array(mem.buffer);
-  u32.fill(0, tableOff >>> 2, (tableOff >>> 2) + 119 * 4);
-  u32[(tableOff >>> 2) + 3 * 4 + 1] = 0xFFFFFFFF;
-  u32[(tableOff >>> 2) + 3 * 4 + 2] = 50000;
-  u32[(tableOff >>> 2) + 3 * 4 + 3] = 1000000;
+  u32.fill(0, tableOff >>> 2, (tableOff >>> 2) + 119 * 10);
+  u32[(tableOff >>> 2) + 3 * 10 + 0] = 7;
+  u32[(tableOff >>> 2) + 3 * 10 + 5] = 0xFFFFFFFF;
+  u32[(tableOff >>> 2) + 3 * 10 + 6] = 50000;
+  u32[(tableOff >>> 2) + 3 * 10 + 7] = 1000000;
+  u32[(tableOff >>> 2) + 3 * 10 + 8] = 888888;
   exp.__world_shop_table_ptr.value = tableOff;
   const desc = (type, rarity) => (rarity << 8) | type;
+  assert.equal(exp.__world_shop_price(desc(3, 0), 0), 7n);
   assert.equal(exp.__world_shop_price(desc(3, 5), 0), 0n);
   assert.equal(exp.__world_shop_price(desc(3, 6), 0), 50000n);
   assert.equal(exp.__world_shop_price(desc(3, 6), 135), 32500n);
   assert.equal(exp.__world_shop_price(desc(3, 7), 175), 250000n);
   assert.equal(exp.__world_shop_price(desc(3, 6), 199), 500n);
+  assert.equal(exp.__world_shop_price(desc(3, 8), 3), 444444n);
 });
 
 test('mobile fake-landscape touch taps hit rotated overlays, checkboxes animate smoothly, and split teammate minimap dots draw both halves', async () => {

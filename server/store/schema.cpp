@@ -633,6 +633,28 @@ constexpr const char* migrations[] = {
     "equipment_blob TEXT);"
     "CREATE INDEX IF NOT EXISTS profile_snapshots_account_time "
     "ON profile_snapshots(account,created_at_ms DESC,id DESC);",
+
+    // Version 57: widen shop_offers and locked_shop_offers rarity CHECK from 4..7 to 0..9
+    // so admins can list Common..Unique petals in the live shop.
+    "CREATE TABLE shop_offers_new(slot INTEGER PRIMARY KEY CHECK(slot BETWEEN 0 AND 9),"
+    "type INTEGER NOT NULL CHECK(type BETWEEN 1 AND 118),"
+    "rarity INTEGER NOT NULL CHECK(rarity BETWEEN 0 AND 9),"
+    "discount INTEGER NOT NULL CHECK((discount BETWEEN 0 AND 3) OR (discount BETWEEN 101 AND 199)));"
+    "INSERT INTO shop_offers_new(slot,type,rarity,discount) "
+    "SELECT slot,type,rarity,discount FROM shop_offers;"
+    "DROP TABLE shop_offers;"
+    "ALTER TABLE shop_offers_new RENAME TO shop_offers;"
+    "CREATE TABLE locked_shop_offers_new("
+    "account TEXT NOT NULL REFERENCES locked_shops(account) ON DELETE CASCADE,"
+    "slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 9),"
+    "type INTEGER NOT NULL CHECK(type BETWEEN 1 AND 118),"
+    "rarity INTEGER NOT NULL CHECK(rarity BETWEEN 0 AND 9),"
+    "discount INTEGER NOT NULL CHECK((discount BETWEEN 0 AND 3) OR (discount BETWEEN 101 AND 199)),"
+    "PRIMARY KEY(account,slot));"
+    "INSERT INTO locked_shop_offers_new(account,slot,type,rarity,discount) "
+    "SELECT account,slot,type,rarity,discount FROM locked_shop_offers;"
+    "DROP TABLE locked_shop_offers;"
+    "ALTER TABLE locked_shop_offers_new RENAME TO locked_shop_offers;",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 
@@ -846,14 +868,14 @@ void Guests::enable_nonblocking_writes() {
   nonblocking_writes_ = true;
 }
 
-std::unique_lock<std::mutex> Guests::background_write_access() {
-  return std::unique_lock(operations_->writer);
+Guests::WriteLock Guests::background_write_access() {
+  return WriteLock(operations_->writer);
 }
 
-std::unique_lock<std::mutex> Guests::try_write_access() {
+Guests::WriteLock Guests::try_write_access() {
   if (memory_) return background_write_access();
   if (!nonblocking_writes_) return background_write_access();
-  std::unique_lock admission(operations_->writer, std::try_to_lock);
+  WriteLock admission(operations_->writer, std::try_to_lock);
   if (!admission) return {};
   std::unique_lock lock(mutex_, std::try_to_lock);
   if (!lock) return {};

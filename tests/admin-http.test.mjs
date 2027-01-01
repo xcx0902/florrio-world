@@ -129,10 +129,13 @@ test(
         );
       }
       sql(database, 'UPDATE guests SET is_admin=1 WHERE token=?', [admin.token]);
-      for (const body of [notice, { ...notice, message: 'a'.repeat(512), color: '#000000' }]) {
+      for (const [body, expectedLines] of [
+        [notice, 2],
+        [{ ...notice, message: 'a'.repeat(512), color: '#000000' }, 12],
+      ]) {
         const response = await request('notices', { method: 'POST', body });
         assert.equal(response.status, 200);
-        assert.deepEqual(await response.json(), { recipients: 0 });
+        assert.deepEqual(await response.json(), { recipients: 0, lines: expectedLines });
         assert.equal(response.headers.get('cache-control'), 'no-store');
       }
       for (const body of [
@@ -142,8 +145,8 @@ test(
         { color: '#ffffff' },
         { ...notice, message: '' },
         { ...notice, message: ' \n ' },
-        { ...notice, message: 'a'.repeat(513) },
-        { ...notice, message: '中'.repeat(171) },
+        { ...notice, message: 'a'.repeat(2049) },
+        { ...notice, message: '中'.repeat(683) },
         { ...notice, message: 'before\0after' },
         { ...notice, message: 'before\u001bafter' },
         { ...notice, message: '\ud800' },
@@ -222,12 +225,16 @@ test(
           summonSizeMultiplier: 1,
           crownSummonSizeMultiplier: 1.5,
           craftChances: [0.64, 0.32, 0.16, 0.08, 0.04, 0.02, 0.01, 0.001],
-          shopRarityBasePrices: [20, 400, 12000, 600000],
+          shopRarityBasePrices: [1, 2, 5, 10, 20, 400, 12000, 600000, 30000000, 100000000],
           shopPetalMultipliers: {},
+          shopPetalRarityPrices: {},
           customPricedPetalsInRandomShop: false,
           spawnExclusionRadius: 500,
           allowSplitSquads: true,
           splitSingleSquadSlot: true,
+          dailyStarsMinLevel: 0,
+          dailyStarsMaxPerIp: 0,
+          maxPlayingPerIp: 0,
           spawnZoneOverrides: {},
         },
         bugRewardPool: [],
@@ -483,7 +490,7 @@ test(
       settings.version = pricingData.settingsVersion;
       settings.gameplayTuning = {
         ...settings.gameplayTuning,
-        shopRarityBasePrices: [25, 500, 15000, 700000],
+        shopRarityBasePrices: [1, 2, 5, 10, 25, 500, 15000, 700000, 30000000, 100000000],
         shopPetalMultipliers: { 1: 0, 4: 40, 74: 10, 80: 12 },
         customPricedPetalsInRandomShop: true,
       };

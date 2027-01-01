@@ -673,7 +673,7 @@ bool shop_rules_satisfy_counts(const core::ShopRules& rules, const store::ShopSe
     std::int64_t available = 0;
     for (const auto& [type, petal] : rules) {
       (void)type;
-      if (petal.prices[tier] > 0 && petal.random_eligible[tier]) ++available;
+      if (petal.prices[tier + 4] > 0 && petal.random_eligible[tier]) ++available;
     }
     if (available < required) return false;
   }
@@ -694,6 +694,11 @@ std::string admin_shop_json(store::Guests& guests, const app::Sessions& sessions
                     ",\"nextRefreshAt\":" + format_shop_number(shop.next_refresh_at) +
                     ",\"now\":" + format_shop_number(now) +
                     ",\"rarityBasePrices\":[";
+  for (std::size_t i = 0; i < 4; ++i) {
+    if (i) out += ',';
+    out += std::to_string(tuning.shop_rarity_base_prices[4 + i]);
+  }
+  out += "],\"allRarityBasePrices\":[";
   for (std::size_t i = 0; i < tuning.shop_rarity_base_prices.size(); ++i) {
     if (i) out += ',';
     out += std::to_string(tuning.shop_rarity_base_prices[i]);
@@ -713,7 +718,7 @@ std::string admin_shop_json(store::Guests& guests, const app::Sessions& sessions
     if (!first_rp) out += ',';
     first_rp = false;
     out += core::quote_json(std::to_string(type)) + ":[";
-    for (std::size_t s = 0; s < 4; ++s) {
+    for (std::size_t s = 0; s < arr.size(); ++s) {
       if (s) out += ',';
       out += arr[s] ? std::to_string(*arr[s]) : std::string("null");
     }
@@ -748,16 +753,18 @@ std::string admin_shop_json(store::Guests& guests, const app::Sessions& sessions
     const auto rp_it = tuning.shop_petal_rarity_prices.find(type);
     const auto rule_it = rules.find(type);
     std::array<bool, 4> native_shoppable{};
-    std::array<bool, 4> existing{};
+    std::array<bool, core::shop_rarity_count> existing{};
     bool running_shoppable{};
     const bool has_default_price = petal.premium_price.has_value() && *petal.premium_price > 0.0;
-    for (int tier = 0; tier <= 7; ++tier) {
+    for (int tier = 0; tier < static_cast<int>(core::shop_rarity_count); ++tier) {
       const auto& row = petal.rarities[static_cast<world::Rarity>(tier)];
       if (row && row->has_shoppable) running_shoppable = row->shoppable;
-      if (tier >= 4 && row) {
-        const auto slot = static_cast<std::size_t>(tier - 4);
-        existing[slot] = true;
-        native_shoppable[slot] = running_shoppable && has_default_price;
+      if (row) {
+        existing[static_cast<std::size_t>(tier)] = true;
+        if (tier >= 4 && tier <= 7) {
+          native_shoppable[static_cast<std::size_t>(tier - 4)] =
+              running_shoppable && has_default_price;
+        }
       }
     }
     const double eff_mult =
@@ -775,8 +782,17 @@ std::string admin_shop_json(store::Guests& guests, const app::Sessions& sessions
            ",\"customRarityPrices\":[";
     for (std::size_t s = 0; s < 4; ++s) {
       if (s) out += ',';
-      if (rp_it != tuning.shop_petal_rarity_prices.end() && rp_it->second[s].has_value()) {
-        out += std::to_string(*rp_it->second[s]);
+      if (rp_it != tuning.shop_petal_rarity_prices.end() && rp_it->second[4 + s].has_value()) {
+        out += std::to_string(*rp_it->second[4 + s]);
+      } else {
+        out += "null";
+      }
+    }
+    out += "],\"allCustomRarityPrices\":[";
+    for (std::size_t r = 0; r < core::shop_rarity_count; ++r) {
+      if (r) out += ',';
+      if (rp_it != tuning.shop_petal_rarity_prices.end() && rp_it->second[r].has_value()) {
+        out += std::to_string(*rp_it->second[r]);
       } else {
         out += "null";
       }
@@ -785,7 +801,12 @@ std::string admin_shop_json(store::Guests& guests, const app::Sessions& sessions
            ",\"existingRarities\":[";
     for (std::size_t s = 0; s < 4; ++s) {
       if (s) out += ',';
-      out += existing[s] ? "true" : "false";
+      out += existing[4 + s] ? "true" : "false";
+    }
+    out += "],\"allExistingRarities\":[";
+    for (std::size_t r = 0; r < core::shop_rarity_count; ++r) {
+      if (r) out += ',';
+      out += existing[r] ? "true" : "false";
     }
     out += "],\"nativeShoppable\":[";
     for (std::size_t s = 0; s < 4; ++s) {
@@ -795,7 +816,12 @@ std::string admin_shop_json(store::Guests& guests, const app::Sessions& sessions
     out += "],\"prices\":[";
     for (std::size_t s = 0; s < 4; ++s) {
       if (s) out += ',';
-      out += std::to_string(rule_it != rules.end() ? rule_it->second.prices[s] : 0u);
+      out += std::to_string(rule_it != rules.end() ? rule_it->second.prices[4 + s] : 0u);
+    }
+    out += "],\"allPrices\":[";
+    for (std::size_t r = 0; r < core::shop_rarity_count; ++r) {
+      if (r) out += ',';
+      out += std::to_string(rule_it != rules.end() ? rule_it->second.prices[r] : 0u);
     }
     out += "],\"randomEligible\":[";
     for (std::size_t s = 0; s < 4; ++s) {
@@ -1214,6 +1240,11 @@ AccountResponse public_shop_pricing(store::Guests& guests, const world::WorldCat
   const auto& tuning = settings.gameplay_tuning;
   std::string out = "{\"version\":" + core::quote_json(std::to_string(settings.version)) +
                     ",\"rarityBasePrices\":[";
+  for (std::size_t i = 0; i < 4; ++i) {
+    if (i) out += ',';
+    out += std::to_string(tuning.shop_rarity_base_prices[4 + i]);
+  }
+  out += "],\"allRarityBasePrices\":[";
   for (std::size_t i = 0; i < tuning.shop_rarity_base_prices.size(); ++i) {
     if (i) out += ',';
     out += std::to_string(tuning.shop_rarity_base_prices[i]);
@@ -1245,7 +1276,7 @@ AccountResponse public_shop_pricing(store::Guests& guests, const world::WorldCat
     if (!first_rp) out += ',';
     first_rp = false;
     out += core::quote_json(std::to_string(type)) + ":[";
-    for (std::size_t s = 0; s < 4; ++s) {
+    for (std::size_t s = 0; s < arr.size(); ++s) {
       if (s) out += ',';
       out += arr[s] ? std::to_string(*arr[s]) : std::string("null");
     }
@@ -1395,7 +1426,8 @@ AccountResponse handle_admin_activity_request(std::string_view target,
 
   if (!activity_log || !activity_log->enabled()) {
     return {200, "{\"enabled\":false,\"entries\":[],\"availableDates\":[],\"scannedFiles\":0,"
-                 "\"scannedLines\":0,\"truncated\":false,\"hasMore\":false}"};
+                 "\"scannedLines\":0,\"scannedBytes\":0,\"totalBytes\":0,\"nextCursor\":\"\","
+                 "\"done\":true,\"truncated\":false,\"hasMore\":false}"};
   }
 
   const auto decode_param = [&](std::string_view key) -> std::string {
@@ -1406,6 +1438,18 @@ AccountResponse handle_admin_activity_request(std::string_view target,
   const auto mode = decode_param("mode");
   const auto date_from = decode_param("from");
   const auto date_to = decode_param("to");
+  const auto cursor = decode_param("cursor");
+  std::vector<std::string> known_ips;
+  if (const auto raw_ips = decode_param("knownIps"); !raw_ips.empty()) {
+    std::size_t pos = 0;
+    while (pos < raw_ips.size() && known_ips.size() < 64) {
+      const auto comma = raw_ips.find(',', pos);
+      const auto part = raw_ips.substr(
+          pos, comma == std::string::npos ? raw_ips.size() - pos : comma - pos);
+      if (!part.empty() && part.size() <= 64) known_ips.push_back(part);
+      pos = comma == std::string::npos ? raw_ips.size() : comma + 1;
+    }
+  }
   const auto now_sec = static_cast<double>(
       std::chrono::duration_cast<std::chrono::seconds>(
           std::chrono::system_clock::now().time_since_epoch())
@@ -1423,7 +1467,7 @@ AccountResponse handle_admin_activity_request(std::string_view target,
   const auto prog = guests.progression();
 
   if (mode == "suspects") {
-    const auto suspects = activity_log->suspect_ips(date_from, date_to);
+    const auto suspects = activity_log->suspect_ips(date_from, date_to, cursor, known_ips);
     const auto user_map = build_user_meta_map();
     std::string out = "{\"enabled\":true,\"mode\":\"suspects\",\"availableDates\":[";
     for (std::size_t i = 0; i < suspects.available_dates.size(); ++i) {
@@ -1432,6 +1476,10 @@ AccountResponse handle_admin_activity_request(std::string_view target,
     }
     out += "],\"scannedFiles\":" + std::to_string(suspects.scanned_files) +
            ",\"scannedLines\":" + std::to_string(suspects.scanned_lines) +
+           ",\"scannedBytes\":" + std::to_string(suspects.scanned_bytes) +
+           ",\"totalBytes\":" + std::to_string(suspects.total_bytes) +
+           ",\"nextCursor\":" + core::quote_json(suspects.next_cursor) +
+           ",\"done\":" + std::string(suspects.done ? "true" : "false") +
            ",\"truncated\":" + std::string(suspects.truncated ? "true" : "false") +
            ",\"ips\":[";
     for (std::size_t i = 0; i < suspects.ips.size(); ++i) {
@@ -1469,88 +1517,7 @@ AccountResponse handle_admin_activity_request(std::string_view target,
     return {200, out + "]}"};
   }
 
-  core::ActivityLog::Query filter;
-  filter.ip = decode_param("ip");
-  filter.query = decode_param("q");
-  filter.date_from = date_from;
-  filter.date_to = date_to;
-
-  if (const auto raw = query_param(target, "limit")) {
-    std::size_t parsed{};
-    const auto [end, ec] = std::from_chars(raw->data(), raw->data() + raw->size(), parsed);
-    if (ec == std::errc{} && end == raw->data() + raw->size() && parsed > 0) {
-      filter.limit = std::clamp<std::size_t>(parsed, 1, 500);
-    }
-  }
-  if (const auto raw = query_param(target, "before")) {
-    std::int64_t parsed{};
-    const auto [end, ec] = std::from_chars(raw->data(), raw->data() + raw->size(), parsed);
-    if (ec == std::errc{} && end == raw->data() + raw->size() && parsed > 0) {
-      filter.before_ts_ms = parsed;
-    }
-  }
-  if (const auto events_str = decode_param("events"); !events_str.empty()) {
-    std::size_t pos = 0;
-    while (pos < events_str.size()) {
-      const auto comma = events_str.find(',', pos);
-      const auto part = events_str.substr(
-          pos, comma == std::string::npos ? events_str.size() - pos : comma - pos);
-      if (!part.empty() && filter.events.size() < 32) filter.events.push_back(part);
-      pos = comma == std::string::npos ? events_str.size() : comma + 1;
-    }
-  }
-
-  const auto user_query = decode_param("user");
-  std::optional<std::string> resolved_account;
-  std::string resolved_pub;
-  std::string resolved_name;
-  if (!user_query.empty()) {
-    if (auto by_id = guests.account_by_public_id(user_query)) {
-      resolved_account = std::move(by_id);
-    } else if (auto by_name = guests.account_by_name(user_query)) {
-      resolved_account = std::move(by_name);
-    }
-    if (resolved_account) {
-      resolved_pub = store::public_account_id(*resolved_account);
-      resolved_name = guests.name(*resolved_account);
-      filter.account = resolved_pub;
-    } else {
-      if (filter.query.empty()) filter.query = user_query;
-    }
-  }
-
-  const auto queried = activity_log->query(filter);
-  const bool want_forensics =
-      resolved_account.has_value() && filter.before_ts_ms == 0 && decode_param("forensics") != "0";
-
-  std::string out = "{\"enabled\":true,\"availableDates\":[";
-  for (std::size_t i = 0; i < queried.available_dates.size(); ++i) {
-    if (i) out += ',';
-    out += core::quote_json(queried.available_dates[i]);
-  }
-  out += "],\"scannedFiles\":" + std::to_string(queried.scanned_files) +
-         ",\"scannedLines\":" + std::to_string(queried.scanned_lines) +
-         ",\"truncated\":" + std::string(queried.truncated ? "true" : "false") +
-         ",\"hasMore\":" + std::string(queried.has_more ? "true" : "false") +
-         ",\"resolvedUser\":";
-  if (resolved_account) {
-    const auto exp = guests.experience(*resolved_account);
-    const auto stars = guests.stars(*resolved_account);
-    const auto ban = guests.ban_until(*resolved_account, now_sec);
-    out += "{\"id\":" + core::quote_json(resolved_pub) +
-           ",\"name\":" + core::quote_json(resolved_name) +
-           ",\"level\":" + std::to_string(prog.level(exp)) +
-           ",\"stars\":" + std::to_string(stars) +
-           ",\"hasPassword\":" + (guests.has_password(*resolved_account) ? "true" : "false") +
-           ",\"tokenRotated\":" + (guests.has_rotated_token(*resolved_account) ? "true" : "false") +
-           ",\"passkeyCount\":" + std::to_string(guests.passkey_count(*resolved_account)) +
-           ",\"banned\":" + (ban && *ban > now_sec ? "true" : "false") + "}";
-  } else {
-    out += "null";
-  }
-
-  if (want_forensics) {
-    const auto fore = activity_log->forensic_account(resolved_pub, resolved_name, date_from, date_to);
+  auto serialize_forensics = [&](const core::ActivityLog::ForensicResult& fore) {
     const auto user_map = build_user_meta_map();
     std::string resident_ip;
     std::uint64_t resident_count = 0;
@@ -1565,11 +1532,15 @@ AccountResponse handle_admin_activity_request(std::string_view target,
         resident_ip = ip;
       }
     }
-    out += ",\"forensics\":{\"residentIp\":" + core::quote_json(resident_ip) +
-           ",\"scannedFiles\":" + std::to_string(fore.scanned_files) +
-           ",\"scannedLines\":" + std::to_string(fore.scanned_lines) +
-           ",\"truncated\":" + std::string(fore.truncated ? "true" : "false") +
-           ",\"ipDevices\":[";
+    std::string out = "{\"residentIp\":" + core::quote_json(resident_ip) +
+                      ",\"scannedFiles\":" + std::to_string(fore.scanned_files) +
+                      ",\"scannedLines\":" + std::to_string(fore.scanned_lines) +
+                      ",\"scannedBytes\":" + std::to_string(fore.scanned_bytes) +
+                      ",\"totalBytes\":" + std::to_string(fore.total_bytes) +
+                      ",\"nextCursor\":" + core::quote_json(fore.next_cursor) +
+                      ",\"done\":" + std::string(fore.done ? "true" : "false") +
+                      ",\"truncated\":" + std::string(fore.truncated ? "true" : "false") +
+                      ",\"ipDevices\":[";
     for (std::size_t i = 0; i < fore.ip_devices.size(); ++i) {
       if (i) out += ',';
       const auto& d = fore.ip_devices[i];
@@ -1612,12 +1583,146 @@ AccountResponse handle_admin_activity_request(std::string_view target,
       }
       out += "]}";
     }
-    out += "],\"authEvents\":[";
+    out += "],\"linkedByIp\":{";
+    bool first_lip = true;
+    for (const auto& [ip, accs] : fore.linked_accounts) {
+      if (!first_lip) out += ',';
+      first_lip = false;
+      out += core::quote_json(ip) + ":[";
+      for (std::size_t j = 0; j < accs.size(); ++j) {
+        if (j) out += ',';
+        const auto& [pub, nm] = accs[j];
+        const auto uit = user_map.find(pub);
+        const std::string display_name =
+            uit != user_map.end() && !uit->second.name.empty() ? uit->second.name : nm;
+        const auto level = uit != user_map.end() ? prog.level(uit->second.experience) : 0u;
+        const bool banned = uit != user_map.end() && uit->second.ban_until > now_sec;
+        const bool is_admin = uit != user_map.end() && uit->second.administrator;
+        out += "{\"id\":" + core::quote_json(pub) +
+               ",\"name\":" + core::quote_json(display_name) +
+               ",\"level\":" + std::to_string(level) +
+               ",\"banned\":" + (banned ? "true" : "false") +
+               ",\"isAdmin\":" + (is_admin ? "true" : "false") + "}";
+      }
+      out += ']';
+    }
+    out += "},\"authEvents\":[";
     for (std::size_t i = 0; i < fore.auth_events.size(); ++i) {
       if (i) out += ',';
       out += fore.auth_events[i];
     }
-    out += "]}";
+    return out + "]}";
+  };
+
+  const auto user_query = decode_param("user");
+  std::optional<std::string> resolved_account;
+  std::string resolved_pub;
+  std::string resolved_name;
+  if (!user_query.empty()) {
+    if (auto by_id = guests.account_by_public_id(user_query)) {
+      resolved_account = std::move(by_id);
+    } else if (auto by_name = guests.account_by_name(user_query)) {
+      resolved_account = std::move(by_name);
+    }
+    if (resolved_account) {
+      resolved_pub = store::public_account_id(*resolved_account);
+      resolved_name = guests.name(*resolved_account);
+    }
+  }
+
+  if (mode == "forensics") {
+    if (!resolved_account) return error(404, "unknown-user");
+    const auto fore =
+        activity_log->forensic_account(resolved_pub, resolved_name, date_from, date_to, cursor,
+                                       known_ips);
+    return {200, "{\"enabled\":true,\"mode\":\"forensics\",\"forensics\":" +
+                     serialize_forensics(fore) + "}"};
+  }
+
+  core::ActivityLog::Query filter;
+  filter.ip = decode_param("ip");
+  filter.query = decode_param("q");
+  filter.date_from = date_from;
+  filter.date_to = date_to;
+  filter.cursor = cursor;
+
+  if (const auto raw = query_param(target, "limit")) {
+    std::size_t parsed{};
+    const auto [end, ec] = std::from_chars(raw->data(), raw->data() + raw->size(), parsed);
+    if (ec == std::errc{} && end == raw->data() + raw->size() && parsed > 0) {
+      filter.limit = std::clamp<std::size_t>(parsed, 1, 500);
+    }
+  }
+  if (const auto raw = query_param(target, "before")) {
+    std::int64_t parsed{};
+    const auto [end, ec] = std::from_chars(raw->data(), raw->data() + raw->size(), parsed);
+    if (ec == std::errc{} && end == raw->data() + raw->size() && parsed > 0) {
+      filter.before_ts_ms = parsed;
+    }
+  }
+  if (const auto events_str = decode_param("events"); !events_str.empty()) {
+    std::size_t pos = 0;
+    while (pos < events_str.size()) {
+      const auto comma = events_str.find(',', pos);
+      const auto part = events_str.substr(
+          pos, comma == std::string::npos ? events_str.size() - pos : comma - pos);
+      if (!part.empty() && filter.events.size() < 32) filter.events.push_back(part);
+      pos = comma == std::string::npos ? events_str.size() : comma + 1;
+    }
+  }
+
+  if (resolved_account) {
+    filter.account = resolved_pub;
+  } else if (!user_query.empty() && filter.query.empty()) {
+    filter.query = user_query;
+  }
+
+  const auto queried = activity_log->query(filter);
+  const auto st = activity_log->stats();
+  const bool want_forensics = resolved_account.has_value() && filter.before_ts_ms == 0 &&
+                              cursor.empty() && decode_param("forensics") != "0";
+
+  std::string out =
+      "{\"enabled\":true,\"stats\":{\"writtenLines\":" + std::to_string(st.written_lines) +
+      ",\"aggregatedEvents\":" + std::to_string(st.aggregated_events) +
+      ",\"droppedEvents\":" + std::to_string(st.dropped_events) +
+      ",\"queued\":" + std::to_string(st.queued) +
+      ",\"retentionDays\":" + std::to_string(st.retention_days) +
+      ",\"windowMs\":" + std::to_string(st.window_ms) +
+      ",\"activeFile\":" + core::quote_json(st.active_file) + "},\"availableDates\":[";
+  for (std::size_t i = 0; i < queried.available_dates.size(); ++i) {
+    if (i) out += ',';
+    out += core::quote_json(queried.available_dates[i]);
+  }
+  out += "],\"scannedFiles\":" + std::to_string(queried.scanned_files) +
+         ",\"scannedLines\":" + std::to_string(queried.scanned_lines) +
+         ",\"scannedBytes\":" + std::to_string(queried.scanned_bytes) +
+         ",\"totalBytes\":" + std::to_string(queried.total_bytes) +
+         ",\"nextCursor\":" + core::quote_json(queried.next_cursor) +
+         ",\"done\":" + std::string(queried.done ? "true" : "false") +
+         ",\"truncated\":" + std::string(queried.truncated ? "true" : "false") +
+         ",\"hasMore\":" + std::string(queried.has_more ? "true" : "false") +
+         ",\"resolvedUser\":";
+  if (resolved_account) {
+    const auto exp = guests.experience(*resolved_account);
+    const auto stars = guests.stars(*resolved_account);
+    const auto ban = guests.ban_until(*resolved_account, now_sec);
+    out += "{\"id\":" + core::quote_json(resolved_pub) +
+           ",\"name\":" + core::quote_json(resolved_name) +
+           ",\"level\":" + std::to_string(prog.level(exp)) +
+           ",\"stars\":" + std::to_string(stars) +
+           ",\"hasPassword\":" + (guests.has_password(*resolved_account) ? "true" : "false") +
+           ",\"tokenRotated\":" + (guests.has_rotated_token(*resolved_account) ? "true" : "false") +
+           ",\"passkeyCount\":" + std::to_string(guests.passkey_count(*resolved_account)) +
+           ",\"banned\":" + (ban && *ban > now_sec ? "true" : "false") + "}";
+  } else {
+    out += "null";
+  }
+
+  if (want_forensics) {
+    const auto fore =
+        activity_log->forensic_account(resolved_pub, resolved_name, date_from, date_to);
+    out += ",\"forensics\":" + serialize_forensics(fore);
   }
 
   out += ",\"entries\":[";
@@ -1626,6 +1731,55 @@ AccountResponse handle_admin_activity_request(std::string_view target,
     out += queried.entries[i];
   }
   return {200, out + "]}"};
+}
+
+AccountResponse handle_admin_bulk_snapshots_request(
+    std::string_view authorization, std::string_view content_type, std::string_view body,
+    store::Guests& guests, const std::vector<std::string>& online_identities) {
+  const auto actor = authenticated_account(authorization, guests);
+  if (actor.empty()) return error(401, "invalid-token");
+  if (!guests.is_admin(actor)) return error(403, "admin-required");
+  if (is_account_banned(actor, guests)) return error(403, "account-banned");
+  if (auto failure = validate_json_body(body, content_type, 8192)) return *failure;
+  try {
+    const auto input = core::parse_json(body);
+    std::string scope = "all";
+    if (const auto* raw_scope = input.find("scope"); raw_scope && !raw_scope->is_null()) {
+      scope = raw_scope->as_string();
+    }
+    std::string note;
+    if (const auto* raw_note = input.find("note"); raw_note && !raw_note->is_null()) {
+      note = raw_note->as_string();
+      if (!valid_audit_note(note)) return error(400, "invalid-request");
+    }
+    std::vector<std::string> targets;
+    bool only_missing = false;
+    std::string scope_label;
+    if (scope == "online") {
+      targets = online_identities;
+      scope_label = "仅在线";
+    } else if (scope == "missing") {
+      only_missing = true;
+      scope_label = "补缺无备份账号";
+    } else if (scope == "all") {
+      scope_label = "全服";
+    } else {
+      return error(400, "invalid-request");
+    }
+    const auto res =
+        guests.admin_bulk_capture_snapshots(actor, targets, only_missing, scope_label, note);
+    if (!res.committed) {
+      return error(res.error == "admin-required" ? 403 : 400,
+                   res.error.empty() ? "invalid-request" : res.error);
+    }
+    return {200, "{\"saved\":true,\"scope\":" + core::quote_json(scope) +
+                     ",\"scanned\":" + std::to_string(res.scanned) +
+                     ",\"created\":" + std::to_string(res.created) +
+                     ",\"skipped\":" + std::to_string(res.skipped) +
+                     ",\"auditId\":" + std::to_string(res.audit_id) + "}"};
+  } catch (const core::JsonError&) {
+    return error(400, "invalid-request");
+  }
 }
 
 AccountResponse handle_admin_request(std::string_view method, std::string_view target,
@@ -1768,38 +1922,6 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
         if (raw->size() <= 32) action_filter = std::string(*raw);
       }
       return {200, audit_entries_json(guests.admin_audit_logs(limit, action_filter))};
-    }
-    if (route == "/world/admin/activity") {
-      auto* log = sessions.activity_log();
-      if (!log || !log->enabled()) {
-        return {200, "{\"enabled\":false,\"entries\":[]}"};
-      }
-      std::size_t limit = 100;
-      if (const auto raw = query_param(target, "limit")) {
-        std::size_t parsed{};
-        const auto [end, ec] = std::from_chars(raw->data(), raw->data() + raw->size(), parsed);
-        if (ec == std::errc{} && end == raw->data() + raw->size() && parsed >= 1) {
-          limit = std::min<std::size_t>(parsed, 500);
-        }
-      }
-      const auto account_filter = query_param(target, "account").value_or(std::string_view{});
-      const auto event_filter = query_param(target, "event").value_or(std::string_view{});
-      const auto st = log->stats();
-      const auto lines = log->recent(limit, account_filter, event_filter);
-      std::string out =
-          "{\"enabled\":true,\"stats\":{\"writtenLines\":" + std::to_string(st.written_lines) +
-          ",\"aggregatedEvents\":" + std::to_string(st.aggregated_events) +
-          ",\"droppedEvents\":" + std::to_string(st.dropped_events) +
-          ",\"queued\":" + std::to_string(st.queued) +
-          ",\"retentionDays\":" + std::to_string(st.retention_days) +
-          ",\"windowMs\":" + std::to_string(st.window_ms) +
-          ",\"activeFile\":" + core::quote_json(st.active_file) + "},\"entries\":[";
-      for (std::size_t i = 0; i < lines.size(); ++i) {
-        if (i) out += ',';
-        out += lines[i];
-      }
-      out += "]}";
-      return {200, std::move(out)};
     }
     if (route == "/world/admin/starter-grant") {
       const auto grant = guests.starter_grant();
@@ -1944,6 +2066,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
   const bool refresh_shop = route == "/world/admin/shop/refresh" && method == "POST";
   const bool unlock_locked_shop = route == "/world/admin/shop/unlock-locked" && method == "POST";
   const bool reset_skins = route == "/world/admin/skins/reset" && method == "POST";
+  const bool bulk_snapshots = route == "/world/admin/snapshots/bulk" && method == "POST";
   const bool broadcast_grant = route == "/world/admin/broadcast-grant" && method == "POST";
   const bool broadcast_level = route == "/world/admin/broadcast-level" && method == "POST";
   const bool batch_ban = route == "/world/admin/batch-ban" && method == "POST";
@@ -2029,7 +2152,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       route.find(snapshots_mid, user_prefix.size()) != std::string_view::npos;
   if (method != "PATCH" && method != "PUT" && !notice && !spawn && !bulk_grant && !release_hel &&
       !broadcast_grant && !broadcast_level && !batch_ban && !audit_undo && !refresh_shop &&
-      !unlock_locked_shop && !reset_skins &&
+      !unlock_locked_shop && !reset_skins && !bulk_snapshots &&
       !server_restart && !server_shutdown && !server_cancel && !server_kick_banned &&
       !map_clear_mobs && !map_clear_drops && !map_heal_all && !map_shift && !map_trim_spawn &&
       !user_kick && !user_kill && !user_heal && !user_teleport && !user_reset_talents &&
@@ -2103,6 +2226,10 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
     }
     return {200, "{\"undone\":true,\"action\":" + core::quote_json(undone.action) +
                      ",\"restoredAccounts\":" + std::to_string(undone.restored_accounts) + "}"};
+  }
+  if (bulk_snapshots) {
+    return handle_admin_bulk_snapshots_request(authorization, content_type, body, guests,
+                                               sessions.online_identities());
   }
   if (auto failure = validate_json_body(body, content_type, 131072)) {
     return *failure;
@@ -2208,7 +2335,7 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           }
           discount_code = static_cast<std::uint8_t>(raw_discount);
         }
-        if (raw_type < 1 || raw_type > 118 || raw_rarity < 4 || raw_rarity > 7) {
+        if (raw_type < 1 || raw_type > 118 || raw_rarity < 0 || raw_rarity > 9) {
           return error(400, "invalid-shop-offers");
         }
         offers.push_back({static_cast<std::uint32_t>(raw_type), static_cast<int>(raw_rarity),
@@ -2236,12 +2363,25 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       auto tuning = current.gameplay_tuning;
       if (const auto* raw_bases = input.find("rarityBasePrices")) {
         if (!raw_bases->is_array() ||
-            raw_bases->items().size() != tuning.shop_rarity_base_prices.size()) {
+            (raw_bases->items().size() != 4 &&
+             raw_bases->items().size() != tuning.shop_rarity_base_prices.size())) {
           return error(400, "invalid-shop-pricing");
         }
-        for (std::size_t i = 0; i < tuning.shop_rarity_base_prices.size(); ++i) {
+        const std::size_t offset = raw_bases->items().size() == 4 ? 4 : 0;
+        for (std::size_t i = 0; i < raw_bases->items().size(); ++i) {
           const auto raw = raw_bases->items()[i].as_integer();
-          if (raw < 1 || raw > 100000000) return error(400, "invalid-shop-pricing");
+          if (raw < 1 || raw > 1000000000LL) return error(400, "invalid-shop-pricing");
+          tuning.shop_rarity_base_prices[offset + i] = static_cast<std::uint32_t>(raw);
+        }
+      }
+      if (const auto* raw_all_bases = input.find("allRarityBasePrices")) {
+        if (!raw_all_bases->is_array() ||
+            raw_all_bases->items().size() != tuning.shop_rarity_base_prices.size()) {
+          return error(400, "invalid-shop-pricing");
+        }
+        for (std::size_t i = 0; i < raw_all_bases->items().size(); ++i) {
+          const auto raw = raw_all_bases->items()[i].as_integer();
+          if (raw < 1 || raw > 1000000000LL) return error(400, "invalid-shop-pricing");
           tuning.shop_rarity_base_prices[i] = static_cast<std::uint32_t>(raw);
         }
       }
@@ -2268,7 +2408,8 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       }
       if (const auto* raw_rp = input.find("petalRarityPrices")) {
         if (!raw_rp->is_object()) return error(400, "invalid-shop-pricing");
-        std::map<std::uint32_t, std::array<std::optional<std::uint32_t>, 4>> parsed;
+        std::map<std::uint32_t, std::array<std::optional<std::uint32_t>, core::shop_rarity_count>>
+            parsed;
         for (const auto& [key, val] : raw_rp->members()) {
           if (key.empty() || key.size() > 8) return error(400, "invalid-shop-pricing");
           std::uint64_t type{};
@@ -2278,15 +2419,19 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
           }
           if (type < 1 || type > 118) return error(400, "invalid-shop-pricing");
           if (val.is_null()) continue;
-          if (!val.is_array() || val.items().size() != 4) return error(400, "invalid-shop-pricing");
-          std::array<std::optional<std::uint32_t>, 4> arr{};
+          if (!val.is_array() ||
+              (val.items().size() != 4 && val.items().size() != core::shop_rarity_count)) {
+            return error(400, "invalid-shop-pricing");
+          }
+          const std::size_t offset = val.items().size() == 4 ? 4 : 0;
+          std::array<std::optional<std::uint32_t>, core::shop_rarity_count> arr{};
           bool any = false;
-          for (std::size_t s = 0; s < 4; ++s) {
+          for (std::size_t s = 0; s < val.items().size(); ++s) {
             const auto& item = val.items()[s];
             if (item.is_null()) continue;
             const auto raw = item.as_integer();
             if (raw < 0 || raw > 4294967294LL) return error(400, "invalid-shop-pricing");
-            arr[s] = static_cast<std::uint32_t>(raw);
+            arr[offset + s] = static_cast<std::uint32_t>(raw);
             any = true;
           }
           if (any) parsed[static_cast<std::uint32_t>(type)] = arr;
@@ -3098,15 +3243,26 @@ AccountResponse handle_admin_request(std::string_view method, std::string_view t
       if (ec != std::errc{} || end != color.data() + color.size()) {
         return error(400, "invalid-color");
       }
+      std::size_t wrap_columns = 46;
+      if (const auto* raw_wrap = input.find("wrapColumns"); raw_wrap && !raw_wrap->is_null()) {
+        const auto value = raw_wrap->as_integer();
+        if (value < 16 || value > 100) return error(400, "invalid-notice");
+        wrap_columns = static_cast<std::size_t>(value);
+      }
       try {
-        const auto recipients = sessions.broadcast_notice(
-            message, {static_cast<std::uint8_t>(rgb >> 16), static_cast<std::uint8_t>(rgb >> 8),
-                      static_cast<std::uint8_t>(rgb)});
+        const auto outcome = sessions.broadcast_notice_lines(
+            message,
+            {static_cast<std::uint8_t>(rgb >> 16), static_cast<std::uint8_t>(rgb >> 8),
+             static_cast<std::uint8_t>(rgb)},
+            wrap_columns);
         const std::string preview = truncate_utf8(message, 80);
         const std::string summary =
-            "发送系统通知（" + std::to_string(recipients) + " 人在线）：" + preview;
+            "发送系统通知（" + std::to_string(outcome.recipients) + " 人在线" +
+            (outcome.lines > 1 ? " · " + std::to_string(outcome.lines) + " 行" : "") +
+            "）：" + preview;
         guests.admin_record_audit(actor, "notice", summary, color, "系统通知", false, "");
-        return {200, "{\"recipients\":" + std::to_string(recipients) + "}"};
+        return {200, "{\"recipients\":" + std::to_string(outcome.recipients) +
+                         ",\"lines\":" + std::to_string(outcome.lines) + "}"};
       } catch (const std::invalid_argument&) {
         return error(400, "invalid-notice");
       }

@@ -52,10 +52,15 @@ void Sessions::finalize_expired_session(const std::shared_ptr<LogicalSession>& s
   log_activity(*state, "logout",
                "{\"playing\":" + std::string(state->playing ? "true" : "false") + "}");
   if (!guests_.transient() && !state->identity.empty()) {
-    const auto now_ms = static_cast<std::int64_t>(unix_seconds() * 1000.0);
-    if (guests_.capture_profile_snapshot(state->identity, "logout", "离线自动快照", now_ms,
-                                         5LL * 60 * 1000, false) > 0) {
-      state->last_snapshot_ms = now_ms;
+    if (auto admission = guests_.try_write_access()) {
+      try {
+        const auto now_ms = static_cast<std::int64_t>(unix_seconds() * 1000.0);
+        if (guests_.capture_profile_snapshot(state->identity, "logout", "离线自动快照", now_ms,
+                                             5LL * 60 * 1000, false) > 0) {
+          state->last_snapshot_ms = now_ms;
+        }
+      } catch (const std::exception&) {
+      }
     }
   }
   by_identity_.erase(identity);
@@ -491,7 +496,7 @@ Result Session::receive(std::span<const std::uint8_t> bytes,
       return {.retry = true};
     };
     if (!identified_) {
-      std::unique_lock<std::mutex> admission;
+      store::Guests::WriteLock admission;
       if (frame[0] != transport::resume_hello) {
         admission = sessions_.guests_.try_write_access();
         if (!admission) return retry();
@@ -803,6 +808,18 @@ Result Session::identify(const Bytes& frame) {
                            "{\"resuming\":" + std::string(resuming ? "true" : "false") +
                                ",\"admin\":" + std::string(state_->administrator ? "true" : "false") +
                                "}");
+    if (!sessions_.guests_.transient() && !state_->identity.empty()) {
+      const auto now_ms = static_cast<std::int64_t>(sessions_.unix_seconds() * 1000.0);
+      store::Guests::WriteLock snap_admission;
+      if (resuming) snap_admission = sessions_.guests_.try_write_access();
+      if (!resuming || snap_admission) {
+        try {
+          (void)sessions_.guests_.ensure_initial_profile_snapshot(state_->identity, now_ms);
+        } catch (const std::exception&) {
+        }
+      }
+      if (state_->last_snapshot_ms == 0) state_->last_snapshot_ms = now_ms;
+    }
   }
   if (resuming) {
     if (!publishes()) {

@@ -578,6 +578,13 @@ class Sessions {
     return static_cast<double>((clock_ ? clock_ : &system)->unix_milliseconds()) / 1000;
   }
   std::size_t broadcast_notice(std::string_view message, std::array<std::uint8_t, 3> color);
+  struct MultilineNoticeResult {
+    std::size_t recipients{};
+    std::size_t lines{};
+  };
+  MultilineNoticeResult broadcast_notice_lines(std::string_view message,
+                                               std::array<std::uint8_t, 3> color,
+                                               std::size_t wrap_columns = 46);
   bool set_super_craft_chat(const std::string& identity, bool enabled);
   struct GuildUiState {
     bool in_guild{};

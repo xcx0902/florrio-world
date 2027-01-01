@@ -42,6 +42,7 @@ export async function startWorldHost({
   cdn,
   loadAssets,
   updaterOptions,
+  autoRespawn = false,
 } = {}) {
   cdn = normalizeCdnPrefix(cdn);
   if (catalog !== undefined) {
@@ -726,27 +727,55 @@ export async function startWorldHost({
         stdio: ['ignore', 'pipe', 'pipe'],
         env: { ...process.env, ...(riftMainUrl === undefined ? {} : { WORLD_RIFT_MAIN_URL: riftMainUrl }) },
       };
+      const recentCrashes = [];
+      const scheduleUnexpectedRespawn = (reason) => {
+        if (!autoRespawn || closePromise || rift) return;
+        const now = Date.now();
+        while (recentCrashes.length && now - recentCrashes[0] > 60_000) recentCrashes.shift();
+        recentCrashes.push(now);
+        if (recentCrashes.length >= 5) {
+          console.error(`[serve] world_host crashed ${recentCrashes.length} times within 60s (${reason}); exiting so supervisor can intervene.`);
+          process.exit(1);
+        }
+        const delayMs = Math.min(5000, recentCrashes.length * 1000);
+        console.error(`[serve] Auto-respawning world_host in ${delayMs}ms (attempt ${recentCrashes.length}/5)...`);
+        setTimeout(() => {
+          if (closePromise) return;
+          void launchNativeHost()
+            .then(() => {
+              console.log(`[serve] world_host respawned cleanly on 127.0.0.1:${backendPort}`);
+            })
+            .catch((error) => {
+              console.error(`[serve] world_host respawn failed: ${error.message}`);
+              scheduleUnexpectedRespawn(error.message);
+            });
+        }, delayMs);
+      };
       const launchNativeHost = () => {
         policyCache = null;
         const proc = spawn(nativeBinary, spawnArgs, spawnOptions);
         child = proc;
         let shutdownRequested = false;
+        let stderrTail = '';
         childExit = new Promise((resolve) => {
           proc.once('exit', resolve);
           proc.once('error', resolve);
         });
         return new Promise((resolve, reject) => {
-          const timeout = setTimeout(() => reject(new Error('Native host startup timeout')), 10000);
+          const timeout = setTimeout(() => {
+            try { proc.kill('SIGKILL'); } catch {}
+            reject(new Error('Native host startup timeout (30s)'));
+          }, 30000);
           const fail = (error) => {
             clearTimeout(timeout);
             reject(error);
           };
           proc.once('error', fail);
           let started = false;
-          proc.once('exit', (code) => {
+          proc.once('exit', (code, signal) => {
             if (child === proc) backendPort = undefined;
             if (!started) {
-              fail(new Error(`Native host exited ${code}: ${nativeLog}`));
+              fail(new Error(`Native host exited code=${code} signal=${signal}: ${nativeLog.slice(-4096)}`));
               return;
             }
             if (closePromise) return;
@@ -762,12 +791,26 @@ export async function startWorldHost({
                 }
                 if (closePromise) return;
                 await launchNativeHost();
+                if (autoRespawn) {
+                  console.log(`[serve] world_host restarted cleanly on 127.0.0.1:${backendPort}`);
+                }
               })().catch((error) => {
-                nativeLog = `${nativeLog}Native host restart failed: ${error.message}\n`.slice(-1024 * 1024);
+                const msg = `Native host restart failed: ${error.message}`;
+                nativeLog = `${nativeLog}${msg}\n`.slice(-1024 * 1024);
+                console.error(`[serve] ${msg}`);
+                scheduleUnexpectedRespawn(msg);
               });
               return;
             }
-            if (rift || (shutdownRequested && code === 0)) void close();
+            if (rift || (shutdownRequested && code === 0)) {
+              void close();
+              return;
+            }
+            for (const socket of upstreamSockets) socket.destroy();
+            const exitDesc = `code=${code ?? 'null'} signal=${signal ?? 'none'}`;
+            const tail = (stderrTail || nativeLog.slice(-2048)).trim();
+            console.error(`[serve] world_host exited unexpectedly (${exitDesc})${tail ? `\n--- world_host log tail ---\n${tail}\n---` : ''}`);
+            scheduleUnexpectedRespawn(exitDesc);
           });
           let pending = '';
           const log = (chunk) => {
@@ -810,7 +853,13 @@ export async function startWorldHost({
               }
             }
           });
-          proc.stderr.on('data', log);
+          proc.stderr.on('data', (chunk) => {
+            log(chunk);
+            stderrTail = (stderrTail + chunk).slice(-8192);
+            if (autoRespawn) {
+              process.stderr.write(`[world_host] ${chunk}`);
+            }
+          });
         });
       };
       await launchNativeHost();
@@ -880,6 +929,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     tickMs: values['tick-ms'] === undefined ? undefined : Number(values['tick-ms']),
     publishMs: values['publish-ms'] === undefined ? undefined : Number(values['publish-ms']),
     tickPublishPipeline: values['tick-publish-pipeline'],
+    autoRespawn: true,
   });
   console.log(`World original client: ${host.url}`);
   if (host.riftPublicKey) console.log(`Rift reward public key: ${host.riftPublicKey}`);

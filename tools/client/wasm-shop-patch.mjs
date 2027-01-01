@@ -1,7 +1,8 @@
 // Surgical, auditable build-time patch for client.wasm (build 52618cae) enabling:
 //   1. Custom shop discounts 1%..99% (wire codes 101..199 alongside vanilla 0..3).
 //   2. Per-(petal, rarity) exact Star price overrides via exported global
-//      `__world_shop_table_ptr` pointing to a u32[119 * 4] table allocated by local.js
+//      `__world_shop_table_ptr` pointing to a u32[119 * 10] table allocated by local.js
+//      covering Common(0)..Unique(9)
 //      (0 = fallback to rarityBase * petalMult, 0xFFFFFFFF = explicitly disabled,
 //       1..0xFFFFFFFE = exact base Star price for that (petal, rarity) pair).
 //
@@ -127,13 +128,13 @@ function buildShopPriceHelper(globalTableIdx) {
 
     // block $have_base (depth 0 inside block)
     Buffer.from([0x02, 0x40]),
-      // if (table_ptr != 0 && type <= 118 && (rarity - 4) <=_u 3)
+      // if (table_ptr != 0 && type <= 118 && rarity <=_u 9)
       Buffer.from([0x23]), uleb(globalTableIdx), Buffer.from([0x22, 0x06, 0x41, 0x00, 0x47]),
       Buffer.from([0x20, 0x02, 0x41]), sleb(118), Buffer.from([0x4d, 0x71]),
-      Buffer.from([0x20, 0x03, 0x41, 0x04, 0x6b, 0x41, 0x03, 0x4d, 0x71]),
+      Buffer.from([0x20, 0x03, 0x41, 0x09, 0x4d, 0x71]),
       Buffer.from([0x04, 0x40]), // if (depth 1 -> $have_base)
-        // raw = i32.load(table_ptr + (((type << 2) + (rarity - 4)) << 2))
-        Buffer.from([0x20, 0x06, 0x20, 0x02, 0x41, 0x02, 0x74, 0x20, 0x03, 0x41, 0x04, 0x6b, 0x6a, 0x41, 0x02, 0x74, 0x6a, 0x28, 0x02, 0x00, 0x22, 0x04]),
+        // raw = i32.load(table_ptr + (((type * 10) + rarity) << 2))
+        Buffer.from([0x20, 0x06, 0x20, 0x02, 0x41, 0x0a, 0x6c, 0x20, 0x03, 0x6a, 0x41, 0x02, 0x74, 0x6a, 0x28, 0x02, 0x00, 0x22, 0x04]),
         // if (raw == -1) return 0
         Buffer.from([0x41, 0x7f, 0x46, 0x04, 0x40, 0x42, 0x00, 0x0f, 0x0b]),
         // if (raw != 0) { base = i64.extend_i32_u(raw); br $have_base (depth 2); }

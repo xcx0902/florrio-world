@@ -5603,14 +5603,16 @@
     let prevWorldActive = 0;
     let prevPriceInitFlag = 0;
 
+    const DEFAULT_SHOP_BASE_PRICES = [1, 2, 5, 10, 20, 400, 12000, 600000, 30000000, 100000000];
+    const SHOP_RARITY_COUNT = 10;
+
     const snapshotOriginals = (floats, doubles) => {
       if (!originalBasePrices) {
-        originalBasePrices = [
-          doubles[(RARITY_BASE_ADDR + 4 * 8) >>> 3],
-          doubles[(RARITY_BASE_ADDR + 5 * 8) >>> 3],
-          doubles[(RARITY_BASE_ADDR + 6 * 8) >>> 3],
-          doubles[(RARITY_BASE_ADDR + 7 * 8) >>> 3],
-        ];
+        originalBasePrices = [];
+        for (let r = 0; r < SHOP_RARITY_COUNT; ++r) {
+          const v = doubles[(RARITY_BASE_ADDR + r * 8) >>> 3];
+          originalBasePrices.push(Number.isFinite(v) && v > 0 ? v : DEFAULT_SHOP_BASE_PRICES[r]);
+        }
       }
       if (!originalPetalMultipliers) {
         originalPetalMultipliers = new Float32Array(PETAL_MAX_TYPE + 1);
@@ -5686,7 +5688,7 @@
       if (!needsReapply) return;
       if (hasTableGlobal && typeof runtime.asm?.Qf === 'function') {
         if (!shopTablePtr) {
-          shopTablePtr = runtime.asm.Qf((PETAL_MAX_TYPE + 1) * 4 * 4) >>> 0;
+          shopTablePtr = runtime.asm.Qf((PETAL_MAX_TYPE + 1) * SHOP_RARITY_COUNT * 4) >>> 0;
           // Re-read heap views in case malloc triggered memory.grow.
           ({ HEAPU8: bytes, HEAPU32: words, HEAPF32: floats, HEAPF64: doubles } = runtime);
         }
@@ -5695,14 +5697,30 @@
         }
       }
       snapshotOriginals(floats, doubles);
-      const bases =
-        Array.isArray(latestData.rarityBasePrices) && latestData.rarityBasePrices.length === 4
-          ? latestData.rarityBasePrices
-          : originalBasePrices;
-      for (let i = 0; i < 4; ++i) {
-        const val = Number(bases[i]);
-        if (Number.isFinite(val) && val >= 0) {
-          doubles[(RARITY_BASE_ADDR + (4 + i) * 8) >>> 3] = val;
+      const bases10 =
+        Array.isArray(latestData.allRarityBasePrices) && latestData.allRarityBasePrices.length === SHOP_RARITY_COUNT
+          ? latestData.allRarityBasePrices
+          : Array.isArray(latestData.rarityBasePrices) && latestData.rarityBasePrices.length === SHOP_RARITY_COUNT
+            ? latestData.rarityBasePrices
+            : null;
+      if (bases10) {
+        for (let r = 0; r < SHOP_RARITY_COUNT; ++r) {
+          const val = Number(bases10[r]);
+          if (Number.isFinite(val) && val >= 0) {
+            doubles[(RARITY_BASE_ADDR + r * 8) >>> 3] = val;
+          }
+        }
+      } else {
+        for (let r = 0; r < SHOP_RARITY_COUNT; ++r) {
+          doubles[(RARITY_BASE_ADDR + r * 8) >>> 3] = originalBasePrices[r];
+        }
+        if (Array.isArray(latestData.rarityBasePrices) && latestData.rarityBasePrices.length === 4) {
+          for (let i = 0; i < 4; ++i) {
+            const val = Number(latestData.rarityBasePrices[i]);
+            if (Number.isFinite(val) && val >= 0) {
+              doubles[(RARITY_BASE_ADDR + (4 + i) * 8) >>> 3] = val;
+            }
+          }
         }
       }
       const mults =
@@ -5718,9 +5736,9 @@
         }
         floats[(PETAL_PRICE_BASE_ADDR + type * PETAL_PRICE_STRIDE) >>> 2] = value;
       }
-      if (shopTablePtr && words && shopTablePtr + (PETAL_MAX_TYPE + 1) * 4 * 4 <= bytes.length) {
+      if (shopTablePtr && words && shopTablePtr + (PETAL_MAX_TYPE + 1) * SHOP_RARITY_COUNT * 4 <= bytes.length) {
         const baseIdx = shopTablePtr >>> 2;
-        words.fill(0, baseIdx, baseIdx + (PETAL_MAX_TYPE + 1) * 4);
+        words.fill(0, baseIdx, baseIdx + (PETAL_MAX_TYPE + 1) * SHOP_RARITY_COUNT);
         const rarityMap =
           latestData.petalRarityPrices && typeof latestData.petalRarityPrices === 'object'
             ? latestData.petalRarityPrices
@@ -5729,12 +5747,14 @@
           for (let type = 1; type <= PETAL_MAX_TYPE; ++type) {
             const arr = rarityMap[String(type)];
             if (!Array.isArray(arr)) continue;
-            for (let slot = 0; slot < 4; ++slot) {
+            const offset = arr.length === 4 ? 4 : 0;
+            const count = arr.length === 4 ? 4 : Math.min(SHOP_RARITY_COUNT, arr.length);
+            for (let slot = 0; slot < count; ++slot) {
               const raw = arr[slot];
               if (raw === null || raw === undefined) continue;
               const parsed = Number(raw);
               if (!Number.isFinite(parsed) || parsed < 0) continue;
-              const entryIdx = baseIdx + type * 4 + slot;
+              const entryIdx = baseIdx + type * SHOP_RARITY_COUNT + offset + slot;
               if (parsed === 0) {
                 words[entryIdx] = 0xFFFFFFFF;
               } else {

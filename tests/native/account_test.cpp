@@ -165,7 +165,7 @@ void token_migration(const std::filesystem::path& path) {
     florr::store::Guests guests(path);
     require(guests.account_for_token(original) == original &&
                 guests.account_token("MigratePetal", "old-password").token == original &&
-                scalar(path, "PRAGMA user_version") == 56,
+                scalar(path, "PRAGMA user_version") == 57,
             "Schema 45 upgrade must preserve existing credentials");
     replacement = guests.reset_password(original, "new-password").token;
   }
@@ -331,7 +331,7 @@ void migration(const std::filesystem::path& path) {
                 guests.register_account("NewAccount", "example-password").success &&
                 guests.world_settings().allow_guests &&
                 guests.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 56 &&
+                scalar(path, "PRAGMA user_version") == 57 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=15") == 1,
             "Schema 14 migration must preserve existing accounts without inventing passwords");
   }
@@ -403,7 +403,7 @@ void drop_settings_migration(const std::filesystem::path& path) {
     require(migrated.has_account(account) && migrated.is_admin(account) &&
                 migrated.world_settings().version == 1 && !migrated.world_settings().allow_guests &&
                 migrated.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 56 &&
+                scalar(path, "PRAGMA user_version") == 57 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=18") == 1,
             "Schema 17 upgrades must default to 1x and preserve policy, version and accounts");
     require(migrated.admin_update_settings(account, 1, false, 4294967295LL).committed &&
@@ -634,7 +634,7 @@ void squad_settings_migration(const std::filesystem::path& path) {
             migrated.world_settings().squad_level_limit == 20 &&
             migrated.world_settings().version == 3 && !migrated.world_settings().allow_guests &&
             migrated.world_settings().base_drop_multiplier == 5 &&
-            scalar(path, "PRAGMA user_version") == 56 &&
+            scalar(path, "PRAGMA user_version") == 57 &&
             scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=26") == 1 &&
             migrated.admin_update_settings(account, 3, false, 5, std::nullopt, 319).committed,
         "Schema 25 migration must seed the old limit and preserve policy, version and accounts");
@@ -1441,6 +1441,175 @@ void http_ban_rate_limit_and_public_id_index(const std::filesystem::path& path) 
   require(!suspects_json.at("ips").items().empty() &&
               suspects_json.at("ips").items().front().at("ip").as_string() == "203.0.113.77",
           "Suspects mode must surface brute-force IP");
+
+  // 12. Multi-slice resumable cursor scan (small slice forces multiple cursors, zero dropped lines).
+  {
+    std::vector<std::string> sliced_entries;
+    std::string cursor;
+    int slices = 0;
+    bool done = false;
+    while (!done && slices < 32) {
+      florr::core::ActivityLog::Query q;
+      q.account = member_public_id;
+      q.limit = 50;
+      q.max_scan_bytes = 512;
+      q.cursor = cursor;
+      const auto part = activity_log.query(q);
+      for (const auto& line : part.entries) sliced_entries.push_back(line);
+      done = part.done;
+      cursor = part.next_cursor;
+      ++slices;
+    }
+    require(done && slices >= 2 && sliced_entries.size() == fore_json.at("entries").size(),
+            "Resumable sliced activity query must match full-scan entry count without loss");
+
+    // Multi-slice forensics (Pass 1 + Pass 2 cursors).
+    std::string fcur;
+    std::vector<std::string> fips;
+    bool fdone = false;
+    int fslices = 0;
+    bool saw_resident = false;
+    bool saw_linked = false;
+    while (!fdone && fslices < 32) {
+      const auto fp = activity_log.forensic_account(member_public_id, "SecMember", "", "", fcur,
+                                                    fips, 512);
+      for (const auto& ipd : fp.ip_devices) {
+        if (ipd.ip == "198.51.100.10") saw_resident = true;
+        if (std::find(fips.begin(), fips.end(), ipd.ip) == fips.end()) fips.push_back(ipd.ip);
+      }
+      if (const auto lit = fp.linked_accounts.find("203.0.113.77");
+          lit != fp.linked_accounts.end()) {
+        for (const auto& [pub, nm] : lit->second) {
+          if (nm == "SecLeader") saw_linked = true;
+        }
+      }
+      fdone = fp.done;
+      fcur = fp.next_cursor;
+      ++fslices;
+    }
+    require(fdone && fslices >= 2 && saw_resident && saw_linked,
+            "Multi-slice forensic scan must complete both passes and link thief account");
+  }
+
+  // 13. Auto initial snapshot + one-click bulk snapshots (missing / online / all).
+  {
+    const auto fresh_user = guests.register_account("SnapFreshUser", "FreshSnapPass99").token;
+    require(guests.admin_profile_snapshots(fresh_user, 10).empty(),
+            "Fresh user starts with 0 snapshots");
+    const auto bulk_missing = florr::net::handle_admin_bulk_snapshots_request(
+        bearer(admin), "application/json", R"({"scope":"missing","note":"batch-init"})", guests,
+        {});
+    require(bulk_missing.status == 200, "Bulk missing snapshots must succeed");
+    const auto bm_json = florr::core::parse_json(bulk_missing.body);
+    require(bm_json.at("created").as_integer() >= 1,
+            "Bulk missing snapshot must create baseline for 0-snapshot account");
+    require(!guests.admin_profile_snapshots(fresh_user, 10).empty(),
+            "Fresh user must now have a baseline snapshot");
+
+    // Second run with scope=missing skips already-backed-up accounts.
+    const auto bulk_missing2 = florr::net::handle_admin_bulk_snapshots_request(
+        bearer(admin), "application/json", R"({"scope":"missing"})", guests, {});
+    require(bulk_missing2.status == 200 &&
+                florr::core::parse_json(bulk_missing2.body).at("created").as_integer() == 0,
+            "Second bulk missing snapshot must create 0 new snapshots");
+
+    // Auto initial snapshot helper for brand-new account.
+    const auto auto_user = guests.register_account("AutoInitUser", "AutoInitPass99").token;
+    require(guests.ensure_initial_profile_snapshot(auto_user, 1798780900000LL) > 0,
+            "ensure_initial_profile_snapshot must create initial snapshot when none exists");
+    require(guests.ensure_initial_profile_snapshot(auto_user, 1798780901000LL) == 0,
+            "ensure_initial_profile_snapshot must short-circuit when snapshot already exists");
+  }
+
+  // 14. Multi-line + auto-wrapping system notice via HTTP admin route.
+  {
+    const auto long_notice_res = florr::net::handle_admin_request(
+        "POST", "/world/admin/notices", bearer(admin), "application/json",
+        R"({"message":"第一行公告内容：服务器维护通知\n第二行非常长的内容测试自动按游戏聊天栏宽度拆行，避免在玩家原版客户端界面超出屏幕边界导致无法阅读！","color":"#ffd278"})",
+        guests, sessions, catalog, [] { return "{}"; });
+    require(long_notice_res.status == 200, "Multi-line notice must succeed");
+    const auto ln_json = florr::core::parse_json(long_notice_res.body);
+    require(ln_json.at("lines").as_integer() >= 3,
+            "Multi-line + long CJK notice must wrap into multiple lines");
+
+    const std::string too_long(2050, 'a');
+    const auto over_res = florr::net::handle_admin_request(
+        "POST", "/world/admin/notices", bearer(admin), "application/json",
+        "{\"message\":" + florr::core::quote_json(too_long) + ",\"color\":\"#ffffff\"}", guests,
+        sessions, catalog, [] { return "{}"; });
+    require(over_res.status == 400, "Over-2048-byte notice must be rejected");
+  }
+
+  // 15. Full-rarity (0..9) shop pricing, listing, and purchase (Common + Eternal).
+  {
+    const auto pricing_res = florr::net::handle_admin_request(
+        "PUT", "/world/admin/shop/pricing", bearer(admin), "application/json",
+        R"({"allRarityBasePrices":[1,2,5,10,20,400,12000,600000,30000000,100000000],"petalRarityPrices":{"2":[5,null,null,null,null,null,null,null,8888,null]}})",
+        guests, sessions, catalog, [] { return "{}"; });
+    require(pricing_res.status == 200, "10-rarity shop pricing update must succeed");
+    const auto pr_json = florr::core::parse_json(pricing_res.body);
+    require(pr_json.at("allRarityBasePrices").items().size() == 10,
+            "Shop JSON must expose 10-element allRarityBasePrices");
+
+    const auto set_offers_res = florr::net::handle_admin_request(
+        "PUT", "/world/admin/shop", bearer(admin), "application/json",
+        R"({"offers":[{"type":2,"rarity":0,"discount":0},{"type":2,"rarity":1,"discount":0},{"type":2,"rarity":2,"discount":0},{"type":2,"rarity":3,"discount":0},{"type":2,"rarity":4,"discount":0},{"type":2,"rarity":5,"discount":0},{"type":2,"rarity":6,"discount":0},{"type":2,"rarity":7,"discount":0},{"type":2,"rarity":8,"discount":0},{"type":3,"rarity":4,"discount":0}]})",
+        guests, sessions, catalog, [] { return "{}"; });
+    require(set_offers_res.status == 200,
+            "PUT /world/admin/shop must accept Common (0) through Eternal (8) rarities");
+    const auto so_json = florr::core::parse_json(set_offers_res.body);
+    require(so_json.at("offers").items()[0].at("rarity").as_integer() == 0 &&
+                so_json.at("offers").items()[0].at("price").as_integer() == 5 &&
+                so_json.at("offers").items()[8].at("rarity").as_integer() == 8 &&
+                so_json.at("offers").items()[8].at("price").as_integer() == 8888,
+            "Custom Common and Eternal petal prices must apply accurately");
+
+    // Buy both Common (slot 0, 5 Stars) and Eternal (slot 8, 8888 Stars) petals.
+    const auto buyer = guests.register_account("RarityBuyer", "AllRarityPass99").token;
+    require(!buyer.empty(), "Buyer registration must succeed");
+    require(guests.admin_merge_user(admin, buyer, {}, std::nullopt, 20000, std::nullopt).committed,
+            "Seed buyer with 20000 Stars");
+    const auto rules =
+        catalog.effective_shop_rules(guests.world_settings(false).gameplay_tuning);
+    const auto buy_c = guests.buy_shop_petal(buyer, "buy-c-1", {2, 0, 0}, rules, 1000.0);
+    const auto buy_et = guests.buy_shop_petal(buyer, "buy-et-1", {2, 8, 0}, rules, 1000.0);
+    require(buy_c.committed && buy_c.success && buy_et.committed && buy_et.success &&
+                guests.stars(buyer) == 20000 - 5 - 8888,
+            "Players must be able to buy Common and Eternal shop offers");
+  }
+
+  // 16. Non-blocking write admission: re-entrant lock on same thread succeeds and
+  //     concurrent background lock causes logout snapshot to skip gracefully without throwing.
+  {
+    guests.enable_nonblocking_writes();
+    {
+      auto outer = guests.try_write_access();
+      require(static_cast<bool>(outer), "Initial try_write_access must succeed");
+      auto inner = guests.try_write_access();
+      require(static_cast<bool>(inner),
+              "Same-thread re-entrant try_write_access must succeed without deadlocking");
+    }
+    auto bg_store = guests.open_account_store();
+    require(static_cast<bool>(bg_store), "Account store must open for background contention test");
+    std::atomic<bool> holding{false};
+    std::atomic<bool> release{false};
+    std::thread holder([&] {
+      auto bg_lock = bg_store->background_write_access();
+      holding.store(true, std::memory_order_release);
+      while (!release.load(std::memory_order_acquire)) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      }
+    });
+    while (!holding.load(std::memory_order_acquire)) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    require(!guests.try_write_access(),
+            "Main-thread try_write_access must return empty while background writer holds lock");
+    // Session expiry during background writer contention must NEVER throw WriterBusy.
+    sessions.expire_disconnected();
+    release.store(true, std::memory_order_release);
+    holder.join();
+  }
 }
 }  // namespace
 

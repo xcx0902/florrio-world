@@ -306,8 +306,8 @@ void guild_lifecycle(const std::filesystem::path& path) {
             guests.set_blocked(member, third, true).committed &&
             guests.clear_blocks(member) == 1 && guests.clear_blocks(member) == 0,
             "Unblock, missing-target feedback and clear counts remain durable");
-    require(scalar(path, "PRAGMA user_version") == 56 &&
-                scalar(path, "SELECT count(*) FROM schema_migrations") == 56 &&
+    require(scalar(path, "PRAGMA user_version") == 57 &&
+                scalar(path, "SELECT count(*) FROM schema_migrations") == 57 &&
                 scalar(path, "SELECT count(*) FROM pragma_foreign_key_check") == 0,
             "Schema migration and relational invariants hold");
   }
@@ -395,7 +395,7 @@ void upgrade_eleven(const std::filesystem::path& path) {
               upgraded.social_settings(account) == florr::store::SocialSettings{} &&
               upgraded.save_social_settings(account, {true, false, true, false, true, false}) &&
               upgraded.create_guild(account, "Preserved", "UP").committed &&
-              scalar(path, "PRAGMA user_version") == 56 &&
+              scalar(path, "PRAGMA user_version") == 57 &&
               scalar(path, "SELECT count(*) FROM schema_migrations WHERE version<=11") == 11,
           "Schema 11 migration preserves existing identity, progress and historical checksums");
 }
@@ -462,7 +462,7 @@ void upgrade_twelve(const std::filesystem::path& path, bool has_social_settings)
                 upgraded.blocked_accounts(account) == std::vector<std::string>{member},
             "Preferences migration must preserve account progress and existing social data");
     require(
-        scalar(path, "PRAGMA user_version") == 56 &&
+        scalar(path, "PRAGMA user_version") == 57 &&
             scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=13") == 1 &&
             scalar(path, ("SELECT count(*) FROM schema_migrations WHERE version=12 AND checksum='" +
                           checksum + "'")
@@ -584,7 +584,7 @@ void guild_squad_blacklist_and_batch_migration(const std::filesystem::path& path
       "DELETE FROM schema_migrations WHERE version>=54; PRAGMA user_version=53;");
   {
     florr::store::Guests guests(path);
-    require(scalar(path, "PRAGMA user_version") == 56 &&
+    require(scalar(path, "PRAGMA user_version") == 57 &&
                 scalar(path, "SELECT count(*) FROM pragma_foreign_key_check") == 0,
             "Schema v53 -> v54 migration must succeed cleanly");
     const auto tomo_before = guests.guild(tomo_lead);

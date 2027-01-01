@@ -2328,7 +2328,8 @@ AdminResult Guests::admin_lock_player_shop(const std::string& actor, const std::
   if (offers.size() != 10) return {false, "invalid-shop-offers", 0};
   for (const auto& offer : offers) {
     if (offer.type < 1 || offer.type > limits::maximum_petal_type ||
-        offer.rarity < 4 || offer.rarity > 7 || !limits::is_valid_shop_discount(offer.discount)) {
+        offer.rarity < 0 || offer.rarity > limits::maximum_rarity ||
+        !limits::is_valid_shop_discount(offer.discount)) {
       return {false, "invalid-shop-offers", 0};
     }
   }
@@ -2803,6 +2804,90 @@ std::int64_t Guests::capture_profile_snapshot(const std::string& account, std::s
                                                   min_interval_ms, force_if_same_version);
   if (id > 0) transaction.commit();
   return id;
+}
+
+std::int64_t Guests::ensure_initial_profile_snapshot(const std::string& account,
+                                                     std::int64_t now_ms) {
+  if (memory_ || !bounded_text(account, limits::token_bytes)) return 0;
+  std::lock_guard lock(mutex_);
+  {
+    Statement exists(db_, "SELECT 1 FROM profile_snapshots WHERE account=?1 LIMIT 1", account);
+    if (exists.step() == SQLITE_ROW) return 0;
+  }
+  Transaction transaction(db_);
+  {
+    Statement exists(db_, "SELECT 1 FROM profile_snapshots WHERE account=?1 LIMIT 1", account);
+    if (exists.step() == SQLITE_ROW) return 0;
+  }
+  const auto id = capture_profile_snapshot_locked(db_, account, "initial", "首次自动基线快照",
+                                                  now_ms, 0, true);
+  if (id > 0) transaction.commit();
+  return id;
+}
+
+Guests::BulkSnapshotResult Guests::admin_bulk_capture_snapshots(
+    const std::string& actor, const std::vector<std::string>& accounts, bool only_missing,
+    const std::string& scope_label, const std::string& note, std::int64_t now_ms) {
+  if (memory_) return {false, "unavailable-in-rift", 0, 0, 0, 0};
+  std::vector<std::string> targets;
+  {
+    std::lock_guard lock(mutex_);
+    if (!administrator(db_, actor)) return {false, "admin-required", 0, 0, 0, 0};
+    if (!accounts.empty()) {
+      targets = accounts;
+    } else {
+      Statement q(db_,
+                  "SELECT p.account FROM profiles p "
+                  "WHERE p.experience>0 OR p.stars>0 OR EXISTS("
+                  "SELECT 1 FROM inventory i WHERE i.account=p.account AND i.count>0)");
+      while (q.step() == SQLITE_ROW) {
+        targets.push_back(column_text(q.value, 0));
+      }
+    }
+  }
+  const auto ts_ms = resolve_snapshot_now_ms(now_ms);
+  const std::string snap_summary = note.empty() ? "批量快照 (" + scope_label + ")" : note;
+  std::size_t scanned = 0;
+  std::size_t created = 0;
+  std::size_t skipped = 0;
+  constexpr std::size_t kBatchSize = 100;
+  for (std::size_t offset = 0; offset < targets.size(); offset += kBatchSize) {
+    const std::size_t end = std::min(targets.size(), offset + kBatchSize);
+    auto admission = background_write_access();
+    std::lock_guard lock(mutex_);
+    Transaction transaction(db_);
+    for (std::size_t i = offset; i < end; ++i) {
+      const auto& account = targets[i];
+      if (!bounded_text(account, limits::token_bytes)) continue;
+      ++scanned;
+      if (only_missing) {
+        Statement exists(db_, "SELECT 1 FROM profile_snapshots WHERE account=?1 LIMIT 1", account);
+        if (exists.step() == SQLITE_ROW) {
+          ++skipped;
+          continue;
+        }
+      }
+      const auto id = capture_profile_snapshot_locked(
+          db_, account, only_missing ? "initial" : "manual", snap_summary, ts_ms, 0, false);
+      if (id > 0) ++created;
+      else ++skipped;
+    }
+    transaction.commit();
+  }
+  std::int64_t audit_id = 0;
+  {
+    auto admission = background_write_access();
+    std::lock_guard lock(mutex_);
+    Transaction transaction(db_);
+    std::string summary = "一键批量快照（" + scope_label + "）：扫描 " + std::to_string(scanned) +
+                          " 人，新建 " + std::to_string(created) + " 份，未变化/已有跳过 " +
+                          std::to_string(skipped) + " 人";
+    if (!note.empty()) summary += " · " + note;
+    audit_id = insert_audit_row(db_, actor, "snapshot_bulk", summary, scope_label, "批量快照",
+                                false, "");
+    transaction.commit();
+  }
+  return {true, {}, audit_id, scanned, created, skipped};
 }
 
 std::vector<Guests::ProfileSnapshotMeta> Guests::admin_profile_snapshots(

@@ -27,7 +27,10 @@ struct OperationCache {
 
   // Background writers can wait here. A game frame must acquire admission
   // before changing any session state, even if it spans several transactions.
-  std::mutex writer;
+  // Recursive so same-thread session teardown (e.g. ban kick / eviction)
+  // can safely re-enter best-effort writes without self-deadlock while still
+  // excluding concurrent background writers across threads.
+  std::recursive_mutex writer;
   std::mutex mutex;
   Pickups pickups;
   Notices notices;

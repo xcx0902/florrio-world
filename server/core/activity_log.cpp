@@ -286,6 +286,191 @@ bool valid_date_str(std::string_view s) {
   }
   return true;
 }
+
+struct ParsedCursor {
+  int pass{1};
+  std::string date;
+  std::uint64_t offset{};
+  bool valid{};
+};
+
+ParsedCursor parse_scan_cursor(std::string_view raw) {
+  ParsedCursor c;
+  if (raw.empty()) return c;
+  if (raw.starts_with("p1:")) {
+    c.pass = 1;
+    raw.remove_prefix(3);
+  } else if (raw.starts_with("p2:")) {
+    c.pass = 2;
+    raw.remove_prefix(3);
+  }
+  const auto colon = raw.find(':');
+  if (colon == std::string_view::npos) return c;
+  const auto d = raw.substr(0, colon);
+  const auto off_sv = raw.substr(colon + 1);
+  if (!valid_date_str(d) || off_sv.empty()) return c;
+  std::uint64_t off{};
+  const auto [end, ec] = std::from_chars(off_sv.data(), off_sv.data() + off_sv.size(), off);
+  if (ec != std::errc{} || end != off_sv.data() + off_sv.size()) return c;
+  c.date = std::string(d);
+  c.offset = off;
+  c.valid = true;
+  return c;
+}
+
+struct SliceScanStats {
+  std::size_t scanned_files{};
+  std::size_t scanned_lines{};
+  std::uint64_t slice_bytes{};
+  std::uint64_t cumulative_bytes{};
+  std::uint64_t total_bytes{};
+  std::string next_cursor;
+  bool stopped_early{};
+  bool budget_reached{};
+};
+
+template <typename OnLine>
+SliceScanStats scan_reverse_slice(const std::filesystem::path& dir,
+                                  const std::vector<std::string>& selected_dates,
+                                  const ParsedCursor& cursor, std::size_t max_slice_bytes,
+                                  OnLine&& on_line) {
+  SliceScanStats st;
+  if (selected_dates.empty()) return st;
+
+  std::vector<std::uint64_t> sizes(selected_dates.size(), 0);
+  for (std::size_t i = 0; i < selected_dates.size(); ++i) {
+    std::error_code ec;
+    const auto sz = std::filesystem::file_size(dir / ("activity-" + selected_dates[i] + ".jsonl"), ec);
+    if (!ec) {
+      sizes[i] = sz;
+      st.total_bytes += sz;
+    }
+  }
+  if (st.total_bytes == 0) return st;
+
+  std::size_t start_idx = 0;
+  std::uint64_t start_remaining = sizes[0];
+  std::uint64_t bytes_before = 0;
+  if (cursor.valid) {
+    bool found = false;
+    for (std::size_t i = 0; i < selected_dates.size(); ++i) {
+      if (selected_dates[i] == cursor.date) {
+        start_idx = i;
+        start_remaining = std::min<std::uint64_t>(cursor.offset, sizes[i]);
+        bytes_before += sizes[i] - start_remaining;
+        found = true;
+        break;
+      }
+      if (selected_dates[i] < cursor.date) {
+        start_idx = i;
+        start_remaining = sizes[i];
+        found = true;
+        break;
+      }
+      bytes_before += sizes[i];
+    }
+    if (!found) {
+      st.cumulative_bytes = st.total_bytes;
+      return st;
+    }
+  }
+
+  constexpr std::size_t kMaxChunkBytes = 256u * 1024u;
+  const std::size_t budget = std::max<std::size_t>(256u, max_slice_bytes);
+  const std::size_t chunk_bytes = std::min<std::size_t>(kMaxChunkBytes, budget);
+  std::string buffer(chunk_bytes, '\0');
+
+  for (std::size_t idx = start_idx; idx < selected_dates.size(); ++idx) {
+    const auto& d = selected_dates[idx];
+    std::uint64_t remaining = (idx == start_idx) ? start_remaining : sizes[idx];
+    if (remaining == 0) continue;
+
+    std::ifstream in(dir / ("activity-" + d + ".jsonl"), std::ios::binary);
+    if (!in.is_open()) continue;
+    ++st.scanned_files;
+
+    std::string carry;
+    while (remaining > 0) {
+      const std::size_t to_read =
+          static_cast<std::size_t>(std::min<std::uint64_t>(remaining, chunk_bytes));
+      const std::uint64_t chunk_base = remaining - to_read;
+      remaining = chunk_base;
+      in.seekg(static_cast<std::streamoff>(chunk_base), std::ios::beg);
+      in.read(buffer.data(), static_cast<std::streamsize>(to_read));
+      const auto got = static_cast<std::size_t>(in.gcount());
+      if (got == 0) break;
+      st.slice_bytes += got;
+
+      std::string chunk;
+      chunk.reserve(got + carry.size());
+      chunk.append(buffer.data(), got);
+      chunk.append(carry);
+      carry.clear();
+
+      std::size_t line_end = chunk.size();
+      while (line_end > 0) {
+        const auto nl = chunk.rfind('\n', line_end - 1);
+        if (nl == std::string::npos) {
+          if (remaining > 0) {
+            carry = chunk.substr(0, line_end);
+            break;
+          }
+          std::string_view sv(chunk.data(), line_end);
+          if (!sv.empty() && sv.back() == '\r') sv.remove_suffix(1);
+          if (!sv.empty()) {
+            ++st.scanned_lines;
+            if (on_line(sv)) {
+              st.stopped_early = true;
+              const std::uint64_t resume_off = chunk_base + line_end;
+              st.next_cursor = d + ":" + std::to_string(resume_off);
+              st.cumulative_bytes = std::min(st.total_bytes, bytes_before + st.slice_bytes);
+              return st;
+            }
+          }
+          break;
+        }
+        std::string_view sv(chunk.data() + nl + 1, line_end - (nl + 1));
+        if (!sv.empty() && sv.back() == '\r') sv.remove_suffix(1);
+        if (!sv.empty()) {
+          ++st.scanned_lines;
+          if (on_line(sv)) {
+            st.stopped_early = true;
+            // Line was NOT accepted (or hit limit); resume cleanly right at its end so next slice starts with it.
+            const std::uint64_t resume_off = chunk_base + line_end;
+            st.next_cursor = d + ":" + std::to_string(resume_off);
+            st.cumulative_bytes = std::min(st.total_bytes, bytes_before + st.slice_bytes);
+            return st;
+          }
+        }
+        line_end = nl;
+      }
+
+      const std::uint64_t resume_off = chunk_base + carry.size();
+      const bool made_progress =
+          idx > start_idx || remaining == 0 || resume_off < start_remaining;
+      if (st.slice_bytes >= budget && made_progress) {
+        st.budget_reached = true;
+        if (resume_off > 0) {
+          st.next_cursor = d + ":" + std::to_string(resume_off);
+        } else if (idx + 1 < selected_dates.size()) {
+          for (std::size_t j = idx + 1; j < selected_dates.size(); ++j) {
+            if (sizes[j] > 0) {
+              st.next_cursor = selected_dates[j] + ":" + std::to_string(sizes[j]);
+              break;
+            }
+          }
+        }
+        st.cumulative_bytes =
+            std::min(st.total_bytes, bytes_before + st.slice_bytes -
+                                         std::min<std::uint64_t>(st.slice_bytes, carry.size()));
+        return st;
+      }
+    }
+  }
+
+  st.cumulative_bytes = st.total_bytes;
+  return st;
+}
 }  // namespace
 
 std::vector<std::string> ActivityLog::available_dates() const {
@@ -308,6 +493,7 @@ ActivityLog::QueryResult ActivityLog::query(const Query& filter) const {
   if (!enabled_) return result;
   const std::size_t limit = std::clamp<std::size_t>(filter.limit ? filter.limit : 150, 1, 500);
   result.available_dates = available_dates();
+  const auto parsed_cursor = parse_scan_cursor(filter.cursor);
 
   const std::string date_from = valid_date_str(filter.date_from) ? filter.date_from : std::string{};
   const std::string date_to = valid_date_str(filter.date_to) ? filter.date_to : std::string{};
@@ -361,129 +547,73 @@ ActivityLog::QueryResult ActivityLog::query(const Query& filter) const {
     return false;
   };
 
-  // 1. Check in-memory recent ring buffer first so freshly logged lines appear immediately.
-  std::vector<std::string> recent_snapshot;
-  {
-    std::lock_guard lock(recent_mutex_);
-    recent_snapshot.reserve(recent_.size());
-    for (auto it = recent_.rbegin(); it != recent_.rend(); ++it) {
-      recent_snapshot.push_back(it->line);
-    }
-  }
-  for (const auto& line : recent_snapshot) {
-    std::int64_t ts{};
-    if (matches_line(line, ts)) {
-      if (push_match(ts, line)) return result;
+  // 1. Select all matching date files (newest first, no arbitrary 3-day cutoff when searching).
+  std::vector<std::string> selected_dates;
+  if (config_.write_files && !config_.directory.empty()) {
+    for (const auto& d : result.available_dates) {
+      if (!date_from.empty() && d < date_from) continue;
+      if (!date_to.empty() && d > date_to) continue;
+      selected_dates.push_back(d);
     }
   }
 
-  if (!config_.write_files || config_.directory.empty() || result.available_dates.empty()) {
+  // 2. When no disk files exist (memory-only mode or pre-first-flush), scan the in-memory ring.
+  if (selected_dates.empty()) {
+    if (!parsed_cursor.valid) {
+      std::vector<std::string> recent_snapshot;
+      {
+        std::lock_guard lock(recent_mutex_);
+        recent_snapshot.reserve(recent_.size());
+        for (auto it = recent_.rbegin(); it != recent_.rend(); ++it) {
+          recent_snapshot.push_back(it->line);
+        }
+      }
+      for (const auto& line : recent_snapshot) {
+        std::int64_t ts{};
+        if (matches_line(line, ts)) {
+          if (push_match(ts, line)) break;
+        }
+      }
+    }
+    result.done = true;
     return result;
   }
 
-  // 2. Select candidate date files (newest first).
-  std::vector<std::string> selected_dates;
-  const bool targeted = !filter.account.empty() || !filter.ip.empty() || !filter.query.empty();
-  for (const auto& d : result.available_dates) {
-    if (!date_from.empty() && d < date_from) continue;
-    if (!date_to.empty() && d > date_to) continue;
-    selected_dates.push_back(d);
-    if (date_from.empty() && date_to.empty() && !targeted && selected_dates.size() >= 3) {
-      break;
-    }
-  }
-
-  // 3. Reverse-chunked scan from EOF of each JSONL file (256 KiB chunks).
-  constexpr std::size_t kChunkBytes = 256u * 1024u;
-  constexpr std::size_t kMaxScanBytes = 128u * 1024u * 1024u;
-  constexpr std::size_t kMaxScanLines = 1500000u;
-  std::size_t scanned_bytes = 0;
-  std::string buffer(kChunkBytes, '\0');
-
-  for (const auto& d : selected_dates) {
-    const auto path = config_.directory / ("activity-" + d + ".jsonl");
-    std::ifstream in(path, std::ios::binary | std::ios::ate);
-    if (!in.is_open()) continue;
-    const auto file_end = in.tellg();
-    if (file_end <= 0) continue;
-    ++result.scanned_files;
-
-    std::uint64_t remaining = static_cast<std::uint64_t>(file_end);
-    std::string carry;
-    bool done = false;
-
-    while (remaining > 0 && !done) {
-      const std::size_t to_read =
-          static_cast<std::size_t>(std::min<std::uint64_t>(remaining, kChunkBytes));
-      remaining -= to_read;
-      in.seekg(static_cast<std::streamoff>(remaining), std::ios::beg);
-      in.read(buffer.data(), static_cast<std::streamsize>(to_read));
-      const auto got = static_cast<std::size_t>(in.gcount());
-      if (got == 0) break;
-      scanned_bytes += got;
-
-      std::string chunk;
-      chunk.reserve(got + carry.size());
-      chunk.append(buffer.data(), got);
-      chunk.append(carry);
-      carry.clear();
-
-      std::size_t line_end = chunk.size();
-      while (line_end > 0) {
-        const auto nl = chunk.rfind('\n', line_end - 1);
-        if (nl == std::string::npos) {
-          if (remaining > 0) {
-            carry = chunk.substr(0, line_end);
-            break;
-          }
-          std::string_view sv(chunk.data(), line_end);
-          if (!sv.empty() && sv.back() == '\r') sv.remove_suffix(1);
-          ++result.scanned_lines;
-          std::int64_t ts{};
-          if (matches_line(sv, ts) && push_match(ts, sv)) {
-            done = true;
-            break;
-          }
-          break;
+  // 3. Resumable reverse-chunked scan (64 MiB default per HTTP slice, unlimited across slices).
+  // Disk files contain every emitted line; scanning disk directly guarantees zero cross-slice overlap.
+  const auto st = scan_reverse_slice(
+      config_.directory, selected_dates, parsed_cursor,
+      filter.max_scan_bytes ? filter.max_scan_bytes : (64u * 1024u * 1024u),
+      [&](std::string_view sv) -> bool {
+        std::int64_t ts{};
+        if (matches_line(sv, ts)) {
+          return push_match(ts, sv);
         }
-        std::string_view sv(chunk.data() + nl + 1, line_end - (nl + 1));
-        if (!sv.empty() && sv.back() == '\r') sv.remove_suffix(1);
-        if (!sv.empty()) {
-          ++result.scanned_lines;
-          std::int64_t ts{};
-          if (matches_line(sv, ts) && push_match(ts, sv)) {
-            done = true;
-            break;
-          }
-          if (result.scanned_lines >= kMaxScanLines) {
-            result.truncated = true;
-            done = true;
-            break;
-          }
-        }
-        line_end = nl;
-      }
-      if (scanned_bytes >= kMaxScanBytes) {
-        result.truncated = true;
-        done = true;
-      }
-    }
-    if (result.has_more || result.truncated) break;
-  }
-
+        return false;
+      });
+  result.scanned_files = st.scanned_files;
+  result.scanned_lines = st.scanned_lines;
+  result.scanned_bytes = st.cumulative_bytes;
+  result.total_bytes = st.total_bytes;
+  result.next_cursor = st.next_cursor;
+  result.truncated = st.budget_reached && !st.next_cursor.empty();
+  result.has_more = result.has_more || !st.next_cursor.empty();
+  result.done = st.next_cursor.empty();
   return result;
 }
 
-ActivityLog::ForensicResult ActivityLog::forensic_account(std::string_view account_pub,
-                                                          std::string_view account_name,
-                                                          std::string_view raw_from,
-                                                          std::string_view raw_to) const {
+ActivityLog::ForensicResult ActivityLog::forensic_account(
+    std::string_view account_pub, std::string_view account_name, std::string_view raw_from,
+    std::string_view raw_to, std::string_view raw_cursor,
+    const std::vector<std::string>& known_ips, std::size_t max_scan_bytes) const {
   ForensicResult result;
   if (!enabled_ || account_pub.empty()) return result;
   const auto dates = available_dates();
   const std::string date_from = valid_date_str(raw_from) ? std::string(raw_from) : std::string{};
   const std::string date_to = valid_date_str(raw_to) ? std::string(raw_to) : std::string{};
   const std::string acc_needle = "\"account\":\"" + std::string(account_pub) + "\"";
+  const auto parsed_cursor = parse_scan_cursor(raw_cursor);
+  const std::size_t slice_budget = max_scan_bytes ? max_scan_bytes : (64u * 1024u * 1024u);
 
   struct Key {
     std::string ip;
@@ -492,16 +622,16 @@ ActivityLog::ForensicResult ActivityLog::forensic_account(std::string_view accou
     auto operator<=>(const Key&) const = default;
   };
   std::map<Key, ForensicIpDevice> by_dev;
-  std::unordered_set<std::string> touched_ips;
+  std::unordered_set<std::string> touched_ips(known_ips.begin(), known_ips.end());
   std::vector<std::pair<std::int64_t, std::string>> auth_lines;
   std::set<std::pair<std::int64_t, std::size_t>> target_seen;
   std::set<std::pair<std::int64_t, std::size_t>> auth_seen;
+  std::map<std::string, std::map<std::string, std::string>> linked_map;
   std::hash<std::string_view> hasher;
 
   auto ingest_target = [&](std::string_view line) {
     if (line.size() < 16 || line.front() != '{') return;
-    const bool hit_pub = line.find(acc_needle) != std::string_view::npos;
-    if (!hit_pub) return;
+    if (line.find(acc_needle) == std::string_view::npos) return;
     const auto ts = extract_line_ts(line);
     if (!ts) return;
     if (!date_from.empty() || !date_to.empty()) {
@@ -543,113 +673,141 @@ ActivityLog::ForensicResult ActivityLog::forensic_account(std::string_view accou
     }
   };
 
-  // Pass 1: recent ring buffer + selected log files to find target activity & touched IPs.
-  {
-    std::lock_guard lock(recent_mutex_);
-    for (const auto& entry : recent_) ingest_target(entry.line);
-  }
+  auto inspect_ip_line = [&](std::string_view sv) {
+    if (sv.size() < 16 || sv.front() != '{') return;
+    const auto ip_sv = extract_line_string(sv, "\"ip\":\"");
+    if (ip_sv.empty()) return;
+    const std::string ip(ip_sv);
+    if (!touched_ips.contains(ip)) return;
+    const auto ev = extract_line_string(sv, "\"event\":\"");
+    const auto acc = extract_line_string(sv, "\"account\":\"");
+    const auto nm = extract_line_string(sv, "\"name\":\"");
+    if (!acc.empty() && acc != account_pub &&
+        (account_name.empty() || !contains_ci(nm, account_name) || nm.size() != account_name.size())) {
+      auto& bucket = linked_map[ip];
+      if (bucket.size() < 40) {
+        auto& slot = bucket[std::string(acc)];
+        if (slot.empty() && !nm.empty()) slot = std::string(nm);
+      }
+    }
+    if (ev == "reset_password" || ev == "account_login" || ev == "account_login_failed" ||
+        ev == "register") {
+      if (const auto ts = extract_line_ts(sv)) {
+        if (auth_seen.emplace(*ts, hasher(sv)).second) {
+          auth_lines.emplace_back(*ts, std::string(sv));
+        }
+      }
+    }
+  };
 
   std::vector<std::string> selected_dates;
   for (const auto& d : dates) {
     if (!date_from.empty() && d < date_from) continue;
     if (!date_to.empty() && d > date_to) continue;
     selected_dates.push_back(d);
-    if (date_from.empty() && date_to.empty() && selected_dates.size() >= 5) break;
   }
 
-  constexpr std::size_t kMaxBytes = 128u * 1024u * 1024u;
-  constexpr std::size_t kMaxLines = 1500000u;
-  std::size_t scanned_bytes = 0;
-
+  std::uint64_t single_pass_total = 0;
   if (config_.write_files && !config_.directory.empty()) {
-    std::string line;
     for (const auto& d : selected_dates) {
-      std::ifstream in(config_.directory / ("activity-" + d + ".jsonl"), std::ios::binary);
-      if (!in.is_open()) continue;
-      ++result.scanned_files;
-      while (std::getline(in, line)) {
-        scanned_bytes += line.size() + 1;
-        ++result.scanned_lines;
-        if (scanned_bytes > kMaxBytes || result.scanned_lines > kMaxLines) {
-          result.truncated = true;
-          break;
-        }
-        if (line.find(acc_needle) != std::string::npos) {
-          ingest_target(line);
-        }
-      }
-      if (result.truncated) break;
+      std::error_code ec;
+      const auto sz = std::filesystem::file_size(config_.directory / ("activity-" + d + ".jsonl"), ec);
+      if (!ec) single_pass_total += sz;
     }
+  }
+  result.total_bytes = single_pass_total * 2;
 
-    // Pass 2: cross-reference touched IPs to find other accounts & auth events on those same IPs.
-    if (!touched_ips.empty()) {
-      std::map<std::string, std::map<std::string, std::string>> linked_map;
-      auto inspect_ip_line = [&](std::string_view sv) {
-        const auto ip_sv = extract_line_string(sv, "\"ip\":\"");
-        if (ip_sv.empty()) return;
-        const std::string ip(ip_sv);
-        if (!touched_ips.contains(ip)) return;
-        const auto ev = extract_line_string(sv, "\"event\":\"");
-        const auto acc = extract_line_string(sv, "\"account\":\"");
-        const auto nm = extract_line_string(sv, "\"name\":\"");
-        if (!acc.empty() && acc != account_pub &&
-            (account_name.empty() || !contains_ci(nm, account_name) || nm.size() != account_name.size())) {
-          auto& bucket = linked_map[ip];
-          if (bucket.size() < 40) {
-            auto& slot = bucket[std::string(acc)];
-            if (slot.empty() && !nm.empty()) slot = std::string(nm);
-          }
-        }
-        if (ev == "reset_password" || ev == "account_login" || ev == "account_login_failed" ||
-            ev == "register") {
-          if (const auto ts = extract_line_ts(sv)) {
-            if (auth_seen.emplace(*ts, hasher(sv)).second) {
-              auth_lines.emplace_back(*ts, std::string(sv));
+  const bool run_pass1 = !parsed_cursor.valid || parsed_cursor.pass == 1;
+  bool enter_pass2 = parsed_cursor.valid && parsed_cursor.pass == 2;
+  ParsedCursor p2_cursor = enter_pass2 ? parsed_cursor : ParsedCursor{};
+
+  const bool has_disk_files =
+      config_.write_files && !config_.directory.empty() && !selected_dates.empty();
+
+  if (run_pass1) {
+    if (has_disk_files) {
+      const auto st1 = scan_reverse_slice(
+          config_.directory, selected_dates, parsed_cursor, slice_budget,
+          [&](std::string_view sv) -> bool {
+            if (sv.find(acc_needle) != std::string_view::npos) ingest_target(sv);
+            return false;
+          });
+      result.scanned_files += st1.scanned_files;
+      result.scanned_lines += st1.scanned_lines;
+      result.scanned_bytes = st1.cumulative_bytes;
+      if (!st1.next_cursor.empty()) {
+        result.next_cursor = "p1:" + st1.next_cursor;
+        result.truncated = true;
+        result.done = false;
+      } else if (!touched_ips.empty()) {
+        if (!parsed_cursor.valid && single_pass_total * 2 <= slice_budget) {
+          // Small log fits in one slice: run pass 2 immediately for 1-roundtrip completion.
+          enter_pass2 = true;
+          p2_cursor = ParsedCursor{};
+        } else {
+          // Hand off pass 2 to the next slice so every HTTP request stays snappy.
+          for (const auto& d : selected_dates) {
+            std::error_code ec;
+            const auto sz =
+                std::filesystem::file_size(config_.directory / ("activity-" + d + ".jsonl"), ec);
+            if (!ec && sz > 0) {
+              result.next_cursor = "p2:" + d + ":" + std::to_string(sz);
+              result.truncated = true;
+              result.done = false;
+              break;
             }
           }
         }
-      };
-
+      } else {
+        result.scanned_bytes = result.total_bytes;
+        result.done = true;
+      }
+    } else {
       {
+        std::lock_guard lock(recent_mutex_);
+        for (const auto& entry : recent_) ingest_target(entry.line);
+      }
+      if (!touched_ips.empty()) {
         std::lock_guard lock(recent_mutex_);
         for (const auto& entry : recent_) inspect_ip_line(entry.line);
       }
-
-      std::size_t pass2_bytes = 0;
-      std::size_t pass2_lines = 0;
-      for (const auto& d : selected_dates) {
-        std::ifstream in(config_.directory / ("activity-" + d + ".jsonl"), std::ios::binary);
-        if (!in.is_open()) continue;
-        while (std::getline(in, line)) {
-          pass2_bytes += line.size() + 1;
-          ++pass2_lines;
-          if (pass2_bytes > kMaxBytes || pass2_lines > kMaxLines) {
-            result.truncated = true;
-            break;
-          }
-          inspect_ip_line(line);
-        }
-        if (pass2_bytes > kMaxBytes || pass2_lines > kMaxLines) break;
-      }
-
-      for (const auto& [ip, accs] : linked_map) {
-        auto& out = result.linked_accounts[ip];
-        out.reserve(accs.size());
-        for (const auto& [pub, nm] : accs) {
-          out.emplace_back(pub, nm);
-        }
-        std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) {
-          if (a.second != b.second) return a.second < b.second;
-          return a.first < b.first;
-        });
-      }
+      result.done = true;
     }
   }
 
-  result.ip_devices.reserve(by_dev.size());
-  for (auto& [_, dev] : by_dev) {
-    result.ip_devices.push_back(std::move(dev));
+  if (enter_pass2 && !touched_ips.empty() && has_disk_files) {
+    const auto st2 = scan_reverse_slice(
+        config_.directory, selected_dates, p2_cursor, slice_budget,
+        [&](std::string_view sv) -> bool {
+          inspect_ip_line(sv);
+          return false;
+        });
+    result.scanned_files += st2.scanned_files;
+    result.scanned_lines += st2.scanned_lines;
+    result.scanned_bytes = single_pass_total + st2.cumulative_bytes;
+    if (!st2.next_cursor.empty()) {
+      result.next_cursor = "p2:" + st2.next_cursor;
+      result.truncated = true;
+      result.done = false;
+    } else {
+      result.next_cursor.clear();
+      result.truncated = false;
+      result.done = true;
+    }
   }
+
+  for (const auto& [ip, accs] : linked_map) {
+    auto& out = result.linked_accounts[ip];
+    out.reserve(accs.size());
+    for (const auto& [pub, nm] : accs) out.emplace_back(pub, nm);
+    std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) {
+      if (a.second != b.second) return a.second < b.second;
+      return a.first < b.first;
+    });
+  }
+
+  result.ip_devices.reserve(by_dev.size());
+  for (auto& [_, dev] : by_dev) result.ip_devices.push_back(std::move(dev));
   std::sort(result.ip_devices.begin(), result.ip_devices.end(),
             [](const ForensicIpDevice& a, const ForensicIpDevice& b) {
               if (a.count != b.count) return a.count > b.count;
@@ -658,19 +816,22 @@ ActivityLog::ForensicResult ActivityLog::forensic_account(std::string_view accou
 
   std::sort(auth_lines.begin(), auth_lines.end(),
             [](const auto& a, const auto& b) { return a.first > b.first; });
-  if (auth_lines.size() > 40) auth_lines.resize(40);
+  if (auth_lines.size() > 60) auth_lines.resize(60);
   result.auth_events.reserve(auth_lines.size());
   for (auto& [_, ln] : auth_lines) result.auth_events.push_back(std::move(ln));
   return result;
 }
 
-ActivityLog::SuspectsResult ActivityLog::suspect_ips(std::string_view raw_from,
-                                                     std::string_view raw_to) const {
+ActivityLog::SuspectsResult ActivityLog::suspect_ips(
+    std::string_view raw_from, std::string_view raw_to, std::string_view raw_cursor,
+    const std::vector<std::string>& known_hot_ips, std::size_t max_scan_bytes) const {
   SuspectsResult result;
   if (!enabled_) return result;
   result.available_dates = available_dates();
   const std::string date_from = valid_date_str(raw_from) ? std::string(raw_from) : std::string{};
   const std::string date_to = valid_date_str(raw_to) ? std::string(raw_to) : std::string{};
+  const auto parsed_cursor = parse_scan_cursor(raw_cursor);
+  const std::size_t slice_budget = max_scan_bytes ? max_scan_bytes : (64u * 1024u * 1024u);
 
   struct Acc {
     std::uint64_t failed{};
@@ -723,78 +884,114 @@ ActivityLog::SuspectsResult ActivityLog::suspect_ips(std::string_view raw_from,
     }
   };
 
-  {
-    std::lock_guard lock(recent_mutex_);
-    for (const auto& entry : recent_) ingest(entry.line);
-  }
-
   std::vector<std::string> selected_dates;
   for (const auto& d : result.available_dates) {
     if (!date_from.empty() && d < date_from) continue;
     if (!date_to.empty() && d > date_to) continue;
     selected_dates.push_back(d);
-    if (date_from.empty() && date_to.empty() && selected_dates.size() >= 3) break;
+    if (date_from.empty() && date_to.empty() && selected_dates.size() >= 7) break;
   }
 
-  constexpr std::size_t kMaxBytes = 128u * 1024u * 1024u;
-  constexpr std::size_t kMaxLines = 1500000u;
-  std::size_t scanned_bytes = 0;
-
+  std::uint64_t single_pass_total = 0;
   if (config_.write_files && !config_.directory.empty()) {
-    std::string line;
     for (const auto& d : selected_dates) {
-      std::ifstream in(config_.directory / ("activity-" + d + ".jsonl"), std::ios::binary);
-      if (!in.is_open()) continue;
-      ++result.scanned_files;
-      while (std::getline(in, line)) {
-        scanned_bytes += line.size() + 1;
-        ++result.scanned_lines;
-        if (scanned_bytes > kMaxBytes || result.scanned_lines > kMaxLines) {
-          result.truncated = true;
-          break;
-        }
-        ingest(line);
-      }
-      if (result.truncated) break;
+      std::error_code ec;
+      const auto sz = std::filesystem::file_size(config_.directory / ("activity-" + d + ".jsonl"), ec);
+      if (!ec) single_pass_total += sz;
     }
+  }
+  result.total_bytes = single_pass_total * 2;
 
-    // Collect top suspicious IPs (any IP with failed >= 3 or resets >= 1).
-    std::unordered_set<std::string> hot_ips;
-    for (const auto& [ip, a] : by_ip) {
-      if (a.failed >= 3 || a.resets >= 1) hot_ips.insert(ip);
+  const bool run_pass1 = !parsed_cursor.valid || parsed_cursor.pass == 1;
+  bool enter_pass2 = parsed_cursor.valid && parsed_cursor.pass == 2;
+  ParsedCursor p2_cursor = enter_pass2 ? parsed_cursor : ParsedCursor{};
+  std::unordered_set<std::string> hot_ips(known_hot_ips.begin(), known_hot_ips.end());
+
+  const bool has_disk_files =
+      config_.write_files && !config_.directory.empty() && !selected_dates.empty();
+
+  if (run_pass1) {
+    if (has_disk_files) {
+      const auto st1 = scan_reverse_slice(
+          config_.directory, selected_dates, parsed_cursor, slice_budget,
+          [&](std::string_view sv) -> bool {
+            ingest(sv);
+            return false;
+          });
+      result.scanned_files += st1.scanned_files;
+      result.scanned_lines += st1.scanned_lines;
+      result.scanned_bytes = st1.cumulative_bytes;
+      for (const auto& [ip, a] : by_ip) {
+        if (a.failed >= 3 || a.resets >= 1) hot_ips.insert(ip);
+      }
+      if (!st1.next_cursor.empty()) {
+        result.next_cursor = "p1:" + st1.next_cursor;
+        result.truncated = true;
+        result.done = false;
+      } else if (!hot_ips.empty()) {
+        if (!parsed_cursor.valid && single_pass_total * 2 <= slice_budget) {
+          enter_pass2 = true;
+          p2_cursor = ParsedCursor{};
+        } else {
+          for (const auto& d : selected_dates) {
+            std::error_code ec;
+            const auto sz =
+                std::filesystem::file_size(config_.directory / ("activity-" + d + ".jsonl"), ec);
+            if (!ec && sz > 0) {
+              result.next_cursor = "p2:" + d + ":" + std::to_string(sz);
+              result.truncated = true;
+              result.done = false;
+              break;
+            }
+          }
+        }
+      } else {
+        result.scanned_bytes = result.total_bytes;
+        result.done = true;
+      }
+    } else {
+      std::lock_guard lock(recent_mutex_);
+      for (const auto& entry : recent_) ingest(entry.line);
+      result.done = true;
     }
-    if (!hot_ips.empty()) {
-      std::size_t p2_bytes = 0;
-      std::size_t p2_lines = 0;
-      for (const auto& d : selected_dates) {
-        std::ifstream in(config_.directory / ("activity-" + d + ".jsonl"), std::ios::binary);
-        if (!in.is_open()) continue;
-        while (std::getline(in, line)) {
-          p2_bytes += line.size() + 1;
-          ++p2_lines;
-          if (p2_bytes > kMaxBytes || p2_lines > kMaxLines) break;
-          const auto ip_sv = extract_line_string(line, "\"ip\":\"");
-          if (ip_sv.empty()) continue;
+  }
+
+  if (enter_pass2 && !hot_ips.empty() && has_disk_files) {
+    const auto st2 = scan_reverse_slice(
+        config_.directory, selected_dates, p2_cursor, slice_budget,
+        [&](std::string_view sv) -> bool {
+          const auto ip_sv = extract_line_string(sv, "\"ip\":\"");
+          if (ip_sv.empty()) return false;
           const std::string ip(ip_sv);
-          if (!hot_ips.contains(ip)) continue;
-          const auto acc = extract_line_string(line, "\"account\":\"");
-          if (acc.empty()) continue;
+          if (!hot_ips.contains(ip)) return false;
+          const auto acc = extract_line_string(sv, "\"account\":\"");
+          if (acc.empty()) return false;
           auto& linked = by_ip[ip].linked;
           if (linked.size() < 30) {
             auto& slot = linked[std::string(acc)];
             if (slot.empty()) {
-              const auto nm = extract_line_string(line, "\"name\":\"");
+              const auto nm = extract_line_string(sv, "\"name\":\"");
               if (!nm.empty()) slot = std::string(nm);
             }
           }
-        }
-        if (p2_bytes > kMaxBytes || p2_lines > kMaxLines) break;
-      }
+          return false;
+        });
+    result.scanned_files += st2.scanned_files;
+    result.scanned_lines += st2.scanned_lines;
+    result.scanned_bytes = single_pass_total + st2.cumulative_bytes;
+    if (!st2.next_cursor.empty()) {
+      result.next_cursor = "p2:" + st2.next_cursor;
+      result.truncated = true;
+      result.done = false;
+    } else {
+      result.next_cursor.clear();
+      result.truncated = false;
+      result.done = true;
     }
   }
 
   for (auto& [ip, a] : by_ip) {
-    if (a.failed == 0 && a.resets == 0) continue;
+    if (a.failed == 0 && a.resets == 0 && a.linked.empty()) continue;
     SuspectIpEntry entry;
     entry.ip = ip;
     entry.failed_logins = a.failed;
@@ -810,9 +1007,12 @@ ActivityLog::SuspectsResult ActivityLog::suspect_ips(std::string_view raw_from,
             [](const SuspectIpEntry& a, const SuspectIpEntry& b) {
               if (a.failed_logins != b.failed_logins) return a.failed_logins > b.failed_logins;
               if (a.password_resets != b.password_resets) return a.password_resets > b.password_resets;
+              if (a.linked_accounts.size() != b.linked_accounts.size()) {
+                return a.linked_accounts.size() > b.linked_accounts.size();
+              }
               return a.last_ts_ms > b.last_ts_ms;
             });
-  if (result.ips.size() > 50) result.ips.resize(50);
+  if (result.ips.size() > 100) result.ips.resize(100);
   return result;
 }
 

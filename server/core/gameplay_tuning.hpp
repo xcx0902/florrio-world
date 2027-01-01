@@ -93,15 +93,16 @@ struct GameplayTuning {
   double crown_summon_size_multiplier{1.5};
   // Per-tier crafting success probabilities for Common->Unusual (0) through Super->Eternal (7).
   std::array<double, 8> craft_chances{0.64, 0.32, 0.16, 0.08, 0.04, 0.02, 0.01, 0.001};
-  // Custom shop rarity base prices for Legendary(4), Mythic(5), Ultra(6), Super(7).
-  std::array<std::uint32_t, 4> shop_rarity_base_prices{20, 400, 12000, 600000};
+  // Custom shop rarity base prices for Common(0) through Unique(9).
+  std::array<std::uint32_t, 10> shop_rarity_base_prices{
+      1, 2, 5, 10, 20, 400, 12000, 600000, 30000000, 100000000};
   // Custom per-petal shop price multipliers (client petal id 1..118 -> f32 multiplier;
-  // 0 disables petal in shop, >0 enables and prices all existing L/M/U/S rarities).
+  // 0 disables petal in shop, >0 enables and prices all existing rarities).
   std::map<std::uint32_t, double> shop_petal_multipliers;
-  // Optional per-(petal, rarity) exact Star price overrides for L/M/U/S (indices 0..3).
+  // Optional per-(petal, rarity) exact Star price overrides for Common(0)..Unique(9).
   // nullopt inherits rarityBase * multiplier; 0 explicitly disables that rarity tier;
   // >=1 sets the exact base Star price for that (petal, rarity) pair.
-  std::map<std::uint32_t, std::array<std::optional<std::uint32_t>, 4>> shop_petal_rarity_prices;
+  std::map<std::uint32_t, std::array<std::optional<std::uint32_t>, 10>> shop_petal_rarity_prices;
   // Whether non-natively-shoppable petals with custom prices also enter random shop rotations.
   bool custom_priced_petals_in_random_shop{false};
   // Natural spawn anti-face-spawn exclusion radius (units) around living players.
@@ -150,7 +151,7 @@ struct GameplayTuning {
     tuning.summon_size_multiplier = 1.0;
     tuning.crown_summon_size_multiplier = 1.5;
     tuning.craft_chances = {0.64, 0.32, 0.16, 0.08, 0.04, 0.02, 0.01, 0.001};
-    tuning.shop_rarity_base_prices = {20, 400, 12000, 600000};
+    tuning.shop_rarity_base_prices = {1, 2, 5, 10, 20, 400, 12000, 600000, 30000000, 100000000};
     tuning.shop_petal_multipliers.clear();
     tuning.shop_petal_rarity_prices.clear();
     tuning.custom_priced_petals_in_random_shop = false;
@@ -172,7 +173,7 @@ struct GameplayTuning {
       if (!finite_in(chance, 0.0, 1.0)) return false;
     }
     for (const std::uint32_t base_price : shop_rarity_base_prices) {
-      if (base_price < 1 || base_price > 100000000u) return false;
+      if (base_price < 1 || base_price > 1000000000u) return false;
     }
     if (shop_petal_multipliers.size() > 128) return false;
     for (const auto& [type, mult] : shop_petal_multipliers) {
@@ -320,7 +321,7 @@ struct GameplayTuning {
     for (const auto& [type, arr] : shop_petal_rarity_prices) {
       if (shop_rarity_prices_json.size() > 1) shop_rarity_prices_json += ',';
       shop_rarity_prices_json += quote_json(std::to_string(type)) + ":[";
-      for (std::size_t s = 0; s < 4; ++s) {
+      for (std::size_t s = 0; s < arr.size(); ++s) {
         if (s) shop_rarity_prices_json += ',';
         shop_rarity_prices_json += arr[s] ? std::to_string(*arr[s]) : std::string("null");
       }
@@ -456,13 +457,14 @@ struct GameplayTuning {
         }
       }
       if (const auto* v = object.find("shopRarityBasePrices")) {
-        if (!v->is_array() || v->items().size() != base.shop_rarity_base_prices.size()) {
+        if (!v->is_array() || (v->items().size() != 4 && v->items().size() != 10)) {
           return std::nullopt;
         }
-        for (std::size_t i = 0; i < base.shop_rarity_base_prices.size(); ++i) {
+        const std::size_t offset = v->items().size() == 4 ? 4 : 0;
+        for (std::size_t i = 0; i < v->items().size(); ++i) {
           const auto raw = v->items()[i].as_integer();
-          if (raw < 1 || raw > 100000000) return std::nullopt;
-          base.shop_rarity_base_prices[i] = static_cast<std::uint32_t>(raw);
+          if (raw < 1 || raw > 1000000000) return std::nullopt;
+          base.shop_rarity_base_prices[offset + i] = static_cast<std::uint32_t>(raw);
         }
       }
       if (const auto* v = object.find("shopPetalMultipliers")) {
@@ -486,7 +488,7 @@ struct GameplayTuning {
       }
       if (const auto* v = object.find("shopPetalRarityPrices")) {
         if (!v->is_object()) return std::nullopt;
-        std::map<std::uint32_t, std::array<std::optional<std::uint32_t>, 4>> parsed;
+        std::map<std::uint32_t, std::array<std::optional<std::uint32_t>, 10>> parsed;
         for (const auto& [key, val] : v->members()) {
           if (key.empty() || key.size() > 8) return std::nullopt;
           std::uint64_t type{};
@@ -496,15 +498,18 @@ struct GameplayTuning {
           }
           if (type < 1 || type > 118) return std::nullopt;
           if (val.is_null()) continue;
-          if (!val.is_array() || val.items().size() != 4) return std::nullopt;
-          std::array<std::optional<std::uint32_t>, 4> arr{};
+          if (!val.is_array() || (val.items().size() != 4 && val.items().size() != 10)) {
+            return std::nullopt;
+          }
+          std::array<std::optional<std::uint32_t>, 10> arr{};
+          const std::size_t offset = val.items().size() == 4 ? 4 : 0;
           bool any = false;
-          for (std::size_t s = 0; s < 4; ++s) {
+          for (std::size_t s = 0; s < val.items().size(); ++s) {
             const auto& item = val.items()[s];
             if (item.is_null()) continue;
             const auto raw = item.as_integer();
             if (raw < 0 || raw > 4294967294LL) return std::nullopt;
-            arr[s] = static_cast<std::uint32_t>(raw);
+            arr[offset + s] = static_cast<std::uint32_t>(raw);
             any = true;
           }
           if (any) parsed[static_cast<std::uint32_t>(type)] = arr;

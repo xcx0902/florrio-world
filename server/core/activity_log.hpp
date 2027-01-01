@@ -97,6 +97,8 @@ class ActivityLog {
     std::int64_t until_ms{};
     std::int64_t before_ts_ms{};
     std::size_t limit{150};
+    std::string cursor;
+    std::size_t max_scan_bytes{64u * 1024u * 1024u};
   };
 
   struct QueryResult {
@@ -104,8 +106,12 @@ class ActivityLog {
     std::vector<std::string> available_dates;
     std::size_t scanned_files{};
     std::size_t scanned_lines{};
+    std::uint64_t scanned_bytes{};
+    std::uint64_t total_bytes{};
+    std::string next_cursor;
     bool truncated{};
     bool has_more{};
+    bool done{true};
   };
 
   void record(Event event);
@@ -130,7 +136,11 @@ class ActivityLog {
     std::vector<std::string> auth_events;
     std::size_t scanned_files{};
     std::size_t scanned_lines{};
+    std::uint64_t scanned_bytes{};
+    std::uint64_t total_bytes{};
+    std::string next_cursor;
     bool truncated{};
+    bool done{true};
   };
 
   struct SuspectIpEntry {
@@ -149,17 +159,24 @@ class ActivityLog {
     std::vector<std::string> available_dates;
     std::size_t scanned_files{};
     std::size_t scanned_lines{};
+    std::uint64_t scanned_bytes{};
+    std::uint64_t total_bytes{};
+    std::string next_cursor;
     bool truncated{};
+    bool done{true};
   };
 
   [[nodiscard]] std::vector<std::string> available_dates() const;
   [[nodiscard]] QueryResult query(const Query& filter) const;
-  [[nodiscard]] ForensicResult forensic_account(std::string_view account_pub,
-                                                std::string_view account_name = {},
-                                                std::string_view date_from = {},
-                                                std::string_view date_to = {}) const;
-  [[nodiscard]] SuspectsResult suspect_ips(std::string_view date_from = {},
-                                           std::string_view date_to = {}) const;
+  [[nodiscard]] ForensicResult forensic_account(
+      std::string_view account_pub, std::string_view account_name = {},
+      std::string_view date_from = {}, std::string_view date_to = {},
+      std::string_view cursor = {}, const std::vector<std::string>& known_ips = {},
+      std::size_t max_scan_bytes = 64u * 1024u * 1024u) const;
+  [[nodiscard]] SuspectsResult suspect_ips(
+      std::string_view date_from = {}, std::string_view date_to = {},
+      std::string_view cursor = {}, const std::vector<std::string>& known_hot_ips = {},
+      std::size_t max_scan_bytes = 64u * 1024u * 1024u) const;
   [[nodiscard]] Stats stats() const;
   [[nodiscard]] bool enabled() const { return enabled_; }
 

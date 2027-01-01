@@ -630,6 +630,160 @@ std::size_t Sessions::broadcast_notice(std::string_view message, std::array<std:
   return broadcast_chat(wire::notice_command(message, color));
 }
 
+namespace {
+std::size_t utf8_codepoint_length(unsigned char lead) {
+  if (lead < 0x80) return 1;
+  if ((lead & 0xE0) == 0xC0) return 2;
+  if ((lead & 0xF0) == 0xE0) return 3;
+  if ((lead & 0xF8) == 0xF0) return 4;
+  return 0;
+}
+
+std::uint32_t decode_utf8_codepoint(std::string_view s, std::size_t pos, std::size_t& len) {
+  len = utf8_codepoint_length(static_cast<unsigned char>(s[pos]));
+  if (len == 0 || pos + len > s.size()) return 0xFFFFFFFFu;
+  const auto b0 = static_cast<unsigned char>(s[pos]);
+  if (len == 1) return b0;
+  std::uint32_t cp = (len == 2) ? (b0 & 0x1Fu) : (len == 3) ? (b0 & 0x0Fu) : (b0 & 0x07u);
+  for (std::size_t i = 1; i < len; ++i) {
+    const auto bx = static_cast<unsigned char>(s[pos + i]);
+    if ((bx & 0xC0) != 0x80) return 0xFFFFFFFFu;
+    cp = (cp << 6) | (bx & 0x3Fu);
+  }
+  if ((len == 2 && cp < 0x80) || (len == 3 && cp < 0x800) || (len == 4 && cp < 0x10000) ||
+      cp > 0x10FFFFu || (cp >= 0xD800u && cp <= 0xDFFFu)) {
+    return 0xFFFFFFFFu;
+  }
+  return cp;
+}
+
+std::size_t display_width(std::uint32_t cp) {
+  if ((cp >= 0x1100 && cp <= 0x115F) || (cp >= 0x2E80 && cp <= 0xA4CF) ||
+      (cp >= 0xAC00 && cp <= 0xD7A3) || (cp >= 0xF900 && cp <= 0xFAFF) ||
+      (cp >= 0xFE10 && cp <= 0xFE6F) || (cp >= 0xFF00 && cp <= 0xFF60) ||
+      (cp >= 0xFFE0 && cp <= 0xFFE6) || (cp >= 0x1F300 && cp <= 0x1FAFF) ||
+      (cp >= 0x20000 && cp <= 0x2FFFF)) {
+    return 2;
+  }
+  return 1;
+}
+
+std::vector<std::string> wrap_notice_lines(std::string_view raw, std::size_t wrap_columns) {
+  constexpr std::size_t kMaxTotalBytes = 2048;
+  constexpr std::size_t kMaxLines = 16;
+  if (raw.empty() || raw.size() > kMaxTotalBytes) {
+    throw std::invalid_argument("Invalid system notice");
+  }
+  // Normalize CRLF -> LF, replace tabs with 2 spaces, and validate UTF-8 + control chars.
+  std::string normalized;
+  normalized.reserve(raw.size());
+  for (std::size_t i = 0; i < raw.size();) {
+    const unsigned char c = static_cast<unsigned char>(raw[i]);
+    if (c == '\r') {
+      if (i + 1 < raw.size() && raw[i + 1] == '\n') ++i;
+      normalized.push_back('\n');
+      ++i;
+      continue;
+    }
+    if (c == '\n') {
+      normalized.push_back('\n');
+      ++i;
+      continue;
+    }
+    if (c == '\t') {
+      normalized += "  ";
+      ++i;
+      continue;
+    }
+    std::size_t len = 0;
+    const auto cp = decode_utf8_codepoint(raw, i, len);
+    if (cp == 0xFFFFFFFFu || cp < 0x20u || cp == 0x7Fu || (cp >= 0x80u && cp <= 0x9Fu)) {
+      throw std::invalid_argument("Invalid system notice");
+    }
+    normalized.append(raw.data() + i, len);
+    i += len;
+  }
+  const std::size_t cols = std::clamp<std::size_t>(wrap_columns, 16, 120);
+  std::vector<std::string> out;
+  std::size_t pos = 0;
+  bool any_non_space = false;
+  while (pos <= normalized.size()) {
+    const auto nl = normalized.find('\n', pos);
+    const auto para = std::string_view(normalized)
+                          .substr(pos, nl == std::string_view::npos ? normalized.size() - pos
+                                                                    : nl - pos);
+    pos = (nl == std::string_view::npos) ? normalized.size() + 1 : nl + 1;
+    // Trim trailing spaces on each paragraph line.
+    std::size_t end = para.size();
+    while (end > 0 && para[end - 1] == ' ') --end;
+    const auto trimmed = para.substr(0, end);
+    if (trimmed.empty()) {
+      // Skip leading blank lines; preserve internal blank separator as a single space if room.
+      if (!out.empty() && out.size() < kMaxLines) out.emplace_back(" ");
+      continue;
+    }
+    for (char ch : trimmed) {
+      if (ch != ' ') {
+        any_non_space = true;
+        break;
+      }
+    }
+    // Wrap paragraph into display-width bounded lines (and <= maximum_chat_message_bytes).
+    std::size_t p = 0;
+    while (p < trimmed.size()) {
+      if (out.size() >= kMaxLines) throw std::invalid_argument("Too many notice lines");
+      std::size_t cur_w = 0;
+      std::size_t cur_b = 0;
+      std::size_t break_p = p;
+      std::size_t last_space_p = std::string_view::npos;
+      std::size_t scan = p;
+      while (scan < trimmed.size()) {
+        std::size_t clen = 0;
+        const auto cp = decode_utf8_codepoint(trimmed, scan, clen);
+        const auto cw = display_width(cp);
+        if ((cur_w + cw > cols || cur_b + clen > wire::limits::maximum_chat_message_bytes) &&
+            cur_b > 0) {
+          break;
+        }
+        cur_w += cw;
+        cur_b += clen;
+        scan += clen;
+        break_p = scan;
+        if (cp == ' ' || cp == ',' || cp == '.' || cp == ';' || cp == ':' || cp == '!' ||
+            cp == '?' || cp == 0xFF0C || cp == 0x3002 || cp == 0xFF01 || cp == 0xFF1F ||
+            cp == 0xFF1B || cp == 0x3001) {
+          last_space_p = scan;
+        }
+      }
+      if (break_p < trimmed.size() && last_space_p != std::string_view::npos &&
+          last_space_p > p && (last_space_p - p) * 2 >= (break_p - p)) {
+        break_p = last_space_p;
+      }
+      std::string piece(trimmed.substr(p, break_p - p));
+      while (!piece.empty() && piece.back() == ' ') piece.pop_back();
+      if (!piece.empty()) out.push_back(std::move(piece));
+      p = break_p;
+      while (p < trimmed.size() && trimmed[p] == ' ') ++p;
+    }
+  }
+  while (!out.empty() && out.back() == " ") out.pop_back();
+  if (!any_non_space || out.empty()) {
+    throw std::invalid_argument("Invalid system notice");
+  }
+  return out;
+}
+}  // namespace
+
+Sessions::MultilineNoticeResult Sessions::broadcast_notice_lines(
+    std::string_view message, std::array<std::uint8_t, 3> color, std::size_t wrap_columns) {
+  const auto lines = wrap_notice_lines(message, wrap_columns);
+  std::size_t recipients = 0;
+  for (const auto& line : lines) {
+    recipients = std::max(recipients, broadcast_chat(wire::notice_command(line, color)));
+  }
+  return {recipients, lines.size()};
+}
+
 std::size_t Sessions::broadcast_chat(const Bytes& command, std::uint32_t copies) {
   std::size_t recipients{};
   for (const auto& [identity, weak] : by_identity_) {

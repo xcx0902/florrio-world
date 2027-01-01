@@ -137,6 +137,7 @@
                   <option value="newest">最新注册</option>
                 </select>
                 <button id="open-multi-ip" class="chip-btn accent" type="button" title="按同 IP 聚合排查小号并一键保大号封小号">同 IP 多开查封</button>
+                <button id="users-bulk-snapshot-btn" class="chip-btn" type="button" title="一键为尚无备份的玩家补建初始背包快照（不卡主线程）">一键补建快照</button>
                 <button id="open-batch-ban" class="chip-btn danger" type="button" title="按刷屏/前缀/名单批量封禁或解封">批量封禁</button>
                 <button id="kick-banned-online" class="chip-btn danger" type="button" hidden title="立即断开所有已被封禁但仍连着标题页的脚本僵尸连接">踢出已封禁连接</button>
               </div>
@@ -572,10 +573,16 @@
               <input id="locked-shop-search" type="search" placeholder="筛选花瓣名、玩家名/ID 或轮次（如 Stick / Leaf / #42）…" aria-label="筛选锁定商店排版" />
               <select id="locked-shop-rarity" aria-label="按稀有度筛选锁定商店">
                 <option value="">全部稀有度</option>
+                <option value="9">含 Unique</option>
+                <option value="8">含 Eternal</option>
                 <option value="7">含 Super</option>
                 <option value="6">含 Ultra</option>
                 <option value="5">含 Mythic</option>
                 <option value="4">含 Legendary</option>
+                <option value="3">含 Epic</option>
+                <option value="2">含 Rare</option>
+                <option value="1">含 Unusual</option>
+                <option value="0">含 Common</option>
               </select>
               <select id="locked-shop-discount" aria-label="按售价比例筛选锁定商店">
                 <option value="">全部售价比例</option>
@@ -600,17 +607,23 @@
           <section id="shop-pricing-card" class="card shop-section-card">
             <div class="section-heading">
               <div>
-                <h3>花瓣自由定价 <span class="muted">支持按花瓣倍率或按单个稀有度独立设定精确 Stars 价格</span></h3>
-                <p class="muted">原版未定价花瓣（Square、Coin、Chip、Basic、Sacrifice、Splitter、Crown 等）默认<strong>不可购买</strong>；设置大于 0 的倍率或对单个稀有度填入独立 Stars 后保存即可上架与购买，设为 0 表示禁售。</p>
+                <h3>花瓣自由定价 <span class="muted">支持 Common ～ Unique 全 10 稀有度按倍率或独立 Stars 价格上架</span></h3>
+                <p class="muted">手动编辑实时商店已支持 <strong>Common ～ Unique 全 10 个稀有度</strong>（随机轮换仍默认在 Legendary～Super 中抽取）；原版未定价花瓣设置大于 0 的倍率或对任意稀有度填入独立 Stars 后保存即可上架与购买，填 0 表示单独禁售。</p>
               </div>
-              <button id="reset-shop-base-prices" class="chip-btn" type="button">恢复原版基准价</button>
+              <button id="reset-shop-base-prices" class="chip-btn" type="button">恢复默认基准价</button>
             </div>
             <div class="shop-base-panel">
               <div class="shop-base-grid">
-                <label class="shop-base-field" for="shop-base-l"><span>Legendary 基准</span><input id="shop-base-l" type="number" min="1" max="100000000" step="1" value="20" /></label>
-                <label class="shop-base-field" for="shop-base-m"><span>Mythic 基准</span><input id="shop-base-m" type="number" min="1" max="100000000" step="1" value="400" /></label>
-                <label class="shop-base-field" for="shop-base-u"><span>Ultra 基准</span><input id="shop-base-u" type="number" min="1" max="100000000" step="1" value="12000" /></label>
-                <label class="shop-base-field" for="shop-base-s"><span>Super 基准</span><input id="shop-base-s" type="number" min="1" max="100000000" step="1" value="600000" /></label>
+                <label class="shop-base-field" for="shop-base-0"><span>Common 基准</span><input id="shop-base-0" type="number" min="1" max="1000000000" step="1" value="1" /></label>
+                <label class="shop-base-field" for="shop-base-1"><span>Unusual 基准</span><input id="shop-base-1" type="number" min="1" max="1000000000" step="1" value="2" /></label>
+                <label class="shop-base-field" for="shop-base-2"><span>Rare 基准</span><input id="shop-base-2" type="number" min="1" max="1000000000" step="1" value="5" /></label>
+                <label class="shop-base-field" for="shop-base-3"><span>Epic 基准</span><input id="shop-base-3" type="number" min="1" max="1000000000" step="1" value="10" /></label>
+                <label class="shop-base-field" for="shop-base-4"><span>Legendary 基准</span><input id="shop-base-4" type="number" min="1" max="1000000000" step="1" value="20" /></label>
+                <label class="shop-base-field" for="shop-base-5"><span>Mythic 基准</span><input id="shop-base-5" type="number" min="1" max="1000000000" step="1" value="400" /></label>
+                <label class="shop-base-field" for="shop-base-6"><span>Ultra 基准</span><input id="shop-base-6" type="number" min="1" max="1000000000" step="1" value="12000" /></label>
+                <label class="shop-base-field" for="shop-base-7"><span>Super 基准</span><input id="shop-base-7" type="number" min="1" max="1000000000" step="1" value="600000" /></label>
+                <label class="shop-base-field" for="shop-base-8"><span>Eternal 基准</span><input id="shop-base-8" type="number" min="1" max="1000000000" step="1" value="30000000" /></label>
+                <label class="shop-base-field" for="shop-base-9"><span>Unique 基准</span><input id="shop-base-9" type="number" min="1" max="1000000000" step="1" value="100000000" /></label>
               </div>
               <div class="shop-base-footer">
                 <label class="checkbox">
@@ -664,10 +677,16 @@
                     <span>或按目标 Stars 自动反算倍率</span>
                     <div class="shop-target-inline">
                       <select id="shop-price-target-rarity" aria-label="按稀有度换算倍率">
+                        <option value="0">Common</option>
+                        <option value="1">Unusual</option>
+                        <option value="2">Rare</option>
+                        <option value="3">Epic</option>
                         <option value="4">Legendary</option>
                         <option value="5">Mythic</option>
                         <option value="6">Ultra</option>
                         <option value="7" selected>Super</option>
+                        <option value="8">Eternal</option>
+                        <option value="9">Unique</option>
                       </select>
                       <input id="shop-price-target-stars" type="number" min="0" max="4294967295" step="1" placeholder="目标 Stars" aria-label="目标 Stars 价格" />
                     </div>
@@ -1003,16 +1022,16 @@
                   <button type="button" class="chip-btn" data-notice-tpl="【紧急公告】请文明游戏，禁止利用漏洞或外挂。|#ff5c5c">紧急警告</button>
                 </div>
                 <div class="notice-content">
-                  <label for="notice-message">通知内容</label>
+                  <label for="notice-message">通知内容 <span class="muted">支持回车换行，过长行将自动按游戏聊天栏宽度拆行发送</span></label>
                   <textarea
                     id="notice-message"
-                    rows="5"
-                    maxlength="512"
+                    rows="6"
+                    maxlength="2048"
                     required
-                    placeholder="输入要向全服广播的系统通知…"
+                    placeholder="输入要向全服广播的系统通知（可直接回车写多行，长文本会自动折行避免在客户端超出屏幕）…"
                     aria-describedby="notice-length"
                   ></textarea>
-                  <span id="notice-length" class="muted">0 / 512 字节</span>
+                  <span id="notice-length" class="muted">0 / 2048 字节 · 0 / 16 行</span>
                 </div>
                 <div class="notice-colors">
                   <label for="notice-color">文字颜色</label>
@@ -1042,7 +1061,7 @@
               </fieldset>
             </form>
             <div class="card notice-preview-card">
-              <label for="notice-preview">游戏聊天栏实时预览</label>
+              <label for="notice-preview">游戏聊天栏实时预览 <span id="notice-preview-lines" class="muted"></span></label>
               <div class="chat-stage">
                 <div class="chat-sample muted">[Local] Player: hi!</div>
                 <div id="notice-preview">通知预览</div>
@@ -1501,6 +1520,12 @@
                 <label class="checkbox map-zone-toggle" title="在地图上叠加显示所有刷怪区域多边形">
                   <input id="map-show-zones" type="checkbox" checked />显示区域
                 </label>
+                <label class="checkbox map-zone-label-toggle" title="显示或隐藏刷怪区域上的数量标签（减少密集地图文字遮挡）">
+                  <input id="map-show-zone-labels" type="checkbox" checked />区域标签
+                </label>
+                <label class="checkbox map-player-toggle" title="显示或隐藏在线玩家昵称文字（绿色圆点仍保留）">
+                  <input id="map-show-players" type="checkbox" checked />玩家名
+                </label>
                 <label class="checkbox map-rare-toggle" title="在地图上叠加显示当前存活的 Super / Eternal / Unique 怪物">
                   <input id="map-show-rare-mobs" type="checkbox" checked />显示 S+ 怪 <span id="map-rare-count" class="count-pill" hidden>0</span>
                 </label>
@@ -1777,6 +1802,7 @@
                 <option value="reset_talents">重置天赋</option>
                 <option value="reset_password">强制改密</option>
                 <option value="snapshot_restore">快照回档</option>
+                <option value="snapshot_bulk">批量快照</option>
               </select>
               <label class="checkbox"><input id="audit-undoable-only" type="checkbox" />仅看可撤销</label>
               <span id="audit-count" class="result-count"></span>
@@ -1842,6 +1868,11 @@
               <div class="act-meta-bar">
                 <span id="act-meta-summary" class="muted">输入玩家名或直接点「查询日志」检索最近行为记录。</span>
                 <button id="act-clear-filters" class="chip-btn" type="button">清空条件</button>
+              </div>
+              <div id="act-scan-bar" class="act-scan-progress" hidden>
+                <div class="act-progress-track"><div id="act-scan-fill" class="act-progress-fill"></div></div>
+                <span id="act-scan-text" class="muted mono"></span>
+                <button id="act-scan-toggle" class="chip-btn" type="button">暂停扫描</button>
               </div>
             </form>
 
@@ -1918,6 +1949,11 @@
                 </div>
               </div>
               <p id="act-suspects-meta" class="muted"></p>
+              <div id="act-suspects-scan-bar" class="act-scan-progress" hidden>
+                <div class="act-progress-track"><div id="act-suspects-scan-fill" class="act-progress-fill"></div></div>
+                <span id="act-suspects-scan-text" class="muted mono"></span>
+                <button id="act-suspects-scan-toggle" class="chip-btn" type="button">暂停扫描</button>
+              </div>
             </div>
             <p id="act-suspects-status" class="message" role="status" hidden></p>
             <div class="card act-table-card">
@@ -2069,6 +2105,23 @@
               <button id="ops-reset-all-skins-btn" class="danger" type="button">一键重置全服皮肤（含离线）</button>
             </div>
             <p id="ops-skins-status" class="message" role="status" hidden></p>
+          </section>
+
+          <section class="card ops-snapshot-card">
+            <div class="section-heading">
+              <h3>全服背包快照备份</h3>
+              <span class="muted">后台线程分批创建增量快照，不阻塞游戏 Tick；玩家首次登录或变动时也会自动补建初始基线快照</span>
+            </div>
+            <div class="ops-snapshot-controls">
+              <select id="ops-bulk-snapshot-scope" aria-label="批量快照范围">
+                <option value="missing" selected>仅补缺无备份账号（推荐）</option>
+                <option value="online">仅当前在线玩家</option>
+                <option value="all">全服全部账号（自动跳过无变动版本）</option>
+              </select>
+              <input id="ops-bulk-snapshot-note" type="text" maxlength="120" placeholder="备注（可选，如：更新前全服快照留底）" aria-label="批量快照备注" />
+              <button id="ops-bulk-snapshot-btn" class="primary" type="button">一键创建快照</button>
+            </div>
+            <p id="ops-bulk-snapshot-status" class="message" role="status" hidden></p>
           </section>
 
           <section class="card ops-maps-card">

@@ -236,7 +236,7 @@ void prices_and_atomic_purchase(const std::filesystem::path& path, const world::
           "Prices must combine native petal multipliers, rarity prices, discounts and inherited shoppable");
   require(store::shop_price({1, 4, 0}, rules) == 0 &&
               store::shop_price({118, 4, 0}, rules) == 0 &&
-              store::shop_price({2, 9, 0}, rules) == 0 &&
+              store::shop_price({2, 10, 0}, rules) == 0 &&
               store::shop_price({2, 4, 4}, rules) == 0,
           "Unpriced, non-shoppable, unsupported rarity and unknown discount descriptors must have no price");
   store::Guests guests(path);
@@ -253,7 +253,7 @@ void prices_and_atomic_purchase(const std::filesystem::path& path, const world::
   fixture.execute("UPDATE profiles SET stars=160");
   require(guests.buy_shop_petal(account, "forged-discount", {2, 4, 3}, rules, 1000).error ==
               "stale-shop-offer" &&
-              guests.buy_shop_petal(account, "bad", {2, 9, 0}, rules, 1000).error ==
+              guests.buy_shop_petal(account, "bad", {2, 10, 0}, rules, 1000).error ==
                   "invalid-shop-purchase" &&
               guests.buy_shop_petal("unknown-account", "unknown", light, rules, 1000).error ==
                   "unknown-account" && guests.stars(account) == 160,
@@ -455,7 +455,7 @@ void custom_pricing_and_live_offers(const std::filesystem::path& path,
     }
   }
   florr::core::GameplayTuning tuning;
-  tuning.shop_rarity_base_prices = {30, 500, 15000, 750000};
+  tuning.shop_rarity_base_prices = {1, 2, 5, 10, 30, 500, 15000, 750000, 30000000, 100000000};
   tuning.shop_petal_multipliers = {
       {1, 0.0},    // Basic disabled
       {4, 50.0},   // Square custom priced (unpriced in original client.wasm)
@@ -554,10 +554,14 @@ void custom_discounts_and_per_rarity_prices(const std::filesystem::path& path,
           "Custom shop discount codes must encode/decode 1%..99% while preserving vanilla 0..3");
 
   florr::core::GameplayTuning tuning;
-  tuning.shop_petal_rarity_prices[3] = {std::nullopt, std::uint32_t{0}, std::uint32_t{50000},
-                                        std::uint32_t{1000000}};  // Leaf: L fallback, M disabled, U=50k, S=1M
-  tuning.shop_petal_rarity_prices[4] = {std::nullopt, std::nullopt, std::uint32_t{77777},
-                                        std::nullopt};  // Square: only Ultra=77777 enabled
+  tuning.shop_petal_rarity_prices[3] = {
+      std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+      std::uint32_t{0}, std::uint32_t{50000}, std::uint32_t{1000000}, std::nullopt,
+      std::nullopt};  // Leaf: L fallback, M disabled, U=50k, S=1M
+  tuning.shop_petal_rarity_prices[4] = {
+      std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+      std::nullopt, std::uint32_t{77777}, std::nullopt, std::nullopt,
+      std::nullopt};  // Square: only Ultra=77777 enabled
   const auto rules = catalog.effective_shop_rules(tuning);
   require(store::shop_price({3, 4, 0}, rules) > 0 &&
               store::shop_price({3, 5, 0}, rules) == 0 &&
@@ -574,8 +578,9 @@ void custom_discounts_and_per_rarity_prices(const std::filesystem::path& path,
 
   // Minimum discounted price clamp: 1 Star base at -99% stays 1 Star (never 0).
   florr::core::GameplayTuning tiny_tuning;
-  tiny_tuning.shop_petal_rarity_prices[3] = {std::uint32_t{1}, std::nullopt, std::nullopt,
-                                             std::nullopt};
+  tiny_tuning.shop_petal_rarity_prices[3] = {
+      std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::uint32_t{1},
+      std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt};
   const auto tiny_rules = catalog.effective_shop_rules(tiny_tuning);
   require(store::shop_price({3, 4, 199}, tiny_rules) == 1,
           "Discounting a 1-Star base price must clamp to at least 1 Star");
