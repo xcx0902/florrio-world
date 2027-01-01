@@ -4608,3 +4608,8 @@ td.lobby-status .dot {
   background: var(--accent-soft);
   color: var(--accent);
 }
+
+.ops-update-reason {
+  flex: 1 1 280px;
+  min-width: 220px;
+}

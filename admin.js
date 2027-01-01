@@ -5774,10 +5774,12 @@ async function startOpsUpdate() {
   const resetHard = Boolean($('ops-update-reset')?.checked);
   const ignoreMirrorLag = Boolean($('ops-update-ignore-mirror')?.checked);
   const forceRebuild = Boolean($('ops-update-force-build')?.checked);
+  const reason = ($('ops-update-reason')?.value || '').trim().slice(0, 160);
   const promptText =
     `确定开始一键更新吗？\n` +
     `• 将核对 Gitee 同步${backupDatabase ? '、在线备份数据库' : ''}、拉取代码并按需编译\n` +
     `• 若含服务端改动，完成后将发起 ${delaySeconds} 秒优雅重启（自动保留玩家位置与小队）` +
+    (reason ? `\n• 重启原因说明：${reason}` : '') +
     (resetHard ? '\n• 注意：已勾选强制对齐远程 (git reset --hard)' : '');
   if (!window.confirm(promptText)) return;
   message('ops-status', '');
@@ -5790,6 +5792,7 @@ async function startOpsUpdate() {
         resetHard,
         ignoreMirrorLag,
         forceRebuild,
+        reason,
       }),
     });
     state.opsUpdate = res.state;
