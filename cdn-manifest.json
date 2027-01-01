@@ -12,20 +12,20 @@
     {
       "path": "admin-map.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 69703,
-      "sha256": "1db8001215ea9f33b9c571506aa6baa0034a83fa12b1bba8694e87f17713fd89"
+      "bytes": 79779,
+      "sha256": "d829b1ea7613c66e0fc34d92128a16a2d841ff8b570414317bb58678a7a61766"
     },
     {
       "path": "admin.css",
       "contentType": "text/css; charset=utf-8",
-      "bytes": 112979,
-      "sha256": "5e996eb7566fa7aa2298c9675bfbca96d39ac3b4eeaf7336ca1522f88d5cce7f"
+      "bytes": 119490,
+      "sha256": "781c67d4f0e9b2617ebc01d6e19a140a931e49f3c565663fc24810c9e716b5d1"
     },
     {
       "path": "admin.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 348352,
-      "sha256": "2cb99db75b1a464ad37eed4b6e682b5d946ba0eefd2c82473b1a7a28f41941fd"
+      "bytes": 359119,
+      "sha256": "ea406c942342dcfc18e83682b01196a6ab192718e2dcfcf579eaddfc81124f90"
     },
     {
       "path": "android-chrome-192x192.png",
@@ -1698,8 +1698,8 @@
     {
       "path": "catalog.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 45194,
-      "sha256": "da82ba7aefb745d13a1a5a94dddf34843244800751ddd889d34a97224a34d4cd"
+      "bytes": 46594,
+      "sha256": "21c5af6168fef06d22bf60c89576da4612e123e9a91cf651c225d87ad117fbfb"
     },
     {
       "path": "client.js",
@@ -1710,8 +1710,8 @@
     {
       "path": "client.wasm",
       "contentType": "application/wasm",
-      "bytes": 10096981,
-      "sha256": "a636a81ca316245601fc889798c58c1234c64b65dfbcbe650e3b1a50143b3291"
+      "bytes": 10097331,
+      "sha256": "4d9ad59a769043afcb167b7ef3da5bb36ec162ee94b015700146623687fef578"
     },
     {
       "path": "favicon-16x16.png",
@@ -1740,8 +1740,8 @@
     {
       "path": "local.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 98970,
-      "sha256": "81dc51799c0b51869fd2a48399525e9f0f3bed51a09b790c961bec510eb5874b"
+      "bytes": 99350,
+      "sha256": "bb2ebff382619733112a2aeea3cf246105bd125445625ea992f49ce7a314ce54"
     },
     {
       "path": "manifest.json",

@@ -1211,7 +1211,7 @@ function hasDirtyChanges(kind) {
       Number($('base-drop-multiplier').value) !== s.baseDropMultiplier ||
       $('daily-login-stars').valueAsNumber !== s.dailyLoginStars ||
       $('shop-refresh-seconds').valueAsNumber !== s.shopRefreshSeconds ||
-      shopCounts().some((count, i) => count !== s.shopRarityCounts[i]) ||
+      shopCounts().some((count, i) => count !== normalizeShopRarityCounts(s.shopRarityCounts)[i]) ||
       $('area-per-mob').valueAsNumber !== s.areaPerMob ||
       $('super-spawn-cooldown').valueAsNumber !== s.superSpawnCooldownSeconds ||
       Number($('initial-level').value) !== s.initialLevel ||
@@ -1364,6 +1364,95 @@ for (const [id, ev] of [
   });
 }
 
+/* ==================== CATALOG DISAMBIGUATION & SORTING ==================== */
+const PETAL_DISPLAY_OVERRIDES = {
+  antennae: 'Antennae',
+  mecha_antennae: 'Mecha Antennae',
+  bubble: 'Bubble',
+  magic_bubble: 'Magic Bubble',
+  cactus: 'Cactus',
+  magic_cactus: 'Magic Cactus',
+  cotton: 'Cotton',
+  magic_cotton: 'Magic Cotton',
+  pharaoh_crown: "Pharaoh's Crown",
+  champion_crown: "Champion's Crown",
+  beetle_egg: 'Beetle Egg',
+  ant_egg: 'Ant Egg',
+  leaf: 'Leaf',
+  magic_leaf: 'Magic Leaf',
+  golden_leaf: 'Golden Leaf',
+  dead_leaf: 'Dead Leaf',
+  missile: 'Missile',
+  magic_missile: 'Magic Missile',
+  mecha_missile: 'Mecha Missile',
+  stick: 'Stick',
+  magic_stick: 'Magic Stick',
+  stinger: 'Stinger',
+  blood_stinger: 'Blood Stinger',
+  magic_stinger: 'Magic Stinger',
+  web: 'Web',
+  electric_web: 'Electric Web',
+};
+
+const MOB_DISPLAY_OVERRIDES = {
+  beetle: 'Beetle',
+  beetle_hel: 'Hel Beetle',
+  beetle_nazar: 'Nazar Beetle',
+  beetle_mummy: 'Mummy Beetle',
+  beetle_pharaoh: 'Pharaoh Beetle',
+  centipede: 'Centipede',
+  centipede_evil: 'Evil Centipede',
+  centipede_desert: 'Desert Centipede',
+  centipede_hel: 'Hel Centipede',
+  crab: 'Crab',
+  crab_mecha: 'Mecha Crab',
+  firefly: 'Firefly',
+  firefly_magic: 'Magic Firefly',
+  ladybug: 'Ladybug',
+  ladybug_dark: 'Dark Ladybug',
+  ladybug_shiny: 'Shiny Ladybug',
+  leafbug: 'Leafbug',
+  leafbug_shiny: 'Shiny Leafbug',
+  ant_soldier: 'Soldier Ant',
+  ant_soldier_diver: 'Diver Soldier Ant',
+  spider: 'Spider',
+  spider_hel: 'Hel Spider',
+  spider_mecha: 'Mecha Spider',
+  wasp: 'Wasp',
+  wasp_hel: 'Hel Wasp',
+  wasp_mecha: 'Mecha Wasp',
+};
+
+function normalizeCatalogPetal(petal) {
+  const rawName = petal.rawName || petal.name || `#${petal.type}`;
+  const sid = petal.sid || '';
+  const name = (sid && PETAL_DISPLAY_OVERRIDES[sid]) || rawName;
+  return { ...petal, rawName, name };
+}
+
+function normalizeCatalogMob(mob) {
+  const rawName = mob.rawName || mob.name || `#${mob.type}`;
+  const sid = mob.sid || '';
+  const name = (sid && MOB_DISPLAY_OVERRIDES[sid]) || rawName;
+  return { ...mob, rawName, name };
+}
+
+function compareByDisplayName(a, b) {
+  const cmp = (a.name || '').localeCompare(b.name || '', 'en', { sensitivity: 'base' });
+  return cmp !== 0 ? cmp : (a.type || 0) - (b.type || 0);
+}
+
+function matchesCatalogQuery(entry, query) {
+  if (!query) return true;
+  const clean = query.replace(/^#/, '');
+  return (
+    (entry.name || '').toLowerCase().includes(query) ||
+    (entry.rawName || '').toLowerCase().includes(query) ||
+    (entry.sid || '').toLowerCase().includes(query) ||
+    String(entry.type) === clean
+  );
+}
+
 /* ==================== SPAWN EDITOR ==================== */
 const spawnEditor = createSpawnEditor({
   api,
@@ -1371,7 +1460,10 @@ const spawnEditor = createSpawnEditor({
   zoneMessage: (text, error = false) => message('spawn-zones-status', text, error),
   toast,
   getMobs: () => state.mobs,
+  getPetals: () => state.catalog,
   choose: () => openItemPicker('spawn'),
+  chooseZoneMob: (excludeSids, onSelect) => openItemPicker('zone-mob', { excludeSids, onSelect }),
+  chooseCustomPetal: (initial, onSelect) => openItemPicker('custom-petal', { initial, onSelect }),
   onAuditChanged: () => {
     if (state.view === 'audit') loadAudit();
   },
@@ -1386,22 +1478,56 @@ const rarityColors = [
   '#1fdbde', '#ff2b75', '#2bffa3', '#eeeeee', '#555555',
 ];
 let picker = null;
+function pickerIsMob() {
+  return picker?.kind === 'spawn' || picker?.kind === 'zone-mob';
+}
 function pickerCatalog() {
-  return picker.kind === 'spawn' ? state.mobs : state.catalog;
+  if (picker?.kind === 'zone-mob') {
+    const exclude = picker.excludeSids;
+    return exclude ? state.mobs.filter((m) => m.sid && !exclude.has(m.sid)) : state.mobs;
+  }
+  return pickerIsMob() ? state.mobs : state.catalog;
+}
+function pickerSupportsRarity(item, rarity) {
+  if (picker?.kind === 'zone-mob') return true;
+  if (picker?.kind === 'custom-petal') return rarity >= 0 && rarity <= 9;
+  return item.rarities.includes(rarity);
 }
 function paintPickerSelection() {
-  const definition = pickerCatalog().find((item) => item.type === picker.item.type);
+  const catalog = pickerCatalog();
+  const definition = catalog.find((item) => item.type === picker.item.type);
   const count = Number($('item-count').value);
-  const item = { ...picker.item, count: Number.isInteger(count) && count > 0 ? count : 1 };
+  const isZoneMob = picker.kind === 'zone-mob';
+  const previewRarity = isZoneMob
+    ? (definition?.rarities?.includes(4) ? 4 : (definition?.rarities?.[0] ?? 0))
+    : picker.item.rarity;
+  const item = {
+    type: picker.item.type,
+    rarity: previewRarity,
+    count: isZoneMob || picker.kind === 'settings' ? 1 : (Number.isInteger(count) && count > 0 ? count : 1),
+  };
   $('item-preview').replaceChildren(
-    gameIcon(picker.kind === 'spawn' ? 'mobs' : 'petals', item, definition, { interactive: false }),
+    definition
+      ? gameIcon(pickerIsMob() ? 'mobs' : 'petals', item, definition, { interactive: false })
+      : document.createElement('span'),
   );
-  $('item-name').textContent = `${rarities[item.rarity]} ${definition?.name || '#' + item.type}`;
-  $('item-save').disabled = !definition?.rarities.includes(item.rarity);
+  $('item-name').textContent = isZoneMob
+    ? (definition ? `${definition.name} (${definition.sid})` : '未选择怪物')
+    : `${rarities[item.rarity]} ${definition?.name || '#' + item.type}`;
+  $('item-save').disabled = !definition || !pickerSupportsRarity(definition, item.rarity);
   const uniqueNote = $('item-unique-note');
-  if (uniqueNote) uniqueNote.hidden = picker.kind === 'spawn' || item.rarity !== 9;
+  if (uniqueNote) {
+    uniqueNote.hidden = pickerIsMob() || picker.kind === 'custom-petal' || item.rarity !== 9;
+  }
 }
 function buildPickerRarities() {
+  const isZoneMob = picker.kind === 'zone-mob';
+  $('item-rarities').hidden = isZoneMob;
+  if (isZoneMob) {
+    $('item-rarities').replaceChildren();
+    return;
+  }
+  const allowAll = picker.kind === 'custom-petal';
   $('item-rarities').replaceChildren(
     ...rarities.map((name, rarity) => {
       const button = document.createElement('button');
@@ -1410,10 +1536,10 @@ function buildPickerRarities() {
       button.dataset.rarity = String(rarity);
       button.style.setProperty('--rarity-color', rarityColors[rarity]);
       button.setAttribute('aria-pressed', String(picker.item.rarity === rarity));
-      button.disabled = !pickerCatalog().some((item) => item.rarities.includes(rarity));
+      button.disabled = !allowAll && !pickerCatalog().some((item) => item.rarities.includes(rarity));
       button.addEventListener('click', () => {
         picker.item.rarity = rarity;
-        if (!pickerCatalog().find((item) => item.type === picker.item.type && item.rarities.includes(rarity))) {
+        if (!allowAll && !pickerCatalog().find((item) => item.type === picker.item.type && item.rarities.includes(rarity))) {
           picker.item.type = pickerCatalog().find((item) => item.rarities.includes(rarity))?.type;
         }
         updatePickerRarities();
@@ -1430,51 +1556,111 @@ function updatePickerRarities() {
 }
 function paintPickerCatalog() {
   const query = $('item-search').value.trim().toLowerCase();
+  const isZoneMob = picker.kind === 'zone-mob';
+  const group = pickerIsMob() ? 'mobs' : 'petals';
   const available = pickerCatalog().filter(
-    (item) =>
-      item.rarities.includes(picker.item.rarity) &&
-      (!query || item.name.toLowerCase().includes(query) || String(item.type) === query.replace(/^#/, '')),
+    (item) => pickerSupportsRarity(item, picker.item.rarity) && matchesCatalogQuery(item, query),
   );
   $('item-catalog').replaceChildren(
     ...available.map((definition) => {
-      const item = { type: definition.type, rarity: picker.item.rarity, count: 1 };
-      const tile = gameIcon(picker.kind === 'spawn' ? 'mobs' : 'petals', item, definition);
-      tile.setAttribute('aria-pressed', String(item.type === picker.item.type));
+      const tileRarity = isZoneMob
+        ? (definition.rarities?.includes(4) ? 4 : (definition.rarities?.[0] ?? 0))
+        : picker.item.rarity;
+      const item = { type: definition.type, rarity: tileRarity, count: 1 };
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'item-picker-tile';
+      tile.dataset.type = String(definition.type);
+      tile.setAttribute('aria-pressed', String(definition.type === picker.item.type));
+      tile.title = `${isZoneMob ? '' : rarities[tileRarity] + ' '}${definition.name} (${definition.sid || '#' + definition.type})`;
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'item-picker-tile-icon';
+      iconWrap.append(gameIcon(group, item, definition, { interactive: false }));
+
+      const caption = document.createElement('span');
+      caption.className = 'item-picker-caption';
+      caption.textContent = definition.name;
+
+      tile.append(iconWrap, caption);
       tile.addEventListener('click', () => {
-        picker.item.type = item.type;
+        picker.item.type = definition.type;
         for (const button of $('item-catalog').children) {
-          button.setAttribute('aria-pressed', String(Number(button.dataset.type) === item.type));
+          button.setAttribute('aria-pressed', String(Number(button.dataset.type) === definition.type));
         }
         paintPickerSelection();
       });
+      if (isZoneMob) {
+        tile.addEventListener('dblclick', () => {
+          picker.item.type = definition.type;
+          paintPickerSelection();
+          if (!$('item-save').disabled) $('item-form').requestSubmit();
+        });
+      }
       return tile;
     }),
   );
   $('item-empty').hidden = available.length > 0;
   paintPickerSelection();
 }
-function openItemPicker(kind, index = null) {
-  const mob = kind === 'spawn';
-  const catalog = mob ? state.mobs : state.catalog;
-  const previous = mob ? spawnEditor.item : state.inventories[kind][index];
+function openItemPicker(kind, indexOrOpts = null) {
+  const isZoneMob = kind === 'zone-mob';
+  const isCustomPetal = kind === 'custom-petal';
+  const mob = kind === 'spawn' || isZoneMob;
+  const opts = (isZoneMob || isCustomPetal) && indexOrOpts && typeof indexOrOpts === 'object' ? indexOrOpts : null;
+  const index = opts ? null : indexOrOpts;
+  const excludeSids = isZoneMob && opts?.excludeSids ? new Set(opts.excludeSids) : null;
+  const catalog = isZoneMob
+    ? state.mobs.filter((m) => m.sid && (!excludeSids || !excludeSids.has(m.sid)))
+    : mob
+      ? state.mobs
+      : state.catalog;
+  const previous = isCustomPetal
+    ? opts?.initial
+    : kind === 'spawn'
+      ? spawnEditor.item
+      : isZoneMob
+        ? null
+        : state.inventories[kind][index];
   const first = catalog[0];
-  if (!first) return;
+  if (!first) {
+    if (isZoneMob) toast('所有怪物都已在此刷怪区列表中。');
+    return;
+  }
   picker = {
     kind,
     index,
-    item: { ...(previous || { type: first.type, rarity: first.rarities[0], count: 1 }) },
+    excludeSids,
+    onSelect: opts?.onSelect || null,
+    item: { ...(previous || { type: first.type, rarity: first.rarities?.[0] ?? 0, count: 1 }) },
   };
-  $('item-dialog-title').textContent = mob ? '选择怪物' : index === null ? '添加花瓣' : '编辑花瓣';
+  $('item-dialog-title').textContent = isZoneMob
+    ? '添加怪物到刷怪区'
+    : kind === 'spawn'
+      ? '选择怪物'
+      : isCustomPetal
+        ? '选择转换机配方花瓣'
+        : index === null
+          ? '添加花瓣'
+          : '编辑花瓣';
   $('item-close').setAttribute('aria-label', mob ? '关闭怪物选择' : '关闭花瓣选择');
+  $('item-search').placeholder = mob
+    ? '搜索怪物名称、变体或 ID（如 Ladybug / Shiny / #3）'
+    : '搜索花瓣名称、变体或 ID（如 Leaf / Golden / #22）';
   $('item-search').value = '';
-  $('item-count').value = picker.item.count;
-  $('item-count').disabled = kind === 'settings';
-  $('item-count-label').hidden = $('item-count').hidden = kind === 'settings';
-  if ($('item-quick-counts')) $('item-quick-counts').hidden = kind === 'settings';
-  $('item-count').min = mob || kind === 'broadcast' ? '1' : '0';
-  $('item-count').max = mob ? String(spawnEditor.maxCount) : '4294967295';
-  $('item-remove').hidden = mob || index === null;
-  $('item-save').textContent = index === null && !mob ? '添加' : '应用';
+  const hideCount = kind === 'settings' || isZoneMob;
+  $('item-count').value = String(picker.item.count ?? 1);
+  $('item-count').disabled = hideCount;
+  $('item-count-label').hidden = $('item-count').hidden = hideCount;
+  if ($('item-quick-counts')) $('item-quick-counts').hidden = hideCount;
+  $('item-count').min = mob || kind === 'broadcast' || isCustomPetal ? '1' : '0';
+  $('item-count').max = kind === 'spawn'
+    ? String(spawnEditor.maxCount)
+    : isCustomPetal
+      ? '10000000'
+      : '4294967295';
+  $('item-remove').hidden = mob || isCustomPetal || index === null;
+  $('item-save').textContent = isZoneMob || (index === null && !mob && !isCustomPetal) ? '添加' : '应用';
   message('item-status', '');
   buildPickerRarities();
   paintPickerCatalog();
@@ -1504,7 +1690,20 @@ $('item-remove').addEventListener('click', removePickerItem);
 $('item-form').addEventListener('submit', (event) => {
   event.preventDefault();
   if (!picker || $('item-save').disabled) return;
+  if (picker.kind === 'zone-mob') {
+    const def = pickerCatalog().find((m) => m.type === picker.item.type);
+    const cb = picker.onSelect;
+    $('item-dialog').close();
+    if (def && cb) cb(def);
+    return;
+  }
   const item = { ...picker.item, count: picker.kind === 'settings' ? 1 : Number($('item-count').value) };
+  if (picker.kind === 'custom-petal') {
+    const cb = picker.onSelect;
+    $('item-dialog').close();
+    if (cb) cb(item);
+    return;
+  }
   if (picker.kind === 'spawn') {
     spawnEditor.setItem(item);
   } else {
@@ -2531,7 +2730,25 @@ function renderUniqueCooldowns(settings) {
   updateOverrideBadge('unique-fixed-cooldowns', 'unique-overrides-badge');
 }
 
-const shopCountIds = ['shop-legendary-count', 'shop-mythic-count', 'shop-ultra-count', 'shop-super-count'];
+const shopCountIds = [
+  'shop-common-count',
+  'shop-unusual-count',
+  'shop-rare-count',
+  'shop-epic-count',
+  'shop-legendary-count',
+  'shop-mythic-count',
+  'shop-ultra-count',
+  'shop-super-count',
+  'shop-eternal-count',
+  'shop-unique-count',
+];
+function normalizeShopRarityCounts(counts) {
+  if (Array.isArray(counts) && counts.length === 10) return counts.map((n) => Number(n) || 0);
+  if (Array.isArray(counts) && counts.length === 4) {
+    return [0, 0, 0, 0, ...counts.map((n) => Number(n) || 0), 0, 0];
+  }
+  return [0, 0, 0, 0, 0, 0, 2, 8, 0, 0];
+}
 function shopCounts() {
   return shopCountIds.map((id) => $(id).valueAsNumber);
 }
@@ -2600,7 +2817,8 @@ async function loadSettings() {
     renderSpawnAreas(state.settings);
     $('initial-level').value = state.settings.initialLevel;
     $('daily-login-stars').value = state.settings.dailyLoginStars;
-    shopCountIds.forEach((id, i) => { $(id).value = state.settings.shopRarityCounts[i]; });
+    const shopRarityCounts = normalizeShopRarityCounts(state.settings.shopRarityCounts);
+    shopCountIds.forEach((id, i) => { $(id).value = shopRarityCounts[i]; });
     $('shop-refresh-seconds').value = state.settings.shopRefreshSeconds;
     updateShopCountTotal();
     $('squad-level-limit').value = state.settings.squadLevelLimit;
@@ -4096,9 +4314,7 @@ function paintShopPickerCatalog() {
   if (!catalogEl || !shopPicker) return;
   const query = ($('shop-picker-search')?.value || '').trim().toLowerCase();
   const r = shopPicker.rarity;
-  const eligible = shopEligiblePetalsForRarity(r).filter(
-    (p) => !query || p.name.toLowerCase().includes(query) || String(p.type) === query.replace(/^#/, ''),
-  );
+  const eligible = shopEligiblePetalsForRarity(r).filter((p) => matchesCatalogQuery(p, query));
   catalogEl.replaceChildren(
     ...eligible.map((petal) => {
       const def = shopPetalDefByType(petal.type, petal.name);
@@ -4315,9 +4531,7 @@ function renderShopPetalGrid(preserveType) {
     else if (state.shopPriceFilter === 'custom') pool = customPetals;
   }
   const filtered = query
-    ? allPetals.filter(
-        (p) => p.name.toLowerCase().includes(query) || String(p.type) === query || '#' + p.type === query,
-      )
+    ? allPetals.filter((p) => matchesCatalogQuery(p, query))
     : pool;
 
   const targetType = preserveType ?? state.shopSelectedPetalType;
@@ -4775,8 +4989,19 @@ function renderShopPriceOverridesList() {
 }
 
 function applyShopLiveState(data) {
-  state.shopLive = data;
-  state.shopOffersDraft = (data.offers || []).map((offer) => ({
+  const byType = new Map((state.catalog || []).map((p) => [p.type, p]));
+  const normalizedPetals = (data.petals || [])
+    .map((p) => {
+      const cat = byType.get(p.type);
+      const rawName = p.rawName || p.name || cat?.rawName || `#${p.type}`;
+      const sid = p.sid || cat?.sid || '';
+      const name = cat?.name || (sid && PETAL_DISPLAY_OVERRIDES[sid]) || rawName;
+      return { ...p, sid, rawName, name };
+    })
+    .sort(compareByDisplayName);
+  const normalizedData = { ...data, petals: normalizedPetals };
+  state.shopLive = normalizedData;
+  state.shopOffersDraft = (normalizedData.offers || []).map((offer) => ({
     type: offer.type,
     rarity: offer.rarity,
     discount: offer.discount,
@@ -4785,12 +5010,12 @@ function applyShopLiveState(data) {
   state.shopPricingDraft = {
     allRarityBasePrices: allBases,
     rarityBasePrices: allBases.slice(4, 8),
-    petalMultipliers: { ...(data.petalMultipliers || {}) },
-    petalRarityPrices: clonePetalRarityPrices(data.petalRarityPrices || {}),
-    customPricedPetalsInRandomShop: Boolean(data.customPricedPetalsInRandomShop),
+    petalMultipliers: { ...(normalizedData.petalMultipliers || {}) },
+    petalRarityPrices: clonePetalRarityPrices(normalizedData.petalRarityPrices || {}),
+    customPricedPetalsInRandomShop: Boolean(normalizedData.customPricedPetalsInRandomShop),
   };
-  if (state.settings && data.settingsVersion) {
-    state.settings.version = data.settingsVersion;
+  if (state.settings && normalizedData.settingsVersion) {
+    state.settings.version = normalizedData.settingsVersion;
   }
   shopBaseIds.forEach((id, r) => {
     if ($(id)) $(id).value = String(state.shopPricingDraft.allRarityBasePrices[r]);
@@ -4801,18 +5026,22 @@ function applyShopLiveState(data) {
   renderShopLiveOffers();
   renderShopPetalGrid(state.shopSelectedPetalType);
   renderShopPriceOverridesList();
-  state.lockedShops = Array.isArray(data.lockedGroups) ? data.lockedGroups : [];
-  state.lockedShopsTotal = Number(data.totalLockedAccounts || 0);
+  state.lockedShops = Array.isArray(normalizedData.lockedGroups) ? normalizedData.lockedGroups : [];
+  state.lockedShopsTotal = Number(normalizedData.totalLockedAccounts || 0);
   pruneLockedShopSelection();
   renderLockedShops();
 }
 
 const lockedShopSelected = new Set();
+const lockedShopExpanded = new Set();
 
 function pruneLockedShopSelection() {
   const valid = new Set((state.lockedShops || []).map((g) => g.signature));
   for (const sig of [...lockedShopSelected]) {
     if (!valid.has(sig)) lockedShopSelected.delete(sig);
+  }
+  for (const sig of [...lockedShopExpanded]) {
+    if (!valid.has(sig)) lockedShopExpanded.delete(sig);
   }
 }
 
@@ -4838,9 +5067,15 @@ function filteredLockedShopGroups() {
     if (rawQuery) {
       const rotStr = `#${group.rotation}`;
       const matchRot = rotStr.includes(rawQuery) || String(group.rotation).includes(rawQuery);
-      const matchOffer = (group.offers || []).some(
-        (o) => (o.name || '').toLowerCase().includes(rawQuery) || `#${o.type}` === rawQuery,
-      );
+      const matchOffer = (group.offers || []).some((o) => {
+        const def = shopPetalDefByType(o.type, o.name || '');
+        return (
+          (o.name || '').toLowerCase().includes(rawQuery) ||
+          (def?.name || '').toLowerCase().includes(rawQuery) ||
+          (def?.sid || '').toLowerCase().includes(rawQuery) ||
+          `#${o.type}` === rawQuery
+        );
+      });
       const matchName = (group.sampleNames || []).some((n) => n.toLowerCase().includes(rawQuery));
       const matchId = (group.sampleIds || []).some((id) => id.toLowerCase().includes(rawQuery));
       if (!matchRot && !matchOffer && !matchName && !matchId) return false;
@@ -4861,6 +5096,12 @@ function updateLockedShopActionBar() {
   }
   if ($('shop-nav-locked-count')) {
     $('shop-nav-locked-count').textContent = groups.length > 0 ? String(groups.length) : '';
+  }
+  const toggleAllBtn = $('locked-shop-toggle-all');
+  if (toggleAllBtn) {
+    const anyCollapsed = filtered.some((g) => !lockedShopExpanded.has(g.signature));
+    toggleAllBtn.disabled = filtered.length === 0;
+    toggleAllBtn.textContent = anyCollapsed ? '全部展开' : '全部收起';
   }
   let selAccounts = 0;
   for (const g of groups) {
@@ -4886,8 +5127,9 @@ function renderLockedShops() {
   if (emptyEl) emptyEl.hidden = filtered.length > 0;
   const tierShort = allShopTierShort;
   for (const group of filtered) {
+    const expanded = lockedShopExpanded.has(group.signature);
     const card = document.createElement('div');
-    card.className = 'locked-shop-group';
+    card.className = 'locked-shop-group' + (expanded ? '' : ' is-collapsed');
     if (lockedShopSelected.has(group.signature)) card.classList.add('selected');
 
     const head = document.createElement('div');
@@ -4923,6 +5165,43 @@ function renderLockedShops() {
       left.append(tag);
     }
 
+    const miniStrip = document.createElement('div');
+    miniStrip.className = 'locked-shop-mini-strip';
+    for (const offer of group.offers || []) {
+      const color = rarityColors[offer.rarity] || '#888';
+      const def = shopPetalDefByType(offer.type, offer.name || '');
+      const dispName = def.name || offer.name || `#${offer.type}`;
+      const payPct = discountCodeToPayPercent(offer.discount);
+      const mini = document.createElement('span');
+      mini.className = 'locked-shop-mini-item';
+      mini.style.setProperty('--slot-rarity', color);
+      mini.title = `${allShopTierLabels[offer.rarity] || ''} ${dispName}${payPct < 100 ? ` (${payPct}% 价)` : ''}${offer.price > 0 ? ` · ${offer.price.toLocaleString('zh-CN')} ★` : ''}`;
+      mini.append(gameIcon('petals', { type: offer.type, rarity: offer.rarity, count: 1 }, def, { interactive: false }));
+      if (payPct < 100) {
+        const discTag = document.createElement('span');
+        discTag.className = 'locked-shop-mini-disc';
+        discTag.textContent = `${payPct}`;
+        mini.append(discTag);
+      }
+      miniStrip.append(mini);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'locked-shop-head-actions';
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'chip-btn';
+    toggleBtn.textContent = expanded ? '收起' : '展开';
+    toggleBtn.addEventListener('click', () => {
+      if (lockedShopExpanded.has(group.signature)) lockedShopExpanded.delete(group.signature);
+      else lockedShopExpanded.add(group.signature);
+      const isExp = lockedShopExpanded.has(group.signature);
+      card.classList.toggle('is-collapsed', !isExp);
+      toggleBtn.textContent = isExp ? '收起' : '展开';
+      updateLockedShopActionBar();
+    });
+
     const unlockOneBtn = document.createElement('button');
     unlockOneBtn.type = 'button';
     unlockOneBtn.className = 'chip-btn danger';
@@ -4934,7 +5213,8 @@ function renderLockedShops() {
       );
     });
 
-    head.append(left, unlockOneBtn);
+    actions.append(toggleBtn, unlockOneBtn);
+    head.append(left, miniStrip, actions);
 
     const grid = document.createElement('div');
     grid.className = 'locked-shop-grid';
@@ -4975,7 +5255,7 @@ function renderLockedShops() {
 
       const nameEl = document.createElement('div');
       nameEl.className = 'locked-shop-slot-name';
-      nameEl.textContent = offer.name || def.name || `#${offer.type}`;
+      nameEl.textContent = def.name || offer.name || `#${offer.type}`;
       nameEl.title = `${allShopTierLabels[offer.rarity] || ''} ${nameEl.textContent}`;
 
       const priceEl = document.createElement('div');
@@ -5065,6 +5345,16 @@ $('locked-shop-select-all')?.addEventListener('click', () => {
 });
 $('locked-shop-clear-sel')?.addEventListener('click', () => {
   lockedShopSelected.clear();
+  renderLockedShops();
+});
+$('locked-shop-toggle-all')?.addEventListener('click', () => {
+  const filtered = filteredLockedShopGroups();
+  const anyCollapsed = filtered.some((g) => !lockedShopExpanded.has(g.signature));
+  if (anyCollapsed) {
+    for (const g of filtered) lockedShopExpanded.add(g.signature);
+  } else {
+    for (const g of filtered) lockedShopExpanded.delete(g.signature);
+  }
   renderLockedShops();
 });
 $('locked-shop-unlock-selected')?.addEventListener('click', () => {
@@ -8665,8 +8955,8 @@ async function start() {
   $('retry-access').hidden = true;
   try {
     const [result] = await Promise.all([api('catalog'), loadGameIcons()]);
-    state.catalog = result.petals.sort((a, b) => a.type - b.type);
-    state.mobs = result.mobs.sort((a, b) => a.type - b.type);
+    state.catalog = result.petals.map(normalizeCatalogPetal).sort(compareByDisplayName);
+    state.mobs = result.mobs.map(normalizeCatalogMob).sort(compareByDisplayName);
     state.maxLevel = result.maxLevel;
     state.selfId = result.selfId || '';
     $('level').max = result.maxLevel;

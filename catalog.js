@@ -672,7 +672,16 @@
           definitions.set(`${kind}:${entry.id}`, tiers);
           for (let rarity = 0; rarity < 10; ++rarity) {
             const changes = new Map(), base = before[rarity], next = tiers[rarity];
-            const attributes = next.derived.attributes || attributesOf(next.raw.tooltip);
+            const baseAttributes = attributesOf(base.tooltip);
+            const rawAttributes = attributesOf(next.raw.tooltip);
+            const attributes = next.derived.attributes ? { ...next.derived.attributes } : { ...rawAttributes };
+            if (next.derived.attributes) {
+              for (const [attrKey, rawVal] of Object.entries(rawAttributes)) {
+                if (!same(rawVal, baseAttributes[attrKey]) && same(attributes[attrKey], baseAttributes[attrKey])) {
+                  attributes[attrKey] = rawVal;
+                }
+              }
+            }
             const components = new Set();
             for (const [key, ...values] of base.tooltip || []) {
               const label = labels.get(key), attribute = label.key;
@@ -703,6 +712,23 @@
                 }
               }
               if (policy.cancelMarkConfinement && key === 'Petal/Attribute/LockInHel') value = undefined;
+              if (kind === 1 && entry.id === 104 && key === 'Petal/Attribute/Spawn' &&
+                  Number.isInteger(policy.crownSummonRarity) &&
+                  policy.crownSummonRarity >= 0 && policy.crownSummonRarity < rarityNames.length) {
+                const targetRarity = rarityNames[policy.crownSummonRarity];
+                if (Array.isArray(value) && value.length >= 3 && value[0] === 'm') {
+                  value = [value[0], value[1], targetRarity];
+                } else {
+                  const baseArgs = Array.isArray(value) ? value : values;
+                  if (Array.isArray(baseArgs)) {
+                    value = baseArgs.map((arg) =>
+                      Array.isArray(arg) && arg.length >= 3 && arg[0] === 'm'
+                        ? [arg[0], arg[1], targetRarity]
+                        : arg,
+                    );
+                  }
+                }
+              }
               const desired = value === true && values.length === 0 ? [] : Array.isArray(value) &&
                 !(typeof value[0] === 'string') ? value : [value];
               if (value === undefined || value === false || value === null) changes.set(label.id, { remove: true });

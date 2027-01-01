@@ -1492,6 +1492,7 @@
     let lastWrittenStringsKey = '';
     let lastBridgeStringsGen = 0;
     let lastSettingsVisibleAt = 0;
+    let lastSettingsVisibleMask = 0;
     let lastTalentsVisibleAt = 0;
 
     const getBridgePtr = () => {
@@ -1554,10 +1555,13 @@
       bytes[ptr + 11] = savedMask;
 
       // 4. Lazy-sync server preferences / talent presets whenever the native panels become visible.
-      if (bytes[ptr + 23] !== 0) {
+      // bridge+23 is a bitmask: bit 0 = Controls tab (Auto-switch talents), bit 1 = Game tab (Hide low drops).
+      const settingsMask = bytes[ptr + 23];
+      if (settingsMask !== 0) {
         bytes[ptr + 23] = 0;
         const reopened = now - lastSettingsVisibleAt > 250;
         lastSettingsVisibleAt = now;
+        lastSettingsVisibleMask = settingsMask;
         void syncPreferences(reopened);
       }
       if (bytes[ptr + 22] !== 0) {
@@ -1583,12 +1587,17 @@
       const bytes = runtime?.HEAPU8;
       const floats = runtime?.HEAPF32;
       if (!ptr || !bytes || !floats || ((ptr + 112) >>> 2) > floats.length) return [];
-      const visible = bytes[ptr + 23] !== 0 ||
-        (lastSettingsVisibleAt > 0 && performance.now() - lastSettingsVisibleAt < 250);
-      if (!visible) return [];
+      const liveMask = bytes[ptr + 23];
+      const mask = liveMask !== 0
+        ? liveMask
+        : (lastSettingsVisibleAt > 0 && performance.now() - lastSettingsVisibleAt < 250
+          ? lastSettingsVisibleMask
+          : 0);
+      if (!mask) return [];
       const keys = ['autoSwitchTalents', 'hideLowRarityDrops'];
       const out = [];
       for (let i = 0; i < 2; ++i) {
+        if ((mask & (1 << i)) === 0) continue;
         const base = (ptr + 64 + i * 20) >>> 2;
         if (floats[base + 4] > 0.5) {
           out.push({

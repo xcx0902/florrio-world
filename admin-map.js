@@ -7,7 +7,10 @@ export function createSpawnEditor({
   zoneMessage = () => {},
   toast,
   getMobs,
+  getPetals = () => [],
   choose,
+  chooseZoneMob = null,
+  chooseCustomPetal = null,
   onAuditChanged,
   onSettingsChanged,
 }) {
@@ -39,7 +42,150 @@ export function createSpawnEditor({
   let activeMobChipQuery = '';
   let zoneMobWeightsZoneId = '';
   let zoneMobWeightsDraft = [];
+  let asmRecipeMode = 'preset';
+  let asmCustomInputs = [{ type: 22, rarity: 4, count: 1 }];
+  let asmCustomOutputs = [{ type: 22, rarity: 7, count: 1 }];
   const recent = [];
+
+  const BUILTIN_ASSEMBLER_RECIPES = [
+    { inputs: [[9, 1], [69, 1]], outputs: [[95, 2]] },
+    { inputs: [[55, 1], [69, 1], [79, 1]], outputs: [[101, 2]] },
+    { inputs: [[79, 1]], outputs: [[26, 1]] },
+    { inputs: [[26, 1]], outputs: [[79, 1]] },
+    { inputs: [[48, 10]], outputs: [[13, 1]] },
+    { inputs: [[49, 1]], outputs: [[22, 2]] },
+    { inputs: [[99, 1]], outputs: [[22, 2]] },
+    { inputs: [[22, 1], [39, 1]], outputs: [[99, 1]] },
+    { inputs: [[77, 1]], outputs: [[3, 15]] },
+    { inputs: [[3, 100000]], outputs: [[77, 1]] },
+    { inputs: [[21, 3]], outputs: [[96, 1]] },
+    { inputs: [[17, 1], [55, 1]], outputs: [[100, 1]] },
+    { inputs: [[5, 1], [2, 1]], outputs: [[38, 1]] },
+    { inputs: [[29, 1], [94, 1], [79, 1]], outputs: [[71, 1]] },
+    { inputs: [[69, 3]], outputs: [[69, 1], [33, 1]] },
+    { inputs: [[69, 1]], outputs: [[94, 1]] },
+    { inputs: [[98, 2]], outputs: [[94, 1]] },
+    { inputs: [[21, 1], [2, 1]], outputs: [[14, 1]] },
+    { inputs: [[106, 10]], outputs: [[37, 1]] },
+    { inputs: [[94, 20], [98, 1]], outputs: [[109, 1]] },
+  ];
+
+  function mobDefBySid(sid) {
+    return (getMobs() || []).find((m) => m.sid === sid) || null;
+  }
+
+  function petalDefByType(type) {
+    return (getPetals() || []).find((p) => p.type === type) || null;
+  }
+
+  function isAssemblerMob(mobItem) {
+    if (!mobItem) return false;
+    const def = (getMobs() || []).find((m) => m.type === mobItem.type);
+    return def?.sid === 'assembler' || mobItem.type === 75;
+  }
+
+  function populateAssemblerPresets() {
+    const select = $('spawn-asm-recipe');
+    if (!select) return;
+    const prev = select.value;
+    const fmt = (pairs) =>
+      pairs
+        .map(([type, count]) => {
+          const def = petalDefByType(type);
+          return `${def?.name || '#' + type} ×${count.toLocaleString('en-US')}`;
+        })
+        .join(' + ');
+    select.replaceChildren();
+    const randomOpt = document.createElement('option');
+    randomOpt.value = '';
+    randomOpt.textContent = '随机预设配方（默认）';
+    select.append(randomOpt);
+    BUILTIN_ASSEMBLER_RECIPES.forEach((rec, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = `#${idx}: ${fmt(rec.inputs)} → ${fmt(rec.outputs)}`;
+      select.append(opt);
+    });
+    if (prev && [...select.options].some((o) => o.value === prev)) select.value = prev;
+  }
+
+  function renderAssemblerCustomList(kind) {
+    const list = kind === 'inputs' ? asmCustomInputs : asmCustomOutputs;
+    const container = $(kind === 'inputs' ? 'spawn-asm-inputs' : 'spawn-asm-outputs');
+    const addBtn = $(kind === 'inputs' ? 'spawn-asm-add-input' : 'spawn-asm-add-output');
+    if (!container) return;
+    container.replaceChildren();
+    if (addBtn) addBtn.disabled = list.length >= 5;
+    if (!list.length) {
+      const empty = document.createElement('span');
+      empty.className = 'muted spawn-asm-empty';
+      empty.textContent = kind === 'inputs' ? '至少添加 1 种消耗花瓣' : '至少添加 1 种产出花瓣';
+      container.append(empty);
+      return;
+    }
+    list.forEach((entry, idx) => {
+      const def = petalDefByType(entry.type);
+      const pill = document.createElement('div');
+      pill.className = 'spawn-asm-ing';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'spawn-asm-ing-main';
+      editBtn.title = '点击修改花瓣、稀有度或数量';
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'spawn-asm-ing-icon';
+      iconWrap.append(
+        gameIcon('petals', { type: entry.type, rarity: entry.rarity, count: 1 }, def, { interactive: false }),
+      );
+      const label = document.createElement('span');
+      label.className = 'spawn-asm-ing-text';
+      label.textContent = `${rarities[entry.rarity] || 'R' + entry.rarity} ${def?.name || '#' + entry.type} ×${entry.count.toLocaleString('en-US')}`;
+      editBtn.append(iconWrap, label);
+      editBtn.addEventListener('click', () => {
+        if (!chooseCustomPetal) return;
+        chooseCustomPetal({ ...entry }, (picked) => {
+          list[idx] = {
+            type: picked.type,
+            rarity: picked.rarity,
+            count: Math.max(1, Math.min(10000000, Math.trunc(Number(picked.count) || 1))),
+          };
+          renderAssemblerCustomList(kind);
+        });
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'spawn-asm-ing-del';
+      delBtn.textContent = '×';
+      delBtn.title = '移除';
+      delBtn.setAttribute('aria-label', '移除此配方项');
+      delBtn.addEventListener('click', () => {
+        list.splice(idx, 1);
+        renderAssemblerCustomList(kind);
+      });
+
+      pill.append(editBtn, delBtn);
+      container.append(pill);
+    });
+  }
+
+  function syncAssemblerPanel() {
+    const panel = $('spawn-assembler-panel');
+    if (!panel) return;
+    const show = isAssemblerMob(item);
+    panel.hidden = !show;
+    if (!show) return;
+    populateAssemblerPresets();
+    const isCustom = asmRecipeMode === 'custom';
+    $('spawn-asm-mode-preset')?.classList.toggle('active', !isCustom);
+    $('spawn-asm-mode-custom')?.classList.toggle('active', isCustom);
+    $('spawn-asm-mode-preset')?.setAttribute('aria-pressed', String(!isCustom));
+    $('spawn-asm-mode-custom')?.setAttribute('aria-pressed', String(isCustom));
+    if ($('spawn-asm-preset-wrap')) $('spawn-asm-preset-wrap').hidden = isCustom;
+    if ($('spawn-asm-custom-wrap')) $('spawn-asm-custom-wrap').hidden = !isCustom;
+    renderAssemblerCustomList('inputs');
+    renderAssemblerCustomList('outputs');
+  }
 
   function initZoneMobWeightsDraft(area) {
     zoneMobWeightsZoneId = area ? area.id : '';
@@ -47,15 +193,34 @@ export function createSpawnEditor({
       zoneMobWeightsDraft = [];
       return;
     }
-    zoneMobWeightsDraft = [...area.mobs]
-      .sort((a, b) => (b.weight || 0) - (a.weight || 0) || (b.defaultWeight || 0) - (a.defaultWeight || 0))
-      .map((m) => ({
-        sid: m.sid,
-        name: m.name || m.sid,
-        weight: Number(m.weight ?? 0),
-        defaultWeight: Number(m.defaultWeight ?? m.weight ?? 0),
-        added: Boolean(m.added),
-      }));
+    const merged = new Map();
+    for (const m of area.mobs) {
+      if (!m || !m.sid) continue;
+      const w = Number(m.weight ?? 0);
+      const dw = Number(m.defaultWeight ?? m.weight ?? 0);
+      const def = mobDefBySid(m.sid);
+      const displayName = def?.name || m.name || m.sid;
+      const existing = merged.get(m.sid);
+      if (existing) {
+        existing.weight += Number.isFinite(w) ? w : 0;
+        existing.defaultWeight += Number.isFinite(dw) ? dw : 0;
+        existing.added = existing.added && Boolean(m.added);
+      } else {
+        merged.set(m.sid, {
+          sid: m.sid,
+          name: displayName,
+          weight: Number.isFinite(w) ? w : 0,
+          defaultWeight: Number.isFinite(dw) ? dw : 0,
+          added: Boolean(m.added),
+        });
+      }
+    }
+    zoneMobWeightsDraft = [...merged.values()].sort(
+      (a, b) =>
+        (b.weight || 0) - (a.weight || 0) ||
+        (b.defaultWeight || 0) - (a.defaultWeight || 0) ||
+        a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }),
+    );
   }
 
   function buildMobWeightsOverrideFromDraft() {
@@ -89,8 +254,8 @@ export function createSpawnEditor({
       totalEl.classList.toggle('is-custom', customCount > 0 || total <= 0);
     }
     for (const rowEl of container.querySelectorAll('.zi-mob-row')) {
-      const sid = rowEl.dataset.sid;
-      const entry = zoneMobWeightsDraft.find((r) => r.sid === sid);
+      const idx = Number(rowEl.dataset.idx);
+      const entry = Number.isInteger(idx) ? zoneMobWeightsDraft[idx] : zoneMobWeightsDraft.find((r) => r.sid === rowEl.dataset.sid);
       if (!entry) continue;
       const pct = total > 0 && entry.weight > 0 ? (entry.weight / total) * 100 : 0;
       const pctText = entry.weight <= 0 ? '禁刷' : `${pct >= 10 || pct === 0 ? Math.round(pct) : pct.toFixed(1)}%`;
@@ -159,9 +324,10 @@ export function createSpawnEditor({
     const listEl = document.createElement('div');
     listEl.className = 'zi-mob-list';
 
-    for (const entry of zoneMobWeightsDraft) {
+    zoneMobWeightsDraft.forEach((entry, idx) => {
       const rowEl = document.createElement('div');
       rowEl.className = 'zi-mob-row';
+      rowEl.dataset.idx = String(idx);
       rowEl.dataset.sid = entry.sid;
 
       const topRow = document.createElement('div');
@@ -169,9 +335,17 @@ export function createSpawnEditor({
 
       const nameWrap = document.createElement('div');
       nameWrap.className = 'zi-mob-name-wrap';
+      const def = mobDefBySid(entry.sid);
+      if (def) {
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'zi-mob-row-icon';
+        const previewR = def.rarities?.includes(4) ? 4 : (def.rarities?.[0] ?? 0);
+        iconWrap.append(gameIcon('mobs', { type: def.type, rarity: previewR, count: 1 }, def, { interactive: false }));
+        nameWrap.append(iconWrap);
+      }
       const nameEl = document.createElement('span');
       nameEl.className = 'zi-mob-name';
-      nameEl.textContent = entry.name;
+      nameEl.textContent = def?.name || entry.name;
       nameEl.title = entry.added
         ? `${entry.sid}（新增自定义怪物）`
         : `${entry.sid} · 默认权重 ${entry.defaultWeight}（约 ${Math.round((entry.defaultWeight / defTotal) * 100)}%）`;
@@ -196,7 +370,7 @@ export function createSpawnEditor({
       input.step = 'any';
       input.className = 'zi-mob-weight-input';
       input.value = String(entry.weight);
-      input.setAttribute('aria-label', `${entry.name} 刷怪权重`);
+      input.setAttribute('aria-label', `${nameEl.textContent} 刷怪权重`);
       input.title = '输入任意相对权重（0 = 不刷此怪，数值按比例自动换算百分比）';
       input.addEventListener('input', () => {
         const v = Number(input.value);
@@ -241,51 +415,34 @@ export function createSpawnEditor({
 
       rowEl.append(topRow, bar);
       listEl.append(rowEl);
-    }
+    });
 
     const addRow = document.createElement('div');
     addRow.className = 'zi-mob-add-row';
-    const select = document.createElement('select');
-    select.className = 'zi-mob-add-select';
-    select.setAttribute('aria-label', '添加怪物到此刷怪区');
     const existingSids = new Set(zoneMobWeightsDraft.map((r) => r.sid));
-    const availableMobs = (getMobs() || [])
-      .filter((m) => m.sid && !existingSids.has(m.sid))
-      .sort((a, b) => (a.name || a.sid).localeCompare(b.name || b.sid, 'en'));
-    const placeholderOpt = document.createElement('option');
-    placeholderOpt.value = '';
-    placeholderOpt.textContent = '添加新怪物到此区域…';
-    select.append(placeholderOpt);
-    for (const m of availableMobs) {
-      const opt = document.createElement('option');
-      opt.value = m.sid;
-      opt.textContent = `${m.name || m.sid} (${m.sid})`;
-      select.append(opt);
-    }
+    const availableCount = (getMobs() || []).filter((m) => m.sid && !existingSids.has(m.sid)).length;
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
-    addBtn.className = 'chip-btn';
-    addBtn.textContent = '+ 添加';
-    addBtn.disabled = true;
-    select.addEventListener('change', () => {
-      addBtn.disabled = !select.value;
-    });
+    addBtn.className = 'zi-mob-visual-add-btn';
+    addBtn.textContent = availableCount > 0 ? `+ 可视化添加怪物到此区域（可选 ${availableCount} 种）` : '所有怪物均已添加';
+    addBtn.disabled = availableCount === 0;
     addBtn.addEventListener('click', () => {
-      const sid = select.value;
-      if (!sid) return;
-      const def = availableMobs.find((m) => m.sid === sid);
-      const curTotal = zoneMobWeightsDraft.reduce((s, r) => s + (r.weight > 0 ? r.weight : 0), 0);
-      const defaultNewWeight = curTotal > 0 ? Math.max(1, Math.round(curTotal * 0.1)) : 10;
-      zoneMobWeightsDraft.push({
-        sid,
-        name: def?.name || sid,
-        weight: defaultNewWeight,
-        defaultWeight: 0,
-        added: true,
+      if (!chooseZoneMob) return;
+      chooseZoneMob(existingSids, (def) => {
+        if (!def || !def.sid || zoneMobWeightsDraft.some((r) => r.sid === def.sid)) return;
+        const curTotal = zoneMobWeightsDraft.reduce((s, r) => s + (r.weight > 0 ? r.weight : 0), 0);
+        const defaultNewWeight = curTotal > 0 ? Math.max(1, Math.round(curTotal * 0.1)) : 10;
+        zoneMobWeightsDraft.push({
+          sid: def.sid,
+          name: def.name || def.sid,
+          weight: defaultNewWeight,
+          defaultWeight: 0,
+          added: true,
+        });
+        renderZoneMobEditor(container, area);
       });
-      renderZoneMobEditor(container, area);
     });
-    addRow.append(select, addBtn);
+    addRow.append(addBtn);
 
     editor.append(head, listEl, addRow);
     container.append(editor);
@@ -1685,14 +1842,100 @@ export function createSpawnEditor({
     const tile = gameIcon('mobs', item, definition);
     tile.addEventListener('click', choose);
     $('spawn-mob').replaceChildren(tile);
-    $('spawn-mob-name').textContent = `${rarities[item.rarity]} ${definition.name}`;
+    $('spawn-mob-name').textContent = `${rarities[item.rarity]} ${definition?.name || '#' + item.type}`;
+    syncAssemblerPanel();
     updateSubmit();
   }
+  $('spawn-asm-mode-preset')?.addEventListener('click', () => {
+    asmRecipeMode = 'preset';
+    syncAssemblerPanel();
+  });
+  $('spawn-asm-mode-custom')?.addEventListener('click', () => {
+    asmRecipeMode = 'custom';
+    syncAssemblerPanel();
+  });
+  for (const btn of document.querySelectorAll('[data-asm-ttl]')) {
+    btn.addEventListener('click', () => {
+      if ($('spawn-asm-ttl')) $('spawn-asm-ttl').value = btn.dataset.asmTtl;
+    });
+  }
+  for (const btn of document.querySelectorAll('[data-asm-uses]')) {
+    btn.addEventListener('click', () => {
+      if ($('spawn-asm-uses')) $('spawn-asm-uses').value = btn.dataset.asmUses;
+    });
+  }
+  $('spawn-asm-add-input')?.addEventListener('click', () => {
+    if (!chooseCustomPetal || asmCustomInputs.length >= 5) return;
+    chooseCustomPetal({ type: 22, rarity: 4, count: 1 }, (picked) => {
+      if (asmCustomInputs.length >= 5) return;
+      asmCustomInputs.push({
+        type: picked.type,
+        rarity: picked.rarity,
+        count: Math.max(1, Math.min(10000000, Math.trunc(Number(picked.count) || 1))),
+      });
+      renderAssemblerCustomList('inputs');
+    });
+  });
+  $('spawn-asm-add-output')?.addEventListener('click', () => {
+    if (!chooseCustomPetal || asmCustomOutputs.length >= 5) return;
+    chooseCustomPetal({ type: 22, rarity: 7, count: 1 }, (picked) => {
+      if (asmCustomOutputs.length >= 5) return;
+      asmCustomOutputs.push({
+        type: picked.type,
+        rarity: picked.rarity,
+        count: Math.max(1, Math.min(10000000, Math.trunc(Number(picked.count) || 1))),
+      });
+      renderAssemblerCustomList('outputs');
+    });
+  });
   $('spawn-map').addEventListener('change', loadMap);
   $('choose-spawn-mob').addEventListener('click', choose);
   $('spawn-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     if (sending || busy || !inside(point) || !item) return;
+    const payload = { map: map.id, revision: map.revision, ...item, ...point };
+    if (isAssemblerMob(item)) {
+      const assembler = {};
+      const ttlRaw = ($('spawn-asm-ttl')?.value ?? '').trim();
+      if (ttlRaw !== '') {
+        const ttl = Number(ttlRaw);
+        if (!Number.isFinite(ttl) || ttl < 0 || ttl > 86400 * 30) {
+          message('转换机存在时间须为 0 ～ 2592000 秒（0 = 永久）。', true);
+          return;
+        }
+        assembler.ttlSeconds = ttl;
+      }
+      const usesRaw = ($('spawn-asm-uses')?.value ?? '').trim();
+      if (usesRaw !== '') {
+        const uses = Math.trunc(Number(usesRaw));
+        if (!Number.isInteger(uses) || uses < 0 || uses > 1000000) {
+          message('转换机使用次数须为 0 ～ 1000000（0 = 不限）。', true);
+          return;
+        }
+        assembler.maxUses = uses;
+      }
+      if (asmRecipeMode === 'custom') {
+        if (!asmCustomInputs.length || !asmCustomOutputs.length) {
+          message('自定义转换机配方至少需要 1 种消耗花瓣和 1 种产出花瓣。', true);
+          return;
+        }
+        assembler.customRecipe = {
+          inputs: asmCustomInputs.map((e) => ({ type: e.type, rarity: e.rarity, count: e.count })),
+          outputs: asmCustomOutputs.map((e) => ({ type: e.type, rarity: e.rarity, count: e.count })),
+        };
+      } else {
+        const presetRaw = ($('spawn-asm-recipe')?.value ?? '').trim();
+        if (presetRaw !== '') {
+          const preset = Number(presetRaw);
+          if (Number.isInteger(preset) && preset >= 0 && preset < BUILTIN_ASSEMBLER_RECIPES.length) {
+            assembler.recipe = preset;
+          }
+        }
+      }
+      if (Object.keys(assembler).length > 0) {
+        payload.assembler = assembler;
+      }
+    }
     const selected = map;
     sending = true;
     $('spawn-map').disabled = true;
@@ -1702,7 +1945,7 @@ export function createSpawnEditor({
     try {
       const result = await api('spawn', {
         method: 'POST',
-        body: JSON.stringify({ map: selected.id, revision: selected.revision, ...item, ...point }),
+        body: JSON.stringify(payload),
       });
       lastSpawn = result.positions;
       lastSpawnAuditId = Number(result.auditId) || 0;
