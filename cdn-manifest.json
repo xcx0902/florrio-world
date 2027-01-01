@@ -1698,8 +1698,8 @@
     {
       "path": "catalog.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 49510,
-      "sha256": "82569668de39eb8ee77e44beabbe8a40279173424c9dbe4faa650ad0f6f9f54b"
+      "bytes": 45194,
+      "sha256": "da82ba7aefb745d13a1a5a94dddf34843244800751ddd889d34a97224a34d4cd"
     },
     {
       "path": "client.js",
@@ -1710,8 +1710,8 @@
     {
       "path": "client.wasm",
       "contentType": "application/wasm",
-      "bytes": 10090335,
-      "sha256": "b3ddd655fcff6abc62c7d57735c48fd584755996da9ca2634d85d251ef6764c9"
+      "bytes": 10096981,
+      "sha256": "a636a81ca316245601fc889798c58c1234c64b65dfbcbe650e3b1a50143b3291"
     },
     {
       "path": "favicon-16x16.png",
@@ -1740,8 +1740,8 @@
     {
       "path": "local.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 124828,
-      "sha256": "6c74f31db77203048406e46be02ca74403faabed6b869924f64c4ef9d83fcd55"
+      "bytes": 98970,
+      "sha256": "81dc51799c0b51869fd2a48399525e9f0f3bed51a09b790c961bec510eb5874b"
     },
     {
       "path": "manifest.json",

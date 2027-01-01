@@ -393,85 +393,7 @@
     }
   }
 
-  // Build 52618cae: Native f2242 renders guild & squad minimap dots via f870
-  // but only stores one entity handle per member. Append a mutable i32 global
-  // pointing to a 256-byte scratch buffer ({u32 count; {u32 handle, u8 isSquad}[30]})
-  // populated by local.js, and invoke native f870 inside f2242 so split sibling
-  // minimap dots render at native C++/Wasm speed with zero JS arc()/fill() hooks.
-  function applySplitTeammateMinimapDots(bodies, functions, imported, ensureType, exports, sections) {
-    const body = bodies[2242 - imported];
-    if (!body) fail('missing minimap renderer f2242');
-    const ops = code(body).instructions;
-    const matches = [];
-    for (let i = 0; i + 16 < ops.length; ++i) {
-      if (
-        ops[i].op === 0x41 && ops[i].args[0] === 442971 &&
-        ops[i + 3].op === 0x20 && ops[i + 3].args[0] === 5 &&
-        ops[i + 4].op === 0x41 && ops[i + 4].args[0] === 984 &&
-        ops[i + 11].op === 0x10 && ops[i + 11].args[0] === 870 &&
-        ops[i + 12].op === 0x0b &&
-        ops[i + 13].op === 0x20 && ops[i + 13].args[0] === 101 &&
-        ops[i + 14].op === 0x44 &&
-        ops[i + 15].op === 0x64 &&
-        ops[i + 16].op === 0x04
-      ) {
-        matches.push(i + 12);
-      }
-    }
-    if (matches.length !== 1) fail('unrecognized minimap dot site in f2242');
-    const endOp = ops[matches[0]];
-
-    // Append 1 mutable i32 global (initialized to 0) to Section 6.
-    const sec6 = sections.get(6);
-    if (!sec6) fail('missing Wasm global section');
-    const gCursor = { at: 0 };
-    const globalCount = read(sec6, gCursor);
-    const splitBufGlobal = globalCount;
-    sections.set(6, concat(leb(globalCount + 1), sec6.subarray(gCursor.at), [0x7f, 0x01, 0x41, 0x00, 0x0b]));
-
-    // Export setter: __world_set_split_dots_buf(ptr: i32) -> ()
-    const setterFn = imported + functions.length;
-    functions.push(ensureType([0x7f], []));
-    bodies.push(concat([0], [0x20, 0, 0x24, ...leb(splitBufGlobal), 0x0b]));
-    exports.push({ name: '__world_set_split_dots_buf', kind: 0, index: setterFn });
-
-    // Helper: $drawExtraSplitDots(ctx: i32) -> ()
-    // locals: 1=buf, 2=count, 3=i, 4=handle, 5=entity, 6=tx, 7=pc
-    const drawFn = imported + functions.length;
-    functions.push(ensureType([0x7f], []));
-    bodies.push(concat(
-      [1, 7, 0x7f],
-      [0x23, ...leb(splitBufGlobal), 0x22, 1, 0x45, 0x04, 0x40, 0x0f, 0x0b],
-      [0x20, 1, 0x28, 2, 0, 0x22, 2, 0x45, 0x04, 0x40, 0x0f, 0x0b],
-      [0x20, 2, 0x41, 30, 0x4b, 0x04, 0x40, 0x41, 30, 0x21, 2, 0x0b],
-      [0x41, 0, 0x21, 3, 0x02, 0x40, 0x03, 0x40],
-      [0x20, 3, 0x20, 2, 0x4f, 0x0d, 1],
-      // handle = *(u32*)(buf + 4 + i * 8)
-      [0x20, 1, 0x20, 3, 0x41, 3, 0x74, 0x6a, 0x28, 2, 4, 0x22, 4],
-      [0x41, ...leb(32768, true), 0x4f, 0x04, 0x40],
-      // chunk = *(u32*)(5441848 + ((handle >>> 7) & 252))
-      [0x20, 4, 0x41, 7, 0x76, 0x41, ...leb(252, true), 0x71, 0x28, 2, ...leb(5441848), 0x22, 5, 0x04, 0x40],
-      // entity = chunk + (handle & 511) * 408
-      [0x20, 5, 0x20, 4, 0x41, ...leb(511, true), 0x71, 0x41, ...leb(408, true), 0x6c, 0x6a, 0x22, 5],
-      // ((*(u32*)(entity + 28)) ^ handle) <= 32767
-      [0x28, 2, 28, 0x20, 4, 0x73, 0x41, ...leb(32767, true), 0x4d, 0x04, 0x40],
-      // tx = *(u32*)(entity + 84)
-      [0x20, 5, 0x28, 2, ...leb(84), 0x22, 6, 0x04, 0x40],
-      // pc = *(u32*)(entity + 68)
-      [0x20, 5, 0x28, 2, ...leb(68), 0x22, 7, 0x04, 0x40],
-      // f870(ctx, tx, *(u8*)(pc + 16), isSquad ? 442971 : 442968)
-      [0x20, 0, 0x20, 6, 0x20, 7, 0x2d, 0, 16],
-      [0x41, ...leb(442971, true), 0x41, ...leb(442968, true)],
-      [0x20, 1, 0x20, 3, 0x41, 3, 0x74, 0x6a, 0x2d, 0, 8, 0x1b],
-      [0x10, ...leb(870)],
-      [0x0b, 0x0b, 0x0b, 0x0b, 0x0b],
-      [0x20, 3, 0x41, 1, 0x6a, 0x21, 3, 0x0c, 0],
-      [0x0b, 0x0b, 0x0b],
-    ));
-
-    const hook = concat([0x20, 5, 0x41, ...leb(984, true), 0x6a, 0x10, ...leb(drawFn)]);
-    bodies[2242 - imported] = concat(body.subarray(0, endOp.end), hook, body.subarray(endOp.end));
-  }
+  // Split teammate minimap dots are scanned & rendered natively in client.wasm (f2242 -> f870).
 
   function instrument(bytes, policy) {
     const cursor = { at: 8 }, sections = new Map();
@@ -515,7 +437,6 @@
     applyOfficerGuildLeave(bodies, imports.length, dispatcher);
     applyGuildKickDisable(bodies, functions, imports.length, ensureType);
     applyAllianceGuildNameColor(bodies, functions, imports.length, ensureType);
-    applySplitTeammateMinimapDots(bodies, functions, imports.length, ensureType, exports, sections);
     const call = (index) => [0x10, ...leb(index)];
     const constant = (value) => [0x41, ...leb(value, true)];
     const get = (n) => [0x20, ...leb(n)];
@@ -743,14 +664,6 @@
       }
       const scratch = native.Qf(16);
       if (!scratch) fail('native argument allocation failed');
-      if (typeof native.__world_set_split_dots_buf === 'function') {
-        const splitBuf = native.Qf(256);
-        if (splitBuf) {
-          view().setUint32(splitBuf, 0, true);
-          native.__world_set_split_dots_buf(splitBuf);
-          window.__worldSplitMinimapBuf = splitBuf;
-        }
-      }
       for (const [kind, entries] of [[1, catalog.petals], [2, catalog.mobs]]) {
         for (const entry of entries) {
           const before = originalDefinitions.get(`${kind}:${entry.id}`);
