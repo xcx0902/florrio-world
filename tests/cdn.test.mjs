@@ -58,6 +58,7 @@ test('CDN pages use the configured prefix while navigation, accounts and discove
       'mobs',
       'unique',
       'report-bug',
+      'suggestions',
       'register/',
       'admin.html',
     ]) {
@@ -139,7 +140,7 @@ test('CDN pages use the configured prefix while navigation, accounts and discove
     assert.equal((await discovery.json()).id, 'world-map-0');
     const client = await fetch(host.url + 'client.js');
     assert.equal(await client.text(), adaptClient().source);
-    for (const route of ['', 'register/', 'admin.html', 'mobs', 'unique', 'report-bug']) {
+    for (const route of ['', 'register/', 'admin.html', 'mobs', 'unique', 'report-bug', 'suggestions']) {
       for (const options of [
         { suffix: '?other=1&__world_cdn=off' },
         { suffix: '', headers: { Cookie: 'other=1; world_cdn_fallback=1' } },
@@ -187,7 +188,7 @@ test('CDN export contains the complete public asset set and the same runtime tra
     assert.match(headers, /Content-Type: application\/wasm/);
     const app = JSON.parse(await readFile(path.join(output, 'manifest.json'), 'utf8'));
     for (const icon of app.icons) assert.ok(files.has(icon.src.replace(/^\.\//, '')));
-    for (const name of ['register.css', 'report-bug.css', 'game-icons.css']) {
+    for (const name of ['register.css', 'report-bug.css', 'suggestions.css', 'game-icons.css']) {
       assert.match(await readFile(path.join(output, name), 'utf8'), /url\('\.\/Ubuntu-B.ttf'\)/);
     }
     host = await startWorldHost({ staticOnly: true });

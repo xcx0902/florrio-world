@@ -725,6 +725,37 @@ constexpr const char* migrations[] = {
     "FROM world_settings;"
     "DROP TABLE world_settings;"
     "ALTER TABLE world_settings_new RENAME TO world_settings;",
+    // Version 59
+    "CREATE TABLE IF NOT EXISTS suggestions("
+    "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+    "account TEXT NOT NULL REFERENCES profiles(account),"
+    "username TEXT NOT NULL,"
+    "title TEXT NOT NULL,"
+    "description TEXT NOT NULL,"
+    "category TEXT NOT NULL DEFAULT 'other' CHECK(category IN ('gameplay','economy','ui','events','other')),"
+    "status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','planned','shipped','rejected','merged')),"
+    "admin_note TEXT NOT NULL DEFAULT '',"
+    "merged_into INTEGER REFERENCES suggestions(id) ON DELETE SET NULL,"
+    "version INTEGER NOT NULL DEFAULT 0 CHECK(typeof(version)='integer' AND version>=0),"
+    "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+    "updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);"
+    "CREATE INDEX IF NOT EXISTS suggestions_status ON suggestions(status,id);"
+    "CREATE TABLE IF NOT EXISTS suggestion_votes("
+    "suggestion_id INTEGER NOT NULL REFERENCES suggestions(id) ON DELETE CASCADE,"
+    "account TEXT NOT NULL REFERENCES profiles(account),"
+    "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+    "weight INTEGER NOT NULL DEFAULT 1 CHECK(typeof(weight)='integer' AND weight>=1),"
+    "PRIMARY KEY(suggestion_id,account));"
+    "CREATE INDEX IF NOT EXISTS suggestion_votes_account ON suggestion_votes(account);"
+    "CREATE TABLE IF NOT EXISTS suggestion_rewards("
+    "suggestion_id INTEGER PRIMARY KEY,"
+    "account TEXT NOT NULL REFERENCES profiles(account),"
+    "administrator TEXT NOT NULL REFERENCES profiles(account),"
+    "type INTEGER NOT NULL CHECK(type BETWEEN 1 AND 118),"
+    "rarity INTEGER NOT NULL CHECK(rarity BETWEEN 0 AND 9),"
+    "granted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);"
+    "CREATE TRIGGER IF NOT EXISTS suggestion_rewards_immutable_update BEFORE UPDATE ON suggestion_rewards BEGIN SELECT RAISE(ABORT,'Immutable suggestion reward'); END;"
+    "CREATE TRIGGER IF NOT EXISTS suggestion_rewards_immutable_delete BEFORE DELETE ON suggestion_rewards BEGIN SELECT RAISE(ABORT,'Immutable suggestion reward'); END;",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 

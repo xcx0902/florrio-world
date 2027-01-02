@@ -84,16 +84,17 @@ test('production Rift uses no database and hides persistent-server pages and API
       'admin', 'admin/', 'admin.html', 'admin.js', 'admin.css',
       'register', 'register/', 'register.html', 'register.js',
       'report-bug', 'report-bug/', 'report-bug.html', 'report-bug.js', 'report-bug.css',
+      'suggestions', 'suggestions/', 'suggestions.html', 'suggestions.js', 'suggestions.css',
       'mobs', 'mobs.html', 'mobs.js', 'unique', 'unique.html', 'unique.js',
       'world/accounts/register', 'world/accounts/token', 'world/accounts/verify',
       'world/accounts/reset-password', 'world/admin/users', 'world/admin/settings',
-      'world/bugs', 'world/unique', 'world/mobs', 'world/mobs/basic',
+      'world/bugs', 'world/suggestions', 'world/unique', 'world/mobs', 'world/mobs/basic',
     ]) {
       assert.equal((await fetch(host.url + route)).status, 404, route);
     }
     for (const route of [
       'world/accounts/register', 'world/accounts/token', 'world/accounts/verify',
-      'world/accounts/reset-password', 'world/admin/users', 'world/bugs',
+      'world/accounts/reset-password', 'world/admin/users', 'world/bugs', 'world/suggestions',
     ]) {
       assert.equal((await fetch(host.url + route, {
         method: 'POST',
@@ -159,7 +160,7 @@ test('main-server Rift redemption is trusted, durable, idempotent and has no Ult
       crownSummonRarity: 6,
       catalog: readCatalog('catalog'),
     });
-    for (const route of ['register', 'admin', 'report-bug', 'mobs', 'unique', 'rift-redeem']) {
+    for (const route of ['register', 'admin', 'report-bug', 'suggestions', 'mobs', 'unique', 'rift-redeem']) {
       assert.equal((await fetch(host.url + route)).status, 200, route);
     }
     assert.equal((await request('admin/users')).status, 401);

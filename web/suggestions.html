@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>florr.io · 建议板</title>
+    <link rel="icon" href="/favicon-32x32.png" />
+    <link rel="stylesheet" href="/suggestions.css" />
+    <link rel="stylesheet" href="/game-icons.css" />
+    <script src="/suggestions.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"
+        ><img src="/favicon-32x32.png" alt="" width="32" height="32" />florr.io</a
+      >
+      <nav aria-label="页面导航">
+        <a href="/unique">Unique 锻造</a>
+        <a href="/mobs">怪物地图</a>
+        <a href="/report-bug">Bug 报告</a>
+        <a id="admin-link" href="/admin" hidden>管理控制台</a>
+        <a href="/">返回游戏 &#8599;</a>
+      </nav>
+    </header>
+    <main>
+      <div class="heading">
+        <h1>建议板</h1>
+        <span id="identity" role="status">正在确认身份…</span>
+      </div>
+      <div class="workspace">
+        <section class="composer" aria-labelledby="suggestion-heading">
+          <h2 id="suggestion-heading">提交建议</h2>
+          <p id="account-message" hidden>
+            尚未登录。
+            <a href="/register">前往账号页</a>
+            或<a href="/">返回游戏</a>登录后提交。
+          </p>
+          <form id="suggestion-form">
+            <fieldset id="suggestion-fields" disabled>
+              <label for="title">建议标题</label>
+              <input id="title" name="title" required maxlength="100" autocomplete="off" />
+              <label for="category">分类</label>
+              <select id="category" name="category">
+                <option value="gameplay">玩法</option>
+                <option value="economy">经济</option>
+                <option value="ui">界面</option>
+                <option value="events">活动</option>
+                <option value="other" selected>其他</option>
+              </select>
+              <label for="description">建议详情</label>
+              <textarea id="description" name="description" required maxlength="4000" rows="9"></textarea>
+              <button id="submit" class="primary" type="submit">提交建议</button>
+            </fieldset>
+          </form>
+          <p id="form-message" class="message" role="status" hidden></p>
+        </section>
+        <section class="suggestions" aria-labelledby="list-heading">
+          <div class="toolbar">
+            <h2 id="list-heading">玩家建议</h2>
+            <div class="filters">
+              <select id="sort-filter" aria-label="排序方式">
+                <option value="new" selected>最新</option>
+                <option value="hot">热度</option>
+              </select>
+              <select id="status-filter" aria-label="按状态筛选">
+                <option value="">全部状态</option>
+                <option value="pending" selected>待评估</option>
+                <option value="accepted">已采纳</option>
+                <option value="planned">开发中</option>
+                <option value="shipped">已上线</option>
+                <option value="rejected">已拒绝</option>
+                <option value="merged">已合并</option>
+              </select>
+              <select id="category-filter" aria-label="按分类筛选">
+                <option value="">全部分类</option>
+                <option value="gameplay">玩法</option>
+                <option value="economy">经济</option>
+                <option value="ui">界面</option>
+                <option value="events">活动</option>
+                <option value="other">其他</option>
+              </select>
+              <label class="mine" for="mine-filter">
+                <input id="mine-filter" type="checkbox" /> 我的建议
+              </label>
+              <label class="page-size" for="page-size">
+                每页
+                <select id="page-size">
+                  <option value="10">10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                  <option value="all">全部</option>
+                </select>
+              </label>
+              <button id="refresh" class="icon" type="button" aria-label="刷新建议" title="刷新建议">
+                &#8635;
+              </button>
+            </div>
+          </div>
+          <p id="list-message" class="message" role="status" hidden></p>
+          <p id="empty" class="empty" hidden>还没有建议。</p>
+          <div id="suggestions" aria-busy="true"></div>
+          <nav class="pagination" aria-label="建议分页">
+            <span id="page-info" role="status"></span>
+            <div class="page-navigation">
+              <button id="previous-page" class="icon" type="button" aria-label="上一页" title="上一页" disabled>
+                &#8592;
+              </button>
+              <button id="next-page" class="icon" type="button" aria-label="下一页" title="下一页" disabled>
+                &#8594;
+              </button>
+            </div>
+          </nav>
+        </section>
+      </div>
+    </main>
+    <dialog id="delete-dialog" aria-labelledby="delete-heading">
+      <form method="dialog">
+        <h2 id="delete-heading">删除建议</h2>
+        <p id="delete-title"></p>
+        <p>删除后无法恢复，投票记录也会一并删除。</p>
+        <div class="dialog-actions">
+          <button value="cancel">取消</button>
+          <button class="danger" value="delete">删除建议</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

@@ -26,7 +26,7 @@ test('homepage and subpages do not inject DOM server guide overlay (guide lives 
   assert.equal(resources.get('/').path, 'web/index.html');
   assert.equal(resources.get('/index.html').path, 'web/index.html');
 
-  for (const route of ['/', '/index.html', '/register', '/mobs', '/report-bug', '/unique']) {
+  for (const route of ['/', '/index.html', '/register', '/mobs', '/report-bug', '/suggestions', '/unique']) {
     const html = page(route);
     assert.ok(!html.includes('server-guide-overlay'), `${route} must not inject a DOM guide overlay`);
     assert.ok(!html.includes(SERVER_GUIDE_TITLE), `${route} must not embed DOM guide title`);
@@ -36,7 +36,8 @@ test('homepage and subpages do not inject DOM server guide overlay (guide lives 
 
 test('server guide links and title remain defined for native WASM Credits integration', async () => {
   assert.equal(SERVER_GUIDE_TITLE, '服务器指引');
-  assert.ok(SERVER_GUIDE_ITEMS.length >= 7);
+  assert.ok(SERVER_GUIDE_ITEMS.length >= 8);
+  assert.ok(SERVER_GUIDE_ITEMS.some((item) => item.href === 'https://florr.acombcom.cn/suggestions'), 'suggestions link must be present');
   const wat = await readFile('client/wasm/20_data.wat', 'utf8');
   for (const item of SERVER_GUIDE_ITEMS) {
     if (item.href) {

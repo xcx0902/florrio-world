@@ -293,7 +293,30 @@ struct BugResult {
   std::string error;
 };
 
+struct Suggestion {
+  std::int64_t id{};
+  std::string username, title, description, category, status, admin_note, created_at, updated_at;
+  std::optional<std::int64_t> merged_into;
+  std::int64_t version{};
+  std::int64_t votes{};
+  bool voted{};
+  std::optional<BugReward> reward;
+};
+
+struct SuggestionResult {
+  std::int64_t id{};
+  std::string error;
+};
+
+struct SuggestionVoteResult {
+  bool voted{};
+  std::int64_t votes{};
+  std::string error;
+};
+
 [[nodiscard]] bool valid_bug_status(std::string_view status);
+[[nodiscard]] bool valid_suggestion_status(std::string_view status);
+[[nodiscard]] bool valid_suggestion_category(std::string_view category);
 
 struct MobDefeatCount {
   std::uint32_t type{};
@@ -695,6 +718,20 @@ class Guests {
   AdminResult reward_bug(const std::string& actor, std::int64_t bug);
   AdminResult moderate_bug(const std::string& actor, std::int64_t id, std::int64_t version,
                            const std::optional<std::string>& status);
+  [[nodiscard]] std::vector<Suggestion> suggestions(std::int64_t before, const std::string& status,
+                                                    const std::string& category,
+                                                    const std::string& sort,
+                                                    const std::string& viewer, bool mine) const;
+  SuggestionResult submit_suggestion(const std::string& actor, const std::string& title,
+                                     const std::string& category,
+                                     const std::string& description);
+  SuggestionVoteResult vote_suggestion(const std::string& actor, std::int64_t id, bool vote);
+  AdminResult reward_suggestion(const std::string& actor, std::int64_t id);
+  AdminResult moderate_suggestion(const std::string& actor, std::int64_t id, std::int64_t version,
+                                  const std::optional<std::string>& status,
+                                  const std::optional<std::string>& admin_note, bool set_merged,
+                                  std::optional<std::int64_t> merged_into);
+  AdminResult delete_suggestion(const std::string& actor, std::int64_t id, std::int64_t version);
   [[nodiscard]] std::vector<AdminUser> admin_users() const;
   [[nodiscard]] std::optional<std::int64_t> ban_until(const std::string& account, double now) const;
   [[nodiscard]] std::optional<std::uint64_t> ban_version(const std::string& account) const;

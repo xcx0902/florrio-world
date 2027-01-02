@@ -117,6 +117,16 @@ bool valid_bug_status(std::string_view status) {
   return status == "open" || status == "in-progress" || status == "resolved" || status == "closed";
 }
 
+bool valid_suggestion_status(std::string_view status) {
+  return status == "pending" || status == "accepted" || status == "planned" ||
+         status == "shipped" || status == "rejected" || status == "merged";
+}
+
+bool valid_suggestion_category(std::string_view category) {
+  return category == "gameplay" || category == "economy" || category == "ui" ||
+         category == "events" || category == "other";
+}
+
 std::vector<BugReport> Guests::bug_reports(std::int64_t before, const std::string& status) const {
   if (memory_) return {};
   std::lock_guard lock(mutex_);
@@ -284,6 +294,250 @@ AdminResult Guests::moderate_bug(const std::string& actor, std::int64_t id, std:
   } else {
     run(db_, "DELETE FROM bug_reports WHERE id=?1", id);
   }
+  transaction.commit();
+  return {true, {}};
+}
+
+std::vector<Suggestion> Guests::suggestions(std::int64_t before, const std::string& status,
+                                            const std::string& category, const std::string& sort,
+                                            const std::string& viewer, bool mine) const {
+  if (memory_ || (mine && viewer.empty())) return {};
+  std::lock_guard lock(mutex_);
+  const bool hot = sort == "hot";
+  const std::string order = hot ? "ORDER BY votes DESC,s.id DESC " : "ORDER BY s.id DESC ";
+  const std::string sql =
+      std::string("SELECT s.id,s.username,s.title,s.description,s.category,s.status,s.admin_note,") +
+      "s.merged_into,s.version,s.created_at,s.updated_at,"
+      "(SELECT coalesce(sum(v.weight),0) FROM suggestion_votes v WHERE v.suggestion_id=s.id) AS votes,"
+      "(?3!='' AND EXISTS(SELECT 1 FROM suggestion_votes v WHERE v.suggestion_id=s.id "
+      "AND v.account=?3)),r.type,r.rarity,r.granted_at FROM suggestions s "
+      "LEFT JOIN suggestion_rewards r ON r.suggestion_id=s.id "
+      "WHERE (?1=0 OR s.id<?1) AND (?2='' OR s.status=?2) "
+      "AND (?4='' OR s.category=?4) AND (?5='' OR s.account=?5) " +
+      order + "LIMIT 51";
+  Statement query(db_, sql.c_str(), before, status, viewer, category,
+                  mine ? viewer : std::string{});
+  std::vector<Suggestion> items;
+  while (query.step() == SQLITE_ROW) {
+    Suggestion item;
+    item.id = sqlite3_column_int64(query.value, 0);
+    item.username = column_text(query.value, 1);
+    item.title = column_text(query.value, 2);
+    item.description = column_text(query.value, 3);
+    item.category = column_text(query.value, 4);
+    item.status = column_text(query.value, 5);
+    item.admin_note = column_text(query.value, 6);
+    if (sqlite3_column_type(query.value, 7) != SQLITE_NULL) {
+      item.merged_into = sqlite3_column_int64(query.value, 7);
+    }
+    item.version = sqlite3_column_int64(query.value, 8);
+    item.created_at = column_text(query.value, 9);
+    item.updated_at = column_text(query.value, 10);
+    item.votes = sqlite3_column_int64(query.value, 11);
+    item.voted = sqlite3_column_int(query.value, 12) != 0;
+    if (sqlite3_column_type(query.value, 13) != SQLITE_NULL) {
+      item.reward =
+          BugReward{static_cast<std::uint32_t>(sqlite3_column_int(query.value, 13)),
+                    sqlite3_column_int(query.value, 14), column_text(query.value, 15)};
+    }
+    items.push_back(std::move(item));
+  }
+  return items;
+}
+
+SuggestionResult Guests::submit_suggestion(const std::string& actor, const std::string& title,
+                                           const std::string& category,
+                                           const std::string& description) {
+  if (memory_) return {0, "unavailable-in-rift"};
+  if (!valid_bug_text(title, 300, false) || !valid_suggestion_category(category) ||
+      !valid_bug_text(description, 12000, true)) {
+    return {0, "invalid-suggestion"};
+  }
+  std::lock_guard lock(mutex_);
+  // Select the author's name from the authenticated profile in the same write.
+  run(db_,
+      "INSERT INTO suggestions(account,username,title,category,description) "
+      "SELECT account,coalesce(name,''),?2,?3,?4 FROM profiles WHERE account=?1",
+      actor, title, category, description);
+  if (sqlite3_changes(db_) != 1) {
+    return {0, "invalid-token"};
+  }
+  return {sqlite3_last_insert_rowid(db_), {}};
+}
+
+SuggestionVoteResult Guests::vote_suggestion(const std::string& actor, std::int64_t id,
+                                             bool vote) {
+  if (memory_) return {false, 0, "unavailable-in-rift"};
+  if (id <= 0) return {false, 0, "invalid-request"};
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  Statement profile(db_,
+                    "SELECT p.experience, "
+                    "(EXISTS(SELECT 1 FROM account_passwords pw WHERE pw.account=p.account) OR "
+                    "EXISTS(SELECT 1 FROM passkeys pk WHERE pk.account=p.account)) "
+                    "FROM profiles p WHERE p.account=?1",
+                    actor);
+  if (profile.step() != SQLITE_ROW) {
+    return {false, 0, "invalid-token"};
+  }
+  if (sqlite3_column_int(profile.value, 1) == 0) {
+    return {false, 0, "account-required"};
+  }
+  // Website accounts vote with a weight derived from their linked game account's level.
+  // Higher-level players carry more weight; the value is snapshotted when the vote is cast.
+  const auto level = progression().level(sqlite3_column_int64(profile.value, 0));
+  const auto weight = static_cast<std::int64_t>(level > 115 ? level - 115 : 1);
+  Statement find(db_, "SELECT 1 FROM suggestions WHERE id=?1", id);
+  if (find.step() != SQLITE_ROW) {
+    return {false, 0, "unknown-suggestion"};
+  }
+  if (vote) {
+    run(db_,
+        "INSERT OR IGNORE INTO suggestion_votes(suggestion_id,account,weight) VALUES(?1,?2,?3)",
+        id, actor, weight);
+  } else {
+    run(db_, "DELETE FROM suggestion_votes WHERE suggestion_id=?1 AND account=?2", id, actor);
+  }
+  Statement count(db_,
+                  "SELECT coalesce(sum(weight),0) FROM suggestion_votes WHERE suggestion_id=?1",
+                  id);
+  count.step();
+  const auto votes = sqlite3_column_int64(count.value, 0);
+  transaction.commit();
+  return {vote, votes, {}};
+}
+
+AdminResult Guests::reward_suggestion(const std::string& actor, std::int64_t id) {
+  if (memory_) return {false, "unavailable-in-rift"};
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) {
+    return {false, "admin-required"};
+  }
+  Statement suggestion(db_, "SELECT account FROM suggestions WHERE id=?1", id);
+  if (suggestion.step() != SQLITE_ROW) {
+    return {false, "unknown-suggestion"};
+  }
+  const auto account = column_text(suggestion.value, 0);
+  Statement receipt(db_, "SELECT 1 FROM suggestion_rewards WHERE suggestion_id=?1", id);
+  if (receipt.step() == SQLITE_ROW) {
+    return {false, "already-rewarded"};
+  }
+  std::vector<InventoryEntry> pool;
+  Statement choices(db_, "SELECT type,rarity FROM bug_reward_pool ORDER BY type,rarity");
+  while (choices.step() == SQLITE_ROW) {
+    pool.push_back({static_cast<std::uint32_t>(sqlite3_column_int(choices.value, 0)),
+                    sqlite3_column_int(choices.value, 1), 1});
+  }
+  if (pool.empty()) {
+    return {false, "empty-reward-pool"};
+  }
+  std::random_device entropy;
+  const auto& chosen =
+      pool[std::uniform_int_distribution<std::size_t>(0, pool.size() - 1)(entropy)];
+  Statement profile(db_, "SELECT version FROM profiles WHERE account=?1", account);
+  profile.step();
+  const auto version = sqlite3_column_int64(profile.value, 0);
+  const auto count = owned(db_, account, chosen.type, chosen.rarity);
+  if (version == std::numeric_limits<std::int64_t>::max() ||
+      usable_owned(db_, account, chosen.type, chosen.rarity) >=
+          std::numeric_limits<std::uint32_t>::max()) {
+    return {false, "integer-overflow"};
+  }
+  set_balance(db_, account, chosen.type, chosen.rarity, count + 1);
+  run(db_, "UPDATE profiles SET version=version+1 WHERE account=?1", account);
+  run(db_,
+      "INSERT INTO suggestion_rewards(suggestion_id,account,administrator,type,rarity) "
+      "VALUES(?1,?2,?3,?4,?5)",
+      id, account, actor, chosen.type, chosen.rarity);
+  transaction.commit();
+  return {true, {}};
+}
+
+AdminResult Guests::moderate_suggestion(const std::string& actor, std::int64_t id,
+                                        std::int64_t version,
+                                        const std::optional<std::string>& status,
+                                        const std::optional<std::string>& admin_note,
+                                        bool set_merged, std::optional<std::int64_t> merged_into) {
+  if (memory_) return {false, "unavailable-in-rift"};
+  if (id <= 0 || version < 0 || (status && !valid_suggestion_status(*status)) ||
+      (admin_note && !admin_note->empty() && !valid_bug_text(*admin_note, 2000, true)) ||
+      (!status && !admin_note && !set_merged)) {
+    return {false, "invalid-request"};
+  }
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) {
+    return {false, "admin-required"};
+  }
+  Statement find(db_, "SELECT version,status,merged_into,admin_note FROM suggestions WHERE id=?1",
+                 id);
+  if (find.step() != SQLITE_ROW) {
+    return {false, "unknown-suggestion"};
+  }
+  if (sqlite3_column_int64(find.value, 0) != version ||
+      version == std::numeric_limits<std::int64_t>::max()) {
+    return {false, "version-conflict"};
+  }
+  const auto current_status = column_text(find.value, 1);
+  const bool has_merged = sqlite3_column_type(find.value, 2) != SQLITE_NULL;
+  const auto current_merged = has_merged ? sqlite3_column_int64(find.value, 2) : 0;
+  const auto current_note = column_text(find.value, 3);
+  const auto final_status = status ? *status : current_status;
+  std::optional<std::int64_t> final_merged;
+  if (set_merged) {
+    final_merged = merged_into;
+  } else if (has_merged) {
+    final_merged = current_merged;
+  }
+  if (final_status == "merged") {
+    if (!final_merged || *final_merged <= 0 || *final_merged == id) {
+      return {false, "invalid-request"};
+    }
+    Statement target(db_, "SELECT 1 FROM suggestions WHERE id=?1", *final_merged);
+    if (target.step() != SQLITE_ROW) {
+      return {false, "invalid-request"};
+    }
+  } else {
+    if (set_merged) {
+      return {false, "invalid-request"};
+    }
+    final_merged.reset();
+  }
+  const auto final_note = admin_note ? *admin_note : current_note;
+  run(db_,
+      "UPDATE suggestions SET status=?2,admin_note=?3,version=version+1,"
+      "updated_at=CURRENT_TIMESTAMP WHERE id=?1",
+      id, final_status, final_note);
+  if (final_merged) {
+    run(db_, "UPDATE suggestions SET merged_into=?2 WHERE id=?1", id, *final_merged);
+  } else {
+    run(db_, "UPDATE suggestions SET merged_into=NULL WHERE id=?1", id);
+  }
+  transaction.commit();
+  return {true, {}};
+}
+
+AdminResult Guests::delete_suggestion(const std::string& actor, std::int64_t id,
+                                      std::int64_t version) {
+  if (memory_) return {false, "unavailable-in-rift"};
+  if (id <= 0 || version < 0) {
+    return {false, "invalid-request"};
+  }
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!administrator(db_, actor)) {
+    return {false, "admin-required"};
+  }
+  Statement find(db_, "SELECT version FROM suggestions WHERE id=?1", id);
+  if (find.step() != SQLITE_ROW) {
+    return {false, "unknown-suggestion"};
+  }
+  if (sqlite3_column_int64(find.value, 0) != version ||
+      version == std::numeric_limits<std::int64_t>::max()) {
+    return {false, "version-conflict"};
+  }
+  run(db_, "DELETE FROM suggestions WHERE id=?1", id);
   transaction.commit();
   return {true, {}};
 }

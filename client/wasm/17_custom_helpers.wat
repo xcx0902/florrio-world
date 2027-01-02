@@ -534,12 +534,12 @@
       i32.lt_u
       br_if $init_ctrls
     end
-    ;; Initialize 8 native UiControl instances (+18432..+23551) for Credits Server Guide + GitHub buttons
+    ;; Initialize 9 native UiControl instances (+25216..+30975) for Credits Server Guide + Suggestions + GitHub buttons
     i32.const 0
     local.set $i
     loop $init_guide_ctrls
       local.get $ptr
-      i32.const 18432
+      i32.const 25216
       i32.add
       local.get $i
       i32.const 640
@@ -550,7 +550,7 @@
       i32.const 1
       i32.add
       local.tee $i
-      i32.const 8
+      i32.const 9
       i32.lt_u
       br_if $init_guide_ctrls
     end
@@ -5645,9 +5645,9 @@
     local.get $reader
     local.get $pos
     i32.store offset=8)
-  ;; Draw native scrollable multi-language Server Guide (+ GitHub at bottom) as the sole Settings -> Credits content.
-  ;; Uses 8 native UiControls (+18432..+23551) and 18 native StyledTexts (+24064..+25215) in $g_world_ui_bridge_ptr.
-  ;; Static pointer tables in 20_data.wat: urls=11829096 (8*u32), locales=11829128 (7*10*u32).
+  ;; Draw native scrollable multi-language Server Guide (+ Suggestions + GitHub at bottom) as the sole Settings -> Credits content.
+  ;; Uses 9 native UiControls (+25216..+30975) and 20 native StyledTexts (+30976..+32255) in $g_world_ui_bridge_ptr.
+  ;; Static pointer tables in 20_data.wat: urls=11829408 (9*u32), locales=11829444 (7*11*u32).
   (func $f_world_draw_credits_server_guide (type $t32) (param $ctx i32) (param $start_y f32) (param $col_w f32) (param $clip_min_y f32) (param $clip_max_y f32)
     (local $bridge i32) (local $frame i32) (local $i i32) (local $ctrl i32) (local $st i32)
     (local $url_ptr i32) (local $locale i32) (local $lptr i32) (local $llen i32) (local $flag i32)
@@ -5842,14 +5842,14 @@
     i32.add
     i32.ne
     if $init_texts
-      i32.const 11829128
+      i32.const 11829444
       local.get $locale
-      i32.const 40
+      i32.const 44
       i32.mul
       i32.add
       local.set $ltab
       local.get $bridge
-      i32.const 24064
+      i32.const 30976
       i32.add
       local.get $ltab
       i32.load offset=0
@@ -5857,7 +5857,7 @@
       f32.const 18.0
       call $f_world_ui_set_styled_text
       local.get $bridge
-      i32.const 24128
+      i32.const 31040
       i32.add
       local.get $ltab
       i32.load offset=4
@@ -5868,7 +5868,7 @@
       local.set $i
       loop $init_link_st
         local.get $bridge
-        i32.const 24192
+        i32.const 31104
         i32.add
         local.get $i
         i32.const 64
@@ -5886,13 +5886,13 @@
         f32.const 14.0
         call $f_world_ui_set_styled_text
         local.get $bridge
-        i32.const 24704
+        i32.const 31680
         i32.add
         local.get $i
         i32.const 64
         i32.mul
         i32.add
-        i32.const 11829096
+        i32.const 11829408
         local.get $i
         i32.const 2
         i32.shl
@@ -5905,7 +5905,7 @@
         i32.const 1
         i32.add
         local.tee $i
-        i32.const 8
+        i32.const 9
         i32.lt_u
         br_if $init_link_st
       end
@@ -5942,7 +5942,7 @@
     i32.and
     if $draw_title
       local.get $bridge
-      i32.const 24064
+      i32.const 30976
       i32.add
       local.tee $st
       call $f0389_measureTextWidthCached
@@ -5977,12 +5977,12 @@
     f32.mul
     local.set $btn_x
     drop
-    ;; Draw 8 clickable native link buttons (7 Server Guide links + GitHub at bottom)
+    ;; Draw 9 clickable native link buttons (7 Server Guide links + Suggestions + GitHub at bottom)
     i32.const 0
     local.set $i
     loop $link_loop
       local.get $bridge
-      i32.const 18432
+      i32.const 25216
       i32.add
       local.get $i
       i32.const 640
@@ -6008,7 +6008,7 @@
         i32.or
         i32.eqz
         br_if $no_click
-        i32.const 11829096
+        i32.const 11829408
         local.get $i
         i32.const 2
         i32.shl
@@ -6101,7 +6101,7 @@
         end
         ;; Draw centered link label (14px #ffffff)
         local.get $bridge
-        i32.const 24192
+        i32.const 31104
         i32.add
         local.get $i
         i32.const 64
@@ -6138,7 +6138,7 @@
         call $f0401_drawStyledText
         ;; Draw centered URL subtitle (11px #dceeff)
         local.get $bridge
-        i32.const 24704
+        i32.const 31680
         i32.add
         local.get $i
         i32.const 64
@@ -6178,13 +6178,13 @@
       i32.const 1
       i32.add
       local.tee $i
-      i32.const 8
+      i32.const 9
       i32.lt_u
       br_if $link_loop
     end
-    ;; Draw localized open-source footer note at start_y + 432.0
+    ;; Draw localized open-source footer note at start_y + 482.0
     local.get $start_y
-    f32.const 454.0
+    f32.const 504.0
     f32.add
     local.get $clip_min_y
     f32.gt
@@ -6196,7 +6196,7 @@
     i32.and
     if $draw_note
       local.get $bridge
-      i32.const 24128
+      i32.const 31040
       i32.add
       local.tee $st
       call $f0389_measureTextWidthCached
@@ -6219,7 +6219,7 @@
       f32.const 0.5
       f32.mul
       local.get $start_y
-      f32.const 432.0
+      f32.const 482.0
       f32.add
       call $f_world_ui_translate_ctx
       local.get $st

@@ -15,6 +15,7 @@ export const SERVER_GUIDE_ITEMS = [
   { label: '反馈 Bug', href: 'https://florr.acombcom.cn/report-bug' },
   { label: 'Unique 冷却', href: 'https://florr.acombcom.cn/unique' },
   { label: 'Super+ 怪物位置', href: 'https://florr.acombcom.cn/mobs' },
+  { label: '建议板', href: 'https://florr.acombcom.cn/suggestions' },
   { label: '本游戏为 florr.io 复刻，完全开源于 https://github.com/xcx0902/florrio-world' },
 ];
 
@@ -95,7 +96,7 @@ export async function createResources(manifest) {
   const home = { path: 'web/index.html', contentType: 'text/html; charset=utf-8' };
   resources.set('/', home);
   resources.set('/index.html', home);
-  for (const file of ['register', 'admin', 'mobs', 'unique', 'report-bug', 'rift-redeem']) {
+  for (const file of ['register', 'admin', 'mobs', 'unique', 'report-bug', 'suggestions', 'rift-redeem']) {
     const resource = { path: `web/${file}.html`, contentType: 'text/html; charset=utf-8' };
     for (const route of [`/${file}`, `/${file}/`, `/${file}.html`]) resources.set(route, resource);
   }
@@ -119,6 +120,8 @@ export async function createResources(manifest) {
     'unique.css',
     'report-bug.js',
     'report-bug.css',
+    'suggestions.js',
+    'suggestions.css',
   ]) {
     resources.set('/' + file, {
       path: 'web/' + file,

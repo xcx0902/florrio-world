@@ -94,7 +94,7 @@ inline AccountResponse mutation_result(const store::AdminResult& result) {
   if (code == "admin-required") {
     return error(403, code);
   }
-  if (code == "unknown-user" || code == "unknown-bug") {
+  if (code == "unknown-user" || code == "unknown-bug" || code == "unknown-suggestion") {
     return error(404, code);
   }
   if (code == "version-conflict" || code == "already-rewarded") {

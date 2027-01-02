@@ -298,7 +298,7 @@ export async function startWorldHost({
         '/world/test/saturate',
       ].includes(route);
     if (rift && route !== '/register.css' &&
-        /^\/(?:admin|register|report-bug|mobs|unique)(?:[\/.-]|$)/.test(route)) {
+        /^\/(?:admin|register|report-bug|suggestions|mobs|unique)(?:[\/.-]|$)/.test(route)) {
       response.writeHead(404).end();
       return;
     }
@@ -326,12 +326,21 @@ export async function startWorldHost({
       ((request.method === 'POST' &&
         (route === '/world/bugs' || /^\/world\/bugs\/[0-9]+\/(replies|reward)$/.test(route))) ||
         (['PATCH', 'DELETE'].includes(request.method) && route.startsWith('/world/bugs/')));
+    const suggestionWrite =
+      !staticOnly &&
+      ((request.method === 'POST' &&
+        (route === '/world/suggestions' ||
+          /^\/world\/suggestions\/[0-9]+\/(vote|reward)$/.test(route))) ||
+        (request.method === 'DELETE' && /^\/world\/suggestions\/[0-9]+\/vote$/.test(route)) ||
+        (['PATCH', 'DELETE'].includes(request.method) &&
+          /^\/world\/suggestions\/[0-9]+$/.test(route)));
     if (
       !['GET', 'HEAD'].includes(request.method) &&
       !testPost &&
       !accountPost &&
       !adminWrite &&
       !bugWrite &&
+      !suggestionWrite &&
       !rewardPost
     ) {
       response.writeHead(405).end();

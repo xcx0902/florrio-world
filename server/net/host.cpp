@@ -10,6 +10,7 @@
 #include "net/admin_routes.hpp"
 #include "net/bug_routes.hpp"
 #include "net/dev_routes.hpp"
+#include "net/suggestion_routes.hpp"
 #include "net/rift_routes.hpp"
 #include "world/world_event_debug.hpp"
 
@@ -181,6 +182,7 @@ struct Host {
   std::size_t account_requests{};
   florr::net::RegistrationGuard registration_guard;
   florr::net::AccountRateLimiter bug_rate_limiter{6.0, 0.1};
+  florr::net::AccountRateLimiter suggestion_rate_limiter{6.0, 0.1};
   std::unique_ptr<florr::store::Guests> account_store;
   asio::thread_pool account_workers{2};
   std::unique_ptr<florr::store::Guests> reward_writer;
@@ -1132,7 +1134,8 @@ void Connection::dispatch_request(std::chrono::steady_clock::time_point retry_un
   const bool talent_presets_route = path == "/world/accounts/talent-presets";
   if (self->host.startup.rift &&
       (florr::net::is_account_route(target) || florr::net::is_admin_route(target) ||
-       florr::net::is_bug_route(target) || guild_ui_route || chat_preferences_route ||
+       florr::net::is_bug_route(target) || florr::net::is_suggestion_route(target) ||
+       guild_ui_route || chat_preferences_route ||
        preferences_route || talent_presets_route || path == "/world/unique" ||
        path == "/world/shop/pricing" || path.starts_with("/world/mobs"))) {
     respond(404, "{\"error\":\"unknown-route\"}");
@@ -1186,12 +1189,13 @@ void Connection::dispatch_request(std::chrono::steady_clock::time_point retry_un
     return;
   }
   const bool bug_route = florr::net::is_bug_route(target);
+  const bool suggestion_route = florr::net::is_suggestion_route(target);
   const bool admin_route = florr::net::is_admin_route(target);
   const bool background_admin_write =
       admin_route && method == "POST" && path == "/world/admin/snapshots/bulk";
   florr::store::Guests::WriteLock admission;
-  if ((bug_route || (admin_route && !background_admin_write) || guild_ui_route ||
-       chat_preferences_route || preferences_route || talent_presets_route) &&
+  if ((bug_route || suggestion_route || (admin_route && !background_admin_write) ||
+       guild_ui_route || chat_preferences_route || preferences_route || talent_presets_route) &&
       method != "GET" && method != "HEAD") {
     // Preserve the previous writer timeout without sleeping on the I/O loop.
     try {
@@ -1262,6 +1266,17 @@ void Connection::dispatch_request(std::chrono::steady_clock::time_point retry_un
       self->respond(result.status, std::move(result.body));
     } catch (const std::exception&) {
       self->respond(503, "{\"error\":\"bugs-unavailable\"}");
+    }
+    return;
+  }
+  if (suggestion_route) {
+    try {
+      auto result = florr::net::handle_suggestion_request(
+          method, target, authorization, type, request.body(), self->host.guests,
+          *self->host.startup.content, &self->host.suggestion_rate_limiter);
+      self->respond(result.status, std::move(result.body));
+    } catch (const std::exception&) {
+      self->respond(503, "{\"error\":\"suggestions-unavailable\"}");
     }
     return;
   }

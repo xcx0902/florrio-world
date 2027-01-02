@@ -124,6 +124,7 @@ add_library(
   server/net/registration_guard.cpp
   server/net/admin_routes.cpp
   server/net/bug_routes.cpp
+  server/net/suggestion_routes.cpp
   server/net/rift_routes.cpp
   server/store/administration.cpp
   server/store/economy.cpp
