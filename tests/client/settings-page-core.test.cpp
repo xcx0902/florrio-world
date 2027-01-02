@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cmath>
 #include <cstdio>
 #include <cstddef>
 #include <span>
@@ -156,9 +157,39 @@ void pointer_activation_tabs_checkbox_and_close() {
   assert(fixture.selection.current == ui::home_page);
 }
 
+void original_wrapper_alignment_and_live_header() {
+  static Fixture fixture;
+  fixture.model.tab = ui::SettingsTab::graphics;
+  for (unsigned index = 0; index < 100; ++index) fixture.advance();
+  const auto checkbox_id = input::InputTargetId{
+      0x53530000u + static_cast<std::uint32_t>(
+                         ui::SettingField::show_damage_numbers)};
+  auto center = Fixture::center(fixture.target(checkbox_id));
+  // Original wrapper f3800 centers a 420px page in the 470px body floor,
+  // behind its 3px padding; the indicator center adds 10 + 17.5px.
+  assert(std::abs(center.x / fixture.viewport.scale - 65.5f) < 0.001f);
+  assert(std::abs(center.y / fixture.viewport.scale - 246.5f) < 0.001f);
+  auto close = fixture.target(ui::SettingsChrome::close_target_id).region;
+  assert(std::abs((close[2].x - close[0].x) /
+                      fixture.viewport.scale - 25.0f) < 0.001f);
+
+  // The header reservation remains desktop-constructed, while its actual
+  // close control follows the current input mode and the page centers within
+  // the touch adapter on both axes.
+  fixture.facts.mobile = true;
+  for (unsigned index = 0; index < 4; ++index) fixture.advance();
+  center = Fixture::center(fixture.target(checkbox_id));
+  assert(std::abs(center.x / fixture.viewport.scale - 732.0f) < 0.001f);
+  assert(std::abs(center.y / fixture.viewport.scale - 540.0f) < 0.001f);
+  close = fixture.target(ui::SettingsChrome::close_target_id).region;
+  assert(std::abs((close[2].x - close[0].x) /
+                      fixture.viewport.scale - 50.0f) < 0.001f);
+}
+
 }  // namespace
 
 int main() {
   pointer_activation_tabs_checkbox_and_close();
+  original_wrapper_alignment_and_live_header();
   return 0;
 }

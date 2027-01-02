@@ -68,6 +68,15 @@ void HomeWorld::reset(std::uint32_t epoch) noexcept {
   tick_ = 0;
   maximum_tick_ = 0;
   acknowledgment_ = 0;
+  entity_counts_ = {};
+}
+
+HomeWorldEntityCounts HomeWorld::debug_entity_counts() const noexcept {
+  auto result = entity_counts_;
+  result.total = entities_.size();
+  for (const auto& [handle, references] : referencing_)
+    if (!resolve(handle)) ++result.unknown;
+  return result;
 }
 
 const HomeWorldEntity* HomeWorld::resolve(std::uint32_t handle) const noexcept {
@@ -571,11 +580,13 @@ HomeWorldSnapshotResult HomeWorld::read_record(
 }
 
 HomeWorldSnapshotResult HomeWorld::read_entity_block(PacketReader& reader) {
+  entity_counts_ = {};
   const auto deletion_count = reader.read_varuint32();
   (void)reader.read_byte();
   for (std::uint32_t index = 0; index < deletion_count; ++index) {
     const auto handle = reader.read_entity_handle();
     if (reader.failed()) return {HomeWorldSnapshotStatus::malformed};
+    if (resolve(handle)) ++entity_counts_.deleted;
     erase(handle);
   }
   (void)reader.read_byte();
@@ -594,8 +605,11 @@ HomeWorldSnapshotResult HomeWorld::read_entity_block(PacketReader& reader) {
         static_cast<std::uint16_t>(handle & entity_slot_mask);
     auto [entry, inserted] = entities_.try_emplace(slot);
     if (inserted) {
+      ++entity_counts_.created;
       entry->second.handle = handle;
       refresh_references(handle, true);
+    } else {
+      ++entity_counts_.changed;
     }
     const auto decoded = read_record(reader, entry->second, flags);
     if (!decoded.complete()) return decoded;

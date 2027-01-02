@@ -57,6 +57,14 @@ struct HomeWorldSceneFlags {
   std::uint8_t third{};
 };
 
+struct HomeWorldEntityCounts {
+  std::size_t created{};
+  std::size_t changed{};
+  std::size_t deleted{};
+  std::size_t unknown{};
+  std::size_t total{};
+};
+
 struct HomeWorldEntity {
   std::uint32_t handle{};
   bool arriving{};
@@ -213,6 +221,7 @@ class HomeWorld {
   [[nodiscard]] std::size_t entity_count() const noexcept {
     return entities_.size();
   }
+  [[nodiscard]] HomeWorldEntityCounts debug_entity_counts() const noexcept;
   [[nodiscard]] std::uint32_t epoch() const noexcept { return epoch_; }
   [[nodiscard]] std::uint32_t tick() const noexcept { return tick_; }
   [[nodiscard]] std::uint32_t maximum_tick() const noexcept {
@@ -300,6 +309,7 @@ class HomeWorld {
   std::uint32_t tick_{};
   std::uint32_t maximum_tick_{};
   std::uint32_t acknowledgment_{};
+  HomeWorldEntityCounts entity_counts_{};
 };
 
 }  // namespace florr::client::net

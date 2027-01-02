@@ -84,6 +84,13 @@ ButtonView home_root_toolbar_button(
   return result;
 }
 
+bool home_toolbar_icon_interacting(
+    const input::PointerTarget& target, input::InputGeneration generation,
+    const input::PointerTarget* focused) noexcept {
+  return target.pointer.generation == generation &&
+         (target.pointer.hovered || focused == &target);
+}
+
 float home_toolbar_tooltip_alpha(float current, bool pointer_current,
                                  bool hovered, PageId page,
                                  PageId selected_page,

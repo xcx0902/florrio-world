@@ -20,6 +20,7 @@ inline constexpr NativeKey x{27};
 inline constexpr NativeKey z{29};
 inline constexpr NativeKey enter{40};
 inline constexpr NativeKey escape{41};
+inline constexpr NativeKey semicolon{51};
 inline constexpr NativeKey keypad_enter{88};
 inline constexpr NativeKey return2{158};
 inline constexpr NativeKey left_shift{225};

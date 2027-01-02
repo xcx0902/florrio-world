@@ -132,18 +132,49 @@ void toolbar_order_and_mouse() {
 
   scene.pointer({{32.5f, 32.5f}, true, true});
   step(scene, 16.0);
+  assert(scene.input_registry().focused_target() != nullptr);
+  const auto* focused = scene.input_registry().focused_target();
   assert(scene.selected_page() == ui::home_page);
   scene.pointer({{32.5f, 32.5f}, false, false, true});
   step(scene, 16.0);
   assert(scene.selected_page() == ui::settings_page);
   assert(scene.settings_state().page == ui::settings_page);
   assert(scene.settings_state().alpha > 0.0f);
+  scene.pointer({{900, 700}});
   step(scene, 16.0);
   assert(scene.selected_page() == ui::settings_page);
+  assert(scene.input_registry().focused_target() == focused);
+  assert(ui::home_toolbar_icon_interacting(
+      *focused, scene.input_registry().generation(), focused));
   scene.blur();
   assert(scene.input_registry().registration_count() == 1);
   scene.reset_input();
   assert(scene.input_registry().registration_count() == 0);
+}
+
+void selected_toolbar_page_remains_clickable_and_switchable() {
+  static browser::HomeScene scene;
+  scene.set_state(guest_state());
+  only(scene, std::array<std::size_t, 3>{3, 4, 9});
+  step(scene, 1000000.0);
+  const auto click = [&](float x) {
+    scene.pointer({{x, 32.5f}, true, true});
+    step(scene, 16.0);
+    scene.pointer({{x, 32.5f}, false, false, true});
+    step(scene, 16.0);
+  };
+  click(32.5f);
+  assert(scene.selected_page() == ui::settings_page);
+  click(87.5f);
+  assert(scene.selected_page() == ui::account_page);
+  click(142.5f);
+  assert(scene.selected_page() == ui::changelog_page);
+  click(142.5f);
+  assert(scene.selected_page() == ui::home_page);
+  click(32.5f);
+  assert(scene.selected_page() == ui::settings_page);
+  click(32.5f);
+  assert(scene.selected_page() == ui::home_page);
 }
 
 void input_edges_have_frame_tail_ownership() {
@@ -277,6 +308,7 @@ void blur_preserves_contacts_and_releases_held_edges() {
 int main() {
   offline_first_frame();
   toolbar_order_and_mouse();
+  selected_toolbar_page_remains_clickable_and_switchable();
   input_edges_have_frame_tail_ownership();
   side_toolbar_requires_scene_and_native_providers();
   group_zero_animation_and_qq_language();

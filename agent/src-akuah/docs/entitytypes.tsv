@@ -1,0 +1,56 @@
+function	argument_1based	parameter	role	evidence	cfg
+artantsandtermites	2	entity	entity	drawworldmob: virtual slot 36	skipped
+artassembler	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artbarrel	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artbee	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artbeetle	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artbumblebee	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artbush	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artcactus	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artcentipede	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artcrab	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artcrystal	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artdandelion	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artdigger	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artdummy	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artfirefly	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artfly	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artgambler	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artgarbage	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artghost	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+arthornetsandwasps	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artinsecteggs	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artinsectnests	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artjellyfish	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artladybug	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artleafbug	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artleech	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artmantis	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artmechaflower	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artmoth	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artoracle	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artroach	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artrock	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artsandstorm	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artscorpion	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artshell	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artsilverfish	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artspider	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artsponge	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artsquare	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artstarfish	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+arttermiteovermind	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+arttitan	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+arttomb	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+arttrader	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artworm	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+artwormguts	2	entity	entity	drawworldmob: virtual slot 36	analyzed
+composeflash	2	style	flash	verified	reviewed
+drawworldentity	3	state	entity	verified	analyzed
+foldlinks	2	entity	entity	verified	reviewed
+installcomponents	1	entity	entity	verified	analyzed
+mathusers452	1	input	pose	verified	analyzed
+recordwriters1250	1	input	radius	from drawworldentity	analyzed
+recordwriters2548	2	arg2	pose	from drawworldentity, mathusers452	analyzed
+recordwriters870	2	arg2	pose	to mathusers452	analyzed
+recyclecomponents	1	input	entity	verified	analyzed

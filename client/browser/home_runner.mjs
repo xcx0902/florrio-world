@@ -144,7 +144,11 @@ export async function startHome({
     };
     const browserLanguage = environment.navigator?.language ?? '';
     const passkeyCapable = typeof environment.PublicKeyCredential !== 'undefined';
+    app.browserLanguages?.((environment.navigator?.languages ?? []).join(','));
     app.configureBrowser(browserLanguage, mobile, false, passkeyCapable);
+    const activeLocale = app.snapshot?.().locale;
+    if (activeLocale && environment.document?.documentElement)
+      environment.document.documentElement.lang = activeLocale.replace(/_/g, '-');
     const updateSurface = () => {
       const nextLandscape = mobile &&
         (environment.innerWidth ?? 0) < (environment.innerHeight ?? 0);
@@ -248,7 +252,17 @@ export async function startHome({
       event => applyTouchEvent(event, runtime.TouchPhase.end),
       { passive: false });
     listen(canvas, 'wheel', event => {
-      app.wheel(event.deltaX ?? 0, event.deltaY ?? 0);
+      let scaleDelta = false;
+      if (event.wheelDeltaY) {
+        scaleDelta = event.wheelDeltaY === -3 * event.deltaY;
+      } else {
+        scaleDelta = (event.deltaMode ?? 0) === 0;
+      }
+      let delta = (event.deltaY ?? 0) / 175;
+      if (scaleDelta) delta *= 3;
+      if (event.deltaMode === 1) delta /= 18;
+      else if (event.deltaMode === 2) delta /= 1000;
+      app.wheel(0, delta);
       prevent(event);
     }, { passive: false });
     const locations = [runtime.KeyLocation.standard, runtime.KeyLocation.left,

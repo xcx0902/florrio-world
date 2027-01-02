@@ -16,21 +16,22 @@ constexpr float panel_height = 400.0f;
 constexpr float panel_left = 10.0f;
 constexpr float panel_top = 65.0f;
 constexpr float title_baseline = 35.3f;
-constexpr float content_left = 12.7f;
-constexpr float content_top = 63.0f;
+constexpr float content_left = 10.0f;
+constexpr float content_top = 63.6f;
 constexpr float content_width = 480.0f;
+constexpr float entry_width = 464.0f;
 constexpr float content_viewport_height = 326.4f;
 constexpr float close_x = 461.07f;
 constexpr float close_y = 13.1f;
-constexpr float text_width = 450.0f;
+constexpr float text_width = entry_width - 20.0f;
 constexpr float first_heading_baseline = 21.5f;
 constexpr float heading_font_size = 20.0f;
 constexpr float body_font_size = 14.0f;
-constexpr float heading_to_body = 31.75f;
+constexpr float heading_to_body = 31.3f;
 constexpr float body_line_advance = 19.6f;
-constexpr float section_tail = 67.6f;
-constexpr float separator_after_body = 23.7f;
-constexpr float closed_offset = -392.0f;
+constexpr float heading_height = 28.0f;
+constexpr float body_first_baseline = 14.8f;
+constexpr float closed_left = -550.0f;
 
 input::Affine composed(const input::Affine& parent,
                        const input::Affine& local) noexcept {
@@ -162,7 +163,9 @@ void ChangelogPage::set_title(std::string_view title) {
 }
 
 void ChangelogPage::set_bottom_label(std::string_view text) {
+  if (bottom_label_ == text) return;
   bottom_label_ = std::string(text);
+  invalidate_layout();
 }
 
 void ChangelogPage::set_source(std::string_view source) {
@@ -197,30 +200,42 @@ void ChangelogPage::rebuild_layout() {
       document_ ? ChangelogDocument{} : parse_changelog(source_);
   const auto& document = document_ ? *document_ : owned_document;
   sections_.clear();
-  float y = first_heading_baseline;
+  layout_width_ = entry_width;
+  float y = 0.0f;
   for (const auto& entry : document.entries) {
     Section section;
     section.heading = std::string(entry.date);
-    section.heading_baseline = y;
+    section.heading_baseline = y + first_heading_baseline;
+    render::MeasuredText heading(section.heading, heading_font_size);
+    section.width = std::max(
+        entry_width, measure_checkbox_text(
+                         {measurer_.width(heading), heading_font_size, 0.12f})
+                         .width);
+    float body_height = 0.0f;
+    float body_width = 0.0f;
     for (const auto& line : entry.lines) {
       section.paragraphs.emplace_back(line.text, body_font_size);
       auto& paragraph = section.paragraphs.back();
       paragraph.layout(text_width, host_);
+      const auto extent = paragraph.measure(measurer_);
+      body_height = extent.height + body_height;
+      body_width = std::max(body_width, extent.width);
     }
-    float line_count = 0.0f;
-    for (const auto& paragraph : section.paragraphs)
-      line_count += static_cast<float>(
-          paragraph.lines().empty() ? 1 : paragraph.lines().size());
-    const float last_baseline =
-        y + heading_to_body +
-        static_cast<float>(std::max(line_count - 1.0f, 0.0f)) *
-            body_line_advance;
-    section.separator_offset = last_baseline + separator_after_body;
-    y += line_count * body_line_advance + section_tail;
+    section.width = std::max(section.width, body_width + 20.0f);
+    layout_width_ = std::max(layout_width_, section.width);
+    const float section_height =
+        (heading_height + (body_height + 20.0f)) + 20.0f;
+    section.separator_offset = (y + section_height) - 10.0f;
+    y = y + section_height;
     sections_.push_back(std::move(section));
   }
-  footer_baseline_ = y + body_font_size;
-  content_height_ = footer_baseline_ + body_font_size * 1.4f;
+  render::MeasuredText footer(bottom_label_, body_font_size);
+  layout_width_ = std::max(
+      layout_width_,
+      measure_checkbox_text({measurer_.width(footer), body_font_size, 0.12f})
+          .width);
+  footer_baseline_ = y + body_first_baseline;
+  content_height_ = (y + body_line_advance) + 10.0f;
   layout_dirty_ = false;
 }
 
@@ -230,13 +245,11 @@ void ChangelogPage::advance_scroll(
     input::Point wheel, double delta_ms, UiDevice device, bool touch_physics,
     bool interactive,
     input::Point panel_origin) noexcept {
-  const float logical_x =
-      viewport.scale > 0.0f ? pointer.position.x / viewport.scale : 0.0f;
-  const float logical_y =
-      viewport.scale > 0.0f ? pointer.position.y / viewport.scale : 0.0f;
-  const input::Point viewport_origin{panel_origin.x + content_left,
-                                     panel_origin.y + content_top};
-  const CheckboxExtent viewport_size{content_width, content_viewport_height};
+  const input::Point viewport_origin{
+      (panel_origin.x + content_left) * viewport.scale,
+      (panel_origin.y + content_top) * viewport.scale};
+  const CheckboxExtent viewport_size{content_width * viewport.scale,
+                                      content_viewport_height * viewport.scale};
   scroll_pointers_.clear();
   const auto valid = [](input::Point point) noexcept {
     return std::isfinite(point.x) && std::isfinite(point.y) &&
@@ -244,8 +257,8 @@ void ChangelogPage::advance_scroll(
   };
   const auto mouse_id =
       SettingsScrollPointerId{SettingsScrollPointerId::Kind::mouse, -1};
-  if (valid(pointer.position))
-    scroll_pointers_.push_back({mouse_id, {logical_x, logical_y}});
+  if (pointer.primary_down && valid(pointer.position))
+    scroll_pointers_.push_back({mouse_id, pointer.position});
   std::optional<SettingsScrollPointer> owned_touch;
   std::size_t owned_touch_count = 0;
   for (const auto& contact : registry.touch_contacts()) {
@@ -255,8 +268,7 @@ void ChangelogPage::advance_scroll(
         contact.point.identifier.value};
     owned_touch = SettingsScrollPointer{
         id,
-        {contact.point.position.x / viewport.scale,
-         contact.point.position.y / viewport.scale}};
+        contact.point.position};
     scroll_pointers_.push_back(*owned_touch);
     ++owned_touch_count;
   }
@@ -292,7 +304,7 @@ void ChangelogPage::advance_scroll(
       .viewport = viewport_size,
       .content = {content_width, content_height_},
       .surface_pixels = viewport.pixels,
-      .render_scale = viewport.scale,
+      .render_scale = viewport.render_scale,
       .device = device,
       .desktop_pointer_available = !touch_physics,
       .elapsed_ms = delta_ms,
@@ -301,10 +313,10 @@ void ChangelogPage::advance_scroll(
   };
   if (interactive && !touch_physics && pointer.primary_pressed) {
     if (inside_clip(last_scrollbars_.horizontal.bounds,
-                    {logical_x, logical_y}))
+                    pointer.position))
       bars.activated_horizontal = mouse_id;
     if (inside_clip(last_scrollbars_.vertical.bounds,
-                    {logical_x, logical_y}))
+                    pointer.position))
       bars.activated_vertical = mouse_id;
   }
   last_scrollbars_ =
@@ -330,7 +342,8 @@ void ChangelogPage::frame(
       std::clamp(static_cast<float>(panel_motion_.alpha), 0.0f, 1.0f);
   const bool interactive = changelog_panel_interactive(panel_motion_, open);
   const input::Point panel_origin{
-      panel_left + closed_offset * (1.0f - alpha), panel_top};
+      static_cast<float>((1.0 - static_cast<double>(alpha)) * closed_left +
+                         static_cast<double>(alpha) * panel_left), panel_top};
   if (interactive) {
     const auto root = root_transform(viewport);
     scroll_target_.clip = {
@@ -351,8 +364,9 @@ void ChangelogPage::frame(
   const auto root = root_transform(viewport);
   const auto panel = translated(root, panel_origin.x, panel_origin.y);
   const auto content = translated(panel, content_left, content_top);
-  const auto content_scrolled =
-      translated(content, -scroll_.displayed.x, -scroll_.displayed.y);
+  const input::Affine content_scrolled{
+      scroll_.scale, 0.0f, 0.0f, scroll_.scale,
+      content[4] - scroll_.displayed.x, content[5] - scroll_.displayed.y};
 
   commands.save(surface);
   if (alpha != 1.0f) commands.set_global_alpha(surface, alpha);
@@ -417,7 +431,7 @@ void ChangelogPage::frame(
   commands.clip(surface);
   commands.set_transform(surface, content_scrolled);
 
-  const float visible_top = scroll_.displayed.y;
+  const float visible_top = scroll_.displayed.y / scroll_.scale;
   const float visible_bottom = visible_top + content_viewport_height;
   for (const auto& section : sections_) {
     const float separator_y = section.separator_offset;
@@ -425,7 +439,8 @@ void ChangelogPage::frame(
         section.heading_baseline > visible_bottom + first_heading_baseline)
       continue;
     render::MeasuredText heading(section.heading, heading_font_size);
-    const float heading_anchor = measurer_.width(heading) * 0.5f;
+    const float heading_anchor =
+        (measurer_.width(heading) + 8.0f) * 0.5f;
     draw_baseline_text(commands, surface, content_scrolled, section.heading,
                        heading_font_size, heading_anchor,
                        section.heading_baseline);
@@ -434,7 +449,7 @@ void ChangelogPage::frame(
       for (const auto& line : paragraph.lines()) {
         if (baseline >= visible_top - body_font_size &&
             baseline <= visible_bottom + body_font_size) {
-          const float anchor = line.measure(measurer_).width * 0.5f;
+          const float anchor = 10.0f + line.measure(measurer_).width * 0.5f;
           draw_baseline_text(commands, surface, content_scrolled,
                              line.text(), body_font_size, anchor, baseline);
         }
@@ -447,25 +462,25 @@ void ChangelogPage::frame(
     commands.set_line_cap(surface, render::LineCap::butt);
     commands.begin_path(surface);
     commands.move_to(surface, 5.0f, separator_y);
-    commands.line_to(surface, 459.0f, separator_y);
+    commands.line_to(surface, section.width - 5.0f, separator_y);
     commands.stroke(surface);
   }
   if (footer_baseline_ >= visible_top - body_font_size &&
       footer_baseline_ <= visible_bottom + body_font_size)
     draw_baseline_text(commands, surface, content_scrolled, bottom_label_,
-                       body_font_size, content_width * 0.5f, footer_baseline_);
+                       body_font_size, layout_width_ * 0.5f, footer_baseline_);
   commands.restore(surface);
 
-  commands.set_transform(surface, root);
+  constexpr input::Affine identity{1, 0, 0, 1, 0, 0};
+  commands.set_transform(surface, identity);
   render_settings_scrollbars(
       commands, last_scrollbars_,
       {.surface = surface,
-       .transform = root,
-       .synchronized_transform = root,
-       .alpha = 1.0,
-       .round_cap_cached = round_cap_cached_,
+       .transform = identity,
+       .synchronized_transform = identity,
+       .alpha = alpha,
+       .round_cap_cached = false,
        .palette = {}});
-  round_cap_cached_ = true;
   commands.restore(surface);
 
   if (interactive && open) {

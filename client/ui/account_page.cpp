@@ -122,7 +122,6 @@ void AccountPage::frame(render::CanvasCommands& commands,
   measured_width_ = panel_metrics.size.minimum.width;
 
   const bool interactive = account_panel_interactive(motion_, open);
-  if (open) registry.clear_registrations();
   const auto root = root_transform(viewport);
   const auto panel = translated(root, placement.origin.x, placement.origin.y);
   const float panel_width = panel_metrics.size.minimum.width;
@@ -133,8 +132,8 @@ void AccountPage::frame(render::CanvasCommands& commands,
   if (motion_.alpha != 1.0f)
     commands.set_global_alpha(surface, motion_.alpha);
   commands.set_transform(surface, panel);
-  commands.set_fill_color(surface, 170, 170, 170);
-  commands.set_stroke_color(surface, 138, 138, 138);
+  commands.set_fill_color(surface, 142, 107, 181);
+  commands.set_stroke_color(surface, 115, 87, 147);
   commands.set_line_width(surface, 7.0f);
   commands.set_line_join(surface, render::LineJoin::round);
   commands.begin_path(surface);

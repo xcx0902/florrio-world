@@ -37,17 +37,19 @@ HomeScene::HomeScene(std::uint32_t surface) noexcept : surface_(surface) {
   ui::reset(settings_);
   for (std::size_t slot = 0; slot < controls_.size(); ++slot) {
     controls_[slot].target.id = {static_cast<std::uint32_t>(slot + 1)};
+    controls_[slot].target.accepts_focus = true;
   }
   resize({1920, 1080});
 }
 
-void HomeScene::resize(ui::PixelExtent pixels, ui::UiDevice device) noexcept {
+void HomeScene::resize(ui::PixelExtent pixels, ui::UiDevice device,
+                       float render_scale) noexcept {
   surface_extent_dirty_ =
       surface_extent_dirty_ || pixels.width != viewport_.pixels.width ||
       pixels.height != viewport_.pixels.height;
   device_ = device;
   viewport_ =
-      ui::make_ui_viewport(pixels, ui::render_resolution_scale(2), device_);
+      ui::make_ui_viewport(pixels, render_scale, device_);
 }
 
 void HomeScene::set_surface(std::uint32_t surface) noexcept {
@@ -162,9 +164,6 @@ void HomeScene::validate_selection() noexcept {
 bool HomeScene::activate_item(std::size_t slot, bool eligible) noexcept {
   if (!eligible) return false;
   const auto& descriptor = toolbar_.descriptors()[slot];
-  if (selection_.current == ui::settings_page &&
-      descriptor.page != ui::settings_page)
-    return false;
   const auto& pointer = controls_[slot].target.pointer;
   const bool pointer_activation =
       pointer.generation == registry_.generation() &&
@@ -205,7 +204,8 @@ void HomeScene::render_item(
       descriptor.group == ui::ToolbarGroup::group_zero ? toolbar_.alpha(slot)
                                                      : 1.0f,
       attention_phase_[slot], delta_ms,
-      pointer_current && pointer.hovered};
+      ui::home_toolbar_icon_interacting(control.target, registry_.generation(),
+                                        registry_.focused_target())};
   const auto tooltip = [&]() noexcept {
     if (providers_.draw_toolbar_tooltip) {
       providers_.draw_toolbar_tooltip(

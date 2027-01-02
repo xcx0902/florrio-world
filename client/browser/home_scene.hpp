@@ -59,7 +59,8 @@ class HomeScene {
   explicit HomeScene(std::uint32_t surface = 0) noexcept;
 
   void resize(ui::PixelExtent pixels,
-              ui::UiDevice device = ui::UiDevice::desktop) noexcept;
+              ui::UiDevice device = ui::UiDevice::desktop,
+              float render_scale = 1.0f) noexcept;
   void set_surface(std::uint32_t surface) noexcept;
   void set_state(const HomeSceneState& state) noexcept;
   void set_providers(const HomeSceneProviders& providers) noexcept;

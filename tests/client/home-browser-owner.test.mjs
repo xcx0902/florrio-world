@@ -1132,7 +1132,8 @@ for (const config of ['diagnostic', 'release']) {
         settle();
         open();
         const panel = rectangles.find(rectangle =>
-          rectangle.fill?.every(channel => channel === 170) &&
+          rectangle.fill?.[0] === 142 && rectangle.fill?.[1] === 107 &&
+          rectangle.fill?.[2] === 181 &&
           rectangle.width > 100 && rectangle.height > 100);
         const title = labels.get('Account');
         assert(panel);

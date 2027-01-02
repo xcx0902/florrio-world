@@ -107,6 +107,7 @@ void CanvasCommands::set_transform(
 
 void CanvasCommands::resize_canvas(std::uint32_t context, std::uint32_t width,
                                    std::uint32_t height) const noexcept {
+  surfaces_[context] = {width, height};
   record(7, context, width, height);
 }
 
@@ -472,6 +473,7 @@ std::uint32_t CanvasCommands::create_surface(
     std::uint32_t flags, std::uint32_t option, std::uint32_t width,
     std::uint32_t height) const noexcept {
   const auto id = take_id(next_surface_id_, free_surfaces_, free_surface_count_);
+  surfaces_[id] = {width, height};
   record(0, id, width, height,
          static_cast<std::uint8_t>(option ? flags | 2 : flags));
   return id;
@@ -481,6 +483,7 @@ std::uint32_t CanvasCommands::create_surface_from_element(
     std::string_view element_id, bool alpha) const noexcept {
   if (element_id.find('\0') != std::string_view::npos) __builtin_trap();
   const auto id = take_id(next_surface_id_, free_surfaces_, free_surface_count_);
+  surfaces_[id] = {};
   record(53, id);
   append_text_bytes(element_id);
   append(static_cast<std::uint8_t>(alpha));
@@ -488,6 +491,7 @@ std::uint32_t CanvasCommands::create_surface_from_element(
 }
 
 void CanvasCommands::release_surface(std::uint32_t surface) const noexcept {
+  surfaces_.erase(surface);
   record(1, surface);
   return_id(free_surfaces_, free_surface_count_, surface);
 }

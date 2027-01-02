@@ -277,6 +277,10 @@ SettingsPage::Layout SettingsPage::layout_for(
   layout.input_mode = input_mode_;
   layout.touch_layout = settings_touch_layout(facts, input_mode_);
   if (!sizing_captured_) capture_sizing(layout.touch_layout);
+  // Header reservation is captured once, but its live children still follow
+  // the current input mode (notably the 25/50-pixel close control).
+  chrome_.measure({{outer_width_floor, 0.0f}, {outer_width_floor, 0.0f}},
+                  layout.touch_layout);
   const auto trial = place_settings_panel(
       panel_motion_, facts, input_mode_, viewport.logical.width,
       viewport.logical.height, 476.0f);
@@ -318,14 +322,31 @@ SettingsPage::Layout SettingsPage::layout_for(
       panel_motion_, facts, input_mode_, viewport.logical.width,
       viewport.logical.height, layout.outer.size.minimum.width);
   layout.panel_origin = placement.origin;
+  // The wrapper centers both stacked children. The selected content owns a
+  // separate centered adapter inside its six-pixel padding; on touch layouts
+  // that adapter fills the available body while retaining the page's measured
+  // dimensions.
+  layout.header_origin = {
+      layout.panel_origin.x + layout.outer.size.minimum.width * 0.5f -
+          chrome_.metrics().size.minimum.width * 0.5f,
+      layout.panel_origin.y};
+  layout.page_origin = {
+      layout.panel_origin.x +
+          (layout.outer.size.minimum.width * 0.5f -
+           layout.outer.padded_content.minimum.width * 0.5f) +
+          outer_padding +
+          (layout.outer.selected_content.minimum.width * 0.5f -
+           layout.page_size.width * 0.5f),
+      layout.panel_origin.y + sizing_.reserved_header.height + outer_padding +
+          (layout.outer.selected_content.minimum.height * 0.5f -
+           layout.page_size.height * 0.5f)};
   return layout;
 }
 
 input::ScreenClip SettingsPage::screen_clip(
     const Layout& layout, const UiViewport& viewport) const noexcept {
-  const float page_x = layout.panel_origin.x + outer_padding;
-  const float page_y =
-      layout.panel_origin.y + sizing_.reserved_header.height + outer_padding;
+  const float page_x = layout.page_origin.x;
+  const float page_y = layout.page_origin.y;
   const float left = (page_x + page_inset) * viewport.scale;
   const float top = (page_y + page_inset) * viewport.scale;
   const float right =
@@ -343,15 +364,14 @@ void SettingsPage::advance_scroll(
     input::InputRegistry& registry,
     const input::PointerFrame& pointer, input::Point wheel, double delta_ms,
     UiDevice device, bool interactive, bool dropdown_open) noexcept {
-  const float page_x = layout.panel_origin.x + outer_padding;
-  const float page_y =
-      layout.panel_origin.y + sizing_.reserved_header.height + outer_padding;
-  const input::Point viewport_origin{page_x + page_inset, page_y + page_inset};
-  const auto viewport_size = layout.scroll.viewport.minimum;
-  const float logical_x =
-      viewport.scale > 0.0f ? pointer.position.x / viewport.scale : 0.0f;
-  const float logical_y =
-      viewport.scale > 0.0f ? pointer.position.y / viewport.scale : 0.0f;
+  const float page_x = layout.page_origin.x;
+  const float page_y = layout.page_origin.y;
+  const input::Point viewport_origin{
+      (page_x + page_inset) * viewport.scale,
+      (page_y + page_inset) * viewport.scale};
+  const CheckboxExtent viewport_size{
+      layout.scroll.viewport.minimum.width * viewport.scale,
+      layout.scroll.viewport.minimum.height * viewport.scale};
   scroll_pointers_.clear();
 
   const auto valid = [](input::Point point) noexcept {
@@ -360,8 +380,8 @@ void SettingsPage::advance_scroll(
   };
   const auto mouse_id =
       SettingsScrollPointerId{SettingsScrollPointerId::Kind::mouse, -1};
-  if (valid(pointer.position)) {
-    scroll_pointers_.push_back({mouse_id, {logical_x, logical_y}});
+  if (pointer.primary_down && valid(pointer.position)) {
+    scroll_pointers_.push_back({mouse_id, pointer.position});
   }
 
   std::optional<SettingsScrollPointer> sole;
@@ -373,13 +393,10 @@ void SettingsPage::advance_scroll(
     const auto id = SettingsScrollPointerId{
         SettingsScrollPointerId::Kind::touch,
         contact.point.identifier.value};
-    const SettingsScrollPointer logical{
-        id,
-        {contact.point.position.x / viewport.scale,
-         contact.point.position.y / viewport.scale}};
-    scroll_pointers_.push_back(logical);
+    const SettingsScrollPointer physical{id, contact.point.position};
+    scroll_pointers_.push_back(physical);
     ++owned_touch_count;
-    owned_touch = logical;
+    owned_touch = physical;
   }
 
   const std::span<const SettingsScrollPointer> live_span = scroll_pointers_;
@@ -416,20 +433,20 @@ void SettingsPage::advance_scroll(
       .viewport = viewport_size,
       .content = layout.scroll.padded_content.minimum,
       .surface_pixels = viewport.pixels,
-      .render_scale = viewport.scale,
+      .render_scale = viewport.render_scale,
       .device = device,
       .desktop_pointer_available = !layout.touch_layout,
       .elapsed_ms = delta_ms,
       .clock = clock_,
-       .pointers = live_span,
+      .pointers = live_span,
   };
   if (interactive && pointer.primary_pressed) {
     if (inside_point(scroll.last_scrollbars.horizontal.bounds,
-                     {logical_x, logical_y}) &&
+                     pointer.position) &&
         !layout.touch_layout)
       bars.activated_horizontal = mouse_id;
     if (inside_point(scroll.last_scrollbars.vertical.bounds,
-                     {logical_x, logical_y}) &&
+                     pointer.position) &&
         !layout.touch_layout)
       bars.activated_vertical = mouse_id;
   }
@@ -438,15 +455,14 @@ void SettingsPage::advance_scroll(
       if (!contact.point.newly_started ||
           !contact.gesture_target || contact.gesture_target != &scroll_target_)
         continue;
-      const input::Point logical{
-          contact.point.position.x / viewport.scale,
-          contact.point.position.y / viewport.scale};
       const SettingsScrollPointerId id{
           SettingsScrollPointerId::Kind::touch,
           contact.point.identifier.value};
-      if (inside_point(scroll.last_scrollbars.horizontal.bounds, logical))
+      if (inside_point(scroll.last_scrollbars.horizontal.bounds,
+                       contact.point.position))
         bars.activated_horizontal = id;
-      if (inside_point(scroll.last_scrollbars.vertical.bounds, logical))
+      if (inside_point(scroll.last_scrollbars.vertical.bounds,
+                       contact.point.position))
         bars.activated_vertical = id;
     }
   }
@@ -499,7 +515,6 @@ void SettingsPage::frame(
   }
   const Layout layout = layout_for(settings, facts, viewport, delta_ms);
   const bool interactive = settings_panel_interactive(panel_motion_, open);
-  if (open) registry.clear_registrations();
   const SettingsStandardDropdowns dropdowns{&language_, &realm_, &quality_};
   const auto changed = [&](SettingsDropdown kind) noexcept {
     if (kind == SettingsDropdown::language) pending_language_ = true;
@@ -541,15 +556,16 @@ void SettingsPage::frame(
   const auto panel_transform =
       composed(root, {1.0f, 0.0f, 0.0f, 1.0f, layout.panel_origin.x,
                       layout.panel_origin.y});
-  const auto page_x = layout.panel_origin.x + outer_padding;
-  const auto page_y = layout.panel_origin.y +
-                      sizing_.reserved_header.height + outer_padding;
+  const auto page_x = layout.page_origin.x;
+  const auto page_y = layout.page_origin.y;
   const auto page_transform =
       composed(root, {1.0f, 0.0f, 0.0f, 1.0f, page_x, page_y});
   const auto geometry = settings_scroll_content_geometry(
-      {page_x + page_inset, page_y + page_inset},
-      layout.scroll.viewport.minimum, scroll.motion);
-  const auto content_matrix = composed(root, geometry.transform);
+      {(page_x + page_inset) * viewport.scale,
+       (page_y + page_inset) * viewport.scale},
+      {layout.scroll.viewport.minimum.width * viewport.scale,
+       layout.scroll.viewport.minimum.height * viewport.scale}, scroll.motion);
+  const auto& content_matrix = geometry.transform;
   const auto clip = screen_clip(layout, viewport);
 
   commands.save(surface);
@@ -666,7 +682,7 @@ void SettingsPage::frame(
                 .clock = clock_},
            .scrollbars =
                {.surface_pixels = viewport.pixels,
-                .render_scale = viewport.scale,
+                .render_scale = viewport.render_scale,
                 .device = device,
                 .elapsed_ms = delta_ms,
                 .clock = clock_},
@@ -712,21 +728,23 @@ void SettingsPage::frame(
     commands.restore(surface);
   }
 
-  commands.set_transform(surface, root);
+  constexpr input::Affine identity{1, 0, 0, 1, 0, 0};
+  commands.set_transform(surface, identity);
   render_settings_scrollbars(
       commands, scroll.last_scrollbars,
       {.surface = surface,
-       .transform = root,
-       .synchronized_transform = root,
-       .alpha = 1.0,
-       .round_cap_cached = scrollbar_round_cap_cached_,
+       .transform = identity,
+       .synchronized_transform = identity,
+       .alpha = settings.alpha,
+       .round_cap_cached = false,
        .palette = {}});
-  scrollbar_round_cap_cached_ = true;
 
   chrome_.render(
       commands, registry,
       {.surface = surface,
-       .transform = panel_transform,
+       .transform = composed(root, {1.0f, 0.0f, 0.0f, 1.0f,
+                                    layout.header_origin.x,
+                                    layout.header_origin.y}),
        .tab_color = {138, 138, 138},
        .backdrop_color = {138, 138, 138},
        .interactive = interactive});

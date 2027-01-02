@@ -68,9 +68,10 @@ TitleScene::TitleScene(std::uint32_t surface) noexcept : surface_(surface) {
   resize({1920, 1080});
 }
 
-void TitleScene::resize(ui::PixelExtent pixels, ui::UiDevice device) noexcept {
+void TitleScene::resize(ui::PixelExtent pixels, ui::UiDevice device,
+                       float render_scale) noexcept {
   device_ = device;
-  viewport_ = ui::make_ui_viewport(pixels, ui::render_resolution_scale(2),
+  viewport_ = ui::make_ui_viewport(pixels, render_scale,
                                  device_);
   title_font_size_ =
       state_.mobile_user_agent || state_.touch_input ? 60.0f : 80.0f;

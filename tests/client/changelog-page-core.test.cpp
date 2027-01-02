@@ -205,6 +205,24 @@ void shared_document_binding() {
   assert(fixture.page.content_height() < shared_height);
 }
 
+void original_content_height_fixtures() {
+  static Fixture fixture;
+  constexpr std::array cases{
+      std::pair<std::string_view, float>{"A\n\tBody\n", 117.19999694824219f},
+      std::pair<std::string_view, float>{"A\n\tFirst\n\tSecond\n",
+                                       136.79998779296875f},
+      std::pair<std::string_view, float>{"A\n\t\n", 97.5999984741211f},
+      std::pair<std::string_view, float>{"A\n\tFirst\nB\n\tSecond\n",
+                                       204.8000030517578f},
+      std::pair<std::string_view, float>{"# empty\n", 29.600000381469727f},
+  };
+  for (const auto& [source, height] : cases) {
+    fixture.page.set_source(source);
+    fixture.advance();
+    assert(fixture.page.content_height() == height);
+  }
+}
+
 void real_touch_scroll_ownership() {
   static Fixture fixture;
   fixture.facts.mobile = true;
@@ -304,6 +322,29 @@ void wheel_owner_and_release_are_distinct() {
   assert(fixture.page.scroll_offset() > 0);
 }
 
+void scrollbar_drag_ends_when_mouse_is_released() {
+  static Fixture fixture;
+  std::string source = "July 20th 2025\n";
+  for (unsigned i = 0; i < 40; ++i) source += "\tBody line.\n";
+  fixture.page.set_source(source);
+  fixture.settle();
+  const auto frame = [&](input::PointerFrame pointer) {
+    fixture.registry.dispatch_frame(pointer);
+    fixture.frame_with_pointer(pointer);
+  };
+  frame({.position = {350.0f, 94.0f}, .primary_down = true,
+         .primary_pressed = true});
+  frame({.position = {350.0f, 120.0f}, .primary_down = true});
+  frame({.position = {350.0f, 120.0f}, .primary_released = true});
+  assert(fixture.page.scroll_offset() > 0);
+  for (unsigned i = 0; i < 100; ++i)
+    frame({.position = {350.0f, 120.0f}});
+  const float released = fixture.page.scroll_offset();
+  for (unsigned i = 0; i < 100; ++i)
+    frame({.position = {350.0f, 300.0f}});
+  assert(fixture.page.scroll_offset() == released);
+}
+
 void wheel_arbitration_across_overlapping_controllers() {
   static Fixture fixture;
   fixture.settle();
@@ -338,9 +379,11 @@ int main() {
   reveal_scroll_layout_and_close();
   read_callback_precedes_visibility();
   shared_document_binding();
+  original_content_height_fixtures();
   real_touch_scroll_ownership();
   input_mode_is_independent_of_device();
   wheel_owner_and_release_are_distinct();
+  scrollbar_drag_ends_when_mouse_is_released();
   wheel_arbitration_across_overlapping_controllers();
   return 0;
 }

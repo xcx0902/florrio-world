@@ -141,6 +141,22 @@ void tooltip_fade() {
       0.0f, true, true, 5, 0, std::numeric_limits<double>::quiet_NaN())));
 }
 
+void icon_interaction() {
+  input::PointerTarget target;
+  input::PointerTarget other;
+  const input::InputGeneration frame{2};
+  target.pointer.generation = frame;
+  assert(!ui::home_toolbar_icon_interacting(target, frame, nullptr));
+  assert(!ui::home_toolbar_icon_interacting(target, frame, &other));
+  assert(ui::home_toolbar_icon_interacting(target, frame, &target));
+  target.pointer.hovered = true;
+  assert(ui::home_toolbar_icon_interacting(target, frame, nullptr));
+  assert(ui::home_toolbar_icon_interacting(target, frame, &target));
+  target.pointer.generation = {1};
+  assert(!ui::home_toolbar_icon_interacting(target, frame, nullptr));
+  assert(!ui::home_toolbar_icon_interacting(target, frame, &target));
+}
+
 void emphasis_animation() {
   ui::HomeToolbarDescriptor descriptor;
   Gates gates;
@@ -181,5 +197,6 @@ int main() {
   group_one_layout_and_gates();
   button_geometry();
   tooltip_fade();
+  icon_interaction();
   emphasis_animation();
 }

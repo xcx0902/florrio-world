@@ -79,6 +79,7 @@ class ChangelogPage {
   struct Section {
     std::string heading;
     std::vector<WrappedText> paragraphs;
+    float width{};
     float heading_baseline{};
     float separator_offset{};
   };
@@ -110,11 +111,11 @@ class ChangelogPage {
   std::string title_;
   std::string bottom_label_;
   std::vector<Section> sections_;
+  float layout_width_{};
   float footer_baseline_{};
   float content_height_{};
   bool layout_dirty_{true};
   bool rendered_{};
-  bool round_cap_cached_{};
 };
 
 }  // namespace florr::client::ui

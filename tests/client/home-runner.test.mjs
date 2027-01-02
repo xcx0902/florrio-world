@@ -320,6 +320,29 @@ test('runner forwards blur independently of touch and prevents consumed keyboard
   home.dispose();
 });
 
+test('wheel adapter preserves original pixel, line, page and legacy wheel units', async () => {
+  const state = fixture();
+  const deltas = [];
+  state.app.wheel = (x, y) => deltas.push([x, y]);
+  const home = await startHome(state.options);
+  const cases = [
+    [{ deltaY: 175, deltaMode: 0 }, 3],
+    [{ deltaY: -175, deltaMode: 0, wheelDeltaY: 525 }, -3],
+    [{ deltaY: 175, deltaMode: 0, wheelDeltaY: 120 }, 1],
+    [{ deltaY: 3150, deltaMode: 1 }, 1],
+    [{ deltaY: 175000, deltaMode: 2 }, 1],
+    [{ deltaY: 0, deltaMode: 0, deltaX: 175 }, 0],
+  ];
+  for (const [values, expected] of cases) {
+    const event = new Event('wheel', { cancelable: true });
+    Object.assign(event, values);
+    state.canvas.dispatchEvent(event);
+    assert.deepEqual(deltas.at(-1), [0, expected]);
+    assert.equal(event.defaultPrevented, true);
+  }
+  home.dispose();
+});
+
 test('touchmove preserves raw normalized coordinates and the original default behavior', async () => {
   const state = fixture();
   const home = await startHome(state.options);

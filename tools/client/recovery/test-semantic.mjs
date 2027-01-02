@@ -132,6 +132,7 @@ try {
     'tests/client/account-layout-owner-probe.test.mjs',
     'tests/client/account-panel-probe.test.mjs',
     'tests/client/account-panel-motion-probe.test.mjs',
+    'tests/client/account-settings-icon-probe.test.mjs',
     'tests/client/account-header-probe.test.mjs',
     'tests/client/account-panel-layout-probe.test.mjs',
     'tests/client/local-storage-probe.test.mjs',
@@ -165,6 +166,7 @@ try {
     'tests/client/home-world-probe.test.mjs',
     'tests/client/home-world-lifetime-probe.test.mjs',
     'tests/client/home-world-linked-probe.test.mjs',
+    'tests/client/debug-entity-counts-probe.test.mjs',
     'tests/client/session-frame-probe.test.mjs',
     'tests/client/camera-animation-probe.test.mjs',
     'tests/client/camera-map-owner-probe.test.mjs',
@@ -188,6 +190,7 @@ try {
     'tests/client/settings-panel-probe.test.mjs',
     'tests/client/settings-chrome-probe.test.mjs',
     'tests/client/settings-content-probe.test.mjs',
+    'tests/client/settings-page-layout-original.test.mjs',
     'tests/client/settings-outer-probe.test.mjs',
     'tests/client/settings-dropdown-probe.test.mjs',
     'tests/client/settings-dropdown-candidate.test.mjs',
@@ -236,6 +239,9 @@ try {
     'client/ui/viewport.cpp', 'client/net/packet_writer.cpp',
   ];
   const coreTests = [
+    { name: 'preferences-debug', sources: [
+      'client/input/keyboard.cpp', 'client/render/canvas_commands.cpp',
+      'client/ui/viewport.cpp'] },
     { name: 'camera-map-owner', sources: [
       'client/world/camera_map_owner.cpp'] },
     { name: 'map-resource', sources: [

@@ -100,6 +100,8 @@ class SettingsPage {
     SettingsCreditsContentMetrics credits{};
     CheckboxExtent page_size{};
     input::Point panel_origin{};
+    input::Point header_origin{};
+    input::Point page_origin{};
     SettingsInputMode input_mode{};
     bool touch_layout{};
   };
@@ -156,7 +158,6 @@ class SettingsPage {
   bool pending_language_{};
   bool pending_realm_{};
   bool pending_quality_{};
-  bool scrollbar_round_cap_cached_{};
   bool rendered_{};
   std::optional<SettingsDropdown> open_dropdown_{};
 };

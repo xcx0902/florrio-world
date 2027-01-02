@@ -24,7 +24,7 @@ function leb(value) {
   return Buffer.from(output);
 }
 
-function appendSettingsConstructor(wasm, observationExports) {
+function appendSettingsConstructor(wasm, observationExports, completeDropdowns) {
   const inventory = sections(wasm);
   const functions = inventory.find(item => item.id === 3);
   const code = inventory.find(item => item.id === 10);
@@ -56,6 +56,10 @@ function appendSettingsConstructor(wasm, observationExports) {
     { role: 'four-content-constructors', begin: 0x3bcda8, end: 0x3c8f6c },
     { role: 'descriptors-and-wrapper', begin: 0x3c8f8f, end: 0x3c9328 },
   ];
+  if (completeDropdowns)
+    regions.splice(2, 0, {
+      role: 'dropdown-style-quality-and-language', begin: 0x3bc1de, end: 0x3bcbc0,
+    });
   const instructions = regions.map(region => wasm.subarray(region.begin, region.end));
   assert.equal(instructions[0].toString('hex'), '23004180e2026b22142400');
   // The appended analysis entry restores only its own stack allocation.
@@ -130,7 +134,7 @@ function appendSettingsConstructor(wasm, observationExports) {
 
 export async function openSettingsContentOriginal({
   initialTouch = false, textWidthFactor = 0.5, observationExports = {},
-  hostImport: observationHostImport,
+  hostImport: observationHostImport, completeDropdowns = false,
 } = {}) {
   const [wasm, js] = await Promise.all([
     fs.readFile(path.join(root, 'reference/52618cae/client.wasm')),
@@ -138,7 +142,8 @@ export async function openSettingsContentOriginal({
   ]);
   assert.equal(sha256(wasm), ORIGINAL_SHA);
   assert.equal(sha256(js), JS_SHA);
-  const patched = appendSettingsConstructor(wasm, observationExports), measurements = [];
+  const patched = appendSettingsConstructor(wasm, observationExports, completeDropdowns);
+  const measurements = [];
   const state = await makeWorld(await WebAssembly.compile(patched.bytes), {
     hostImport(request) {
       const { module, name, args, exports } = request;
@@ -169,6 +174,10 @@ export async function openSettingsContentOriginal({
     put(at + 228, surface);
   };
   for (const at of [4649505, 4649482, 6244104, 5775561]) bytes[at] = 1;
+  if (completeDropdowns) {
+    bytes[6245124] = 1;
+    bytes[6245088] = 2;
+  }
   bytes[5775560] = Number(initialTouch);
   initializeContext(6243872, 9);
   e.observe_settingsConstruct(0, 0, 0, 0, 0);
@@ -226,7 +235,8 @@ export async function openSettingsContentOriginal({
   const measure = ({
     touch = false, observedTouch = false, storedDesktop = true, touchDevices = 0,
     selected = 0, limits = [640, 608, 640, 608], clip = [-10000, -10000, 20000, 20000],
-    target = 'wrapper', render = false,
+    target = 'wrapper', render = false, elapsed = 16,
+    transform = [1, 0, 0, 1, 0, 0], pixels = [0, 0],
   } = {}) => {
     assert(Number.isInteger(selected) && selected >= 0 && selected < 4);
     bytes[5775561] = 1;
@@ -238,8 +248,10 @@ export async function openSettingsContentOriginal({
     put(logical + 36, selected);
     e.observe_headerCopy(logical + 40, get(owner + 36) + selected * 32);
     initializeContext(context, 77);
+    transform.forEach((value, index) => number(context + index * 4, value));
+    pixels.forEach((value, index) => put(context + 220 + index * 4, value));
     limits.forEach((value, index) => number(constraints + index * 4, value));
-    view().setFloat64(constraints + 16, 16, true);
+    view().setFloat64(constraints + 16, elapsed, true);
     put(constraints + 24, context);
     [...clip, 0, 0].forEach((value, index) =>
       number(constraints + 28 + index * 4, value));
@@ -257,7 +269,8 @@ export async function openSettingsContentOriginal({
       opcode: command.opcode, operands: command.operands.map(operand => operand.value),
     }));
     return {
-      touch, observedTouch, storedDesktop, touchDevices, selected, limits, clip, target, render,
+      touch, observedTouch, storedDesktop, touchDevices, selected, limits, clip,
+      target, render, elapsed, transform, pixels,
       measured: floats(measured, 6),
       commands, commandsHex: raw.toString('hex'), commandsSha256: sha256(raw),
       drawCommands: normalizeHomeReadyCommands(commands),

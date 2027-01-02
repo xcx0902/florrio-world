@@ -54,10 +54,10 @@ function observe() {
         (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2;
       const point = transform.transformPoint({ x: centerX, y: centerY });
       globalThis.homeLabels[text] = {
-        x: point.x / devicePixelRatio,
-        y: point.y / devicePixelRatio,
+        x: point.x * this.canvas.clientWidth / this.canvas.width,
+        y: point.y * this.canvas.clientHeight / this.canvas.height,
         width: metrics.width * Math.hypot(transform.a, transform.b) /
-          devicePixelRatio,
+          (this.canvas.width / this.canvas.clientWidth),
       };
     }
     return fillText.call(this, text, x, y, ...rest);
@@ -169,9 +169,9 @@ async function readPixels(page) {
   return pixels;
 }
 
-async function selectGuest(page) {
-  await page.waitForFunction(() => globalThis.homeLabels?.['Play as guest']);
-  await clickLabel(page, 'Play as guest');
+async function selectGuest(page, label = 'Play as guest') {
+  await page.waitForFunction(label => globalThis.homeLabels?.[label], label);
+  await clickLabel(page, label);
 }
 
 async function checkDevice(device, nativeMode) {
@@ -367,7 +367,7 @@ async function checkChineseToolbarLinks(nativeMode) {
     await until(() => readClient(page),
       state => state?.hasConnectionToken && state.snapshotReceived &&
         state.nativeTick > 0, 'Chinese locale native Hello');
-    await selectGuest(page);
+    await selectGuest(page, '以游客身份游玩');
     if (nativeMode) {
       await until(() => readClient(page), state =>
         state?.guestSelected && state.profileReady && state.requestAck > 0 &&

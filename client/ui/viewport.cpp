@@ -38,7 +38,7 @@ UiViewport make_ui_viewport(PixelExtent pixels, float render_scale,
   return {pixels,
           {logical_extent(pixels.width, scale),
            logical_extent(pixels.height, scale)},
-          scale};
+          scale, render_scale};
 }
 
 }  // namespace florr::client::ui

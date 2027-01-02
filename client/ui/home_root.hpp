@@ -43,6 +43,10 @@ ButtonView home_root_toolbar_button(
     const HomeRootToolbarPlacement& placement, ButtonColor color,
     bool interactive, PageId page, PageId selected_page) noexcept;
 
+bool home_toolbar_icon_interacting(
+    const input::PointerTarget& target, input::InputGeneration generation,
+    const input::PointerTarget* focused) noexcept;
+
 float home_toolbar_tooltip_alpha(float current, bool pointer_current,
                                  bool hovered, PageId page,
                                  PageId selected_page,

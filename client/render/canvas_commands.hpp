@@ -7,6 +7,7 @@
 #include <span>
 #include <string_view>
 #include <type_traits>
+#include <unordered_map>
 
 namespace florr::client::render {
 
@@ -76,8 +77,16 @@ class CanvasCommands {
     free_gradient_count_ = 0;
     free_image_count_ = 0;
     free_path_count_ = 0;
+    surfaces_.clear();
   }
   std::size_t command_size() const noexcept { return size_; }
+  std::size_t surface_count() const noexcept { return surfaces_.size(); }
+  std::uint64_t surface_pixel_count() const noexcept {
+    std::uint64_t pixels{};
+    for (const auto& [id, extent] : surfaces_)
+      pixels += std::uint64_t{extent.width} * extent.height;
+    return pixels;
+  }
 
   // Composition and the current path.
   void save(std::uint32_t context) const noexcept;                 // f408
@@ -278,6 +287,8 @@ class CanvasCommands {
   mutable std::uint32_t free_gradient_count_{};
   mutable std::uint32_t free_image_count_{};
   mutable std::uint32_t free_path_count_{};
+  struct SurfaceExtent { std::uint32_t width{}, height{}; };
+  mutable std::unordered_map<std::uint32_t, SurfaceExtent> surfaces_;
 };
 
 }  // namespace florr::client::render

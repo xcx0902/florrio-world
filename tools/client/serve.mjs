@@ -2,6 +2,8 @@ import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { root, verifyReference } from './verify.mjs';
@@ -33,6 +35,7 @@ export async function startWorldHost({
   publishMs,
   tickPublishPipeline,
   cdn,
+  clientDirectory,
 } = {}) {
   cdn = normalizeCdnPrefix(cdn);
   if (catalog !== undefined) {
@@ -65,7 +68,34 @@ export async function startWorldHost({
     throw new Error('Invalid discovery fixture');
   const manifest = await verifyReference();
   const resources = await createResources(manifest);
-  const adapted = staticOnly ? null : adaptClient();
+  if (clientDirectory !== undefined) {
+    if (typeof clientDirectory !== 'string' || !clientDirectory.trim())
+      throw new Error('--client-dir requires a non-empty path');
+    for (const name of ['client.js', 'client.wasm']) {
+      const target = path.resolve(root, clientDirectory, name);
+      const bytes = await readFile(target);
+      resources.set('/' + name, {
+        ...resources.get('/' + name),
+        path: path.relative(root, target),
+        bytes: bytes.length,
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+        preview: bytes,
+      });
+    }
+  }
+  const adapted = staticOnly ? null : adaptClient(
+    clientDirectory === undefined ? undefined : { source: resources.get('/client.js').preview },
+  );
+  if (adapted && clientDirectory !== undefined) {
+    const javascript = resources.get('/client.js');
+    const wasm = resources.get('/client.wasm');
+    adapted.audit.original.path = javascript.path;
+    adapted.audit.wasm = {
+      changed: wasm.sha256 !== adapted.audit.wasm.sha256,
+      path: wasm.path,
+      sha256: wasm.sha256,
+    };
+  }
   const networkFixture = transport === undefined ? null : createNetworkFixture(transport);
   const csp = contentSecurityPolicy(cdn);
   let backendPort, backendOrigin, child;
@@ -436,6 +466,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       catalog: { type: 'string' },
       'rift-main-url': { type: 'string' },
       cdn: { type: 'string' },
+      'client-dir': { type: 'string' },
       'world-threads': { type: 'string', default: '0' },
       'tick-ms': { type: 'string' },
       'publish-ms': { type: 'string' },
@@ -450,12 +481,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     catalog: values.catalog,
     riftMainUrl: values['rift-main-url'],
     cdn: values.cdn,
+    clientDirectory: values['client-dir'],
     worldThreads: Number(values['world-threads']),
     tickMs: values['tick-ms'] === undefined ? undefined : Number(values['tick-ms']),
     publishMs: values['publish-ms'] === undefined ? undefined : Number(values['publish-ms']),
     tickPublishPipeline: values['tick-publish-pipeline'],
   });
   console.log(`World original client: ${host.url}`);
+  if (values['client-dir']) console.log(`World client directory: ${values['client-dir']}`);
   if (host.riftPublicKey) console.log(`Rift reward public key: ${host.riftPublicKey}`);
   if (host.cdn) console.log(`World CDN: ${host.cdn}`);
   const address = net.isIP(host.host) === 6 ? `[${host.host}]` : host.host;

@@ -2,7 +2,7 @@
 
 Requirements: [agent/AGENTS.md](agent/AGENTS.md), version 4.
 Authority: original build `52618caec8c835bda88ce34c17aa6214ef3f7f84`.
-Updated: 2026-12-31, Asia/Shanghai.
+Updated: 2027-01-02, Asia/Shanghai.
 
 The active user goal is stages **1A, 1B and 2**: complete homepage,
 operations/animations, original authorization/communication and entering
@@ -25,6 +25,53 @@ to it. Subsystem probes, fixtures and server interoperability do not establish
 complete original visual/protocol equivalence.
 
 ## Current Batch
+
+The January 2 homepage correction batch fixes the seven reported recovered
+client regressions:
+
+- Changelog uses the original 444-wide body and measured section heights
+  (full English document height `14997.9970703125`), framebuffer-coordinate
+  scrolling, original wheel normalization, physical scrollbar geometry and
+  panel-alpha fade. Its close/reopen state and bottom footer were checked in
+  browser.
+- Account uses the original purple shell (`#8e6bb5`, border `#735793`).
+- Toolbar registrations survive overlay pages, page descriptors remain
+  switchable/repeat-closeable, and focused Settings gear rotation follows the
+  original interaction rule and reset timing.
+- Settings uses the original composed centering and physical scroller domain.
+- Language selection resolves the original canonical/alias locale table and
+  takes effect after restart; Quality changes the framebuffer scale while
+  preserving logical dimensions.
+- Semicolon toggles the recovered debug overlay on an input edge, while text
+  input focus suppresses it. Timing sampling keeps the original 101-sample and
+  ten-frame formatting cadence.
+
+Final browser artifacts (production selection remains frozen):
+
+| Configuration | Directory | Wasm SHA-256 |
+| --- | --- | --- |
+| Diagnostic | `build/client/ui-corrections-diagnostic-20270102-v5` | `7724c95c6b390ccf89d6fb4f977e2a8544911fa710f4ee0d1cfe07f58da78bd1` |
+| Release | `build/client/ui-corrections-release-20270102-v4` | `983135930a1f0360410113f91ad8b15a148a1f86d8841e97dc93c5e1bc3a8a3e` |
+
+Final browser reports:
+
+- [Changelog](reports/client/ui-corrections-changelog-release-20270102-v6/report.json): five viewports, including Low Quality touch.
+- [Settings](reports/client/ui-corrections-settings-release-20270102-v5/report.json): four viewport/input-mode scenarios.
+- [Account](reports/client/ui-corrections-account-release-20270102-v5/report.json): five viewport/input-mode scenarios.
+- [Language, Quality and debug](reports/client/ui-corrections-preferences-debug-release-20270102-v4/report.json): locale startup/fallback, persisted selection after restart, framebuffer scaling and semicolon toggle.
+- [Original Changelog measurements](reports/client/changelog-layout-original-20270102.json)
+
+The final diagnostic/release owner suite passes 74/74. The complete
+`node tools/client/recovery/test-semantic.mjs core` run exits successfully,
+including native and Emscripten core cases. Final release browser checks above
+exit successfully and retain screenshots and state assertions.
+
+Focused evidence:
+[Homepage UI corrections](docs/client/recovery/home-ui-corrections-20270102.md),
+[Changelog layout](docs/client/recovery/changelog-layout-evidence.md),
+[Settings alignment](docs/client/recovery/settings-composed-alignment-evidence.md),
+[Account and gear](docs/client/recovery/account-settings-icon-corrections.md),
+[Preferences and debug](agent/client-analysis/ui-preferences-debug-20270102.md).
 
 `SessionWorldOwner` now owns queued snapshots, playback time, view-camera
 animation owners and scene-frame state. A frozen decode clock gives every

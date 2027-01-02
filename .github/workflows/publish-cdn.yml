@@ -2,8 +2,8 @@ name: Publish CDN assets
 
 on:
   push:
-    branches-ignore:
-      - cdn
+    branches:
+      - online
     # Include the exporter's inputs as well as the public assets themselves.
     paths:
       - '.github/workflows/publish-cdn.yml'
@@ -30,7 +30,7 @@ on:
 permissions:
   contents: write
 
-# All source branches publish to the same destination; serialize their writes.
+# Serialize CDN publications from the online branch.
 concurrency:
   group: publish-cdn
   cancel-in-progress: false

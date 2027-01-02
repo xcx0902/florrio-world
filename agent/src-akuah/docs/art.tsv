@@ -1,0 +1,203 @@
+category	id	sid	lookup	factory_id	factory	world_draw_id	world_draw	icon_draw_id	icon_draw	release_id	layout_id	count_id	group_id
+mob	1	rock	artrock	7790	makemobrock	7364	artrock	912	iconsharedmob912	7366			
+mob	2	cactus	artcactus	7789	makemobcactus	7370	artcactus	1601	iconsharedmob1601	7372			
+mob	3	ladybug	artladybug	1612	makemobladybug	7385	artladybug	709	iconsharedmob709	363			
+mob	4	bee	artbee	7788	makemobbee	7378	artbee	709	iconsharedmob709	363			
+mob	5	ant_baby	artbabyant	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	6	ant_worker	artworkerant	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	7	ant_soldier	artsoldierant	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	8	ant_queen	artqueenant	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	9	ant_hole	artholeant	1611	makemobinsectnests	7449	artinsectnests	709	iconsharedmob709	363			
+mob	10	beetle	artbeetle	1094	makemobbeetle	7650	artbeetle	7632	iconsharedmob7632	363			
+mob	11	hornet	arthornet	1286	makemobhornetsandwasps	7529	arthornetsandwasps	7513	iconsharedmob7513	363			
+mob	12	centipede	artcentipede	857	makemobcentipede	7489	artcentipede	7488	iconsharedmob7488	363			
+mob	13	centipede_body	artcentipedebody	857	makemobcentipede	7489	artcentipede	7488	iconsharedmob7488	363			
+mob	14	centipede_evil	artcentipedeevil	857	makemobcentipede	7489	artcentipede	7488	iconsharedmob7488	363			
+mob	15	centipede_evil_body	artcentipedeevilbody	857	makemobcentipede	7489	artcentipede	7488	iconsharedmob7488	363			
+mob	16	centipede_desert	artcentipededesert	857	makemobcentipede	7489	artcentipede	7488	iconsharedmob7488	363			
+mob	17	centipede_desert_body	artcentipededesertbody	857	makemobcentipede	7489	artcentipede	7488	iconsharedmob7488	363			
+mob	18	square	artsquare	7786	makemobsquare	7380	artsquare	709	iconsharedmob709	363			
+mob	19	ladybug_dark	artladybugdark	1612	makemobladybug	7385	artladybug	709	iconsharedmob709	363			
+mob	20	ladybug_shiny	artladybugshiny	1612	makemobladybug	7385	artladybug	709	iconsharedmob709	363			
+mob	21	spider	artspider	1610	makemobspider	7537	artspider	709	iconsharedmob709	363			
+mob	22	scorpion	artscorpion	7785	makemobscorpion	7392	artscorpion	7387	iconscorpion	363			
+mob	23	fire_ant_soldier	artfireantsoldier	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	24	fire_ant_burrow	artfireantburrow	1611	makemobinsectnests	7449	artinsectnests	709	iconsharedmob709	363			
+mob	25	sandstorm	artsandstorm	7784	makemobsandstorm	7397	artsandstorm	1090	iconsharedmob1090	363			
+mob	26	bubble	artbubble	7783	makemobbubble	7398	artbubble	2522	iconsharedmob2522	363			
+mob	27	bumble_bee	artbumblebee	7781	makemobbumblebee	7401	artbumblebee	709	iconsharedmob709	363			
+mob	28	shell	artshell	7780	makemobshell	7405	artshell	912	iconsharedmob912	363			
+mob	29	starfish	artstarfish	7779	makemobstarfish	7408	artstarfish	912	iconsharedmob912	363			
+mob	30	crab	artcrab	2557	makemobcrab	7569	artcrab	912	iconsharedmob912	363			
+mob	31	jellyfish	artjellyfish	7778	makemobjellyfish	7410	artjellyfish	2522	iconsharedmob2522	363			
+mob	32	digger	artdigger	7777	makemobdigger	7413	artdigger	1090	iconsharedmob1090	363			
+mob	33	sponge	artsponge	7776	makemobsponge	7419	artsponge	912	iconsharedmob912	363			
+mob	34	leech	artleech	2556	makemobleech	7423	artleech	1601	iconsharedmob1601	363			
+mob	35	leech_body	artleechbody	2556	makemobleech	7423	artleech	1601	iconsharedmob1601	363			
+mob	36	dandelion	artdandelion	7775	makemobdandelion	7425	artdandelion	1601	iconsharedmob1601	363			
+mob	37	fire_ant_baby	artfireantbaby	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	38	fire_ant_worker	artfireantworker	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	39	fire_ant_queen	artfireantqueen	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	40	ant_egg	arteggant	1609	makemobinsecteggs	7453	artinsecteggs	709	iconsharedmob709	363			
+mob	41	fire_ant_egg	artfireantegg	1609	makemobinsecteggs	7453	artinsecteggs	709	iconsharedmob709	363			
+mob	42	fly	artfly	7774	makemobfly	7428	artfly	1090	iconsharedmob1090	363			
+mob	43	leafbug	artleafbug	2555	makemobleafbug	7555	artleafbug	7544	iconsharedmob7544	363			
+mob	44	mantis	artmantis	7773	makemobmantis	7441	artmantis	7431	iconmantis	363			
+mob	45	termite_baby	arttermitebaby	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	46	termite_worker	arttermiteworker	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	47	termite_soldier	arttermitesoldier	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	48	termite_overmind	arttermiteovermind	7772	makemobtermiteovermind	7446	arttermiteovermind	7445	icontermiteovermind	363			
+mob	49	termite_mound	arttermitemound	1611	makemobinsectnests	7449	artinsectnests	709	iconsharedmob709	363			
+mob	50	termite_egg	arttermiteegg	1609	makemobinsecteggs	7453	artinsecteggs	709	iconsharedmob709	363			
+mob	51	bush	artbush	7771	makemobbush	7459	artbush	912	iconsharedmob912	363			
+mob	52	roach	artroach	7770	makemobroach	7473	artroach	7463	iconroach	363			
+mob	53	moth	artmoth	7769	makemobmoth	7475	artmoth	709	iconsharedmob709	363			
+mob	54	firefly	artfirefly	2554	makemobfirefly	7498	artfirefly	1090	iconsharedmob1090	363			
+mob	55	beetle_hel	artbeetlehel	1094	makemobbeetle	7650	artbeetle	7632	iconsharedmob7632	363			
+mob	56	wasp	artwasp	1286	makemobhornetsandwasps	7529	arthornetsandwasps	7513	iconsharedmob7513	363			
+mob	57	dummy	artdummy	7768	makemobdummy	7476	artdummy	1090	iconsharedmob1090	363			
+mob	58	spider_hel	artspiderhel	1610	makemobspider	7537	artspider	709	iconsharedmob709	363			
+mob	59	centipede_hel	artcentipedehel	857	makemobcentipede	7489	artcentipede	7488	iconsharedmob7488	363			
+mob	60	centipede_hel_body	artcentipedehelbody	857	makemobcentipede	7489	artcentipede	7488	iconsharedmob7488	363			
+mob	61	wasp_hel	artwasphel	1286	makemobhornetsandwasps	7529	arthornetsandwasps	7513	iconsharedmob7513	363			
+mob	62	trader	arttrader	7767	makemobtrader	7493	arttrader	366	webrtcproxyclosed	363			
+mob	63	gambler	artgambler	7765	makemobgambler	7496	artgambler	7495	icongambler	363			
+mob	64	oracle	artoracle	7764	makemoboracle	7497	artoracle	366	webrtcproxyclosed	363			
+mob	65	firefly_magic	artfireflymagic	2554	makemobfirefly	7498	artfirefly	1090	iconsharedmob1090	363			
+mob	66	titan	arttitan	7763	makemobtitan	7502	arttitan	366	webrtcproxyclosed	363			
+mob	67	beetle_nazar	artbeetlenazar	1094	makemobbeetle	7650	artbeetle	7632	iconsharedmob7632	363			
+mob	68	worm	artworm	7762	makemobworm	7504	artworm	709	iconsharedmob709	363			
+mob	69	worm_guts	artwormguts	7761	makemobwormguts	7508	artwormguts	912	iconsharedmob912	363			
+mob	70	mecha_flower	artmechaflower	7760	makemobmechaflower	7512	artmechaflower	7511	iconmechaflower	363			
+mob	71	wasp_mecha	artwaspmecha	1286	makemobhornetsandwasps	7529	arthornetsandwasps	7513	iconsharedmob7513	363			
+mob	72	spider_mecha	artspidermecha	1610	makemobspider	7537	artspider	709	iconsharedmob709	363			
+mob	73	leafbug_shiny	artleafbugshiny	2555	makemobleafbug	7555	artleafbug	7544	iconsharedmob7544	363			
+mob	74	crab_mecha	artcrabmecha	2557	makemobcrab	7569	artcrab	912	iconsharedmob912	363			
+mob	75	assembler	artassembler	7759	makemobassembler	7608	artassembler	7576	iconassembler	363			
+mob	76	barrel	artbarrel	7758	makemobbarrel	2533	artbarrel	7611	iconbarrel	363			
+mob	77	beetle_mummy	artbeetlemummy	1094	makemobbeetle	7650	artbeetle	7632	iconsharedmob7632	363			
+mob	78	beetle_pharaoh	artbeetlepharaoh	1094	makemobbeetle	7650	artbeetle	7632	iconsharedmob7632	363			
+mob	79	tomb	arttomb	7757	makemobtomb	7657	arttomb	709	iconsharedmob709	363			
+mob	80	silverfish	artsilverfish	7756	makemobsilverfish	7660	artsilverfish	709	iconsharedmob709	363			
+mob	81	garbage	artgarbage	7754	makemobgarbage	7665	artgarbage	7663	icongarbage	363			
+mob	82	ant_soldier_diver	artdiversoldierant	710	makemobantsandtermites	7670	artantsandtermites	709	iconsharedmob709	363			
+mob	83	ghost	artghost	7753	makemobghost	7678	artghost	7676	iconghost	363			
+mob	84	crystal	artcrystal	7752	makemobcrystal	7747	artcrystal	366	webrtcproxyclosed	363			
+petal	1	basic	petalbasic	4765	makepetalbasic						1042	3804	3776
+petal	2	light	petallight	4776	makepetallight						434	3804	3776
+petal	3	rock	petalrock	4787	makepetalrock						1042	3804	3776
+petal	4	square	petalsquare	4798	makepetalsquare						1042	3804	3776
+petal	5	rose	petalrose	4809	makepetalrose						434	3804	3776
+petal	6	stinger	petalstinger	4820	makepetalstinger						434	3804	1100
+petal	7	iris	petaliris	4831	makepetaliris						434	3804	3776
+petal	8	wing	petalwing	4842	makepetalwing						434	3804	3776
+petal	9	missile	petalmissile	4853	makepetalmissile						1042	3804	3776
+petal	10	grapes	petalgrapes	4864	makepetalgrapes						434	3804	2614
+petal	11	cactus	petalcactus	4875	makepetalcactus						1042	3804	3776
+petal	12	faster	petalfaster	4886	makepetalfaster						434	3804	3776
+petal	13	bubble	petalbubble	4897	makepetalbubble						1042	3804	3776
+petal	14	pollen	petalpollen	4908	makepetalpollen						434	3804	3776
+petal	15	dandelion	petaldandelion	4919	makepetaldandelion						434	3804	3776
+petal	16	beetle_egg	petalbeetleegg	4930	makepetalbeetleegg						1042	3804	3776
+petal	17	antennae	petalantennae	4754	makepetalantennae						1042	3804	3776
+petal	18	heavy	petalheavy	4733	makepetalheavy						1042	3804	3776
+petal	19	yin_yang	petalyinyang	4722	makepetalyinyang						1042	3804	3776
+petal	20	web	petalweb	2273	makepetalwebandelectricweb						1042	3804	3776
+petal	21	honey	petalhoney	4700	makepetalhoney						1042	3804	3776
+petal	22	leaf	petalleaf	4623	makepetalleaf						1042	3804	3776
+petal	23	salt	petalsalt	4634	makepetalsalt						1042	3804	3776
+petal	24	rice	petalrice	4645	makepetalrice						434	3804	3776
+petal	25	corn	petalcorn	4656	makepetalcorn						1042	3804	3776
+petal	26	sand	petalsand	4667	makepetalsand						434	3804	2503
+petal	27	pincer	petalpincer	4678	makepetalpincer						434	3804	3776
+petal	28	yucca	petalyucca	4689	makepetalyucca						1042	3804	3776
+petal	29	magnet	petalmagnet	4612	makepetalmagnet						1042	3804	3776
+petal	30	yggdrasil	petalyggdrasil	4601	makepetalyggdrasil						1042	3804	3776
+petal	31	starfish	petalstarfish	4513	makepetalstarfish						1042	3804	3776
+petal	32	pearl	petalpearl	4524	makepetalpearl						1042	3804	3776
+petal	33	lightning	petallightning	4535	makepetallightning						1042	3804	3776
+petal	34	jelly	petaljelly	4546	makepetaljelly						1042	3804	3776
+petal	35	claw	petalclaw	4557	makepetalclaw						434	3804	3776
+petal	36	shell	petalshell	4568	makepetalshell						1042	3804	3776
+petal	37	cutter	petalcutter	4579	makepetalcutter						1042	3804	3776
+petal	38	dahlia	petaldahlia	4590	makepetaldahlia						434	3804	2503
+petal	39	uranium	petaluranium	4502	makepetaluranium						1042	3804	3776
+petal	40	sponge	petalsponge	4468	makepetalsponge						1042	3804	3776
+petal	41	soil	petalsoil	4479	makepetalsoil						1042	3804	3776
+petal	42	fang	petalfang	4491	makepetalfang						1042	3804	3776
+petal	43	third_eye	petalthirdeye	4457	makepetalthirdeye						1042	3804	3776
+petal	44	peas	petalpeas	4446	makepetalpeas						434	3804	2614
+petal	45	stick	petalstick	4435	makepetalstick						1042	3804	3776
+petal	46	clover	petalclover	4424	makepetalclover						1042	3804	3776
+petal	47	powder	petalpowder	4413	makepetalpowder						1042	3804	3776
+petal	48	air	petalair	4402	makepetalair						1042	3804	3776
+petal	49	basil	petalbasil	4392	makepetalbasil						434	3804	3776
+petal	50	orange	petalorange	4159	makepetalorange						434	3804	7323
+petal	51	ant_egg	petaleggant	4170	makepetaleggant						434	3804	3776
+petal	52	poo	petalpoo	4181	makepetalpoo						1042	3804	3776
+petal	53	relic	petalrelic	4192	makepetalrelic						1042	3804	3776
+petal	54	lotus	petallotus	4203	makepetallotus						1042	3804	3776
+petal	55	bulb	petalbulb	4214	makepetalbulb						1042	3804	3776
+petal	56	cotton	petalcotton	4225	makepetalcotton						1042	3804	3776
+petal	57	carrot	petalcarrot	4236	makepetalcarrot						1042	3804	3776
+petal	58	bone	petalbone	4247	makepetalbone						461	3804	3776
+petal	59	plank	petalplank	4258	makepetalplank						461	3804	3776
+petal	60	tomato	petaltomato	4270	makepetaltomato						1042	3804	3776
+petal	61	mark	petalmark	4281	makepetalmark						1042	3804	3776
+petal	62	rubber	petalrubber	4292	makepetalrubber						1042	3804	3776
+petal	63	blood_stinger	petalbloodstinger	4303	makepetalbloodstinger						434	3804	1100
+petal	64	bur	petalbur	4314	makepetalbur						1042	3804	3776
+petal	65	root	petalroot	4325	makepetalroot						1042	3804	3776
+petal	66	ankh	petalankh	4336	makepetalankh						1042	3804	3776
+petal	67	dice	petaldice	4347	makepetaldice						1042	3804	3776
+petal	68	talisman	petaltalisman	4358	makepetaltalisman						1042	3804	3776
+petal	69	battery	petalbattery	4369	makepetalbattery						1042	3804	3776
+petal	70	amulet	petalamulet	4381	makepetalamulet						1042	3804	3776
+petal	71	compass	petalcompass	4147	makepetalcompass						1042	3804	3776
+petal	72	disc	petaldisc	4114	makepetaldisc						1042	3804	3776
+petal	73	shovel	petalshovel	4125	makepetalshovel						461	3804	3776
+petal	74	coin	petalcoin	4136	makepetalcoin						1042	3804	3776
+petal	75	chip	petalchip	4103	makepetalchip						1042	3804	3776
+petal	76	card	petalcard	4092	makepetalcard						1042	3804	3776
+petal	77	moon	petalmoon	4081	makepetalmoon						1042	3804	3776
+petal	78	privet	petalprivet	4059	makepetalprivet						434	3804	3776
+petal	79	glass	petalglass	4070	makepetalglass						1042	3804	3776
+petal	80	corruption	petalcorruption	4048	makepetalcorruption						1042	3804	3776
+petal	81	orb	petalorb	4002	makepetalorb						1042	3804	3776
+petal	82	blueberries	petalblueberries	4005	makepetalblueberries						434	3804	2614
+petal	83	magic_cotton	petalmagiccotton	4009	makepetalmagiccotton						1042	3804	3776
+petal	84	magic_stinger	petalmagicstinger	4014	makepetalmagicstinger						434	3804	1100
+petal	85	magic_leaf	petalmagicleaf	4025	makepetalmagicleaf						1042	3804	3776
+petal	86	magic_cactus	petalmagiccactus	4036	makepetalmagiccactus						1042	3804	3776
+petal	87	magic_eye	petalmagiceye	4001	makepetalmagiceye						1042	3804	3776
+petal	88	magic_missile	petalmagicmissile	3992	makepetalmagicmissile						1042	3804	3776
+petal	89	magic_stick	petalmagicstick	3982	makepetalmagicstick						1042	3804	3776
+petal	90	coral	petalcoral	3966	makepetalcoral						434	461	2653
+petal	91	magic_bubble	petalmagicbubble	3970	makepetalmagicbubble						1042	3804	3776
+petal	92	nazar	petalnazar	3979	makepetalnazar						1042	3804	3776
+petal	93	mimic	petalmimic	3961	makepetalmimic						1042	3804	3776
+petal	94	mjolnir	petalmjolnir	3951	makepetalmjolnir						434	2672	1100
+petal	95	mecha_missile	petalmechamissile	3940	makepetalmechamissile						1042	3804	3776
+petal	96	wax	petalwax	3934	makepetalwax						1042	3804	3776
+petal	97	golden_leaf	petalgoldenleaf	3925	makepetalgoldenleaf						1042	3804	3776
+petal	98	cog	petalcog	3920	makepetalcog						1042	3804	3776
+petal	99	monstera	petalmonstera	3912	makepetalmonstera						1042	3804	3776
+petal	100	mecha_antennae	petalmechaantennae	3908	makepetalmechaantennae						1042	3804	3776
+petal	101	laser	petallaser	3897	makepetallaser						1042	3804	3776
+petal	102	domino	petaldomino	3903	makepetaldomino						1042	3804	3776
+petal	103	bandage	petalbandage	3892	makepetalbandage						1042	3804	3776
+petal	104	pharaoh_crown	petalpharaohcrown	3888	makepetalpharaohcrown						1042	3804	3776
+petal	105	totem	petaltotem	3875	makepetaltotem						1042	3804	3776
+petal	106	triangle	petaltriangle	3882	makepetaltriangle						1042	3804	3776
+petal	107	electric_web	petalelectricweb	2273	makepetalwebandelectricweb						1042	3804	3776
+petal	108	sacrifice	petalsacrifice	3871	makepetalsacrifice						1042	3804	3776
+petal	109	sawblade	petalsawblade	3865	makepetalsawblade						1042	3804	3776
+petal	110	clay	petalclay	3849	makepetalclay						1042	3804	3776
+petal	111	dust	petaldust	3854	makepetaldust						434	3804	2776
+petal	112	broccoli	petalbroccoli	3859	makepetalbroccoli						1042	3804	3776
+petal	113	lentil	petallentil	3860	makepetallentil						1042	3804	3776
+petal	114	dead_leaf	petaldeadleaf	3844	makepetaldeadleaf						1042	3804	3776
+petal	115	splitter	petalsplitter	3836	makepetalsplitter						1042	3804	3776
+petal	116	goggles	petalgoggles	3837	makepetalgoggles						1042	3804	3776
+petal	117	bean	petalbean	3841	makepetalbean						1042	3804	3776
+petal	118	champion_crown	petalchampioncrown	3830	makepetalchampioncrown						1042	3804	3776

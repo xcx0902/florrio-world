@@ -19,6 +19,7 @@ struct UiViewport {
   PixelExtent pixels;
   PixelExtent logical;
   float scale{};
+  float render_scale{1.0f};
 };
 
 float render_resolution_scale(std::uint8_t quality) noexcept;

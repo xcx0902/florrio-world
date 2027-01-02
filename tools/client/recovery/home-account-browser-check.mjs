@@ -27,7 +27,7 @@ function observe() {
   const rect = CanvasRenderingContext2D.prototype.rect;
   CanvasRenderingContext2D.prototype.rect = function(x, y, width, height) {
     if (this.canvas.id === 'canvas' && x === 0 && y === 0 &&
-        this.fillStyle === '#aaaaaa' &&
+        this.fillStyle === '#8e6bb5' &&
         width > 100 && height > 100) {
       const transform = this.getTransform();
       const origin = transform.transformPoint({ x, y });

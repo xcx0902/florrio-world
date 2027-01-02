@@ -79,7 +79,8 @@ class TitleScene {
 
   void set_surface(std::uint32_t surface) noexcept { surface_ = surface; }
   void resize(ui::PixelExtent pixels,
-              ui::UiDevice device = ui::UiDevice::desktop) noexcept;
+              ui::UiDevice device = ui::UiDevice::desktop,
+              float render_scale = 1.0f) noexcept;
   void set_state(const TitleSceneState& state) noexcept;
   void set_selection(const net::IdentityInputs& identity,
                      ui::HomeTitleStage stage) noexcept;

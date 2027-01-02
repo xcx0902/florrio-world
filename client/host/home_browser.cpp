@@ -17,6 +17,7 @@
 #include "core/changelog_source.hpp"
 #include "core/frame_lifecycle.hpp"
 #include "core/localization.hpp"
+#include "core/locale_selection.hpp"
 #include "core/account_authorization.hpp"
 #include "core/experience.hpp"
 #include "core/nickname_input.hpp"
@@ -33,6 +34,7 @@
 #include "ui/nickname_submission.hpp"
 #include "ui/account_page.hpp"
 #include "ui/changelog_page.hpp"
+#include "ui/debug_overlay.hpp"
 #include "ui/settings_browser_preferences.hpp"
 #include "ui/settings_page.hpp"
 
@@ -49,6 +51,7 @@
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <unistd.h>
 
 namespace florr::client::browser {
 namespace {
@@ -197,21 +200,7 @@ class HomeApplication {
           return static_cast<HomeApplication*>(user)->transport_.enqueue(command)
               .has_value();
         }});
-    constexpr std::array<std::string_view, 10> keys{
-        "UI/Login/PlayAsGuest", "UI/Login/SignInPasskey",
-        "UI/Login/SignInDiscord", "UI/Login/SignInApple",
-        "UI/Login/Linked", "UI/Login/LinkPasskey", "UI/Login/GuestInfo",
-        "UI/Title/Connecting", "UI/Title/LoggingIn", "UI/Title/Loading"};
-    std::array<std::string*, 10> values{
-        &title_state_.guest_text, &title_state_.passkey_text,
-        &title_state_.discord_text, &title_state_.apple_text,
-        &title_state_.linked_text, &title_state_.link_passkey_text,
-        &title_state_.guest_info_text, &title_state_.connecting_text,
-        &title_state_.logging_in_text, &title_state_.loading_text};
-    for (std::size_t i = 0; i < keys.size(); ++i) {
-      const auto result = catalog_.translate(keys[i]);
-      if (result.ok()) *values[i] = result.text;
-    }
+    refresh_title_labels();
     refresh_settings_labels();
     settings_page_.set_callbacks(
         {this, [](void* user, std::string_view url) {
@@ -362,6 +351,28 @@ class HomeApplication {
           app.application_clock());
     };
     title_.set_providers(title);
+  }
+
+  void refresh_title_labels() {
+    constexpr std::array<std::string_view, 10> keys{
+        "UI/Login/PlayAsGuest", "UI/Login/SignInPasskey",
+        "UI/Login/SignInDiscord", "UI/Login/SignInApple",
+        "UI/Login/Linked", "UI/Login/LinkPasskey", "UI/Login/GuestInfo",
+        "UI/Title/Connecting", "UI/Title/LoggingIn", "UI/Title/Loading"};
+    std::array<std::string*, 10> values{
+        &title_state_.guest_text, &title_state_.passkey_text,
+        &title_state_.discord_text, &title_state_.apple_text,
+        &title_state_.linked_text, &title_state_.link_passkey_text,
+        &title_state_.guest_info_text, &title_state_.connecting_text,
+        &title_state_.logging_in_text, &title_state_.loading_text};
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+      const auto result = catalog_.translate(keys[i]);
+      if (result.ok()) *values[i] = result.text;
+    }
+    nickname_prompt_.refresh_labels();
+    if (text_host_ready_) passkey_prompt_.refresh_labels();
+    ready_scene_.refresh_labels();
+    title_.set_state(title_state_);
   }
 
   void refresh_settings_labels() {
@@ -833,6 +844,16 @@ class HomeApplication {
   void configure_browser(const std::string& language, bool mobile,
                          bool touch, bool passkey) noexcept {
     if (disposed_) return;
+    if (!lifecycle_.initialized()) {
+      const auto preference = local_storage_
+          ? local_storage_->read("florrio_lang") : std::nullopt;
+      const std::optional<std::string_view> preferred = preference
+          ? std::optional<std::string_view>(*preference) : std::nullopt;
+      (void)catalog_.select_locale(core::select_startup_locale(
+          preferred, browser_languages_.empty() ? language : browser_languages_));
+      refresh_title_labels();
+      refresh_settings_labels();
+    }
     title_state_.browser_language_is_zh = language.starts_with("zh");
     title_state_.mobile_user_agent = mobile;
     touch_device_registered_ |= touch;
@@ -843,6 +864,10 @@ class HomeApplication {
     scene_.set_state(state);
     title_.set_state(title_state_);
     refresh_home_state();
+  }
+
+  void browser_languages(const std::string& languages) {
+    if (!disposed_ && !lifecycle_.initialized()) browser_languages_ = languages;
   }
 
   void resize(std::int32_t width, std::int32_t height,
@@ -888,7 +913,8 @@ class HomeApplication {
   void pointer(float x, float y, bool down, bool pressed, bool released,
                bool secondary_pressed) noexcept {
     if (disposed_) return;
-    scene_.pointer({{x, y}, down, pressed, released, secondary_pressed});
+    scene_.pointer({{x * render_scale_, y * render_scale_},
+                    down, pressed, released, secondary_pressed});
   }
 
   void register_touch_device() noexcept {
@@ -955,6 +981,9 @@ class HomeApplication {
     result.set("logicalWidth", scene_.viewport().logical.width);
     result.set("logicalHeight", scene_.viewport().logical.height);
     result.set("scale", scene_.viewport().scale);
+    result.set("renderScale", scene_.viewport().render_scale);
+    result.set("locale", std::string(catalog_.locale()));
+    result.set("debugEnabled", debug_overlay_.enabled());
     result.set("registeredTargets", scene_.input_registry().registration_count());
     result.set("settingsAlpha", scene_.settings_state().alpha);
     result.set("textHostReady", text_host_ready_);
@@ -1763,9 +1792,16 @@ class HomeApplication {
                 app.reset_native_owner(0);
                 app.native_restart_pending_ = true;
               }
-              if (!app.surface_pending_) return;
-              app.scene_.resize(app.pending_extent_, app.pending_device_);
-              app.title_.resize(app.pending_extent_, app.pending_device_);
+              const auto quality = app.settings_preferences_
+                  ? app.settings_preferences_->preferences().state().local.quality : 2u;
+              const float scale = ui::render_resolution_scale(quality);
+              if (!app.surface_pending_ && scale == app.render_scale_) return;
+              app.render_scale_ = scale;
+              const ui::PixelExtent pixels{
+                  static_cast<std::int32_t>(app.pending_extent_.width * scale),
+                  static_cast<std::int32_t>(app.pending_extent_.height * scale)};
+              app.scene_.resize(pixels, app.pending_device_, scale);
+              app.title_.resize(pixels, app.pending_device_, scale);
               app.surface_pending_ = false;
             },
             [](void* user, const core::FrameTiming& timing) noexcept {
@@ -1813,6 +1849,7 @@ class HomeApplication {
                   app.scene_.frame(delta_ms);
                   if (!app.nickname_prompt_.rendered())
                     app.hide_nickname_input();
+                  app.draw_debug(delta_ms);
                   app.toolbar_renderer_.flush_tooltips(
                       app.scene_.commands(), app.scene_.viewport());
                 }
@@ -1835,6 +1872,24 @@ class HomeApplication {
     const auto bytes = scene_.commands().command_bytes();
     flush_(emscripten::val(emscripten::typed_memory_view(
         bytes.size(), reinterpret_cast<const std::uint8_t*>(bytes.data()))));
+  }
+
+  void draw_debug(double delta_ms) noexcept {
+    const auto* focused = scene_.input_registry().focused_target();
+    const bool text_focused = nickname_focused_ ||
+        (focused && focused->cursor == input::CursorStyle::text);
+    const bool toggle_pressed =
+        scene_.keyboard().state(input::keys::semicolon).pressed;
+    // Sample the allocator break only when the original formats its timing row.
+    const auto memory_kb = debug_overlay_.memory_sample_due(toggle_pressed, text_focused)
+        ? reinterpret_cast<std::uintptr_t>(::sbrk(0)) >> 10 : 0;
+    debug_overlay_.frame(toggle_pressed,
+                         text_focused, application_time(), delta_ms,
+                         memory_kb, scene_.viewport());
+    if (!debug_overlay_.enabled()) return;
+    const auto counts = world_.debug_entity_counts();
+    debug_overlay_.render(scene_.commands(), text_measurer_, scene_.viewport(),
+        {counts.created, counts.changed, counts.deleted, counts.unknown, counts.total});
   }
 
   HomeScene scene_;
@@ -1861,6 +1916,7 @@ class HomeApplication {
   render::TextMeasurer text_measurer_;
   ui::SettingsPage settings_page_;
   ui::ChangelogPage changelog_page_;
+  ui::DebugOverlay debug_overlay_;
   std::optional<ui::AccountPage> account_page_;
   HomeToolbarRenderer toolbar_renderer_;
   HomeNicknamePrompt nickname_prompt_;
@@ -1899,6 +1955,8 @@ class HomeApplication {
   core::OAuth2StateGenerator oauth2_state_{};
   std::optional<ui::SettingsBrowserPreferences> settings_preferences_;
   std::string prepared_settings_realm_;
+  std::string browser_languages_;
+  float render_scale_{1.0f};
   NicknameInputHost nickname_input_host_{};
   PasskeyHost passkey_host_{};
   ui::PixelExtent pending_extent_{};
@@ -1991,6 +2049,7 @@ EMSCRIPTEN_BINDINGS(home_browser) {
       .function("socketClosed", &HomeApplication::socket_closed)
       .function("socketMessage", &HomeApplication::socket_message)
       .function("configureBrowser", &HomeApplication::configure_browser)
+      .function("browserLanguages", &HomeApplication::browser_languages)
       .function("resize", &HomeApplication::resize)
       .function("start", &HomeApplication::start)
       .function("frame", &HomeApplication::frame)
