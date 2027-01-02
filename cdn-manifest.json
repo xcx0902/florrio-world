@@ -1710,8 +1710,8 @@
     {
       "path": "client.wasm",
       "contentType": "application/wasm",
-      "bytes": 10097331,
-      "sha256": "4d9ad59a769043afcb167b7ef3da5bb36ec162ee94b015700146623687fef578"
+      "bytes": 10081979,
+      "sha256": "ce9f4ae1be81ae8218922d0f3987564997d656efd30d9aaa5c8416fdcfa4ec6a"
     },
     {
       "path": "favicon-16x16.png",
