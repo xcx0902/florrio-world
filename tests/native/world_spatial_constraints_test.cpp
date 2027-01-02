@@ -751,6 +751,29 @@ void recorded_flower_movement() {
   }
 }
 
+void hel_centipede_spawn_avoids_player() {
+  auto instance = world();
+  const auto* owner = instance->players().find_account(core::AccountId(1));
+  auto* body = instance->bodies().find(owner->body);
+  body->position = {300, 300};
+  instance->profile(owner->body)->previous_position = {300, 300};
+  instance->profile(owner->body)->knockback = {};
+  const auto before = instance->visible_entities().size();
+  instance->spawn_mob_from_catalog(w::Mob::centipede_hel, w::Rarity::epic, {600, 300});
+  check(instance->visible_entities().size() > before + 1,
+        "Hel centipede spawns its body chain");
+  // The chain reaches from the head across the player's position. It must
+  // bend around the player instead of spawning overlapping bodies that shove
+  // the player away on the first collision pass.
+  check_geometry(*instance);
+  for (int tick = 0; tick < 5; ++tick) {
+    instance->step(0.05);
+    check_geometry(*instance);
+  }
+  check(std::abs(body->position.x - 300) < 1e-6 && std::abs(body->position.y - 300) < 1e-6,
+        "spawning a Hel centipede must not shove a nearby player");
+}
+
 void segments_and_summons() {
   auto instance = world();
   instance->spawn_mob_from_catalog(w::Mob::centipede, w::Rarity::common, {40, 250});
@@ -988,6 +1011,7 @@ int main() {
     large_mobs_traverse_narrow_corridors();
     small_mobs_keep_their_wall_clearance();
     steering_uses_retained_contact_velocity();
+    hel_centipede_spawn_avoids_player();
     segments_and_summons();
     growth_near_walls();
     occupied_transfer_landing();

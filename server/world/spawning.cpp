@@ -1144,13 +1144,11 @@ core::EntityId WorldInstance::spawn_mob_with_radius(Mob kind, Rarity rarity, cor
         const double spacing = (previous_radius + segment_radius) *
                                (centipede ? 1 / 1.1 : kind == Mob::leech ? .8 : 1);
         std::optional<core::Vec2> segment_position;
-        if (kind == Mob::centipede_hel) {
-          const auto candidate = previous + direction * spacing;
-          if (map_->mob_blocked(candidate, segment_radius)) break;
-          segment_position = candidate;
-        } else if (linked) {
+        if (linked) {
           // Bend around walls and other bodies before falling back to a
           // nearby free point. Only the immediate predecessor may overlap.
+          // Hel centipedes use the same placement as the other chain mobs:
+          // checking only terrain let their segments spawn inside players.
           for (int i = 0; i < 16; ++i) {
             const int turn = i % 2 ? (i + 1) / 2 : -i / 2;
             const auto heading = core::rotate(direction, turn * tau / 16);

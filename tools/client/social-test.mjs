@@ -149,7 +149,25 @@ async function account(name, rarity = 0) {
       return original.call(this, text, ...args);
     };
   });
-  await clickLabel(client, 'Ready');
+  const entered = async () => (await serverState()).connections.some(value =>
+    value.session.playing && value.session.identified && !previousGroups.has(value.session.group));
+  const deadline = Date.now() + 12000;
+  let attempts = 0, nextClick = 0;
+  while (Date.now() < deadline) {
+    if (await entered()) break;
+    const ready = (await readNativeUi(client.page)).find(label => label.text === 'Ready');
+    if (ready && attempts < 5 && Date.now() >= nextClick) {
+      // The frozen Ready hit target races its first canvas resize. Retry the
+      // currently drawn native label until the host reports the new session.
+      await clickPoint(client, ready.x, ready.y);
+      ++attempts;
+      nextClick = Date.now() + 1200;
+    }
+    await client.page.waitForTimeout(100);
+  }
+  if (!(await entered())) {
+    throw new Error('Ready was not accepted after ' + attempts + ' native clicks');
+  }
   await until(() => labels(client), values => values.some(value => value.startsWith('Lvl ')), 'original flower HUD');
   await client.page.mouse.move(640, 450);
   const current = await until(serverState, state => state.connections.some(value =>

@@ -440,7 +440,7 @@ try {
   await adminPage.locator('#add-starter-item').click();
   await adminPage.locator('#item-rarities').getByRole('button', { name: 'Super', exact: true }).click();
   await adminPage.locator('#item-search').fill('Clover');
-  await adminPage.locator('#item-catalog [data-type="46"]').click();
+  await adminPage.locator('#item-catalog .item-picker-tile[data-type="46"]').click();
   // Sprite URLs carry a cache-busting ?v=<hash> query appended by the asset pipeline.
   assert.match(await adminPage.locator('#item-preview .game-icon-sprite').getAttribute('src'), /46_7\.svg(\?.*)?$/);
   for (const width of [1440, 390, 360]) {
@@ -450,7 +450,7 @@ try {
   }
   await adminPage.locator('#item-cancel').click();
   await adminPage.locator('#add-starter-item').click();
-  await adminPage.locator('#item-catalog [data-type="5"]').click();
+  await adminPage.locator('#item-catalog .item-picker-tile[data-type="5"]').click();
   await adminPage.locator('#item-count').fill('2');
   await adminPage.locator('#item-save').click();
   assert.equal(await inventoryCount('starter', 5), '6');
@@ -475,7 +475,7 @@ try {
   await adminPage.locator('#choose-spawn-mob').click();
   await adminPage.locator('#item-rarities').getByRole('button', { name: 'Unusual', exact: true }).click();
   await adminPage.locator('#item-search').fill('#7');
-  await adminPage.locator('#item-catalog [data-type="7"]').click();
+  await adminPage.locator('#item-catalog .item-picker-tile[data-type="7"]').click();
   await adminPage.locator('#item-count').fill('3');
   await adminPage.locator('#item-save').click();
   assert.equal(await adminPage.locator('#spawn-mob .game-icon-count').innerText(), '\u00d73');
