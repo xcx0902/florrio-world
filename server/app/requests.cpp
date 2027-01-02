@@ -1122,6 +1122,18 @@ void Session::begin_split(std::uint8_t splitter_rarity) {
     state_->squad_accounts.clear();
   }
   const auto base_talents = sessions_.guests_.talents(state_->identity);
+  const auto saved_clone_talents = sessions_.guests_.split_talents(state_->identity);
+  const auto restore_clone_talents = [&](std::size_t idx) {
+    // Talents bought for this clone earlier persist across deaths; drop them only when
+    // they no longer fit the owner's talent budget (e.g. after an admin reset). An
+    // explicitly cleared clone stays cleared instead of inheriting the primary's talents.
+    if (idx < saved_clone_talents.size() && saved_clone_talents[idx] &&
+        sessions_.guests_.within_talent_budget(*saved_clone_talents[idx],
+                                               sessions_.guests_.level(state_->identity))) {
+      return *saved_clone_talents[idx];
+    }
+    return base_talents;
+  };
   const auto base_conn = core::ConnectionId(
       state_->control_connection != 0 ? state_->control_connection : connection_);
   const auto splitter_type = world::client_petal(world::Petal::splitter);
@@ -1142,7 +1154,7 @@ void Session::begin_split(std::uint8_t splitter_rarity) {
         {},
         {},
         sibling_equipment,
-        base_talents,
+        restore_clone_talents(idx),
         0,
     };
   }
@@ -1370,6 +1382,10 @@ bool Session::handle_split_talents(const wire::ClientRequest& request,
     }
   }
   part.talents = std::move(after);
+  // Clone talents are not part of the profile; persist them so they survive the group's death.
+  (void)sessions_.guests_.save_split_talents(state_->identity,
+                                             static_cast<std::uint32_t>(active_idx),
+                                             part.talents);
   if (new_slots != old_slots) {
     part.equipment = remap_split_equipment(part.equipment, old_slots, new_slots);
     state_->equipment = part.equipment;
@@ -1614,14 +1630,22 @@ bool Session::handle_split_equipment(const wire::ClientRequest& request,
               : (next_splitter->first < wire::Equipment{}.size() ? next_splitter->first : 0);
       wire::Equipment sibling_equipment{};
       sibling_equipment[upg_slot] = {splitter_type, next_rarity};
+      const auto saved_clone_talents = sessions_.guests_.split_talents(state_->identity);
       for (std::size_t idx = state_->split_parts.size(); idx < target_count; ++idx) {
+        auto part_talents = base_talents;
+        // A clone added by a rarity upgrade keeps the talents persisted for that part.
+        if (idx < saved_clone_talents.size() && saved_clone_talents[idx] &&
+            sessions_.guests_.within_talent_budget(*saved_clone_talents[idx],
+                                                   sessions_.guests_.level(state_->identity))) {
+          part_talents = *saved_clone_talents[idx];
+        }
         state_->split_parts.push_back({
             world::split_part_account(state_->account, static_cast<std::uint8_t>(idx)),
             world::split_part_connection(base_conn, static_cast<std::uint8_t>(idx)),
             {},
             {},
             sibling_equipment,
-            base_talents,
+            part_talents,
             0,
         });
       }

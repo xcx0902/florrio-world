@@ -165,7 +165,7 @@ void token_migration(const std::filesystem::path& path) {
     florr::store::Guests guests(path);
     require(guests.account_for_token(original) == original &&
                 guests.account_token("MigratePetal", "old-password").token == original &&
-                scalar(path, "PRAGMA user_version") == 58,
+                scalar(path, "PRAGMA user_version") == 59,
             "Schema 45 upgrade must preserve existing credentials");
     replacement = guests.reset_password(original, "new-password").token;
   }
@@ -331,7 +331,7 @@ void migration(const std::filesystem::path& path) {
                 guests.register_account("NewAccount", "example-password").success &&
                 guests.world_settings().allow_guests &&
                 guests.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 58 &&
+                scalar(path, "PRAGMA user_version") == 59 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=15") == 1,
             "Schema 14 migration must preserve existing accounts without inventing passwords");
   }
@@ -403,7 +403,7 @@ void drop_settings_migration(const std::filesystem::path& path) {
     require(migrated.has_account(account) && migrated.is_admin(account) &&
                 migrated.world_settings().version == 1 && !migrated.world_settings().allow_guests &&
                 migrated.world_settings().base_drop_multiplier == 1 &&
-                scalar(path, "PRAGMA user_version") == 58 &&
+                scalar(path, "PRAGMA user_version") == 59 &&
                 scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=18") == 1,
             "Schema 17 upgrades must default to 1x and preserve policy, version and accounts");
     require(migrated.admin_update_settings(account, 1, false, 4294967295LL).committed &&
@@ -634,7 +634,7 @@ void squad_settings_migration(const std::filesystem::path& path) {
             migrated.world_settings().squad_level_limit == 20 &&
             migrated.world_settings().version == 3 && !migrated.world_settings().allow_guests &&
             migrated.world_settings().base_drop_multiplier == 5 &&
-            scalar(path, "PRAGMA user_version") == 58 &&
+            scalar(path, "PRAGMA user_version") == 59 &&
             scalar(path, "SELECT count(*) FROM schema_migrations WHERE version=26") == 1 &&
             migrated.admin_update_settings(account, 3, false, 5, std::nullopt, 319).committed,
         "Schema 25 migration must seed the old limit and preserve policy, version and accounts");
@@ -786,6 +786,36 @@ void routes(const std::filesystem::path& path) {
               guests.progression().level(guests.experience(p2)) == 150 &&
               guests.progression().level(guests.experience(token)) == 200,
           "Targeted broadcast-level by nickname must adjust only the specified player");
+  // A bulk downgrade that wipes over-budget primary talents must also clear persisted
+  // Soul Splitter clone talents for that account.
+  require(guests.save_split_talents(p2, 1, florr::core::TalentSet{7}),
+          "Seed a clone talent for PlayerTwo before the downgrade");
+  const auto downgraded = admin_req(
+      "POST", "/world/admin/broadcast-level",
+      R"({"scope":"users","userIds":["PlayerTwo"],"mode":"set","value":1,"resetTalents":false})");
+  const auto downgraded_json = florr::core::parse_json(downgraded.body);
+  require(downgraded.status == 200 && downgraded_json.at("talentsReset").as_integer() == 1 &&
+              guests.talents(p2).empty() && guests.split_talents(p2).empty(),
+          "A bulk downgrade wiping primary talents must clear clone talents too");
+  // A profile with no primary talents but persisted Soul Splitter clone talents must still
+  // be reset by broadcast-level resetTalents and by admin_reset_talents.
+  require(guests.save_split_talents(p3, 1, florr::core::TalentSet{7}),
+          "Seed a clone-only talent for PlayerThree");
+  const auto reset_split_only = admin_req(
+      "POST", "/world/admin/broadcast-level",
+      R"({"scope":"users","userIds":["PlayerThree"],"mode":"set","value":50,"resetTalents":true})");
+  require(reset_split_only.status == 200,
+          "Broadcast-level resetTalents must accept a clone-only target");
+  const auto reset_split_only_json = florr::core::parse_json(reset_split_only.body);
+  require(reset_split_only_json.at("talentsReset").as_integer() == 1 &&
+              guests.split_talents(p3).empty() && guests.talents(p3).empty(),
+          "Broadcast-level resetTalents must clear clone-only talents too");
+  require(guests.save_split_talents(p3, 1, florr::core::TalentSet{7}),
+          "Seed a clone-only talent for admin_reset_talents");
+  const auto direct_reset = guests.admin_reset_talents(token, p3);
+  require(direct_reset.committed && guests.split_talents(p3).empty() &&
+              guests.talents(p3).empty(),
+          "admin_reset_talents must clear clone-only talents instead of reporting empty-update");
   // Aggregate All-Maps and Mounds clear-mobs endpoints.
   world.spawn_mob(florr::world::Mob::rock, {1000, 1000}, 20, 100);
   const auto clear_all = admin_req("POST", "/world/admin/maps/all/clear-mobs", R"({"includeRare":false})");

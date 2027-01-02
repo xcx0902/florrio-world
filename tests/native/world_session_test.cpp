@@ -5552,6 +5552,197 @@ void auto_switch_talents_and_hide_low_rarity_drops(const std::filesystem::path& 
           "Switching to K+0 (slot 19) must auto-switch to Talent Preset 19");
 }
 
+// Soul Splitter clones must inherit the owner's talents (and therefore slot count)
+// when they spawn, when a rarity upgrade adds a third flower, and after the clone
+// has died and is re-materialised by a later sync.
+void soul_splitter_clone_inherits_talents(const std::filesystem::path& database) {
+  florr::store::Guests guests(database);
+  w::WorldInstance world(core::WorldInstanceId(710), garden(), 710, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(0.05);
+  app::Sessions sessions(guests, &world);
+  Client client(sessions);
+  client.identify();
+  const auto splitter_type = w::client_petal(w::Petal::splitter);
+  const auto rose_type = w::client_petal(w::Petal::rose);
+  guests.record_mob_defeat(client.identity, "split-inherit-xp", 1, 0, 500000);
+  require(guests.change_talents(client.identity, "split-inherit-talent", 7).committed,
+          "Unlock the sixth talent slot before splitting");
+  require(guests.pickup(client.identity, "split-inherit-super", splitter_type, 7, 1).committed &&
+              guests.pickup(client.identity, "split-inherit-eternal", splitter_type, 8, 1).committed &&
+              guests.pickup(client.identity, "split-inherit-rose", rose_type, 7, 6).committed,
+          "Grant two Soul Splitters and six Roses");
+  sessions.refresh_admin_profile(client.identity);
+  std::uint32_t sequence = 1;
+  client.send(requests({
+      {sequence++, client_command::equip_from_inventory,
+       wire::Writer{}.u8(0).varuint(splitter_type).u8(7).bytes},
+      {sequence++, client_command::equip_from_inventory,
+       wire::Writer{}.u8(1).varuint(rose_type).u8(7).bytes},
+      {sequence++, client_command::equip_from_inventory,
+       wire::Writer{}.u8(2).varuint(rose_type).u8(7).bytes},
+      {sequence++, client_command::equip_from_inventory,
+       wire::Writer{}.u8(3).varuint(rose_type).u8(7).bytes},
+      {sequence++, client_command::equip_from_inventory,
+       wire::Writer{}.u8(4).varuint(rose_type).u8(7).bytes},
+      {sequence++, client_command::equip_from_inventory,
+       wire::Writer{}.u8(5).varuint(rose_type).u8(7).bytes},
+      {sequence++, client_command::ready, {1}},
+  }));
+  advance(world, client);
+  advance(world, client);
+  const auto account = client.session.account();
+  const auto check = [&](std::size_t count, const char* message) {
+    const auto parts = world.split_parts(account);
+    require(parts.size() == count, message);
+    for (const auto part : parts) {
+      const auto talents = world.player_talents(part);
+      const auto* loadout = world.loadout(part);
+      const auto filled = loadout ? static_cast<std::size_t>(std::ranges::count_if(
+                             *loadout, [](const auto& slot) { return slot.kind != w::Petal::none; }))
+                                  : 0;
+      std::string detail = " [talents=";
+      for (const auto id : talents) detail += std::to_string(id) + ",";
+      detail += " slots=" + std::to_string(world.talent_stats(part).slots) +
+                " filled=" + std::to_string(filled) + "]";
+      // Part 0 keeps the full six-petal loadout; a clone only projects its splitter copy.
+      if (!(talents == core::TalentSet{7} && world.talent_stats(part).slots == 6 &&
+            filled == (part == parts[0] ? 6u : 1u))) {
+        throw std::runtime_error(std::string(message) + detail);
+      }
+    }
+  };
+  check(2, "A fresh Soul Splitter clone must inherit the owner's talents and six slots");
+
+  // Switching control must project the clone's talents to the client.
+  client.send(requests({{sequence++, client_command::assign_secondary,
+                        wire::Writer{}.u8(0).varuint(splitter_type).u8(7).bytes}}));
+  advance(world, client);
+  require(client.profile_talents[0] == 0x80,
+          "The controlled clone must project the inherited Slots talent to the client");
+
+  // Upgrading the splitter to Eternal adds a third flower; it must inherit too.
+  client.send(requests({{sequence++, client_command::equip_from_inventory,
+                        wire::Writer{}.u8(0).varuint(splitter_type).u8(8).bytes}}));
+  advance(world, client);
+  advance(world, client);
+  check(3, "The Eternal Soul Splitter's third flower must inherit talents and six slots");
+
+  // A clone that dies is re-materialised by the next split sync with the same talents.
+  const auto parts = world.split_parts(account);
+  const auto* victim = world.players().find_account(parts[2]);
+  require(victim && victim->body.valid(), "The third flower must exist before it dies");
+  if (auto* victim_profile = world.profile(victim->body)) {
+    victim_profile->health = 0;
+    victim_profile->status.invulnerable_until = 0;
+  }
+  for (int step = 0; step < 400; ++step) {
+    advance(world, client);
+    if (world.split_parts(account).size() == 3) {
+      if (const auto* reborn = world.players().find_account(parts[2]);
+          reborn && reborn->phase != sim::PlayerPhase::dead && reborn->body.valid() &&
+          reborn->life != victim->life) {
+        break;
+      }
+    }
+  }
+  check(3, "A re-materialised clone must keep the inherited talents and six slots");
+}
+
+// Talents bought for a clone are stored with the account: after the whole split group dies
+// and the player re-enters from Ready, the clone is re-created with those talents (and the
+// slot count they grant) instead of falling back to the primary flower's talents. A clone
+// whose player deliberately clears its talents must stay empty across the same cycle.
+void soul_splitter_clone_talents_persist_across_death(const std::filesystem::path& database) {
+  florr::store::Guests guests(database);
+  w::WorldInstance world(core::WorldInstanceId(711), garden(), 711, content_catalog());
+  world.enqueue_fixture("empty");
+  world.step(0.05);
+  app::Sessions sessions(guests, &world);
+  Client client(sessions);
+  client.identify();
+  const auto splitter_type = w::client_petal(w::Petal::splitter);
+  guests.record_mob_defeat(client.identity, "split-persist-xp", 1, 0, 500000);
+  require(guests.change_talents(client.identity, "split-persist-primary", 7).committed,
+          "Give the primary flower a talent the clone must not inherit after clearing");
+  require(guests.pickup(client.identity, "split-persist-splitter", splitter_type, 7, 1).committed,
+          "Grant a Super Soul Splitter");
+  sessions.refresh_admin_profile(client.identity);
+  std::uint32_t sequence = 1;
+  client.send(requests({
+      {sequence++, client_command::equip_from_inventory,
+       wire::Writer{}.u8(0).varuint(splitter_type).u8(7).bytes},
+      {sequence++, client_command::ready, {1}},
+  }));
+  advance(world, client);
+  advance(world, client);
+  const auto account = client.session.account();
+  require(world.split_parts(account).size() == 2, "Super Soul Splitter must spawn two flowers");
+  require(guests.split_talents(client.identity).empty(),
+          "A fresh account stores no clone talents");
+
+  // Switch control to the clone and buy it a cheap talent; it already inherited Slots.
+  client.send(requests({{sequence++, client_command::assign_secondary,
+                        wire::Writer{}.u8(0).varuint(splitter_type).u8(7).bytes}}));
+  advance(world, client);
+  const auto parts = world.split_parts(account);
+  client.send(requests({{sequence++, client_command::buy_talent,
+                        wire::Writer{}.varuint(52).bytes}}));
+  advance(world, client);
+  require(world.player_talents(parts[1]) == core::TalentSet{7, 52} &&
+              world.talent_stats(parts[1]).slots == 6,
+          "The clone must own the talents bought for it");
+  const auto stored = guests.split_talents(client.identity);
+  require(stored.size() > 1 && stored[1] && *stored[1] == core::TalentSet{7, 52},
+          "Clone talents must be persisted for split part 1");
+  require(world.player_talents(parts[0]) == core::TalentSet{7},
+          "Buying clone talents must not change the primary flower's talents");
+
+  // Kill the whole group; Continue returns the player to Ready and re-entering splits again.
+  const auto kill_group = [&] {
+    for (const auto& part : world.split_parts(account)) {
+      if (const auto* rec = world.players().find_account(part)) world.enqueue_kill(rec->life);
+    }
+    advance(world, client);
+    client.send(requests({{sequence++, client_command::continue_after_death, {}}}));
+    advance(world, client);
+    require(!client.diagnostic().at("playing").as_bool(),
+            "Continue must return the dead split group to Ready");
+    client.send(requests({{sequence++, client_command::ready, {1}}}));
+    advance(world, client);
+    advance(world, client);
+  };
+  kill_group();
+  const auto reborn = world.split_parts(account);
+  require(reborn.size() == 2, "Re-entering must split the flower again");
+  require(world.player_talents(reborn[0]) == core::TalentSet{7},
+          "The re-entered primary flower must keep its own talents");
+  require(world.player_talents(reborn[1]) == core::TalentSet{7, 52} &&
+              world.talent_stats(reborn[1]).slots == 6,
+          "The re-created clone must keep its persisted talents and six slots");
+
+  // Deliberately clear the clone's talents, then die and re-enter: the saved empty set must
+  // be preserved instead of falling back to the primary flower's Slots talent.
+  client.send(requests({{sequence++, client_command::assign_secondary,
+                        wire::Writer{}.u8(0).varuint(splitter_type).u8(7).bytes}}));
+  advance(world, client);
+  client.send(requests({{sequence++, client_command::reset_talents, {}}}));
+  advance(world, client);
+  require(world.player_talents(reborn[1]).empty() &&
+              world.player_talents(reborn[0]) == core::TalentSet{7},
+          "Resetting the clone's talents must only clear the clone");
+  const auto cleared = guests.split_talents(client.identity);
+  require(cleared.size() > 1 && cleared[1] && cleared[1]->empty(),
+          "A deliberately cleared clone must persist an empty talent set");
+  kill_group();
+  const auto after_clear = world.split_parts(account);
+  require(after_clear.size() == 2, "Re-entering after clearing clone talents must split again");
+  require(world.player_talents(after_clear[0]) == core::TalentSet{7},
+          "The primary flower keeps its talents after the clone was cleared");
+  require(world.player_talents(after_clear[1]).empty(),
+          "A cleared clone must stay empty after death instead of inheriting primary talents");
+}
+
 void soul_splitter_progression_budget(const std::filesystem::path& database) {
   const auto run_case = [&](const std::filesystem::path& db_path, std::uint32_t level_cap,
                             std::uint32_t tp_multiplier, bool expect_cost2_allowed) {
@@ -5711,6 +5902,29 @@ void soul_splitter_talent_preset(const std::filesystem::path& database) {
               world.loadout(parts[0])->at(5).kind == w::Petal::none,
           "Returning to a five-slot loadout must preserve the sibling's independent talents");
 
+  select_loadout(0, true);
+  // Switching a sibling's loadout must not switch or overwrite its saved talent build,
+  // the primary flower's build, or the primary's talent presets.
+  cycle();
+  select_loadout(1, false);
+  require(world.player_talents(parts[0]) == core::TalentSet{7} &&
+              world.player_talents(parts[1]) == core::TalentSet{12} &&
+              guests.ui_preferences(client.identity).active_talent_preset == 0 &&
+              guests.talent_presets(client.identity).size() == 2,
+          "A sibling loadout switch must leave both flowers' talents untouched");
+  require(guests.split_talents(client.identity).size() > 1 &&
+              guests.split_talents(client.identity)[1] == std::optional<core::TalentSet>{core::TalentSet{12}},
+          "A sibling loadout switch must preserve its persisted talent build");
+  const auto saved_presets = guests.talent_presets(client.identity);
+  const auto saved_preset = [&](std::uint32_t slot) -> std::optional<core::TalentSet> {
+    const auto found = std::ranges::find_if(
+        saved_presets, [&](const auto& preset) { return preset.slot == slot; });
+    return found == saved_presets.end() ? std::nullopt : std::optional<core::TalentSet>{found->talents};
+  };
+  require(saved_preset(0) == std::optional<core::TalentSet>{core::TalentSet{7}} &&
+              saved_preset(1) == std::optional<core::TalentSet>{core::TalentSet{}},
+          "A sibling loadout switch must not overwrite the primary's saved talent presets");
+  cycle();
   select_loadout(0, true);
   client.send(requests({{sequence++, client_command::swap_equipment,
                          wire::Writer{}.u8(0).varuint(splitter_type).u8(7)
@@ -6399,6 +6613,15 @@ int main(int argc, char** argv) {
   frozen_publication = argc == 2 && std::string_view(argv[1]) == "--frozen";
   try {
     TemporaryDirectory temporary;
+    if (argc == 2 && std::string_view(argv[1]) == "--split-only") {
+      soul_splitter_clone_inherits_talents(temporary.path / "soul-splitter-inherit.sqlite");
+      soul_splitter_clone_talents_persist_across_death(
+          temporary.path / "soul-splitter-persist.sqlite");
+      soul_splitter_progression_budget(temporary.path / "soul-splitter-budget.sqlite");
+      soul_splitter_talent_preset(temporary.path / "soul-splitter-preset.sqlite");
+      std::cout << "world_session_test: split subset passed\n";
+      return 0;
+    }
     rejected_ready_can_retry(temporary.path / "rejected-ready.sqlite", false);
     rejected_ready_can_retry(temporary.path / "rejected-ready-routed.sqlite", true);
     ready_resume_before_simulation();
@@ -6466,6 +6689,9 @@ int main(int argc, char** argv) {
     ankh_teleport_camera_sync(temporary.path / "ankh-teleport-camera.sqlite");
     soul_splitter_progression_budget(temporary.path / "soul-splitter-budget.sqlite");
     soul_splitter_talent_preset(temporary.path / "soul-splitter-preset.sqlite");
+    soul_splitter_clone_inherits_talents(temporary.path / "soul-splitter-inherit.sqlite");
+    soul_splitter_clone_talents_persist_across_death(
+        temporary.path / "soul-splitter-persist.sqlite");
     soul_splitter_mechanics(temporary.path / "soul-splitter.sqlite");
     mob_gallery_and_progression(temporary.path / "gallery.sqlite");
     pharaoh_gallery_and_progression(temporary.path / "pharaoh-gallery.sqlite");

@@ -725,6 +725,14 @@ constexpr const char* migrations[] = {
     "FROM world_settings;"
     "DROP TABLE world_settings;"
     "ALTER TABLE world_settings_new RENAME TO world_settings;",
+    // Version 59: Soul Splitter clone talents (part 1..2) persist per account so a split
+    // group that dies and re-enters keeps the talents bought for each clone, including
+    // a clone whose player deliberately cleared every talent.
+    "CREATE TABLE IF NOT EXISTS player_split_talents("
+    "account TEXT NOT NULL REFERENCES profiles(account) ON DELETE CASCADE,"
+    "part INTEGER NOT NULL CHECK(typeof(part)='integer' AND part BETWEEN 1 AND 2),"
+    "talents TEXT NOT NULL,"
+    "PRIMARY KEY(account,part));",
 };
 constexpr int latest_schema = static_cast<int>(std::size(migrations));
 

@@ -972,6 +972,14 @@ class Guests {
   bool delete_talent_preset(const std::string& token, std::uint32_t slot);
   EconomyResult apply_talent_preset(const std::string& token, std::uint32_t slot,
                                     std::uint32_t minimum_slots = 0);
+  // Talents bought for a Soul Splitter clone (part >= 1). They are independent of the
+  // primary flower's talents and persist so a split group that dies and re-enters keeps
+  // them. The result is indexed by part; an absent (nullopt) entry means no talents
+  // were ever saved for that clone, while an engaged empty set means the player cleared it.
+  [[nodiscard]] std::vector<std::optional<core::TalentSet>> split_talents(
+      const std::string& token) const;
+  bool save_split_talents(const std::string& token, std::uint32_t part,
+                          const core::TalentSet& talents);
   // The permanent nickname is empty until the original client's name dialog
   // commits once. A committed name is never replaced by a later request.
   [[nodiscard]] std::string name(const std::string& token) const;

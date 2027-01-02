@@ -634,6 +634,42 @@ EconomyResult Guests::apply_talent_preset(const std::string& token, std::uint32_
   return result;
 }
 
+std::vector<std::optional<core::TalentSet>> Guests::split_talents(
+    const std::string& token) const {
+  std::vector<std::optional<core::TalentSet>> result;
+  if (memory_) return result;
+  constexpr std::uint32_t kMaxSplitParts = 3;
+  std::lock_guard lock(mutex_);
+  Statement query(db_,
+                  "SELECT part,talents FROM player_split_talents WHERE account=?1 ORDER BY part",
+                  token);
+  while (query.step() == SQLITE_ROW) {
+    const auto part = static_cast<std::uint32_t>(sqlite3_column_int(query.value, 0));
+    const auto parsed = decode_talent_set(column_text(query.value, 1));
+    if (part > 0 && part < kMaxSplitParts && parsed && valid_talent_dependencies(*parsed)) {
+      if (result.size() <= part) result.resize(part + 1);
+      result[part] = *parsed;
+    }
+  }
+  return result;
+}
+
+bool Guests::save_split_talents(const std::string& token, std::uint32_t part,
+                                const core::TalentSet& talents) {
+  constexpr std::uint32_t kMaxSplitParts = 3;
+  if (memory_ || part == 0 || part >= kMaxSplitParts) return false;
+  if (!valid_talent_dependencies(talents)) return false;
+  std::lock_guard lock(mutex_);
+  Transaction transaction(db_);
+  if (!has_profile(db_, token)) return false;
+  run(db_,
+      "INSERT INTO player_split_talents(account,part,talents) VALUES(?1,?2,?3) "
+      "ON CONFLICT(account,part) DO UPDATE SET talents=excluded.talents",
+      token, part, encode_talent_set(talents));
+  transaction.commit();
+  return true;
+}
+
 EconomyResult Guests::change_equipment(const std::string& token, const std::string& key,
                                        std::uint32_t operation,
                                        const std::vector<EquipmentEntry>& items,

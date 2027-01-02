@@ -569,9 +569,13 @@ AdminResult Guests::admin_reset_talents(const std::string& actor, const std::str
   const auto exp = sqlite3_column_int64(find.value, 1);
   const auto stars = static_cast<std::uint32_t>(sqlite3_column_int64(find.value, 2));
   const auto before_talents = read_talents(db_, account);
-  if (before_talents.empty()) return {false, "empty-update"};
+  Statement split_lookup(db_, "SELECT 1 FROM player_split_talents WHERE account=?1 LIMIT 1",
+                         account);
+  const bool has_split_talents = split_lookup.step() == SQLITE_ROW;
+  if (before_talents.empty() && !has_split_talents) return {false, "empty-update"};
   const auto old_slots = read_equipment_slots(db_, account);
   run(db_, "DELETE FROM talents WHERE account=?1", account);
+  run(db_, "DELETE FROM player_split_talents WHERE account=?1", account);
   const auto new_slots = core::talent_effects({}).slots;
   remap_equipment(db_, account, old_slots, new_slots, InventoryCheck::required);
   run(db_,
@@ -1070,6 +1074,7 @@ AdminResult Guests::admin_update_user(const std::string& actor, const std::strin
   bool talents_wiped = false;
   if (level && *level < previous_level && !within_talent_budget(before_talents, *level)) {
     run(db_, "DELETE FROM talents WHERE account=?1", account);
+    run(db_, "DELETE FROM player_split_talents WHERE account=?1", account);
     new_slots = core::talent_effects({}).slots;
     talents_wiped = !before_talents.empty();
   }
@@ -1181,6 +1186,7 @@ AdminResult Guests::admin_merge_user(const std::string& actor, const std::string
   bool talents_wiped = false;
   if (level && *level < previous_level && !within_talent_budget(before_talents, *level)) {
     run(db_, "DELETE FROM talents WHERE account=?1", account);
+    run(db_, "DELETE FROM player_split_talents WHERE account=?1", account);
     new_slots = core::talent_effects({}).slots;
     talents_wiped = !before_talents.empty();
   }
@@ -1314,6 +1320,7 @@ BulkGrantResult Guests::admin_bulk_grant_user(const std::string& actor, const st
   bool talents_wiped = false;
   if (level && *level < previous_level && !within_talent_budget(before_talents, *level)) {
     run(db_, "DELETE FROM talents WHERE account=?1", account);
+    run(db_, "DELETE FROM player_split_talents WHERE account=?1", account);
     new_slots = core::talent_effects({}).slots;
     talents_wiped = !before_talents.empty();
   }
@@ -1715,7 +1722,14 @@ BroadcastLevelResult Guests::admin_broadcast_level(
     }
     const auto before_talents = read_talents(db_, account);
     const bool over_budget = !within_talent_budget(before_talents, next_level);
-    const bool wipe_talents = !before_talents.empty() && (reset_talents || over_budget);
+    bool has_split_talents = false;
+    if (reset_talents && before_talents.empty()) {
+      Statement split_lookup(db_, "SELECT 1 FROM player_split_talents WHERE account=?1 LIMIT 1",
+                             account);
+      has_split_talents = split_lookup.step() == SQLITE_ROW;
+    }
+    const bool wipe_talents = (reset_talents || over_budget) &&
+                              (!before_talents.empty() || has_split_talents);
     const std::int64_t next_exp = core::level_experience_thresholds.at(next_level - 1);
     const bool above_cap_xp =
         mode == LevelAdjustMode::cap && next_level < core::Progression::max_level &&
@@ -1726,6 +1740,7 @@ BroadcastLevelResult Guests::admin_broadcast_level(
     if (wipe_talents) {
       const auto old_slots = read_equipment_slots(db_, account);
       run(db_, "DELETE FROM talents WHERE account=?1", account);
+      run(db_, "DELETE FROM player_split_talents WHERE account=?1", account);
       const auto new_slots = core::talent_effects({}).slots;
       remap_equipment(db_, account, old_slots, new_slots, InventoryCheck::required);
       ++result.talents_reset;
@@ -1975,6 +1990,7 @@ UndoResult Guests::admin_undo_audit(const std::string& actor, std::int64_t id, d
             }
           } else if (!within_talent_budget(target_talents, target_level)) {
             run(db_, "DELETE FROM talents WHERE account=?1", account);
+            run(db_, "DELETE FROM player_split_talents WHERE account=?1", account);
             target_talents.clear();
           }
           const auto new_slots = core::talent_effects(target_talents).slots;
@@ -2034,6 +2050,7 @@ UndoResult Guests::admin_undo_audit(const std::string& actor, std::int64_t id, d
         }
       } else if (!within_talent_budget(target_talents, target_level)) {
         run(db_, "DELETE FROM talents WHERE account=?1", account);
+        run(db_, "DELETE FROM player_split_talents WHERE account=?1", account);
         target_talents.clear();
       }
       const auto new_slots = core::talent_effects(target_talents).slots;
@@ -3058,11 +3075,13 @@ Guests::SnapshotRestoreResult Guests::admin_restore_snapshot(
       }
     } else if (!within_talent_budget(before_talents, next_level)) {
       run(db_, "DELETE FROM talents WHERE account=?1", account);
+      run(db_, "DELETE FROM player_split_talents WHERE account=?1", account);
       next_talents.clear();
       talents_changed = !before_talents.empty();
     }
   } else if (!within_talent_budget(before_talents, next_level)) {
     run(db_, "DELETE FROM talents WHERE account=?1", account);
+    run(db_, "DELETE FROM player_split_talents WHERE account=?1", account);
     next_talents.clear();
     talents_changed = !before_talents.empty();
   }
