@@ -24,8 +24,8 @@
     {
       "path": "admin.js",
       "contentType": "text/javascript; charset=utf-8",
-      "bytes": 359119,
-      "sha256": "ea406c942342dcfc18e83682b01196a6ab192718e2dcfcf579eaddfc81124f90"
+      "bytes": 359200,
+      "sha256": "121c7f047dee33f8e76aeabb7625e4c630fb9659ae7a7a7c0f4ce253f1d144c8"
     },
     {
       "path": "android-chrome-192x192.png",
@@ -1710,8 +1710,8 @@
     {
       "path": "client.wasm",
       "contentType": "application/wasm",
-      "bytes": 10081979,
-      "sha256": "ce9f4ae1be81ae8218922d0f3987564997d656efd30d9aaa5c8416fdcfa4ec6a"
+      "bytes": 10072794,
+      "sha256": "4e4ddc4b07450376742ea07dfc949b5eca6b033eaa4348b8a4e64146975cd1d3"
     },
     {
       "path": "favicon-16x16.png",
