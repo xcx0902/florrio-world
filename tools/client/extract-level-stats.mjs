@@ -205,7 +205,12 @@ const evidenceJson = `${JSON.stringify(evidence, null, 2)}\n`;
 if (process.argv.includes('--check')) {
   assert.equal(await fs.readFile(headerPath, 'utf8'), header, 'Generated level header is stale');
   assert.equal(await fs.readFile(wrapperPath, 'utf8'), wrapper, 'Generated world level wrapper is stale');
-  assert.equal(await fs.readFile(evidencePath, 'utf8'), evidenceJson, 'Generated level evidence is stale');
+  // The evidence report is generated locally and omitted from a fresh checkout.
+  try {
+    assert.equal(await fs.readFile(evidencePath, 'utf8'), evidenceJson, 'Generated level evidence is stale');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
   console.log('Player level stats match the frozen WASM; all 398 XP boundaries passed.');
 } else {
   await fs.writeFile(headerPath, header);

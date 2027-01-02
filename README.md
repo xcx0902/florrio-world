@@ -84,6 +84,7 @@ npm run test:browser      # 原版浏览器验收
 
 GitHub Actions 的 [CI 工作流](.github/workflows/ci.yml) 在推送、Pull Request 和手动触发时运行 CTest、Node.js、Python 工具与数据测试以及浏览器验收，并验证独立构建；仅存放静态资源的 `cdn` 分支除外。浏览器脚本自动发现并分为四组，共用同一次构建的宿主，主浏览器验收使用 `--case '*'`。测试报告、截图和日志可在工作流的 Artifacts 中下载。
 各测试类别独立执行；原生测试失败后，已构建的宿主仍供 Node.js 与浏览器测试使用。同组浏览器脚本也会在失败后继续，最后由 `All test results` 任务汇总所有类别及每个浏览器脚本的结果，任一类别失败都会使最终检查失败。
+历史协议审计依赖未提交的证据文件，准备好这些文件后可单独运行 `npm run test:protocol`。
 CI 不运行 `tests/protocol-spec.test.mjs` 和 `tests/recording/` 下的协议、录像分析测试，也不依赖未纳入版本控制的研究证据或私人录像。
 
 原始游戏资源归其原权利人，仅作为兼容性研究输入；字体许可随快照保存。
