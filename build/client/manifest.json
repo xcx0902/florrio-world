@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "buildHash": "52618caec8c835bda88ce34c17aa6214ef3f7f84",
+  "sourceHash": "49f671da25db975a603a212781a674598d384e549b501b44acff44b69c050d7a",
+  "js": {
+    "bytes": 274094,
+    "sha256": "6fd473cc8da3bb5f4af9626a2daf4e6ed78c1c030fa24548ab24cdd3c97efa88"
+  },
+  "wasm": {
+    "bytes": 10072789,
+    "sha256": "4d6ce1a97250733e4f85abc280de413d83ad9b6f0f07e19479a8225d97f935bb"
+  }
+}
